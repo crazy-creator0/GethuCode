@@ -1,5 +1,5 @@
 /**
- * Skill-weighted mastery score for a track (HTML, CSS and JavaScript). Completion alone is not mastery:
+ * Skill-weighted mastery score for a track (HTML, CSS, JavaScript and TypeScript). Completion alone is not mastery:
  * each exercise counts towards the skills it trains, and the weights follow the curriculum
  * plan (practical 25, conceptual 15, debugging 15, semantics 15, accessibility 15,
  * standards 10, readability 5). Mastery = 85% overall AND the capstone passed.
@@ -39,7 +39,19 @@ const JS_SKILLS = [
   { key: 'clean', name: 'Clean code & patterns', weight: 5, test: c => jsCh(c) === 17 || jsCh(c) === 18 },
   { key: 'testing', name: 'Testing', weight: 5, test: c => jsCh(c) === 19 }
 ];
-const SKILL_SETS = { html: { skills: HTML_SKILLS, label: 'HTML', capstone: 'html-c12-capstone' }, css: { skills: CSS_SKILLS, label: 'CSS', capstone: 'css-c20-capstone', projects: true }, jscore: { skills: JS_SKILLS, label: 'JavaScript', capstone: 'js-c20-project', projects: true } };
+const tsCh = c => Number((/^ts-(?:kc-)?c(\d+)-/.exec(c.id) || [])[1] || 0);
+const tsConcepts = c => (c.concepts || []).join(' ') + ' ' + c.id;
+// TypeScript weights (Dec 2026): modelling data with types matters most, then narrowing, generics and judging types.
+const TS_SKILLS = [
+  { key: 'conceptual', name: 'Conceptual understanding', weight: 15, test: c => c.type === 'mcq' },
+  { key: 'modelling', name: 'Modelling data with types', weight: 20, test: c => c.type === 'ts-code' && tsCh(c) >= 1 && tsCh(c) <= 4 },
+  { key: 'narrowing', name: 'Unions & narrowing', weight: 15, test: c => /union|narrow|discriminated|exhaustive|never|in operator|typeof/i.test(tsConcepts(c)) },
+  { key: 'generics', name: 'Generics & type tools', weight: 15, test: c => tsCh(c) === 6 || tsCh(c) === 7 || tsCh(c) === 11 || /generics|keyof|mapped|conditional/i.test(tsConcepts(c)) },
+  { key: 'boundaries', name: 'DOM, async & outside data', weight: 15, test: c => tsCh(c) === 8 || tsCh(c) === 9 || /unknown|parsing|DOM|Promise/i.test(tsConcepts(c)) },
+  { key: 'judging', name: 'Judging & debugging types', weight: 15, test: c => c.type === 'spot' || tsCh(c) === 12 || tsCh(c) === 13 },
+  { key: 'practice', name: 'Projects', weight: 5, test: c => c.level === 'mastery' }
+];
+const SKILL_SETS = { html: { skills: HTML_SKILLS, label: 'HTML', capstone: 'html-c12-capstone' }, css: { skills: CSS_SKILLS, label: 'CSS', capstone: 'css-c20-capstone', projects: true }, jscore: { skills: JS_SKILLS, label: 'JavaScript', capstone: 'js-c20-project', projects: true }, ts: { skills: TS_SKILLS, label: 'TypeScript', capstone: 'ts-c14-capstone', projects: true } };
 
 /** The mastery setup for a track, or null if the track has no mastery score yet. */
 export function masteryConfig(trackId) { return SKILL_SETS[trackId] || null; }

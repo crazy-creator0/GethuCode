@@ -214,3 +214,42 @@ describe('JavaScript track', () => {
     expect(trackMastery(js, id => id !== 'js-c20-page', cfg.capstone, 'jscore').mastered).toBe(false);
   });
 });
+
+describe('TypeScript track', () => {
+  it('has 14 chapters, linked lessons, a mastery score, and every solution type-checks', async () => {
+    const fs = await import('fs');
+    const ts = (await import('typescript')).default;
+    const { createChecker, libClosure } = await import('../js/engine/tscore.js');
+    const { trackMastery, masteryConfig } = await import('../js/render/mastery.js');
+    const { FRONTEND_CHALLENGES } = await import('../js/data/frontendChallenges.js');
+    const list = FRONTEND_CHALLENGES.filter(c => c.track === 'ts');
+    const per = {};
+    list.forEach(c => { const n = Number(c.id.match(/^ts-(?:kc-)?c(\d+)-/)[1]); per[n] = (per[n] || 0) + 1; });
+    for (let n = 1; n <= 14; n++) expect(per[n]).toBeGreaterThanOrEqual(5);
+    expect(new Set(list.map(c => c.id)).size).toBe(list.length);
+    const md = fs.readFileSync('lessons/ts/tutorial.md', 'utf8');
+    expect((md.match(/^## Chapter \d+/gm) || []).length).toBe(14);
+    const links = new Set([...md.matchAll(/\*\*→ Challenge: (.+?)\*\*/g)].map(m => m[1].trim()));
+    list.forEach(c => expect(links.has(c.title), c.id).toBe(true));
+    const cfg = masteryConfig('ts');
+    expect(trackMastery(list, () => true, cfg.capstone, 'ts').mastered).toBe(true);
+    expect(trackMastery(list, id => id !== 'ts-c14-money', cfg.capstone, 'ts').mastered).toBe(false);
+    // Real compiler: solutions have no errors and pass every type test; starters fail something.
+    const dir = 'node_modules/typescript/lib/';
+    const read = n => (fs.existsSync(dir + n) ? fs.readFileSync(dir + n, 'utf8') : null);
+    const libs = {};
+    libClosure(read).forEach(n => { libs[n] = read(n); });
+    const checker = createChecker(ts, libs);
+    const typeFails = (c, code) => {
+      const tt = c.testCases.filter(t => t.types != null);
+      const r = checker.check(code, tt.map(t => t.types));
+      const bad = tt.filter((t, i) => (t.expectError ? r.tests[i].errors.length === 0 : r.tests[i].errors.length > 0)).map(t => t.description);
+      const src = c.testCases.filter(t => t.source != null && (t.not ? new RegExp(t.source, 'm').test(code) : !new RegExp(t.source, 'm').test(code))).map(t => t.description);
+      return r.errors.map(e => 'L' + e.line + ' ' + e.message).concat(bad, src);
+    };
+    list.filter(c => c.type === 'ts-code').forEach(c => {
+      expect(typeFails(c, c.solutionCode), c.id).toEqual([]);
+      expect(typeFails(c, c.starterCode).length, c.id + ' starter').toBeGreaterThan(0);
+    });
+  }, 60000);
+});

@@ -24,11 +24,19 @@ export const JS_CHAPTERS = {
   19: 'Testing JavaScript', 20: 'Projects & Final Assessment'
 };
 
+export const TS_CHAPTERS = {
+  1: 'Why TypeScript?', 2: 'Basic Types', 3: 'Objects: Types & Interfaces', 4: 'Typed Functions',
+  5: 'Unions & Narrowing', 6: 'Generics', 7: 'Utility Types', 8: 'TypeScript & the DOM',
+  9: 'Async Code & API Data', 10: 'Classes, Modules & Enums', 11: 'Advanced Types',
+  12: 'Tooling, Config & Migration', 13: 'Judging & Debugging Types', 14: 'Projects & Final Assessment'
+};
+
 /** Chapter title for an exercise group, by track. */
 export function chapterTitle(trackId, n) {
   if (trackId === 'html') return HTML_CHAPTERS[n] || '';
   if (trackId === 'css') return CSS_CHAPTERS[n] || '';
   if (trackId === 'jscore') return JS_CHAPTERS[n] || '';
+  if (trackId === 'ts') return TS_CHAPTERS[n] || '';
   return PY_CHAPTERS[n] || '';
 }
 
@@ -43,7 +51,7 @@ export const PY_CHAPTERS = {
 
 /** Chapter of a Python / HTML / CSS / JS exercise id: 3 for python-c3-list / python-kc-c3, '4B' for python-c4b-power, else null. */
 export function chapterOf(c) {
-  const m = /^(?:python|html|css|js)-(?:kc-)?c(\d+)([bc])?(?:-|$)/.exec(c && c.id || '');
+  const m = /^(?:python|html|css|js|ts)-(?:kc-)?c(\d+)([bc])?(?:-|$)/.exec(c && c.id || '');
   if (!m) return null;
   return m[2] ? m[1] + m[2].toUpperCase() : Number(m[1]);
 }
@@ -65,7 +73,7 @@ export function questionLine(c) {
 
 /** Inner HTML of an exercise card. */
 export function exerciseCardHtml(c, label, passed) {
-  const isQuiz = c.type && c.type !== 'code' && c.type !== 'css-code' && c.type !== 'html-code' && c.type !== 'dom-code';
+  const isQuiz = c.type && c.type !== 'code' && c.type !== 'ts-code' && c.type !== 'css-code' && c.type !== 'html-code' && c.type !== 'dom-code';
   return '<span class="ex-top"><span class="ex-label">' + escHtml(label) + (isQuiz ? ' · Quiz' : '') + '</span>' +
       '<span class="ex-diff">' + escHtml(c.difficulty || '') + '</span></span>' +
     '<span class="ex-title">' + escHtml(c.title) + '</span>' +

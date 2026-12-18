@@ -12,6 +12,8 @@ import { CSS_PROJECTS } from './cssProjects.js';
 import { CSS_P3 } from './cssP3.js';
 import { JS_P1 } from './jsP1.js';
 import { JS_P2 } from './jsP2.js';
+import { TS_P1 } from './tsP1.js';
+import { TS_P2 } from './tsP2.js';
 
 export const FRONTEND_CHALLENGES = [
   {
@@ -1202,4 +1204,11 @@ export const FRONTEND_CHALLENGES = [
   const rest = FRONTEND_CHALLENGES.filter(c => c.track !== 'jscore');
   FRONTEND_CHALLENGES.length = 0;
   FRONTEND_CHALLENGES.push(...rest.slice(0, first), ...js, ...rest.slice(first));
+})();
+
+// TypeScript exercises (graded by the real compiler, see executeTS), in chapter order, after JavaScript.
+(function () {
+  const chOf = c => Number((c.id.match(/^ts-(?:kc-)?c(\d+)-/) || [])[1] || 99);
+  const ts = TS_P1.concat(TS_P2).map((c, i) => ({ c, i })).sort((a, b) => chOf(a.c) - chOf(b.c) || a.i - b.i).map(x => x.c);
+  FRONTEND_CHALLENGES.push(...ts);
 })();

@@ -2274,6 +2274,28 @@ window.updateTutorialPreview = function (id, lang, opts) {
     // doc.write() breaks when the code contains backtick template literals,
     // nested quotes, or </script> sequences. Blob is always safe.
     let isTsOrJsx = lang === 'ts' || lang === 'typescript' || lang === 'jsx';
+    let tsBanner = '';
+    if (lang === 'ts' || lang === 'typescript') {
+      // Real TypeScript: the compiler checks the block (strict), then its JavaScript runs.
+      if (!opts._ts) {
+        let seq = previewEl.__tsSeq = (previewEl.__tsSeq || 0) + 1;
+        import('../engine/tsclient.js').then(function (m) { return m.tsCheck(code); }).then(function (res) {
+          if (previewEl.__tsSeq === seq) window.updateTutorialPreview(id, lang, Object.assign({}, opts, { _ts: res }));
+        }).catch(function (e) {
+          if (previewEl.__tsSeq === seq) window.updateTutorialPreview(id, lang, Object.assign({}, opts, { _ts: { js: '', errors: [], failed: e.message } }));
+        });
+        if (!previewEl.srcdoc) previewEl.srcdoc = '<p style="font:13px system-ui;color:#888;padding:10px">Checking types…</p>';
+        return;
+      }
+      let tsErrs = opts._ts.errors || [];
+      tsBanner = opts._ts.failed
+        ? '<div class="ts-banner bad">TypeScript checker could not load: ' + escHtml(opts._ts.failed) + '</div>'
+        : tsErrs.length
+          ? '<div class="ts-banner bad"><b>✖ TypeScript: ' + tsErrs.length + ' type error' + (tsErrs.length > 1 ? 's' : '') + '</b>' + tsErrs.slice(0, 6).map(function (e) { return '<div>Line ' + e.line + ': ' + escHtml(e.message.split('\n')[0]) + ' <small>TS' + e.code + '</small></div>'; }).join('') + '<div class="ts-note">The JavaScript still runs below, like tsc without noEmitOnError.</div></div>'
+          : '<div class="ts-banner ok">✓ TypeScript: no type errors (strict)</div>';
+      code = opts._ts.js || '';
+      isTsOrJsx = false;
+    }
     // Code that never touches the page only needs the console, not the demo buttons.
     let consoleOnly = !/document|window|demo-|alert\(|prompt\(/.test(code);
     let jsDoc = [
@@ -2296,10 +2318,11 @@ window.updateTutorialPreview = function (id, lang, opts) {
       '#console-layer { height: 80px; min-height: 60px; background:#1e1e2e; color:#cdd6f4; font-family: monospace; font-size: 13px; overflow-y: auto; padding: 10px; flex-shrink: 0; }',
       '.warn-banner { padding: 6px 10px; background: #fff3cd; color: #856404; font-size: 11px; border-bottom: 1px solid #ffc107; font-family: monospace; }',
       '.err { color:#f38ba8; margin: 2px 0; }',
+      '.ts-banner{padding:7px 12px;font:12px/1.55 ui-monospace,monospace;flex-shrink:0;max-height:45%;overflow:auto}.ts-banner.ok{background:#effaf3;color:#1d6b3d;border-bottom:1px solid #bfe6cc}.ts-banner.bad{background:#fff0f0;color:#8a1c1c;border-bottom:1px solid #f3c0c0}.ts-banner b{font-family:system-ui}.ts-banner small{color:#999}.ts-note{color:#777;font-family:system-ui;font-size:11px;margin-top:2px}',
       (consoleOnly ? '#ui-layer,#divider-handle,.ui-label{display:none} #console-layer{flex:1;height:auto;font-size:14px}' : ''),
       '.log { color:#a6e3a1; border-bottom: 1px solid rgba(255,255,255,0.05); padding: 3px 0; }',
       '</style></head><body>',
-      (isTsOrJsx ? '<div class="warn-banner">🧪 Running as JavaScript in the browser — type annotations/JSX are stripped at runtime</div>' : '') +
+      tsBanner + (isTsOrJsx ? '<div class="warn-banner">🧪 Running as JavaScript in the browser — type annotations/JSX are stripped at runtime</div>' : '') +
       '<div class="section-label ui-label"><span class="dot" style="background:#007ACC"></span> UI Output</div>' +
       '<div id="ui-layer">',
       '  <h3 id="demo-title">Interactive ' + (isTsOrJsx ? (lang === 'jsx' ? 'JSX' : 'TypeScript') : 'JS') + ' Area</h3>',
@@ -2332,7 +2355,7 @@ window.updateTutorialPreview = function (id, lang, opts) {
     ].join('\n');
 
     // Set a large enough height for the split layout (UI + divider + console)
-    previewEl.style.height = consoleOnly ? '200px' : '400px';
+    previewEl.style.height = (consoleOnly ? 200 : 400) + (tsBanner ? (tsBanner.indexOf('ts-banner bad') !== -1 ? 40 + 20 * Math.min(6, (opts._ts.errors || []).length) : 30) : 0) + 'px';
     onPreviewLoad(previewEl);
     previewEl.srcdoc = jsDoc;
 

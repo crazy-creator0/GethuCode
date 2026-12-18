@@ -121,7 +121,7 @@ export function renderChallenge(track, chs, challenge) {
   crumb.appendChild(kcBtn);
   wrap.appendChild(crumb);
 
-  if (challenge.type === 'code' || challenge.type === 'css-code' || challenge.type === 'html-code' || challenge.type === 'dom-code') {
+  if (challenge.type === 'code' || challenge.type === 'ts-code' || challenge.type === 'css-code' || challenge.type === 'html-code' || challenge.type === 'dom-code') {
     wrap.style.display = 'flex';
     wrap.style.flexDirection = 'column';
     wrap.style.height = '100%';
@@ -587,6 +587,25 @@ function buildReadonlyPreview(code, lang) {
   ].join('\n');
 }
 
+/** Preview for TypeScript exercises: the type errors (like red squiggles), then the console output. */
+function tsPreviewDoc(res, challengeId) {
+  var errs = res.errors || [];
+  var head = errs.length
+    ? '<div class="ts-bad"><b>✖ TypeScript found ' + errs.length + ' error' + (errs.length > 1 ? 's' : '') + '</b>' + errs.slice(0, 6).map(function (e) { return '<div>Line ' + e.line + ': ' + esc(e.message.split('\n')[0]) + ' <small>TS' + e.code + '</small></div>'; }).join('') + '</div>'
+    : '<div class="ts-ok">✓ No type errors (strict mode)</div>';
+  return '<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{font-family:system-ui,sans-serif;padding:14px;background:#fff;color:#222;margin:0}' +
+    '.ts-bad{background:#fff0f0;border-left:4px solid #d32f2f;padding:8px 12px;border-radius:6px;font:13px/1.6 monospace;color:#8a1c1c}.ts-bad b{font-family:system-ui}.ts-bad small{color:#999}' +
+    '.ts-ok{background:#effaf3;border-left:4px solid #2e9d5b;padding:8px 12px;border-radius:6px;font:13px system-ui;color:#1d6b3d}' +
+    '.lbl{font:11px system-ui;text-transform:uppercase;letter-spacing:.05em;color:#888;margin:12px 0 4px}#output{font:13px/1.6 monospace;white-space:pre-wrap}</style></head><body>' + head +
+    '<div class="lbl">Console</div><div id="output"></div><script>' +
+    'var out=document.getElementById("output");function w(c,a){var d=document.createElement("div");if(c)d.style.color=c;d.textContent=Array.from(a).map(function(x){return typeof x==="object"&&x!==null?JSON.stringify(x):String(x)}).join(" ");out.appendChild(d)}' +
+    'console.log=function(){w("",arguments)};console.error=function(){w("#d32f2f",arguments)};console.warn=function(){w("#b26a00",arguments)};' +
+    'try{' + escapeScriptTag(res.js || '') + '}catch(e){w("#d32f2f",["✖ "+(e.name||"Error")+": "+e.message])}' +
+    'if(!out.children.length)out.innerHTML="<span style=\\"color:#888\\">(nothing logged; use console.log to see values)</span>";' +
+    'try{window.parent.postMessage({type:"__wdm_h",id:"' + challengeId + '",height:document.body.scrollHeight},"*")}catch(e){}' +
+    '<\/script></body></html>';
+}
+
 function updateLivePreview(challengeId, code) {
   var iframe = document.getElementById('previewIframe_' + challengeId);
   if (!iframe) return;
@@ -664,6 +683,17 @@ function updateLivePreview(challengeId, code) {
       'try{window.parent.postMessage({type:"__wdm_h",id:"' + challengeId + '",height:document.body.scrollHeight},\'*\');}catch(e){}' +
       '</script></body></html>';
     setBlob('css_preview_' + challengeId, htmlContent);
+    return;
+  }
+
+  if (challenge && challenge.type === 'ts-code') {
+    // Real TypeScript: show the compiler's errors first, then run the JavaScript it produces.
+    var tsSeq = iframe.__tsSeq = (iframe.__tsSeq || 0) + 1;
+    import('../engine/tsclient.js').then(function (m) { return m.tsCheck(code); }).then(function (res) {
+      if (iframe.__tsSeq === tsSeq) setContent(tsPreviewDoc(res, challengeId));
+    }).catch(function (e) {
+      if (iframe.__tsSeq === tsSeq) setContent('<p style="color:#d32f2f;font:13px monospace;padding:12px">✖ ' + esc(e.message) + '</p>');
+    });
     return;
   }
 
@@ -800,7 +830,7 @@ function renderTestResults(wrap, challenge, result) {
 
   result.results.forEach(function (r) {
     // The HTML grader adds a reviewer's quality check after the exercise's own tests.
-    const tc = challenge.testCases[r.index] || { description: r.quality ? 'Reviewer check: ' + r.expected : String(r.expected || '') };
+    const tc = challenge.testCases[r.index] || { description: r.label ? r.label : r.quality ? 'Reviewer check: ' + r.expected : String(r.expected || '') };
     const row = document.createElement('div');
     row.className = 'test-result-row ' + (r.pass ? 'pass' : 'fail');
     row.innerHTML =
@@ -1015,7 +1045,7 @@ function renderStandardChallenge(card, challenge, isCompleted, isShowingSolution
     }
   }
 
-  if ((isCompleted || isShowingSolution) && challenge.solutionCode && challenge.type !== 'code' && challenge.type !== 'css-code' && challenge.type !== 'html-code' && challenge.type !== 'dom-code') {
+  if ((isCompleted || isShowingSolution) && challenge.solutionCode && challenge.type !== 'code' && challenge.type !== 'ts-code' && challenge.type !== 'css-code' && challenge.type !== 'html-code' && challenge.type !== 'dom-code') {
     if (isShowingSolution) {
       const sandbox = document.createElement('div');
       sandbox.id = 'breakIt_' + challenge.id;

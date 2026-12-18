@@ -37,6 +37,8 @@ function copyLessons() {
 export default defineConfig({
   base: './',
   plugins: [copyLessons()],
+  // The TypeScript checker worker loads lib files on demand, which needs ES module workers.
+  worker: { format: 'es' },
   build: {
     outDir: 'dist',
     sourcemap: 'hidden',

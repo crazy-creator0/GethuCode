@@ -1,7 +1,7 @@
 import { executeHTML, executeDOM } from './htmlgrader.js';
 /** Extract the function name from a `function foo(...)` signature string. Defaults to 'solution'. */
 export function extractFuncName(signature){
-  var match = signature.match(/function\s+(\w+)/) || signature.match(/^\s*class\s+(\w+)/) || signature.match(/^\s*(?:const|let|var)\s+(\w+)\s*=/);
+  var match = signature.match(/function\s+([\w$]+)/) || signature.match(/^\s*class\s+(\w+)/) || signature.match(/^\s*(?:const|let|var)\s+(\w+)\s*=/);
   return match ? match[1] : 'solution';
 }
 
@@ -675,6 +675,10 @@ export function executeChallenge(challenge, userCode){
     // The learner's JavaScript on a fixed page, checked inside a script-only sandbox.
     return executeDOM(challenge.html || '', userCode, challenge.testCases);
   }
+  if (challenge.type === 'ts-code') {
+    // Checked by the real TypeScript compiler (strict), then the emitted JavaScript runs the tests.
+    return executeTS(challenge, userCode);
+  }
   var validationError = validateUserCode(userCode);
   if (validationError) {
     return Promise.resolve(validationError);
@@ -687,4 +691,61 @@ export function executeChallenge(challenge, userCode){
     return Promise.resolve({ ok: false, results: [] });
   }
   return executeCode(userCode, challenge.testCases, extractFuncName(challenge.functionSignature));
+}
+
+/**
+ * TypeScript exercises. Test cases are either type tests ({ types: 'code using the learner\'s
+ * types', expectError, description }) or normal runtime tests ({ input | runCode, expected }).
+ * A first result checks the learner's code has no type errors (strict mode).
+ */
+export async function executeTS(challenge, userCode) {
+  var tcs = challenge.testCases || [];
+  var res;
+  try {
+    var mod = await import('./tsclient.js');
+    var typeIdx = [];
+    var snippets = [];
+    tcs.forEach(function (tc, i) { if (tc.types != null) { typeIdx.push(i); snippets.push(tc.types); } });
+    var srcIdx = [];
+    tcs.forEach(function (tc, i) { if (tc.source != null) srcIdx.push(i); });
+    res = await mod.tsCheck(userCode, snippets);
+    var results = new Array(tcs.length);
+    typeIdx.forEach(function (i, k) {
+      var errs = res.tests[k].errors;
+      var tc = tcs[i];
+      var pass = tc.expectError ? errs.length > 0 : errs.length === 0;
+      results[i] = {
+        index: i, pass: pass, actual: errs.length ? errs[0].message : 'no error', expected: tc.description,
+        hint: pass ? '' : tc.expectError ? 'TypeScript accepted this, but it should be an error. Make your types stricter.' : 'TypeScript error here: ' + errs[0].message.split('\n')[0]
+      };
+    });
+    srcIdx.forEach(function (i) {
+      // Source checks: the code must (or must not) contain a pattern, e.g. a // @ts-expect-error line.
+      var tc = tcs[i];
+      var has = new RegExp(tc.source, 'm').test(userCode);
+      var pass = tc.not ? !has : has;
+      results[i] = { index: i, pass: pass, actual: has ? 'found' : 'not found', expected: tc.description, hint: pass ? '' : (tc.hint || tc.description) };
+    });
+    var runIdx = [];
+    tcs.forEach(function (tc, i) { if (tc.types == null && tc.source == null) runIdx.push(i); });
+    if (runIdx.length) {
+      var bad = validateUserCode(res.js);
+      if (bad) return bad;
+      var run = await executeCode(res.js, runIdx.map(function (i) { return tcs[i]; }), extractFuncName(challenge.functionSignature || ''));
+      runIdx.forEach(function (i, k) {
+        var r = run.results && run.results[k];
+        results[i] = r ? Object.assign({}, r, { index: i }) : { index: i, pass: false, actual: run.error || 'did not run', expected: tcs[i].expected, error: true };
+      });
+    }
+    var errs = res.errors || [];
+    var compile = {
+      index: tcs.length, pass: errs.length === 0 || !!challenge.allowTypeErrors, actual: errs.length + ' type error(s)', expected: 'no type errors',
+      hint: errs.slice(0, 3).map(function (e) { return 'Line ' + e.line + ': ' + e.message.split('\n')[0]; }).join('\n'),
+      label: 'TypeScript (strict) finds no errors in your code'
+    };
+    var all = [compile].concat(results);
+    return { ok: all.every(function (r) { return r.pass; }), results: all, tsErrors: errs };
+  } catch (e) {
+    return { ok: false, results: [], error: 'TypeScript checker: ' + (e && e.message || e) };
+  }
 }
