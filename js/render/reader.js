@@ -2223,7 +2223,7 @@ window.updateTutorialPreview = function (id, lang, opts) {
       tableStyles = 'table{border-collapse:collapse;margin:8px 0}td,th{border:1px solid #aaa;padding:6px 10px;text-align:left}th{background:#f0f0f0;font-weight:600}caption{caption-side:bottom;font-size:12px;color:#666;padding:4px}';
     }
     // White page with readable defaults; the frame reports its height so it fits its content.
-    let baseCss = 'html{background:#fff}body{margin:12px 16px;font-family:system-ui,sans-serif;color:#1a1a1a;line-height:1.5}img{max-width:100%;height:auto}';
+    let baseCss = 'html{background:#fff}body{margin:12px 16px;font-family:system-ui,sans-serif;color:#1a1a1a;line-height:1.5}img{max-width:100%;height:auto}label{display:block;margin:10px 0 3px}label:has(input[type=radio]),label:has(input[type=checkbox]){display:inline-block;margin-right:14px}input,select,textarea,button{font:inherit}fieldset{margin:10px 0;border:1px solid #ccc;border-radius:8px}';
     let fitJs = '<script>(function(){var s=0;function f(){var h=document.documentElement.scrollHeight;if(Math.abs(h-s)>2){s=h;parent.postMessage({gcVizHeight:h},"*")}}addEventListener("load",f);setTimeout(f,60);setTimeout(f,400);try{new ResizeObserver(f).observe(document.body)}catch(e){}})()<\/script>';
     let htmlDoc = code.indexOf('<html') !== -1 ? code : '<!DOCTYPE html><html><head><meta charset="utf-8"><base href="' + location.href.replace(/[^/]*$/, '') + '"><style>' + baseCss + tableStyles + '</style></head><body>' + code + fitJs + '</body></html>';
     previewEl.classList.add('is-page');

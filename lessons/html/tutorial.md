@@ -4,54 +4,92 @@
 
 > [!story] Kavi's kadai goes online
 > Kavi's tea kadai near Chennai Central is famous now. Customers keep asking: "Do you have a website? What's on the menu? Where exactly are you?"
-> In this track you build that website, one piece at a time. HTML is the first piece: it decides **what is on the page**. CSS will make it pretty, and JavaScript will make it move. That's later.
+> In this track you build that website, one piece at a time. HTML is the first piece: it decides **what is on the page**. CSS will make it pretty, and JavaScript will make it work.
 
 > [!analogy] A labelled parcel
-> When Kavi sends tea powder to a friend, the parcel has labels: "FROM", "TO", "FRAGILE". The labels don't change what's inside. They tell people **what each part is**.
-> HTML does the same for a web page. You wrap each piece of text in a label called a **tag**, and the browser knows what it is.
+> When Kavi sends tea powder to a friend, the parcel has labels: "FROM", "TO", "FRAGILE". The labels don't change what's inside. They tell people **what each part is**. HTML does the same: you wrap each piece of text in a label called a **tag**, and the browser knows what it is.
 
 **What you will learn in this chapter:**
 
-| Kavi's kadai | HTML idea | Lab |
+| HTML idea | You'll be able to | Lab |
 |---|---|---|
-| Labels on a parcel | tags like `<h1>` and `<p>` | 1.1 |
-| The parcel box itself | the page skeleton | 1.2 |
+| Tags and attributes | read and write any HTML tag | 1.1 |
+| Nesting and empty tags | put tags inside tags correctly | 1.2 |
+| The page skeleton | start every page the right way | 1.3 |
+| Comments and whitespace | leave notes, know why Enter "does nothing" | 1.4 |
 
-### Lab 1.1 — Tags: Labels Around Text
+### Lab 1.1 — Tags and Attributes
 
-A tag has an **opening** part `<h1>` and a **closing** part `</h1>`. Whatever sits between them gets that label. Change the text and watch the preview update:
+A tag has an **opening** part and a **closing** part. Whatever sits between them gets that label:
 
 ```html
 <h1>Kavi Tea Kadai</h1>
 <p>Fresh masala tea, every morning from 6 AM.</p>
 ```
 
-> [!analogy]
-> - `<h1>` = the big shop signboard (heading level 1).
-> - `<p>` = a normal sentence on a notice (paragraph).
-> - The `/` in `</p>` means "the label ends here".
-
-Some tags also carry extra information inside the opening tag. These are **attributes**, written as `name="value"`:
+Extra details go **inside the opening tag** as **attributes**, written `name="value"`. A tag can have many:
 
 ```html
 <p title="We open at 6 AM">Hover over me to see the title.</p>
 <p lang="ta">வணக்கம்!</p>
+<p id="hours" class="note highlight">Open 6 AM to 10 PM</p>
+<a href="https://example.com" target="_blank" rel="noopener">A link with three attributes</a>
 ```
 
-> [!mistake]
-> Forgetting the closing tag. `<h1>Kavi Tea Kadai` with no `</h1>` makes **everything after it** a giant heading. Browsers try to guess, but they guess badly.
+| Attribute | Works on | Used for |
+|---|---|---|
+| `id="hours"` | any tag | a unique name: for links (`#hours`), CSS and JavaScript. One per page. |
+| `class="note"` | any tag | a group name for CSS and JavaScript. Many tags can share it, one tag can have several. |
+| `title="..."` | any tag | a small tooltip on hover |
+| `lang="ta"` | any tag | the language of that part |
+| `hidden` | any tag | hides it (an attribute with no value is just "on") |
+| `href`, `src`, `alt` | specific tags | you'll meet them in Chapter 3 |
 
-> [!ivlothaan]
-> HTML = text wrapped in labels. `<tag>text</tag>`. Extra details go in attributes: `<tag name="value">`. That's the whole language. The rest is just learning which labels exist.
+> [!mistake]
+> Forgetting the closing tag. `<h1>Kavi Tea Kadai` with no `</h1>` makes **everything after it** part of the heading. Browsers try to guess the fix, and they guess badly.
+
+> [!try]
+> Add `hidden` to the first paragraph. It disappears. Remove it and it's back.
 
 ---
 
-### Lab 1.2 — The Page Skeleton
+### Lab 1.2 — Tags Inside Tags, and Tags with No Inside
 
-> [!story]
-> A parcel needs a box before you put anything in it. Every web page needs the same box.
+Tags go **inside** other tags, like boxes in boxes. The inner one must close **before** the outer one:
 
-Every real page starts with this skeleton. Read the comments, then try changing the `<title>`:
+```html
+<p>Our tea uses <strong>fresh <em>organic</em> ginger</strong>.</p>
+```
+
+```text
+✓ <p> ... <strong> ... <em> ... </em> ... </strong> ... </p>     inner closes first
+✗ <p> ... <strong> ... </p> ... </strong>                         crossed: broken
+```
+
+Some tags have **nothing inside**, so they have no closing tag. They are called **void** (empty) elements:
+
+| Empty tag | What it does |
+|---|---|
+| `<br>` | line break |
+| `<hr>` | a dividing line |
+| `<img>` | an image |
+| `<input>` | a form box |
+| `<meta>`, `<link>` | settings in the head |
+
+```html
+<p>Kavi Tea Kadai<br>Chennai Central</p>
+<hr>
+<p>Open every day</p>
+```
+
+> [!tip]
+> You may see `<br />` with a slash in older code. In HTML both work. Just pick one style.
+
+---
+
+### Lab 1.3 — The Page Skeleton
+
+Every real page starts with this skeleton. Change the `<title>` and look at what you'd see on the browser tab:
 
 ```html
 <!DOCTYPE html>
@@ -68,308 +106,555 @@ Every real page starts with this skeleton. Read the comments, then try changing 
 </html>
 ```
 
-| Line | What it does |
-|---|---|
-| `<!DOCTYPE html>` | "This is a modern HTML page." |
-| `<html lang="en">` | The whole box. `lang` tells screen readers and Google the language. |
-| `<head>` | The label on the outside: page title, settings. **Not shown** on the page. |
-| `<meta charset="UTF-8">` | So Tamil letters, ₹ and emojis show correctly. |
-| `<meta name="viewport" ...>` | So the page fits a phone screen. |
-| `<title>` | The text on the browser tab and in Google results. |
-| `<body>` | Everything the visitor **sees** goes here. |
+| Line | What it does | If you forget it |
+|---|---|---|
+| `<!DOCTYPE html>` | "This is a modern HTML page." | the browser switches to an old, buggy mode |
+| `<html lang="en">` | the whole box, and its language | screen readers may use the wrong voice |
+| `<head>` | information **about** the page, not shown | |
+| `<meta charset="UTF-8">` | Tamil letters, ₹ and emojis show correctly | you see `à®µ` instead of வ |
+| `<meta name="viewport">` | the page fits a phone screen | phones show a tiny zoomed-out page |
+| `<title>` | browser tab text, Google result title, bookmark name | the tab shows the file name |
+| `<body>` | everything the visitor **sees** | |
 
 > [!tip]
-> Tags sit **inside** other tags, like boxes in boxes. Indent the inner ones by 2 spaces so you can see the nesting at a glance.
+> In VS Code, type `!` and press Tab: it writes this whole skeleton for you. Now you know what each line means.
+
+---
+
+### Lab 1.4 — Comments and Whitespace
+
+```html
+<!-- This is a comment. The browser ignores it. Use it for notes to yourself. -->
+<p>Masala     tea
+
+
+   is ready.</p>
+<p>Spaces and new lines inside HTML text become one single space.</p>
+```
+
+| You type | The page shows |
+|---|---|
+| many spaces | one space |
+| Enter (new line) | one space |
+| `<br>` | a new line |
+| a new `<p>` | a new paragraph with space around it |
+| `&nbsp;` | a space that never breaks or collapses |
+
+Some characters have special meaning in HTML, so you write them as **entities**:
+
+| To show | Write |
+|---|---|
+| `<` and `>` | `&lt;` and `&gt;` |
+| `&` | `&amp;` |
+| © | `&copy;` |
 
 > [!ivlothaan]
-> `head` = information **about** the page. `body` = the page itself. You will copy this skeleton for every page you ever make.
+> HTML = text wrapped in labels: `<tag attribute="value">text</tag>`. Tags nest like boxes, some tags are empty, every page uses the same skeleton. That's the whole language. The rest is learning which tags exist.
 
 **→ Challenge: Hello, Kadai**
+
+**→ Challenge: Spot the Bug: The Giant Heading**
 
 ---
 
 ## Chapter 2 — Text: Headings, Paragraphs, Lists
 
 > [!story] The menu board
-> Kavi's menu board has a big title, smaller section titles ("Hot drinks", "Snacks"), lists of items, and a few lines of notes. A web page is built exactly like that.
+> Kavi's menu board has a big title, smaller section titles ("Hot drinks", "Snacks"), lists of items, the address, and a few notes with important words in bold. Every text tag you need is on that board.
 
 **What you will learn in this chapter:**
 
-| Kavi's kadai | HTML idea | Lab |
+| HTML idea | You'll be able to | Lab |
 |---|---|---|
-| Big title, smaller titles | `<h1>` to `<h6>` | 2.1 |
-| Notes, with some words in bold | `<p>`, `<strong>`, `<em>`, `<br>` | 2.2 |
-| The list of items | `<ul>`, `<ol>`, `<li>` | 2.3 |
+| `<h1>`–`<h6>` | give a page a clear outline | 2.1 |
+| `<p>`, `<strong>`, `<em>` and friends | mark up sentences with meaning | 2.2 |
+| `<ul>`, `<ol>`, `<dl>` and nested lists | build menus, steps and FAQs | 2.3 |
+| quotes, code, dates, addresses | use the special text tags real sites use | 2.4 |
 
-### Lab 2.1 — Headings: Big Title, Smaller Titles
+### Lab 2.1 — Headings: The Page's Outline
 
-There are six heading levels. `<h1>` is the most important, `<h6>` the least:
+There are six levels. `<h1>` is the most important, `<h6>` the least:
 
 ```html
 <h1>Kavi Tea Kadai</h1>
 <h2>Hot drinks</h2>
 <h3>Tea</h3>
+<h4>Masala tea</h4>
 <h3>Coffee</h3>
 <h2>Snacks</h2>
+<h3>Medu vada</h3>
 ```
 
-> [!analogy]
-> Headings are like the chapters of a book. One `<h1>` for the book title, `<h2>` for each chapter, `<h3>` for sections inside a chapter.
+That page's outline, the way Google and screen readers see it:
+
+```text
+Kavi Tea Kadai
+├── Hot drinks
+│   ├── Tea
+│   │   └── Masala tea
+│   └── Coffee
+└── Snacks
+    └── Medu vada
+```
+
+| Rule | Why |
+|---|---|
+| one `<h1>` per page | it's the page's title |
+| don't skip levels (`h2` → `h4`) | the outline breaks |
+| pick by **meaning**, not size | size is CSS's job |
 
 > [!mistake]
-> Choosing a heading because of its **size**. Use `<h3>` because it is a sub-section, not because it looks smaller. Size is CSS's job. Google and screen readers use the heading levels as the page's table of contents.
-
-> [!ivlothaan]
-> One `<h1>` per page, then `<h2>`, `<h3>` in order, without skipping levels. That's headings.
+> Using a heading to make text big ("Sale today!" as an `<h1>`), or bold text instead of a heading. Screen reader users jump from heading to heading. Fake headings are invisible to them; real ones are their table of contents.
 
 ---
 
-### Lab 2.2 — Paragraphs and Important Words
+### Lab 2.2 — Sentences with Meaning
 
 ```html
 <p>Our masala tea uses <strong>fresh ginger</strong> and cardamom.</p>
 <p>Best enjoyed <em>hot</em>, with a vada on the side.</p>
-<p>Kavi Tea Kadai<br>12, Wall Tax Road<br>Chennai 600003</p>
+<p>Today's special is <mark>ginger tea</mark>.</p>
+<p>Price: <del>₹15</del> <ins>₹12</ins> <small>(offer ends Sunday)</small></p>
+<p>Water is H<sub>2</sub>O. Area: 20 m<sup>2</sup>.</p>
 ```
 
-| Tag | Meaning |
-|---|---|
-| `<p>` | a paragraph |
-| `<strong>` | important (shown bold) |
-| `<em>` | stressed, as when you say it louder (shown italic) |
-| `<br>` | line break, like pressing Enter in an address. It has no closing tag. |
+| Tag | Meaning | Shown as | Real-world use |
+|---|---|---|---|
+| `<p>` | a paragraph | a block with space around it | all body text |
+| `<strong>` | important | bold | warnings, key words |
+| `<em>` | stressed | italic | "I said *hot*" |
+| `<mark>` | highlighted | yellow background | search matches |
+| `<del>` / `<ins>` | removed / added | struck out / underlined | old price → new price |
+| `<small>` | fine print | smaller | "terms apply", copyright |
+| `<sub>` / `<sup>` | below / above the line | small and low / high | formulas, m², 1st |
+| `<b>` / `<i>` | bold / italic with **no** extra meaning | bold / italic | product names, foreign words |
 
-> [!mistake]
-> Pressing Enter many times in your code does **nothing** on the page. HTML squashes all spaces and new lines into one space. Use a new `<p>` for a new paragraph, and `<br>` only for lines like an address.
+> [!tip]
+> `<strong>` vs `<b>`: both look bold. `<strong>` tells screen readers and Google "this matters". Use `<strong>` when it's important, `<b>` when it's just a style.
 
 ---
 
-### Lab 2.3 — Lists: The Menu
+### Lab 2.3 — Lists
 
-> [!story]
-> A menu has items in no special order. A recipe has steps that **must** go in order. HTML has a list for each.
+Three kinds, and they can go inside each other:
 
 ```html
-<h2>Today's menu</h2>
+<h3>Menu (order doesn't matter)</h3>
 <ul>
-  <li>Masala tea</li>
-  <li>Filter coffee</li>
-  <li>Medu vada</li>
+  <li>Hot drinks
+    <ul>
+      <li>Masala tea</li>
+      <li>Filter coffee</li>
+    </ul>
+  </li>
+  <li>Snacks
+    <ul>
+      <li>Medu vada</li>
+    </ul>
+  </li>
 </ul>
 
-<h2>How Kavi makes tea</h2>
+<h3>Recipe (order matters)</h3>
 <ol>
   <li>Boil water with ginger</li>
   <li>Add tea powder</li>
   <li>Add milk and sugar</li>
-  <li>Strain and serve</li>
 </ol>
+
+<h3>FAQ (a term and its answer)</h3>
+<dl>
+  <dt>Do you deliver?</dt>
+  <dd>Yes, within 1 km.</dd>
+  <dt>Sugar-free?</dt>
+  <dd>Yes, just ask.</dd>
+</dl>
 ```
 
-> [!analogy]
-> - `<ul>` = **u**nordered list: bullet points.
-> - `<ol>` = **o**rdered list: numbers 1, 2, 3.
-> - `<li>` = one **l**ist **i**tem. It always lives inside a `<ul>` or `<ol>`.
+| List | Use it for | Real-world examples |
+|---|---|---|
+| `<ul>` + `<li>` | items in no special order | nav menus, product lists, tags, search results |
+| `<ol>` + `<li>` | steps or rankings | recipes, instructions, top-10 lists |
+| `<dl>` + `<dt>` + `<dd>` | a term and its description | FAQs, glossaries, product specs |
+| a list inside an `<li>` | sub-items | dropdown menus, categories |
+
+`<ol>` has handy attributes: `start="5"` starts at 5, `reversed` counts down, `type="a"` uses a, b, c.
+
+> [!mistake]
+> Putting the inner list **after** `</li>`. The nested `<ul>` must sit **inside** the parent `<li>`, before it closes. And `<li>` can only live directly inside a `<ul>` or `<ol>`.
+
+---
+
+### Lab 2.4 — Special Text Tags
+
+```html
+<blockquote cite="https://example.com/review">
+  <p>"The best ginger tea in Chennai."</p>
+</blockquote>
+<p>— a review in <cite>The Food Diary</cite></p>
+
+<p>Open since <time datetime="2015-06-01">June 2015</time>.</p>
+<p>Press <kbd>Ctrl</kbd> + <kbd>S</kbd> to save. Run <code>npm start</code>.</p>
+
+<pre>
+  Tea    ₹12
+  Coffee ₹15
+</pre>
+
+<address>
+  Kavi Tea Kadai<br>
+  12, Wall Tax Road, Chennai 600003<br>
+  <a href="tel:+919800000000">+91 98000 00000</a>
+</address>
+
+<p><abbr title="Goods and Services Tax">GST</abbr> included.</p>
+```
+
+| Tag | Use it for |
+|---|---|
+| `<blockquote>` / `<q>` | a long quote / a short quote inside a sentence |
+| `<cite>` | the title of a book, article or film |
+| `<time datetime="...">` | dates and times machines can read (Google shows them in results) |
+| `<code>`, `<kbd>` | code, and keys to press |
+| `<pre>` | text shown **exactly** as typed, spaces and lines kept |
+| `<address>` | contact details for the page or business |
+| `<abbr title>` | an abbreviation with its full form on hover |
+| `<hr>` | a change of topic |
 
 > [!ivlothaan]
-> Order doesn't matter? `<ul>`. Order matters? `<ol>`. Each item is an `<li>`. Website menus, shopping carts and search results are all lists.
+> Headings for the outline, `<p>` for sentences, `<strong>`/`<em>` for meaning, `<ul>`/`<ol>`/`<dl>` for lists, and a special tag for quotes, dates, code and addresses. That's every piece of text on the web.
 
 **→ Challenge: The Menu Board**
 
 **→ Challenge: Tea Recipe Steps**
 
+**→ Challenge: Menu with Sections**
+
 ---
 
-## Chapter 3 — Links and Images
+## Chapter 3 — Links, Images and Media
 
 > [!story] "Where are you?"
-> Customers want directions, a phone number to call, and a photo of the kadai. Links take people somewhere. Images show them something.
+> Customers want directions, a phone number to tap, a photo of the kadai, and maybe a video of Kavi pulling tea from a height. Links take people somewhere. Images and media show them something.
 
 **What you will learn in this chapter:**
 
-| Kavi's kadai | HTML idea | Lab |
+| HTML idea | You'll be able to | Lab |
 |---|---|---|
-| "Go here" signs | `<a href>` links | 3.1 |
-| A photo of the shop | `<img src alt>` | 3.2 |
+| `<a href>` in all its forms | link to sites, pages, sections, phone, email, downloads | 3.1 |
+| `<img>`, `<figure>`, `<picture>` | show images that are fast, accessible and sharp | 3.2 |
+| `<video>`, `<audio>`, `<iframe>` | add video, sound, maps and YouTube | 3.3 |
 
-### Lab 3.1 — Links: `<a href>`
-
-`href` says **where** the link goes. The text between the tags is what people click:
+### Lab 3.1 — Links: Every Kind
 
 ```html
 <p><a href="https://www.google.com/maps/search/Chennai+Central">Find us on the map</a></p>
-<p><a href="tel:+919800000000">Call Kavi</a></p>
-<p><a href="mailto:kavi@example.com">Email us</a></p>
+<p><a href="about.html">About Kavi</a> · <a href="../index.html">Home</a></p>
 <p><a href="#menu">Jump to the menu</a></p>
+<p><a href="tel:+919800000000">Call Kavi</a> · <a href="mailto:kavi@example.com?subject=Order">Email an order</a></p>
+<p><a href="https://wa.me/919800000000">Chat on WhatsApp</a></p>
+<p><a href="menu.pdf" download>Download the menu (PDF)</a></p>
+<p><a href="https://www.instagram.com" target="_blank" rel="noopener">Instagram (new tab)</a></p>
 <h2 id="menu">Menu</h2>
 ```
 
-| `href` starts with | It goes to |
+| `href=` | Goes to | Real-world use |
+|---|---|---|
+| `https://...` | another website (an **absolute** URL) | partners, social media |
+| `about.html`, `../index.html` | a page on **your** site (a **relative** path; `..` = one folder up) | site navigation |
+| `#menu` | the element with `id="menu"` on this page | "back to top", table of contents |
+| `about.html#team` | a part of another page | deep links |
+| `tel:` / `mailto:` | phone dialler / email app | contact buttons |
+| `https://wa.me/91...` | a WhatsApp chat | Indian small businesses everywhere |
+
+| Extra attribute | Does |
 |---|---|
-| `https://` | another website |
-| `/about.html` | another page on **your** site |
-| `#menu` | the part of this page with `id="menu"` |
-| `tel:` / `mailto:` | phone call / email app |
-
-To open a link in a new tab, add `target="_blank"` **and** `rel="noopener"` (that second one keeps your page safe from the other site):
-
-```html
-<a href="https://www.google.com/maps" target="_blank" rel="noopener">Open the map in a new tab</a>
-```
+| `target="_blank"` | opens a new tab |
+| `rel="noopener"` | with `_blank`: keeps your page safe from the other site |
+| `download` | downloads the file instead of opening it |
+| `title` | a tooltip |
 
 > [!mistake]
-> Link text like "click here" tells nobody anything. Screen reader users often jump from link to link, so they hear "click here, click here, click here". Write what the link **does**: "Find us on the map".
-
-> [!ivlothaan]
-> `<a href="where">what to click</a>`. That's a link, and links are the "web" in World Wide Web.
-
-**→ Challenge: Find Us**
+> Link text like "click here" or "read more". Screen reader users often list all links on a page, and hear "click here, click here, read more". Write what the link **does**: "Download the menu (PDF)".
 
 ---
 
-### Lab 3.2 — Images: `<img>`
+### Lab 3.2 — Images
 
-`src` is the image file. `alt` is a text description, read aloud to blind visitors and shown if the image fails to load:
+`src` is the file. `alt` describes it for people who can't see it, and is shown if the file fails:
 
 ```html
 <img src="lessons/img/tea.svg" alt="A glass of masala tea" width="160" height="120">
 <img src="missing-photo.jpg" alt="Kavi pouring tea at the kadai counter">
-```
 
-The second image file does not exist, so the browser shows its `alt` text instead. That is exactly what a blind visitor "sees".
-
-Wrap an image in `<figure>` to give it a caption:
-
-```html
 <figure>
-  <img src="lessons/img/kadai.svg" alt="The kadai counter with its green board and striped awning" width="320">
+  <img src="lessons/img/kadai.svg" alt="The kadai counter with a green board and striped awning" width="280" loading="lazy">
   <figcaption>Our kadai near Chennai Central.</figcaption>
 </figure>
 ```
 
+| Attribute | Why |
+|---|---|
+| `alt` | **always**. Describe what matters. Decorative image? `alt=""` so screen readers skip it. |
+| `width` + `height` | the browser saves the space, so the page doesn't jump while loading |
+| `loading="lazy"` | only loads when you scroll near it: faster pages |
+| `srcset` + `sizes` | different file sizes for phone and laptop |
+
+Serving the right image for each screen:
+
+```html
+<picture>
+  <source srcset="kadai.avif" type="image/avif">
+  <source srcset="kadai.webp" type="image/webp">
+  <img src="lessons/img/kadai.svg" alt="The kadai counter" width="240">
+</picture>
+```
+
+The browser picks the first format it supports (AVIF and WebP are much smaller than JPG), and falls back to `<img>`.
+
+| Format | Best for |
+|---|---|
+| `.jpg` | photos |
+| `.png` | screenshots, images that need transparency |
+| `.svg` | logos, icons, drawings: sharp at any size |
+| `.webp` / `.avif` | modern smaller versions of photos |
+
 > [!mistake]
-> `alt="image"` or `alt="photo.jpg"` is useless. Describe what matters: `alt="Kavi pouring tea at the counter"`. For a purely decorative image, use an empty `alt=""` so screen readers skip it.
+> `alt="image"`, `alt="photo.jpg"` or `alt="picture of tea"`. Screen readers already say "image". Just describe it: `alt="Masala tea in a glass"`.
+
+---
+
+### Lab 3.3 — Video, Audio and Embeds
+
+```html
+<video controls width="320" poster="lessons/img/kadai.svg">
+  <source src="tea-pull.mp4" type="video/mp4">
+  Your browser can't play this video.
+</video>
+
+<audio controls src="kadai-song.mp3"></audio>
+
+<iframe
+  src="https://www.openstreetmap.org/export/embed.html?bbox=80.27%2C13.08%2C80.28%2C13.09"
+  width="320" height="200" title="Map to Kavi Tea Kadai" loading="lazy"></iframe>
+```
+
+| Tag / attribute | Use it for |
+|---|---|
+| `<video controls>` | your own video, with play and pause buttons |
+| `autoplay muted loop playsinline` | a silent background video (browsers only autoplay **muted** video) |
+| `poster="..."` | the picture shown before the video plays |
+| `<audio controls>` | sound and podcasts |
+| `<iframe src title>` | another page inside yours: YouTube, Google Maps, forms |
+
+> [!tip]
+> YouTube and Google Maps give you a ready `<iframe>` code under **Share → Embed**. Always add a `title` so screen readers can say what the frame is.
 
 > [!ivlothaan]
-> `<img src="file" alt="what it shows">`. No closing tag. Always write `alt`. Add `width` and `height` so the page does not jump while the image loads.
+> `<a href>` for going somewhere (sites, pages, sections, phone, WhatsApp, downloads). `<img alt>` for pictures, with width, height and lazy loading. `<video>`, `<audio>` and `<iframe>` for everything that moves or plays.
+
+**→ Challenge: Find Us**
 
 **→ Challenge: Shop Photo**
+
+**→ Challenge: Jump Links**
 
 ---
 
 ## Chapter 4 — Tables
 
 > [!story] The price list
-> Some information is a grid: items down the side, sizes across the top. That's a table.
+> Kavi's price list is a grid: items down the side, sizes across the top, a total at the bottom, and one row where a combo spans two columns. That's a table.
 
 **What you will learn in this chapter:**
 
-| Kavi's kadai | HTML idea | Lab |
+| HTML idea | You'll be able to | Lab |
 |---|---|---|
-| The price grid | `<table>`, `<tr>`, `<th>`, `<td>` | 4.1 |
+| `<table>`, `<tr>`, `<th>`, `<td>` | build any data grid | 4.1 |
+| `<thead>`, `<tbody>`, `<tfoot>`, `<caption>`, `scope` | make tables clear for everyone | 4.2 |
+| `colspan`, `rowspan` | merge cells | 4.3 |
 
 ### Lab 4.1 — Rows and Cells
 
 ```html
-<table>
-  <caption>Kavi's price list</caption>
-  <thead>
-    <tr>
-      <th>Item</th>
-      <th>Small</th>
-      <th>Large</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>Masala tea</td>
-      <td>₹12</td>
-      <td>₹20</td>
-    </tr>
-    <tr>
-      <td>Filter coffee</td>
-      <td>₹15</td>
-      <td>₹25</td>
-    </tr>
-  </tbody>
+<table border="1">
+  <tr>
+    <th>Item</th>
+    <th>Small</th>
+    <th>Large</th>
+  </tr>
+  <tr>
+    <td>Masala tea</td>
+    <td>₹12</td>
+    <td>₹20</td>
+  </tr>
+  <tr>
+    <td>Filter coffee</td>
+    <td>₹15</td>
+    <td>₹25</td>
+  </tr>
 </table>
 ```
 
-> [!analogy]
-> - `<tr>` = a **t**able **r**ow, one line of the grid.
-> - `<th>` = a **h**eader cell ("Item", "Small").
-> - `<td>` = a normal **d**ata cell.
-> - `<thead>` / `<tbody>` = the top part and the main part.
-> - `<caption>` = the table's title.
+| Tag | Means |
+|---|---|
+| `<table>` | the whole grid |
+| `<tr>` | one **t**able **r**ow |
+| `<th>` | a **h**eader cell (bold and centred by default) |
+| `<td>` | a normal **d**ata cell |
+
+A table is built **row by row**: each `<tr>` holds its cells from left to right.
+
+---
+
+### Lab 4.2 — A Clear, Accessible Table
+
+```html
+<table border="1">
+  <caption>Kavi's price list</caption>
+  <thead>
+    <tr><th scope="col">Item</th><th scope="col">Small</th><th scope="col">Large</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">Masala tea</th><td>₹12</td><td>₹20</td></tr>
+    <tr><th scope="row">Filter coffee</th><td>₹15</td><td>₹25</td></tr>
+  </tbody>
+  <tfoot>
+    <tr><th scope="row">Cheapest</th><td>₹12</td><td>₹20</td></tr>
+  </tfoot>
+</table>
+```
+
+| Part | Why |
+|---|---|
+| `<caption>` | the table's title, read first by screen readers |
+| `<thead>` / `<tbody>` / `<tfoot>` | header, body and summary rows. Long tables can repeat the header on every printed page. |
+| `scope="col"` / `scope="row"` | says whether a header labels a column or a row. Mani's screen reader then reads "Large, Filter coffee, ₹25". |
+
+---
+
+### Lab 4.3 — Merging Cells
+
+```html
+<table border="1">
+  <tr><th>Item</th><th>Small</th><th>Large</th></tr>
+  <tr><td>Masala tea</td><td>₹12</td><td>₹20</td></tr>
+  <tr><td>Tea + vada combo</td><td colspan="2">₹25 (one size)</td></tr>
+  <tr><td rowspan="2">Coffee</td><td>₹15</td><td>₹25</td></tr>
+  <tr><td colspan="2">Iced: ₹30</td></tr>
+</table>
+```
+
+| Attribute | Does | Real-world use |
+|---|---|---|
+| `colspan="2"` | one cell as wide as 2 columns | "one price for all sizes", totals |
+| `rowspan="2"` | one cell as tall as 2 rows | a group name next to several rows, timetables |
 
 > [!mistake]
-> Using tables to arrange a page layout (sidebar on the left, content on the right). That was common in 2005. Today tables are only for **data in a grid**. Layout is CSS's job.
+> Using tables for page layout (sidebar on the left, content on the right). That was 2005. Tables are only for **data in a grid**: prices, timetables, marks, comparisons. Layout is CSS's job (flexbox and grid).
 
 > [!ivlothaan]
-> Table → rows (`<tr>`) → cells (`<th>` for headings, `<td>` for data). That's every table on the internet.
+> Table → rows (`tr`) → cells (`th` for headers, `td` for data). Add `caption`, `thead`/`tbody` and `scope` so everyone understands it. Merge with `colspan` and `rowspan`.
 
 **→ Challenge: Price Table**
+
+**→ Challenge: Spot the Bug: Fake Headers**
 
 ---
 
 ## Chapter 5 — Page Layout With Meaning
 
 > [!story] Shelves with labels
-> Kavi's shop has zones: the signboard on top, the menu wall, the counter in the middle, the address painted at the bottom. A good web page has the same zones, and HTML has a tag for each one.
+> Kavi's shop has zones: the signboard on top, the menu wall, the counter, a notice board on the side, and the address painted at the bottom. A web page has the same zones, and HTML has a tag for each one.
 
 **What you will learn in this chapter:**
 
-| Kavi's kadai | HTML idea | Lab |
+| HTML idea | You'll be able to | Lab |
 |---|---|---|
-| The signboard and menu bar | `<header>`, `<nav>` | 5.1 |
-| The counter: the main thing | `<main>`, `<section>`, `<article>` | 5.1 |
-| The address painted below | `<footer>` | 5.1 |
-| Boxes with no meaning | `<div>`, `<span>` | 5.2 |
+| `header`, `nav`, `main`, `footer` | mark the big zones of any page | 5.1 |
+| `section`, `article`, `aside` | split the content into meaningful parts | 5.2 |
+| `div`, `span` | add plain boxes for styling | 5.3 |
 
-### Lab 5.1 — The Zones of a Page
+### Lab 5.1 — The Big Zones
 
 ```html
 <header>
   <h1>Kavi Tea Kadai</h1>
   <nav>
-    <a href="#menu">Menu</a> |
-    <a href="#visit">Visit us</a>
+    <ul>
+      <li><a href="#menu">Menu</a></li>
+      <li><a href="#visit">Visit us</a></li>
+    </ul>
   </nav>
 </header>
 
 <main>
-  <section id="menu">
-    <h2>Menu</h2>
-    <p>Masala tea, filter coffee, vada.</p>
-  </section>
-  <article>
-    <h2>Why our ginger tea is famous</h2>
-    <p>Kavi crushes fresh ginger for every pot...</p>
-  </article>
+  <h2 id="menu">Menu</h2>
+  <p>Masala tea, filter coffee, vada.</p>
 </main>
 
 <footer>
   <p id="visit">12, Wall Tax Road, Chennai. Open 6 AM to 10 PM.</p>
+  <p><small>&copy; 2026 Kavi Tea Kadai</small></p>
 </footer>
 ```
 
-| Tag | Use it for |
-|---|---|
-| `<header>` | the top of the page: logo, title |
-| `<nav>` | the main menu of links |
-| `<main>` | the main content. **Only one** per page. |
-| `<section>` | a group of related content with its own heading |
-| `<article>` | something that makes sense on its own: a blog post, a review |
-| `<footer>` | the bottom: address, copyright |
+```text
+┌────────────── header ──────────────┐
+│  h1 title          nav: links       │
+├─────────────── main ───────────────┤
+│  the content of THIS page           │
+├────────────── footer ──────────────┤
+│  address, copyright, small links    │
+└────────────────────────────────────┘
+```
 
-> [!analogy]
-> These tags look exactly like `<div>` on screen. The difference is for **readers who can't see**: Google, screen readers, AI tools. A screen reader user can say "jump to main" and skip the menu.
+| Tag | Use it for | Rule |
+|---|---|---|
+| `<header>` | logo, title, maybe the nav | can also be the top of an article |
+| `<nav>` | the main group of navigation links | not every link group, just the main ones |
+| `<main>` | the content unique to this page | **only one** per page |
+| `<footer>` | address, copyright, extra links | can also be the bottom of an article |
 
 ---
 
-### Lab 5.2 — `<div>` and `<span>`: Plain Boxes
+### Lab 5.2 — Sections, Articles and Asides
 
-Sometimes you need a box only so CSS can style it. Use `<div>` for a block and `<span>` for a few words inside a line:
+```html
+<main>
+  <section>
+    <h2>Menu</h2>
+    <p>Tea, coffee, vada.</p>
+  </section>
+
+  <article>
+    <header>
+      <h2>Why our ginger tea is famous</h2>
+      <p>By Kavi · <time datetime="2026-12-01">1 Dec 2026</time></p>
+    </header>
+    <p>Kavi crushes fresh ginger for every pot...</p>
+  </article>
+
+  <aside>
+    <h3>Did you know?</h3>
+    <p>Chennai drinks more filter coffee than tea!</p>
+  </aside>
+</main>
+```
+
+| Tag | Ask yourself | Real-world examples |
+|---|---|---|
+| `<section>` | "Is this one topic of the page, with its own heading?" | menu, reviews, contact |
+| `<article>` | "Would it still make sense copied to another site?" | blog posts, news, product cards, comments |
+| `<aside>` | "Is it extra, related, but not the main story?" | tips, ads, "related posts" |
+
+> [!analogy]
+> On screen, these tags look exactly like plain boxes. The difference is for **readers who can't see the layout**: screen readers ("jump to main"), Google (which part is the article), and AI tools that read your page.
+
+---
+
+### Lab 5.3 — `<div>` and `<span>`: Plain Boxes
+
+When **no** meaningful tag fits and you need a box only for styling, use `<div>` (a block) or `<span>` (a few words inside a line):
 
 ```html
 <div class="offer">
@@ -377,203 +662,356 @@ Sometimes you need a box only so CSS can style it. Use `<div>` for a block and `
 </div>
 ```
 
+| Block elements (start on a new line, full width) | Inline elements (stay inside the line) |
+|---|---|
+| `div`, `p`, `h1`–`h6`, `ul`, `li`, `section`, `table`, `form` | `span`, `a`, `strong`, `em`, `img`, `code`, `input` |
+
 > [!mistake]
-> "Div soup": a page made only of `<div>`s. It works, but nobody (and no tool) can tell the header from the menu. Use a meaningful tag when one exists. Use `<div>` when none fits.
+> "Div soup": a page made only of `<div>`s. It works, but nobody and no tool can tell the header from the menu. Use a meaningful tag when one exists, `<div>` when none fits.
 
 > [!ivlothaan]
-> `header`, `nav`, `main`, `section`, `article`, `footer` describe **what** a zone is. `div` and `span` are plain boxes for styling. Meaning first, boxes second.
+> `header`, `nav`, `main`, `footer` for the big zones. `section`, `article`, `aside` for the parts. `div` and `span` only for styling. Meaning first, boxes second.
 
 **→ Challenge: Page Zones**
+
+**→ Challenge: Blog Post Card**
 
 ---
 
 ## Chapter 6 — Forms: Taking Orders
 
 > [!story] The order slip
-> Kavi wants customers to order online: name, phone, which drink, how many, and a "Place order" button. That's a form.
+> Kavi wants customers to order online: name, phone, which drink, size, extras, a note, a pickup time, and a "Place order" button. Every login, signup, search box and checkout on the internet is built from the same pieces.
 
 **What you will learn in this chapter:**
 
-| Kavi's kadai | HTML idea | Lab |
+| HTML idea | You'll be able to | Lab |
 |---|---|---|
-| Boxes to write in | `<input>`, `<label>` | 6.1 |
-| Pick one drink | `<select>`, radio buttons | 6.2 |
-| Extras: sugar? ginger? | checkboxes | 6.2 |
-| "Place order" | `<button>`, `required` | 6.3 |
+| `<input>` types and `<label>` | collect any kind of value | 6.1 |
+| `select`, radios, checkboxes, `textarea` | offer choices and long text | 6.2 |
+| `required`, `pattern`, `min`/`max` | let the browser check answers | 6.3 |
+| `form`, `name`, `fieldset`, buttons | group the form and send it | 6.4 |
 
 ### Lab 6.1 — Inputs and Labels
 
-Every input needs a `<label>`. The label's `for` must match the input's `id`. Then clicking the label puts the cursor in the box, and screen readers read the label aloud:
+Every input needs a `<label>`. The label's `for` matches the input's `id`. Click a label: the cursor jumps into its box.
 
 ```html
-<form>
-  <label for="name">Your name</label>
-  <input id="name" name="name" type="text">
+<label for="name">Your name</label>
+<input id="name" type="text" placeholder="Mani">
 
-  <label for="phone">Phone</label>
-  <input id="phone" name="phone" type="tel">
+<label for="email">Email</label>
+<input id="email" type="email">
 
-  <label for="cups">How many cups?</label>
-  <input id="cups" name="cups" type="number" min="1" max="20" value="1">
-</form>
+<label for="phone">Phone</label>
+<input id="phone" type="tel">
+
+<label for="cups">Cups</label>
+<input id="cups" type="number" min="1" max="20" value="1">
+
+<label for="when">Pickup time</label>
+<input id="when" type="time">
+
+<label for="day">Date</label>
+<input id="day" type="date">
+
+<label for="pw">Password</label>
+<input id="pw" type="password">
+
+<label for="q">Search menu</label>
+<input id="q" type="search">
+
+<label for="sugar">Sugar level</label>
+<input id="sugar" type="range" min="0" max="3">
+
+<label for="fav">Favourite colour</label>
+<input id="fav" type="color">
 ```
 
-| `type=` | Gives you |
-|---|---|
-| `text` | normal text box |
-| `email` | checks there's an @, email keyboard on phones |
-| `tel` | number keypad on phones |
-| `number` | up/down arrows, `min` and `max` |
-| `date` | a date picker |
+| `type=` | Gives you | Real-world use |
+|---|---|---|
+| `text` | a normal box | names, addresses |
+| `email` | checks for an @; email keyboard on phones | signups |
+| `tel` | number pad on phones | phone numbers, OTP |
+| `number` | arrows, `min`, `max`, `step` | quantities |
+| `password` | hides what you type | logins |
+| `search` | a box with a clear (×) button | search bars |
+| `date`, `time`, `datetime-local` | a picker | bookings |
+| `range` | a slider | sugar level, volume, price filter |
+| `color`, `file`, `url` | colour picker, file upload, web address | profile settings, uploads |
+
+Two ways to connect a label:
+
+```html
+<label for="name2">Name</label> <input id="name2">   <!-- for + id -->
+<label>Name <input></label>                       <!-- input inside the label -->
+```
 
 > [!mistake]
-> A `<p>Name</p>` above an input looks the same, but it is **not connected**. Blind users hear "edit text, blank" and don't know what to type. Always use `<label for="...">`.
+> Using `placeholder` instead of a label. The hint disappears as soon as you type, so people forget what the box was for, and many screen readers don't read it. A placeholder is an **example**, not a label.
 
 ---
 
-### Lab 6.2 — Choices: Dropdowns, Radios, Checkboxes
+### Lab 6.2 — Choices and Long Text
 
 ```html
 <label for="drink">Drink</label>
 <select id="drink" name="drink">
-  <option value="tea">Masala tea</option>
-  <option value="coffee">Filter coffee</option>
+  <optgroup label="Hot">
+    <option value="tea">Masala tea</option>
+    <option value="coffee" selected>Filter coffee</option>
+  </optgroup>
+  <optgroup label="Cold">
+    <option value="rose">Rose milk</option>
+  </optgroup>
 </select>
 
-<p>Size:</p>
-<label><input type="radio" name="size" value="small" checked> Small</label>
-<label><input type="radio" name="size" value="large"> Large</label>
+<fieldset>
+  <legend>Size</legend>
+  <label><input type="radio" name="size" value="small" checked> Small</label>
+  <label><input type="radio" name="size" value="large"> Large</label>
+</fieldset>
 
-<p>Extras:</p>
-<label><input type="checkbox" name="extra" value="ginger"> Extra ginger</label>
-<label><input type="checkbox" name="extra" value="nosugar"> No sugar</label>
+<fieldset>
+  <legend>Extras</legend>
+  <label><input type="checkbox" name="extra" value="ginger"> Extra ginger</label>
+  <label><input type="checkbox" name="extra" value="nosugar"> No sugar</label>
+</fieldset>
+
+<label for="note">Note for Kavi</label>
+<textarea id="note" name="note" rows="3" placeholder="Less milk please"></textarea>
+
+<label for="snack">Snack</label>
+<input id="snack" list="snacks">
+<datalist id="snacks"><option value="Medu vada"><option value="Samosa"><option value="Biscuit"></datalist>
 ```
 
-> [!analogy]
-> - **Radio buttons** = pick **one** (like a radio: one station at a time). They belong together because they share the same `name`.
-> - **Checkboxes** = pick **any number**.
-> - **Select** = a dropdown when there are many options.
+| Control | Use when | Example |
+|---|---|---|
+| radio buttons (same `name`) | pick **exactly one**, few options | size, delivery or pickup |
+| checkboxes | pick **any number** | extras, "I agree", filters |
+| `<select>` | pick one from **many** options | state, drink |
+| `<select multiple>` | pick many from a long list (rarely friendly) | |
+| `<textarea>` | long text over several lines | notes, reviews, messages |
+| `<datalist>` | a text box with suggestions | city, snack search |
+| `<fieldset>` + `<legend>` | a group of related controls with a title | "Size", "Delivery address" |
+
+> [!tip]
+> `checked` (radio, checkbox) and `selected` (option) set the default choice.
 
 ---
 
-### Lab 6.3 — Sending the Order
+### Lab 6.3 — Let the Browser Check Answers
+
+Press **Place order** with empty or wrong values: the browser stops you and explains why.
+
+```html
+<form>
+  <label for="n">Name</label>
+  <input id="n" name="name" required minlength="2">
+
+  <label for="p">Phone (10 digits)</label>
+  <input id="p" name="phone" type="tel" required pattern="[0-9]{10}" title="10 digits, no spaces">
+
+  <label for="c">Cups (1–20)</label>
+  <input id="c" name="cups" type="number" min="1" max="20" required>
+
+  <button>Place order</button>
+</form>
+```
+
+| Attribute | Means |
+|---|---|
+| `required` | can't be empty |
+| `minlength` / `maxlength` | text length limits |
+| `min` / `max` / `step` | number and date limits |
+| `pattern="[0-9]{10}"` | must match this pattern (a regular expression) |
+| `type="email"` / `"url"` | must look like an email / web address |
+| `title` | the hint shown when the pattern fails |
+| `autocomplete="tel"` | the phone offers to fill it in |
+
+> [!mistake]
+> Thinking browser checks are security. Anyone can turn them off. They help honest visitors; the **server** must check everything again (you'll do that in the backend tracks).
+
+---
+
+### Lab 6.4 — Sending the Form
 
 ```html
 <form action="/order" method="post">
   <label for="cname">Name</label>
   <input id="cname" name="name" required>
-
-  <label for="cphone">Phone</label>
-  <input id="cphone" name="phone" type="tel" required pattern="[0-9]{10}">
+  <input type="hidden" name="shop" value="central">
 
   <button type="submit">Place order</button>
+  <button type="reset">Clear</button>
+  <button type="button">Just a button (JavaScript uses it)</button>
 </form>
 ```
 
-Press the button with the boxes empty: the browser stops you. `required` means "can't be empty", and `pattern` means "must look like this" (here: 10 digits).
-
-> [!tip]
-> Browser checks help the visitor, but they are **not security**. Anyone can skip them. The server must check everything again. You will see that in the backend tracks.
+| Part | Does |
+|---|---|
+| `action="/order"` | where the data is sent |
+| `method="get"` | data goes in the URL (`?q=tea`): good for **search** and filters, can be bookmarked |
+| `method="post"` | data goes hidden in the request: for **orders, logins, signups** |
+| `name="..."` | the key that is sent. **No `name`, not sent!** |
+| `type="hidden"` | a value the visitor doesn't see |
+| `button type="submit"` | sends (the default for a button in a form) |
+| `type="reset"` / `type="button"` | clears the form / does nothing until JavaScript says so |
 
 > [!ivlothaan]
-> `<form>` holds the inputs. Each input gets a `<label>`, a `name` (the key that is sent) and a `type`. `<button type="submit">` sends it. That's every login, signup and checkout page.
+> `<form>` holds the fields. Each field gets a `<label>`, a `name` and the right `type`. Add `required`, `pattern`, `min`/`max` to help people. `method="post"` for orders, `get` for search. That's every form on the internet.
 
 **→ Challenge: Order Form**
+
+**→ Challenge: Phone Number Rules**
 
 ---
 
 ## Chapter 7 — Good Habits: Pages Everyone Can Use
 
 > [!story] Kavi's regular customer, Mani
-> Mani is blind and orders tea every day using a screen reader that reads pages aloud. When the website was badly built, Mani couldn't order. Good HTML is how you make sure **everyone** can use your page, and it also makes Google and AI tools understand it better.
+> Mani is blind and orders tea every day with a screen reader that reads pages aloud. When the website was badly built, Mani couldn't order. Good HTML makes sure **everyone** can use your page, and it also helps Google, link previews and AI tools understand it.
 
 **What you will learn in this chapter:**
 
-| Kavi's kadai | HTML idea | Lab |
+| HTML idea | You'll be able to | Lab |
 |---|---|---|
-| Mani's checklist | `alt`, labels, `lang`, headings, real buttons | 7.1 |
-| Built-in handy tags | `<details>`, `<dialog>`, `data-*` | 7.2 |
-| How the page looks when shared on WhatsApp | `<meta>` and Open Graph | 7.3 |
+| accessibility basics | make pages work for blind and keyboard users | 7.1 |
+| ARIA, only when needed | label things HTML can't | 7.2 |
+| `details`, `dialog`, `data-*` | use built-in widgets | 7.3 |
+| meta tags and Open Graph | look good in Google and WhatsApp | 7.4 |
 
 ### Lab 7.1 — Mani's Checklist
 
-| Check | Why |
-|---|---|
-| `<html lang="en">` | the screen reader uses the right voice |
-| every `<img>` has `alt` | Mani hears what the photo shows |
-| every input has a `<label>` | Mani knows what to type |
-| headings in order | Mani jumps through the page by headings |
-| `<button>` for actions, `<a>` for links | keyboards and screen readers know how to use them |
-| link text says where it goes | no "click here" |
+| Check | Why | How |
+|---|---|---|
+| page language | the right voice | `<html lang="en">` |
+| image descriptions | Mani hears what the photo shows | `alt="..."` |
+| labels on every input | Mani knows what to type | `<label for>` |
+| headings in order | Mani jumps through the page by headings | `h1` → `h2` → `h3` |
+| real buttons and links | they work with Tab and Enter | `<button>`, `<a href>` |
+| link text that makes sense alone | no "click here" | "Download the menu" |
+| keyboard works everywhere | some people can't use a mouse | press Tab through your page |
 
 ```html
-<!-- ✗ Looks fine, but Mani can't use it -->
+<!-- ✗ Looks fine, but Mani and keyboard users can't use it -->
 <div onclick="order()">Order now</div>
 
 <!-- ✓ Works with mouse, keyboard and screen reader -->
 <button type="button">Order now</button>
 ```
 
-> [!ivlothaan]
-> Use the right tag and it works for everyone, for free. Most accessibility is just **not using a `<div>` where a real tag exists**.
+| Use `<a href>` when | Use `<button>` when |
+|---|---|
+| it **goes** somewhere (another page, a section) | it **does** something (add to cart, open menu, submit) |
 
-**→ Challenge: Fix the Page for Mani**
+> [!try]
+> Click in the preview below and press **Tab** a few times: the focus moves between the real link and button, and skips the fake `<div>` button.
+
+```html
+<a href="#menu">Menu</a>
+<div onclick="alert('hi')">Fake button</div>
+<button type="button">Real button</button>
+```
 
 ---
 
-### Lab 7.2 — Handy Built-in Tags
+### Lab 7.2 — ARIA: Only When HTML Isn't Enough
 
-A question-and-answer box that opens and closes, with no JavaScript:
+ARIA attributes add information for screen readers. **The first rule of ARIA: don't use it if a normal tag does the job.** It's for the cases HTML can't express:
+
+```html
+<button type="button" aria-label="Close">✕</button>
+<button type="button" aria-expanded="false" aria-controls="menu-list">☰ Menu</button>
+<p id="err" role="alert">Phone number must have 10 digits.</p>
+<input id="ph" aria-describedby="err">
+<span aria-hidden="true">☕</span> Fresh tea
+```
+
+| Attribute | Use it for |
+|---|---|
+| `aria-label="Close"` | a button with only an icon (✕, ☰, 🔍) |
+| `aria-expanded` | says if a menu or accordion is open |
+| `aria-describedby="id"` | links an input to its help or error text |
+| `role="alert"` | reads a message aloud as soon as it appears |
+| `aria-hidden="true"` | hides decoration (emojis, icons) from screen readers |
+
+---
+
+### Lab 7.3 — Built-in Widgets
 
 ```html
 <details>
   <summary>Do you have sugar-free tea?</summary>
   <p>Yes! Ask for "no sugar" or tick the box when you order online.</p>
 </details>
-<details>
+<details open>
   <summary>Do you deliver?</summary>
   <p>Within 1 km of Chennai Central, 7 AM to 9 PM.</p>
 </details>
-```
 
-Extra information for your own scripts goes in `data-*` attributes. You will use them in JavaScript later:
+<p>Order progress: <progress value="2" max="4">2 of 4</progress></p>
+<p>Shop busy level: <meter value="0.7">70%</meter></p>
 
-```html
 <button type="button" data-item="tea" data-price="12">Add masala tea</button>
 ```
 
+| Tag / attribute | Use it for |
+|---|---|
+| `<details>` + `<summary>` | FAQ items and "show more" boxes, no JavaScript |
+| `<dialog>` | pop-up boxes (opened with a little JavaScript) |
+| `<progress>` | progress of a task (upload, steps) |
+| `<meter>` | a level within a range (battery, rating) |
+| `data-*` | your own extra info for JavaScript (`data-price="12"`) |
+
 ---
 
-### Lab 7.3 — How Your Page Looks When Shared
+### Lab 7.4 — Google and Link Previews
 
-When someone shares your link on WhatsApp, the preview card (title, description, picture) comes from `<meta>` tags in the `<head>`:
+When someone shares your link on WhatsApp, the preview card (title, description, picture) comes from tags in the `<head>`:
 
 ```html
 <head>
-  <title>Kavi Tea Kadai, Chennai</title>
+  <title>Kavi Tea Kadai, Chennai Central</title>
   <meta name="description" content="Fresh masala tea and vada near Chennai Central. Open 6 AM to 10 PM.">
   <meta property="og:title" content="Kavi Tea Kadai">
   <meta property="og:description" content="The best ginger tea at Chennai Central.">
   <meta property="og:image" content="https://example.com/kadai.jpg">
+  <link rel="icon" href="favicon.svg">
+  <link rel="stylesheet" href="style.css">
 </head>
 ```
 
+| Tag | Shows up as |
+|---|---|
+| `<title>` | the tab name and the blue link in Google |
+| `meta name="description"` | the grey text under your link in Google |
+| `og:title`, `og:description`, `og:image` | the preview card on WhatsApp, LinkedIn, X |
+| `link rel="icon"` | the small icon on the browser tab |
+| `link rel="stylesheet"` | connects your CSS file (next track!) |
+
 > [!ivlothaan]
-> `description` = the grey text under your link in Google. `og:` tags = the preview card on WhatsApp, LinkedIn and others. Five lines in the `<head>`, and your link looks professional everywhere.
+> Right tag for the job, `alt` on images, labels on inputs, headings in order, real buttons. ARIA only for icon buttons and live messages. A few meta tags so Google and WhatsApp show you nicely. That's a professional page.
+
+**→ Challenge: Fix the Page for Mani**
+
+**→ Challenge: Share Card**
 
 ---
 
 ## Chapter 8 — Project: Kavi's Kadai Homepage
 
 > [!story] Opening day
-> Time to build the real homepage. No new tags: only what you already know, put together.
+> Time to build the real homepage. No new tags: everything from Chapters 1–7, put together.
 
 **What you will learn in this chapter:**
 
-| Kavi's kadai | HTML idea | Lab |
+| HTML idea | You'll be able to | Lab |
 |---|---|---|
-| Plan the page on paper first | structure before style | 8.1 |
-| Build it | everything from Chapters 1–7 | Project |
+| plan before you type | turn an idea into a page structure | 8.1 |
+| check your own page | find mistakes like a reviewer | 8.2 |
+| build it | write a complete page from a plan | Project |
 
 ### Lab 8.1 — Plan Before You Type
 
@@ -581,10 +1019,11 @@ Professionals sketch the page as boxes before writing a single tag:
 
 ```text
 ┌─────────────── header ───────────────┐
-│ h1 Kavi Tea Kadai   nav: Menu | Visit │
+│ h1 Kavi Tea Kadai   nav: Menu | Order │
 ├──────────────── main ────────────────┤
+│ img with alt                          │
 │ section#menu   h2 + ul of items       │
-│ section#prices h2 + table             │
+│                table of prices        │
 │ section#order  h2 + form              │
 ├─────────────── footer ───────────────┤
 │ address, phone link                   │
@@ -592,7 +1031,21 @@ Professionals sketch the page as boxes before writing a single tag:
 ```
 
 > [!tip]
-> This plan is also exactly what you would tell an AI tool to build. If you can plan it, you can check what the AI gives you, and fix it when it's wrong.
+> This plan is also exactly what you'd give an AI tool. If you can plan it, you can check what the AI gives back, and fix it when it's wrong.
+
+### Lab 8.2 — Check Your Own Page
+
+Before you call a page done, go through this list. It's the same list a senior developer uses in a code review:
+
+| Check | Quick test |
+|---|---|
+| skeleton | `DOCTYPE`, `lang`, `charset`, `viewport`, `title` |
+| one `h1`, headings in order | read only the headings: do they make an outline? |
+| every image has a real `alt` | |
+| every input has a label and a `name` | click each label |
+| links say where they go | read only the links |
+| the right zone tags | header, nav, main, footer |
+| it validates | paste it into validator.w3.org |
 
 ### Final Project — Kavi's Kadai Homepage
 
@@ -621,6 +1074,6 @@ Build the page from the plan:
 ```
 
 > [!ivlothaan]
-> Header, nav, main, sections, a list, a table, an image, a form, a footer. That is a complete, real, accessible web page, and you wrote every line. Next stop: CSS, to make it beautiful.
+> Header, nav, main, sections, lists, a table, an image, a form and a footer. That's a complete, real, accessible web page, and you wrote every line. Next stop: CSS, to make it beautiful.
 
 **→ Challenge: Kavi's Kadai Homepage**

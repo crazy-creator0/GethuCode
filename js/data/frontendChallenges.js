@@ -7,7 +7,6 @@
 const T = (description, checks) => ({ input: [], expected: true, description, checks });
 
 export const FRONTEND_CHALLENGES = [
-  // ── HTML Chapter 1 ──
   {
     id: 'html-c1-hello', track: 'html', type: 'html-code', difficulty: 'easy', concepts: ['tags', 'page skeleton'],
     title: 'Hello, Kadai',
@@ -23,7 +22,21 @@ export const FRONTEND_CHALLENGES = [
     hints: ['The title goes between `<title>` and `</title>` in the head.', 'Write `<h1>...</h1>` and `<p>...</p>` inside `<body>`.'],
     explanation: '`<title>` lives in the `<head>` and names the browser tab. Everything visible goes in the `<body>`: one `<h1>` for the main heading and `<p>` for normal text.'
   },
-  // ── HTML Chapter 2 ──
+  {
+    id: 'html-c1-bug', track: 'html', type: 'html-code', difficulty: 'easy', concepts: ['closing tags', 'debugging'],
+    title: 'Spot the Bug: The Giant Heading',
+    whyMatters: 'A missing closing tag is the most common HTML bug, in human and AI-written code alike. Learn to spot it in seconds.',
+    prompt: 'Kavi\'s whole page shows up as one giant heading, and the tab title is wrong. Fix the two mistakes so that:\n- the `<h1>` holds only the shop name\n- the paragraphs are normal paragraphs, **not inside** the heading\n- the `<title>` is closed properly and says `Kavi Tea Kadai`',
+    starterCode: '<!DOCTYPE html>\n<html lang="en">\n<head>\n  <meta charset="UTF-8">\n  <title>Kavi Tea Kadai\n</head>\n<body>\n  <h1>Kavi Tea Kadai\n  <p>Fresh masala tea from 6 AM.</p>\n  <p>Near Chennai Central.</p>\n</body>\n</html>',
+    solutionCode: '<!DOCTYPE html>\n<html lang="en">\n<head>\n  <meta charset="UTF-8">\n  <title>Kavi Tea Kadai</title>\n</head>\n<body>\n  <h1>Kavi Tea Kadai</h1>\n  <p>Fresh masala tea from 6 AM.</p>\n  <p>Near Chennai Central.</p>\n</body>\n</html>',
+    testCases: [
+      T('The tab title is exactly the shop name', [{ type: 'text', selector: 'title', value: 'Kavi Tea Kadai' }, { type: 'notText', selector: 'title', value: '<' }]),
+      T('The heading holds only the shop name', [{ type: 'exists', selector: 'h1' }, { type: 'missing', selector: 'h1 p' }]),
+      T('Both paragraphs are normal paragraphs', [{ type: 'count', selector: 'body > p', min: 2 }])
+    ],
+    hints: ['Look at every opening tag and find its closing partner.', '`<title>` and `<h1>` are both missing their `</...>`.'],
+    explanation: 'Without `</title>`, the browser reads everything after it as the title text. Without `</h1>`, the paragraphs end up inside the heading. Every opening tag (except empty ones like `<br>`) needs its closing tag.'
+  },
   {
     id: 'html-c2-menu', track: 'html', type: 'html-code', difficulty: 'easy', concepts: ['headings', 'lists'],
     title: 'The Menu Board',
@@ -55,7 +68,21 @@ export const FRONTEND_CHALLENGES = [
     hints: ['Numbered list = `<ol>`.', 'Put `<strong>fresh ginger</strong>` inside one of the `<li>` items.'],
     explanation: 'Steps must happen in order, so `<ol>` is the right list. `<strong>` marks words as important; the bold look is just how browsers show it.'
   },
-  // ── HTML Chapter 3 ──
+  {
+    id: 'html-c2-nested', track: 'html', type: 'html-code', difficulty: 'medium', concepts: ['nested lists', 'description lists'],
+    title: 'Menu with Sections',
+    whyMatters: 'Dropdown menus, categories and FAQs are nested lists and description lists. You will build them all the time.',
+    prompt: 'Build a menu with sections:\n- an outer `<ul>` with two items: `Hot drinks` and `Snacks`\n- inside **each** of those `<li>`, a nested `<ul>` with at least 2 items\n- below it, a small FAQ as a `<dl>` with at least one `<dt>` question and its `<dd>` answer',
+    starterCode: '<h2>Menu</h2>\n<ul>\n  <li>Hot drinks\n    <!-- nested list here -->\n  </li>\n  <li>Snacks</li>\n</ul>\n<h2>FAQ</h2>\n',
+    solutionCode: '<h2>Menu</h2>\n<ul>\n  <li>Hot drinks\n    <ul>\n      <li>Masala tea</li>\n      <li>Filter coffee</li>\n    </ul>\n  </li>\n  <li>Snacks\n    <ul>\n      <li>Medu vada</li>\n      <li>Samosa</li>\n    </ul>\n  </li>\n</ul>\n<h2>FAQ</h2>\n<dl>\n  <dt>Do you deliver?</dt>\n  <dd>Yes, within 1 km.</dd>\n</dl>',
+    testCases: [
+      T('Two sections in the outer list', [{ type: 'count', selector: 'body > ul > li', min: 2, max: 2 }]),
+      T('Each section has its own nested list of 2+ items', [{ type: 'count', selector: 'body > ul > li > ul', min: 2 }, { type: 'count', selector: 'body > ul > li:first-child > ul > li', min: 2 }, { type: 'count', selector: 'body > ul > li:last-child > ul > li', min: 2 }]),
+      T('A FAQ with a question and an answer', [{ type: 'exists', selector: 'dl > dt' }, { type: 'exists', selector: 'dl > dd' }])
+    ],
+    hints: ['The nested `<ul>` goes **inside** the `<li>`, before its `</li>`.', 'FAQ: `<dl><dt>Question</dt><dd>Answer</dd></dl>`'],
+    explanation: 'A list inside an `<li>` makes a sub-list: that is how category menus are built. `<dl>` pairs terms (`dt`) with descriptions (`dd`), perfect for FAQs.'
+  },
   {
     id: 'html-c3-links', track: 'html', type: 'html-code', difficulty: 'easy', concepts: ['links', 'href'],
     title: 'Find Us',
@@ -87,7 +114,21 @@ export const FRONTEND_CHALLENGES = [
     hints: ['`<img src="kadai.jpg" alt="..." width="320">` has no closing tag.', 'Describe what someone would see, like "Kavi pouring tea at the counter".'],
     explanation: '`alt` is what blind visitors hear and what shows if the image fails. `<figure>` groups the image with its `<figcaption>`.'
   },
-  // ── HTML Chapter 4 ──
+  {
+    id: 'html-c3-jump', track: 'html', type: 'html-code', difficulty: 'medium', concepts: ['anchor links', 'id', 'target blank', 'WhatsApp link'],
+    title: 'Jump Links',
+    whyMatters: 'In-page links, contact links and safe new-tab links are on almost every business website.',
+    prompt: 'Make a mini contents bar for Kavi\'s long page:\n- links to `#menu` and `#contact` that jump to the sections below (give the headings those `id`s)\n- in the contact section, a WhatsApp link to `https://wa.me/919800000000` that opens in a **new tab safely** (`target` and `rel`)',
+    starterCode: '<nav>\n  <!-- links to #menu and #contact -->\n</nav>\n<h2>Menu</h2>\n<p>Tea, coffee, vada.</p>\n<h2>Contact</h2>\n<p><!-- WhatsApp link --></p>',
+    solutionCode: '<nav>\n  <a href="#menu">Menu</a> |\n  <a href="#contact">Contact</a>\n</nav>\n<h2 id="menu">Menu</h2>\n<p>Tea, coffee, vada.</p>\n<h2 id="contact">Contact</h2>\n<p><a href="https://wa.me/919800000000" target="_blank" rel="noopener">Chat on WhatsApp</a></p>',
+    testCases: [
+      T('The nav links to both sections', [{ type: 'exists', selector: 'nav a[href="#menu"]' }, { type: 'exists', selector: 'nav a[href="#contact"]' }]),
+      T('The sections have matching ids', [{ type: 'exists', selector: '#menu' }, { type: 'exists', selector: '#contact' }]),
+      T('A WhatsApp link opens safely in a new tab', [{ type: 'exists', selector: 'a[href^="https://wa.me/"][target="_blank"]' }, { type: 'attr', selector: 'a[href^="https://wa.me/"]', attr: 'rel', value: 'noopener' }])
+    ],
+    hints: ['`href="#menu"` jumps to the element with `id="menu"`.', '`<a href="https://wa.me/91..." target="_blank" rel="noopener">`'],
+    explanation: 'A `#name` link jumps to the element with that id. `target="_blank"` opens a new tab, and `rel="noopener"` stops the other site from controlling your page.'
+  },
   {
     id: 'html-c4-table', track: 'html', type: 'html-code', difficulty: 'medium', concepts: ['tables', 'th', 'td'],
     title: 'Price Table',
@@ -103,7 +144,21 @@ export const FRONTEND_CHALLENGES = [
     hints: ['Header row: `<thead><tr><th>Item</th>...</tr></thead>`.', 'Each item row: `<tr><td>...</td><td>...</td><td>...</td></tr>` inside `<tbody>`.'],
     explanation: '`<th>` marks header cells so tools know what each column means. `<thead>` and `<tbody>` split the table into its top and main parts.'
   },
-  // ── HTML Chapter 5 ──
+  {
+    id: 'html-c4-bug', track: 'html', type: 'html-code', difficulty: 'medium', concepts: ['th', 'scope', 'caption', 'debugging'],
+    title: 'Spot the Bug: Fake Headers',
+    whyMatters: 'Tables that only look right are a common accessibility bug. Screen readers need real header cells.',
+    prompt: 'This table *looks* fine, but the headers are just bold `<td>` cells, so screen readers can\'t tell headers from data. Fix it:\n- use real `<th scope="col">` cells for the top row\n- remove the fake `<b>` headers\n- add a `<caption>`',
+    starterCode: '<table border="1">\n  <tr>\n    <td><b>Item</b></td>\n    <td><b>Small</b></td>\n    <td><b>Large</b></td>\n  </tr>\n  <tr><td>Masala tea</td><td>₹12</td><td>₹20</td></tr>\n  <tr><td>Filter coffee</td><td>₹15</td><td>₹25</td></tr>\n</table>',
+    solutionCode: '<table border="1">\n  <caption>Kavi\'s price list</caption>\n  <tr>\n    <th scope="col">Item</th>\n    <th scope="col">Small</th>\n    <th scope="col">Large</th>\n  </tr>\n  <tr><td>Masala tea</td><td>₹12</td><td>₹20</td></tr>\n  <tr><td>Filter coffee</td><td>₹15</td><td>₹25</td></tr>\n</table>',
+    testCases: [
+      T('The top row uses real column headers', [{ type: 'count', selector: 'th[scope="col"]', min: 3 }]),
+      T('No fake bold headers left', [{ type: 'missing', selector: 'td b' }]),
+      T('The table has a caption', [{ type: 'exists', selector: 'table > caption' }])
+    ],
+    hints: ['Change `<td><b>Item</b></td>` to `<th scope="col">Item</th>`.', '`<caption>` goes right after `<table>`.'],
+    explanation: '`<th scope="col">` tells assistive tech "this labels the column". A screen reader can then read "Large, Filter coffee, ₹25" instead of three unrelated numbers.'
+  },
   {
     id: 'html-c5-zones', track: 'html', type: 'html-code', difficulty: 'medium', concepts: ['semantic HTML', 'landmarks'],
     title: 'Page Zones',
@@ -120,7 +175,22 @@ export const FRONTEND_CHALLENGES = [
     hints: ['Swap each `<div>` for the tag that says what the zone is.', 'Remember to change the closing tags too.'],
     explanation: 'Each zone now has a tag that says what it is. On screen nothing changes, but screen readers, search engines and AI tools can now find the header, the menu and the main content.'
   },
-  // ── HTML Chapter 6 ──
+  {
+    id: 'html-c5-article', track: 'html', type: 'html-code', difficulty: 'medium', concepts: ['article', 'time', 'aside', 'semantic HTML'],
+    title: 'Blog Post Card',
+    whyMatters: 'Blog posts, news and product cards are articles. Marking them right helps Google show dates and titles in results.',
+    prompt: 'Kavi writes a blog post. Mark it up properly:\n- an `<article>` with an `<h2>` title\n- the date inside a `<time>` with a `datetime` attribute (like `2026-12-01`)\n- at least one paragraph\n- an `<aside>` (outside the article) with a related tip',
+    starterCode: '<main>\n  <!-- article here -->\n\n  <!-- aside here -->\n</main>',
+    solutionCode: '<main>\n  <article>\n    <h2>Why our ginger tea is famous</h2>\n    <p>By Kavi · <time datetime="2026-12-01">1 Dec 2026</time></p>\n    <p>Kavi crushes fresh ginger for every pot.</p>\n  </article>\n  <aside>\n    <h3>Tip</h3>\n    <p>Ask for extra ginger on rainy days.</p>\n  </aside>\n</main>',
+    testCases: [
+      T('An article with a heading', [{ type: 'exists', selector: 'article h2' }]),
+      T('A machine-readable date', [{ type: 'attr', selector: 'article time', attr: 'datetime' }]),
+      T('The article has text', [{ type: 'exists', selector: 'article p' }]),
+      T('A related aside outside the article', [{ type: 'exists', selector: 'aside' }, { type: 'missing', selector: 'article aside' }])
+    ],
+    hints: ['`<time datetime="2026-12-01">1 Dec 2026</time>`', 'The `<aside>` goes after `</article>`, still inside `<main>`.'],
+    explanation: '`<article>` marks content that stands on its own. `<time datetime>` gives a date machines can read. `<aside>` holds related extras.'
+  },
   {
     id: 'html-c6-form', track: 'html', type: 'html-code', difficulty: 'medium', concepts: ['forms', 'labels', 'validation'],
     title: 'Order Form',
@@ -137,7 +207,22 @@ export const FRONTEND_CHALLENGES = [
     hints: ['`<label for="name">` must match `<input id="name">`.', 'Radio buttons that belong together share the same `name`.'],
     explanation: 'Labels connected with `for`/`id` make inputs usable by everyone. `required` stops empty orders. Radio buttons with the same `name` let you pick only one.'
   },
-  // ── HTML Chapter 7 ──
+  {
+    id: 'html-c6-rules', track: 'html', type: 'html-code', difficulty: 'medium', concepts: ['validation', 'pattern', 'fieldset', 'textarea'],
+    title: 'Phone Number Rules',
+    whyMatters: 'Good forms catch mistakes before they are sent. Every signup and checkout uses these attributes.',
+    prompt: 'Make Kavi\'s order form check its answers:\n- the phone input is `type="tel"`, `required`, with `pattern="[0-9]{10}"`\n- the cups input is a `number` from `1` to `20`\n- a `<textarea>` for notes with a label\n- put the size radio buttons in a `<fieldset>` with a `<legend>`',
+    starterCode: '<form>\n  <label for="phone">Phone</label>\n  <input id="phone" name="phone">\n\n  <label for="cups">Cups</label>\n  <input id="cups" name="cups">\n\n  <label><input type="radio" name="size" value="small"> Small</label>\n  <label><input type="radio" name="size" value="large"> Large</label>\n\n  <button>Place order</button>\n</form>',
+    solutionCode: '<form>\n  <label for="phone">Phone</label>\n  <input id="phone" name="phone" type="tel" required pattern="[0-9]{10}">\n\n  <label for="cups">Cups</label>\n  <input id="cups" name="cups" type="number" min="1" max="20">\n\n  <fieldset>\n    <legend>Size</legend>\n    <label><input type="radio" name="size" value="small"> Small</label>\n    <label><input type="radio" name="size" value="large"> Large</label>\n  </fieldset>\n\n  <label for="note">Note</label>\n  <textarea id="note" name="note"></textarea>\n\n  <button>Place order</button>\n</form>',
+    testCases: [
+      T('Phone is a required 10-digit tel field', [{ type: 'exists', selector: '#phone[type="tel"][required]' }, { type: 'attr', selector: '#phone', attr: 'pattern', value: '{10}' }]),
+      T('Cups is a number from 1 to 20', [{ type: 'exists', selector: '#cups[type="number"][min="1"][max="20"]' }]),
+      T('A labelled notes box', [{ type: 'exists', selector: 'textarea[id]' }, { type: 'exists', selector: 'label[for]' }]),
+      T('The size choices are a group with a title', [{ type: 'exists', selector: 'fieldset legend' }, { type: 'count', selector: 'fieldset input[type="radio"]', min: 2 }])
+    ],
+    hints: ['`<input id="phone" type="tel" required pattern="[0-9]{10}">`', 'Wrap the two radio labels in `<fieldset><legend>Size</legend> ... </fieldset>`.'],
+    explanation: 'type, required, pattern and min/max let the browser stop wrong answers before sending. fieldset + legend tell screen readers which question the radio buttons answer.'
+  },
   {
     id: 'html-c7-mani', track: 'html', type: 'html-code', difficulty: 'medium', concepts: ['accessibility', 'debugging'],
     title: 'Fix the Page for Mani',
@@ -155,7 +240,21 @@ export const FRONTEND_CHALLENGES = [
     hints: ['`<html lang="en">`', 'Change `<p>Email</p>` into `<label for="email">Email</label>`.', 'Link text like "See our menu" instead of "click here".'],
     explanation: 'Each fix uses the right tag or attribute: `lang` for the voice, `alt` for the image, a connected `label`, a real `<button>` that works with a keyboard, and link text that makes sense on its own.'
   },
-  // ── HTML Chapter 8 ──
+  {
+    id: 'html-c7-share', track: 'html', type: 'html-code', difficulty: 'easy', concepts: ['meta description', 'Open Graph', 'favicon'],
+    title: 'Share Card',
+    whyMatters: 'When your link is shared on WhatsApp or found on Google, these few lines decide whether people click.',
+    prompt: 'Make Kavi\'s link look good when shared. In the `<head>` add:\n- a `meta` description\n- `og:title` and `og:description` meta tags\n- a favicon `link` with `rel="icon"`',
+    starterCode: '<!DOCTYPE html>\n<html lang="en">\n<head>\n  <meta charset="UTF-8">\n  <title>Kavi Tea Kadai</title>\n  <!-- add the tags here -->\n</head>\n<body>\n  <h1>Kavi Tea Kadai</h1>\n</body>\n</html>',
+    solutionCode: '<!DOCTYPE html>\n<html lang="en">\n<head>\n  <meta charset="UTF-8">\n  <title>Kavi Tea Kadai</title>\n  <meta name="description" content="Fresh masala tea near Chennai Central.">\n  <meta property="og:title" content="Kavi Tea Kadai">\n  <meta property="og:description" content="The best ginger tea at Chennai Central.">\n  <link rel="icon" href="favicon.svg">\n</head>\n<body>\n  <h1>Kavi Tea Kadai</h1>\n</body>\n</html>',
+    testCases: [
+      T('A description for Google', [{ type: 'attr', selector: 'meta[name="description"]', attr: 'content' }]),
+      T('Open Graph title and description', [{ type: 'exists', selector: 'meta[property="og:title"][content]' }, { type: 'exists', selector: 'meta[property="og:description"][content]' }]),
+      T('A favicon', [{ type: 'exists', selector: 'link[rel="icon"][href]' }])
+    ],
+    hints: ['`<meta name="description" content="...">`', '`<meta property="og:title" content="...">` and `<link rel="icon" href="favicon.svg">`'],
+    explanation: 'Google shows the description under your link. WhatsApp, LinkedIn and others build their preview card from the og: tags. The icon shows on the browser tab.'
+  },
   {
     id: 'html-c8-project', track: 'html', type: 'html-code', difficulty: 'hard', concepts: ['semantic HTML', 'lists', 'tables', 'forms', 'links', 'images'],
     title: 'Kavi\'s Kadai Homepage',
