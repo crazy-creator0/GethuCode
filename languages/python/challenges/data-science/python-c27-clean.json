@@ -1,0 +1,70 @@
+{
+  "id": "python-c27-clean",
+  "track": "python-pt4",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "pandas",
+    "dropna",
+    "fillna"
+  ],
+  "title": "Data Cleaner",
+  "whyMatters": "Real data always has holes. Cleaning it is most of a data scientist's day.",
+  "prompt": "Some rows have a missing (`None`) `title` or `views`. Write `clean(rows)` that:\n1. drops rows with no `title` (`dropna(subset=[\"title\"])`)\n2. fills missing `views` with 0 and makes them whole numbers (`astype(int)`)\n3. returns the result as a list of dicts (`to_dict(\"records\")`)",
+  "functionSignature": "def clean(rows: list) -> list:",
+  "starterCode": "import pandas as pd\n\ndef clean(rows: list) -> list:\n    df = pd.DataFrame(rows)\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          {
+            "title": "Sunrise",
+            "views": 120
+          },
+          {
+            "title": null,
+            "views": 50
+          },
+          {
+            "title": "Waves",
+            "views": null
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "title": "Sunrise",
+          "views": 120
+        },
+        {
+          "title": "Waves",
+          "views": 0
+        }
+      ],
+      "description": "one missing title, one missing views"
+    },
+    {
+      "input": [
+        [
+          {
+            "title": "Grid",
+            "views": 7
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "title": "Grid",
+          "views": 7
+        }
+      ],
+      "description": "already clean"
+    }
+  ],
+  "solutionCode": "import pandas as pd\n\ndef clean(rows: list) -> list:\n    df = pd.DataFrame(rows)\n    df = df.dropna(subset=[\"title\"])\n    df[\"views\"] = df[\"views\"].fillna(0).astype(int)\n    return df.to_dict(\"records\")",
+  "hints": [
+    "`df.dropna(subset=[\"title\"])` removes rows with no title.",
+    "`df[\"views\"].fillna(0).astype(int)`"
+  ],
+  "explanation": "`dropna(subset=...)` removes incomplete rows, `fillna(0)` fills the gaps, and `astype(int)` turns the float column (NaN forces floats) back into whole numbers."
+}

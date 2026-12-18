@@ -1,0 +1,91 @@
+{
+  "id": "python-c4b-flatten",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "recursion",
+    "nested lists",
+    "isinstance"
+  ],
+  "title": "Recursive Flatten",
+  "whyMatters": "Nested data (folders, comment threads, JSON) is everywhere, and recursion is the natural way to walk it.",
+  "prompt": "Write `flatten(items)` that turns a list with lists inside it (to any depth) into one flat list, keeping the order.\n\n`flatten([1, [2, [3, 4]], 5])` returns `[1, 2, 3, 4, 5]`.",
+  "functionSignature": "def flatten(items: list) -> list:",
+  "starterCode": "def flatten(items: list) -> list:\n    flat = []\n    for x in items:\n        pass\n    return flat",
+  "testCases": [
+    {
+      "input": [
+        [
+          1,
+          [
+            2,
+            [
+              3,
+              4
+            ]
+          ],
+          5
+        ]
+      ],
+      "expected": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "description": "nested twice"
+    },
+    {
+      "input": [
+        []
+      ],
+      "expected": [],
+      "description": "empty"
+    },
+    {
+      "input": [
+        [
+          [
+            [
+              [
+                "deep"
+              ]
+            ]
+          ]
+        ]
+      ],
+      "expected": [
+        "deep"
+      ],
+      "description": "very deep"
+    },
+    {
+      "input": [
+        [
+          "a",
+          [
+            "b",
+            "c"
+          ],
+          [],
+          "d"
+        ]
+      ],
+      "expected": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "description": "with an empty list inside"
+    }
+  ],
+  "solutionCode": "def flatten(items: list) -> list:\n    flat = []\n    for x in items:\n        if isinstance(x, list):\n            flat.extend(flatten(x))\n        else:\n            flat.append(x)\n    return flat",
+  "hints": [
+    "`isinstance(x, list)` tells you if x is a box.",
+    "For a box, `flat.extend(flatten(x))`."
+  ],
+  "explanation": "Every list is handled the same way: plain values are added, and inner lists are flattened by the same function, then added with `extend`."
+}

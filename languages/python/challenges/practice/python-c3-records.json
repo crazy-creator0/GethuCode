@@ -1,0 +1,101 @@
+{
+  "id": "python-c3-records",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "list of dicts",
+    "dict",
+    "loops"
+  ],
+  "title": "Order Book",
+  "whyMatters": "Rows of data (orders, users, products) almost always arrive as a list of dicts, from APIs, JSON and databases.",
+  "prompt": "`orders` is a list of dicts like `{\"customer\": \"Ravi\", \"item\": \"tea\", \"qty\": 2}` and `menu` maps item to price. Write `bill_by_customer(orders, menu)` that returns a dict from customer to how much they spent (`qty * price`, added up).",
+  "functionSignature": "def bill_by_customer(orders: list, menu: dict) -> dict:",
+  "starterCode": "def bill_by_customer(orders: list, menu: dict) -> dict:\n    bills = {}\n    for order in orders:\n        pass\n    return bills",
+  "testCases": [
+    {
+      "input": [
+        [
+          {
+            "customer": "Ravi",
+            "item": "tea",
+            "qty": 2
+          },
+          {
+            "customer": "Meena",
+            "item": "coffee",
+            "qty": 1
+          },
+          {
+            "customer": "Ravi",
+            "item": "vada",
+            "qty": 3
+          },
+          {
+            "customer": "Arun",
+            "item": "tea",
+            "qty": 4
+          },
+          {
+            "customer": "Meena",
+            "item": "tea",
+            "qty": 1
+          }
+        ],
+        {
+          "tea": 12,
+          "coffee": 15,
+          "vada": 10,
+          "bun": 8
+        }
+      ],
+      "expected": {
+        "Ravi": 54,
+        "Meena": 27,
+        "Arun": 48
+      },
+      "description": "five orders"
+    },
+    {
+      "input": [
+        [],
+        {
+          "tea": 12,
+          "coffee": 15,
+          "vada": 10,
+          "bun": 8
+        }
+      ],
+      "expected": {},
+      "description": "no orders"
+    },
+    {
+      "input": [
+        [
+          {
+            "customer": "Kavya",
+            "item": "bun",
+            "qty": 5
+          }
+        ],
+        {
+          "tea": 12,
+          "coffee": 15,
+          "vada": 10,
+          "bun": 8
+        }
+      ],
+      "expected": {
+        "Kavya": 40
+      },
+      "description": "one order"
+    }
+  ],
+  "solutionCode": "def bill_by_customer(orders: list, menu: dict) -> dict:\n    bills = {}\n    for order in orders:\n        amount = order[\"qty\"] * menu[order[\"item\"]]\n        bills[order[\"customer\"]] = bills.get(order[\"customer\"], 0) + amount\n    return bills",
+  "hints": [
+    "`order[\"item\"]` reads a field of one row.",
+    "Use `.get(name, 0) + amount` to add up per customer."
+  ],
+  "explanation": "Each row is a dict, so `order[\"qty\"]` and `menu[order[\"item\"]]` give the numbers. The counting pattern with `.get(key, 0)` adds each amount to the right customer."
+}

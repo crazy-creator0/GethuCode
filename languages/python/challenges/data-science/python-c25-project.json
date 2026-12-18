@@ -1,0 +1,77 @@
+{
+  "id": "python-c25-project",
+  "track": "python-pt4",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "numpy",
+    "percentile",
+    "mask"
+  ],
+  "title": "Render Time Analytics",
+  "whyMatters": "\"How slow is the slowest 10%?\" is a real question on every performance dashboard.",
+  "prompt": "Page render times in milliseconds are in `times`. Write `render_report(times, limit)` that returns a dict:\n- `\"slow\"`: how many renders took **more than** `limit` ms\n- `\"slowest\"`: the largest time\n- `\"p90\"`: the 90th percentile (`np.percentile(arr, 90)`), rounded to 1 decimal",
+  "functionSignature": "def render_report(times: list, limit: int) -> dict:",
+  "starterCode": "import numpy as np\n\ndef render_report(times: list, limit: int) -> dict:\n    arr = np.array(times)\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          120,
+          95,
+          300,
+          180,
+          210,
+          90,
+          160,
+          450,
+          130,
+          100
+        ],
+        200
+      ],
+      "expected": {
+        "slow": 3,
+        "slowest": 450,
+        "p90": 315.0
+      },
+      "description": "ten renders"
+    },
+    {
+      "input": [
+        [
+          50,
+          60,
+          70
+        ],
+        100
+      ],
+      "expected": {
+        "slow": 0,
+        "slowest": 70,
+        "p90": 68.0
+      },
+      "description": "all fast"
+    },
+    {
+      "input": [
+        [
+          500
+        ],
+        100
+      ],
+      "expected": {
+        "slow": 1,
+        "slowest": 500,
+        "p90": 500.0
+      },
+      "description": "one slow render"
+    }
+  ],
+  "solutionCode": "import numpy as np\n\ndef render_report(times: list, limit: int) -> dict:\n    arr = np.array(times)\n    return {\n        \"slow\": int((arr > limit).sum()),\n        \"slowest\": int(arr.max()),\n        \"p90\": round(float(np.percentile(arr, 90)), 1),\n    }",
+  "hints": [
+    "Count with a mask: `(arr > limit).sum()`.",
+    "`np.percentile(arr, 90)` is the value that 90% of renders are faster than."
+  ],
+  "explanation": "The mask counts slow renders, `.max()` finds the worst one, and `np.percentile` gives the p90, a common performance number because the average hides slow outliers."
+}

@@ -1,0 +1,99 @@
+{
+  "id": "python-c26-shape",
+  "track": "python-pt4",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "numpy",
+    "reshape",
+    "sum"
+  ],
+  "title": "Shape Shifter",
+  "whyMatters": "Data often arrives as one long list. Reshaping it into the right grid makes the question easy.",
+  "prompt": "`daily` is a list of daily sales, a whole number of weeks long (7, 14, 21...). Write `weekly_totals(daily)` that reshapes it into one row per week with `.reshape(-1, 7)` and returns each week's total as a list.",
+  "functionSignature": "def weekly_totals(daily: list) -> list:",
+  "starterCode": "import numpy as np\n\ndef weekly_totals(daily: list) -> list:\n    arr = np.array(daily)\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      ],
+      "expected": [
+        28
+      ],
+      "description": "one week"
+    },
+    {
+      "input": [
+        [
+          10,
+          10,
+          10,
+          10,
+          10,
+          10,
+          10,
+          20,
+          20,
+          20,
+          20,
+          20,
+          20,
+          20
+        ]
+      ],
+      "expected": [
+        70,
+        140
+      ],
+      "description": "two weeks"
+    },
+    {
+      "input": [
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ]
+      ],
+      "expected": [
+        21,
+        70,
+        119
+      ],
+      "description": "three weeks"
+    }
+  ],
+  "solutionCode": "import numpy as np\n\ndef weekly_totals(daily: list) -> list:\n    weeks = np.array(daily).reshape(-1, 7)\n    return weeks.sum(axis=1).tolist()",
+  "hints": [
+    "`-1` in reshape means \"work this number out for me\".",
+    "Sum across each row with `axis=1`."
+  ],
+  "explanation": "`reshape(-1, 7)` turns N values into N/7 rows of 7. Summing with `axis=1` gives one total per week."
+}

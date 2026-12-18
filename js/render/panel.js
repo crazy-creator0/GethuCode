@@ -20,9 +20,9 @@ function langMeta(id){
 
 // Short, plain descriptions for the learning map (the track data has longer ones).
 const PY_MAP_TEXT = {
-  'python-foundation': 'print, variables, strings, loops, lists. Told as one story: Kavi\'s tea kadai.',
+  'python-foundation': 'print, loops, lists, dicts, recursion, sorting. Told as one story: Kavi\'s tea kadai.',
   'python-core': 'Files, errors, classes, testing. Code that real teams write.',
-  'python-extras': 'NumPy and Pandas: turn messy tables into answers.',
+  'python-extras': 'NumPy and Pandas: turn messy tables into answers. Opens right after Foundations.',
   'python-web': 'Build a backend that other apps can talk to.',
   'python-polyglot': 'See the same ideas in other languages.'
 };

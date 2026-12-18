@@ -1,0 +1,46 @@
+{
+  "id": "python-c27-project",
+  "track": "python-pt4",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "pandas",
+    "read_csv",
+    "idxmax"
+  ],
+  "title": "Analytics Import",
+  "whyMatters": "Most data arrives as a CSV file. Reading it and answering questions is a daily task.",
+  "prompt": "`text` is CSV text with a header line `title,views`. Write `import_report(text)` that reads it with `pd.read_csv(io.StringIO(text))` and returns a dict:\n- `\"rows\"`: number of rows\n- `\"mean_views\"`: average views rounded to 1\n- `\"top\"`: the title with the most views",
+  "functionSignature": "def import_report(text: str) -> dict:",
+  "starterCode": "import io\nimport pandas as pd\n\ndef import_report(text: str) -> dict:\n    df = pd.read_csv(io.StringIO(text))\n    pass",
+  "testCases": [
+    {
+      "input": [
+        "title,views\nSunrise,120\nWaves,80\nGrid,200\n"
+      ],
+      "expected": {
+        "rows": 3,
+        "mean_views": 133.3,
+        "top": "Grid"
+      },
+      "description": "three canvases"
+    },
+    {
+      "input": [
+        "title,views\nDots,40\n"
+      ],
+      "expected": {
+        "rows": 1,
+        "mean_views": 40.0,
+        "top": "Dots"
+      },
+      "description": "one canvas"
+    }
+  ],
+  "solutionCode": "import io\nimport pandas as pd\n\ndef import_report(text: str) -> dict:\n    df = pd.read_csv(io.StringIO(text))\n    return {\n        \"rows\": len(df),\n        \"mean_views\": round(float(df[\"views\"].mean()), 1),\n        \"top\": df.loc[df[\"views\"].idxmax(), \"title\"],\n    }",
+  "hints": [
+    "`io.StringIO(text)` lets read_csv read from a string.",
+    "`df[\"views\"].idxmax()` gives the row label of the biggest value."
+  ],
+  "explanation": "`read_csv` turns CSV text into a DataFrame. `idxmax()` returns the index of the largest value, and `df.loc[i, \"title\"]` reads that row's title."
+}

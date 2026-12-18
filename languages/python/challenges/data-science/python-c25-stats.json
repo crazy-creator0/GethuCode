@@ -1,0 +1,79 @@
+{
+  "id": "python-c25-stats",
+  "track": "python-pt4",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "numpy",
+    "mean",
+    "std",
+    "aggregation"
+  ],
+  "title": "Vectorized Stats",
+  "whyMatters": "Summary numbers are the first thing every data report shows. NumPy gets them without a single loop.",
+  "prompt": "Write `score_report(scores)` that returns a dict with:\n- `\"mean\"`: the average, rounded to 2\n- `\"std\"`: the standard deviation (`np.std`), rounded to 2\n- `\"max\"` and `\"min\"`: highest and lowest score\n- `\"above_mean\"`: how many scores are above the mean\n\nNo `for` loops.",
+  "functionSignature": "def score_report(scores: list) -> dict:",
+  "starterCode": "import numpy as np\n\ndef score_report(scores: list) -> dict:\n    arr = np.array(scores)\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          70,
+          80,
+          90
+        ]
+      ],
+      "expected": {
+        "mean": 80.0,
+        "std": 8.16,
+        "max": 90,
+        "min": 70,
+        "above_mean": 1
+      },
+      "description": "three scores"
+    },
+    {
+      "input": [
+        [
+          55,
+          61,
+          72,
+          88,
+          93,
+          40,
+          77
+        ]
+      ],
+      "expected": {
+        "mean": 69.43,
+        "std": 17.36,
+        "max": 93,
+        "min": 40,
+        "above_mean": 4
+      },
+      "description": "class of 7"
+    },
+    {
+      "input": [
+        [
+          50,
+          50
+        ]
+      ],
+      "expected": {
+        "mean": 50.0,
+        "std": 0.0,
+        "max": 50,
+        "min": 50,
+        "above_mean": 0
+      },
+      "description": "all equal"
+    }
+  ],
+  "solutionCode": "import numpy as np\n\ndef score_report(scores: list) -> dict:\n    arr = np.array(scores)\n    m = arr.mean()\n    return {\n        \"mean\": round(float(m), 2),\n        \"std\": round(float(arr.std()), 2),\n        \"max\": int(arr.max()),\n        \"min\": int(arr.min()),\n        \"above_mean\": int((arr > m).sum()),\n    }",
+  "hints": [
+    "`arr.mean()`, `arr.std()`, `arr.max()`, `arr.min()`.",
+    "`(arr > m).sum()` counts the True values."
+  ],
+  "explanation": "Each statistic is one method call on the array. `(arr > m)` is a boolean array, and `.sum()` counts its True values because True counts as 1."
+}

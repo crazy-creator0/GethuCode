@@ -462,6 +462,15 @@ Your job in the challenge: put this inside `def ascii_canvas(word):`, use at lea
 
 ---
 
+### Spot the Bug
+
+> [!tip] Why this matters
+> AI tools write code fast, but they write bugs too. The person who can **read** code and say "this line is wrong" is the one who stays valuable. Each chapter ends with one small broken program. Run it, read the error, fix it.
+
+**→ Challenge: Spot the Bug: The Missing Bill**
+
+---
+
 ## Chapter 2 — Control Flow: The Decision Engine
 
 > [!story] Kavi starts deciding
@@ -598,6 +607,8 @@ else:
 
 **Mini-Lab:** Write `is_leap(year)`: True if the year divides by 400, or divides by 4 but not by 100. Test 2000, 1900 and 2024.
 
+**→ Challenge: Leap Year Judge**
+
 ---
 
 ### Lab 2.3 — `for` Loops: Serving the Queue
@@ -713,6 +724,8 @@ for item in orders:
 
 **Mini-Lab:** Start with `stock = 10`. Sell 3 cups per customer in a `while` loop and print the stock left after each customer. Stop when there is not enough for one more.
 
+**→ Challenge: Stock Counter**
+
 ---
 
 ### Lab 2.5 — `match`: Understanding the Helper's Shout
@@ -794,6 +807,15 @@ In the challenge, `pattern_forge(pattern, size)` picks the pattern with `if / el
 
 ---
 
+### Spot the Bug
+
+> [!tip] Why this matters
+> AI tools write code fast, but they write bugs too. The person who can **read** code and say "this line is wrong" is the one who stays valuable. Each chapter ends with one small broken program. Run it, read the error, fix it.
+
+**→ Challenge: Spot the Bug: The Wrong Discount**
+
+---
+
 ## Chapter 3 — Collections: Lists, Tuples, Dicts, Sets
 
 > [!story] Kavi needs more than one jar
@@ -809,6 +831,7 @@ In the challenge, `pattern_forge(pattern, size)` picks the pattern with `if / el
 | The shop address card | tuple `( )` | 3.3 |
 | The menu card: item → price | dict `{key: value}` | 3.4 |
 | The regulars register (no repeats) | set `{ }` | 3.5 |
+| The order book: one line per order | list of dicts | 3.6 |
 | A tile picture on the wall | all of them together | Project |
 
 ---
@@ -886,6 +909,8 @@ print("Still waiting:", list(line))
 
 **Mini-Lab:** Use a stack to check if brackets are balanced: push every `(`, pop on every `)`. If you try to pop an empty stack, or the stack is not empty at the end, it is unbalanced.
 
+**→ Challenge: Bracket Checker**
+
 ---
 
 ### Lab 3.3 — Tuples: The Address Card
@@ -916,6 +941,8 @@ print("Low:", low, "High:", high)
 > Tuple = a list you can't edit, written with `( )`. `return a, b` hands back a tuple, and `x, y = ...` unpacks it.
 
 **Mini-Lab:** Write `stats(nums)` that returns `(total, count, average)` and unpack the three answers.
+
+**→ Challenge: Tuple Reporter**
 
 ---
 
@@ -1005,6 +1032,68 @@ print("Unique orders:", sorted(set(["tea", "tea", "vada", "tea"])))
 
 ---
 
+### Lab 3.6 — A List of Dicts: The Order Book
+
+> [!story]
+> Kavi's order book has one line per order, and every line has the same parts: who, what, how many. That is a **list** (the book) of **dicts** (each line).
+
+This shape is everywhere: data from an API, rows from a database, lines of a spreadsheet. Learn it well, because Data Science and Web both use it all the time.
+
+```python
+orders = [
+    {"customer": "Ravi", "item": "tea", "qty": 2},
+    {"customer": "Meena", "item": "coffee", "qty": 1},
+    {"customer": "Ravi", "item": "vada", "qty": 3},
+]
+print("First order:", orders[0])
+print("Who ordered first:", orders[0]["customer"])
+for order in orders:
+    print(order["customer"], "wants", order["qty"], order["item"])
+```
+
+> [!analogy]
+> `orders[0]` picks a **line** of the book. `["customer"]` picks a **part** of that line. Read `orders[0]["customer"]` as "line 0, the customer part".
+
+Now combine it with the menu card to work out each person's bill:
+
+```python
+menu = {"tea": 12, "coffee": 15, "vada": 10}
+orders = [
+    {"customer": "Ravi", "item": "tea", "qty": 2},
+    {"customer": "Meena", "item": "coffee", "qty": 1},
+    {"customer": "Ravi", "item": "vada", "qty": 3},
+]
+bills = {}
+for order in orders:
+    amount = order["qty"] * menu[order["item"]]
+    bills[order["customer"]] = bills.get(order["customer"], 0) + amount
+print(bills)
+```
+
+Pick only some rows with a loop and `if`, or sort the rows by one part:
+
+```python
+orders = [
+    {"customer": "Ravi", "item": "tea", "qty": 2},
+    {"customer": "Meena", "item": "coffee", "qty": 1},
+    {"customer": "Arun", "item": "tea", "qty": 4},
+]
+teas = []
+for order in orders:
+    if order["item"] == "tea":
+        teas.append(order["customer"])
+print("Tea people:", teas)
+biggest = sorted(orders, key=lambda o: o["qty"], reverse=True)
+print("Biggest order:", biggest[0]["customer"])
+```
+
+> [!ivlothaan]
+> List of dicts = rows of a table. Loop over the rows, read each part with `row["name"]`, and use the patterns you already know (counting, filtering, sorting). That's how real data looks.
+
+**→ Challenge: Order Book**
+
+---
+
 ### Synthesis Project — Mosaic Builder
 
 > [!story]
@@ -1040,6 +1129,15 @@ In the challenge, `mosaic_builder(palette, grid)` **returns** the rows joined wi
 > A list for the rows, a dict for the colours, a set for the check. Each collection does the one job it is good at. That is Chapter 3.
 
 **→ Challenge: Mosaic Builder**
+
+---
+
+### Spot the Bug
+
+> [!tip] Why this matters
+> AI tools write code fast, but they write bugs too. The person who can **read** code and say "this line is wrong" is the one who stays valuable. Each chapter ends with one small broken program. Run it, read the error, fix it.
+
+**→ Challenge: Spot the Bug: The Crashing Counter**
 
 ---
 
@@ -1180,6 +1278,8 @@ print(list(islice(shifts, 5)))
 
 **Mini-Lab:** Use `cycle` and `islice` to print `#-#-#-#-` (8 symbols).
 
+**→ Challenge: itertools Artist**
+
 ---
 
 ### Synthesis Project — Infinite Pattern Stream
@@ -1211,6 +1311,15 @@ In the challenge, `pattern_stream(kind)` yields an endless wave, pulse or noise 
 > One generator makes values forever, another takes just enough. Comprehensions to transform, generators to stream. That is Chapter 4.
 
 **→ Challenge: Infinite Pattern Stream**
+
+---
+
+### Spot the Bug
+
+> [!tip] Why this matters
+> AI tools write code fast, but they write bugs too. The person who can **read** code and say "this line is wrong" is the one who stays valuable. Each chapter ends with one small broken program. Run it, read the error, fix it.
+
+**→ Challenge: Spot the Bug: The Lazy Generator**
 
 ---
 
@@ -1279,6 +1388,8 @@ print(sum_digits(2024))
 
 **Mini-Lab:** Write `power(base, exp)` with recursion: `power(2, 5)` should give 32. What is the base case?
 
+**→ Challenge: Recursive Power**
+
 ---
 
 ### Lab 4B.2 — Recursion vs a Loop
@@ -1314,6 +1425,8 @@ print(flatten([1, [2, [3, 4]], 5]))
 > [!tip]
 > Folders inside folders, comments with replies, a family tree: anything shaped like boxes inside boxes is a good job for recursion. A simple count or total is usually clearer as a loop.
 
+**→ Challenge: Recursive Flatten**
+
 ---
 
 ### Lab 4B.3 — Memoization: Write the Answer Down
@@ -1337,6 +1450,15 @@ print(fib(50))
 > Memoization = keep a notebook of answers you already worked out. `@lru_cache` adds that notebook to any function with one line.
 
 **Mini-Lab:** Remove the `@lru_cache` line and try `fib(25)`. Notice how many more steps it takes.
+
+---
+
+### Spot the Bug
+
+> [!tip] Why this matters
+> AI tools write code fast, but they write bugs too. The person who can **read** code and say "this line is wrong" is the one who stays valuable. Each chapter ends with one small broken program. Run it, read the error, fix it.
+
+**→ Challenge: Spot the Bug: The Endless Call**
 
 ---
 
@@ -1386,6 +1508,8 @@ for i in range(1, len(cards)):
 
 > [!ivlothaan]
 > Both use a loop inside a loop. For 10 items that is fine. For 10,000 items it is about 100 million comparisons, which is slow. That's why the next lab exists.
+
+**→ Challenge: Bubble Sorter**
 
 ---
 
@@ -1469,3 +1593,51 @@ print(binary_search(prices, 7))
 > Sorted list + "look in the middle, throw away half" = found in a few steps, even in a million items. You have now finished **Python Foundations**: values, decisions, loops, collections, generators, recursion and algorithms. Next stop: Core.
 
 **Mini-Lab:** Change `binary_search` to count how many guesses it took, and try it on `list(range(1000))`.
+
+**→ Challenge: Binary Search**
+
+---
+
+### Spot the Bug
+
+> [!tip] Why this matters
+> AI tools write code fast, but they write bugs too. The person who can **read** code and say "this line is wrong" is the one who stays valuable. Each chapter ends with one small broken program. Run it, read the error, fix it.
+
+**→ Challenge: Spot the Bug: Off by One**
+
+---
+
+### Final Project — Kavi's Billing App
+
+> [!story]
+> The day is over. Kavi wants one report: how much each customer pays (big bills get 10% off), the total money made, the best-selling item, and who came more than once.
+
+Everything you need is already in your hands. Plan it like a programmer: **small helper functions, each doing one job**.
+
+```python
+def raw_bills(orders, menu):
+    bills = {}
+    for o in orders:
+        bills[o["customer"]] = bills.get(o["customer"], 0) + o["qty"] * menu[o["item"]]
+    return bills
+
+def with_discount(amount):
+    if amount >= 100:
+        return round(amount * 0.9)
+    return amount
+
+menu = {"tea": 12, "coffee": 15, "vada": 10}
+orders = [
+    {"customer": "Ravi", "item": "tea", "qty": 2},
+    {"customer": "Kavya", "item": "coffee", "qty": 8},
+]
+for name, amount in raw_bills(orders, menu).items():
+    print(name, "pays", with_discount(amount))
+```
+
+Your job in the challenge: add the revenue, the top item (ties: A to Z) and the list of regulars, and return it all in one dict.
+
+> [!ivlothaan]
+> Functions, dicts, a list of dicts, `if`, loops, sorting: one small real program. If you can build this, your Python foundation is solid. 🎉
+
+**→ Challenge: Kavi's Billing App**

@@ -1,0 +1,90 @@
+{
+  "id": "python-c28-merge",
+  "track": "python-pt4",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "pandas",
+    "merge",
+    "left join"
+  ],
+  "title": "Merge Lab",
+  "whyMatters": "Data lives in many tables. Joining them is how you answer questions that need both.",
+  "prompt": "`canvases` rows have `title` and `author_id`. `authors` rows have `author_id` and `name`. Write `with_authors(canvases, authors)` that does a **left** merge on `author_id` (so every canvas stays), fills a missing name with `\"unknown\"`, and returns a list of `[title, name]` pairs in the canvas order.",
+  "functionSignature": "def with_authors(canvases: list, authors: list) -> list:",
+  "starterCode": "import pandas as pd\n\ndef with_authors(canvases: list, authors: list) -> list:\n    c = pd.DataFrame(canvases)\n    a = pd.DataFrame(authors)\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          {
+            "title": "Sunrise",
+            "author_id": 1
+          },
+          {
+            "title": "Waves",
+            "author_id": 2
+          },
+          {
+            "title": "Grid",
+            "author_id": 9
+          }
+        ],
+        [
+          {
+            "author_id": 1,
+            "name": "Kavi"
+          },
+          {
+            "author_id": 2,
+            "name": "Meena"
+          }
+        ]
+      ],
+      "expected": [
+        [
+          "Sunrise",
+          "Kavi"
+        ],
+        [
+          "Waves",
+          "Meena"
+        ],
+        [
+          "Grid",
+          "unknown"
+        ]
+      ],
+      "description": "one author missing"
+    },
+    {
+      "input": [
+        [
+          {
+            "title": "Dots",
+            "author_id": 2
+          }
+        ],
+        [
+          {
+            "author_id": 2,
+            "name": "Meena"
+          }
+        ]
+      ],
+      "expected": [
+        [
+          "Dots",
+          "Meena"
+        ]
+      ],
+      "description": "single match"
+    }
+  ],
+  "solutionCode": "import pandas as pd\n\ndef with_authors(canvases: list, authors: list) -> list:\n    c = pd.DataFrame(canvases)\n    a = pd.DataFrame(authors)\n    m = c.merge(a, on=\"author_id\", how=\"left\")\n    m[\"name\"] = m[\"name\"].fillna(\"unknown\")\n    return m[[\"title\", \"name\"]].values.tolist()",
+  "hints": [
+    "`c.merge(a, on=\"author_id\", how=\"left\")`",
+    "`.values.tolist()` turns the two columns into a list of pairs."
+  ],
+  "explanation": "A left merge keeps every row of the left table; rows with no match get NaN, which `fillna(\"unknown\")` replaces."
+}

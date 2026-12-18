@@ -1,0 +1,61 @@
+{
+  "id": "python-c28-time",
+  "track": "python-pt4",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "pandas",
+    "datetime",
+    "groupby"
+  ],
+  "title": "Time & Pivot",
+  "whyMatters": "Sales per day, users per month: time is on the x-axis of most dashboards.",
+  "prompt": "Rows have `created_at` (text like `\"2026-01-01 09:30\"`) and `views`. Write `daily_views(rows)` that converts `created_at` with `pd.to_datetime`, groups by the day (`.dt.strftime(\"%Y-%m-%d\")`) and returns a dict from day to total views.",
+  "functionSignature": "def daily_views(rows: list) -> dict:",
+  "starterCode": "import pandas as pd\n\ndef daily_views(rows: list) -> dict:\n    df = pd.DataFrame(rows)\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          {
+            "created_at": "2026-01-01 09:30",
+            "views": 10
+          },
+          {
+            "created_at": "2026-01-01 18:00",
+            "views": 5
+          },
+          {
+            "created_at": "2026-01-02 08:15",
+            "views": 7
+          }
+        ]
+      ],
+      "expected": {
+        "2026-01-01": 15,
+        "2026-01-02": 7
+      },
+      "description": "two days"
+    },
+    {
+      "input": [
+        [
+          {
+            "created_at": "2026-03-10 12:00",
+            "views": 3
+          }
+        ]
+      ],
+      "expected": {
+        "2026-03-10": 3
+      },
+      "description": "one day"
+    }
+  ],
+  "solutionCode": "import pandas as pd\n\ndef daily_views(rows: list) -> dict:\n    df = pd.DataFrame(rows)\n    day = pd.to_datetime(df[\"created_at\"]).dt.strftime(\"%Y-%m-%d\")\n    totals = df.groupby(day)[\"views\"].sum()\n    return {d: int(v) for d, v in totals.items()}",
+  "hints": [
+    "`pd.to_datetime(df[\"created_at\"])` turns text into dates.",
+    "You can group by a Series: `df.groupby(day)`."
+  ],
+  "explanation": "`to_datetime` parses the text, `.dt.strftime` keeps only the date part, and grouping by it adds up all views from the same day."
+}

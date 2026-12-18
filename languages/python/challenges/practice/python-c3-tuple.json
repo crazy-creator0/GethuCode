@@ -1,0 +1,80 @@
+{
+  "id": "python-c3-tuple",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "tuples",
+    "unpacking",
+    "sum",
+    "len"
+  ],
+  "title": "Tuple Reporter",
+  "whyMatters": "Returning several answers at once as a tuple is everywhere in real Python code.",
+  "prompt": "Write `stats(nums)` that returns a **tuple** `(total, count, average)`. Round the average to 2 decimals. For an empty list return `(0, 0, 0.0)`.",
+  "functionSignature": "def stats(nums: list) -> tuple:",
+  "starterCode": "def stats(nums: list) -> tuple:\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          10,
+          20,
+          30
+        ]
+      ],
+      "expected": [
+        60,
+        3,
+        20.0
+      ],
+      "description": "three numbers"
+    },
+    {
+      "input": [
+        [
+          7,
+          8
+        ]
+      ],
+      "expected": [
+        15,
+        2,
+        7.5
+      ],
+      "description": "two numbers"
+    },
+    {
+      "input": [
+        []
+      ],
+      "expected": [
+        0,
+        0,
+        0.0
+      ],
+      "description": "empty list"
+    },
+    {
+      "input": [
+        [
+          1,
+          2,
+          2
+        ]
+      ],
+      "expected": [
+        5,
+        3,
+        1.67
+      ],
+      "description": "average needs rounding"
+    }
+  ],
+  "solutionCode": "def stats(nums: list) -> tuple:\n    if not nums:\n        return 0, 0, 0.0\n    total = sum(nums)\n    return total, len(nums), round(total / len(nums), 2)",
+  "hints": [
+    "`return a, b, c` returns a tuple.",
+    "Check for the empty list first, or you divide by zero."
+  ],
+  "explanation": "`return total, count, avg` packs three values into one tuple. The empty-list check comes first because dividing by `len([])` would be dividing by zero."
+}

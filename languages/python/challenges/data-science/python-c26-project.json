@@ -1,0 +1,92 @@
+{
+  "id": "python-c26-project",
+  "track": "python-pt4",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "numpy",
+    "clip",
+    "2D arrays"
+  ],
+  "title": "Pixel Grid Engine",
+  "whyMatters": "An image is just a grid of numbers. Brightening a photo is one line of NumPy.",
+  "prompt": "A grey-scale image is a grid of numbers from 0 (black) to 255 (white). Write `brighten(grid, amount)` that adds `amount` to every pixel and keeps every value between 0 and 255 with `np.clip`. Return the new grid as a list of lists.",
+  "functionSignature": "def brighten(grid: list, amount: int) -> list:",
+  "starterCode": "import numpy as np\n\ndef brighten(grid: list, amount: int) -> list:\n    arr = np.array(grid)\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          [
+            0,
+            100
+          ],
+          [
+            200,
+            250
+          ]
+        ],
+        10
+      ],
+      "expected": [
+        [
+          10,
+          110
+        ],
+        [
+          210,
+          255
+        ]
+      ],
+      "description": "brighten by 10"
+    },
+    {
+      "input": [
+        [
+          [
+            0,
+            100
+          ],
+          [
+            200,
+            250
+          ]
+        ],
+        -150
+      ],
+      "expected": [
+        [
+          0,
+          0
+        ],
+        [
+          50,
+          100
+        ]
+      ],
+      "description": "darken by 150"
+    },
+    {
+      "input": [
+        [
+          [
+            255
+          ]
+        ],
+        50
+      ],
+      "expected": [
+        [
+          255
+        ]
+      ],
+      "description": "already white"
+    }
+  ],
+  "solutionCode": "import numpy as np\n\ndef brighten(grid: list, amount: int) -> list:\n    arr = np.array(grid)\n    return np.clip(arr + amount, 0, 255).tolist()",
+  "hints": [
+    "`arr + amount` changes every pixel.",
+    "`np.clip(a, 0, 255)` keeps values inside the range."
+  ],
+  "explanation": "Adding a number to an array adds it to every element (broadcasting). `np.clip` then pulls anything below 0 up to 0 and anything above 255 down to 255."
+}

@@ -1,0 +1,45 @@
+{
+  "id": "python-c4b-bug",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "debugging",
+    "recursion",
+    "base case"
+  ],
+  "title": "Spot the Bug: The Endless Call",
+  "whyMatters": "A missing base case is the number one recursion bug.",
+  "prompt": "Spot the bug! `total(n)` should add up 1 + 2 + ... + n with recursion, but it crashes with `RecursionError`. Fix it. `total(0)` is 0.",
+  "functionSignature": "def total(n: int) -> int:",
+  "starterCode": "def total(n: int) -> int:\n    return n + total(n - 1)",
+  "testCases": [
+    {
+      "input": [
+        4
+      ],
+      "expected": 10,
+      "description": "1+2+3+4"
+    },
+    {
+      "input": [
+        0
+      ],
+      "expected": 0,
+      "description": "zero"
+    },
+    {
+      "input": [
+        10
+      ],
+      "expected": 55,
+      "description": "up to 10"
+    }
+  ],
+  "solutionCode": "def total(n: int) -> int:\n    if n == 0:\n        return 0\n    return n + total(n - 1)",
+  "hints": [
+    "When should the calls stop?",
+    "Add `if n == 0: return 0` first."
+  ],
+  "explanation": "Without a base case the function keeps calling itself with -1, -2, ... until Python gives up. The base case stops the chain at 0."
+}

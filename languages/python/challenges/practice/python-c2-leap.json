@@ -1,0 +1,53 @@
+{
+  "id": "python-c2-leap",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "conditions",
+    "and",
+    "or",
+    "modulo"
+  ],
+  "title": "Leap Year Judge",
+  "whyMatters": "Combining conditions with and/or is how every real rule (discounts, logins, validations) is written.",
+  "prompt": "Write `is_leap(year)` that returns `True` if `year` is a leap year, else `False`. The rule: it divides by 400, **or** it divides by 4 **and not** by 100.\n\nExamples: 2000 → True, 1900 → False, 2024 → True, 2023 → False.",
+  "functionSignature": "def is_leap(year: int) -> bool:",
+  "starterCode": "def is_leap(year: int) -> bool:\n    # use %, and, or, not\n    pass",
+  "testCases": [
+    {
+      "input": [
+        2000
+      ],
+      "expected": true,
+      "description": "divides by 400"
+    },
+    {
+      "input": [
+        1900
+      ],
+      "expected": false,
+      "description": "divides by 100, not 400"
+    },
+    {
+      "input": [
+        2024
+      ],
+      "expected": true,
+      "description": "normal leap year"
+    },
+    {
+      "input": [
+        2023
+      ],
+      "expected": false,
+      "description": "not a leap year"
+    }
+  ],
+  "solutionCode": "def is_leap(year: int) -> bool:\n    return year % 400 == 0 or (year % 4 == 0 and year % 100 != 0)",
+  "hints": [
+    "`year % 4 == 0` means \"divides by 4\".",
+    "Put the \"4 and not 100\" part in brackets."
+  ],
+  "explanation": "`%` gives the remainder, so `== 0` means \"divides exactly\". `or` accepts either rule, and the bracketed `and` needs both of its parts."
+}

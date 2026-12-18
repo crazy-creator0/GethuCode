@@ -364,6 +364,8 @@ var PY_HARNESS = [
   '        except TypeError: return [_norm(x) for x in v]',
   '    if isinstance(v, dict): return {str(k): _norm(x) for k, x in v.items()}',
   '    if v is None or isinstance(v, (bool, int, float, str)): return v',
+  '    if type(v).__module__.startswith("pandas") and hasattr(v, "to_dict"): return _norm(v.to_dict())',
+  '    if hasattr(v, "tolist"): return _norm(v.tolist())',
   '    return repr(v)',
   'async def _main():',
   '    ns = {"__name__": "__wdm_solution__"}',

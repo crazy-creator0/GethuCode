@@ -1,0 +1,146 @@
+{
+  "id": "python-c27-filter",
+  "track": "python-pt4",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "pandas",
+    "filter",
+    "sort_values"
+  ],
+  "title": "Filter & Sort",
+  "whyMatters": "\"Show me the best ones of this kind\" is the most common question anyone asks a dataset.",
+  "prompt": "`rows` are canvases with `title`, `style` and `views`. Write `popular(rows, style)` that keeps rows whose `style` equals `style` **and** whose `views` are above the mean views of **all** rows, sorts them by `views` (highest first), and returns their titles as a list.",
+  "functionSignature": "def popular(rows: list, style: str) -> list:",
+  "starterCode": "import pandas as pd\n\ndef popular(rows: list, style: str) -> list:\n    df = pd.DataFrame(rows)\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          {
+            "title": "Sunrise",
+            "style": "box",
+            "views": 120
+          },
+          {
+            "title": "Waves",
+            "style": "line",
+            "views": 80
+          },
+          {
+            "title": "Grid",
+            "style": "box",
+            "views": 200
+          },
+          {
+            "title": "Dots",
+            "style": "dot",
+            "views": 40
+          },
+          {
+            "title": "Tower",
+            "style": "box",
+            "views": 60
+          },
+          {
+            "title": "Rain",
+            "style": "line",
+            "views": 150
+          }
+        ],
+        "box"
+      ],
+      "expected": [
+        "Grid",
+        "Sunrise"
+      ],
+      "description": "box canvases"
+    },
+    {
+      "input": [
+        [
+          {
+            "title": "Sunrise",
+            "style": "box",
+            "views": 120
+          },
+          {
+            "title": "Waves",
+            "style": "line",
+            "views": 80
+          },
+          {
+            "title": "Grid",
+            "style": "box",
+            "views": 200
+          },
+          {
+            "title": "Dots",
+            "style": "dot",
+            "views": 40
+          },
+          {
+            "title": "Tower",
+            "style": "box",
+            "views": 60
+          },
+          {
+            "title": "Rain",
+            "style": "line",
+            "views": 150
+          }
+        ],
+        "line"
+      ],
+      "expected": [
+        "Rain"
+      ],
+      "description": "line canvases"
+    },
+    {
+      "input": [
+        [
+          {
+            "title": "Sunrise",
+            "style": "box",
+            "views": 120
+          },
+          {
+            "title": "Waves",
+            "style": "line",
+            "views": 80
+          },
+          {
+            "title": "Grid",
+            "style": "box",
+            "views": 200
+          },
+          {
+            "title": "Dots",
+            "style": "dot",
+            "views": 40
+          },
+          {
+            "title": "Tower",
+            "style": "box",
+            "views": 60
+          },
+          {
+            "title": "Rain",
+            "style": "line",
+            "views": 150
+          }
+        ],
+        "dot"
+      ],
+      "expected": [],
+      "description": "no dot is popular"
+    }
+  ],
+  "solutionCode": "import pandas as pd\n\ndef popular(rows: list, style: str) -> list:\n    df = pd.DataFrame(rows)\n    keep = (df[\"style\"] == style) & (df[\"views\"] > df[\"views\"].mean())\n    return df[keep].sort_values(\"views\", ascending=False)[\"title\"].tolist()",
+  "hints": [
+    "Combine conditions with `&`, each in brackets.",
+    "`sort_values(\"views\", ascending=False)`"
+  ],
+  "explanation": "Two boolean Series combined with `&` select rows that match both rules. `sort_values` orders them, and `[\"title\"].tolist()` pulls out the names."
+}

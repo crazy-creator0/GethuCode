@@ -1,0 +1,55 @@
+{
+  "id": "python-c2-while",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "while",
+    "loops"
+  ],
+  "title": "Stock Counter",
+  "whyMatters": "\"Keep going until something runs out\" is a while loop. Stock, money, retries and game lives all work like this.",
+  "prompt": "Kavi has `stock` cups of tea. Each customer takes `per_customer` cups. Write `serve(stock, per_customer)` that uses a `while` loop to serve customers **while there is enough for one more**, and returns a list of the stock left after each customer.\n\nExample: `serve(10, 3)` returns `[7, 4, 1]`.",
+  "functionSignature": "def serve(stock: int, per_customer: int) -> list:",
+  "starterCode": "def serve(stock: int, per_customer: int) -> list:\n    left = []\n    # while there is enough for one more customer...\n    return left",
+  "testCases": [
+    {
+      "input": [
+        10,
+        3
+      ],
+      "expected": [
+        7,
+        4,
+        1
+      ],
+      "description": "ten cups, three each"
+    },
+    {
+      "input": [
+        6,
+        2
+      ],
+      "expected": [
+        4,
+        2,
+        0
+      ],
+      "description": "runs out exactly"
+    },
+    {
+      "input": [
+        2,
+        5
+      ],
+      "expected": [],
+      "description": "not enough for anyone"
+    }
+  ],
+  "solutionCode": "def serve(stock: int, per_customer: int) -> list:\n    left = []\n    while stock >= per_customer:\n        stock = stock - per_customer\n        left.append(stock)\n    return left",
+  "hints": [
+    "The loop question is `stock >= per_customer`.",
+    "Change `stock` inside the loop, or it never ends."
+  ],
+  "explanation": "The `while` condition is checked before every lap. Each lap removes one customer's cups and records what is left, and the loop ends as soon as there is not enough for another customer."
+}

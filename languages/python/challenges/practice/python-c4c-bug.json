@@ -1,0 +1,63 @@
+{
+  "id": "python-c4c-bug",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "debugging",
+    "binary search",
+    "IndexError"
+  ],
+  "title": "Spot the Bug: Off by One",
+  "whyMatters": "Off-by-one errors are the most common bug in loops over positions.",
+  "prompt": "Spot the bug! `find(items, target)` is a binary search that crashes with `IndexError` when the target is bigger than everything in the list. Find the off-by-one mistake and fix it. Return -1 when not found.",
+  "functionSignature": "def find(items: list, target: int) -> int:",
+  "starterCode": "def find(items: list, target: int) -> int:\n    low = 0\n    high = len(items)\n    while low <= high:\n        mid = (low + high) // 2\n        if items[mid] == target:\n            return mid\n        if items[mid] < target:\n            low = mid + 1\n        else:\n            high = mid - 1\n    return -1",
+  "testCases": [
+    {
+      "input": [
+        [
+          2,
+          4,
+          6,
+          8
+        ],
+        9
+      ],
+      "expected": -1,
+      "description": "target too big"
+    },
+    {
+      "input": [
+        [
+          2,
+          4,
+          6,
+          8
+        ],
+        6
+      ],
+      "expected": 2,
+      "description": "found"
+    },
+    {
+      "input": [
+        [
+          2,
+          4,
+          6,
+          8
+        ],
+        1
+      ],
+      "expected": -1,
+      "description": "target too small"
+    }
+  ],
+  "solutionCode": "def find(items: list, target: int) -> int:\n    low = 0\n    high = len(items) - 1\n    while low <= high:\n        mid = (low + high) // 2\n        if items[mid] == target:\n            return mid\n        if items[mid] < target:\n            low = mid + 1\n        else:\n            high = mid - 1\n    return -1",
+  "hints": [
+    "What is the last valid position in a list?",
+    "`len(items)` is one past the end."
+  ],
+  "explanation": "Positions go from 0 to `len(items) - 1`. Starting `high` at `len(items)` lets `mid` reach a position that does not exist."
+}

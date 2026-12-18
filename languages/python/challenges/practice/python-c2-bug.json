@@ -1,0 +1,51 @@
+{
+  "id": "python-c2-bug",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "debugging",
+    "if/elif order"
+  ],
+  "title": "Spot the Bug: The Wrong Discount",
+  "whyMatters": "Rules in the wrong order are a classic bug that passes simple tests and fails real ones.",
+  "prompt": "Spot the bug! The rule is 10 cups or more: 20% off, 5 or more: 10% off, else 0. But 12 cups only gets 10. Fix `discount(cups)`.",
+  "functionSignature": "def discount(cups: int) -> int:",
+  "starterCode": "def discount(cups: int) -> int:\n    if cups >= 5:\n        return 10\n    elif cups >= 10:\n        return 20\n    else:\n        return 0",
+  "testCases": [
+    {
+      "input": [
+        12
+      ],
+      "expected": 20,
+      "description": "big order"
+    },
+    {
+      "input": [
+        6
+      ],
+      "expected": 10,
+      "description": "medium order"
+    },
+    {
+      "input": [
+        2
+      ],
+      "expected": 0,
+      "description": "small order"
+    },
+    {
+      "input": [
+        10
+      ],
+      "expected": 20,
+      "description": "exactly 10"
+    }
+  ],
+  "solutionCode": "def discount(cups: int) -> int:\n    if cups >= 10:\n        return 20\n    elif cups >= 5:\n        return 10\n    else:\n        return 0",
+  "hints": [
+    "Python stops at the first true rule.",
+    "Which rule should be checked first?"
+  ],
+  "explanation": "`12 >= 5` is already true, so the first branch wins and the 20% rule is never reached. Checking the strictest rule first fixes it."
+}

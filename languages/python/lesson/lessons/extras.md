@@ -600,7 +600,7 @@ safe_copy = a[1:4].copy()   # explicit copy breaks the link
 
 **Mini-Lab:** Seed a random generator, simulate 1000 dice rolls with `rng.integers(1, 7, size=1000)`, and report what fraction landed on 6 (it should land close to 1/6 ≈ 0.167 — the "law of large numbers" in action). Then demonstrate the view-vs-copy trap on a slice of your own array, and use `.base` to confirm which one is a view.
 
-**→ Challenge: Random & Views**
+**→ Challenge: Views & Copies**
 
 <div class="nb7">
   <div class="nb7-section">

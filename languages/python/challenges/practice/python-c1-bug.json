@@ -1,0 +1,39 @@
+{
+  "id": "python-c1-bug",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "debugging",
+    "return"
+  ],
+  "title": "Spot the Bug: The Missing Bill",
+  "whyMatters": "Reading code and finding the bug is the skill that matters most when AI writes code for you.",
+  "prompt": "Spot the bug! This function is supposed to give back the bill for `cups` cups at `price` each, but the checker gets `None`. Find the one-line problem and fix it.",
+  "functionSignature": "def bill(cups: int, price: int) -> int:",
+  "starterCode": "def bill(cups: int, price: int) -> int:\n    total = cups * price\n    print(total)",
+  "testCases": [
+    {
+      "input": [
+        3,
+        12
+      ],
+      "expected": 36,
+      "description": "three teas"
+    },
+    {
+      "input": [
+        0,
+        15
+      ],
+      "expected": 0,
+      "description": "nothing ordered"
+    }
+  ],
+  "solutionCode": "def bill(cups: int, price: int) -> int:\n    total = cups * price\n    return total",
+  "hints": [
+    "What does the function hand back?",
+    "`print` shows, `return` gives back."
+  ],
+  "explanation": "`print` only displays the value. Without `return`, a function gives back `None`, so the caller never receives the bill."
+}

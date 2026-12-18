@@ -1,0 +1,45 @@
+{
+  "id": "python-c3-bug",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "debugging",
+    "dict",
+    "KeyError"
+  ],
+  "title": "Spot the Bug: The Crashing Counter",
+  "whyMatters": "KeyError is one of the most common crashes in real Python code.",
+  "prompt": "Spot the bug! `count_items(orders)` should count how many times each item appears, but it crashes with `KeyError` on the first new item. Fix it.",
+  "functionSignature": "def count_items(orders: list) -> dict:",
+  "starterCode": "def count_items(orders: list) -> dict:\n    count = {}\n    for item in orders:\n        count[item] = count[item] + 1\n    return count",
+  "testCases": [
+    {
+      "input": [
+        [
+          "tea",
+          "vada",
+          "tea"
+        ]
+      ],
+      "expected": {
+        "tea": 2,
+        "vada": 1
+      },
+      "description": "repeat items"
+    },
+    {
+      "input": [
+        []
+      ],
+      "expected": {},
+      "description": "no orders"
+    }
+  ],
+  "solutionCode": "def count_items(orders: list) -> dict:\n    count = {}\n    for item in orders:\n        count[item] = count.get(item, 0) + 1\n    return count",
+  "hints": [
+    "What is `count[\"tea\"]` the first time?",
+    "`.get(key, 0)` gives 0 for a new key."
+  ],
+  "explanation": "The first time an item appears it is not in the dict yet, so `count[item]` raises KeyError. `count.get(item, 0)` starts new items at 0."
+}

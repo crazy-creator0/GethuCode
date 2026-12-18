@@ -1,0 +1,76 @@
+{
+  "id": "python-c4c-search",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "binary search",
+    "while",
+    "sorted lists"
+  ],
+  "title": "Binary Search",
+  "whyMatters": "Binary search is how databases and indexes find one row among millions in a few steps.",
+  "prompt": "Write `binary_search(items, target)` for a **sorted** list. Return the position of `target`, or `-1` if it is not there. Use `low`, `high` and `mid`, throwing away half the list each step (no `.index()`).",
+  "functionSignature": "def binary_search(items: list, target: int) -> int:",
+  "starterCode": "def binary_search(items: list, target: int) -> int:\n    low = 0\n    high = len(items) - 1\n    # while low <= high: look at the middle\n    return -1",
+  "testCases": [
+    {
+      "input": [
+        [
+          5,
+          8,
+          10,
+          12,
+          15,
+          20,
+          25
+        ],
+        20
+      ],
+      "expected": 5,
+      "description": "found near the end"
+    },
+    {
+      "input": [
+        [
+          5,
+          8,
+          10,
+          12,
+          15,
+          20,
+          25
+        ],
+        5
+      ],
+      "expected": 0,
+      "description": "first item"
+    },
+    {
+      "input": [
+        [
+          5,
+          8,
+          10
+        ],
+        7
+      ],
+      "expected": -1,
+      "description": "not there"
+    },
+    {
+      "input": [
+        [],
+        3
+      ],
+      "expected": -1,
+      "description": "empty list"
+    }
+  ],
+  "solutionCode": "def binary_search(items: list, target: int) -> int:\n    low = 0\n    high = len(items) - 1\n    while low <= high:\n        mid = (low + high) // 2\n        if items[mid] == target:\n            return mid\n        if items[mid] < target:\n            low = mid + 1\n        else:\n            high = mid - 1\n    return -1",
+  "hints": [
+    "`mid = (low + high) // 2`",
+    "Too small? `low = mid + 1`. Too big? `high = mid - 1`."
+  ],
+  "explanation": "Each check compares the middle value with the target and drops the half that cannot contain it, so even a million items need about 20 checks."
+}

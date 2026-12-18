@@ -1,0 +1,137 @@
+{
+  "id": "python-c4c-project",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "hard",
+  "concepts": [
+    "functions",
+    "dicts",
+    "list of dicts",
+    "conditions",
+    "loops",
+    "sorting"
+  ],
+  "title": "Kavi's Billing App",
+  "whyMatters": "This is a small real program: it uses every Foundations idea together, exactly like a real billing script.",
+  "prompt": "Final project! Write `day_report(orders, menu)` for Kavi's kadai. `orders` is a list of dicts `{\"customer\", \"item\", \"qty\"}` and `menu` maps item to price. Return a dict:\n- `\"bills\"`: customer → amount to pay. A bill of **100 or more gets 10% off**; round the result with `round()`\n- `\"revenue\"`: the sum of all bills (after discounts)\n- `\"top_item\"`: the item with the highest total qty (ties: A to Z first)\n- `\"regulars\"`: customers with 2 or more orders, sorted A to Z",
+  "functionSignature": "def day_report(orders: list, menu: dict) -> dict:",
+  "starterCode": "def day_report(orders: list, menu: dict) -> dict:\n    # tip: write small helper functions for each part\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          {
+            "customer": "Ravi",
+            "item": "tea",
+            "qty": 2
+          },
+          {
+            "customer": "Meena",
+            "item": "coffee",
+            "qty": 1
+          },
+          {
+            "customer": "Ravi",
+            "item": "vada",
+            "qty": 3
+          },
+          {
+            "customer": "Arun",
+            "item": "tea",
+            "qty": 4
+          },
+          {
+            "customer": "Meena",
+            "item": "tea",
+            "qty": 1
+          }
+        ],
+        {
+          "tea": 12,
+          "coffee": 15,
+          "vada": 10,
+          "bun": 8
+        }
+      ],
+      "expected": {
+        "bills": {
+          "Ravi": 54,
+          "Meena": 27,
+          "Arun": 48
+        },
+        "revenue": 129,
+        "top_item": "tea",
+        "regulars": [
+          "Meena",
+          "Ravi"
+        ]
+      },
+      "description": "a busy morning"
+    },
+    {
+      "input": [
+        [
+          {
+            "customer": "Kavya",
+            "item": "coffee",
+            "qty": 8
+          }
+        ],
+        {
+          "tea": 12,
+          "coffee": 15,
+          "vada": 10,
+          "bun": 8
+        }
+      ],
+      "expected": {
+        "bills": {
+          "Kavya": 108
+        },
+        "revenue": 108,
+        "top_item": "coffee",
+        "regulars": []
+      },
+      "description": "one big bill gets 10% off"
+    },
+    {
+      "input": [
+        [
+          {
+            "customer": "A",
+            "item": "tea",
+            "qty": 1
+          },
+          {
+            "customer": "B",
+            "item": "bun",
+            "qty": 1
+          }
+        ],
+        {
+          "tea": 12,
+          "coffee": 15,
+          "vada": 10,
+          "bun": 8
+        }
+      ],
+      "expected": {
+        "bills": {
+          "A": 12,
+          "B": 8
+        },
+        "revenue": 20,
+        "top_item": "bun",
+        "regulars": []
+      },
+      "description": "tie for top item"
+    }
+  ],
+  "solutionCode": "def raw_bills(orders, menu):\n    bills = {}\n    for o in orders:\n        bills[o[\"customer\"]] = bills.get(o[\"customer\"], 0) + o[\"qty\"] * menu[o[\"item\"]]\n    return bills\n\ndef with_discount(amount):\n    if amount >= 100:\n        return round(amount * 0.9)\n    return amount\n\ndef day_report(orders: list, menu: dict) -> dict:\n    bills = {c: with_discount(a) for c, a in raw_bills(orders, menu).items()}\n    qty = {}\n    visits = {}\n    for o in orders:\n        qty[o[\"item\"]] = qty.get(o[\"item\"], 0) + o[\"qty\"]\n        visits[o[\"customer\"]] = visits.get(o[\"customer\"], 0) + 1\n    top = sorted(qty.items(), key=lambda p: (-p[1], p[0]))[0][0] if qty else None\n    return {\n        \"bills\": bills,\n        \"revenue\": sum(bills.values()),\n        \"top_item\": top,\n        \"regulars\": sorted(c for c, n in visits.items() if n >= 2),\n    }",
+  "hints": [
+    "Reuse the counting pattern: `d.get(key, 0) + ...`.",
+    "Break it into helpers: one for bills, one for the discount.",
+    "Ties: `sorted(qty.items(), key=lambda p: (-p[1], p[0]))`."
+  ],
+  "explanation": "Each part is a pattern from the course: the dict counting pattern for bills, quantities and visits, an `if` for the discount, `sorted` with a key for the top item and a comprehension for the regulars."
+}

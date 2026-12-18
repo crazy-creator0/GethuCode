@@ -1,0 +1,55 @@
+{
+  "id": "python-c4b-power",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "recursion",
+    "base case"
+  ],
+  "title": "Recursive Power",
+  "whyMatters": "Spotting the base case and the smaller step is the whole skill of recursion.",
+  "prompt": "Write `power(base, exp)` **with recursion** (no `**` and no loops). `exp` is 0 or more. `power(2, 5)` returns 32.\n\nBase case: anything to the power 0 is 1.",
+  "functionSignature": "def power(base: int, exp: int) -> int:",
+  "starterCode": "def power(base: int, exp: int) -> int:\n    # base case first, then the smaller step\n    pass",
+  "testCases": [
+    {
+      "input": [
+        2,
+        5
+      ],
+      "expected": 32,
+      "description": "2 to the 5"
+    },
+    {
+      "input": [
+        3,
+        0
+      ],
+      "expected": 1,
+      "description": "power 0"
+    },
+    {
+      "input": [
+        5,
+        3
+      ],
+      "expected": 125,
+      "description": "5 cubed"
+    },
+    {
+      "input": [
+        1,
+        10
+      ],
+      "expected": 1,
+      "description": "one to any power"
+    }
+  ],
+  "solutionCode": "def power(base: int, exp: int) -> int:\n    if exp == 0:\n        return 1\n    return base * power(base, exp - 1)",
+  "hints": [
+    "If `exp == 0`, return 1.",
+    "Otherwise `base * power(base, exp - 1)`."
+  ],
+  "explanation": "Each call handles one multiplication and passes a smaller `exp` on, until `exp` reaches 0, the base case that returns 1."
+}

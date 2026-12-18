@@ -6,15 +6,18 @@ function escHtml(s) {
 /** Python chapter names, used as group headings on the track page. */
 export const PY_CHAPTERS = {
   1: 'First Light', 2: 'Control Flow', 3: 'Collections', 4: 'Comprehensions & Generators',
+  '4B': 'Recursion', '4C': 'Sorting & Search',
   5: 'Functions: Advanced', 6: 'Classes & Objects', 7: 'Type System', 8: 'Errors & Logging',
   9: 'Files & CLI', 10: 'SQL & Databases', 11: 'Testing', 12: 'Web APIs', 13: 'Async',
-  14: 'Security', 15: 'Production & DevOps', 16: 'Fullstack Bridge'
+  14: 'Security', 15: 'Production & DevOps', 16: 'Fullstack Bridge',
+  25: 'NumPy Basics', 26: 'NumPy Advanced', 27: 'Pandas Basics', 28: 'Pandas Advanced'
 };
 
-/** Chapter number of a Python challenge id (python-c3-list, python-kc-c3), else null. */
+/** Chapter of a Python challenge id: 3 for python-c3-list / python-kc-c3, '4B' for python-c4b-power, else null. */
 export function chapterOf(c) {
-  const m = /^python-(?:kc-)?c(\d+)\b/.exec(c && c.id || '');
-  return m ? Number(m[1]) : null;
+  const m = /^python-(?:kc-)?c(\d+)([bc])?(?:-|$)/.exec(c && c.id || '');
+  if (!m) return null;
+  return m[2] ? m[1] + m[2].toUpperCase() : Number(m[1]);
 }
 
 /** The question in one short line: the prompt's first sentence, without markdown. */

@@ -9,7 +9,7 @@ const track = id => TRACKS.find(t => t.id === id);
 describe('Python roadmap order', () => {
   it('goes Foundations, Core, then Data Science or Web', () => {
     expect(PYTHON_SUB_TRACKS.slice(0, 4)).toEqual(['python-foundation', 'python-core', 'python-extras', 'python-web']);
-    expect(track('python-extras').deps).toEqual(['python-core']);
+    expect(track('python-extras').deps).toEqual(['python-foundation']);
     expect(track('python-extras').name).toBe('Python: Data Science');
   });
 
@@ -65,12 +65,38 @@ describe('Python chapter demos', () => {
     expect(pyDemoFor('python-core', 'Chapter 5 — Files')).toBe(null);
   });
 
-  it('Foundations lesson links only challenges that exist and has no Animlab leftovers', () => {
-    const md = fs.readFileSync('languages/python/lesson/lessons/foundation.md', 'utf8');
-    expect(md).not.toMatch(/### Animlab/);
+  it.each(['foundation', 'extras'])('%s lesson links only challenges that exist', (name) => {
+    const md = fs.readFileSync('languages/python/lesson/lessons/' + name + '.md', 'utf8');
+    if (name === 'foundation') expect(md).not.toMatch(/### Animlab/);
     const titles = [...md.matchAll(/\*\*→ Challenge: (.+?)\*\*/g)].map(m => m[1]);
     const files = fs.readdirSync('languages/python/challenges', { recursive: true }).filter(f => f.endsWith('.json'));
     const all = files.map(f => JSON.parse(fs.readFileSync('languages/python/challenges/' + f, 'utf8').replace(/^\uFEFF/, '')).title);
     titles.forEach(t => expect(all).toContain(t));
+  });
+});
+
+describe('Data Science track', () => {
+  it('opens after Foundations and holds only NumPy / Pandas exercises', () => {
+    expect(track('python-extras').deps).toEqual(['python-foundation']);
+    const dir = 'languages/python/challenges/data-science';
+    const files = fs.readdirSync(dir);
+    expect(files.length).toBeGreaterThanOrEqual(16);
+    files.forEach(f => {
+      const c = JSON.parse(fs.readFileSync(dir + '/' + f, 'utf8'));
+      expect(c.track).toBe('python-pt4');
+      expect(c.solutionCode).toMatch(/import (numpy|pandas)/);
+    });
+  });
+});
+
+describe('Exercise chapters', () => {
+  it('reads 4B / 4C and data science chapter ids', async () => {
+    const { chapterOf, PY_CHAPTERS } = await import('../js/render/exercise.js');
+    expect(chapterOf({ id: 'python-c4b-power' })).toBe('4B');
+    expect(chapterOf({ id: 'python-c4c-project' })).toBe('4C');
+    expect(chapterOf({ id: 'python-c27-filter' })).toBe(27);
+    expect(chapterOf({ id: 'python-kc-c3' })).toBe(3);
+    expect(PY_CHAPTERS['4B']).toBe('Recursion');
+    expect(PY_CHAPTERS[28]).toBe('Pandas Advanced');
   });
 });

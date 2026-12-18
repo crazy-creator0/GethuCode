@@ -1,0 +1,86 @@
+{
+  "id": "python-c26-axis",
+  "track": "python-pt4",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "numpy",
+    "axis",
+    "argmax"
+  ],
+  "title": "Axis Navigator",
+  "whyMatters": "Rows are usually people or days, columns are measurements. Choosing the right axis is the core NumPy skill.",
+  "prompt": "`grid` holds students (rows) and their test scores (columns). Write `averages(grid)` that returns a dict:\n- `\"per_student\"`: each row's average, rounded to 2 (a list)\n- `\"per_test\"`: each column's average, rounded to 2 (a list)\n- `\"best_student\"`: the row index with the highest average (`np.argmax`)",
+  "functionSignature": "def averages(grid: list) -> dict:",
+  "starterCode": "import numpy as np\n\ndef averages(grid: list) -> dict:\n    arr = np.array(grid)\n    # axis=1 goes across a row, axis=0 goes down a column\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          [
+            80,
+            90,
+            70
+          ],
+          [
+            60,
+            65,
+            70
+          ],
+          [
+            95,
+            85,
+            90
+          ],
+          [
+            50,
+            75,
+            100
+          ]
+        ]
+      ],
+      "expected": {
+        "per_student": [
+          80.0,
+          65.0,
+          90.0,
+          75.0
+        ],
+        "per_test": [
+          71.25,
+          78.75,
+          82.5
+        ],
+        "best_student": 2
+      },
+      "description": "4 students x 3 tests"
+    },
+    {
+      "input": [
+        [
+          [
+            10,
+            20
+          ]
+        ]
+      ],
+      "expected": {
+        "per_student": [
+          15.0
+        ],
+        "per_test": [
+          10.0,
+          20.0
+        ],
+        "best_student": 0
+      },
+      "description": "one student"
+    }
+  ],
+  "solutionCode": "import numpy as np\n\ndef averages(grid: list) -> dict:\n    arr = np.array(grid)\n    per_student = arr.mean(axis=1)\n    return {\n        \"per_student\": np.round(per_student, 2).tolist(),\n        \"per_test\": np.round(arr.mean(axis=0), 2).tolist(),\n        \"best_student\": int(np.argmax(per_student)),\n    }",
+  "hints": [
+    "`arr.mean(axis=1)` averages across each row.",
+    "`np.argmax(values)` gives the position of the biggest value."
+  ],
+  "explanation": "`axis=1` collapses the columns, giving one number per row; `axis=0` collapses the rows, giving one per column. `argmax` returns the index of the largest value."
+}

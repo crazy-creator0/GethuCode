@@ -1,0 +1,45 @@
+{
+  "id": "python-c4-bug",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "debugging",
+    "generators",
+    "yield"
+  ],
+  "title": "Spot the Bug: The Lazy Generator",
+  "whyMatters": "Mixing up return and yield is a classic generator bug.",
+  "prompt": "Spot the bug! `evens(limit)` should produce **every** even number below `limit`, one at a time. It only ever gives one value. Fix it.",
+  "functionSignature": "def evens(limit: int):",
+  "starterCode": "def evens(limit: int):\n    for n in range(limit):\n        if n % 2 == 0:\n            return n",
+  "testCases": [
+    {
+      "input": [
+        7
+      ],
+      "expected": [
+        0,
+        2,
+        4,
+        6
+      ],
+      "description": "below 7"
+    },
+    {
+      "input": [
+        1
+      ],
+      "expected": [
+        0
+      ],
+      "description": "below 1"
+    }
+  ],
+  "solutionCode": "def evens(limit: int):\n    for n in range(limit):\n        if n % 2 == 0:\n            yield n",
+  "hints": [
+    "`return` ends the function for good.",
+    "Which keyword gives one value and keeps going?"
+  ],
+  "explanation": "`return` leaves the function at the first even number. `yield` hands out each value and pauses, so the loop can continue."
+}

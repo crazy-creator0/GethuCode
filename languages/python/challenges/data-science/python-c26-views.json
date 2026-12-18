@@ -1,0 +1,93 @@
+{
+  "id": "python-c26-views",
+  "track": "python-pt4",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "numpy",
+    "views",
+    "copy"
+  ],
+  "title": "Views & Copies",
+  "whyMatters": "Changing a slice can secretly change the original data. This bug corrupts real datasets.",
+  "prompt": "Write `capped(values, cap)` that returns a dict with `\"capped\"`: the values with anything above `cap` set to `cap`, and `\"original\"`: the original values **unchanged**.\n\nCareful: in NumPy a slice is a *view* of the same data. Make a `.copy()` before you change anything, or the original changes too.",
+  "functionSignature": "def capped(values: list, cap: int) -> dict:",
+  "starterCode": "import numpy as np\n\ndef capped(values: list, cap: int) -> dict:\n    arr = np.array(values)\n    view = arr[:]\n    view[view > cap] = cap   # this also changes arr! fix it\n    return {\"capped\": view.tolist(), \"original\": arr.tolist()}",
+  "testCases": [
+    {
+      "input": [
+        [
+          5,
+          15,
+          25
+        ],
+        10
+      ],
+      "expected": {
+        "capped": [
+          5,
+          10,
+          10
+        ],
+        "original": [
+          5,
+          15,
+          25
+        ]
+      },
+      "description": "cap at 10"
+    },
+    {
+      "input": [
+        [
+          1,
+          2,
+          3
+        ],
+        10
+      ],
+      "expected": {
+        "capped": [
+          1,
+          2,
+          3
+        ],
+        "original": [
+          1,
+          2,
+          3
+        ]
+      },
+      "description": "nothing to cap"
+    },
+    {
+      "input": [
+        [
+          100,
+          3,
+          100
+        ],
+        50
+      ],
+      "expected": {
+        "capped": [
+          50,
+          3,
+          50
+        ],
+        "original": [
+          100,
+          3,
+          100
+        ]
+      },
+      "description": "two values capped"
+    }
+  ],
+  "solutionCode": "import numpy as np\n\ndef capped(values: list, cap: int) -> dict:\n    arr = np.array(values)\n    out = arr.copy()\n    out[out > cap] = cap\n    return {\"capped\": out.tolist(), \"original\": arr.tolist()}",
+  "hints": [
+    "`arr[:]` is a view: same data, new name.",
+    "`arr.copy()` makes separate data that is safe to change."
+  ],
+  "explanation": "A slice like `arr[:]` shares memory with `arr`, so writing through it changes both. `arr.copy()` creates independent data, so the original stays as it was."
+}

@@ -1,0 +1,76 @@
+{
+  "id": "python-c25-arrays",
+  "track": "python-pt4",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "numpy",
+    "arrays",
+    "vectorization"
+  ],
+  "title": "Array Foundry",
+  "whyMatters": "Real data has thousands of numbers. NumPy changes all of them in one line, with no loop.",
+  "prompt": "Kavi wants every price on the menu with tax added. Write `with_tax(prices, rate)` that turns `prices` into a NumPy array, multiplies **every** price by `(1 + rate)` in one step (no loop), rounds to 2 decimals with `np.round`, and returns a plain list.\n\nExample: `with_tax([10, 20], 0.05)` returns `[10.5, 21.0]`.",
+  "functionSignature": "def with_tax(prices: list, rate: float) -> list:",
+  "starterCode": "import numpy as np\n\ndef with_tax(prices: list, rate: float) -> list:\n    arr = np.array(prices, dtype=float)\n    # multiply every price at once, round to 2, return a list\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          10,
+          20
+        ],
+        0.05
+      ],
+      "expected": [
+        10.5,
+        21.0
+      ],
+      "description": "two prices"
+    },
+    {
+      "input": [
+        [
+          12,
+          15,
+          10,
+          8
+        ],
+        0.18
+      ],
+      "expected": [
+        14.16,
+        17.7,
+        11.8,
+        9.44
+      ],
+      "description": "menu with 18% GST"
+    },
+    {
+      "input": [
+        [],
+        0.1
+      ],
+      "expected": [],
+      "description": "empty menu"
+    },
+    {
+      "input": [
+        [
+          99.5
+        ],
+        0.0
+      ],
+      "expected": [
+        99.5
+      ],
+      "description": "zero tax"
+    }
+  ],
+  "solutionCode": "import numpy as np\n\ndef with_tax(prices: list, rate: float) -> list:\n    arr = np.array(prices, dtype=float)\n    return np.round(arr * (1 + rate), 2).tolist()",
+  "hints": [
+    "`arr * 1.05` multiplies every item in the array.",
+    "`.tolist()` turns an array back into a normal list."
+  ],
+  "explanation": "`arr * (1 + rate)` is vectorised: NumPy applies it to every element at once. `np.round(..., 2)` rounds each one, and `.tolist()` gives back a normal Python list."
+}

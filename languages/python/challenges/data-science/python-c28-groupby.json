@@ -1,0 +1,93 @@
+{
+  "id": "python-c28-groupby",
+  "track": "python-pt4",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "pandas",
+    "groupby",
+    "agg"
+  ],
+  "title": "GroupBy Report",
+  "whyMatters": "\"Total per category\" is the question behind almost every business chart.",
+  "prompt": "Write `style_report(rows)` that groups canvases by `style` and returns a dict from style to `{\"total\": total views, \"count\": number of canvases}`, with styles in A to Z order.",
+  "functionSignature": "def style_report(rows: list) -> dict:",
+  "starterCode": "import pandas as pd\n\ndef style_report(rows: list) -> dict:\n    df = pd.DataFrame(rows)\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          {
+            "title": "Sunrise",
+            "style": "box",
+            "views": 120
+          },
+          {
+            "title": "Waves",
+            "style": "line",
+            "views": 80
+          },
+          {
+            "title": "Grid",
+            "style": "box",
+            "views": 200
+          },
+          {
+            "title": "Dots",
+            "style": "dot",
+            "views": 40
+          },
+          {
+            "title": "Tower",
+            "style": "box",
+            "views": 60
+          },
+          {
+            "title": "Rain",
+            "style": "line",
+            "views": 150
+          }
+        ]
+      ],
+      "expected": {
+        "box": {
+          "total": 380,
+          "count": 3
+        },
+        "dot": {
+          "total": 40,
+          "count": 1
+        },
+        "line": {
+          "total": 230,
+          "count": 2
+        }
+      },
+      "description": "six canvases"
+    },
+    {
+      "input": [
+        [
+          {
+            "title": "Sunrise",
+            "style": "box",
+            "views": 120
+          }
+        ]
+      ],
+      "expected": {
+        "box": {
+          "total": 120,
+          "count": 1
+        }
+      },
+      "description": "one canvas"
+    }
+  ],
+  "solutionCode": "import pandas as pd\n\ndef style_report(rows: list) -> dict:\n    df = pd.DataFrame(rows)\n    g = df.groupby(\"style\")[\"views\"].agg([\"sum\", \"count\"])\n    return {style: {\"total\": int(r[\"sum\"]), \"count\": int(r[\"count\"])} for style, r in g.iterrows()}",
+  "hints": [
+    "`df.groupby(\"style\")[\"views\"].agg([\"sum\", \"count\"])`",
+    "groupby sorts the groups A to Z for you."
+  ],
+  "explanation": "`groupby` splits the rows by style, and `agg` computes several summaries per group in one call. The result is indexed by style in sorted order."
+}

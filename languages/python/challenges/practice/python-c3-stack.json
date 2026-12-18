@@ -1,0 +1,60 @@
+{
+  "id": "python-c3-stack",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "stack",
+    "lists",
+    "append",
+    "pop"
+  ],
+  "title": "Bracket Checker",
+  "whyMatters": "Code editors use exactly this stack trick to tell you a bracket is missing.",
+  "prompt": "Write `balanced(text)` that returns `True` if every bracket in `text` is closed in the right order, using a list as a stack. Brackets are `()`, `[]` and `{}`. Other characters are ignored.\n\nExamples: `\"(a[b]{c})\"` → True, `\"(]\"` → False, `\"((\"` → False.",
+  "functionSignature": "def balanced(text: str) -> bool:",
+  "starterCode": "def balanced(text: str) -> bool:\n    stack = []\n    pairs = {\")\": \"(\", \"]\": \"[\", \"}\": \"{\"}\n    for ch in text:\n        pass\n    return False",
+  "testCases": [
+    {
+      "input": [
+        "(a[b]{c})"
+      ],
+      "expected": true,
+      "description": "nested and balanced"
+    },
+    {
+      "input": [
+        "(]"
+      ],
+      "expected": false,
+      "description": "wrong closing bracket"
+    },
+    {
+      "input": [
+        "(("
+      ],
+      "expected": false,
+      "description": "never closed"
+    },
+    {
+      "input": [
+        "())"
+      ],
+      "expected": false,
+      "description": "extra closing bracket"
+    },
+    {
+      "input": [
+        "no brackets"
+      ],
+      "expected": true,
+      "description": "nothing to check"
+    }
+  ],
+  "solutionCode": "def balanced(text: str) -> bool:\n    stack = []\n    pairs = {\")\": \"(\", \"]\": \"[\", \"}\": \"{\"}\n    for ch in text:\n        if ch in \"([{\":\n            stack.append(ch)\n        elif ch in pairs:\n            if not stack or stack.pop() != pairs[ch]:\n                return False\n    return len(stack) == 0",
+  "hints": [
+    "Push every opening bracket. On a closing bracket, pop and compare.",
+    "At the end the stack must be empty."
+  ],
+  "explanation": "The most recent unclosed bracket is always on top of the stack, so each closing bracket must match `stack.pop()`. Anything left over at the end was never closed."
+}

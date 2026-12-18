@@ -35,14 +35,16 @@ function ensureLoaded() {
   // Only those items are reordered, inside the slots they already occupy.
   const TOPIC_ORDER = ['print', 'vars', 'types', 'math', 'string', 'functions', 'input'];
   const key = function (c) {
-    const m = /^python-(?:kc-)?c(\d+)(?:-(.*))?$/.exec(c.id);
+    const m = /^python-(?:kc-)?c(\d+)([bc])?(?:-(.*))?$/.exec(c.id);
     if (!m) return null;
-    const rest = m[2] || '';
+    const rest = m[3] || '';
+    const sub = m[2] === 'b' ? 300 : m[2] === 'c' ? 600 : 0;
     let t = TOPIC_ORDER.findIndex(function (w) { return rest.indexOf(w) === 0; });
     if (t === -1) t = 50;
     if (rest.indexOf('project') === 0) t = 90;
     if (c.id.indexOf('python-kc-') === 0) t = 95;
-    return Number(m[1]) * 1000 + t;
+    if (rest.indexOf('bug') === 0) t = 80;
+    return Number(m[1]) * 1000 + sub + t;
   };
   const slots = [];
   const items = [];

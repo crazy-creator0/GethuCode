@@ -1,0 +1,48 @@
+{
+  "id": "python-c4-iter",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "itertools",
+    "cycle",
+    "islice"
+  ],
+  "title": "itertools Artist",
+  "whyMatters": "Repeating patterns (rotating shifts, round-robin servers, LED signs) are one line with itertools.",
+  "prompt": "Write `pattern(symbols, n)` that repeats the characters of `symbols` over and over with `cycle`, takes the first `n` with `islice`, and returns them joined into one string.\n\nExample: `pattern(\"#-\", 5)` returns `\"#-#-#\"`.",
+  "functionSignature": "def pattern(symbols: str, n: int) -> str:",
+  "starterCode": "from itertools import cycle, islice\n\ndef pattern(symbols: str, n: int) -> str:\n    pass",
+  "testCases": [
+    {
+      "input": [
+        "#-",
+        5
+      ],
+      "expected": "#-#-#",
+      "description": "two symbols"
+    },
+    {
+      "input": [
+        "abc",
+        7
+      ],
+      "expected": "abcabca",
+      "description": "three symbols"
+    },
+    {
+      "input": [
+        "*",
+        0
+      ],
+      "expected": "",
+      "description": "zero length"
+    }
+  ],
+  "solutionCode": "from itertools import cycle, islice\n\ndef pattern(symbols: str, n: int) -> str:\n    return \"\".join(islice(cycle(symbols), n))",
+  "hints": [
+    "`cycle(\"#-\")` goes #, -, #, - forever.",
+    "`islice(stream, n)` stops after n items."
+  ],
+  "explanation": "`cycle` never ends, so `islice` cuts it to `n` items, and `\"\".join` glues them into a string."
+}

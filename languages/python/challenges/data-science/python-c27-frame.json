@@ -1,0 +1,78 @@
+{
+  "id": "python-c27-frame",
+  "track": "python-pt4",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "pandas",
+    "DataFrame",
+    "columns"
+  ],
+  "title": "DataFrame Basics",
+  "whyMatters": "The DataFrame is the spreadsheet of Python. Every data job starts by loading one.",
+  "prompt": "`rows` is a list of dicts like `{\"item\": \"tea\", \"sold\": 40, \"price\": 12}`. Write `sales_summary(rows)` that builds a `pd.DataFrame(rows)` and returns a dict:\n- `\"rows\"`: number of rows\n- `\"columns\"`: the column names as a list\n- `\"total_sold\"`: sum of the `sold` column\n- `\"revenue\"`: sum of `sold * price`",
+  "functionSignature": "def sales_summary(rows: list) -> dict:",
+  "starterCode": "import pandas as pd\n\ndef sales_summary(rows: list) -> dict:\n    df = pd.DataFrame(rows)\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          {
+            "item": "tea",
+            "sold": 40,
+            "price": 12
+          },
+          {
+            "item": "coffee",
+            "sold": 25,
+            "price": 15
+          },
+          {
+            "item": "vada",
+            "sold": 30,
+            "price": 10
+          }
+        ]
+      ],
+      "expected": {
+        "rows": 3,
+        "columns": [
+          "item",
+          "sold",
+          "price"
+        ],
+        "total_sold": 95,
+        "revenue": 1155
+      },
+      "description": "three items"
+    },
+    {
+      "input": [
+        [
+          {
+            "item": "bun",
+            "sold": 5,
+            "price": 8
+          }
+        ]
+      ],
+      "expected": {
+        "rows": 1,
+        "columns": [
+          "item",
+          "sold",
+          "price"
+        ],
+        "total_sold": 5,
+        "revenue": 40
+      },
+      "description": "one item"
+    }
+  ],
+  "solutionCode": "import pandas as pd\n\ndef sales_summary(rows: list) -> dict:\n    df = pd.DataFrame(rows)\n    return {\n        \"rows\": len(df),\n        \"columns\": list(df.columns),\n        \"total_sold\": int(df[\"sold\"].sum()),\n        \"revenue\": int((df[\"sold\"] * df[\"price\"]).sum()),\n    }",
+  "hints": [
+    "`len(df)` is the number of rows.",
+    "`df[\"sold\"] * df[\"price\"]` multiplies row by row."
+  ],
+  "explanation": "A DataFrame column is a Series, and maths on two columns works row by row. `.sum()` then adds the results up."
+}

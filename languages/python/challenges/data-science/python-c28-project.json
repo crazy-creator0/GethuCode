@@ -1,0 +1,102 @@
+{
+  "id": "python-c28-project",
+  "track": "python-pt4",
+  "type": "code",
+  "difficulty": "hard",
+  "concepts": [
+    "pandas",
+    "merge",
+    "groupby",
+    "idxmax"
+  ],
+  "title": "Full Analytics Dashboard",
+  "whyMatters": "This is a real end-of-day report: join two tables, compute money, find the winners.",
+  "prompt": "`orders` rows have `customer`, `item`, `qty`. `menu` rows have `item`, `price`. Write `dashboard(orders, menu)` that merges them on `item`, adds `amount = qty * price`, and returns:\n- `\"revenue\"`: total amount\n- `\"top_item\"`: item with the most total `qty`\n- `\"best_customer\"`: customer with the highest total amount\n- `\"qty_by_item\"`: dict item to total qty (A to Z)\n\nWhen two tie, pick the one that comes first A to Z.",
+  "functionSignature": "def dashboard(orders: list, menu: list) -> dict:",
+  "starterCode": "import pandas as pd\n\ndef dashboard(orders: list, menu: list) -> dict:\n    o = pd.DataFrame(orders)\n    m = pd.DataFrame(menu)\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          {
+            "customer": "Ravi",
+            "item": "tea",
+            "qty": 2
+          },
+          {
+            "customer": "Meena",
+            "item": "coffee",
+            "qty": 1
+          },
+          {
+            "customer": "Ravi",
+            "item": "vada",
+            "qty": 3
+          },
+          {
+            "customer": "Arun",
+            "item": "tea",
+            "qty": 4
+          }
+        ],
+        [
+          {
+            "item": "tea",
+            "price": 12
+          },
+          {
+            "item": "coffee",
+            "price": 15
+          },
+          {
+            "item": "vada",
+            "price": 10
+          }
+        ]
+      ],
+      "expected": {
+        "revenue": 117,
+        "top_item": "tea",
+        "best_customer": "Ravi",
+        "qty_by_item": {
+          "coffee": 1,
+          "tea": 6,
+          "vada": 3
+        }
+      },
+      "description": "a morning of orders"
+    },
+    {
+      "input": [
+        [
+          {
+            "customer": "Kavya",
+            "item": "bun",
+            "qty": 1
+          }
+        ],
+        [
+          {
+            "item": "bun",
+            "price": 8
+          }
+        ]
+      ],
+      "expected": {
+        "revenue": 8,
+        "top_item": "bun",
+        "best_customer": "Kavya",
+        "qty_by_item": {
+          "bun": 1
+        }
+      },
+      "description": "one order"
+    }
+  ],
+  "solutionCode": "import pandas as pd\n\ndef dashboard(orders: list, menu: list) -> dict:\n    df = pd.DataFrame(orders).merge(pd.DataFrame(menu), on=\"item\")\n    df[\"amount\"] = df[\"qty\"] * df[\"price\"]\n    qty = df.groupby(\"item\")[\"qty\"].sum()\n    spend = df.groupby(\"customer\")[\"amount\"].sum()\n    return {\n        \"revenue\": int(df[\"amount\"].sum()),\n        \"top_item\": qty.idxmax(),\n        \"best_customer\": spend.idxmax(),\n        \"qty_by_item\": {k: int(v) for k, v in qty.items()},\n    }",
+  "hints": [
+    "Merge first, then `df[\"amount\"] = df[\"qty\"] * df[\"price\"]`.",
+    "`groupby(...).sum().idxmax()` finds the winner; groups are sorted A to Z so ties pick the first."
+  ],
+  "explanation": "Merging brings the price next to each order, so amount is one column multiply. Two groupbys answer \"which item\" and \"which customer\", and `idxmax` returns the first label with the maximum."
+}

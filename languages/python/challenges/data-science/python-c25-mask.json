@@ -1,0 +1,84 @@
+{
+  "id": "python-c25-mask",
+  "track": "python-pt4",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "numpy",
+    "boolean mask",
+    "mean"
+  ],
+  "title": "Slice & Mask",
+  "whyMatters": "Filtering with a mask is how analysts pick \"rows that matter\" from millions of values.",
+  "prompt": "Write `above_mean(grid)` that takes a grid (a list of equal-length lists of numbers), turns it into a NumPy array, and returns every value **greater than the grid's own mean**, as a flat list in reading order (row by row). Use a boolean mask, not a loop.",
+  "functionSignature": "def above_mean(grid: list) -> list:",
+  "starterCode": "import numpy as np\n\ndef above_mean(grid: list) -> list:\n    arr = np.array(grid)\n    # mask = arr > ...\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          [
+            1,
+            2
+          ],
+          [
+            3,
+            4
+          ]
+        ]
+      ],
+      "expected": [
+        3,
+        4
+      ],
+      "description": "2x2 grid"
+    },
+    {
+      "input": [
+        [
+          [
+            5,
+            5,
+            5
+          ]
+        ]
+      ],
+      "expected": [],
+      "description": "all equal: nothing above"
+    },
+    {
+      "input": [
+        [
+          [
+            10,
+            0,
+            7
+          ],
+          [
+            2,
+            9,
+            1
+          ],
+          [
+            4,
+            8,
+            3
+          ]
+        ]
+      ],
+      "expected": [
+        10,
+        7,
+        9,
+        8
+      ],
+      "description": "3x3 grid"
+    }
+  ],
+  "solutionCode": "import numpy as np\n\ndef above_mean(grid: list) -> list:\n    arr = np.array(grid)\n    return arr[arr > arr.mean()].tolist()",
+  "hints": [
+    "`arr > arr.mean()` gives a grid of True/False.",
+    "`arr[mask]` keeps only the True places, as a flat array."
+  ],
+  "explanation": "`arr > arr.mean()` builds a boolean mask of the same shape. Indexing with it, `arr[mask]`, returns the matching values flattened in row order."
+}
