@@ -15,7 +15,14 @@
  *   attr                  selector, attr, value? (value contained in the attribute)
  *   style                 selector, prop, value  (computed style contains value)
  *   notStyle              selector, prop, value  (computed style is NOT exactly value)
- *   gridCols              selector, min  (the grid has at least min columns at 1024px wide)
+ *   gridCols              selector, min, max?  (number of grid columns at the test width)
+ *   centered              selector, axis x|y|both  (centred in its parent, by ANY technique)
+ *   fits                  no horizontal page scroll (use with width: 360 for phones)
+ *   noOverflow            selector  (content does not spill out sideways)
+ *   focusVisible          selector  (shows an outline or box-shadow ring when focused)
+ *   sameRow               selector, other  (the two boxes overlap vertically: side by side)
+ *   corner                selector, other, corner?, tolerance?  (centre near that corner of other)
+ * Any check can take width: N to run at an N px wide viewport (default 1024).
  *   rule                  selector (text inside a CSS selector, e.g. 'a:hover'), prop?, value?,
  *                         media? (the rule must sit in an @media whose condition contains it)
  *   value                 selector, value  (a form field's current value, exactly)
@@ -75,7 +82,8 @@ function checkOne(doc, win, src, ck) {
       if (!el) return 'Could not find ' + ck.selector + '.';
       const cs = win.getComputedStyle(el);
       const cols = cs.display.indexOf('grid') === -1 ? 0 : String(cs.getPropertyValue('grid-template-columns')).trim().split(/\s+/).filter(Boolean).length;
-      return cols >= (ck.min || 1) || ck.selector + ' should be a grid with at least ' + ck.min + ' columns on a wide screen (found ' + cols + ').';
+      if (ck.max && cols > ck.max) return 'At ' + win.innerWidth + 'px wide, ' + ck.selector + ' has ' + cols + ' columns; it should have at most ' + ck.max + '. Investigate: which rule sets the columns at this width?';
+      return cols >= (ck.min || 1) || ck.selector + ' should be a grid with at least ' + ck.min + ' columns at ' + win.innerWidth + 'px wide (found ' + cols + ').';
     }
     case 'rule': {
       const want = String(ck.selector || '').toLowerCase();
@@ -100,6 +108,53 @@ function checkOne(doc, win, src, ck) {
       return src.toLowerCase().indexOf(v) !== -1 || 'Your code should use ' + ck.value + '.';
     case 'notSource':
       return src.toLowerCase().indexOf(v) === -1 || 'Try it without ' + ck.value + '.';
+    case 'centered': {
+      // Behaviour, not technique: flex, grid, margin auto... all pass.
+      if (!el) return 'Could not find ' + ck.selector + '.';
+      const box = el.parentElement.getBoundingClientRect();
+      const pcs = win.getComputedStyle(el.parentElement);
+      const px = function (p) { return parseFloat(pcs.getPropertyValue(p)) || 0; };
+      const inner = { left: box.left + px('border-left-width') + px('padding-left'), right: box.right - px('border-right-width') - px('padding-right'),
+        top: box.top + px('border-top-width') + px('padding-top'), bottom: box.bottom - px('border-bottom-width') - px('padding-bottom') };
+      const r = el.getBoundingClientRect();
+      const dx = Math.abs((r.left + r.right) / 2 - (inner.left + inner.right) / 2);
+      const dy = Math.abs((r.top + r.bottom) / 2 - (inner.top + inner.bottom) / 2);
+      const axis = ck.axis || 'x';
+      if ((axis === 'x' || axis === 'both') && dx > 2) return ck.selector + ' is ' + Math.round(dx) + 'px off centre left-right. Investigate: in DevTools, hover it and its parent; is the box narrower than its parent? (Any method works: flex, grid or margin: 0 auto.)';
+      if ((axis === 'y' || axis === 'both') && dy > 2) return ck.selector + ' is ' + Math.round(dy) + 'px off centre top-bottom. Investigate: is the parent taller than its content? Then centre it with flex or grid.';
+      return true;
+    }
+    case 'fits': {
+      const extra = doc.documentElement.scrollWidth - win.innerWidth;
+      return extra <= 1 || 'At ' + win.innerWidth + 'px wide (a phone), the page scrolls sideways by ' + extra + 'px. Investigate: DevTools device toolbar at that width; look for fixed widths, wide images or long words.';
+    }
+    case 'noOverflow': {
+      if (!el) return 'Could not find ' + ck.selector + '.';
+      return el.scrollWidth <= el.clientWidth + 1 || 'Content spills out of ' + ck.selector + ' (' + (el.scrollWidth - el.clientWidth) + 'px too wide). Investigate: which child is wider than the box? Check min-width and long words.';
+    }
+    case 'focusVisible': {
+      if (!el) return 'Could not find ' + ck.selector + '.';
+      el.focus();
+      const fcs = win.getComputedStyle(el);
+      const ring = (fcs.outlineStyle !== 'none' && parseFloat(fcs.outlineWidth) > 0) || (fcs.boxShadow && fcs.boxShadow !== 'none');
+      el.blur();
+      return ring || ck.selector + ' shows no focus indicator when reached by keyboard. Investigate: press Tab in the preview; is there a rule that removes the outline?';
+    }
+    case 'sameRow': {
+      const o = doc.querySelector(ck.other);
+      if (!el || !o) return 'Could not find ' + (el ? ck.other : ck.selector) + '.';
+      const a = el.getBoundingClientRect(), b = o.getBoundingClientRect();
+      return (a.top < b.bottom && b.top < a.bottom) || ck.selector + ' and ' + ck.other + ' should sit side by side, but one is below the other. Investigate: is their parent a flex or grid container?';
+    }
+    case 'corner': {
+      const o = doc.querySelector(ck.other);
+      if (!el || !o) return 'Could not find ' + (el ? ck.other : ck.selector) + '.';
+      const a = el.getBoundingClientRect(), b = o.getBoundingClientRect();
+      const cx = (a.left + a.right) / 2, cy = (a.top + a.bottom) / 2;
+      const tx = /right/.test(ck.corner || 'top-right') ? b.right : b.left, ty = /bottom/.test(ck.corner || 'top-right') ? b.bottom : b.top;
+      const d = Math.max(Math.abs(cx - tx), Math.abs(cy - ty));
+      return d <= (ck.tolerance || 40) || ck.selector + ' is not at the ' + (ck.corner || 'top-right') + ' corner of ' + ck.other + ' (' + Math.round(d) + 'px away). Investigate: which box is it positioned against? Look for the nearest ancestor with a position.';
+    }
     default:
       return 'Unknown check ' + ck.type;
   }
@@ -211,7 +266,11 @@ export function executeHTML(userCode, testCases, timeoutMs, opts) {
         const doc = frame.contentDocument;
         const win = frame.contentWindow;
         const results = testCases.map(function (tc, i) {
-          const msgs = (tc.checks || []).map(function (ck) { return checkOne(doc, win, userCode, ck); }).filter(function (r) { return r !== true; });
+          const msgs = (tc.checks || []).map(function (ck) {
+            if (!ck.width) return checkOne(doc, win, userCode, ck);
+            frame.style.width = ck.width + 'px';
+            try { return checkOne(doc, win, userCode, ck); } finally { frame.style.width = '1024px'; }
+          }).filter(function (r) { return r !== true; });
           return { index: i, pass: msgs.length === 0, hint: msgs[0] || '', actual: msgs[0] || 'ok', expected: tc.description };
         });
         // Every page also gets a reviewer's quality check, unless the exercise opts out.

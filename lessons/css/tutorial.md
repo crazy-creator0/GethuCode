@@ -138,10 +138,19 @@ You can force it either way with these keywords:
 <style>
   .card { color: darkgreen; border: 2px solid darkgreen; padding: 8px; }
   .card p { border: inherit; }      /* take the parent's border */
-  .card em { color: initial; }      /* back to the browser's starting value */
+  .card em { color: initial; }      /* the property's initial value from the CSS spec (black for color) */
+  .card strong { color: unset; }    /* inherited property → acts like inherit; others → like initial */
+  .card a { color: revert; }        /* back to what the browser's own stylesheet says (blue link) */
 </style>
-<div class="card"><p>I copied the border. <em>I reset my colour.</em></p></div>
+<div class="card"><p>I copied the border. <em>initial</em>, <strong>unset</strong>, <a href="#">revert</a>.</p></div>
 ```
+
+| Keyword | Sets the property to... |
+|---|---|
+| `inherit` | the parent's value |
+| `initial` | the **spec's** initial value. Not the browser default! `display: initial` is `inline`, even on a `<div>` |
+| `unset` | `inherit` for inherited properties, `initial` for the rest |
+| `revert` | what the browser's (or user's) stylesheet would give: usually what people *mean* by "reset" |
 
 > [!mistake]
 > Buttons and inputs **don't** inherit the page font by default in most browsers. That's why forms look different. Fix it once: `button, input, select, textarea { font: inherit; }`.
@@ -156,11 +165,14 @@ Even with no CSS, `<h1>` is big and bold, `<a>` is blue and underlined, `<ul>` h
 <style>
   /* Remove the default list look for a menu */
   ul { list-style: none; padding: 0; margin: 0; }
-  /* Remove the default underline, but keep links clearly links */
+  /* Keep the default underline (so links look like links), just change colour and make it thicker */
   a { color: saddlebrown; text-decoration-thickness: 2px; }
+  /* Removing it is a different property: only do this where context makes the link obvious, like a nav bar */
+  nav a { text-decoration: none; }
 </style>
 <ul><li>Masala tea</li><li>Filter coffee</li></ul>
-<p><a href="#menu">See the full menu</a></p>
+<p><a href="#menu">See the full menu</a> (thicker underline)</p>
+<nav><a href="#order">Order</a> (no underline, inside a nav)</nav>
 ```
 
 **DevTools** is how professionals see what CSS is doing. Right-click anything → **Inspect**:
@@ -750,15 +762,31 @@ When two block margins touch **vertically**, they don't add up: the bigger one w
 
 ### Lab 5.1 — The Cascade, Step by Step
 
-When two rules set the **same property** on the **same element**, the browser asks these questions in order and stops at the first one that decides:
+When two declarations set the **same property** on the **same element**, the browser asks these questions in order and stops at the first one that decides:
 
 ```text
-1. Importance   Is one marked !important?           → it wins
-2. Origin       Is one from the page, one from the browser default?  → the page wins
-3. Layer        (@layer, advanced) Later layer wins
-4. Specificity  Which selector is more specific?    → it wins
-5. Order        Still equal? The one written LATER wins
+1. Origin + importance   Where does it come from, and is it !important?   (table below)
+2. Context              Shadow DOM / web components (advanced)
+3. Style attribute      style="..." beats selector rules of the same origin and importance
+4. Layer                @layer order (normal: later layer wins; !important: EARLIER layer wins)
+5. Specificity          Which selector is more specific?
+6. Order                Still equal? The one written LATER wins
 ```
+
+Origins, weakest to strongest, and how `!important` flips them:
+
+| Rank | Who wrote it |
+|---|---|
+| 1 (weakest) | browser default (user-agent) normal |
+| 2 | user stylesheet normal (settings / extensions a reader adds) |
+| 3 | **author** (you, the website) normal |
+| 4 | CSS animations (`@keyframes` running) |
+| 5 | author `!important` |
+| 6 | user `!important`: a reader who needs big text can beat yours |
+| 7 | browser `!important` |
+| 8 (strongest) | CSS transitions while they run |
+
+So "your CSS always wins" is not true: a reader's `!important` user style, and the browser's own important rules, beat yours. That's on purpose: it protects people who need a different look to read at all.
 
 ```html
 <style>
@@ -808,12 +836,16 @@ Every selector gets a score of three columns: **(ids, classes, tags)**. Compare 
 
 ### Lab 5.3 — `!important`, Inline Styles and `:where()`
 
+For your own CSS (the author origin), from weak to strong:
+
 | Source | Strength |
 |---|---|
-| browser defaults | weakest |
-| your normal rules, by specificity then order | normal |
-| `style="..."` on the tag | beats every selector |
-| `!important` | beats all of the above |
+| your normal rules | by layer, then specificity, then order |
+| `style="..."` on the tag | beats every normal selector rule |
+| your `!important` rules | beat your normal rules and inline styles |
+| `style="... !important"` | beats your `!important` selector rules |
+
+Above your `!important` there are still the user's and browser's important rules and running transitions (Lab 5.1). `!important` is strong, not all-powerful.
 
 ```html
 <style>
@@ -1237,7 +1269,7 @@ Scroll inside this box:
 
 ### Lab 8.3 — `z-index`: Who's on Top
 
-When positioned boxes overlap, later ones are drawn on top. `z-index` changes that, but only on **positioned** elements (and flex/grid items):
+When boxes overlap, later ones are drawn on top. `z-index` changes that. It works on **positioned** elements (anything but `static`) and on **flex and grid items**, even if they aren't positioned. On a plain static block it does nothing:
 
 ```html
 <style>
@@ -1259,7 +1291,7 @@ When positioned boxes overlap, later ones are drawn on top. `z-index` changes th
 > Keep a small scale for the whole site: dropdowns `10`, sticky header `20`, modal `100`, toast `200`. Put them in variables (Chapter 11).
 
 > [!ivlothaan]
-> Badge in a corner: parent `relative`, child `absolute` + `top/right`. Stays on screen: `fixed`. Sticks while scrolling: `sticky; top: 0`. Overlaps: `z-index` on positioned elements, and watch out for stacking contexts.
+> Badge in a corner: parent `relative`, child `absolute` + `top/right`. Stays on screen: `fixed`. Sticks while scrolling: `sticky; top: 0`. Overlaps: `z-index` on positioned elements or flex/grid items, and watch out for stacking contexts.
 
 ---
 ## Chapter 9 — Responsive: Phones First
@@ -1605,7 +1637,7 @@ transition: background-color   0.2s    ease
 > Putting `transition` only on `:hover`. Then it animates going **in** but snaps going **out**. Put it on the normal state.
 
 > [!tip]
-> Keep UI transitions short (0.15–0.3s). Animating `transform` and `opacity` is smooth even on cheap phones. Animating `width`, `height` or `top` makes the browser redo the layout every frame, which can stutter.
+> Keep UI transitions short (0.15–0.3s). Animating `width`, `height` or `top` makes the browser redo **layout** every frame. `transform` and `opacity` can often skip layout and paint and be handled by the compositor, so they are *usually* cheaper, but not always (huge layers, many elements, some browsers). Don't trust rules of thumb: record it in DevTools → Performance and look for long frames.
 
 ### Lab 11.3 — Transforms
 
@@ -1660,7 +1692,7 @@ animation: pulse   1.5s   ease-in-out   infinite
 > Endless motion everywhere. For people with vestibular disorders, moving things cause dizziness and nausea. Always add the `prefers-reduced-motion` query, and never animate long text.
 
 > [!ivlothaan]
-> `--name: value` on `:root`, `var(--name)` everywhere. `transition` on the normal state makes hovers smooth. `transform` + `opacity` animate cheaply. `@keyframes` for loops, and turn them off for reduced motion.
+> `--name: value` on `:root`, `var(--name)` everywhere. `transition` on the normal state makes hovers smooth. `transform` + `opacity` are usually the cheapest to animate (measure to be sure). `@keyframes` for loops, and turn them off for reduced motion.
 
 **→ Challenge: Pulse the Offer**
 
@@ -1701,7 +1733,7 @@ Real stylesheets are ordered from general to specific, so the cascade works **fo
 
 ### Lab 12.2 — The Pro Checklist
 
-Before you call a page done, check:
+Looking right is not the same as being accessible. A page can look perfect and still trap keyboard users, break at 200% zoom, or read in the wrong order. Before you call a page done, **test** it:
 
 | Area | Check | Quick test |
 |---|---|---|
@@ -1711,6 +1743,8 @@ Before you call a page done, check:
 | Contrast | 4.5 : 1 for text | DevTools colour picker shows the ratio |
 | Focus | every link, button and input shows a visible focus | press Tab through the page |
 | Zoom | still works at 200% zoom | Ctrl + |
+| Order | Tab order and reading order match what you see (no `order` / `row-reverse` surprises) | Tab through; read it with a screen reader |
+| Forced colours | borders/outlines still show in Windows high contrast | DevTools → Rendering → emulate forced-colors |
 | Motion | animations stop with reduced motion | DevTools → Rendering → emulate |
 | Clean | no `!important`, no ids in selectors, no inline styles | search the file |
 | Dark spots | text over images has a dark layer | look at the hero |

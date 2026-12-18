@@ -790,7 +790,7 @@ export const FRONTEND_CHALLENGES = [
       T('The card has padding', [{ type: 'notStyle', selector: '.card', prop: 'padding-top', value: '0px' }]),
       T('The card has a border', [{ type: 'notStyle', selector: '.card', prop: 'border-top-width', value: '0px' }, { type: 'notStyle', selector: '.card', prop: 'border-top-style', value: 'none' }]),
       T('The corners are rounded', [{ type: 'notStyle', selector: '.card', prop: 'border-top-left-radius', value: '0px' }]),
-      T('max-width 320px and centred', [{ type: 'style', selector: '.card', prop: 'max-width', value: '320px' }, { type: 'notStyle', selector: '.card', prop: 'margin-left', value: '0px' }])
+      T('max-width 320px and centred', [{ type: 'style', selector: '.card', prop: 'max-width', value: '320px' }, { type: 'centered', selector: '.card', axis: 'x' }])
     ],
     hints: ['`padding: 16px; border: 2px solid saddlebrown; border-radius: 12px;`', '`max-width: 320px; margin: 0 auto;` centres it.'],
     explanation: 'Padding is the space inside, the border is the frame, border-radius rounds it. max-width + margin auto keeps it narrow and in the middle.'
@@ -804,7 +804,7 @@ export const FRONTEND_CHALLENGES = [
     solutionCode: '<style>\n  * { box-sizing: border-box; }\n  .banner {\n    width: 100%;\n    padding: 20px;\n    border: 4px solid saddlebrown;\n    background: gold;\n  }\n</style>\n<div class="banner">Buy 2 teas, get a vada free!</div>',
     testCases: [
       T('The banner keeps its padding and border', [{ type: 'style', selector: '.banner', prop: 'padding-left', value: '20px' }, { type: 'style', selector: '.banner', prop: 'border-left-width', value: '4px' }]),
-      T('Width now includes padding and border', [{ type: 'style', selector: '.banner', prop: 'box-sizing', value: 'border-box' }])
+      T('The banner no longer sticks out (no sideways scroll)', [{ type: 'fits' }, { type: 'fits', width: 360 }])
     ],
     hints: ['By default, padding and border are added on top of the width.', 'Add `box-sizing: border-box;` (on `.banner`, or on `*` for the whole page).'],
     explanation: 'With the default content-box, width 100% + 40px padding + 8px border = wider than the screen. border-box makes width include padding and border.'
@@ -836,7 +836,8 @@ export const FRONTEND_CHALLENGES = [
     testCases: [
       T('The list is a flex row', [{ type: 'style', selector: 'nav ul', prop: 'display', value: 'flex' }]),
       T('There is a gap between links', [{ type: 'notStyle', selector: 'nav ul', prop: 'column-gap', value: 'normal' }]),
-      T('No bullets', [{ type: 'style', selector: 'nav li', prop: 'list-style-type', value: 'none' }])
+      T('No bullets', [{ type: 'style', selector: 'nav li', prop: 'list-style-type', value: 'none' }]),
+      T('The links really sit side by side', [{ type: 'sameRow', selector: 'nav li:first-child', other: 'nav li:last-child' }])
     ],
     hints: ['`display: flex;` goes on the parent (the ul).', '`gap: 16px; list-style: none;`'],
     explanation: '`display: flex` on the ul lines its li children up in a row. gap spaces them evenly. list-style: none removes the bullets.'
@@ -845,13 +846,12 @@ export const FRONTEND_CHALLENGES = [
     id: 'css-c6-center', track: 'css', type: 'html-code', difficulty: 'easy', concepts: ['flexbox', 'centering'],
     title: 'Centre the Offer',
     whyMatters: 'Centring things used to be a famous CSS headache. With flexbox it is two lines.',
-    prompt: 'Put the offer text in the **exact centre** of the gold box, both left-right and top-bottom, using flexbox.',
+    prompt: 'Put the offer text in the **exact centre** of the gold box, both left-right and top-bottom. Any method that really centres it passes; this lab shows flexbox, and grid works too.',
     starterCode: '<style>\n  .offer {\n    height: 160px;\n    background: gold;\n  }\n</style>\n<div class="offer"><strong>Buy 2 teas, get a vada free!</strong></div>',
     solutionCode: '<style>\n  .offer {\n    height: 160px;\n    background: gold;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n  }\n</style>\n<div class="offer"><strong>Buy 2 teas, get a vada free!</strong></div>',
     testCases: [
-      T('.offer is a flex container', [{ type: 'style', selector: '.offer', prop: 'display', value: 'flex' }]),
-      T('Centred left-right', [{ type: 'style', selector: '.offer', prop: 'justify-content', value: 'center' }]),
-      T('Centred top-bottom', [{ type: 'style', selector: '.offer', prop: 'align-items', value: 'center' }])
+      T('Centred left-right (checked by where it really is, not by which property you used)', [{ type: 'centered', selector: '.offer > *', axis: 'x' }]),
+      T('Centred top-bottom', [{ type: 'centered', selector: '.offer > *', axis: 'y' }])
     ],
     hints: ['Start with `display: flex;` on .offer.', '`justify-content: center;` (along the row) and `align-items: center;` (across).'],
     explanation: 'In a flex row, justify-content controls the left-right position and align-items the top-bottom position. Both center = the exact middle.'
@@ -883,7 +883,8 @@ export const FRONTEND_CHALLENGES = [
     testCases: [
       T('The viewport meta tag is there', [{ type: 'attr', selector: 'meta[name="viewport"]', attr: 'content', value: 'width=device-width' }]),
       T('A min-width media query sets the columns', [{ type: 'rule', selector: '.board', media: 'min-width', prop: 'grid-template-columns' }]),
-      T('3 columns on a wide screen', [{ type: 'gridCols', selector: '.board', min: 3 }])
+      T('3 columns on a wide screen', [{ type: 'gridCols', selector: '.board', min: 3 }]),
+      T('1 column on a 360px phone', [{ type: 'gridCols', selector: '.board', max: 1, width: 360 }])
     ],
     hints: ['`<meta name="viewport" content="width=device-width, initial-scale=1">`', '`@media (min-width: 600px) { .board { grid-template-columns: repeat(3, 1fr); } }`'],
     explanation: 'The phone style comes first (1 column). The media query adds 3 columns only on screens 600px or wider. The viewport tag makes phones report their real width.'
@@ -919,7 +920,8 @@ export const FRONTEND_CHALLENGES = [
       T('The header is a flex row, spread out', [{ type: 'style', selector: 'header', prop: 'display', value: 'flex' }, { type: 'style', selector: 'header', prop: 'justify-content', value: 'space-between' }]),
       T('The menu is a responsive grid', [{ type: 'rule', selector: '.menu', media: 'min-width', prop: 'grid-template-columns' }, { type: 'gridCols', selector: '.menu', min: 3 }]),
       T('Cards have padding and rounded corners', [{ type: 'notStyle', selector: '.card', prop: 'padding-top', value: '0px' }, { type: 'notStyle', selector: '.card', prop: 'border-top-left-radius', value: '0px' }]),
-      T('The button uses the brand and a transition', [{ type: 'rule', selector: 'button', prop: 'background', value: 'var(--brand)' }, { type: 'notStyle', selector: 'button', prop: 'transition-duration', value: '0s' }])
+      T('The button uses the brand and a transition', [{ type: 'rule', selector: 'button', prop: 'background', value: 'var(--brand)' }, { type: 'notStyle', selector: 'button', prop: 'transition-duration', value: '0s' }]),
+      T('Works on a phone: 1 column, no sideways scroll', [{ type: 'gridCols', selector: '.menu', max: 1, width: 360 }, { type: 'fits', width: 360 }])
     ],
     hints: ['Go down the checklist one rule at a time and watch the preview.', 'Copy patterns from the earlier exercises: the card, the grid, the media query.'],
     explanation: 'Variables, border-box, readable text, a flex header, a mobile-first grid, cards and a smooth button: every idea from the CSS track in one page.'

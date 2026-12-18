@@ -447,3 +447,10 @@ h1, h2, h3, .hero-title, .chapter-title, .lesson-main-title, .challenge-title { 
   .test-result-row .desc { flex: 1 1 calc(100% - 32px); }
   .test-result-row .detail { flex-basis: 100%; padding-left: 28px; }
 }
+
+/* ---------- Step-by-step hints on code challenges ---------- */
+.hint-ladder { margin-top: 14px; }
+.hint-steps { list-style: none; padding: 0; margin: 0 0 10px; display: grid; gap: 8px; }
+.hint-steps li { background: var(--surface, #fff); border: 1px solid var(--border); border-left: 4px solid #f2b705; border-radius: 10px; padding: 10px 12px; font-size: 14.5px; line-height: 1.5; }
+.hint-steps li b { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: #9a6b00; margin-bottom: 2px; }
+.hint-solution { margin-top: 8px; white-space: pre-wrap; }

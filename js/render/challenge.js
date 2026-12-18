@@ -768,7 +768,7 @@ function handleCodeSubmit(challenge, code) {
       STATE.testPhase[challenge.id] = null;
       incrementRetry(STATE, challenge.id);
       recordAttempt(STATE, challenge.id, false);
-      showToast('✖ Some tests failed. Hint available. Retries left: ' + (3 - getRetryCount(STATE, challenge.id)));
+      showToast('✖ Some tests failed. Step-by-step hints are below the results. Retries left: ' + (3 - getRetryCount(STATE, challenge.id)));
 
       if (needsKnowledgeCheck(STATE, trackId)) {
         const mcqs = getKnowledgeCheckMcqs(STATE, trackId, 3, challenge.id);
@@ -839,6 +839,65 @@ function renderTestResults(wrap, challenge, result) {
       wrap.appendChild(skipBtn);
     }
   }
+  if (!result.ok) wrap.appendChild(hintLadder(challenge, result));
+}
+
+/**
+ * Hints in steps, so learners solve it themselves: 1 the concept, 2 where to look,
+ * 3 how to investigate, 4 partial code. The solution only appears when asked for, after the hints.
+ */
+export function hintSteps(challenge, result) {
+  if (Array.isArray(challenge.hintSteps) && challenge.hintSteps.length) return challenge.hintSteps;
+  const tests = challenge.testCases || [];
+  const fail = (result && result.results || []).find(function (r) { return !r.pass; });
+  const failName = fail ? (fail.quality ? 'the reviewer check' : '"' + ((tests[fail.index] || {}).description || fail.expected || '') + '"') : '';
+  const msg = fail && fail.hint ? String(fail.hint) : '';
+  const inv = msg.indexOf('Investigate:') !== -1 ? msg.slice(msg.indexOf('Investigate:') + 12).trim()
+    : 'Right-click the element in the preview → Inspect. In Styles, is your rule there, or crossed out? In Computed, what is the final value?';
+  const steps = [
+    { label: 'Concept', text: 'This exercise is about ' + ((challenge.concepts || []).slice(0, 3).join(', ') || 'the ideas in this chapter') + '. Re-read that lab\'s "ivlothaan" box.' },
+    { label: 'Where to look', text: fail ? 'Start with the first failing check: ' + failName + '. ' + msg.split(' Investigate:')[0] : 'Compare each line of the task with your code.' },
+    { label: 'How to investigate', text: inv.charAt(0).toUpperCase() + inv.slice(1) }
+  ];
+  (challenge.hints || []).forEach(function (h) { steps.push({ label: 'Partial code', text: h }); });
+  return steps;
+}
+
+function hintLadder(challenge, result) {
+  const box = document.createElement('div');
+  box.className = 'hint-ladder';
+  const steps = hintSteps(challenge, result);
+  const shown = STATE.hintsShown && STATE.hintsShown[challenge.id] || 0;
+  const list = document.createElement('ol');
+  list.className = 'hint-steps';
+  steps.slice(0, shown).forEach(function (st, i) {
+    const li = document.createElement('li');
+    li.innerHTML = '<b>Hint ' + (i + 1) + ' · ' + esc(st.label) + '</b><span>' + esc(st.text).replace(/`([^`]+)`/g, '<code>$1</code>') + '</span>';
+    list.appendChild(li);
+  });
+  box.appendChild(list);
+  const btn = document.createElement('button');
+  btn.className = 'btn';
+  if (shown < steps.length) {
+    btn.textContent = '💡 ' + (shown ? 'Next hint' : 'Get a hint') + ' (' + (shown + 1) + '/' + steps.length + ')';
+    btn.onclick = function () {
+      if (!STATE.hintsShown) STATE.hintsShown = {};
+      STATE.hintsShown[challenge.id] = shown + 1;
+      const fresh = hintLadder(challenge, result);
+      box.replaceWith(fresh);
+    };
+    box.appendChild(btn);
+  } else if (challenge.solutionCode) {
+    btn.textContent = '👀 Still stuck? Show the solution';
+    btn.onclick = function () {
+      const pre = document.createElement('pre');
+      pre.className = 'prompt-pre hint-solution';
+      pre.textContent = challenge.solutionCode;
+      btn.replaceWith(pre);
+    };
+    box.appendChild(btn);
+  }
+  return box;
 }
 
 // ===== STANDARD CHALLENGES (MCQ / spot / fix) =====

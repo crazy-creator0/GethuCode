@@ -170,7 +170,7 @@ export const CSS_MORE = [
     solutionCode: '<style>\n  .bar { display: flex; gap: 8px; background: #eee; padding: 8px; }\n  input, button { padding: 8px; font: inherit; }\n  input { flex: 1; min-width: 0; }\n</style>\n<div class="bar">\n  <input aria-label="Search the menu" placeholder="Search the menu">\n  <button>Go</button>\n</div>',
     testCases: [
       T('The bar is a flex row with a gap', [{ type: 'style', selector: '.bar', prop: 'display', value: 'flex' }, { type: 'notStyle', selector: '.bar', prop: 'column-gap', value: 'normal' }]),
-      T('The input grows', [{ type: 'style', selector: 'input', prop: 'flex-grow', value: '1' }]),
+      T('The input grows', [{ type: 'style', selector: 'input', prop: 'flex-grow', value: '1' }, { type: 'sameRow', selector: 'input', other: 'button' }]),
       T('The button does not grow', [{ type: 'style', selector: 'button', prop: 'flex-grow', value: '0' }])
     ],
     hints: ['`.bar { display: flex; gap: 8px; }`', '`input { flex: 1; }` (add `min-width: 0` so it can also shrink on tiny screens).'],
@@ -233,7 +233,7 @@ export const CSS_MORE = [
     testCases: [
       T('The card is the anchor', [{ type: 'style', selector: '.card', prop: 'position', value: 'relative' }]),
       T('The badge is absolute', [{ type: 'style', selector: '.badge', prop: 'position', value: 'absolute' }]),
-      T('The badge is placed with top and right', [{ type: 'rule', selector: '.badge', prop: 'top' }, { type: 'rule', selector: '.badge', prop: 'right' }])
+      T('The badge really sits on the card\'s top-right corner', [{ type: 'corner', selector: '.badge', other: '.card', corner: 'top-right' }])
     ],
     hints: ['Without a positioned parent, an absolute element measures from the whole page.', '`.card { position: relative; }` and `.badge { position: absolute; top: -10px; right: -10px; }`'],
     explanation: 'position: relative on the card keeps it in place but makes it the reference box. The absolute badge leaves the flow and is placed against the card\'s corner.'
@@ -276,7 +276,7 @@ export const CSS_MORE = [
     starterCode: '<style>\n  .card { width: 220px; border: 2px dashed #999; padding: 6px; }\n</style>\n<div class="card">\n  <img src="lessons/img/kadai.svg" alt="Kavi\'s tea kadai" width="600" height="400">\n  <p>Find us near the bus stop.</p>\n</div>',
     solutionCode: '<style>\n  img { max-width: 100%; height: auto; }\n  .card { width: 220px; border: 2px dashed #999; padding: 6px; }\n</style>\n<div class="card">\n  <img src="lessons/img/kadai.svg" alt="Kavi\'s tea kadai" width="600" height="400">\n  <p>Find us near the bus stop.</p>\n</div>',
     testCases: [
-      T('Images are never wider than their box', [{ type: 'style', selector: 'img', prop: 'max-width', value: '100%' }]),
+      T('The photo stays inside the card', [{ type: 'noOverflow', selector: '.card' }]),
       T('Images keep their shape', [{ type: 'rule', selector: 'img', prop: 'height', value: 'auto' }])
     ],
     hints: ['`img { max-width: 100%; height: auto; }`'],
@@ -369,7 +369,7 @@ export const CSS_MORE = [
     solutionCode: '<style>\n  a, button { color: saddlebrown; font: inherit; }\n  :focus-visible { outline: 3px solid darkorange; outline-offset: 2px; }\n</style>\n<nav><a href="#menu">Menu</a> <a href="#order">Order</a></nav>\n<button>Order now</button>',
     testCases: [
       T('Focus outlines are no longer removed', [{ type: 'notSource', value: 'outline: none' }, { type: 'notSource', value: 'outline:none' }]),
-      T('There is a visible :focus-visible style', [{ type: 'rule', selector: ':focus-visible', prop: 'outline' }])
+      T('Links and the button show a focus ring', [{ type: 'focusVisible', selector: 'nav a' }, { type: 'focusVisible', selector: 'button' }])
     ],
     hints: ['Remove the whole `*:focus { outline: none; }` line.', '`:focus-visible { outline: 3px solid darkorange; outline-offset: 2px; }`'],
     explanation: ':focus-visible shows the ring for keyboard users without showing it on every mouse click, which is usually why people removed it in the first place.'
@@ -394,9 +394,10 @@ export const CSS_MORE = [
     testCases: [
       T('A --brand token is used by the button', [{ type: 'rule', selector: ':root', prop: '--brand' }, { type: 'rule', selector: 'button', prop: 'background', value: 'var(--brand)' }]),
       T('The card is a centred, rounded, shadowed box', [{ type: 'rule', selector: '.card', prop: 'max-width' }, { type: 'notStyle', selector: '.card', prop: 'margin-left', value: '0px' }, { type: 'notStyle', selector: '.card', prop: 'border-top-left-radius', value: '0px' }, { type: 'notStyle', selector: '.card', prop: 'box-shadow', value: 'none' }, { type: 'notStyle', selector: '.card', prop: 'padding-top', value: '0px' }]),
-      T('Name left, price right', [{ type: 'style', selector: '.row', prop: 'display', value: 'flex' }, { type: 'style', selector: '.row', prop: 'justify-content', value: 'space-between' }]),
-      T('The badge sits in the card corner', [{ type: 'style', selector: '.card', prop: 'position', value: 'relative' }, { type: 'style', selector: '.badge', prop: 'position', value: 'absolute' }]),
-      T('The button has a focus style', [{ type: 'rule', selector: 'focus-visible', prop: 'outline' }]),
+      T('Name left, price right, on one line', [{ type: 'sameRow', selector: '.row h3', other: '.price' }, { type: 'style', selector: '.row', prop: 'justify-content', value: 'space-between' }]),
+      T('The badge sits on the card corner', [{ type: 'corner', selector: '.badge', other: '.card', corner: 'top-right' }]),
+      T('The button shows a focus ring', [{ type: 'focusVisible', selector: 'button' }]),
+      T('Works on a 360px phone', [{ type: 'fits', width: 360 }]),
       T('No !important', [{ type: 'notSource', value: '!important' }])
     ],
     hints: ['Start with tokens, then the card box, then the row, then the badge, then the button.', 'Chapters 4, 6, 8, 10 and 11 each give one piece.'],
@@ -416,7 +417,8 @@ export const CSS_MORE = [
       T('Responsive auto-fit menu grid', [{ type: 'rule', selector: '.menu', prop: 'grid-template-columns', value: 'auto-fit' }, { type: 'gridCols', selector: '.menu', min: 3 }]),
       T('Square photos that are not squashed', [{ type: 'notStyle', selector: '.card img', prop: 'aspect-ratio', value: 'auto' }, { type: 'style', selector: '.card img', prop: 'object-fit', value: 'cover' }]),
       T('Brand button with a transition', [{ type: 'rule', selector: 'button', prop: 'background', value: 'var(--brand)' }, { type: 'rule', selector: 'button', prop: 'transition' }]),
-      T('Visible keyboard focus', [{ type: 'rule', selector: 'focus-visible', prop: 'outline' }]),
+      T('Visible keyboard focus', [{ type: 'focusVisible', selector: 'header a' }, { type: 'focusVisible', selector: 'button' }]),
+      T('Works on a 360px phone: 1 column, no sideways scroll', [{ type: 'gridCols', selector: '.menu', max: 1, width: 360 }, { type: 'fits', width: 360 }]),
       T('Motion stops for reduced motion', [{ type: 'rule', selector: '.offer', media: 'prefers-reduced-motion' }]),
       T('No !important', [{ type: 'notSource', value: '!important' }])
     ],
