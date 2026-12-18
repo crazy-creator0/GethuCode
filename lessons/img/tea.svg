@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="120" viewBox="0 0 160 120" role="img" aria-label="A glass of masala tea">
+  <rect width="160" height="120" rx="16" fill="#FFE8C7"/>
+  <path d="M56 34h48l-6 60a8 8 0 0 1-8 7H70a8 8 0 0 1-8-7z" fill="#fff" stroke="#8A5A2B" stroke-width="3"/>
+  <path d="M59 52h42l-3.6 40a6 6 0 0 1-6 5.4H68.6a6 6 0 0 1-6-5.4z" fill="#C98A4B"/>
+  <path d="M70 26c-4-6 4-8 0-14M82 26c-4-6 4-8 0-14M94 26c-4-6 4-8 0-14" fill="none" stroke="#B5B5B5" stroke-width="3" stroke-linecap="round"/>
+</svg>

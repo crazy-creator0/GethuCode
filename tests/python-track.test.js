@@ -117,3 +117,16 @@ describe('Lesson lab stepper', () => {
     expect(ids.slice(0, 4)).toEqual(['python-foundation', 'python-core', 'python-extras', 'python-web']);
   });
 });
+
+describe('Unlock chain', () => {
+  it('tracks with no exercises do not block the path', async () => {
+    const core = await import('../js/engine/core.js');
+    const st = { progress: {} };
+    const pass = id => core.trackChallenges(id).forEach(c => { st.progress[c.id] = { pass: true }; });
+    ['html', 'css', 'jscore', 'react'].forEach(pass);
+    expect(core.trackChallenges('state-management').length).toBe(0);
+    expect(core.isUnlocked(st, 'build-tools')).toBe(true);
+    expect(core.isUnlocked(st, 'pwa-apis')).toBe(true);
+    expect(core.isUnlocked({ progress: {} }, 'build-tools')).toBe(false);
+  });
+});

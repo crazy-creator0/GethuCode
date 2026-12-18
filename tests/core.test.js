@@ -13,6 +13,8 @@ import {
   isFoundationExamComplete, isFoundationExamFailed,
   getPrerequisiteChain,
 } from '../js/engine/core.js';
+import { CHALLENGES } from '../js/data/challenges.js';
+const getTrackChallenges = t => CHALLENGES.filter(c => c.track === t);
 import { setBypass } from '../js/engine/bypass.js';
 import { defaultState } from '../js/engine/state.js';
 import { KNOWLEDGE_CHECK_MCQ_COUNT, MIN_CHALLENGES_BEFORE_ADVANCE } from '../js/engine/executor.js';
@@ -72,7 +74,7 @@ describe('trackStats()', () => {
   it('counts passed/total', () => {
     const state = makeState({ progress: { 'html-01': { pass: true }, 'html-02': { pass: false } } });
     expect(trackStats(state, 'html').passed).toBe(1);
-    expect(trackStats(state, 'html').total).toBe(7);
+    expect(trackStats(state, 'html').total).toBe(getTrackChallenges('html').length);
   });
 });
 
@@ -199,7 +201,7 @@ describe('isTrackComplete()', () => {
   });
   it('returns true when all challenges passed in track', () => {
     const state = makeState();
-    ['html-01','html-02','html-03','html-04','html-05','exam-pool-11','exam-refresher-01'].forEach(function(id){
+    getTrackChallenges('html').map(c => c.id).forEach(function(id){
       state.progress[id] = { pass:true, attempts:1 };
     });
     expect(isTrackComplete(state, 'html')).toBe(true);
@@ -342,7 +344,7 @@ describe('getNextTracks()', () => {
   });
   it('does not include already-complete tracks', () => {
     const state = makeState();
-    ['html-01','html-02','html-03','html-04','html-05','exam-pool-11','exam-refresher-01'].forEach(function(id){
+    getTrackChallenges('html').map(c => c.id).forEach(function(id){
       state.progress[id] = { pass:true, attempts:1 };
     });
     const next = getNextTracks(state);

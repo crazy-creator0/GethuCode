@@ -13,6 +13,7 @@ import { tracePython } from '../engine/executor.js';
 import { pyVizDoc, pyVizPlaceholderDoc } from './pyviz.js';
 import { pyDemoFor, showPythonDemo } from './pydemo.js';
 import { buildLabStepper } from './labsteps.js';
+import { htmlDemoFor, showHtmlDemo } from './htmldemo.js';
 import { openMetaphorList, openMetaphor, METAPHORS } from './metaphor.js';
 import { trapFocus, releaseFocus } from '../utils/focus.js';
 import { showToast } from '../utils/toast.js';
@@ -2221,8 +2222,11 @@ window.updateTutorialPreview = function (id, lang, opts) {
     if (code.indexOf('<table') !== -1) {
       tableStyles = 'table{border-collapse:collapse;margin:8px 0}td,th{border:1px solid #aaa;padding:6px 10px;text-align:left}th{background:#f0f0f0;font-weight:600}caption{caption-side:bottom;font-size:12px;color:#666;padding:4px}';
     }
-    let htmlDoc = code.indexOf('<html') !== -1 ? code : '<!DOCTYPE html><html><head><meta charset="utf-8"><style>' + tableStyles + '</style></head><body>' + code + '</body></html>';
-    onPreviewLoad(previewEl);
+    // White page with readable defaults; the frame reports its height so it fits its content.
+    let baseCss = 'html{background:#fff}body{margin:12px 16px;font-family:system-ui,sans-serif;color:#1a1a1a;line-height:1.5}img{max-width:100%;height:auto}';
+    let fitJs = '<script>(function(){var s=0;function f(){var h=document.documentElement.scrollHeight;if(Math.abs(h-s)>2){s=h;parent.postMessage({gcVizHeight:h},"*")}}addEventListener("load",f);setTimeout(f,60);setTimeout(f,400);try{new ResizeObserver(f).observe(document.body)}catch(e){}})()<\/script>';
+    let htmlDoc = code.indexOf('<html') !== -1 ? code : '<!DOCTYPE html><html><head><meta charset="utf-8"><base href="' + location.href.replace(/[^/]*$/, '') + '"><style>' + baseCss + tableStyles + '</style></head><body>' + code + fitJs + '</body></html>';
+    previewEl.classList.add('is-page');
     previewEl.srcdoc = htmlDoc;
 
     // ── CSS previews: generate a full HTML doc with auto-matched elements ──
@@ -4003,15 +4007,22 @@ function renderChapterPage(chapter, chapters, lesson, nextLesson, goToChapter) {
   // Chapters without one get no button (the old decorative animations taught nothing).
   let isPyLesson = !!(lesson && lesson.id && lesson.id.startsWith('python'));
   let pyDemo = isPyLesson ? pyDemoFor(lesson.id, chapter.title) : null;
+  // HTML lessons: a small page that builds itself line by line next to its live preview.
+  let isHtmlLesson = !!(lesson && lesson.id === 'html');
+  let htmlDemo = isHtmlLesson ? htmlDemoFor(lesson.id, chapter.title) : null;
+  let newDemo = isPyLesson || isHtmlLesson;
+  let openDemo = function () {
+    if (isPyLesson) showPythonDemo(pyDemo);
+    else if (isHtmlLesson) showHtmlDemo(htmlDemo);
+    else showWatchModal(lesson, chapter);
+  };
+  let demoTitle = pyDemo ? pyDemo.title : htmlDemo ? htmlDemo.title : '';
   let demoBtn = document.createElement('button');
   demoBtn.className = 'cpb-demo-btn';
-  demoBtn.textContent = isPyLesson ? '🎬 Watch it run' : '🎬 Demo';
-  demoBtn.title = isPyLesson ? 'Watch a small program from this chapter run step by step' : 'Re-open animated demo';
-  demoBtn.onclick = function () {
-    if (isPyLesson) { showPythonDemo(pyDemo); }
-    else { showWatchModal(lesson, chapter); }
-  };
-  if (!isPyLesson || pyDemo) infoBar.appendChild(demoBtn);
+  demoBtn.textContent = isPyLesson ? '🎬 Watch it run' : isHtmlLesson ? '🎬 Watch it build' : '🎬 Demo';
+  demoBtn.title = newDemo ? 'Watch a small example from this chapter, step by step' : 'Re-open animated demo';
+  demoBtn.onclick = openDemo;
+  if (!newDemo || pyDemo || htmlDemo) infoBar.appendChild(demoBtn);
   let tocBtn = document.createElement('button');
   tocBtn.className = 'cpb-toc-btn';
   tocBtn.textContent = '📖 Contents';
@@ -4024,13 +4035,14 @@ function renderChapterPage(chapter, chapters, lesson, nextLesson, goToChapter) {
   animLabBtn.textContent = '🧠 AnimLab';
   animLabBtn.title = 'Step-through visual concept metaphors';
   animLabBtn.onclick = function () { openMetaphorList(); };
-  if (!isPyLesson) infoBar.appendChild(animLabBtn);
+  // AnimLab holds JavaScript metaphors and CSS Lab holds CSS animations: show each only where it fits.
+  if (!newDemo) infoBar.appendChild(animLabBtn);
   let cssLabBtn = document.createElement('button');
   cssLabBtn.className = 'cpb-toc-btn';
   cssLabBtn.textContent = '🎨 CSS Lab';
   cssLabBtn.title = 'CSS animation sandbox';
   cssLabBtn.onclick = function () { showAnimationLab(lesson, chapter); };
-  if (!isPyLesson) infoBar.appendChild(cssLabBtn);
+  if (!newDemo) infoBar.appendChild(cssLabBtn);
   wrap.appendChild(infoBar);
 
   let progBar = document.createElement('div');
@@ -4089,8 +4101,8 @@ function renderChapterPage(chapter, chapters, lesson, nextLesson, goToChapter) {
       }
     };
   });
-  // Python lessons: one lab at a time instead of one long page.
-  if (isPyLesson) buildLabStepper(contentDiv, chapter);
+  // Every lesson: one lab at a time instead of one long page.
+  buildLabStepper(contentDiv, chapter);
   wrap.appendChild(contentDiv);
 
   // ── Key Takeaways section from markdown convention ────────
@@ -4127,14 +4139,11 @@ function renderChapterPage(chapter, chapters, lesson, nextLesson, goToChapter) {
   watchWrap.style.cssText = 'margin:20px 0;text-align:center';
   let watchBtn = document.createElement('button');
   watchBtn.className = 'btn outline btn-icon';
-  watchBtn.innerHTML = isPyLesson && pyDemo ? '🎬 Watch it run: ' + escHtml(pyDemo.title) : '🎬 Watch Chapter ' + chapter.num + ' — Animated Demo';
+  watchBtn.innerHTML = demoTitle ? (isPyLesson ? '🎬 Watch it run: ' : '🎬 Watch it build: ') + escHtml(demoTitle) : '🎬 Watch Chapter ' + chapter.num + ' — Animated Demo';
   watchBtn.style.cssText = 'padding:10px 24px;font-size:14px';
-  watchBtn.onclick = function () {
-    if (isPyLesson) { showPythonDemo(pyDemo); }
-    else { showWatchModal(lesson, chapter); }
-  };
+  watchBtn.onclick = openDemo;
   watchWrap.appendChild(watchBtn);
-  if (!isPyLesson || pyDemo) wrap.appendChild(watchWrap);
+  if (!newDemo || pyDemo || htmlDemo) wrap.appendChild(watchWrap);
 
   // ── Chapter-specific AnimLab metaphors ────────────────────
   let metaIds = getChapterMetaphors(lesson.id, chapter.num);
@@ -4231,7 +4240,8 @@ function renderChapterPage(chapter, chapters, lesson, nextLesson, goToChapter) {
 /** The challenge a lesson's "→ Challenge: Title" line points to (lesson ids map to legacy track ids). */
 function findLessonChallenge(all, title, lessonTrack) {
   var legacy = resolveTrackId(lessonTrack);
-  return all.find(function (c) {
+  // Language exercises come from the JSON loader; web-track exercises live in CHALLENGES.
+  return all.concat(CHALLENGES).find(function (c) {
     return c.title === title && (c.track === lessonTrack || c.track === legacy || c.id.startsWith(lessonTrack + '-'));
   }) || null;
 }

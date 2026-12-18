@@ -1,3 +1,4 @@
+import { FRONTEND_CHALLENGES } from './frontendChallenges.js';
 export const CHALLENGES = [
 
   /* ============ HTML FUNDAMENTALS ============ */
@@ -1857,3 +1858,6 @@ export const CHALLENGES = [
     explanation:'Line 1 uses `<div>` for the accordion header. This is not focusable, not keyboard-interactive, and not announced by screen readers. The WAI-ARIA accordion pattern requires: a `<button>` element (or `role="button"` with `tabindex="0"`), `aria-expanded` to communicate current state, `aria-controls="settings-panel"` to associate the button with its panel, and the panel needs `role="region"` with `aria-labelledby` pointing to the button. Without these, keyboard and screen reader users cannot interact with the accordion.'
   }
 ]
+
+// Hands-on frontend exercises come first in their tracks (beginner level), before the quizzes.
+CHALLENGES.unshift(...FRONTEND_CHALLENGES);

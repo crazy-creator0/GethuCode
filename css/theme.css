@@ -396,3 +396,20 @@ h1, h2, h3, .hero-title, .chapter-title, .lesson-main-title, .challenge-title { 
   .learn-tile { padding: 12px; font-size: 14px; }
   .lab-next .ln-title { font-size: 16px; }
 }
+
+/* ── HTML "watch it build" demo ── */
+.hd-bar { display: flex; align-items: center; gap: 8px; margin: 12px 0 10px; }
+.hd-bar button { border: 1.5px solid var(--border); background: var(--surface); color: var(--text); border-radius: 10px; padding: 7px 14px; font: 600 14px var(--sans); cursor: pointer; }
+.hd-bar .hd-play { background: #12B886; border-color: #12B886; color: #06281B; }
+.hd-count { margin-left: auto; font-size: 13px; color: var(--text-dim); }
+.hd-say { padding: 12px 14px; border-radius: 12px; background: #E7F7EF; color: #0B4F38; font-size: 15.5px; min-height: 48px; margin-bottom: 12px; }
+[data-theme="dark"] .hd-say { background: #12291F; color: #B8F5D8; }
+.hd-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+.hd-pane { border: 1px solid var(--border); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
+.hd-label { font: 600 11px/1 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--text-dim); padding: 10px 12px; border-bottom: 1px solid var(--border); }
+.hd-code { margin: 0; padding: 12px 14px; background: #11131A; color: #C9D1E0; font: 13.5px/1.6 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; height: 340px; overflow: auto; }
+.hd-code .hd-new { color: #fff; background: rgba(18, 184, 134, .22); border-radius: 3px; }
+.hd-frame { border: 0; width: 100%; height: 340px; background: #fff; }
+@media (max-width: 720px) { .hd-grid { grid-template-columns: 1fr; } .hd-code, .hd-frame { height: 230px; } }
+/* HTML lesson previews look like a real web page: white, sized to fit */
+.code-preview-iframe.is-page { background: #fff; min-height: 60px; border-radius: 0 0 14px 14px; }

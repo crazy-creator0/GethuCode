@@ -1,3 +1,4 @@
+import { executeHTML } from './htmlgrader.js';
 /** Extract the function name from a `function foo(...)` signature string. Defaults to 'solution'. */
 export function extractFuncName(signature){
   var match = signature.match(/function\s+(\w+)/);
@@ -665,6 +666,10 @@ export function executeChallenge(challenge, userCode){
   if (challenge.type === 'code' && isPythonChallenge(challenge)) {
     // Python may use `import`; the sandboxed iframe is the security boundary.
     return executePython(userCode, challenge.testCases, extractPythonFuncName(challenge.functionSignature));
+  }
+  if (challenge.type === 'html-code') {
+    // A real page, checked in a script-free sandbox (see htmlgrader.js).
+    return executeHTML(userCode, challenge.testCases);
   }
   var validationError = validateUserCode(userCode);
   if (validationError) {

@@ -4,6 +4,16 @@ function escHtml(s) {
 }
 
 /** Python chapter names, used as group headings on the track page. */
+export const HTML_CHAPTERS = {
+  1: 'What Is HTML?', 2: 'Text', 3: 'Links & Images', 4: 'Tables', 5: 'Page Layout', 6: 'Forms', 7: 'Good Habits', 8: 'Project'
+};
+
+/** Chapter title for an exercise group, by track. */
+export function chapterTitle(trackId, n) {
+  if (trackId === 'html') return HTML_CHAPTERS[n] || '';
+  return PY_CHAPTERS[n] || '';
+}
+
 export const PY_CHAPTERS = {
   1: 'First Light', 2: 'Control Flow', 3: 'Collections', 4: 'Comprehensions & Generators',
   '4B': 'Recursion', '4C': 'Sorting & Search',
@@ -13,9 +23,9 @@ export const PY_CHAPTERS = {
   25: 'NumPy Basics', 26: 'NumPy Advanced', 27: 'Pandas Basics', 28: 'Pandas Advanced'
 };
 
-/** Chapter of a Python challenge id: 3 for python-c3-list / python-kc-c3, '4B' for python-c4b-power, else null. */
+/** Chapter of a Python / HTML / CSS / JS exercise id: 3 for python-c3-list / python-kc-c3, '4B' for python-c4b-power, else null. */
 export function chapterOf(c) {
-  const m = /^python-(?:kc-)?c(\d+)([bc])?(?:-|$)/.exec(c && c.id || '');
+  const m = /^(?:python|html|css|js)-(?:kc-)?c(\d+)([bc])?(?:-|$)/.exec(c && c.id || '');
   if (!m) return null;
   return m[2] ? m[1] + m[2].toUpperCase() : Number(m[1]);
 }
@@ -37,7 +47,7 @@ export function questionLine(c) {
 
 /** Inner HTML of an exercise card. */
 export function exerciseCardHtml(c, label, passed) {
-  const isQuiz = c.type && c.type !== 'code' && c.type !== 'css-code';
+  const isQuiz = c.type && c.type !== 'code' && c.type !== 'css-code' && c.type !== 'html-code';
   return '<span class="ex-top"><span class="ex-label">' + escHtml(label) + (isQuiz ? ' · Quiz' : '') + '</span>' +
       '<span class="ex-diff">' + escHtml(c.difficulty || '') + '</span></span>' +
     '<span class="ex-title">' + escHtml(c.title) + '</span>' +

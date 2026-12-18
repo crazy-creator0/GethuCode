@@ -118,7 +118,7 @@ export function renderChallenge(track, chs, challenge) {
   crumb.appendChild(kcBtn);
   wrap.appendChild(crumb);
 
-  if (challenge.type === 'code' || challenge.type === 'css-code') {
+  if (challenge.type === 'code' || challenge.type === 'css-code' || challenge.type === 'html-code') {
     wrap.style.display = 'flex';
     wrap.style.flexDirection = 'column';
     wrap.style.height = '100%';
@@ -192,7 +192,7 @@ function formatPrompt(text) {
   var parts = String(text || '').split('```');
   return parts.map(function (part, i) {
     if (i % 2 === 1) return '<pre class="prompt-pre">' + esc(part.replace(/^[a-z]*\n/, '').replace(/\n$/, '')) + '</pre>';
-    return esc(part).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\n/g, '<br>');
+    return esc(part).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>');
   }).join('');
 }
 
@@ -219,6 +219,7 @@ function inferChallengeLang(challenge) {
   if (isPythonChallenge(challenge)) return 'python';
   if (challenge.lang) return challenge.lang;
   if (challenge.type === 'css-code') return 'CSS';
+  if (challenge.type === 'html-code') return 'HTML';
   var trackToLang = { python: 'python', java: 'java', go: 'go', rust: 'rust', php: 'php', ruby: 'ruby', csharp: 'csharp', kotlin: 'kotlin', swift: 'swift', html: 'html', css: 'css', jscore: 'javascript', node: 'javascript', react: 'jsx', vue: 'vue', angular: 'typescript', ts: 'typescript', tsreview: 'typescript', polyglot: 'javascript', sql: 'sql', testing: 'javascript' };
   return trackToLang[challenge.track] || 'javascript';
 }
@@ -612,6 +613,12 @@ function updateLivePreview(challengeId, code) {
     iframe.src = createTrackedBlobUrl(key, html);
   }
 
+  if (challenge && challenge.type === 'html-code') {
+    // The learner's page, exactly as they wrote it, on a white page like a real browser tab.
+    iframe.style.background = '#fff';
+    setContent(code);
+    return;
+  }
   if (isCssCode) {
     var demoHtml = '<div class="preview-demo">' +
       '<div class="spinner"></div>' +
@@ -788,7 +795,7 @@ function renderTestResults(wrap, challenge, result) {
     row.innerHTML =
       '<span class="status">' + (r.pass ? '\u2713' : '\u2717') + '</span>' +
       '<span class="desc">' + esc(tc.description || 'Test case ' + (r.index + 1)) + '</span>' +
-      (r.pass ? '' : '<span class="detail">expected ' + esc(JSON.stringify(r.expected)) + (r.error ? ', error: ' + esc(r.actual) : ', got ' + esc(JSON.stringify(r.actual))) + '</span>');
+      (r.pass ? '' : r.hint ? '<span class="detail">' + esc(r.hint) + '</span>' : '<span class="detail">expected ' + esc(JSON.stringify(r.expected)) + (r.error ? ', error: ' + esc(r.actual) : ', got ' + esc(JSON.stringify(r.actual))) + '</span>');
     wrap.appendChild(row);
   });
 
@@ -933,7 +940,7 @@ function renderStandardChallenge(card, challenge, isCompleted, isShowingSolution
     }
   }
 
-  if ((isCompleted || isShowingSolution) && challenge.solutionCode && challenge.type !== 'code' && challenge.type !== 'css-code') {
+  if ((isCompleted || isShowingSolution) && challenge.solutionCode && challenge.type !== 'code' && challenge.type !== 'css-code' && challenge.type !== 'html-code') {
     if (isShowingSolution) {
       const sandbox = document.createElement('div');
       sandbox.id = 'breakIt_' + challenge.id;

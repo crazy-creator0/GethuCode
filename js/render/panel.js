@@ -10,7 +10,7 @@ import { isChallengePassed, trackStats, isCapstoneUnlocked,
 import { renderCapstone } from './capstone.js';
 import { renderLesson, buildPythonPreview } from './reader.js';
 import { renderChallenge } from './challenge.js';
-import { PY_CHAPTERS, chapterOf, exerciseCardHtml } from './exercise.js';
+import { chapterTitle, chapterOf, exerciseCardHtml } from './exercise.js';
 import { openCodeLab, isCodeLabComplete } from './codelab.js';
 import { renderApp } from './layout.js';
 
@@ -343,13 +343,14 @@ function renderTrackOverview(track, chs) {
   listItems.style.cssText = 'display:flex; flex-direction:column; gap:6px;';
 
   // Python tracks: exercises grouped by chapter, one question card each (like W3Schools exercises).
-  const grouped = track.parent === 'python' && chs.length > 0 && chs.every(function(c){ return chapterOf(c) !== null; });
+  // Exercises with a chapter in their id are grouped by chapter; the rest go in a last "More practice" group.
+  const grouped = (track.parent === 'python' || track.id === 'html') && chs.some(function(c){ return chapterOf(c) !== null; });
   if (grouped) {
     listItems.className = 'ex-groups';
     listItems.style.cssText = '';
     const groups = [];
     chs.forEach(function(c){
-      const n = chapterOf(c);
+      const n = chapterOf(c) === null ? 'more' : chapterOf(c);
       let g = groups.find(function(x){ return x.n === n; });
       if (!g) { g = { n: n, items: [] }; groups.push(g); }
       g.items.push(c);
@@ -359,7 +360,7 @@ function renderTrackOverview(track, chs) {
       const done = g.items.filter(function(c){ return isChallengePassed(STATE, c.id); }).length;
       const sec = document.createElement('section');
       sec.className = 'ex-group';
-      sec.innerHTML = '<h3 class="ex-group-head"><span>Chapter ' + g.n + (PY_CHAPTERS[g.n] ? ' · ' + escHtml(PY_CHAPTERS[g.n]) : '') + '</span>' +
+      sec.innerHTML = '<h3 class="ex-group-head"><span>' + (g.n === 'more' ? 'More practice · real-world quizzes' : 'Chapter ' + g.n + (chapterTitle(track.id, g.n) ? ' · ' + escHtml(chapterTitle(track.id, g.n)) : '')) + '</span>' +
         '<span class="ex-group-count">' + done + ' of ' + g.items.length + ' done</span></h3>';
       const grid = document.createElement('div');
       grid.className = 'ex-grid';
@@ -677,7 +678,7 @@ export function renderPanel(){
     return panel;
   }
   const challenge = chs.find(function(c){ return c.id === VIEW.challengeId; }) || chs[0];
-  if (challenge.type === 'code' || challenge.type === 'css-code') {
+  if (challenge.type === 'code' || challenge.type === 'css-code' || challenge.type === 'html-code') {
     panel.classList.add('split-mode');
     panel.style.padding = '0';
     inner.style.maxWidth = '100%';
