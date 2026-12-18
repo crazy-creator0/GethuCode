@@ -149,8 +149,8 @@ export const FRONTEND_CHALLENGES = [
     title: 'Spot the Bug: Fake Headers',
     whyMatters: 'Tables that only look right are a common accessibility bug. Screen readers need real header cells.',
     prompt: 'This table *looks* fine, but the headers are just bold `<td>` cells, so screen readers can\'t tell headers from data. Fix it:\n- use real `<th scope="col">` cells for the top row\n- remove the fake `<b>` headers\n- add a `<caption>`',
-    starterCode: '<table border="1">\n  <tr>\n    <td><b>Item</b></td>\n    <td><b>Small</b></td>\n    <td><b>Large</b></td>\n  </tr>\n  <tr><td>Masala tea</td><td>₹12</td><td>₹20</td></tr>\n  <tr><td>Filter coffee</td><td>₹15</td><td>₹25</td></tr>\n</table>',
-    solutionCode: '<table border="1">\n  <caption>Kavi\'s price list</caption>\n  <tr>\n    <th scope="col">Item</th>\n    <th scope="col">Small</th>\n    <th scope="col">Large</th>\n  </tr>\n  <tr><td>Masala tea</td><td>₹12</td><td>₹20</td></tr>\n  <tr><td>Filter coffee</td><td>₹15</td><td>₹25</td></tr>\n</table>',
+    starterCode: '<style>\n  th, td { border: 1px solid #999; padding: 4px 8px; }\n</style>\n<table>\n  <tr>\n    <td><b>Item</b></td>\n    <td><b>Small</b></td>\n    <td><b>Large</b></td>\n  </tr>\n  <tr><td>Masala tea</td><td>₹12</td><td>₹20</td></tr>\n  <tr><td>Filter coffee</td><td>₹15</td><td>₹25</td></tr>\n</table>',
+    solutionCode: '<style>\n  th, td { border: 1px solid #999; padding: 4px 8px; }\n</style>\n<table>\n  <caption>Kavi\'s price list</caption>\n  <tr>\n    <th scope="col">Item</th>\n    <th scope="col">Small</th>\n    <th scope="col">Large</th>\n  </tr>\n  <tr><td>Masala tea</td><td>₹12</td><td>₹20</td></tr>\n  <tr><td>Filter coffee</td><td>₹15</td><td>₹25</td></tr>\n</table>',
     testCases: [
       T('The top row uses real column headers', [{ type: 'count', selector: 'th[scope="col"]', min: 3 }]),
       T('No fake bold headers left', [{ type: 'missing', selector: 'td b' }]),
@@ -190,6 +190,24 @@ export const FRONTEND_CHALLENGES = [
     ],
     hints: ['`<time datetime="2026-12-01">1 Dec 2026</time>`', 'The `<aside>` goes after `</article>`, still inside `<main>`.'],
     explanation: '`<article>` marks content that stands on its own. `<time datetime>` gives a date machines can read. `<aside>` holds related extras.'
+  },
+  {
+    id: 'html-c5-refactor', track: 'html', type: 'html-code', difficulty: 'hard', concepts: ['refactoring', 'semantic HTML', 'landmarks'],
+    title: 'Refactor the Div Soup',
+    whyMatters: 'Real jobs are mostly improving existing code. Turning div soup into meaningful HTML is a classic refactor.',
+    prompt: 'This page works but is made only of `<div>`s. Refactor it **without changing what it shows**:\n- the top becomes a `<header>` with the title as `<h1>`\n- the links become a `<nav>` with a list\n- the content becomes `<main>`, and each blog post an `<article>` with an `<h2>`\n- the bottom becomes a `<footer>`\n- the clickable "Order" div becomes a real `<button>`',
+    starterCode: '<div class="top">\n  <div class="title">Kavi Tea Kadai</div>\n  <div class="links">\n    <a href="#menu">Menu</a>\n    <a href="#blog">Blog</a>\n  </div>\n</div>\n<div class="content">\n  <div class="post">\n    <div class="post-title">Why our ginger tea is famous</div>\n    <div>Fresh ginger in every pot.</div>\n  </div>\n  <div class="post">\n    <div class="post-title">Our new vada</div>\n    <div>Crispy outside, soft inside.</div>\n  </div>\n  <div class="order" onclick="order()">Order</div>\n</div>\n<div class="bottom">Chennai Central · 6 AM to 10 PM</div>',
+    solutionCode: '<header>\n  <h1>Kavi Tea Kadai</h1>\n  <nav>\n    <ul>\n      <li><a href="#menu">Menu</a></li>\n      <li><a href="#blog">Blog</a></li>\n    </ul>\n  </nav>\n</header>\n<main>\n  <article>\n    <h2>Why our ginger tea is famous</h2>\n    <p>Fresh ginger in every pot.</p>\n  </article>\n  <article>\n    <h2>Our new vada</h2>\n    <p>Crispy outside, soft inside.</p>\n  </article>\n  <button type="button">Order</button>\n</main>\n<footer>\n  <p>Chennai Central · 6 AM to 10 PM</p>\n</footer>',
+    testCases: [
+      T('A header with the h1 title', [{ type: 'text', selector: 'header h1', value: 'Kavi Tea Kadai' }]),
+      T('A nav with a list of the same links', [{ type: 'count', selector: 'nav li a[href]', min: 2 }]),
+      T('Main holds two articles, each with an h2', [{ type: 'count', selector: 'main article', min: 2 }, { type: 'count', selector: 'main article > h2', min: 2 }]),
+      T('A footer with the address line', [{ type: 'text', selector: 'footer', value: 'Chennai Central' }]),
+      T('Order is a real button', [{ type: 'text', selector: 'button', value: 'Order' }, { type: 'missing', selector: 'div[onclick]' }]),
+      T('Same content as before', [{ type: 'text', selector: 'main', value: 'Crispy outside' }, { type: 'text', selector: 'main', value: 'Fresh ginger' }])
+    ],
+    hints: ['Go zone by zone, top to bottom. Keep every piece of text.', 'Each `.post` → `<article>`, each `.post-title` → `<h2>`.'],
+    explanation: 'The page looks the same, but now every part says what it is: landmarks for screen readers, an outline from the headings, articles Google can understand, and a button that works with the keyboard.'
   },
   {
     id: 'html-c6-form', track: 'html', type: 'html-code', difficulty: 'medium', concepts: ['forms', 'labels', 'validation'],
@@ -272,6 +290,191 @@ export const FRONTEND_CHALLENGES = [
     ],
     hints: ['Work zone by zone: header, then main, then footer.', 'Copy patterns from the earlier exercises: the list, the table, the form.'],
     explanation: 'This page uses every idea from the track: zones with meaning, a list, a table with headers, an image with alt, a labelled form and links. It is structured, accessible and ready for CSS.'
+  },
+  // ── HTML knowledge checks: predict the output / review the code (one pair per chapter) ──
+  {
+    id: 'html-kc-c1-boolean', track: 'html', type: 'mcq', difficulty: 'easy', concepts: ['boolean attributes'],
+    title: 'Predict: disabled="false"',
+    whyMatters: 'Boolean attributes trip up beginners and AI tools alike. Knowing the rule saves a confusing bug hunt.',
+    prompt: 'What does the browser do with this input?',
+    code: ['<input value="Mani" disabled="false">'],
+    options: [
+      { text: 'The input is disabled: the attribute is present, so it is on', correct: true },
+      { text: 'The input is enabled, because the value is "false"', correct: false },
+      { text: 'The browser shows an error', correct: false },
+      { text: 'The input is hidden', correct: false }
+    ],
+    hints: ['For boolean attributes, the value does not matter.', 'Only removing the attribute turns it off.'],
+    explanation: 'Boolean attributes are on whenever they are present. disabled="false", disabled="" and plain disabled all disable the input. Remove the attribute to enable it.'
+  },
+  {
+    id: 'html-kc-c1-review', track: 'html', type: 'spot', difficulty: 'easy', concepts: ['nesting', 'content model'],
+    title: 'Review: The Broken Paragraph',
+    whyMatters: 'Reviewing someone else\'s HTML (or an AI\'s) is a daily job. This is the classic invalid nesting.',
+    prompt: 'A teammate says "my paragraph has a weird empty gap". Click the line that breaks the nesting rules.',
+    code: ['<section>', '  <h2>Today</h2>', '  <p>Our specials:', '    <div class="special">Ginger tea</div>', '  </p>', '</section>'],
+    answerLine: 3,
+    hints: ['A <p> can only hold text-level content (text, <strong>, <a>, <span>...).', 'Which element is a block element inside the paragraph?'],
+    explanation: 'A <div> can\'t go inside a <p>. The browser closes the <p> just before the <div>, then finds a stray </p> and creates an empty paragraph: that is the gap. Use a <div> or <ul> outside the paragraph, or a <span> inside it.'
+  },
+  {
+    id: 'html-kc-c2-whitespace', track: 'html', type: 'mcq', difficulty: 'easy', concepts: ['whitespace'],
+    title: 'Predict: Three Lines of Address',
+    whyMatters: 'Knowing how HTML treats spaces and new lines stops "why is it all on one line?" bugs.',
+    prompt: 'How does the browser show this paragraph?',
+    code: ['<p>Kavi Tea Kadai', '12, Wall Tax Road', 'Chennai</p>'],
+    options: [
+      { text: 'On one line: Kavi Tea Kadai 12, Wall Tax Road Chennai', correct: true },
+      { text: 'On three lines, exactly as typed', correct: false },
+      { text: 'As three separate paragraphs', correct: false },
+      { text: 'Only the first line', correct: false }
+    ],
+    hints: ['HTML collapses new lines into a single space.'],
+    explanation: 'New lines and repeated spaces become one space. For an address use <address> with <br> between lines, or <pre> if the exact spacing must stay.'
+  },
+  {
+    id: 'html-kc-c2-review', track: 'html', type: 'spot', difficulty: 'medium', concepts: ['headings', 'outline'],
+    title: 'Review: The Skipped Heading',
+    whyMatters: 'Heading order is the page outline for screen readers and Google. Reviewers check it first.',
+    prompt: 'This page\'s outline is broken. Click the line with the wrong heading level.',
+    code: ['<h1>Kavi Tea Kadai</h1>', '<h2>Hot drinks</h2>', '<h3>Tea</h3>', '<h2>Snacks</h2>', '<h4>Medu vada</h4>'],
+    answerLine: 4,
+    hints: ['After an <h2>, the next level down is <h3>.'],
+    explanation: '"Medu vada" sits under "Snacks" (h2), so it must be an <h3>. Jumping from h2 to h4 breaks the outline. Pick heading levels by structure, and size them with CSS.'
+  },
+  {
+    id: 'html-kc-c3-relative', track: 'html', type: 'mcq', difficulty: 'medium', concepts: ['relative URLs'],
+    title: 'Predict: Where Does the Link Go?',
+    whyMatters: 'Broken relative links are one of the most common bugs on multi-page sites.',
+    prompt: 'This link is on the page `https://kavi.in/menu/drinks.html`. Where does it go?',
+    code: ['<a href="../about.html">About Kavi</a>'],
+    options: [
+      { text: 'https://kavi.in/about.html', correct: true },
+      { text: 'https://kavi.in/menu/about.html', correct: false },
+      { text: 'https://kavi.in/menu/drinks/about.html', correct: false },
+      { text: 'https://about.html', correct: false }
+    ],
+    hints: ['A relative path starts from the folder of the current page: /menu/.', '.. means "one folder up".'],
+    explanation: 'The page lives in /menu/. ../ goes up one folder to the site root, so the link opens /about.html.'
+  },
+  {
+    id: 'html-kc-c3-review', track: 'html', type: 'spot', difficulty: 'medium', concepts: ['iframe', 'security', 'accessibility'],
+    title: 'Review: The Unsafe Embed',
+    whyMatters: 'Embeds run someone else\'s page inside yours. Reviewers check them for safety and accessibility.',
+    prompt: 'A teammate added a review widget from an unknown website. Click the line a reviewer should flag.',
+    code: ['<section>', '  <h2>Reviews</h2>', '  <iframe src="https://random-widgets.example/reviews"></iframe>', '  <p>Rated 4.8 by 300 customers</p>', '</section>'],
+    answerLine: 2,
+    hints: ['Untrusted embeds should be limited, and every iframe needs a name for screen readers.'],
+    explanation: 'The iframe from an untrusted site has no sandbox (it can run scripts and pop-ups) and no title (screen readers just say "frame"). Add sandbox with only what it needs, and a title like "Customer reviews".'
+  },
+  {
+    id: 'html-kc-c4-colspan', track: 'html', type: 'mcq', difficulty: 'medium', concepts: ['colspan'],
+    title: 'Predict: How Wide Is the Row?',
+    whyMatters: 'Merged cells are where tables usually break. Counting columns is the skill.',
+    prompt: 'The header row has 3 columns. How many columns does this row fill?',
+    code: ['<tr>', '  <td>Tea + vada combo</td>', '  <td colspan="2">₹25</td>', '</tr>'],
+    options: [
+      { text: '3: the second cell spans 2 columns', correct: true },
+      { text: '2: there are only two cells', correct: false },
+      { text: '4', correct: false },
+      { text: 'It breaks the table', correct: false }
+    ],
+    hints: ['colspan="2" makes one cell as wide as two.'],
+    explanation: '1 + 2 = 3 columns, so the row lines up with the 3-column header. If the spans don\'t add up, the table gets ragged edges.'
+  },
+  {
+    id: 'html-kc-c4-review', track: 'html', type: 'spot', difficulty: 'medium', concepts: ['tables', 'layout'],
+    title: 'Review: Table for Layout',
+    whyMatters: 'Old-style table layouts still show up in legacy code and AI answers. Reviewers replace them.',
+    prompt: 'This page puts the menu on the left and the photo on the right. Click the line a reviewer would object to.',
+    code: ['<main>', '  <table>', '    <tr><td><ul><li>Tea</li><li>Vada</li></ul></td>', '        <td><img src="kadai.jpg" alt="The kadai"></td></tr>', '  </table>', '</main>'],
+    answerLine: 1,
+    hints: ['Tables are for data in rows and columns, not for placing things side by side.'],
+    explanation: 'This <table> is used for layout, not data. Screen readers announce "table, 1 row, 2 columns" for no reason, and it can\'t adapt to phones. Use sections and CSS flexbox or grid for layout.'
+  },
+  {
+    id: 'html-kc-c5-pick', track: 'html', type: 'mcq', difficulty: 'medium', concepts: ['semantic HTML', 'article', 'section'],
+    title: 'Pick the Tag: Customer Review',
+    whyMatters: 'Choosing the right element is the core semantic HTML skill, and there is a clear way to decide.',
+    prompt: 'Each customer review on Kavi\'s page has a name, a star rating and a comment. It would still make sense if shown on Google Maps. Which element should wrap each review?',
+    options: [
+      { text: '<article>', correct: true },
+      { text: '<section>', correct: false },
+      { text: '<aside>', correct: false },
+      { text: '<div>', correct: false }
+    ],
+    hints: ['Ask: "would it make sense on its own, somewhere else?"'],
+    explanation: 'Content that stands on its own (posts, comments, reviews, product cards) is an <article>. The group of all reviews could be a <section> with a heading.'
+  },
+  {
+    id: 'html-kc-c5-review', track: 'html', type: 'spot', difficulty: 'medium', concepts: ['main', 'landmarks'],
+    title: 'Review: Two Mains',
+    whyMatters: 'Landmarks let screen reader users jump around. Broken landmarks make the page confusing.',
+    prompt: 'Click the line that breaks the landmark rules.',
+    code: ['<header><h1>Kavi Tea Kadai</h1></header>', '<main>', '  <section><h2>Menu</h2></section>', '</main>', '<main>', '  <section><h2>Order</h2></section>', '</main>'],
+    answerLine: 4,
+    hints: ['How many <main> elements can a page show?'],
+    explanation: 'A page has only one visible <main>. Put both sections inside a single <main>.'
+  },
+  {
+    id: 'html-kc-c6-sent', track: 'html', type: 'mcq', difficulty: 'hard', concepts: ['form submission', 'name', 'disabled'],
+    title: 'Predict: What Gets Sent?',
+    whyMatters: 'Knowing exactly what a form sends is how you debug "the server never got my field".',
+    prompt: 'The user presses Order. Which fields reach the server?',
+    code: ['<form method="post" action="/order">', '  <input name="item" value="Tea">', '  <input value="Mani">', '  <input name="shop" value="Central" readonly>', '  <input name="coupon" value="TEA10" disabled>', '  <button>Order</button>', '</form>'],
+    options: [
+      { text: 'item and shop', correct: true },
+      { text: 'item, shop and coupon', correct: false },
+      { text: 'all four inputs', correct: false },
+      { text: 'only item', correct: false }
+    ],
+    hints: ['A field without a name is never sent.', 'readonly fields are sent; disabled fields are not.'],
+    explanation: 'item and shop are sent. The second input has no name, so it is skipped. The coupon is disabled, so it is skipped too. readonly only stops editing.'
+  },
+  {
+    id: 'html-kc-c6-review', track: 'html', type: 'spot', difficulty: 'hard', concepts: ['security', 'GET', 'passwords'],
+    title: 'Review: The Leaky Login',
+    whyMatters: 'This mistake puts passwords in browser history and server logs. Catching it in review is a real security skill.',
+    prompt: 'Click the line a security-minded reviewer would flag first.',
+    code: ['<form action="/login" method="get">', '  <label for="u">Phone</label>', '  <input id="u" name="phone" type="tel" autocomplete="tel">', '  <label for="p">Password</label>', '  <input id="p" name="password" type="password" autocomplete="current-password">', '  <button>Log in</button>', '</form>'],
+    answerLine: 0,
+    hints: ['Where does GET put the form data?'],
+    explanation: 'method="get" puts the password in the URL (/login?phone=...&password=...), so it ends up in history, logs and shared links. Logins must use method="post", over HTTPS.'
+  },
+  {
+    id: 'html-kc-c7-name', track: 'html', type: 'mcq', difficulty: 'medium', concepts: ['accessible name', 'aria-label'],
+    title: 'Predict: What Does Mani Hear?',
+    whyMatters: 'Icon buttons with no name are among the most common accessibility failures on the web.',
+    prompt: 'Mani\'s screen reader reaches this button. What does it say?',
+    code: ['<button type="button">🛒</button>'],
+    options: [
+      { text: 'Something like "shopping cart emoji, button" (or just "button"), which doesn\'t say what it does', correct: true },
+      { text: '"View your order, button"', correct: false },
+      { text: 'Nothing: the button is skipped', correct: false },
+      { text: 'The page title', correct: false }
+    ],
+    hints: ['A button\'s accessible name comes from its text. Here the text is only an emoji.'],
+    explanation: 'Its name is the emoji (or nothing). Add aria-label="View cart" and hide the emoji with aria-hidden, or add visible text: "🛒 Cart".'
+  },
+  {
+    id: 'html-kc-c7-review', track: 'html', type: 'spot', difficulty: 'medium', concepts: ['ARIA', 'native HTML'],
+    title: 'Review: Bad ARIA',
+    whyMatters: '"No ARIA is better than bad ARIA." Reviewers replace fake widgets with native elements.',
+    prompt: 'Click the line a reviewer would replace with a native element.',
+    code: ['<nav aria-label="Main">', '  <a href="#menu">Menu</a>', '</nav>', '<div role="button" class="btn">Place order</div>', '<img src="tea.jpg" alt="Masala tea">'],
+    answerLine: 3,
+    hints: ['Which line pretends to be something that HTML already has?'],
+    explanation: 'The div only looks like a button. It can\'t be focused with Tab or pressed with Enter/Space unless you add all of that yourself. Use <button type="button">Place order</button>.'
+  },
+  {
+    id: 'html-kc-c8-review', track: 'html', type: 'spot', difficulty: 'hard', concepts: ['code review', 'skeleton'],
+    title: 'Review: The AI-Written Page',
+    whyMatters: 'AI tools write HTML that looks fine but misses basics. Checking the skeleton is the first review step.',
+    prompt: 'An AI tool generated this page. It looks fine on a laptop but tiny on phones, and Tamil text shows as garbage. Click the line where the fix belongs.',
+    code: ['<!DOCTYPE html>', '<html>', '<head>', '  <title>Kavi Tea Kadai</title>', '</head>', '<body>', '  <h1>காவி டீ கடை</h1>', '</body>', '</html>'],
+    answerLine: 2,
+    hints: ['Two missing <meta> tags cause both problems. Where do meta tags go?'],
+    explanation: 'The <head> is missing <meta charset="UTF-8"> (Tamil text) and <meta name="viewport" content="width=device-width, initial-scale=1"> (phones). Also add lang to <html>.'
   },
   // ── CSS Chapter 1 ──
   {

@@ -797,7 +797,8 @@ function renderTestResults(wrap, challenge, result) {
   wrap.appendChild(summary);
 
   result.results.forEach(function (r) {
-    const tc = challenge.testCases[r.index];
+    // The HTML grader adds a reviewer's quality check after the exercise's own tests.
+    const tc = challenge.testCases[r.index] || { description: r.quality ? 'Reviewer check: ' + r.expected : String(r.expected || '') };
     const row = document.createElement('div');
     row.className = 'test-result-row ' + (r.pass ? 'pass' : 'fail');
     row.innerHTML =

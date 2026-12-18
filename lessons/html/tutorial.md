@@ -13,14 +13,25 @@
 
 | HTML idea | You'll be able to | Lab |
 |---|---|---|
-| Tags and attributes | read and write any HTML tag | 1.1 |
-| Nesting and empty tags | put tags inside tags correctly | 1.2 |
+| Tags, elements and attributes | read and write any HTML element | 1.1 |
+| Nesting rules and empty elements | put elements inside each other correctly | 1.2 |
 | The page skeleton | start every page the right way | 1.3 |
-| Comments and whitespace | leave notes, know why Enter "does nothing" | 1.4 |
+| Comments, whitespace and entities | leave notes, know why Enter "does nothing" | 1.4 |
+| Source vs DOM | see what the browser really built from your code | 1.5 |
 
-### Lab 1.1 — Tags and Attributes
+### Lab 1.1 — Tags, Elements and Attributes
 
-A tag has an **opening** part and a **closing** part. Whatever sits between them gets that label:
+Three words people mix up:
+
+```text
+ <p class="note">Open at 6 AM</p>
+ └──────┬───────┘             └┬┘
+   opening tag            closing tag
+ └──────────────── element ─────────┘     the tags + everything inside
+    class="note"  → attribute   (name = class, value = note)
+```
+
+A **tag** is the label in angle brackets. An **element** is the whole thing: opening tag, content, closing tag. Whatever sits between the tags gets that label:
 
 ```html
 <h1>Kavi Tea Kadai</h1>
@@ -42,8 +53,30 @@ Extra details go **inside the opening tag** as **attributes**, written `name="va
 | `class="note"` | any tag | a group name for CSS and JavaScript. Many tags can share it, one tag can have several. |
 | `title="..."` | any tag | a small tooltip on hover |
 | `lang="ta"` | any tag | the language of that part |
-| `hidden` | any tag | hides it (an attribute with no value is just "on") |
-| `href`, `src`, `alt` | specific tags | you'll meet them in Chapter 3 |
+| `hidden` | any tag | hides it |
+| `tabindex="0"` | any tag | lets keyboard users Tab to it (Chapter 7) |
+| `data-price="12"` | any tag | your own data for JavaScript |
+| `href`, `src`, `alt`, `type` | specific tags | you'll meet them in Chapters 3 and 6 |
+
+Attributes that work on **every** element (`id`, `class`, `title`, `lang`, `hidden`, `tabindex`, `data-*`, `style`) are called **global attributes**.
+
+**Boolean attributes** are on or off. Writing them at all means "on", whatever the value:
+
+```html
+<input value="Mani" disabled>
+<input value="Divya" disabled="false">   <!-- still disabled! -->
+<input value="Kavi">
+```
+
+| Boolean attribute | Means |
+|---|---|
+| `disabled` | can't be used or sent |
+| `required` | must be filled in |
+| `checked` / `selected` | chosen by default |
+| `hidden`, `open`, `autoplay`, `controls` | on |
+
+> [!mistake]
+> Writing `disabled="false"` to turn it off. The attribute is present, so it's **on**. To turn a boolean attribute off, remove it completely.
 
 > [!mistake]
 > Forgetting the closing tag. `<h1>Kavi Tea Kadai` with no `</h1>` makes **everything after it** part of the heading. Browsers try to guess the fix, and they guess badly.
@@ -84,6 +117,18 @@ Some tags have **nothing inside**, so they have no closing tag. They are called 
 
 > [!tip]
 > You may see `<br />` with a slash in older code. In HTML both work. Just pick one style.
+
+**Nesting rules (content models).** Not every element may go inside every other. The ones that catch beginners:
+
+| Rule | ✗ Wrong | ✓ Right |
+|---|---|---|
+| `<p>` holds only text-level content | `<p><div>Menu</div></p>` | `<div><p>Menu</p></div>` |
+| lists hold only `<li>` directly | `<ul><p>Tea</p></ul>` | `<ul><li><p>Tea</p></li></ul>` |
+| no interactive inside interactive | `<a href="/"><button>Go</button></a>` | `<a href="/">Go</a>` or a `<button>` |
+| `<li>` only inside `<ul>`/`<ol>` | a lonely `<li>` | wrap it in a list |
+| table cells only inside rows | `<table><td>…</td></table>` | `<table><tr><td>…</td></tr></table>` |
+
+**Block vs inline.** Block elements (`div`, `p`, `h1`, `ul`, `section`) start on a new line and take the full width. Inline elements (`span`, `a`, `strong`, `img`) sit inside a line of text. That's only the default look; CSS can change it. What matters for nesting is the rule table above.
 
 ---
 
@@ -148,12 +193,40 @@ Some characters have special meaning in HTML, so you write them as **entities**:
 | `&` | `&amp;` |
 | © | `&copy;` |
 
+### Lab 1.5 — Your Code vs What the Browser Built
+
+The browser never shows an error for bad HTML. It **quietly repairs** it, and the repair is often not what you meant. Look at what this becomes:
+
+```html
+<p>Today's menu:
+  <div>Masala tea</div>
+</p>
+<ul>
+  <p>Not a list item</p>
+</ul>
+```
+
+You wrote one paragraph containing a div. The browser built **two empty-ish paragraphs and a div between them**, because a `<p>` can't hold a `<div>`, so it closed the `<p>` early.
+
+| Tool | Shows |
+|---|---|
+| **View Source** (Ctrl+U) | the HTML file **you wrote**, exactly |
+| **Inspect → Elements** (F12) | the **DOM**: the tree the browser actually built after repairs and JavaScript |
+| **validator.w3.org/nu** | a list of every rule you broke, with line numbers |
+
+> [!try]
+> In your own browser, open any page, press **Ctrl+U** for the source, then **F12** for the DOM. Find one place where they differ.
+
 > [!ivlothaan]
-> HTML = text wrapped in labels: `<tag attribute="value">text</tag>`. Tags nest like boxes, some tags are empty, every page uses the same skeleton. That's the whole language. The rest is learning which tags exist.
+> HTML = text wrapped in labels: `<tag attribute="value">text</tag>`. Elements nest by rules, some are empty, booleans are on just by being there, and every page uses the same skeleton. When something looks wrong, compare your source with the DOM. That's the whole language. The rest is learning which elements exist.
 
 **→ Challenge: Hello, Kadai**
 
 **→ Challenge: Spot the Bug: The Giant Heading**
+
+**→ Challenge: Predict: disabled="false"**
+
+**→ Challenge: Review: The Broken Paragraph**
 
 ---
 
@@ -329,6 +402,10 @@ Three kinds, and they can go inside each other:
 
 **→ Challenge: Menu with Sections**
 
+**→ Challenge: Predict: Three Lines of Address**
+
+**→ Challenge: Review: The Skipped Heading**
+
 ---
 
 ## Chapter 3 — Links, Images and Media
@@ -411,6 +488,23 @@ Serving the right image for each screen:
 
 The browser picks the first format it supports (AVIF and WebP are much smaller than JPG), and falls back to `<img>`.
 
+**`srcset` + `sizes`: the same picture, different file sizes.** A phone shouldn't download a 2000px photo:
+
+```html
+<img src="tea-800.jpg"
+     srcset="tea-400.jpg 400w, tea-800.jpg 800w, tea-1600.jpg 1600w"
+     sizes="(max-width: 600px) 100vw, 50vw"
+     alt="Masala tea in a glass" width="800" height="600">
+```
+
+| Part | Means |
+|---|---|
+| `tea-400.jpg 400w` | "this file is 400 pixels wide" |
+| `sizes="(max-width: 600px) 100vw, 50vw"` | "on screens up to 600px the image fills the width, otherwise half" |
+| result | the browser picks the smallest file that still looks sharp on that screen |
+
+Use `srcset`/`sizes` for the **same** picture at different sizes; use `<picture>` when you want different **formats** or a different **crop** on phones.
+
 | Format | Best for |
 |---|---|
 | `.jpg` | photos |
@@ -445,6 +539,35 @@ The browser picks the first format it supports (AVIF and WebP are much smaller t
 | `poster="..."` | the picture shown before the video plays |
 | `<audio controls>` | sound and podcasts |
 | `<iframe src title>` | another page inside yours: YouTube, Google Maps, forms |
+| `<track kind="captions">` | subtitles for a video (needed for deaf viewers and noisy places) |
+
+Subtitles come from a small `.vtt` text file:
+
+```html
+<video controls width="320">
+  <source src="tea-pull.mp4" type="video/mp4">
+  <track kind="captions" src="tea-pull.en.vtt" srclang="en" label="English" default>
+  <track kind="subtitles" src="tea-pull.ta.vtt" srclang="ta" label="தமிழ்">
+</video>
+```
+
+**Iframe safety.** An iframe runs another website **inside** yours. Limit what it may do:
+
+```html
+<iframe src="https://example.com/order-widget" title="Order widget"
+        sandbox="allow-forms allow-scripts" loading="lazy"
+        referrerpolicy="no-referrer"></iframe>
+```
+
+| Attribute | Does |
+|---|---|
+| `sandbox` | blocks scripts, forms, pop-ups and navigation… |
+| `sandbox="allow-forms allow-scripts"` | …then allow back only what it needs |
+| `title` | names the frame for screen readers (required for accessibility) |
+| `referrerpolicy` | controls what the other site learns about your page |
+
+> [!mistake]
+> Embedding pages from sites you don't trust, with no `sandbox`. The framed page can run scripts and try to trick your visitors. Only embed trusted sources, and sandbox the rest.
 
 > [!tip]
 > YouTube and Google Maps give you a ready `<iframe>` code under **Share → Embed**. Always add a `title` so screen readers can say what the frame is.
@@ -457,6 +580,10 @@ The browser picks the first format it supports (AVIF and WebP are much smaller t
 **→ Challenge: Shop Photo**
 
 **→ Challenge: Jump Links**
+
+**→ Challenge: Predict: Where Does the Link Go?**
+
+**→ Challenge: Review: The Unsafe Embed**
 
 ---
 
@@ -475,8 +602,11 @@ The browser picks the first format it supports (AVIF and WebP are much smaller t
 
 ### Lab 4.1 — Rows and Cells
 
+> [!tip]
+> The borders you see in these previews come from **CSS**. Old tutorials write `<table border="1">`, but that attribute is obsolete: HTML says *what* the data is, CSS decides how it looks. You'll style tables in the CSS track: `th, td { border: 1px solid #999; }`.
+
 ```html
-<table border="1">
+<table>
   <tr>
     <th>Item</th>
     <th>Small</th>
@@ -509,7 +639,7 @@ A table is built **row by row**: each `<tr>` holds its cells from left to right.
 ### Lab 4.2 — A Clear, Accessible Table
 
 ```html
-<table border="1">
+<table>
   <caption>Kavi's price list</caption>
   <thead>
     <tr><th scope="col">Item</th><th scope="col">Small</th><th scope="col">Large</th></tr>
@@ -535,7 +665,7 @@ A table is built **row by row**: each `<tr>` holds its cells from left to right.
 ### Lab 4.3 — Merging Cells
 
 ```html
-<table border="1">
+<table>
   <tr><th>Item</th><th>Small</th><th>Large</th></tr>
   <tr><td>Masala tea</td><td>₹12</td><td>₹20</td></tr>
   <tr><td>Tea + vada combo</td><td colspan="2">₹25 (one size)</td></tr>
@@ -558,6 +688,10 @@ A table is built **row by row**: each `<tr>` holds its cells from left to right.
 **→ Challenge: Price Table**
 
 **→ Challenge: Spot the Bug: Fake Headers**
+
+**→ Challenge: Predict: How Wide Is the Row?**
+
+**→ Challenge: Review: Table for Layout**
 
 ---
 
@@ -650,6 +784,28 @@ A table is built **row by row**: each `<tr>` holds its cells from left to right.
 > [!analogy]
 > On screen, these tags look exactly like plain boxes. The difference is for **readers who can't see the layout**: screen readers ("jump to main"), Google (which part is the article), and AI tools that read your page.
 
+**Which tag? A decision guide:**
+
+```text
+Is it the main menu of links? ─────────────── yes → <nav>
+Is it the top / bottom zone of the page? ──── yes → <header> / <footer>
+Is it THE content of this page? ───────────── yes → <main> (only one)
+Would it make sense alone, on another site? ─ yes → <article>
+Is it extra, related info on the side? ────── yes → <aside>
+Is it one topic of the page, with a heading?  yes → <section>
+None of these, I just need a box for CSS? ─── yes → <div> (or <span> inside a line)
+```
+
+| When NOT to use it | Why |
+|---|---|
+| `<section>` without a heading | it's just a box: use `<div>` |
+| `<nav>` around every group of links | only the main navigation blocks |
+| `<article>` for a page part that can't stand alone | use `<section>` |
+| `<aside>` for the main content | asides are extra, not essential |
+
+> [!mistake]
+> Thinking semantic tags make a page accessible **automatically**. They help a lot, but a `<nav>` full of "click here" links, images without `alt`, or a form without labels is still unusable. Semantics is the start of accessibility, not the whole of it (Chapter 7).
+
 ---
 
 ### Lab 5.3 — `<div>` and `<span>`: Plain Boxes
@@ -675,6 +831,12 @@ When **no** meaningful tag fits and you need a box only for styling, use `<div>`
 **→ Challenge: Page Zones**
 
 **→ Challenge: Blog Post Card**
+
+**→ Challenge: Refactor the Div Soup**
+
+**→ Challenge: Pick the Tag: Customer Review**
+
+**→ Challenge: Review: Two Mains**
 
 ---
 
@@ -740,6 +902,45 @@ Every input needs a `<label>`. The label's `for` matches the input's `id`. Click
 | `range` | a slider | sugar level, volume, price filter |
 | `color`, `file`, `url` | colour picker, file upload, web address | profile settings, uploads |
 
+**Phone keyboards and autofill.** Two attributes make forms much faster on phones:
+
+```html
+<label for="otp">OTP</label>
+<input id="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6">
+
+<label for="pin">Pincode</label>
+<input id="pin" inputmode="numeric" autocomplete="postal-code">
+
+<label for="mob">Mobile</label>
+<input id="mob" type="tel" autocomplete="tel">
+
+<label for="full">Full name</label>
+<input id="full" autocomplete="name">
+```
+
+| Attribute | Does | Common values |
+|---|---|---|
+| `inputmode` | which keyboard the phone shows, without changing the type | `numeric`, `decimal`, `tel`, `email`, `search` |
+| `autocomplete` | lets the browser fill in saved details | `name`, `email`, `tel`, `street-address`, `postal-code`, `one-time-code`, `current-password`, `new-password`, `off` |
+
+> [!tip]
+> Use `type="number"` only for real quantities (cups, age). For OTPs, pincodes and card numbers use `inputmode="numeric"`: they're digits, not numbers you'd add up, and `type="number"` drops leading zeros.
+
+**Fields you can see but not change:**
+
+```html
+<label for="shop">Shop</label>
+<input id="shop" value="Chennai Central" readonly>
+
+<label for="coupon">Coupon</label>
+<input id="coupon" value="TEA10" disabled>
+```
+
+| | Can edit? | Can focus / copy? | Sent with the form? |
+|---|---|---|---|
+| `readonly` | no | yes | **yes** |
+| `disabled` | no | no | **no** |
+
 Two ways to connect a label:
 
 ```html
@@ -795,6 +996,17 @@ Two ways to connect a label:
 | `<textarea>` | long text over several lines | notes, reviews, messages |
 | `<datalist>` | a text box with suggestions | city, snack search |
 | `<fieldset>` + `<legend>` | a group of related controls with a title | "Size", "Delivery address" |
+| `<output>` | a result calculated from other fields | a live total, a slider's value |
+
+```html
+<form oninput="total.value = cups.valueAsNumber * 12">
+  <label for="cups2">Cups</label>
+  <input id="cups2" name="cups" type="number" min="1" value="1">
+  <p>Total: ₹<output name="total" for="cups2">12</output></p>
+</form>
+```
+
+(The tiny `oninput` script is JavaScript; you'll learn it properly in the JS track.)
 
 > [!tip]
 > `checked` (radio, checkbox) and `selected` (option) set the default choice.
@@ -830,8 +1042,18 @@ Press **Place order** with empty or wrong values: the browser stops you and expl
 | `title` | the hint shown when the pattern fails |
 | `autocomplete="tel"` | the phone offers to fill it in |
 
+**Accessible error messages.** When you show your own error, connect it to the field so screen readers read it:
+
+```html
+<label for="ph2">Phone</label>
+<input id="ph2" type="tel" aria-invalid="true" aria-describedby="ph2-err">
+<p id="ph2-err">Enter 10 digits, like 9800000000.</p>
+```
+
+A good error message says **what's wrong and how to fix it**: "Enter 10 digits, like 9800000000", not "Invalid input".
+
 > [!mistake]
-> Thinking browser checks are security. Anyone can turn them off. They help honest visitors; the **server** must check everything again (you'll do that in the backend tracks).
+> Thinking browser checks are security. Anyone can turn them off or send a request without your form at all. Client-side validation is for **convenience**; the **server** must check everything again (you'll do that in the backend tracks).
 
 ---
 
@@ -859,12 +1081,47 @@ Press **Place order** with empty or wrong values: the browser stops you and expl
 | `button type="submit"` | sends (the default for a button in a form) |
 | `type="reset"` / `type="button"` | clears the form / does nothing until JavaScript says so |
 
+**Uploading files** needs two extra things: `method="post"` and `enctype="multipart/form-data"`:
+
+```html
+<form action="/upload" method="post" enctype="multipart/form-data">
+  <label for="photo">Photo of your order</label>
+  <input id="photo" name="photo" type="file" accept="image/*" capture="environment">
+  <button>Upload</button>
+</form>
+```
+
+| `accept=` | allows |
+|---|---|
+| `image/*` | any image |
+| `.pdf` | only PDFs |
+| `image/png, image/jpeg` | only PNG and JPG |
+
+**What happens when you press submit:**
+
+```text
+1. click "Place order"
+2. browser checks required / pattern / min / max   ── fails? stop, show message
+3. "submit" event (JavaScript can step in here)
+4. browser collects every field that has a name (not disabled ones)
+5. GET  → /order?name=Mani&cups=2      (in the URL)
+   POST → body: name=Mani&cups=2        (inside the request)
+6. server checks everything AGAIN, saves, and replies with a new page
+```
+
+> [!mistake]
+> Thinking `method="post"` hides or protects the data. POST only moves it out of the URL. Anyone on the same Wi-Fi can still read it unless the site uses **HTTPS**, which encrypts everything in transit. Real forms need HTTPS **and** server-side checks. Never put passwords in a GET form: they'd end up in the URL, history and server logs.
+
 > [!ivlothaan]
 > `<form>` holds the fields. Each field gets a `<label>`, a `name` and the right `type`. Add `required`, `pattern`, `min`/`max` to help people. `method="post"` for orders, `get` for search. That's every form on the internet.
 
 **→ Challenge: Order Form**
 
 **→ Challenge: Phone Number Rules**
+
+**→ Challenge: Predict: What Gets Sent?**
+
+**→ Challenge: Review: The Leaky Login**
 
 ---
 
@@ -883,6 +1140,17 @@ Press **Place order** with empty or wrong values: the browser stops you and expl
 | meta tags and Open Graph | look good in Google and WhatsApp | 7.4 |
 
 ### Lab 7.1 — Mani's Checklist
+
+The world standard for accessibility is **WCAG** (Web Content Accessibility Guidelines). Its four principles spell **POUR**:
+
+| Principle | Means | Example |
+|---|---|---|
+| **P**erceivable | everyone can see or hear the content | `alt` text, captions, enough colour contrast |
+| **O**perable | everyone can use it | works with the keyboard alone, no time traps |
+| **U**nderstandable | it's clear | labels, clear errors, `lang` set |
+| **R**obust | it works with assistive tech | valid HTML, native elements |
+
+Most laws and company rules ask for **WCAG 2.2 level AA**.
 
 | Check | Why | How |
 |---|---|---|
@@ -917,6 +1185,36 @@ Press **Place order** with empty or wrong values: the browser stops you and expl
 
 ---
 
+**Accessible names.** Every link, button and field needs a **name** a screen reader can say. Where the name comes from:
+
+| Element | Its name comes from |
+|---|---|
+| `<button>Order</button>`, `<a>Menu</a>` | the text inside |
+| `<input>` | its `<label>` |
+| `<img>` | its `alt` |
+| an icon-only button | `aria-label` (Lab 7.2) |
+
+**Focus: where the keyboard is.** Keyboard users move with **Tab** (forward), **Shift+Tab** (back), **Enter**/**Space** (activate).
+
+| Rule | Why |
+|---|---|
+| never remove the focus outline without a replacement | people lose track of where they are |
+| Tab order follows the HTML order | write the HTML in a logical order |
+| `tabindex="0"` | makes a custom element reachable (prefer a real `<button>`) |
+| `tabindex="-1"` | can be focused by JavaScript, not by Tab |
+| avoid `tabindex="1"` and higher | it scrambles the natural order |
+
+**Test it yourself in 5 minutes:**
+1. Unplug the mouse: can you reach and use everything with Tab and Enter?
+2. Zoom to 200%: does anything get cut off?
+3. Run **Lighthouse → Accessibility** in Chrome DevTools, or the **axe DevTools** extension.
+4. Try a screen reader: **NVDA** (Windows, free), **VoiceOver** (Mac/iPhone), **TalkBack** (Android).
+
+> [!mistake]
+> Trusting an automatic score alone. Tools find about a third of the problems. "Is this alt text actually useful?" needs a human.
+
+---
+
 ### Lab 7.2 — ARIA: Only When HTML Isn't Enough
 
 ARIA attributes add information for screen readers. **The first rule of ARIA: don't use it if a normal tag does the job.** It's for the cases HTML can't express:
@@ -937,6 +1235,15 @@ ARIA attributes add information for screen readers. **The first rule of ARIA: do
 | `role="alert"` | reads a message aloud as soon as it appears |
 | `aria-hidden="true"` | hides decoration (emojis, icons) from screen readers |
 
+| ARIA kind | Examples | Says |
+|---|---|---|
+| **roles** | `role="alert"`, `role="dialog"`, `role="tab"` | what something **is** |
+| **states** | `aria-expanded`, `aria-checked`, `aria-invalid` | how it is **now** (changes) |
+| **properties** | `aria-label`, `aria-describedby`, `aria-controls` | extra facts about it |
+
+> [!mistake]
+> `<div role="button">` instead of `<button>`. The role only changes what the screen reader **says**: you'd still have to add keyboard support, focus and Enter/Space handling yourself. A real `<button>` gives you all of that free. "No ARIA is better than bad ARIA."
+
 ---
 
 ### Lab 7.3 — Built-in Widgets
@@ -955,12 +1262,16 @@ ARIA attributes add information for screen readers. **The first rule of ARIA: do
 <p>Shop busy level: <meter value="0.7">70%</meter></p>
 
 <button type="button" data-item="tea" data-price="12">Add masala tea</button>
+
+<button type="button" popovertarget="offer">Today's offer</button>
+<div id="offer" popover>Buy 2 teas, get a vada free! (Press Esc or click outside to close.)</div>
 ```
 
 | Tag / attribute | Use it for |
 |---|---|
 | `<details>` + `<summary>` | FAQ items and "show more" boxes, no JavaScript |
 | `<dialog>` | pop-up boxes (opened with a little JavaScript) |
+| `popover` | a pop-up opened by a button, **no JavaScript** |
 | `<progress>` | progress of a task (upload, steps) |
 | `<meter>` | a level within a range (battery, rating) |
 | `data-*` | your own extra info for JavaScript (`data-price="12"`) |
@@ -997,6 +1308,10 @@ When someone shares your link on WhatsApp, the preview card (title, description,
 **→ Challenge: Fix the Page for Mani**
 
 **→ Challenge: Share Card**
+
+**→ Challenge: Predict: What Does Mani Hear?**
+
+**→ Challenge: Review: Bad ARIA**
 
 ---
 
@@ -1077,3 +1392,5 @@ Build the page from the plan:
 > Header, nav, main, sections, lists, a table, an image, a form and a footer. That's a complete, real, accessible web page, and you wrote every line. Next stop: CSS, to make it beautiful.
 
 **→ Challenge: Kavi's Kadai Homepage**
+
+**→ Challenge: Review: The AI-Written Page**

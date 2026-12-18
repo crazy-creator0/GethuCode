@@ -413,3 +413,4 @@ h1, h2, h3, .hero-title, .chapter-title, .lesson-main-title, .challenge-title { 
 @media (max-width: 720px) { .hd-grid { grid-template-columns: 1fr; } .hd-code, .hd-frame { height: 230px; } }
 /* HTML lesson previews look like a real web page: white, sized to fit */
 .code-preview-iframe.is-page { background: #fff; min-height: 60px; border-radius: 0 0 14px 14px; }
+.test-result-row .detail { white-space: pre-line; }

@@ -29,7 +29,7 @@ export const HTML_DEMOS = {
     S('<img src="missing.jpg" alt="Kavi pouring tea at the counter">', 'This file is missing, so the browser shows the alt text instead.')
   ] },
   4: { title: 'The price table', steps: [
-    S('<table border="1">\n  <caption>Price list</caption>', 'table starts the grid. caption is its title.'),
+    S('<table>\n  <caption>Price list</caption>', 'table starts the grid. caption is its title. (The borders come from CSS, not HTML.)'),
     S('  <tr><th>Item</th><th>Small</th><th>Large</th></tr>', 'tr = one row. th = a header cell.'),
     S('  <tr><td>Masala tea</td><td>₹12</td><td>₹20</td></tr>', 'td = a normal data cell.'),
     S('  <tr><td>Filter coffee</td><td>₹15</td><td>₹25</td></tr>\n</table>', 'Each new tr is one more row.')
@@ -217,7 +217,7 @@ function esc(s) {
   return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; });
 }
 
-const PAGE_CSS = 'body{font:16px/1.5 system-ui,sans-serif;color:#1d2430;background:#fff;margin:16px}table{border-collapse:collapse}td,th{padding:4px 10px}label{margin-right:6px}input,select,button{margin:4px 6px 4px 0;font:inherit}';
+const PAGE_CSS = 'body{font:16px/1.5 system-ui,sans-serif;color:#1d2430;background:#fff;margin:16px}table{border-collapse:collapse}td,th{padding:4px 10px;border:1px solid #bbb}label{margin-right:6px}input,select,button{margin:4px 6px 4px 0;font:inherit}';
 
 /** Opens the build-up demo in a modal and plays it. */
 export function showHtmlDemo(demo) {

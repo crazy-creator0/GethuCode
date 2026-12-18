@@ -54,8 +54,8 @@ export const CHALLENGES = [
     title:'Invalid nested interactive content',
     whyMatters:'Nesting interactive elements like <button> inside <a> causes unpredictable focus and click behavior across browsers, leading to untestable UI bugs and accessibility failures.',
     prompt:'This markup is invalid HTML and will cause unpredictable focus/click behavior in real browsers. Pick the fix that actually resolves it.',
-    hints:['Interactive elements (button, a, input, select) cannot be nested inside each other per the HTML spec.', 'The outer element needs to become non-interactive, with an ARIA role and tabindex to restore keyboard behavior.'],
-    solutionCode:'<div role="button" tabindex="0" onclick="/* ... */">\n  <h3>Upgrade plan</h3>\n  <a href="/pricing">Compare plans</a>\n</div>',
+    hints:['Interactive elements (button, a, input, select) cannot be nested inside each other per the HTML spec.', 'Make the card a plain container, and give the action its own real <button> next to the link. (Avoid div role="button": it would still hold a link, and you lose free keyboard support.)'],
+    solutionCode:'<div class="card">\n  <h3>Upgrade plan</h3>\n  <button type="button">Upgrade</button>\n  <a href="/pricing">Compare plans</a>\n</div>',
     code:[
       '<button class="card">',
       '  <h3>Upgrade plan</h3>',
@@ -63,12 +63,13 @@ export const CHALLENGES = [
       '</button>'
     ],
     options:[
-      { text:'Change the outer <button> to a <div role="button" tabindex="0"> with its own click handler, keeping the nested <a> as a real link', correct:true },
+      { text:'Make the outer element a plain <div class="card">, and put a real <button> for the action next to the <a> link', correct:true },
+      { text:'Change the outer <button> to <div role="button" tabindex="0"> and keep the link inside it', correct:false },
       { text:'Add `pointer-events: none` to the inner <a>', correct:false },
       { text:'Add `event.stopPropagation()` only, keep both elements as-is', correct:false },
       { text:'Nest the <button> inside the <a> instead', correct:false }
     ],
-    explanation:'Interactive elements cannot be nested inside other interactive elements (button > a is invalid content model) — some browsers will silently close the outer button early, breaking layout and focus order. Swapping the outer element for a non-interactive container with an ARIA button role fixes the nesting while keeping the inner link real and independently focusable. Disabling pointer-events or just stopping propagation papers over the symptom without fixing the invalid nesting.'
+    explanation:'Interactive elements cannot be nested inside each other (a link inside a button is invalid). Browsers repair it unpredictably, and keyboard users can\'t tell which one has focus. The fix is a plain container (div or article) holding two separate controls: a real <button> for the action and an <a> for the link. A div with role="button" around the link would still nest interactive content and would need hand-made keyboard support.'
   },
   {
     id:'html-05', track:'html', type:'mcq', difficulty:'gotcha', concepts:['accessibility','semantics'],

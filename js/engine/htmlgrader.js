@@ -105,8 +105,70 @@ function checkOne(doc, win, src, ck) {
   }
 }
 
+/*
+ * Quality checks that run on EVERY html-code page, like a reviewer would. Each problem says
+ * what is wrong, why it matters, and which lab explains it, without giving the answer.
+ */
+const OBSOLETE_TAGS = ['center', 'font', 'marquee', 'big', 'tt', 'strike', 'frame', 'frameset', 'blink'];
+const OBSOLETE_ATTRS = [['table', 'border'], ['table', 'cellpadding'], ['table', 'cellspacing'], ['*', 'bgcolor'], ['*', 'align'], ['body', 'background']];
+
+function accessibleName(doc, el) {
+  if (el.getAttribute('aria-label') || el.getAttribute('aria-labelledby') || el.getAttribute('title')) return true;
+  if (el.id && doc.querySelector('label[for="' + el.id.replace(/"/g, '') + '"]')) return true;
+  return !!el.closest('label');
+}
+
+export function qualityIssues(doc, src) {
+  const issues = [];
+  const add = function (what, why, lab) { issues.push({ what: what, why: why, lab: lab }); };
+  const seen = {};
+  Array.prototype.forEach.call(doc.querySelectorAll('[id]'), function (el) {
+    if (seen[el.id]) add('The id "' + el.id + '" is used more than once.', 'An id must be unique: links, labels and JavaScript only find the first one.', 'Lab 1.1');
+    seen[el.id] = true;
+  });
+  Array.prototype.forEach.call(doc.querySelectorAll('img:not([alt])'), function (el) {
+    add('An <img> (' + (el.getAttribute('src') || 'no src') + ') has no alt attribute.', 'Screen readers announce the file name instead. Describe it, or use alt="" if it is decoration.', 'Lab 3.2');
+  });
+  Array.prototype.forEach.call(doc.querySelectorAll('input:not([type=hidden]):not([type=submit]):not([type=button]):not([type=reset]):not([type=image]), select, textarea'), function (el) {
+    if (!accessibleName(doc, el)) add('A form field (' + (el.id ? '#' + el.id : el.tagName.toLowerCase()) + ') has no label.', 'Without a connected <label>, screen reader users hear "edit text" and don\'t know what to type.', 'Lab 6.1');
+  });
+  let last = 0;
+  Array.prototype.forEach.call(doc.querySelectorAll('h1, h2, h3, h4, h5, h6'), function (h) {
+    const n = Number(h.tagName[1]);
+    if (last && n > last + 1) add('The heading <' + h.tagName.toLowerCase() + '> "' + h.textContent.trim().slice(0, 30) + '" skips a level (after <h' + last + '>).', 'Headings are the page outline. Skipping levels breaks it for screen readers and Google.', 'Lab 2.1');
+    last = n;
+  });
+  if (doc.querySelectorAll('h1').length > 1) add('There is more than one <h1>.', 'One <h1> per page: it is the page title.', 'Lab 2.1');
+  OBSOLETE_TAGS.forEach(function (t) {
+    if (doc.querySelector(t)) add('<' + t + '> is obsolete HTML.', 'Old presentational tags are not part of modern HTML. Looks belong in CSS.', 'Lab 1.1');
+  });
+  OBSOLETE_ATTRS.forEach(function (pair) {
+    const el = doc.querySelector(pair[0] + '[' + pair[1] + ']');
+    if (el) add('The ' + pair[1] + '="..." attribute on <' + el.tagName.toLowerCase() + '> is obsolete.', 'Presentational attributes were replaced by CSS (for example border: 1px solid).', 'Lab 4.1');
+  });
+  if (doc.querySelector('a a, a button, button a, button button')) add('An interactive element is nested inside another (a link in a link, or a button in a link).', 'Browsers break this apart and keyboard users can\'t tell which one they are on.', 'Lab 1.2');
+  Array.prototype.forEach.call(doc.querySelectorAll('ul, ol'), function (list) {
+    const bad = Array.prototype.find.call(list.children, function (c) { return ['LI', 'SCRIPT', 'TEMPLATE'].indexOf(c.tagName) === -1; });
+    if (bad) add('A <' + list.tagName.toLowerCase() + '> contains a <' + bad.tagName.toLowerCase() + '> directly.', 'Only <li> can sit directly inside a list. Put the content inside an <li>.', 'Lab 2.3');
+  });
+  Array.prototype.forEach.call(doc.querySelectorAll('li'), function (li) {
+    if (['UL', 'OL', 'MENU'].indexOf(li.parentElement.tagName) === -1) add('An <li> is outside a list.', 'Every <li> must be inside a <ul> or <ol>.', 'Lab 2.3');
+  });
+  if (/<p>[^]*?<(div|ul|ol|table|h[1-6]|section)[\s>]/i.test(src) && doc.querySelector('p:empty')) add('A block element was put inside a <p>.', 'A paragraph can only hold text-level content. The browser closes the <p> early, so your page is not what you wrote. Compare View Source with Inspect.', 'Lab 1.2');
+  if (doc.querySelector('[onclick]:not(button):not(a):not(input)')) add('A <' + doc.querySelector('[onclick]:not(button):not(a):not(input)').tagName.toLowerCase() + '> is used as a button.', 'It can\'t be reached with the keyboard or understood by screen readers. Use <button>.', 'Lab 7.1');
+  // Unique problems only.
+  const keys = {};
+  return issues.filter(function (i) { return keys[i.what] ? false : (keys[i.what] = true); });
+}
+
+function qualityResult(doc, src, index) {
+  const issues = qualityIssues(doc, src);
+  const hint = issues.length ? issues.slice(0, 3).map(function (i) { return '✗ ' + i.what + ' Why: ' + i.why + ' (see ' + i.lab + ')'; }).join('\n') : '';
+  return { index: index, pass: issues.length === 0, hint: hint, actual: issues.length ? issues.length + ' problem(s)' : 'ok', expected: 'Clean HTML: unique ids, alt text, labels, heading order, valid nesting, no obsolete tags', quality: true };
+}
+
 /** Runs the checks on a page. Resolves to { ok, results, error }, like the other graders. */
-export function executeHTML(userCode, testCases, timeoutMs) {
+export function executeHTML(userCode, testCases, timeoutMs, opts) {
   return new Promise(function (resolve) {
     const frame = document.createElement('iframe');
     frame.setAttribute('sandbox', 'allow-same-origin');
@@ -131,6 +193,8 @@ export function executeHTML(userCode, testCases, timeoutMs) {
           const msgs = (tc.checks || []).map(function (ck) { return checkOne(doc, win, userCode, ck); }).filter(function (r) { return r !== true; });
           return { index: i, pass: msgs.length === 0, hint: msgs[0] || '', actual: msgs[0] || 'ok', expected: tc.description };
         });
+        // Every page also gets a reviewer's quality check, unless the exercise opts out.
+        if (!opts || opts.quality !== false) results.push(qualityResult(doc, userCode, results.length));
         finish({ ok: results.every(function (r) { return r.pass; }), results: results });
       } catch (e) {
         finish({ ok: false, results: [], error: 'Could not check your page: ' + e.message });
