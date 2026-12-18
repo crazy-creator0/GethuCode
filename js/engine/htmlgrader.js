@@ -18,6 +18,7 @@
  *   gridCols              selector, min  (the grid has at least min columns at 1024px wide)
  *   rule                  selector (text inside a CSS selector, e.g. 'a:hover'), prop?, value?,
  *                         media? (the rule must sit in an @media whose condition contains it)
+ *   value                 selector, value  (a form field's current value, exactly)
  *   source / notSource    value (the raw code contains / does not contain it, case-insensitive)
  */
 
@@ -92,6 +93,9 @@ function checkOne(doc, win, src, ck) {
       });
       return ok || 'Add a CSS rule for ' + ck.selector + (media ? ' inside @media (' + ck.media + ')' : '') + (ck.prop ? ' that sets ' + ck.prop + (v ? ': ' + ck.value : '') : '') + '.';
     }
+    case 'value':
+      if (!el) return 'Could not find ' + ck.selector + '.';
+      return String(el.value).toLowerCase() === v || ck.selector + ' should hold "' + ck.value + '" (it holds "' + el.value + '").';
     case 'source':
       return src.toLowerCase().indexOf(v) !== -1 || 'Your code should use ' + ck.value + '.';
     case 'notSource':
@@ -134,6 +138,95 @@ export function executeHTML(userCode, testCases, timeoutMs) {
     };
     // srcdoc is set before the frame joins the page, so the only load event is the learner's page.
     frame.srcdoc = userCode;
+    document.body.appendChild(frame);
+  });
+}
+
+/*
+ * "dom-code" exercises: a fixed page (challenge.html) plus the learner's JavaScript.
+ * The frame gets sandbox="allow-scripts" only (no same-origin), so the learner's code
+ * cannot reach the app. The checks run INSIDE the frame and post their results back.
+ * Besides the checks above, a test can act on the page first, in order:
+ *   click     selector              (dispatches a real click)
+ *   type      selector, value       (sets the value and fires an input event)
+ *   submit    selector              (submits the form, so submit listeners run)
+ *   wait      ms
+ * Actions are shared across tests: test 2 sees the page as test 1 left it.
+ */
+function domCheckerMain(testCases) {
+  var errors = window.__gcErrors || [];
+  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function act(ck) {
+    var el = ck.selector ? document.querySelector(ck.selector) : null;
+    if (ck.type === 'wait') return sleep(ck.ms || 50).then(function () { return true; });
+    if (!el) return Promise.resolve('Could not find ' + ck.selector + ' to ' + ck.type + '.');
+    if (ck.type === 'click') el.click();
+    if (ck.type === 'type') { el.value = ck.value; el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); }
+    if (ck.type === 'submit') { if (el.requestSubmit) el.requestSubmit(); else el.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })); }
+    return sleep(30).then(function () { return true; });
+  }
+  var results = [];
+  var chain = sleep(60);
+  testCases.forEach(function (tc, i) {
+    chain = chain.then(function () {
+      var msgs = [];
+      var steps = Promise.resolve();
+      (tc.checks || []).forEach(function (ck) {
+        steps = steps.then(function () {
+          if (['click', 'type', 'submit', 'wait'].indexOf(ck.type) !== -1) return act(ck).then(function (r) { if (r !== true) msgs.push(r); });
+          var r = checkOne(document, window, window.__gcSrc || '', ck);
+          if (r !== true) msgs.push(r);
+        });
+      });
+      return steps.then(function () {
+        if (msgs.length && errors.length) msgs.unshift('Your code has an error: ' + errors[0]);
+        results.push({ index: i, pass: msgs.length === 0, hint: msgs[0] || '', actual: msgs[0] || 'ok', expected: tc.description });
+      });
+    });
+  });
+  chain.then(function () {
+    parent.postMessage({ gcDomGrade: true, ok: results.every(function (r) { return r.pass; }), results: results }, '*');
+  });
+}
+
+function scriptSafe(code) { return String(code).replace(/<\/(script)/gi, '<\\/$1'); }
+
+/** The page with the learner's script, used by the grader and by the live preview. */
+export function domPageDoc(html, userCode, extraHead) {
+  return '<!DOCTYPE html><html><head><meta charset="utf-8">' +
+    '<style>body{font:16px/1.5 system-ui,sans-serif;color:#1d2430;background:#fff;margin:16px}button{font:inherit;margin:4px 6px 4px 0}</style>' +
+    '<script>window.__gcErrors=[];addEventListener("error",function(e){__gcErrors.push(e.message)});<\/script>' + (extraHead || '') +
+    '</head><body>' + html + '<script>' + scriptSafe(userCode) + '\n<\/script></body></html>';
+}
+
+/** Runs a dom-code exercise. Resolves to { ok, results, error }. */
+export function executeDOM(html, userCode, testCases, timeoutMs) {
+  return new Promise(function (resolve) {
+    const frame = document.createElement('iframe');
+    frame.setAttribute('sandbox', 'allow-scripts allow-forms');
+    frame.setAttribute('aria-hidden', 'true');
+    frame.tabIndex = -1;
+    frame.style.cssText = 'position:fixed;left:-10000px;top:0;width:1024px;height:768px;border:0;visibility:hidden';
+    let done = false;
+    const finish = function (out) {
+      if (done) return;
+      done = true;
+      window.removeEventListener('message', onMsg);
+      clearTimeout(timer);
+      frame.remove();
+      resolve(out);
+    };
+    const onMsg = function (e) {
+      if (e.source !== frame.contentWindow || !e.data || !e.data.gcDomGrade) return;
+      finish({ ok: e.data.ok, results: e.data.results });
+    };
+    window.addEventListener('message', onMsg);
+    const timer = setTimeout(function () { finish({ ok: false, results: [], error: 'Your code took too long (an endless loop?).' }); }, timeoutMs || 6000);
+    const checker = '<script>window.__gcSrc=' + JSON.stringify(userCode).replace(/</g, '\\u003c') + ';' +
+      allRules.toString() + checkOne.toString() + domCheckerMain.toString() +
+      'addEventListener("load",function(){domCheckerMain(' + JSON.stringify(testCases).replace(/</g, '\\u003c') + ')});<\/script>';
+    // The checker goes in the head, so it is defined before the learner's code runs.
+    frame.srcdoc = domPageDoc(html, userCode, checker);
     document.body.appendChild(frame);
   });
 }

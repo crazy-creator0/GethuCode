@@ -13,10 +13,16 @@ export const CSS_CHAPTERS = {
   6: 'Flexbox', 7: 'Grid', 8: 'Responsive', 9: 'Variables & Transitions', 10: 'Project'
 };
 
+export const JS_CHAPTERS = {
+  1: 'Hello, JavaScript', 2: 'Decisions', 3: 'Functions', 4: 'Arrays & Loops', 5: 'Objects',
+  6: 'The DOM', 7: 'Events', 8: 'Async & Fetch', 9: 'Errors & Saving', 10: 'Project'
+};
+
 /** Chapter title for an exercise group, by track. */
 export function chapterTitle(trackId, n) {
   if (trackId === 'html') return HTML_CHAPTERS[n] || '';
   if (trackId === 'css') return CSS_CHAPTERS[n] || '';
+  if (trackId === 'jscore') return JS_CHAPTERS[n] || '';
   return PY_CHAPTERS[n] || '';
 }
 
@@ -53,7 +59,7 @@ export function questionLine(c) {
 
 /** Inner HTML of an exercise card. */
 export function exerciseCardHtml(c, label, passed) {
-  const isQuiz = c.type && c.type !== 'code' && c.type !== 'css-code' && c.type !== 'html-code';
+  const isQuiz = c.type && c.type !== 'code' && c.type !== 'css-code' && c.type !== 'html-code' && c.type !== 'dom-code';
   return '<span class="ex-top"><span class="ex-label">' + escHtml(label) + (isQuiz ? ' · Quiz' : '') + '</span>' +
       '<span class="ex-diff">' + escHtml(c.difficulty || '') + '</span></span>' +
     '<span class="ex-title">' + escHtml(c.title) + '</span>' +

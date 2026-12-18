@@ -1,3 +1,4 @@
+import { domPageDoc } from '../engine/htmlgrader.js';
 import { esc, renderApp } from './layout.js';
 import { e, escHtml } from '../utils/dom.js';
 import { showToast } from '../utils/toast.js';
@@ -118,7 +119,7 @@ export function renderChallenge(track, chs, challenge) {
   crumb.appendChild(kcBtn);
   wrap.appendChild(crumb);
 
-  if (challenge.type === 'code' || challenge.type === 'css-code' || challenge.type === 'html-code') {
+  if (challenge.type === 'code' || challenge.type === 'css-code' || challenge.type === 'html-code' || challenge.type === 'dom-code') {
     wrap.style.display = 'flex';
     wrap.style.flexDirection = 'column';
     wrap.style.height = '100%';
@@ -220,6 +221,7 @@ function inferChallengeLang(challenge) {
   if (challenge.lang) return challenge.lang;
   if (challenge.type === 'css-code') return 'CSS';
   if (challenge.type === 'html-code') return 'HTML';
+  if (challenge.type === 'dom-code') return 'JavaScript';
   var trackToLang = { python: 'python', java: 'java', go: 'go', rust: 'rust', php: 'php', ruby: 'ruby', csharp: 'csharp', kotlin: 'kotlin', swift: 'swift', html: 'html', css: 'css', jscore: 'javascript', node: 'javascript', react: 'jsx', vue: 'vue', angular: 'typescript', ts: 'typescript', tsreview: 'typescript', polyglot: 'javascript', sql: 'sql', testing: 'javascript' };
   return trackToLang[challenge.track] || 'javascript';
 }
@@ -619,6 +621,12 @@ function updateLivePreview(challengeId, code) {
     setContent(code);
     return;
   }
+  if (challenge && challenge.type === 'dom-code') {
+    // The exercise's page with the learner's script running in it: click around to try it.
+    iframe.style.background = '#fff';
+    iframe.srcdoc = domPageDoc(challenge.html || '', code);
+    return;
+  }
   if (isCssCode) {
     var demoHtml = '<div class="preview-demo">' +
       '<div class="spinner"></div>' +
@@ -940,7 +948,7 @@ function renderStandardChallenge(card, challenge, isCompleted, isShowingSolution
     }
   }
 
-  if ((isCompleted || isShowingSolution) && challenge.solutionCode && challenge.type !== 'code' && challenge.type !== 'css-code' && challenge.type !== 'html-code') {
+  if ((isCompleted || isShowingSolution) && challenge.solutionCode && challenge.type !== 'code' && challenge.type !== 'css-code' && challenge.type !== 'html-code' && challenge.type !== 'dom-code') {
     if (isShowingSolution) {
       const sandbox = document.createElement('div');
       sandbox.id = 'breakIt_' + challenge.id;

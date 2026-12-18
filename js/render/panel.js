@@ -344,7 +344,7 @@ function renderTrackOverview(track, chs) {
 
   // Python tracks: exercises grouped by chapter, one question card each (like W3Schools exercises).
   // Exercises with a chapter in their id are grouped by chapter; the rest go in a last "More practice" group.
-  const grouped = (track.parent === 'python' || track.id === 'html' || track.id === 'css') && chs.some(function(c){ return chapterOf(c) !== null; });
+  const grouped = (track.parent === 'python' || track.id === 'html' || track.id === 'css' || track.id === 'jscore') && chs.some(function(c){ return chapterOf(c) !== null; });
   if (grouped) {
     listItems.className = 'ex-groups';
     listItems.style.cssText = '';
@@ -678,7 +678,7 @@ export function renderPanel(){
     return panel;
   }
   const challenge = chs.find(function(c){ return c.id === VIEW.challengeId; }) || chs[0];
-  if (challenge.type === 'code' || challenge.type === 'css-code' || challenge.type === 'html-code') {
+  if (challenge.type === 'code' || challenge.type === 'css-code' || challenge.type === 'html-code' || challenge.type === 'dom-code') {
     panel.classList.add('split-mode');
     panel.style.padding = '0';
     inner.style.maxWidth = '100%';

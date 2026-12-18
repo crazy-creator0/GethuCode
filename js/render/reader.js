@@ -2241,6 +2241,8 @@ window.updateTutorialPreview = function (id, lang, opts) {
     // doc.write() breaks when the code contains backtick template literals,
     // nested quotes, or </script> sequences. Blob is always safe.
     let isTsOrJsx = lang === 'ts' || lang === 'typescript' || lang === 'jsx';
+    // Code that never touches the page only needs the console, not the demo buttons.
+    let consoleOnly = !/document|window|demo-|alert\(|prompt\(/.test(code);
     let jsDoc = [
       '<!DOCTYPE html><html><head>',
       '<style>',
@@ -2261,10 +2263,11 @@ window.updateTutorialPreview = function (id, lang, opts) {
       '#console-layer { height: 80px; min-height: 60px; background:#1e1e2e; color:#cdd6f4; font-family: monospace; font-size: 13px; overflow-y: auto; padding: 10px; flex-shrink: 0; }',
       '.warn-banner { padding: 6px 10px; background: #fff3cd; color: #856404; font-size: 11px; border-bottom: 1px solid #ffc107; font-family: monospace; }',
       '.err { color:#f38ba8; margin: 2px 0; }',
+      (consoleOnly ? '#ui-layer,#divider-handle,.ui-label{display:none} #console-layer{flex:1;height:auto;font-size:14px}' : ''),
       '.log { color:#a6e3a1; border-bottom: 1px solid rgba(255,255,255,0.05); padding: 3px 0; }',
       '</style></head><body>',
       (isTsOrJsx ? '<div class="warn-banner">🧪 Running as JavaScript in the browser — type annotations/JSX are stripped at runtime</div>' : '') +
-      '<div class="section-label"><span class="dot" style="background:#007ACC"></span> UI Output</div>' +
+      '<div class="section-label ui-label"><span class="dot" style="background:#007ACC"></span> UI Output</div>' +
       '<div id="ui-layer">',
       '  <h3 id="demo-title">Interactive ' + (isTsOrJsx ? (lang === 'jsx' ? 'JSX' : 'TypeScript') : 'JS') + ' Area</h3>',
       '  <p id="demo-text">Edit the code and see results live below.</p>',
@@ -2314,7 +2317,7 @@ window.updateTutorialPreview = function (id, lang, opts) {
     ].join('\n');
 
     // Set a large enough height for the split layout (UI + divider + console)
-    previewEl.style.height = '400px';
+    previewEl.style.height = consoleOnly ? '200px' : '400px';
     onPreviewLoad(previewEl);
     previewEl.srcdoc = jsDoc;
 
@@ -4008,7 +4011,7 @@ function renderChapterPage(chapter, chapters, lesson, nextLesson, goToChapter) {
   let isPyLesson = !!(lesson && lesson.id && lesson.id.startsWith('python'));
   let pyDemo = isPyLesson ? pyDemoFor(lesson.id, chapter.title) : null;
   // HTML lessons: a small page that builds itself line by line next to its live preview.
-  let isHtmlLesson = !!(lesson && (lesson.id === 'html' || lesson.id === 'css'));
+  let isHtmlLesson = !!(lesson && (lesson.id === 'html' || lesson.id === 'css' || lesson.id === 'jscore'));
   let htmlDemo = isHtmlLesson ? htmlDemoFor(lesson.id, chapter.title) : null;
   let newDemo = isPyLesson || isHtmlLesson;
   let openDemo = function () {
@@ -4019,7 +4022,7 @@ function renderChapterPage(chapter, chapters, lesson, nextLesson, goToChapter) {
   let demoTitle = pyDemo ? pyDemo.title : htmlDemo ? htmlDemo.title : '';
   let demoBtn = document.createElement('button');
   demoBtn.className = 'cpb-demo-btn';
-  demoBtn.textContent = isPyLesson ? '🎬 Watch it run' : isHtmlLesson ? '🎬 Watch it build' : '🎬 Demo';
+  demoBtn.textContent = (isPyLesson || (htmlDemo && htmlDemo.js)) ? '🎬 Watch it run' : isHtmlLesson ? '🎬 Watch it build' : '🎬 Demo';
   demoBtn.title = newDemo ? 'Watch a small example from this chapter, step by step' : 'Re-open animated demo';
   demoBtn.onclick = openDemo;
   if (!newDemo || pyDemo || htmlDemo) infoBar.appendChild(demoBtn);
@@ -4139,7 +4142,7 @@ function renderChapterPage(chapter, chapters, lesson, nextLesson, goToChapter) {
   watchWrap.style.cssText = 'margin:20px 0;text-align:center';
   let watchBtn = document.createElement('button');
   watchBtn.className = 'btn outline btn-icon';
-  watchBtn.innerHTML = demoTitle ? (isPyLesson ? '🎬 Watch it run: ' : '🎬 Watch it build: ') + escHtml(demoTitle) : '🎬 Watch Chapter ' + chapter.num + ' — Animated Demo';
+  watchBtn.innerHTML = demoTitle ? ((isPyLesson || (htmlDemo && htmlDemo.js)) ? '🎬 Watch it run: ' : '🎬 Watch it build: ') + escHtml(demoTitle) : '🎬 Watch Chapter ' + chapter.num + ' — Animated Demo';
   watchBtn.style.cssText = 'padding:10px 24px;font-size:14px';
   watchBtn.onclick = openDemo;
   watchWrap.appendChild(watchBtn);

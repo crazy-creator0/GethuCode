@@ -134,9 +134,80 @@ export const CSS_DEMOS = {
   ] }
 };
 
-/** The demo for an HTML or CSS lesson chapter ("Chapter 3 — ..."), or null. */
+/*
+ * JavaScript demos: `js: true`. Each step adds code; the page (if any) and a console box
+ * show what the code so far does. The frame allows scripts but not same-origin.
+ */
+const J = (add, say) => ({ add, say });
+export const JS_DEMOS = {
+  1: { title: 'Jars with labels', js: true, page: '', steps: [
+    J('const shopName = "Kavi Tea Kadai";', 'A const: a label that stays on the same value.'),
+    J('let teasSold = 0;', 'A let: this value will change.'),
+    J('teasSold = teasSold + 3;', 'Three teas sold. The jar now holds 3.'),
+    J('console.log(`${shopName} sold ${teasSold} teas`);', 'A template literal puts the values into the text.')
+  ] },
+  2: { title: 'Open or closed?', js: true, page: '', steps: [
+    J('const hour = 21;', 'It is 9 PM.'),
+    J('const open = hour >= 6 && hour < 22;\nconsole.log("open?", open);', 'Both comparisons are true, so open is true.'),
+    J('console.log(open ? "Come for tea!" : "Closed");', 'The ternary picks one of two answers.'),
+    J('console.log("2" + "3", Number("2") + Number("3"));', 'Text glues, numbers add: "23" vs 5.')
+  ] },
+  3: { title: 'A recipe card', js: true, page: '', steps: [
+    J('function bill(price, glasses = 1) {\n  return price * glasses;\n}', 'The recipe is written once. Nothing runs yet.'),
+    J('console.log(bill(12, 2));', 'Use it: 12 × 2 = 24.'),
+    J('console.log(bill(15));', 'glasses was left out, so the default 1 is used.'),
+    J('const half = p => p / 2;\nconsole.log(half(bill(12, 2)));', 'An arrow function, fed the answer of another function.')
+  ] },
+  4: { title: 'Sieve, machine, piggy bank', js: true, page: '', steps: [
+    J('const menu = [\n  { name: "Masala tea", price: 12 },\n  { name: "Badam milk", price: 25 },\n  { name: "Medu vada", price: 10 },\n];', 'An array of three menu items.'),
+    J('const cheap = menu.filter(m => m.price <= 15);\nconsole.log(cheap.length, "cheap items");', 'filter: only items that pass the test.'),
+    J('console.log(cheap.map(m => m.name));', 'map: every item becomes just its name.'),
+    J('console.log("total", menu.reduce((s, m) => s + m.price, 0));', 'reduce: everything boiled down to one total.')
+  ] },
+  5: { title: 'The order slip', js: true, page: '', steps: [
+    J('const order = { item: "Vada", qty: 2, price: 10 };', 'One object holds all the details.'),
+    J('console.log(order.item, order.qty * order.price);', 'Read details with a dot.'),
+    J('const { item, qty } = order;\nconsole.log(`${qty} × ${item}`);', 'Destructuring copies details into variables.'),
+    J('console.log(JSON.stringify({ ...order, qty: 5 }));', 'Spread makes a changed copy; JSON turns it into text.')
+  ] },
+  6: { title: 'JavaScript changes the page', js: true, page: '<h2 id="special">Loading...</h2>\n<ul id="menu"></ul>', steps: [
+    J('const special = document.querySelector("#special");', 'Find the element, with a CSS selector.'),
+    J('special.textContent = "Ginger tea";', 'Change its text. Look at the page!'),
+    J('special.style.color = "#b3261e";', 'Change its style.'),
+    J('for (const name of ["Tea", "Coffee", "Vada"]) {\n  const li = document.createElement("li");\n  li.textContent = name;\n  document.querySelector("#menu").append(li);\n}', 'Build list items from data: make, fill, append.')
+  ] },
+  7: { title: 'The shop bell', js: true, page: '<p>Teas sold: <span id="count">0</span></p>\n<button id="add">+1 tea</button>', steps: [
+    J('let count = 0;\nconst shown = document.querySelector("#count");\nconst btn = document.querySelector("#add");', 'The data, and the two elements we need.'),
+    J('btn.addEventListener("click", () => {\n  count++;\n  shown.textContent = count;\n});', 'When the bell rings (a click): change the data, show it. Try clicking!'),
+    J('btn.click(); btn.click();', 'Here the code clicks twice for you: the count shows 2.')
+  ] },
+  8: { title: 'Waiting without freezing', js: true, page: '', steps: [
+    J('console.log("1. Order taken");', 'Runs now.'),
+    J('setTimeout(() => console.log("3. Tea ready!"), 1200);', 'Runs later, after 1.2 seconds.'),
+    J('console.log("2. Next customer");', 'Runs now, before the tea. JavaScript did not wait.'),
+    J('const makeTea = () => new Promise(r => setTimeout(() => r("Masala tea"), 600));\n(async () => {\n  const tea = await makeTea();\n  console.log("4. Served:", tea);\n})();', 'await waits for a promise, inside an async function.')
+  ] },
+  9: { title: 'A safety net', js: true, page: '', steps: [
+    J('console.log(JSON.parse(\'["Tea"]\'));', 'Good saved data: parsed fine.'),
+    J('try {\n  JSON.parse("{oops");\n} catch (err) {\n  console.log("Caught:", err.name);\n}', 'Broken data would crash. catch turns the crash into a message.'),
+    J('const readCart = t => { try { return JSON.parse(t) ?? []; } catch { return []; } };\nconsole.log(readCart(null), readCart("{oops"));', 'A safe reader: always returns a list.')
+  ] },
+  10: { title: 'Data first, then draw', js: true, page: '<button id="tea">Masala tea ₹12</button>\n<ul id="cart"></ul>\n<p>Total: ₹<span id="total">0</span></p>', steps: [
+    J('const cart = [];', '1. The data: one array.'),
+    J('function render() {\n  const list = document.querySelector("#cart");\n  list.innerHTML = "";\n  for (const it of cart) {\n    const li = document.createElement("li");\n    li.textContent = it.name;\n    list.append(li);\n  }\n  document.querySelector("#total").textContent = cart.reduce((s, it) => s + it.price, 0);\n}', '2. One function draws the page from the data.'),
+    J('document.querySelector("#tea").addEventListener("click", () => {\n  cart.push({ name: "Masala tea", price: 12 });\n  render();\n});', '3. A click changes the data and redraws. Try it!'),
+    J('document.querySelector("#tea").click();\ndocument.querySelector("#tea").click();', 'Two clicks: two items, total 24.')
+  ] }
+};
+
+const CONSOLE_SHIM = '<script>(function(){var o;function out(){return o||(o=document.getElementById("gc-out"))}' +
+  'function w(a){var el=out();if(!el)return;el.textContent+=Array.prototype.map.call(a,function(x){try{return typeof x==="object"?JSON.stringify(x):String(x)}catch(e){return String(x)}}).join(" ")+"\\n"}' +
+  'console.log=function(){w(arguments)};addEventListener("error",function(e){w(["Error: "+e.message])})})()<\/script>' +
+  '<style>#gc-out{background:#0e1116;color:#a6e3a1;font:13px/1.5 ui-monospace,monospace;padding:10px 12px;border-radius:8px;white-space:pre-wrap;min-height:2.5em;margin-top:12px}#gc-out:empty::before{content:"console";color:#6b7280}</style>';
+
+/** The demo for an HTML, CSS or JavaScript lesson chapter ("Chapter 3 — ..."), or null. */
 export function htmlDemoFor(lessonId, chapterTitle) {
-  const set = lessonId === 'html' ? HTML_DEMOS : lessonId === 'css' ? CSS_DEMOS : null;
+  const set = lessonId === 'html' ? HTML_DEMOS : lessonId === 'css' ? CSS_DEMOS : lessonId === 'jscore' ? JS_DEMOS : null;
   if (!set) return null;
   const m = String(chapterTitle || '').match(/Chapter\s+(\d+)/i);
   return m ? set[Number(m[1])] || null : null;
@@ -155,13 +226,13 @@ export function showHtmlDemo(demo) {
   overlay.className = 'pydemo-overlay';
   overlay.innerHTML =
     '<div class="pydemo-modal htmldemo" role="dialog" aria-modal="true" aria-label="' + esc(demo.title) + '">' +
-    '<div class="pydemo-head"><span class="pydemo-tag">🎬 Watch it build</span>' +
+    '<div class="pydemo-head"><span class="pydemo-tag">' + (demo.js ? '🎬 Watch it run' : '🎬 Watch it build') + '</span>' +
     '<h3 class="pydemo-title">' + esc(demo.title) + '</h3>' +
     '<button class="pydemo-close" aria-label="Close">✕</button></div>' +
     '<div class="hd-bar"><button class="hd-prev" aria-label="Previous step">◀</button><button class="hd-play">⏸ Pause</button><button class="hd-next" aria-label="Next step">▶</button><span class="hd-count"></span></div>' +
     '<div class="hd-say" aria-live="polite"></div>' +
-    '<div class="hd-grid"><div class="hd-pane"><div class="hd-label">' + (demo.page ? 'Your CSS' : 'Your code') + '</div><pre class="hd-code"></pre></div>' +
-    '<div class="hd-pane"><div class="hd-label">The page</div><iframe class="hd-frame" sandbox="" title="Page preview"></iframe></div></div>' +
+    '<div class="hd-grid"><div class="hd-pane"><div class="hd-label">' + (demo.js ? 'Your JavaScript' : demo.page ? 'Your CSS' : 'Your code') + '</div><pre class="hd-code"></pre></div>' +
+    '<div class="hd-pane"><div class="hd-label">' + (demo.js ? 'What it does' : 'The page') + '</div><iframe class="hd-frame" sandbox="' + (demo.js ? 'allow-scripts' : '') + '" title="Page preview"></iframe></div></div>' +
     '</div>';
   document.body.appendChild(overlay);
   const $ = function (sel) { return overlay.querySelector(sel); };
@@ -176,9 +247,14 @@ export function showHtmlDemo(demo) {
     $('.hd-code').innerHTML = lines.join('\n');
     const added = demo.steps.slice(0, i + 1).map(function (st) { return st.add; }).join('\n');
     // CSS demos: the steps are CSS laid over a fixed page. HTML demos: the steps are the page.
-    const css = demo.page ? PAGE_CSS + '\n' + added : PAGE_CSS;
-    const html = demo.page || added;
-    $('.hd-frame').srcdoc = '<!DOCTYPE html><html><head><meta charset="utf-8"><style>' + css + '</style></head><body>' + html + '</body></html>';
+    if (demo.js) {
+      $('.hd-frame').srcdoc = '<!DOCTYPE html><html><head><meta charset="utf-8"><style>' + PAGE_CSS + '</style>' + CONSOLE_SHIM + '</head><body>' +
+        demo.page + '<pre id="gc-out"></pre><script>' + added.replace(/<\/(script)/gi, '<\\/$1') + '<\/script></body></html>';
+    } else {
+      const css = demo.page ? PAGE_CSS + '\n' + added : PAGE_CSS;
+      const html = demo.page || added;
+      $('.hd-frame').srcdoc = '<!DOCTYPE html><html><head><meta charset="utf-8"><style>' + css + '</style></head><body>' + html + '</body></html>';
+    }
     $('.hd-say').innerHTML = '<b>Step ' + (i + 1) + ':</b> ' + esc(demo.steps[i].say);
     $('.hd-count').textContent = (i + 1) + ' of ' + N;
     const fresh = $('.hd-code .hd-new');

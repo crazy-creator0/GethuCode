@@ -1,1092 +1,645 @@
 # JavaScript Core
 
-> **JavaScript is the language of the web.** It makes pages interactive, fetches data from servers, validates forms, and animates elements. In this module, you'll go from zero to writing real JavaScript that professional developers use every day.
+## Chapter 1 — Hello, JavaScript
+
+> [!story] The page that does nothing
+> Kavi's homepage looks great now. But Divya clicks the "Order now" button and... nothing happens. "It's a painting of a button," she says. HTML is **what** is on the page, CSS is **how it looks**, and JavaScript is **what it does**.
+
+> [!analogy] The shop and the shopkeeper
+> HTML is the shop. CSS is the paint. JavaScript is Kavi himself: he takes orders, counts money and changes the "Today's special" board.
+
+**What you will learn in this chapter:**
+
+| Kavi's kadai | JavaScript idea | Lab |
+|---|---|---|
+| Kavi talking to himself while working | `console.log` | 1.1 |
+| Labelled jars on the shelf | `let` and `const` | 1.2 |
+| Tea powder, coins, yes/no | strings, numbers, booleans | 1.3 |
+
+### Lab 1.1 — Talking Out Loud: `console.log`
+
+`console.log(...)` prints a message to the **console**: the black box under the preview. Programmers use it all day to see what their code is doing.
+
+```js
+console.log("Vanakkam!");
+console.log(12 + 15);
+console.log("Teas sold:", 40);
+```
+
+> [!tip]
+> In a real browser, press **F12** (or right-click → Inspect) and open the **Console** tab. Every website has one.
+
+### Lab 1.2 — Jars with Labels: `let` and `const`
+
+A **variable** is a labelled jar that holds a value.
+
+```js
+const shopName = "Kavi Tea Kadai";  // const: this label never points to a new value
+let teasSold = 0;                   // let: this value will change
+
+teasSold = teasSold + 1;
+teasSold += 1;                      // the short way
+console.log(shopName, "sold", teasSold, "teas");
+```
+
+> [!mistake]
+> Using `const` for something that changes. `const count = 0; count = 1;` throws an error. Use `const` by default, and `let` only when the value really changes. Never use the old `var`.
+
+### Lab 1.3 — Kinds of Values
+
+```js
+const item = "Masala tea";   // string: text, in quotes
+const price = 12;            // number: no quotes
+const isHot = true;          // boolean: true or false
+
+console.log(typeof item, typeof price, typeof isHot);
+console.log(`${item} costs ₹${price}`);   // template literal: values inside text
+```
+
+The backticks `` ` `` make a **template literal**. Anything inside `${ }` is replaced by its value.
+
+> [!ivlothaan]
+> `console.log` to see things. `const` for labels that stay, `let` for values that change. Text in quotes, numbers without. Backticks to mix them. That's your first JavaScript.
+
+**→ Challenge: Vanakkam, Customer**
+
+**→ Challenge: Kavi's First Bill**
 
 ---
 
-## Chapter 1 — Variables & Scope
+## Chapter 2 — Making Decisions
 
-JavaScript has three ways to declare variables. You'll use `const` and `let` in 99% of modern code. `var` exists in old code — we explain it so you can recognize it, not so you'll use it.
+> [!story]
+> At 10 PM a customer messages: "Are you open?" Kavi wants the website to answer by itself. The code must **decide**: if the time is right, say "Open", else say "Closed".
 
-### const — The Default Choice
+**What you will learn in this chapter:**
 
-Use `const` whenever the variable won't be reassigned (which is most of the time).
+| Kavi's kadai | JavaScript idea | Lab |
+|---|---|---|
+| "If it's after 6, open the shutter" | `if` / `else` | 2.1 |
+| Comparing amounts | `===`, `>`, `&&`, `||` | 2.2 |
+| "2" + "3" = "23"?! | text vs numbers | 2.3 |
 
-```js
-// const — block-scoped, cannot be reassigned
-const name = "Sarah";
-// name = "John"; // ← TypeError: Assignment to constant variable
+### Lab 2.1 — `if` and `else`
 
-// IMPORTANT: const means the REFERENCE is constant, not the contents
-const user = { name: "Sarah", age: 28 };
-user.age = 29;        // ✅ allowed — mutating the object is fine
-user.role = "admin";  // ✅ allowed — adding new properties is fine
-// user = {};         // ❌ NOT allowed — can't reassign the variable
-
-console.log(user); // { name: 'Sarah', age: 29, role: 'admin' }
-
-const tags = ["html", "css"];
-tags.push("js");  // ✅ allowed — mutating the array is fine
-// tags = [];     // ❌ NOT allowed — can't reassign
-
-console.log(tags); // ['html', 'css', 'js']
-```
-
-### let — When You Need to Reassign
-
-Use `let` when the variable's value will change (counters, accumulators, loop variables).
+Change `hour` and run it again:
 
 ```js
-// let — block-scoped, CAN be reassigned
-let score = 0;
-score += 10;
-score += 5;
-console.log("Score:", score); // 15
+const hour = 7;
 
-let status = "loading";
-// ... later
-status = "done";
-console.log("Status:", status); // "done"
-
-// Block scope: variables vanish outside their { } block
-{
-  const secret = "hidden";
-  console.log("Inside block:", secret); // "hidden"
+if (hour >= 6 && hour < 22) {
+  console.log("Open: come for tea!");
+} else {
+  console.log("Closed. See you at 6 AM.");
 }
-// console.log(secret); // ← ReferenceError: secret is not defined
 ```
 
-> **Rule of thumb:** Start with `const`. Only switch to `let` if you get an assignment error. Never start with `var`.
+### Lab 2.2 — Comparisons
 
-### var — Legacy (You'll See It, Don't Use It)
-
-`var` was the only option before 2015. You'll find it in old tutorials, legacy codebases, and Stack Overflow answers from before 2016. Know what it does; don't write new code with it.
+| Write | Means |
+|---|---|
+| `a === b` | equal (same value **and** same type) |
+| `a !== b` | not equal |
+| `a > b`, `a <= b` | bigger, smaller or equal |
+| `x && y` | both are true |
+| `x \|\| y` | at least one is true |
+| `!x` | not x |
 
 ```js
-// var leaks out of blocks (not block-scoped — function-scoped instead)
-function legacyExample() {
-  for (var i = 0; i < 3; i++) {
-    // i is visible here inside the loop
-  }
-  console.log("i leaked outside the loop:", i); // 3 — var leaks!
-  // With let: this would be ReferenceError
+const glasses = 3;
+console.log(glasses === 3);     // true
+console.log(glasses === "3");   // false: number vs string
+console.log(glasses == "3");    // true, but == guesses. Avoid it.
+
+const msg = glasses > 2 ? "Bulk order!" : "Normal order";   // a one-line if/else
+console.log(msg);
+```
+
+> [!mistake]
+> Using `=` instead of `===`. `if (hour = 6)` **sets** hour to 6 instead of comparing. One `=` puts a value in the jar. Three `===` compares.
+
+### Lab 2.3 — The "23" Bug
+
+Everything typed into an input box comes in as **text**. And `+` on text glues it together:
+
+```js
+const teas = "2";      // from an input box
+const coffees = "3";
+
+console.log(teas + coffees);                  // "23"  ✗
+console.log(Number(teas) + Number(coffees));  // 5     ✓
+```
+
+> [!ivlothaan]
+> `if (condition) { ... } else { ... }`. Compare with `===`, combine with `&&` and `||`. And convert input text to numbers with `Number()` before you add.
+
+**→ Challenge: Is the Kadai Open?**
+
+**→ Challenge: Spot the Bug: 2 + 3 = 23?**
+
+---
+
+## Chapter 3 — Functions: Recipes You Can Reuse
+
+> [!story]
+> Kavi calculates bills fifty times a day: price × glasses, maybe a discount. Writing the same maths again and again is slow and mistakes creep in. A **function** writes the recipe once and uses it whenever needed.
+
+**What you will learn in this chapter:**
+
+| Kavi's kadai | JavaScript idea | Lab |
+|---|---|---|
+| A recipe card | `function`, parameters, `return` | 3.1 |
+| A short recipe card | arrow functions, default values | 3.2 |
+
+### Lab 3.1 — Write the Recipe Once
+
+```js
+function bill(price, glasses) {     // price and glasses are parameters (the ingredients)
+  return price * glasses;           // return hands the answer back
 }
-legacyExample();
 
-// Hoisting: var declarations are silently "lifted" to top of function
-console.log(hoisted); // undefined — no error, just confusing
-var hoisted = "value";
-console.log(hoisted); // "value"
-// With const/let: accessing before declaration = ReferenceError (much clearer)
+console.log(bill(12, 2));   // 24
+console.log(bill(15, 3));   // 45
 ```
 
----
+> [!analogy] A recipe card
+> The function is the recipe card. Parameters are the ingredients you bring. `return` is the tea you get back. You can follow the same card for any amount.
 
-## Chapter 2 — Data Types & Type Coercion
+> [!mistake]
+> Forgetting `return`. The function does the maths, then throws the answer away, and you get `undefined`. If a function "gives nothing", check for `return`.
 
-JavaScript is dynamically typed — variables can hold any type and types can change at runtime.
+### Lab 3.2 — Arrow Functions and Defaults
 
-### The 7 Primitive Types
-
-```js
-// 1. Number — ALL numbers (no separate int/float)
-const integer = 42;
-const float   = 3.14;
-const negative = -100;
-const infinity = Infinity;       // 1/0 gives Infinity
-const notANumber = NaN;          // Not-a-Number, result of invalid math
-
-// IEEE 754 floating-point surprise — memorize this!
-console.log(0.1 + 0.2);         // 0.30000000000000004 — NOT 0.3!
-console.log(0.1 + 0.2 === 0.3); // false — floating point trap
-// Fix: use toFixed or multiply to integers
-console.log((0.1 * 10 + 0.2 * 10) / 10 === 0.3); // true
-
-// 2. String
-const single = 'Hello';
-const double = "World";
-const template = `${single}, ${double}!`; // template literals — prefer these
-console.log(template); // Hello, World!
-console.log(`2 + 2 = ${2 + 2}`); // expressions work inside ${}
-
-// 3. Boolean
-const isLoggedIn = true;
-const isAdmin    = false;
-
-// 4. null — intentional absence of value
-const selectedUser = null; // "no user selected"
-
-// 5. undefined — value not assigned yet
-let pending;
-console.log(pending); // undefined
-
-// 6. BigInt — integers beyond Number.MAX_SAFE_INTEGER
-const huge = 9007199254740993n; // n suffix = BigInt
-```
-
-### Type Coercion — JS's Double-Edged Sword
+Modern code often writes small functions as **arrow functions**:
 
 ```js
-// EXPLICIT coercion — you control it (always prefer this)
-console.log(Number("42"));    // 42
-console.log(Number(""));      // 0
-console.log(Number("abc"));   // NaN
-console.log(String(42));      // "42"
-console.log(Boolean(0));      // false
-console.log(Boolean("hi"));   // true
+const bill = (price, glasses = 1) => price * glasses;   // glasses defaults to 1
 
-// IMPLICIT coercion — JS does it automatically (source of bugs!)
-console.log("5" + 3);         // "53" — + with string = concatenation
-console.log("5" - 3);         // 2  — arithmetic converts string to number
-console.log("5" * "3");       // 15 — both converted to numbers
-console.log(true + true);     // 2  — booleans coerce to 1/0
-console.log([] + []);          // "" — arrays coerce to empty strings!
-console.log([] + {});          // "[object Object]"
+console.log(bill(12));      // 12, because glasses was left out
+console.log(bill(12, 4));   // 48
 
-// THE 6 FALSY VALUES — know these cold
-if (!0)         console.log("0 is falsy");
-if (!"")        console.log("empty string is falsy");
-if (!null)      console.log("null is falsy");
-if (!undefined) console.log("undefined is falsy");
-if (!NaN)       console.log("NaN is falsy");
-if (!false)     console.log("false is falsy");
-
-// EVERYTHING else is truthy — including:
-if ("0")        console.log('"0" is truthy — it is a non-empty string');
-if ([])         console.log('[] is truthy — empty array is still an object');
-if ({})         console.log('{} is truthy — empty object is still an object');
-```
-
----
-
-### 🏋️ Exercise 1: Type Coercion Check
-Write down what each of these evaluate to, then check your answers:
-1. `Boolean("false")`
-2. `"10" - 2`
-3. `"10" + 2`
-*(Answers: 1: true (non-empty string), 2: 8 (coerced to number), 3: "102" (coerced to string))*
-
----
-
-## Chapter 3 — Functions & Closures
-
-Functions are the fundamental unit of code reuse in JavaScript. Master every form.
-
-### Four Ways to Write Functions
-
-```js
-// 1. Function Declaration — hoisted (can call BEFORE the declaration)
-function greet(name) {
-  return `Hello, ${name}!`;
-}
-console.log(greet("Alice")); // Hello, Alice!
-
-// 2. Function Expression — NOT hoisted (variable is const/let)
-const double = function(n) {
-  return n * 2;
+const shout = (text) => {   // with { } you need return
+  return text.toUpperCase() + "!";
 };
-
-// 3. Arrow Function — shorter syntax, inherits `this` from parent scope
-const triple = (n) => n * 3;        // single expression: return is implicit
-const quadruple = n => n * 4;       // single param: parens optional
-const add = (a, b) => a + b;        // multiple params: parens required
-const square = n => {               // multiple lines: need {} and explicit return
-  const result = n * n;
-  return result;
-};
-
-console.log(double(5));    // 10
-console.log(triple(5));    // 15
-console.log(add(3, 4));    // 7
-console.log(square(6));    // 36
-
-// 4. Method shorthand (inside objects)
-const calculator = {
-  value: 0,
-  add(n)      { this.value += n; return this; }, // returns this for chaining
-  subtract(n) { this.value -= n; return this; },
-  result()    { return this.value; }
-};
-console.log(calculator.add(10).add(5).subtract(3).result()); // 12
+console.log(shout("tea ready"));
 ```
 
-### Default Parameters & Rest/Spread
+> [!ivlothaan]
+> A function = a named recipe. Ingredients in `( )`, answer out with `return`. Arrow form: `(a, b) => a * b`. Default values: `b = 1`.
 
-```js
-// Default parameters — fallback when argument is undefined
-function createUser(name, role = "member", active = true) {
-  return { name, role, active }; // shorthand: { name: name } = { name }
-}
-console.log(createUser("Bob"));           // { name:'Bob', role:'member', active:true }
-console.log(createUser("Admin", "admin")); // { name:'Admin', role:'admin', active:true }
-
-// Rest parameters — collects extra arguments into an array
-function sum(...numbers) {
-  return numbers.reduce((total, n) => total + n, 0);
-}
-console.log(sum(1, 2, 3, 4, 5)); // 15
-console.log(sum(10, 20));          // 30
-
-// Spread operator — expands array into individual arguments
-const nums = [3, 1, 4, 1, 5, 9];
-console.log(Math.max(...nums));   // 9 — same as Math.max(3,1,4,1,5,9)
-const combined = [...nums, 2, 6]; // copy + add elements
-console.log(combined);
-```
-
-### Closures — The Superpower
-
-```js
-// A closure is a function that REMEMBERS the variables from its outer scope
-// even after the outer function has finished executing
-
-function makeCounter(startValue = 0) {
-  let count = startValue; // this variable is "closed over"
-
-  return {
-    increment() { count++; return count; },
-    decrement() { count--; return count; },
-    reset()     { count = startValue; return count; },
-    value()     { return count; }
-  };
-}
-
-const counter = makeCounter(10);
-console.log(counter.increment()); // 11
-console.log(counter.increment()); // 12
-console.log(counter.decrement()); // 11
-console.log(counter.value());     // 11
-// count is PRIVATE — nobody outside can access it directly
-
-// Real-world closure: memoization (caching expensive function results)
-function memoize(fn) {
-  const cache = {};
-  return function(...args) {
-    const key = JSON.stringify(args);
-    if (key in cache) {
-      console.log("Cache hit for", key);
-      return cache[key];
-    }
-    const result = fn(...args);
-    cache[key] = result;
-    return result;
-  };
-}
-
-const slowSquare = memoize(n => {
-  // Simulate slow computation
-  return n * n;
-});
-
-console.log(slowSquare(4));  // computes: 16
-console.log(slowSquare(4));  // Cache hit — 16
-console.log(slowSquare(5));  // computes: 25
-```
+**→ Challenge: Morning Discount**
 
 ---
 
-### 🏋️ Exercise 2: Write a Function
-Write an arrow function `greet` that takes a `name` and returns `"Hello, {name}!"`. If no name is provided, default to `"Guest"`.
-*(Answer: `const greet = (name = "Guest") => \`Hello, ${name}!\`;`)*
+## Chapter 4 — Arrays and Loops
 
----
+> [!story]
+> At the end of the day, Kavi has a list of every sale. He wants the total, and the items that cost ₹15 or less for the "budget" board. Lists of things are **arrays**.
 
-### 🏋️ Exercise 2B: Write Your Own Closure
+**What you will learn in this chapter:**
 
-Using what you just learned, write a function `makeMultiplier(factor)` that returns a new function. The returned function should take a number and multiply it by `factor`.
+| Kavi's kadai | JavaScript idea | Lab |
+|---|---|---|
+| The day's sales notebook | arrays, `push`, `length` | 4.1 |
+| Going through every line | `for...of` | 4.2 |
+| "Only the cheap ones" / "only the names" | `filter`, `map`, `reduce` | 4.3 |
+
+### Lab 4.1 — A List of Things
 
 ```js
-// Your code here:
-// function makeMultiplier(factor) { ... }
+const sales = [12, 15, 10];
+sales.push(25);                    // add to the end
+console.log(sales);                // [12, 15, 10, 25]
+console.log(sales.length);         // 4
+console.log(sales[0]);             // 12: counting starts at 0
+console.log(sales.includes(15));   // true
+```
 
-// Expected usage:
-// const triple = makeMultiplier(3);
-// console.log(triple(5));   // 15
-// console.log(triple(10));  // 30
-// const double = makeMultiplier(2);
-// console.log(double(7));   // 14
+### Lab 4.2 — Loop Through It
 
-// ANSWER (try first before looking!):
-function makeMultiplier(factor) {
-  return function(number) {
-    return number * factor;  // 'factor' is closed over from outer scope
-  };
+```js
+const sales = [12, 15, 10, 25];
+let total = 0;
+
+for (const amount of sales) {
+  total += amount;
+  console.log("added", amount, "→ total", total);
 }
-
-const triple = makeMultiplier(3);
-console.log(triple(5));   // 15
-console.log(triple(10));  // 30
-
-const double = makeMultiplier(2);
-console.log(double(7));   // 14
-
-// Why does this work? triple remembers factor=3 even after makeMultiplier finished.
-// That memory is the closure.
-console.log("Each returned function remembers its own factor:", triple(1), double(1));
 ```
 
-## Chapter 4 — Arrays & Functional Methods
+### Lab 4.3 — `filter`, `map`, `reduce`
 
-Arrays are the backbone of data manipulation in JS. These methods are used in every real project.
-
-### Array Creation & Basic Methods
+These three do most of the list work in real apps:
 
 ```js
-// Creation
-const fruits = ["apple", "banana", "cherry"];
-const matrix = [[1,2,3], [4,5,6], [7,8,9]]; // 2D array
-
-// Access & modification
-console.log(fruits[0]);        // "apple"
-console.log(fruits.at(-1));    // "cherry" — negative index from end
-console.log(fruits.length);    // 3
-
-fruits.push("date");           // add to END
-fruits.unshift("avocado");     // add to START
-const last = fruits.pop();     // remove + return from END
-const first = fruits.shift();  // remove + return from START
-
-console.log(fruits); // ["banana", "cherry", "date"]
-
-// Slice (non-mutating) vs Splice (mutating!)
-const animals = ["cat", "dog", "fish", "bird", "horse"];
-console.log(animals.slice(1, 3));    // ["dog", "fish"] — original unchanged
-animals.splice(2, 1, "snake");       // remove 1 at index 2, insert "snake"
-console.log(animals);                // ["cat", "dog", "snake", "bird", "horse"]
-```
-
-### The Big 5 Functional Array Methods
-
-```js
-const products = [
-  { name: "Laptop",  price: 999,  category: "electronics", inStock: true  },
-  { name: "T-Shirt", price: 29,   category: "clothing",    inStock: true  },
-  { name: "Monitor", price: 450,  category: "electronics", inStock: false },
-  { name: "Jeans",   price: 79,   category: "clothing",    inStock: true  },
-  { name: "Keyboard",price: 149,  category: "electronics", inStock: true  },
+const menu = [
+  { name: "Masala tea", price: 12 },
+  { name: "Badam milk", price: 25 },
+  { name: "Medu vada", price: 10 },
 ];
 
-// 1. MAP — transform every element, returns NEW array of same length
-const names = products.map(p => p.name);
-console.log("Names:", names); // ["Laptop", "T-Shirt", "Monitor", "Jeans", "Keyboard"]
+const cheap = menu.filter(item => item.price <= 15);   // keep some
+const names = cheap.map(item => item.name);            // change each one
+const total = menu.reduce((sum, item) => sum + item.price, 0);  // boil down to one value
 
-const withTax = products.map(p => ({
-  ...p,               // spread existing properties
-  priceWithTax: (p.price * 1.1).toFixed(2)  // add new property
-}));
-
-// 2. FILTER — keep elements matching condition, returns NEW array (possibly shorter)
-const inStock      = products.filter(p => p.inStock);
-const electronics  = products.filter(p => p.category === "electronics");
-const affordable   = products.filter(p => p.price < 200);
-console.log("In stock count:", inStock.length);      // 4
-console.log("Electronics:", electronics.map(p => p.name));
-
-// 3. REDUCE — collapse array to single value (most powerful, most complex)
-const totalValue = products.reduce((sum, p) => sum + p.price, 0);
-console.log("Total:", totalValue); // 1706
-
-// Group by category using reduce
-// How does this work? Same loop you already know, just stored differently:
-// Start with an empty "bucket list" object {}
-// For each product: if there's no bucket for its category yet, create one
-// Then push the product name into that bucket
-// After all products: you have one bucket per category, each full of its items
-const byCategory = products.reduce((groups, product) => {
-  const key = product.category;               // e.g. "electronics"
-  if (!groups[key]) groups[key] = [];         // create bucket if first time
-  groups[key].push(product.name);             // add to that bucket
-  return groups;                              // pass the updated buckets forward
-}, {});                                       // start: empty object = no buckets yet
-console.log(byCategory);
-// { electronics: ["Laptop","Monitor","Keyboard"], clothing: ["T-Shirt","Jeans"] }
-// Used in dashboards, reports, filtering UIs — you'll write this pattern constantly.
-
-// 4. FIND — returns FIRST match (or undefined)
-const laptop = products.find(p => p.name === "Laptop");
-console.log("Found:", laptop.price); // 999
-
-// 5. SOME / EVERY — boolean checks
-console.log(products.some(p => p.price > 500));      // true (Laptop is 999)
-console.log(products.every(p => p.price > 10));      // true
-console.log(products.every(p => p.inStock));          // false (Monitor is out)
-
-// CHAINING — combine multiple methods in one readable pipeline
-const result = products
-  .filter(p => p.inStock)           // only in-stock items
-  .filter(p => p.price < 500)       // under $500
-  .map(p => `${p.name}: $${p.price}`) // format as string
-  .sort();                           // alphabetical sort
-
-console.log(result);
+console.log(names);   // ["Masala tea", "Medu vada"]
+console.log(total);   // 47
 ```
+
+> [!analogy]
+> - `filter` = a sieve: only what passes the test goes through.
+> - `map` = a machine: every item goes in, a changed item comes out.
+> - `reduce` = a piggy bank: everything goes in, one total comes out.
+
+> [!ivlothaan]
+> `[a, b, c]` is a list. `for (const x of list)` walks through it. `filter` keeps, `map` changes, `reduce` totals. That's 90% of list code.
+
+**→ Challenge: Under ₹15**
+
+**→ Challenge: Day's Sales**
 
 ---
 
-### 🏋️ Exercise 3: Array Methods
-Given `const nums = [1, 2, 3, 4]`, use array methods to:
-1. Filter for only even numbers.
-2. Map the array to multiply each number by 10.
-*(Answers: 1: `nums.filter(n => n % 2 === 0)`, 2: `nums.map(n => n * 10)`)*
+## Chapter 5 — Objects: Things with Details
 
----
+> [!story]
+> An order is not one value. It's an item, a quantity, a price, a customer name. JavaScript keeps all of that together in an **object**.
 
-### 🏋️ Exercise 3B: Chain Methods
+**What you will learn in this chapter:**
 
-Given the `products` array above, write ONE chained expression (using `.filter()`, `.map()`, and `.reduce()`) to calculate the **total value of all in-stock electronics**.
+| Kavi's kadai | JavaScript idea | Lab |
+|---|---|---|
+| An order slip | `{ key: value }` | 5.1 |
+| Copying details off the slip | destructuring, spread | 5.2 |
+| Sending the slip to the kitchen | JSON | 5.3 |
 
-```js
-const products = [
-  { name: "Laptop",   price: 999,  category: "electronics", inStock: true  },
-  { name: "T-Shirt",  price: 29,   category: "clothing",    inStock: true  },
-  { name: "Monitor",  price: 450,  category: "electronics", inStock: false },
-  { name: "Jeans",    price: 79,   category: "clothing",    inStock: true  },
-  { name: "Keyboard", price: 149,  category: "electronics", inStock: true  },
-];
-
-// Your one-liner here:
-// const totalInStockElectronics = products...;
-
-// ANSWER:
-const totalInStockElectronics = products
-  .filter(p => p.inStock && p.category === "electronics")  // Laptop ($999) + Keyboard ($149)
-  .map(p => p.price)          // [999, 149]
-  .reduce((sum, price) => sum + price, 0); // 1148
-
-console.log("Total in-stock electronics: $" + totalInStockElectronics); // $1148
-
-// Breakdown:
-const inStockElectronics = products.filter(p => p.inStock && p.category === "electronics");
-console.log("In-stock electronics:", inStockElectronics.map(p => p.name)); // ["Laptop", "Keyboard"]
-```
-
-## Chapter 5 — Objects, Destructuring & Prototypes
-
-### Object Creation Patterns
+### Lab 5.1 — An Object
 
 ```js
-// Literal syntax (most common)
-const person = {
-  firstName: "Maya",
-  lastName:  "Patel",
-  age:       32,
-  address: {
-    city:    "Mumbai",
-    country: "India"
-  },
-  // Method shorthand (ES6)
-  fullName() {
-    return `${this.firstName} ${this.lastName}`;
-  },
-  // Computed property name
-  ["greeting_" + "en"]: "Hello!"
+const order = {
+  customer: "Mani",
+  item: "Masala tea",
+  qty: 2,
+  price: 12,
 };
 
-console.log(person.fullName());         // "Maya Patel"
-console.log(person.address.city);       // "Mumbai"
-console.log(person["greeting_en"]);     // "Hello!"
-
-// Optional chaining — safe property access on potentially null/undefined
-const city = person?.address?.city;     // "Mumbai" — no error even if address is undefined
-const zip  = person?.address?.zip;      // undefined — no error
-console.log(city, zip);
-
-// Nullish coalescing — default value only for null/undefined (not 0 or "")
-const displayAge = person.age ?? "Age unknown";
-console.log(displayAge); // 32
+console.log(order.item);                 // dot to read
+order.qty = 3;                           // or change
+console.log(order.qty * order.price);    // 36
+console.log(order.table ?? "takeaway");  // ?? gives a fallback when it's missing
 ```
 
-### Destructuring — The Game Changer
+### Lab 5.2 — Destructuring and Spread
 
 ```js
-// Object destructuring
-const { firstName, age, address: { city } } = person;
-console.log(firstName, age, city); // "Maya" 32 "Mumbai"
+const order = { customer: "Mani", item: "Masala tea", qty: 2, price: 12 };
 
-// With rename + default
-const { firstName: name, role = "member" } = person;
-console.log(name, role); // "Maya" "member"
+const { item, qty } = order;                      // pull out two values
+console.log(`${qty} × ${item}`);
 
-// Array destructuring
-const rgb = [255, 128, 0];
-const [r, g, b] = rgb;
-console.log(r, g, b); // 255 128 0
-
-// Skip elements
-const [first, , third] = [10, 20, 30];
-console.log(first, third); // 10 30
-
-// Swap without temp variable
-let x = 1, y = 2;
-[x, y] = [y, x];
-console.log(x, y); // 2 1
-
-// Function parameter destructuring — very common in React!
-function renderUser({ name, avatar = "default.png", role = "user" }) {
-  return `<div><img src="${avatar}"><span>${name} (${role})</span></div>`;
-}
-console.log(renderUser({ name: "Bob", role: "admin" }));
+const bigger = { ...order, qty: 5 };              // copy, then change one thing
+console.log(order.qty, bigger.qty);               // 2 5
 ```
 
-### Prototypes & Classes
+### Lab 5.3 — JSON: Objects as Text
+
+To save data or send it over the internet, objects become **JSON text**, and back:
 
 ```js
-// Class syntax (ES6 sugar over prototype chain)
-class Animal {
-  #name; // private field (# prefix = truly private, not accessible outside)
-
-  constructor(name, sound) {
-    this.#name = name;
-    this.sound = sound;
-  }
-
-  speak() {
-    return `${this.#name} says ${this.sound}`;
-  }
-
-  get name() { return this.#name; } // getter — access like a property
-
-  static create(name, sound) {      // static — called on class, not instance
-    return new Animal(name, sound);
-  }
-}
-
-class Dog extends Animal {          // inheritance
-  constructor(name) {
-    super(name, "Woof");            // must call super before using this
-    this.tricks = [];
-  }
-
-  learn(trick) {
-    this.tricks.push(trick);
-    return this;                    // method chaining
-  }
-
-  speak() {
-    return super.speak() + "! 🐶"; // call parent method
-  }
-}
-
-const dog = new Dog("Rex");
-dog.learn("sit").learn("shake").learn("roll over");
-console.log(dog.speak());           // "Rex says Woof! 🐶"
-console.log(dog.tricks);            // ["sit", "shake", "roll over"]
-console.log(dog instanceof Animal); // true — Dog extends Animal
+const order = { item: "Vada", qty: 2 };
+const text = JSON.stringify(order);
+console.log(text);                    // '{"item":"Vada","qty":2}'
+const back = JSON.parse(text);
+console.log(back.qty);                // 2
 ```
+
+> [!ivlothaan]
+> `{ key: value }` groups details. Read with `obj.key`. Pull out with `const { a, b } = obj`. Copy with `{ ...obj }`. Turn into text with `JSON.stringify`, back with `JSON.parse`.
+
+**→ Challenge: Order Slip**
 
 ---
 
-### 🏋️ Exercise 4B: Fix the `this` Bug
+## Chapter 6 — The DOM: JavaScript Meets the Page
 
-The code below has a `this` binding bug. The `handleClick` method loses its context when passed to an event listener. Fix it three ways.
+> [!story]
+> Kavi wants to change "Today's special" every morning without editing the HTML file. JavaScript can reach into the page, find any element and change it. The page as JavaScript sees it is called the **DOM**.
 
-```js
-// Buggy version:
-const counter = {
-  count: 0,
-  handleClick() {
-    this.count++;  // 'this' is wrong when called as a callback
-    console.log("Count:", this.count);
-  }
-};
+**What you will learn in this chapter:**
 
-// These would be wrong (this = the button element or undefined):
-// document.getElementById("demo-btn").addEventListener("click", counter.handleClick);
+| Kavi's kadai | JavaScript idea | Lab |
+|---|---|---|
+| Finding the right board | `querySelector` | 6.1 |
+| Rewriting the board | `textContent`, `classList` | 6.2 |
+| Adding a new board | `createElement`, `append` | 6.3 |
 
-// FIX 1: .bind() — creates a new function with 'this' permanently set
-const boundClick = counter.handleClick.bind(counter);
-console.log("Fix 1 (.bind):    works");
-boundClick(); // this = counter
-boundClick(); // count: 2
+### Lab 6.1 + 6.2 — Find It, Change It
 
-// Reset
-counter.count = 0;
-
-// FIX 2: Arrow function wrapper — arrow inherits 'this' from surrounding context
-const arrowClick = () => counter.handleClick();
-arrowClick(); // this = counter (because handleClick is called ON counter)
-controller = counter; // just for demo
-console.log("Fix 2 (arrow):    works");
-
-// FIX 3: Class with arrow function property (auto-binds)
-class Counter {
-  count = 0;
-  // Arrow function as class field — 'this' is always bound to the instance
-  handleClick = () => {
-    this.count++;
-    console.log("Class count:", this.count);
-  };
-}
-
-const c = new Counter();
-c.handleClick(); // Count: 1
-c.handleClick(); // Count: 2
-console.log("Fix 3 (class arrow field): works");
-```
-
-## Chapter 6 — Promises & Async/Await
-
-JavaScript is single-threaded but non-blocking. Asynchronous code is how you handle things that take time (network requests, file I/O, timers).
-
-### The Problem: Callback Hell
-
-```js
-// Old way — nested callbacks become unmaintainable ("Pyramid of Doom")
-// setTimeout simulates an async operation (like a network request)
-setTimeout(function() {
-  console.log("Step 1: User logged in");
-  setTimeout(function() {
-    console.log("Step 2: Profile loaded");
-    setTimeout(function() {
-      console.log("Step 3: Dashboard rendered");
-      // Imagine this going 5-6 levels deep — real code looked like this before Promises
-    }, 500);
-  }, 500);
-}, 500);
-```
-
-### Promises — The Clean Way
-
-```js
-// Creating a Promise
-function delay(ms) {
-  return new Promise(function(resolve, reject) {
-    // resolve(value) — signals success
-    // reject(error)  — signals failure
-    setTimeout(() => resolve(`Done after ${ms}ms`), ms);
-  });
-}
-
-// .then() chains / .catch() handles errors
-delay(100)
-  .then(result => {
-    console.log(result);           // "Done after 100ms"
-    return delay(200);             // return another Promise — chains!
-  })
-  .then(result => {
-    console.log(result);           // "Done after 200ms"
-    return "Final value";
-  })
-  .then(val => console.log(val))   // "Final value"
-  .catch(err => console.error(err)); // catches any error in the chain
-
-// Promise.all — run multiple in PARALLEL, wait for all
-Promise.all([delay(100), delay(200), delay(150)])
-  .then(results => console.log("All done:", results));
-
-// Promise.race — resolves/rejects with the FIRST one that settles
-Promise.race([delay(300), delay(100)])
-  .then(result => console.log("Winner:", result)); // "Done after 100ms"
-```
-
-### Async/Await — Promises with Synchronous Syntax
-
-```js
-// async function always returns a Promise
-async function fetchUserData(userId) {
-  // await pauses execution of THIS function until the Promise resolves
-  // The JavaScript engine continues running other code during the wait
-  
-  const user = await delay(100).then(() => ({ id: userId, name: "Alice", age: 28 }));
-  console.log("Got user:", user.name);
-  
-  const posts = await delay(50).then(() => ["Post 1", "Post 2", "Post 3"]);
-  console.log("Got posts:", posts.length);
-  
-  return { user, posts }; // returns a fulfilled Promise with this value
-}
-
-// Error handling with try/catch
-async function safeFetch(userId) {
-  try {
-    const data = await fetchUserData(userId);
-    console.log("Success:", data.user.name, "has", data.posts.length, "posts");
-    return data;
-  } catch (error) {
-    console.error("Failed:", error.message);
-    return null; // return safe fallback
-  }
-}
-
-safeFetch(42);
-
-// Parallel execution with async/await
-async function loadDashboard() {
-  // WRONG — sequential, each waits for previous (slow!)
-  // const user  = await getUser();
-  // const posts = await getPosts(); // doesn't start until getUser completes
-
-  // RIGHT — parallel, both start at the same time
-  const [userResult, postsResult] = await Promise.all([
-    delay(200).then(() => "User data"),
-    delay(150).then(() => "Posts data")
-  ]);
-  console.log("Dashboard ready:", userResult, postsResult);
-}
-
-loadDashboard();
-```
-
----
-
-### 🏋️ Exercise 5B: Async Error Handling
-
-Write an `async` function `loadUserSafely(username)` that fetches from `https://api.github.com/users/{username}`, handles errors gracefully (user not found, network error), and returns an object: `{ success: true, data }` on success or `{ success: false, error }` on failure.
-
-```js
-// Your solution:
-// async function loadUserSafely(username) { ... }
-
-// ANSWER:
-async function loadUserSafely(username) {
-  try {
-    const response = await fetch(`https://api.github.com/users/${username}`);
-
-    // Check HTTP status — fetch() doesn't throw on 404!
-    if (!response.ok) {
-      throw new Error(`User not found (HTTP ${response.status})`);
-    }
-
-    const data = await response.json();
-    return { success: true, data };
-
-  } catch (error) {
-    // Catches both network errors AND our thrown error above
-    return { success: false, error: error.message };
-  }
-}
-
-// Test it:
-async function main() {
-  const result1 = await loadUserSafely("octocat");
-  if (result1.success) {
-    console.log("✅ Found:", result1.data.name, "(", result1.data.public_repos, "repos)");
-  }
-
-  const result2 = await loadUserSafely("this-user-definitely-does-not-exist-xyz-999");
-  if (!result2.success) {
-    console.log("❌ Error:", result2.error);
-  }
-}
-
-main();
-```
-
-### Fetching Real Data (APIs)
-
-The most common use of `async/await` is fetching data from a server using the built-in `fetch()` function.
-
-```js
-async function getUserInfo(username) {
-  try {
-    // 1. Fetch the data from the API
-    const response = await fetch(`https://api.github.com/users/${username}`);
-    
-    // 2. Check if the response was successful (HTTP 200)
-    if (!response.ok) {
-      throw new Error(`Failed to fetch user: ${response.status}`);
-    }
-    
-    // 3. Parse the JSON body
-    const data = await response.json();
-    
-    // 4. Use the data
-    console.log(`${data.name} has ${data.public_repos} public repos.`);
-    return data;
-  } catch (error) {
-    console.error("Error fetching data:", error.message);
-  }
-}
-
-getUserInfo("octocat");
-```
-
----
-
-## Chapter 7 — DOM Manipulation & Events
-
-The DOM (Document Object Model) is the JS interface to HTML. This is where JS meets the browser. Let's learn it in 4 incremental steps.
-
-### Step 1: Selecting and Changing Text
-
-To change the page, you first have to grab the element you want to change.
+`document.querySelector` takes the **same selectors as CSS** and returns the first match:
 
 ```html
-<h1 id="title">Hello World</h1>
-<p class="desc">Learning DOM</p>
+<style>.hot { color: #b3261e; }</style>
+<h2 id="special">Loading...</h2>
+<p class="note">Fresh every morning</p>
 
 <script>
-  // 1. Select by ID
-  const title = document.getElementById("title");
-  
-  // 2. Select by CSS Selector (most flexible)
-  const desc = document.querySelector(".desc");
-  
-  // 3. Change the text content
-  title.textContent = "Hello JavaScript!";
-  
-  // 4. Change the CSS styles
-  desc.style.color = "blue";
+  const special = document.querySelector("#special");
+  special.textContent = "Ginger tea";     // change the text
+  special.classList.add("hot");           // add a class (CSS does the colour)
+
+  document.querySelector(".note").style.fontStyle = "italic";
 </script>
 ```
 
-### Step 2: Creating and Appending Elements
+> [!mistake]
+> Using `innerHTML` with text a user typed. `el.innerHTML = userText` lets someone sneak in their own HTML and scripts (an XSS attack). For text, always use `textContent`.
 
-You can build entirely new HTML elements from scratch and inject them into the page.
+### Lab 6.3 — Build Elements from Data
+
+Real pages are built from data. Here the menu comes from an array:
 
 ```html
-<ul id="list"></ul>
-
+<ul id="menu"></ul>
 <script>
-  const list = document.getElementById("list");
-  
-  // 1. Create a new element in memory
-  const newItem = document.createElement("li");
-  
-  // 2. Customize it
-  newItem.textContent = "I was created by JS!";
-  newItem.className = "list-item";
-  
-  // 3. Append it to the page
-  list.appendChild(newItem);
+  const items = ["Masala tea", "Filter coffee", "Medu vada"];
+  const menu = document.querySelector("#menu");
+
+  for (const name of items) {
+    const li = document.createElement("li");   // 1. make
+    li.textContent = name;                     // 2. fill
+    menu.append(li);                           // 3. put on the page
+  }
 </script>
 ```
 
-### Step 3: Handling Clicks (Events)
+> [!ivlothaan]
+> Find with `querySelector("css selector")`. Change with `textContent` and `classList`. Make new ones with `createElement` + `append`. That's how every website changes itself.
 
-JavaScript can listen for user interactions like clicks, typing, and hovering.
+**→ Challenge: Change Today's Special**
+
+**→ Challenge: Build the Menu from Data**
+
+---
+
+## Chapter 7 — Events: When Something Happens
+
+> [!story]
+> Finally, the "Order now" button. Kavi wants: click → count goes up. Type a name → submit → the order appears in the list. Code that waits for the user is driven by **events**.
+
+**What you will learn in this chapter:**
+
+| Kavi's kadai | JavaScript idea | Lab |
+|---|---|---|
+| The shop bell | `addEventListener("click")` | 7.1 |
+| Writing the order down | `input` and `submit` events | 7.2 |
+
+### Lab 7.1 — Click
+
+Click the button in the preview:
 
 ```html
-<button id="myBtn">Click me: 0</button>
+<p>Teas sold today: <span id="count">0</span></p>
+<button id="add">+1 tea</button>
 
 <script>
-  const btn = document.getElementById("myBtn");
-  let clicks = 0;
-  
-  // Add an event listener
-  btn.addEventListener("click", function() {
-    clicks++;
-    btn.textContent = `Click me: ${clicks}`;
+  let count = 0;
+  const shown = document.querySelector("#count");
+
+  document.querySelector("#add").addEventListener("click", () => {
+    count++;                        // 1. change the data
+    shown.textContent = count;      // 2. show it
   });
 </script>
 ```
 
-### Step 4: Putting it all together
+> [!analogy] The shop bell
+> `addEventListener` is like telling Kavi: "**when** the bell rings, go to the counter". He doesn't stand at the counter all day. He waits, and reacts when it happens.
 
-Let's combine these concepts into a simple feature: A button that adds items to a list.
+### Lab 7.2 — Typing and Submitting
 
 ```html
-<input type="text" id="itemInput" placeholder="New item...">
-<button id="addBtn">Add to List</button>
-<ul id="myList"></ul>
+<form id="order">
+  <label for="name">Name</label>
+  <input id="name">
+  <button>Order</button>
+</form>
+<p id="hello"></p>
+<ul id="orders"></ul>
 
 <script>
-  const input = document.getElementById("itemInput");
-  const addBtn = document.getElementById("addBtn");
-  const myList = document.getElementById("myList");
-  
-  addBtn.addEventListener("click", function() {
-    const text = input.value;
-    if (text === "") return; // Guard clause against empty items
-    
-    // Create new list item
+  const input = document.querySelector("#name");
+
+  input.addEventListener("input", () => {          // every key press
+    document.querySelector("#hello").textContent = "Hi " + input.value;
+  });
+
+  document.querySelector("#order").addEventListener("submit", (event) => {
+    event.preventDefault();                        // don't reload the page!
     const li = document.createElement("li");
-    li.textContent = text;
-    
-    // Append to list
-    myList.appendChild(li);
-    
-    // Clear input
+    li.textContent = input.value;
+    document.querySelector("#orders").append(li);
     input.value = "";
   });
 </script>
 ```
 
+> [!mistake]
+> Forgetting `event.preventDefault()` in a submit handler. The form reloads the page, your new list item flashes for a moment and disappears.
+
+> [!ivlothaan]
+> `element.addEventListener("click", () => { ... })`. Change the data, then update the page. For forms: listen to `submit`, call `preventDefault()` first.
+
+**→ Challenge: Tea Counter**
+
+**→ Challenge: Take the Order**
+
 ---
 
-## Chapter 8 — Error Handling & Defensive Programming
+## Chapter 8 — Waiting: Async and Fetch
 
-Real applications fail. How you handle failure defines your app's reliability.
+> [!story]
+> The menu now lives on a server, so Kavi can change it from his phone. But asking a server takes time, maybe a second, maybe it fails. JavaScript must **wait without freezing** the page.
+
+**What you will learn in this chapter:**
+
+| Kavi's kadai | JavaScript idea | Lab |
+|---|---|---|
+| "I'll bring your tea in 2 minutes" | `setTimeout`, promises | 8.1 |
+| Waiting nicely | `async` / `await` | 8.2 |
+| Asking the server | `fetch` + `try/catch` | 8.3 |
+
+### Lab 8.1 — Later, Not Now
 
 ```js
-// ── Basic try/catch/finally ──────────────────────────────
-function parseJSON(str) {
+console.log("1. Order taken");
+setTimeout(() => console.log("3. Tea is ready!"), 1000);   // runs after 1 second
+console.log("2. Next customer, please");
+```
+
+The tea comes **after** "next customer". JavaScript doesn't stand and wait; it carries on and comes back later.
+
+A **promise** is a token: "your tea is coming". It either **resolves** (here's your tea) or **rejects** (sorry, no milk).
+
+### Lab 8.2 — `async` / `await`
+
+```js
+function makeTea() {
+  return new Promise(resolve => setTimeout(() => resolve("Masala tea"), 800));
+}
+
+async function serve() {
+  console.log("Making...");
+  const tea = await makeTea();     // wait here, without freezing the page
+  console.log("Here you go:", tea);
+}
+
+serve();
+```
+
+### Lab 8.3 — `fetch` with Error Handling
+
+`fetch(url)` asks a server for data and returns a promise. Real code looks like this:
+
+```js
+async function loadMenu() {
   try {
-    const parsed = JSON.parse(str);    // throws SyntaxError on invalid JSON
-    return { success: true, data: parsed };
-  } catch (error) {
-    // error.name = error type ("SyntaxError", "TypeError", etc.)
-    // error.message = human-readable description
-    return { success: false, error: error.message };
-  } finally {
-    // finally ALWAYS runs — used for cleanup (close connections, hide spinners)
-    console.log("Parsing attempt complete");
+    const res = await fetch("https://jsonplaceholder.typicode.com/todos?_limit=3");
+    if (!res.ok) throw new Error("Server said " + res.status);
+    const items = await res.json();
+    console.log("Got", items.length, "items");
+  } catch (err) {
+    console.log("Could not load the menu:", err.message);   // show a friendly message
   }
 }
 
-console.log(parseJSON('{"name":"Alice","age":28}')); // success
-console.log(parseJSON('invalid json'));               // error
+loadMenu();
+```
 
-// ── Custom Error Types ───────────────────────────────────
-class ValidationError extends Error {
-  constructor(field, message) {
-    super(message);           // calls Error constructor
-    this.name  = "ValidationError";
-    this.field = field;       // custom property
-  }
-}
+> [!mistake]
+> No `try/catch` around `await fetch(...)`. On a bad network the error is unhandled, and the page just sits there, empty, with no message.
 
-class NetworkError extends Error {
-  constructor(status, url) {
-    super(`HTTP ${status} for ${url}`);
-    this.name   = "NetworkError";
-    this.status = status;
-  }
-}
+> [!ivlothaan]
+> Slow things return promises. Put `await` in front of them inside an `async` function. Wrap it in `try/catch` so a failure shows a message instead of a blank page.
 
-function validateEmail(email) {
-  if (!email)                    throw new ValidationError("email", "Email is required");
-  if (!email.includes("@"))      throw new ValidationError("email", "Invalid email format");
-  if (email.length > 254)        throw new ValidationError("email", "Email too long");
-  return email.toLowerCase().trim();
+**→ Challenge: Load the Menu**
+
+---
+
+## Chapter 9 — Errors and Saving Data
+
+> [!story]
+> Customers want their cart to still be there when they come back tomorrow. The browser can save data with `localStorage`. But saved data can be missing or broken, and the app must not crash because of it.
+
+**What you will learn in this chapter:**
+
+| Kavi's kadai | JavaScript idea | Lab |
+|---|---|---|
+| A safety net | `try` / `catch`, `throw` | 9.1 |
+| A notebook that stays overnight | `localStorage` + JSON | 9.2 |
+
+### Lab 9.1 — `try` / `catch`
+
+```js
+function parsePrice(text) {
+  const n = Number(text);
+  if (Number.isNaN(n) || n < 0) throw new Error(`"${text}" is not a price`);
+  return n;
 }
 
 try {
-  console.log(validateEmail("alice@example.com"));  // "alice@example.com"
-  console.log(validateEmail("not-an-email"));       // throws
-} catch (error) {
-  if (error instanceof ValidationError) {
-    console.error(`Validation failed for field "${error.field}": ${error.message}`);
-  } else {
-    throw error; // re-throw unexpected errors — don't swallow them silently
+  console.log(parsePrice("12"));
+  console.log(parsePrice("twelve"));   // throws
+  console.log("never printed");
+} catch (err) {
+  console.log("Problem:", err.message);
+}
+```
+
+### Lab 9.2 — `localStorage`
+
+`localStorage` keeps **text** in the browser, even after it is closed. Store objects as JSON:
+
+```js
+const cart = ["Masala tea", "Vada"];
+localStorage.setItem("cart", JSON.stringify(cart));     // save
+
+const saved = localStorage.getItem("cart");             // load (text, or null)
+console.log(JSON.parse(saved));
+```
+
+> [!mistake]
+> Trusting saved data. If nothing was saved, `getItem` returns `null`. If an old version saved something else, `JSON.parse` can throw. Always have a fallback, like an empty cart.
+
+> [!ivlothaan]
+> `try { risky } catch (err) { fallback }`. Save with `localStorage.setItem(key, JSON.stringify(data))`, load with `JSON.parse(localStorage.getItem(key))`, and guard it.
+
+**→ Challenge: Spot the Bug: The Broken Cart**
+
+---
+
+## Chapter 10 — Project: Kavi's Order App
+
+> [!story] Opening day, part 3
+> The page has structure (HTML) and style (CSS). Now it gets a brain. Customers tap menu items, see their cart and the total, and can clear it.
+
+**What you will learn in this chapter:**
+
+| Kavi's kadai | JavaScript idea | Lab |
+|---|---|---|
+| One notebook, one truth | data first, then draw the page | 10.1 |
+| Build the app | everything from Chapters 1–9 | Project |
+
+### Lab 10.1 — Data First, Then Draw
+
+The professional pattern: keep the data in **one array**, and write **one function** that draws the page from it. Every click changes the data and calls that function.
+
+```html
+<button id="tea">Masala tea ₹12</button>
+<ul id="cart"></ul>
+<p>Total: ₹<span id="total">0</span></p>
+
+<script>
+  const cart = [];                                       // 1. the data
+
+  function render() {                                    // 2. data → page
+    const list = document.querySelector("#cart");
+    list.innerHTML = "";
+    for (const item of cart) {
+      const li = document.createElement("li");
+      li.textContent = item.name;
+      list.append(li);
+    }
+    const sum = cart.reduce((s, item) => s + item.price, 0);
+    document.querySelector("#total").textContent = sum;
   }
-}
 
-// ── Defensive Programming Patterns ──────────────────────
-// Guard clauses — return early instead of deep nesting
-function processOrder(order) {
-  if (!order)          return { error: "No order provided" };
-  if (!order.items)    return { error: "Order has no items" };
-  if (order.items.length === 0) return { error: "Order is empty" };
-  if (!order.userId)   return { error: "No user associated" };
-
-  // Happy path — only reached if all guards pass
-  const total = order.items.reduce((sum, item) => sum + item.price * item.qty, 0);
-  return { success: true, total, itemCount: order.items.length };
-}
-
-console.log(processOrder(null));                        // { error: "No order provided" }
-console.log(processOrder({ items: [], userId: 1 }));    // { error: "Order is empty" }
-console.log(processOrder({
-  userId: 1,
-  items: [{ price: 10, qty: 2 }, { price: 5, qty: 3 }]
-})); // { success: true, total: 35, itemCount: 2 }
+  document.querySelector("#tea").addEventListener("click", () => {
+    cart.push({ name: "Masala tea", price: 12 });        // 3. change data, redraw
+    render();
+  });
+</script>
 ```
+
+> [!tip]
+> This "data → render" idea is exactly what React does for you. Learn it by hand here, and React will feel obvious. It's also how you check AI-written code: is there one source of truth, or is the data scattered across the page?
+
+### Final Project — Kavi's Order App
+
+Use `data-name` and `data-price` on each menu button (`btn.dataset.name`) so **one** listener works for every item. Add a **Clear** button too.
+
+> [!ivlothaan]
+> Data in an array, one `render()` function, events that change the data and call render. You just built the core of every web app. Next stop: React.
+
+**→ Challenge: Kavi's Order App**
 
 ---
 
-## Chapter 9 — Modern ES6+ Features You'll Use Daily
-
-### Modules (import/export)
-
-> ⚠️ **Browser compatibility note:** `import`/`export` require either:
-> - A `<script type="module">` tag in HTML, OR
-> - A build tool like **Vite** or **webpack** (which is how React projects work)
->
-> Copy-pasting these examples into a plain `<script>` tag gives `Unexpected token 'export'`. In this course the live preview runs as a regular script, so module syntax won't execute — but you'll use it constantly once you set up a real project.
-
-```js
-// math.js — named exports
-export const PI = 3.14159;
-export function add(a, b) { return a + b; }
-export function multiply(a, b) { return a * b; }
-export default class Calculator { /* ... */ } // one default export per file
-
-// main.js — imports
-import Calculator, { PI, add, multiply } from "./math.js";
-import * as MathUtils from "./math.js"; // import everything as namespace
-console.log(add(2, 3));        // 5
-console.log(MathUtils.PI);     // 3.14159
-```
-
-### Destructuring Patterns
-
-```js
-// Rename + defaults in function params (extremely common in React)
-function Button({ label, onClick, variant = "primary", disabled = false }) {
-  console.log(label, variant, disabled);
-}
-
-// Object shorthand
-const x = 10, y = 20;
-const point = { x, y };  // same as { x: x, y: y }
-console.log(point);       // { x: 10, y: 20 }
-
-// Dynamic property names
-const fieldName = "email";
-const config = {
-  [fieldName]: "user@example.com",         // computed key
-  [`validate_${fieldName}`]: true           // computed key with template
-};
-console.log(config); // { email: "user@example.com", validate_email: true }
-```
-
-### Optional Chaining & Nullish Coalescing
-
-```js
-// Optional chaining (?.) — safe navigation through null/undefined
-const user = {
-  name: "Bob",
-  address: { city: "Berlin" },
-  getAge: () => 30
-};
-
-console.log(user?.name);              // "Bob"
-console.log(user?.address?.zip);      // undefined (no error!)
-console.log(user?.phone?.number);     // undefined (no error!)
-console.log(user?.getAge?.());        // 30
-console.log(user?.nonExistent?.());   // undefined (no error!)
-
-// Nullish coalescing (??) — default only for null/undefined
-// Different from || which also triggers for 0, "", false!
-const userAge  = 0;
-console.log(userAge || "Unknown");   // "Unknown" — BAD! 0 is a valid age
-console.log(userAge ?? "Unknown");   // 0 — CORRECT! only null/undefined triggers ??
-
-// Combining ?. with ??
-const displayName = user?.profile?.displayName ?? user?.name ?? "Anonymous";
-console.log(displayName); // "Bob" (profile.displayName is undefined, falls back to name)
-```
-
-### Iterators and Generators
-
-```js
-// Spread and rest with objects
-const defaults = { theme: "dark", language: "en", fontSize: 14 };
-const userPrefs = { fontSize: 18, showSidebar: true };
-
-// Merge objects (later properties override earlier)
-const finalConfig = { ...defaults, ...userPrefs };
-console.log(finalConfig);
-// { theme: "dark", language: "en", fontSize: 18, showSidebar: true }
-
-// for...of — iterate any iterable (arrays, strings, Maps, Sets)
-const colors = ["red", "green", "blue"];
-for (const color of colors) {
-  console.log(color);
-}
-
-// for...of with destructuring + entries()
-for (const [index, color] of colors.entries()) {
-  console.log(`${index}: ${color}`);
-}
-
-
-```
-
 ---
 
-## Chapter 9B — The Event Loop (How JavaScript Really Works)
+## Chapter 11 — The Event Loop (How JavaScript Really Works)
+
+> [!story] Going deeper
+> Kavi's app works. The chapters from here explain **how JavaScript really works** underneath: the event loop, performance tricks and patterns that senior developers and interviewers care about. Take them one at a time, after the project.
 
 This is the most asked JavaScript interview question at senior level. If you don't understand the event loop, async code feels like magic and bugs feel random.
 
@@ -1193,7 +746,7 @@ console.log("Step 2: sync code ends");
 
 ---
 
-## Chapter 9C — Debounce & Throttle (Performance Patterns)
+## Chapter 12 — Debounce & Throttle (Performance Patterns)
 
 These two patterns appear in nearly every production codebase. Search bars, autocomplete, scroll handlers, resize listeners, button click protection — all use one of these.
 
@@ -1318,7 +871,7 @@ const interval = setInterval(() => {
 
 ---
 
-## Chapter 9D — Web Storage (localStorage, sessionStorage, Cookies)
+## Chapter 13 — Web Storage (localStorage, sessionStorage, Cookies)
 
 Every web application stores data in the browser — user preferences, auth tokens, shopping carts, cached API responses. There are three ways to do it, each with different lifetimes and purposes.
 
@@ -1443,7 +996,7 @@ console.log("Logged in?", Auth.isLoggedIn());   // false
 
 ---
 
-## Chapter 9E — Intersection Observer (Lazy Loading & Infinite Scroll)
+## Chapter 14 — Intersection Observer (Lazy Loading & Infinite Scroll)
 
 The Intersection Observer API tells you when an element enters or leaves the viewport. Without it, you'd have to listen to scroll events and do expensive `getBoundingClientRect()` calls on every scroll — killing performance.
 
@@ -1555,7 +1108,7 @@ document.getElementById("demo-text").textContent = "Scroll the preview pane up a
 
 ---
 
-## Chapter 9F — Regular Expressions (Pattern Matching)
+## Chapter 15 — Regular Expressions (Pattern Matching)
 
 Regular expressions (RegEx) are patterns for matching, searching, and replacing text. They appear in form validation, URL parsing, data transformation, and log analysis.
 
@@ -1648,7 +1201,7 @@ console.log(groups); // { year: "2026", month: "07", day: "04" }
 
 ---
 
-## Chapter 9G — requestAnimationFrame (Smooth Animations)
+## Chapter 16 — requestAnimationFrame (Smooth Animations)
 
 `requestAnimationFrame` (rAF) is how browsers tell you: "I'm about to paint the next frame — run your animation code NOW so it's ready." It syncs your JavaScript with the browser's ~60fps rendering cycle.
 
@@ -1758,7 +1311,7 @@ animateCounter(42847, 2000, document.getElementById("counter"));
 
 ---
 
-## Chapter 9H — Memory Leaks & Garbage Collection (Expert Level)
+## Chapter 17 — Memory Leaks & Garbage Collection (Expert Level)
 
 JavaScript automatically manages memory, cleaning up objects when they are no longer needed (Garbage Collection). However, if you accidentally keep a *reference* to an object, the garbage collector can't free it. This is a **Memory Leak**.
 
@@ -1811,7 +1364,7 @@ function startPolling() {
 
 ---
 
-## Chapter 9I — WeakMap & WeakSet (Memory-Safe Data)
+## Chapter 18 — WeakMap & WeakSet (Memory-Safe Data)
 
 If you need to associate data with an object (like caching results or storing private data) without causing a memory leak, use `WeakMap` or `WeakSet`.
 
@@ -1870,7 +1423,7 @@ console.log(myAccount.balance);      // undefined (it's safe!)
 
 ---
 
-## Chapter 9J — Design Patterns (Module, Factory, Observer)
+## Chapter 19 — Design Patterns (Module, Factory, Observer)
 
 Design patterns are proven templates for writing maintainable code. Senior developers use them daily.
 
@@ -1950,7 +1503,7 @@ bus.emit("userLogin", "Alice"); // Triggers both callbacks instantly!
 
 ---
 
-## Chapter 9K — Proxy & Reflect (Metaprogramming)
+## Chapter 20 — Proxy & Reflect (Metaprogramming)
 
 The `Proxy` object lets you intercept and redefine fundamental operations (like reading a property, writing to it, or calling a function). It's the "magic" behind libraries like Vue 3 and MobX.
 
@@ -2007,119 +1560,7 @@ const smartObject = new Proxy({ a: 1 }, {
 
 ---
 
-## Chapter 10 — Real Project: To-Do List App
-
-
-Let's build a real application by combining everything from this course: DOM manipulation, events, arrays, and styling. We will build a Task Manager incrementally.
-
-```html
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <title>Task Manager</title>
-  <style>
-    body { font-family: sans-serif; background: #0a0c10; color: #e7eaf0; padding: 20px; }
-    .container { max-width: 400px; margin: 0 auto; background: #141922; padding: 20px; border-radius: 8px; }
-    .flex { display: flex; gap: 10px; margin-bottom: 20px; }
-    input { flex: 1; padding: 10px; border-radius: 4px; border: 1px solid #333; background: #222; color: white; }
-    button { padding: 10px 15px; background: #5fa8ff; border: none; border-radius: 4px; font-weight: bold; cursor: pointer; }
-    ul { list-style: none; padding: 0; }
-    li { display: flex; justify-content: space-between; padding: 10px; background: #222; margin-bottom: 5px; border-radius: 4px; }
-    li.done { text-decoration: line-through; opacity: 0.6; }
-    .del-btn { background: #ff6b6b; padding: 5px 10px; color: white; border: none; border-radius: 4px; cursor: pointer; }
-  </style>
-</head>
-<body>
-
-<div class="container">
-  <h2>Task Manager</h2>
-  <div class="flex">
-    <input type="text" id="taskInput" placeholder="Add a new task...">
-    <button id="addBtn">Add</button>
-  </div>
-  <ul id="taskList"></ul>
-</div>
-
-<script>
-  // 1. App State
-  let tasks = [];
-  let nextId = 1;
-
-  // 2. DOM Elements
-  const input = document.getElementById("taskInput");
-  const addBtn = document.getElementById("addBtn");
-  const taskList = document.getElementById("taskList");
-
-  // 3. Render Function (Updates the DOM based on state)
-  function render() {
-    taskList.innerHTML = ""; // Clear existing list
-    
-    tasks.forEach(task => {
-      const li = document.createElement("li");
-      if (task.done) li.classList.add("done");
-      
-      const span = document.createElement("span");
-      span.textContent = task.text;
-      
-      const actions = document.createElement("div");
-      
-      const toggleBtn = document.createElement("button");
-      toggleBtn.textContent = task.done ? "Undo" : "Done";
-      toggleBtn.style.marginRight = "5px";
-      toggleBtn.onclick = () => {
-        task.done = !task.done;
-        render(); // Re-render when state changes
-      };
-      
-      const delBtn = document.createElement("button");
-      delBtn.textContent = "Delete";
-      delBtn.className = "del-btn";
-      delBtn.onclick = () => {
-        tasks = tasks.filter(t => t.id !== task.id);
-        render(); // Re-render when state changes
-      };
-      
-      actions.appendChild(toggleBtn);
-      actions.appendChild(delBtn);
-      
-      li.appendChild(span);
-      li.appendChild(actions);
-      taskList.appendChild(li);
-    });
-  }
-
-  // 4. Event Listeners
-  addBtn.addEventListener("click", () => {
-    const text = input.value.trim();
-    if (!text) return;
-    
-    tasks.push({ id: nextId++, text, done: false });
-    input.value = "";
-    render();
-  });
-  
-  // Allow pressing Enter
-  input.addEventListener("keydown", (e) => {
-    if (e.key === "Enter") addBtn.click();
-  });
-
-  // Initial render
-  render();
-</script>
-
-</body>
-</html>
-```
-
-### Why this structure?
-Notice how we separated the **State** (`tasks` array) from the **Render logic** (updating the DOM). Every time the state changes (adding, deleting, toggling), we simply update the array and call `render()` to sync the DOM. This pattern is exactly how modern frameworks like React work under the hood!
-
----
-
----
-
-## Chapter 10B — What Is a Backend? (The Bridge)
+## Chapter 21 — What Is a Backend? (The Bridge)
 
 You've learned JavaScript in the browser. But JavaScript also runs on the **server** — a computer that receives requests from your browser and sends back data. This is called the **backend** (or server-side).
 
@@ -2185,20 +1626,3 @@ After completing TypeScript and React, you'll choose a backend language:
 > **Good news:** Everything you've learned about variables, functions, arrays, async/await, and error handling applies directly to backend development. The patterns are the same — only the environment changes.
 
 ---
-
-## Chapter 11 — What You've Mastered
-
-In this course you went from zero to building real JavaScript applications. You now know:
-
-- ✅ Variables with `const`/`let` and why `var` is avoided
-- ✅ All 7 primitive types and the falsy values
-- ✅ Every function syntax including arrow functions and closures
-- ✅ The Big 5 array methods: `map`, `filter`, `reduce`, `find`, `some`/`every`
-- ✅ Object destructuring, spread, and optional chaining
-- ✅ Promises and `async/await` for asynchronous programming
-- ✅ DOM manipulation with `getElementById`, `querySelector`, `createElement`
-- ✅ Event delegation — one listener instead of many
-- ✅ Error handling with `try/catch` and custom Error classes
-- ✅ Modern ES6+ features used in every professional codebase
-
-**What's next?** With JavaScript mastered, you're ready for **React** — the library that takes these fundamentals and uses them to build complex UIs with components and state management.

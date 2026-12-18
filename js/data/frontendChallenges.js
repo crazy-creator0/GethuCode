@@ -380,5 +380,254 @@ export const FRONTEND_CHALLENGES = [
     ],
     hints: ['Go down the checklist one rule at a time and watch the preview.', 'Copy patterns from the earlier exercises: the card, the grid, the media query.'],
     explanation: 'Variables, border-box, readable text, a flex header, a mobile-first grid, cards and a smooth button: every idea from the CSS track in one page.'
+  },
+  // ── JavaScript Chapter 1 ──
+  {
+    id: 'js-c1-greet', track: 'jscore', type: 'code', difficulty: 'easy', concepts: ['strings', 'template literals', 'return'],
+    title: 'Vanakkam, Customer',
+    whyMatters: 'Building text from values is the first thing every app does: greetings, labels, messages.',
+    prompt: 'Finish `greet(name)` so it **returns** a greeting like `Vanakkam, Mani!`. Use a template literal with backticks.',
+    functionSignature: 'function greet(name)',
+    starterCode: 'function greet(name) {\n  // return `Vanakkam, ...!`\n}',
+    solutionCode: 'function greet(name) {\n  return `Vanakkam, ${name}!`;\n}',
+    testCases: [
+      { input: ['Mani'], expected: 'Vanakkam, Mani!', description: 'greet("Mani")' },
+      { input: ['Divya'], expected: 'Vanakkam, Divya!', description: 'greet("Divya")' }
+    ],
+    hints: ['Backticks let you put values inside text: `` `Hi, ${name}` ``.', 'Don\'t forget `return`, and the `!` at the end.'],
+    explanation: 'A template literal (backticks) drops the value of `name` into the text at `${name}`. `return` hands the finished text back to whoever called the function.'
+  },
+  {
+    id: 'js-c1-bill', track: 'jscore', type: 'code', difficulty: 'easy', concepts: ['numbers', 'const', 'arithmetic'],
+    title: 'Kavi\'s First Bill',
+    whyMatters: 'Prices, totals and taxes: simple maths on variables is in every shop, bank and game.',
+    prompt: 'A glass of tea costs `price` rupees. Return the bill for `glasses` glasses **plus a ₹5 parcel charge** if `parcel` is `true`.',
+    functionSignature: 'function bill(price, glasses, parcel)',
+    starterCode: 'function bill(price, glasses, parcel) {\n  const total = price * glasses;\n  // add 5 when parcel is true\n  return total;\n}',
+    solutionCode: 'function bill(price, glasses, parcel) {\n  const total = price * glasses;\n  return parcel ? total + 5 : total;\n}',
+    testCases: [
+      { input: [12, 2, false], expected: 24, description: '2 teas at ₹12, no parcel' },
+      { input: [12, 2, true], expected: 29, description: '2 teas at ₹12, parcel' },
+      { input: [15, 1, true], expected: 20, description: '1 coffee at ₹15, parcel' }
+    ],
+    hints: ['`if (parcel) { ... }` or the short form `parcel ? a : b`.'],
+    explanation: '`price * glasses` is the tea cost. When parcel is true we add 5. The ternary `parcel ? total + 5 : total` says "if parcel, this, else that".'
+  },
+  // ── JavaScript Chapter 2 ──
+  {
+    id: 'js-c2-open', track: 'jscore', type: 'code', difficulty: 'easy', concepts: ['if', 'comparison', '&&'],
+    title: 'Is the Kadai Open?',
+    whyMatters: 'Every app makes decisions: is the user logged in, is the shop open, is the cart empty.',
+    prompt: 'The kadai opens at 6 and closes at 22 (10 PM). Return `"Open"` if `hour` is from 6 up to (not including) 22, else `"Closed"`.',
+    functionSignature: 'function status(hour)',
+    starterCode: 'function status(hour) {\n  // use if / else\n}',
+    solutionCode: 'function status(hour) {\n  if (hour >= 6 && hour < 22) {\n    return "Open";\n  }\n  return "Closed";\n}',
+    testCases: [
+      { input: [6], expected: 'Open', description: '6 AM' },
+      { input: [21], expected: 'Open', description: '9 PM' },
+      { input: [22], expected: 'Closed', description: '10 PM' },
+      { input: [3], expected: 'Closed', description: '3 AM' }
+    ],
+    hints: ['Both must be true: `hour >= 6 && hour < 22`.'],
+    explanation: '`&&` means "and": the hour must be at least 6 **and** less than 22. Otherwise the function falls through to "Closed".'
+  },
+  {
+    id: 'js-c2-bug', track: 'jscore', type: 'code', difficulty: 'medium', concepts: ['type coercion', 'Number()', 'debugging'],
+    title: 'Spot the Bug: 2 + 3 = 23?',
+    whyMatters: 'Values from input boxes are always text. This bug shows up in real forms all the time, including AI-written ones.',
+    prompt: 'Mani ordered `"2"` teas and `"3"` coffees (typed into a form, so they are **strings**). The function says the total is `"23"` glasses. Fix it so it returns the number `5`.',
+    functionSignature: 'function totalGlasses(teas, coffees)',
+    starterCode: 'function totalGlasses(teas, coffees) {\n  return teas + coffees;\n}',
+    solutionCode: 'function totalGlasses(teas, coffees) {\n  return Number(teas) + Number(coffees);\n}',
+    testCases: [
+      { input: ['2', '3'], expected: 5, description: '"2" + "3" glasses' },
+      { input: ['10', '0'], expected: 10, description: '"10" + "0" glasses' },
+      { input: [1, '4'], expected: 5, description: '1 + "4" glasses' }
+    ],
+    hints: ['`+` with text glues the text together: "2" + "3" = "23".', 'Turn each into a number first with `Number(...)`.'],
+    explanation: 'With strings, `+` joins text. `Number("2")` converts text to a number, so the `+` adds instead of joining.'
+  },
+  // ── JavaScript Chapter 3 ──
+  {
+    id: 'js-c3-discount', track: 'jscore', type: 'code', difficulty: 'easy', concepts: ['functions', 'default parameters', 'arrow functions'],
+    title: 'Morning Discount',
+    whyMatters: 'Small, reusable functions with sensible defaults are how clean code is built.',
+    prompt: 'Write an **arrow function** `discounted` that takes a `price` and a `percent` (default `10`) and returns the price after the discount, rounded to a whole rupee with `Math.round`.',
+    functionSignature: 'const discounted = (price, percent = 10) =>',
+    starterCode: 'const discounted = (price, percent = 10) => {\n  // return the price after the discount\n};',
+    solutionCode: 'const discounted = (price, percent = 10) => {\n  return Math.round(price - price * percent / 100);\n};',
+    testCases: [
+      { input: [100], expected: 90, description: 'discounted(100) uses the 10% default' },
+      { input: [100, 25], expected: 75, description: 'discounted(100, 25)' },
+      { input: [15, 10], expected: 14, description: 'discounted(15, 10) is rounded' }
+    ],
+    hints: ['Discount amount = `price * percent / 100`.', 'Wrap the result in `Math.round(...)`.'],
+    explanation: '`percent = 10` is a default: used when the caller leaves it out. The arrow function returns the price minus the discount, rounded.'
+  },
+  // ── JavaScript Chapter 4 ──
+  {
+    id: 'js-c4-cheap', track: 'jscore', type: 'code', difficulty: 'easy', concepts: ['arrays', 'filter', 'map'],
+    title: 'Under ₹15',
+    whyMatters: 'filter and map are how every list on every website is prepared: search results, carts, feeds.',
+    prompt: 'Given a menu (an array of `{ name, price }`), return the **names** of items that cost **₹15 or less**, in the same order.',
+    functionSignature: 'function cheapItems(menu)',
+    starterCode: 'function cheapItems(menu) {\n  // filter, then map to names\n}',
+    solutionCode: 'function cheapItems(menu) {\n  return menu.filter(item => item.price <= 15).map(item => item.name);\n}',
+    testCases: [
+      { input: [[{ name: 'Masala tea', price: 12 }, { name: 'Badam milk', price: 25 }, { name: 'Filter coffee', price: 15 }]], expected: ['Masala tea', 'Filter coffee'], description: 'Two cheap items' },
+      { input: [[{ name: 'Rose milk', price: 30 }]], expected: [], description: 'Nothing cheap' },
+      { input: [[]], expected: [], description: 'Empty menu' }
+    ],
+    hints: ['`menu.filter(item => item.price <= 15)` keeps the cheap ones.', 'Then `.map(item => item.name)` keeps only the names.'],
+    explanation: 'filter keeps the items that pass the test. map turns each kept item into just its name.'
+  },
+  {
+    id: 'js-c4-sales', track: 'jscore', type: 'code', difficulty: 'medium', concepts: ['loops', 'reduce'],
+    title: 'Day\'s Sales',
+    whyMatters: 'Adding up a list is the heart of every report, invoice and dashboard.',
+    prompt: 'Each sale is a number of rupees. Return the **total** of the day\'s sales. An empty day is `0`.',
+    functionSignature: 'function dayTotal(sales)',
+    starterCode: 'function dayTotal(sales) {\n  let total = 0;\n  // add every sale\n  return total;\n}',
+    solutionCode: 'function dayTotal(sales) {\n  let total = 0;\n  for (const s of sales) {\n    total += s;\n  }\n  return total;\n}',
+    testCases: [
+      { input: [[12, 15, 10]], expected: 37, description: 'Three sales' },
+      { input: [[]], expected: 0, description: 'No sales' },
+      { input: [[100]], expected: 100, description: 'One sale' }
+    ],
+    hints: ['`for (const s of sales) { total += s; }`', 'Or in one line: `sales.reduce((sum, s) => sum + s, 0)`.'],
+    explanation: 'Start at 0 and add each sale. `for...of` walks the array; `reduce` does the same in one expression.'
+  },
+  // ── JavaScript Chapter 5 ──
+  {
+    id: 'js-c5-order', track: 'jscore', type: 'code', difficulty: 'medium', concepts: ['objects', 'destructuring', 'template literals'],
+    title: 'Order Slip',
+    whyMatters: 'Apps pass data around as objects. Pulling values out and formatting them is daily work.',
+    prompt: 'An order looks like `{ item: "Masala tea", qty: 2, price: 12 }`. Return the slip text `2 × Masala tea = ₹24`. Use destructuring to pull out the values.',
+    functionSignature: 'function slip(order)',
+    starterCode: 'function slip(order) {\n  const { item, qty, price } = order;\n  // return "2 × Masala tea = ₹24"\n}',
+    solutionCode: 'function slip(order) {\n  const { item, qty, price } = order;\n  return `${qty} × ${item} = ₹${qty * price}`;\n}',
+    testCases: [
+      { input: [{ item: 'Masala tea', qty: 2, price: 12 }], expected: '2 × Masala tea = ₹24', description: '2 masala teas' },
+      { input: [{ item: 'Medu vada', qty: 3, price: 10 }], expected: '3 × Medu vada = ₹30', description: '3 vadas' }
+    ],
+    hints: ['The × and ₹ signs are just characters: copy them from the prompt.', '`${qty * price}` works inside a template literal.'],
+    explanation: '`const { item, qty, price } = order` makes three variables from the object\'s properties. A template literal builds the slip.'
+  },
+  // ── JavaScript Chapter 6 ──
+  {
+    id: 'js-c6-special', track: 'jscore', type: 'dom-code', difficulty: 'easy', concepts: ['querySelector', 'textContent', 'classList'],
+    title: 'Change Today\'s Special',
+    whyMatters: 'Changing the page from JavaScript is what makes websites interactive. Every framework does exactly this underneath.',
+    prompt: 'The page has `<h2 id="special">Loading...</h2>`. With JavaScript:\n- set its text to `Ginger tea`\n- add the class `hot` to it',
+    html: '<style>.hot{color:#b3261e}</style>\n<h1>Kavi Tea Kadai</h1>\n<p>Today\'s special:</p>\n<h2 id="special">Loading...</h2>',
+    starterCode: 'const special = document.querySelector("#special");\n// change the text, then add the class "hot"\n',
+    solutionCode: 'const special = document.querySelector("#special");\nspecial.textContent = "Ginger tea";\nspecial.classList.add("hot");\n',
+    testCases: [
+      T('The special says "Ginger tea"', [{ type: 'text', selector: '#special', value: 'Ginger tea' }, { type: 'notText', selector: '#special', value: 'Loading' }]),
+      T('It has the class "hot"', [{ type: 'exists', selector: '#special.hot' }])
+    ],
+    hints: ['`special.textContent = "Ginger tea";`', '`special.classList.add("hot");`'],
+    explanation: 'querySelector finds the element. textContent replaces its text. classList.add adds a class, so the CSS for `.hot` applies.'
+  },
+  {
+    id: 'js-c6-list', track: 'jscore', type: 'dom-code', difficulty: 'medium', concepts: ['createElement', 'append', 'loops'],
+    title: 'Build the Menu from Data',
+    whyMatters: 'Real pages are built from data (from a server or a database). This is that, in five lines.',
+    prompt: 'The menu is in an array. For **each** item, create an `<li>` with the item\'s name and add it to `<ul id="menu">`.',
+    html: '<h2>Menu</h2>\n<ul id="menu"></ul>',
+    starterCode: 'const items = ["Masala tea", "Filter coffee", "Medu vada"];\nconst menu = document.querySelector("#menu");\n// for each item: create an li, set its text, append it\n',
+    solutionCode: 'const items = ["Masala tea", "Filter coffee", "Medu vada"];\nconst menu = document.querySelector("#menu");\nfor (const name of items) {\n  const li = document.createElement("li");\n  li.textContent = name;\n  menu.append(li);\n}\n',
+    testCases: [
+      T('The menu has 3 items', [{ type: 'count', selector: '#menu li', min: 3, max: 3 }]),
+      T('The items come from the array', [{ type: 'text', selector: '#menu li', value: 'Masala tea' }, { type: 'text', selector: '#menu li', value: 'Medu vada' }]),
+      T('Built with createElement (not typed in the HTML)', [{ type: 'source', value: 'createElement' }])
+    ],
+    hints: ['`const li = document.createElement("li");`', '`li.textContent = name; menu.append(li);` inside a `for...of` loop.'],
+    explanation: 'createElement makes a new element in memory, textContent fills it, and append puts it on the page. A loop does it once per item.'
+  },
+  // ── JavaScript Chapter 7 ──
+  {
+    id: 'js-c7-counter', track: 'jscore', type: 'dom-code', difficulty: 'easy', concepts: ['addEventListener', 'click', 'state'],
+    title: 'Tea Counter',
+    whyMatters: 'Click → update a value → show it. That loop is how every like button, cart and game works.',
+    prompt: 'Each click on **+1 tea** must add one to the count shown in `<span id="count">`.',
+    html: '<p>Teas sold today: <span id="count">0</span></p>\n<button id="add">+1 tea</button>',
+    starterCode: 'let count = 0;\nconst button = document.querySelector("#add");\nconst shown = document.querySelector("#count");\n// when the button is clicked: count + 1, then show it\n',
+    solutionCode: 'let count = 0;\nconst button = document.querySelector("#add");\nconst shown = document.querySelector("#count");\nbutton.addEventListener("click", () => {\n  count++;\n  shown.textContent = count;\n});\n',
+    testCases: [
+      T('Starts at 0', [{ type: 'text', selector: '#count', value: '0' }]),
+      T('One click shows 1', [{ type: 'click', selector: '#add' }, { type: 'text', selector: '#count', value: '1' }]),
+      T('Two more clicks show 3', [{ type: 'click', selector: '#add' }, { type: 'click', selector: '#add' }, { type: 'text', selector: '#count', value: '3' }])
+    ],
+    hints: ['`button.addEventListener("click", () => { ... });`', 'Inside: `count++;` then `shown.textContent = count;`'],
+    explanation: 'addEventListener runs your function on every click. The function updates the variable, then writes it to the page.'
+  },
+  {
+    id: 'js-c7-form', track: 'jscore', type: 'dom-code', difficulty: 'medium', concepts: ['submit', 'preventDefault', 'input value'],
+    title: 'Take the Order',
+    whyMatters: 'Forms are how users talk to apps. Handling submit without reloading is the core of every web app.',
+    prompt: 'When the form is submitted:\n- stop the page from reloading (`preventDefault`)\n- add an `<li>` with the typed name to `<ul id="orders">`\n- clear the input',
+    html: '<form id="order">\n  <label for="name">Name</label>\n  <input id="name">\n  <button>Order</button>\n</form>\n<ul id="orders"></ul>',
+    starterCode: 'const form = document.querySelector("#order");\nconst input = document.querySelector("#name");\nconst orders = document.querySelector("#orders");\n\nform.addEventListener("submit", (event) => {\n  // 1. stop the reload  2. add an li  3. clear the input\n});\n',
+    solutionCode: 'const form = document.querySelector("#order");\nconst input = document.querySelector("#name");\nconst orders = document.querySelector("#orders");\n\nform.addEventListener("submit", (event) => {\n  event.preventDefault();\n  const li = document.createElement("li");\n  li.textContent = input.value;\n  orders.append(li);\n  input.value = "";\n});\n',
+    testCases: [
+      T('Submitting "Mani" adds Mani to the list', [{ type: 'type', selector: '#name', value: 'Mani' }, { type: 'submit', selector: '#order' }, { type: 'text', selector: '#orders li', value: 'Mani' }]),
+      T('The page did not reload, and the input is cleared', [{ type: 'source', value: 'preventDefault' }, { type: 'count', selector: '#orders li', min: 1 }, { type: 'value', selector: '#name', value: '' }]),
+      T('A second order adds a second item', [{ type: 'type', selector: '#name', value: 'Divya' }, { type: 'submit', selector: '#order' }, { type: 'count', selector: '#orders li', min: 2 }])
+    ],
+    hints: ['First line inside: `event.preventDefault();`', 'Read the box with `input.value`, then set `input.value = "";`.'],
+    explanation: 'A form submit normally reloads the page. preventDefault stops that so your code can update the list instead.'
+  },
+  // ── JavaScript Chapter 8 ──
+  {
+    id: 'js-c8-menu', track: 'jscore', type: 'code', difficulty: 'medium', concepts: ['async/await', 'promises', 'try/catch'],
+    title: 'Load the Menu',
+    whyMatters: 'Every app waits for data from a server. async/await with error handling is how it is done well.',
+    prompt: '`countItems` gets a function `getMenu` that returns a **Promise** of an array of item names (like `fetch` would). Use `await` to get the array and return how many items there are. If `getMenu` fails, return `0` instead of crashing.',
+    functionSignature: 'async function countItems(getMenu)',
+    starterCode: 'async function countItems(getMenu) {\n  // const items = await getMenu();\n}',
+    solutionCode: 'async function countItems(getMenu) {\n  try {\n    const items = await getMenu();\n    return items.length;\n  } catch (err) {\n    return 0;\n  }\n}',
+    testCases: [
+      { input: [() => Promise.resolve(['Tea', 'Coffee', 'Vada'])], expected: 3, description: 'The server sends 3 items' },
+      { input: [() => new Promise(r => setTimeout(() => r(['Tea']), 50))], expected: 1, description: 'A slow server sends 1 item' },
+      { input: [() => Promise.reject(new Error('No network'))], expected: 0, description: 'The network fails' }
+    ],
+    hints: ['`const items = await getMenu();` waits for the promise.', 'Wrap it in `try { ... } catch (err) { return 0; }`.'],
+    explanation: 'await pauses the function until the promise settles. If it rejects, the error jumps to catch, where we return 0 instead of crashing.'
+  },
+  // ── JavaScript Chapter 9 ──
+  {
+    id: 'js-c9-cart', track: 'jscore', type: 'code', difficulty: 'medium', concepts: ['JSON.parse', 'try/catch', 'defensive code'],
+    title: 'Spot the Bug: The Broken Cart',
+    whyMatters: 'Saved data can be missing or broken. Code that trusts it blindly crashes for real users.',
+    prompt: 'Kavi\'s app saves the cart as JSON text. `readCart(text)` crashes when the text is broken or missing. Fix it: return the parsed array, or an **empty array** if the text is `null` or not valid JSON.',
+    functionSignature: 'function readCart(text)',
+    starterCode: 'function readCart(text) {\n  return JSON.parse(text);\n}',
+    solutionCode: 'function readCart(text) {\n  try {\n    const cart = JSON.parse(text);\n    return Array.isArray(cart) ? cart : [];\n  } catch (err) {\n    return [];\n  }\n}',
+    testCases: [
+      { input: ['["Tea","Vada"]'], expected: ['Tea', 'Vada'], description: 'Good JSON' },
+      { input: ['{oops'], expected: [], description: 'Broken JSON' },
+      { input: [null], expected: [], description: 'Nothing saved yet (null)' }
+    ],
+    hints: ['JSON.parse throws on bad text: wrap it in `try/catch`.', '`JSON.parse(null)` gives `null`, which is not an array. Check with `Array.isArray`.'],
+    explanation: 'try/catch catches the parse error, and Array.isArray makes sure we only return a real list. The app keeps working even with bad saved data.'
+  },
+  // ── JavaScript Chapter 10 ──
+  {
+    id: 'js-c10-project', track: 'jscore', type: 'dom-code', difficulty: 'hard', concepts: ['events', 'DOM', 'arrays', 'objects', 'state'],
+    title: 'Kavi\'s Order App',
+    whyMatters: 'A tiny real app: data, events and the page kept in sync. This is the pattern React and every framework automate.',
+    prompt: 'Final project! Each menu button has `data-name` and `data-price`. When a button is clicked:\n- add an `<li>` with the item name to `<ul id="cart">`\n- update `<span id="total">` with the new total in rupees (just the number)\n\nThe **Clear** button empties the cart and sets the total back to `0`.',
+    html: '<h2>Menu</h2>\n<button class="item" data-name="Masala tea" data-price="12">Masala tea ₹12</button>\n<button class="item" data-name="Filter coffee" data-price="15">Filter coffee ₹15</button>\n<button class="item" data-name="Medu vada" data-price="10">Medu vada ₹10</button>\n<h2>Cart</h2>\n<ul id="cart"></ul>\n<p>Total: ₹<span id="total">0</span></p>\n<button id="clear">Clear</button>',
+    starterCode: 'const cart = [];\nconst list = document.querySelector("#cart");\nconst total = document.querySelector("#total");\n\nfunction render() {\n  // rebuild the list and the total from the cart array\n}\n\n// listen to every .item button, and to #clear\n',
+    solutionCode: 'const cart = [];\nconst list = document.querySelector("#cart");\nconst total = document.querySelector("#total");\n\nfunction render() {\n  list.innerHTML = "";\n  let sum = 0;\n  for (const item of cart) {\n    const li = document.createElement("li");\n    li.textContent = item.name;\n    list.append(li);\n    sum += item.price;\n  }\n  total.textContent = sum;\n}\n\ndocument.querySelectorAll(".item").forEach(btn => {\n  btn.addEventListener("click", () => {\n    cart.push({ name: btn.dataset.name, price: Number(btn.dataset.price) });\n    render();\n  });\n});\n\ndocument.querySelector("#clear").addEventListener("click", () => {\n  cart.length = 0;\n  render();\n});\n',
+    testCases: [
+      T('Clicking Masala tea adds it to the cart', [{ type: 'click', selector: '.item[data-name="Masala tea"]' }, { type: 'text', selector: '#cart li', value: 'Masala tea' }, { type: 'text', selector: '#total', value: '12' }]),
+      T('Adding a vada makes the total 22', [{ type: 'click', selector: '.item[data-name="Medu vada"]' }, { type: 'count', selector: '#cart li', min: 2, max: 2 }, { type: 'text', selector: '#total', value: '22' }]),
+      T('Prices are added as numbers (not "1210")', [{ type: 'notText', selector: '#total', value: '1210' }]),
+      T('Clear empties the cart', [{ type: 'click', selector: '#clear' }, { type: 'count', selector: '#cart li', max: 0 }, { type: 'text', selector: '#total', value: '0' }])
+    ],
+    hints: ['`document.querySelectorAll(".item").forEach(btn => btn.addEventListener("click", ...))`', 'Read the data with `btn.dataset.name` and `Number(btn.dataset.price)`.', 'Keep the cart in the array, and let `render()` rebuild the page from it.'],
+    explanation: 'The cart array is the single source of truth. Every click changes the array, then render() redraws the list and total from it. That is exactly the idea behind React.'
   }
 ];
