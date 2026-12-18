@@ -118,6 +118,26 @@ function accessibleName(doc, el) {
   return !!el.closest('label');
 }
 
+/** Reviewer checks for the CSS on the page (labs refer to the CSS track). */
+function cssIssues(doc, src) {
+  const out = [];
+  const add = function (what, why, lab) { out.push({ what: what, why: why, lab: 'CSS ' + lab }); };
+  const css = Array.prototype.map.call(doc.querySelectorAll('style'), function (st) { return st.textContent; }).join('\n') +
+    Array.prototype.map.call(doc.querySelectorAll('[style]'), function (el) { return el.getAttribute('style'); }).join(';');
+  if (/!\s*important/i.test(css)) add('The CSS uses !important.', 'It wins every fight, so the next change needs another !important. Fix the selector instead.', 'Lab 5.3');
+  const rules = allRules(doc);
+  const killsOutline = rules.some(function (r) {
+    const o = String(r.style.getPropertyValue('outline-style') || r.style.getPropertyValue('outline')).toLowerCase();
+    return /focus|^\*$|(^|[\s,])(a|button|input)($|[\s,:])/.test(r.sel) && /none|^0/.test(o.trim()) && !/focus-visible/.test(r.sel);
+  });
+  const hasRing = rules.some(function (r) { return /focus/.test(r.sel) && (r.style.getPropertyValue('outline-style') || r.style.getPropertyValue('outline') || r.style.getPropertyValue('box-shadow')) && !/none|^0/.test(String(r.style.getPropertyValue('outline-style') || r.style.getPropertyValue('outline')).trim()); });
+  if (killsOutline && !hasRing) add('Focus outlines are removed (outline: none) with no :focus-visible style.', 'Keyboard users can no longer see where they are on the page.', 'Lab 2.3');
+  const vp = doc.querySelector('meta[name="viewport"]');
+  if (vp && /user-scalable\s*=\s*(no|0)|maximum-scale\s*=\s*1(\.0)?\b/i.test(vp.getAttribute('content') || '')) add('The viewport tag blocks zooming.', 'People with low vision need to pinch-zoom. Remove user-scalable=no and maximum-scale=1.', 'Lab 9.1');
+  if (/@keyframes/i.test(css) && !/prefers-reduced-motion/i.test(css)) add('There is an animation but no prefers-reduced-motion query.', 'Motion makes some people dizzy or sick. Turn big animations off for reduced motion.', 'Lab 11.4');
+  return out;
+}
+
 export function qualityIssues(doc, src) {
   const issues = [];
   const add = function (what, why, lab) { issues.push({ what: what, why: why, lab: lab }); };
@@ -156,15 +176,16 @@ export function qualityIssues(doc, src) {
   });
   if (/<p>[^]*?<(div|ul|ol|table|h[1-6]|section)[\s>]/i.test(src) && doc.querySelector('p:empty')) add('A block element was put inside a <p>.', 'A paragraph can only hold text-level content. The browser closes the <p> early, so your page is not what you wrote. Compare View Source with Inspect.', 'Lab 1.2');
   if (doc.querySelector('[onclick]:not(button):not(a):not(input)')) add('A <' + doc.querySelector('[onclick]:not(button):not(a):not(input)').tagName.toLowerCase() + '> is used as a button.', 'It can\'t be reached with the keyboard or understood by screen readers. Use <button>.', 'Lab 7.1');
+  cssIssues(doc, src).forEach(function (i) { issues.push(i); });
   // Unique problems only.
   const keys = {};
   return issues.filter(function (i) { return keys[i.what] ? false : (keys[i.what] = true); });
 }
 
-function qualityResult(doc, src, index) {
-  const issues = qualityIssues(doc, src);
+function qualityResult(doc, src, index, track) {
+  const issues = qualityIssues(doc, src).map(function (i) { return track && track !== 'html' && /^Lab/.test(i.lab) ? Object.assign({}, i, { lab: 'HTML ' + i.lab }) : i; });
   const hint = issues.length ? issues.slice(0, 3).map(function (i) { return '✗ ' + i.what + ' Why: ' + i.why + ' (see ' + i.lab + ')'; }).join('\n') : '';
-  return { index: index, pass: issues.length === 0, hint: hint, actual: issues.length ? issues.length + ' problem(s)' : 'ok', expected: 'Clean HTML: unique ids, alt text, labels, heading order, valid nesting, no obsolete tags', quality: true };
+  return { index: index, pass: issues.length === 0, hint: hint, actual: issues.length ? issues.length + ' problem(s)' : 'ok', expected: /<style|style=/i.test(src) ? 'Clean code: valid HTML (ids, alt, labels, headings, nesting) and CSS (no !important, visible focus, zoom allowed, reduced motion)' : 'Clean HTML: unique ids, alt text, labels, heading order, valid nesting, no obsolete tags', quality: true };
 }
 
 /** Runs the checks on a page. Resolves to { ok, results, error }, like the other graders. */
@@ -194,7 +215,7 @@ export function executeHTML(userCode, testCases, timeoutMs, opts) {
           return { index: i, pass: msgs.length === 0, hint: msgs[0] || '', actual: msgs[0] || 'ok', expected: tc.description };
         });
         // Every page also gets a reviewer's quality check, unless the exercise opts out.
-        if (!opts || opts.quality !== false) results.push(qualityResult(doc, userCode, results.length));
+        if (!opts || opts.quality !== false) results.push(qualityResult(doc, userCode, results.length, opts && opts.track));
         finish({ ok: results.every(function (r) { return r.pass; }), results: results });
       } catch (e) {
         finish({ ok: false, results: [], error: 'Could not check your page: ' + e.message });

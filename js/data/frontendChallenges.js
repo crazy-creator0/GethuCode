@@ -6,6 +6,8 @@
 
 const T = (description, checks) => ({ input: [], expected: true, description, checks });
 
+import { CSS_MORE } from './cssMore.js';
+
 export const FRONTEND_CHALLENGES = [
   {
     id: 'html-c1-hello', track: 'html', type: 'html-code', difficulty: 'easy', concepts: ['tags', 'page skeleton'],
@@ -820,8 +822,8 @@ export const FRONTEND_CHALLENGES = [
       T('The normal price stays black', [{ type: 'style', selector: '#today p:not(.sale)', prop: 'color', value: 'rgb(0, 0, 0)' }]),
       T('No !important', [{ type: 'notSource', value: '!important' }])
     ],
-    hints: ['`#today p` has an id (100 points). `.sale` has only a class (10 points).', 'Make the sale rule stronger: `#today .sale { color: red; }`.'],
-    explanation: '`#today p` (id + tag = 101) beats `.sale` (10), even though .sale comes later. `#today .sale` (110) is more specific, so it wins.'
+    hints: ['`#today p` is (1,0,1): it has an id. `.sale` is only (0,1,0).', 'Make the sale rule stronger: `#today .sale { color: red; }`.'],
+    explanation: '`#today p` (1,0,1) beats `.sale` (0,1,0), even though .sale comes later: one id beats any number of classes. `#today .sale` (1,1,0) is more specific, so it wins. (Better still: avoid ids in CSS so plain classes can win.)'
   },
   // ── CSS Chapter 6 ──
   {
@@ -872,7 +874,7 @@ export const FRONTEND_CHALLENGES = [
   },
   // ── CSS Chapter 8 ──
   {
-    id: 'css-c8-phone', track: 'css', type: 'html-code', difficulty: 'medium', concepts: ['media queries', 'mobile first', 'viewport'],
+    id: 'css-c9-phone', track: 'css', type: 'html-code', difficulty: 'medium', concepts: ['media queries', 'mobile first', 'viewport'],
     title: 'Phone First',
     whyMatters: 'Most people visit websites on phones. Mobile-first layouts are the professional default.',
     prompt: 'Make the board responsive, mobile first:\n- by default `.board` is a grid with **1 column**\n- inside `@media (min-width: 600px)` it becomes **3 columns**\n- add the viewport `<meta>` tag at the top',
@@ -888,7 +890,7 @@ export const FRONTEND_CHALLENGES = [
   },
   // ── CSS Chapter 9 ──
   {
-    id: 'css-c9-vars', track: 'css', type: 'html-code', difficulty: 'medium', concepts: ['custom properties', 'var()', 'transition'],
+    id: 'css-c11-vars', track: 'css', type: 'html-code', difficulty: 'medium', concepts: ['custom properties', 'var()', 'transition'],
     title: 'One Brand Colour',
     whyMatters: 'Design systems at every big company are built on CSS variables.',
     prompt: 'Kavi wants to change brand colours easily:\n- define `--brand` on `:root`\n- use `var(--brand)` for the `h1` colour **and** the `button` background\n- give the button a `transition` so its hover change is smooth',
@@ -905,7 +907,7 @@ export const FRONTEND_CHALLENGES = [
   },
   // ── CSS Chapter 10 ──
   {
-    id: 'css-c10-project', track: 'css', type: 'html-code', difficulty: 'hard', concepts: ['variables', 'box-sizing', 'flexbox', 'grid', 'media queries', 'transition'],
+    id: 'css-c12-project', track: 'css', type: 'html-code', difficulty: 'hard', concepts: ['variables', 'box-sizing', 'flexbox', 'grid', 'media queries', 'transition'],
     title: 'Kavi\'s Homepage Makeover',
     whyMatters: 'A full page styled by hand from a checklist: exactly the skill you need to direct and check AI-written CSS.',
     prompt: 'Final project! Style the homepage with Divya\'s checklist:\n- `:root` with a `--brand` variable\n- `box-sizing: border-box` on everything, and a `font-family` + `line-height` on body\n- the `header` is a flex row (`justify-content: space-between`)\n- `.menu` is a grid: 1 column by default, **3 columns** inside `@media (min-width: 600px)`\n- `.card` has padding and rounded corners\n- the `button` uses `var(--brand)` and has a `transition`',
@@ -1172,3 +1174,14 @@ export const FRONTEND_CHALLENGES = [
     explanation: 'The cart array is the single source of truth. Every click changes the array, then render() redraws the list and total from it. That is exactly the idea behind React.'
   }
 ];
+
+// Keep CSS exercises in chapter order (stable), so the track page and "next" follow the lessons.
+(function () {
+  const chOf = c => Number((c.id.match(/^css-(?:kc-)?c(\d+)-/) || [])[1] || 99);
+  const css = FRONTEND_CHALLENGES.filter(c => c.track === 'css').concat(CSS_MORE)
+    .map((c, i) => ({ c, i })).sort((a, b) => chOf(a.c) - chOf(b.c) || a.i - b.i).map(x => x.c);
+  const first = FRONTEND_CHALLENGES.findIndex(c => c.track === 'css');
+  const rest = FRONTEND_CHALLENGES.filter(c => c.track !== 'css');
+  FRONTEND_CHALLENGES.length = 0;
+  FRONTEND_CHALLENGES.push(...rest.slice(0, first), ...css, ...rest.slice(first));
+})();

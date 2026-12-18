@@ -10,8 +10,9 @@ export const HTML_CHAPTERS = {
 };
 
 export const CSS_CHAPTERS = {
-  1: 'What CSS Does', 2: 'Selectors', 3: 'Colours, Fonts & Sizes', 4: 'The Box Model', 5: 'When Styles Fight',
-  6: 'Flexbox', 7: 'Grid', 8: 'Responsive', 9: 'Variables & Transitions', 10: 'Project'
+  1: 'What CSS Does', 2: 'Selectors', 3: 'Colours, Fonts & Text', 4: 'The Box Model', 5: 'When Styles Fight',
+  6: 'Flexbox', 7: 'Grid', 8: 'Positioning & Layers', 9: 'Responsive', 10: 'Backgrounds, Shadows & Images',
+  11: 'Variables & Animation', 12: 'Projects'
 };
 
 export const JS_CHAPTERS = {

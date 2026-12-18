@@ -96,10 +96,10 @@ export const CSS_DEMOS = {
     S('.card { max-width: 260px; margin: 0 auto; }', 'max-width + margin auto: narrow and centred.')
   ] },
   5: { title: 'Who wins the fight?', page: '<div id="today">\n  <p class="price">Ginger tea ₹10</p>\n</div>', steps: [
-    S('p { color: blue; }', 'Tag rule: 1 point. The price is blue.'),
-    S('.price { color: green; }', 'Class rule: 10 points. Green wins.'),
-    S('#today p { color: black; }', 'Id + tag: 101 points. Black wins, even though .price says green.'),
-    S('#today .price { color: red; }', 'Id + class: 110 points. Red finally wins, with no !important.')
+    S('p { color: blue; }', 'Tag rule (0,0,1). The price is blue.'),
+    S('.price { color: green; }', 'Class rule (0,1,0) beats a tag. Green wins.'),
+    S('#today p { color: black; }', 'Id + tag (1,0,1). One id beats any number of classes: black wins.'),
+    S('#today .price { color: red; }', 'Id + class (1,1,0) beats (1,0,1). Red finally wins, with no !important.')
   ] },
   6: { title: 'A nav bar with flexbox', page: NAV, steps: [
     S('header { background: saddlebrown; color: white; padding: 12px; }', 'A coloured header. The items are still stacked.'),
@@ -115,18 +115,30 @@ export const CSS_DEMOS = {
     S('.board { gap: 10px; }', 'Space between the cells.'),
     S('.board { grid-template-columns: 2fr 1fr 1fr; }', '2fr: the first column takes twice the space.')
   ] },
-  8: { title: 'Phone first', page: BOARD, steps: [
+  8: { title: 'A badge and a sticky bar', page: '<div class="card">\n  <span class="badge">NEW</span>\n  <h3>Samosa</h3>\n  <p>₹10 · crispy, with mint chutney</p>\n</div>', steps: [
+    S('.card { background: cornsilk; padding: 20px; border-radius: 10px; max-width: 240px; margin: 20px; }\n.badge { background: crimson; color: white; padding: 4px 8px; border-radius: 99px; }', 'A card with a badge. The badge sits in the normal flow, before the heading.'),
+    S('.badge { position: absolute; top: 0; right: 0; }', 'absolute: it leaves the flow and flies to the corner of the PAGE. No positioned parent yet.'),
+    S('.card { position: relative; }', 'position: relative on the card makes it the anchor. Now the badge is in the card\'s corner.'),
+    S('.badge { top: -10px; right: -10px; }', 'Negative values push it half outside, like a sticker.')
+  ] },
+  9: { title: 'Phone first', page: BOARD, steps: [
     S('.board { display: grid; gap: 10px; }\n.board div { background: cornsilk; padding: 12px; }', 'The phone style: one column.'),
     S('@media (min-width: 400px) {\n  .board { grid-template-columns: 1fr 1fr; }\n}', 'From 400px wide: two columns (if this preview is that wide).'),
     S('@media (min-width: 900px) {\n  .board { grid-template-columns: repeat(3, 1fr); }\n}', 'From 900px: three. This small preview is narrower, so it stays at two. A laptop would show three.')
   ] },
-  9: { title: 'One brand colour', page: '<h1>Kavi Tea Kadai</h1>\n<button>Order now</button>', steps: [
+  10: { title: 'From flat to warm', page: '<div class="hero">Kavi Tea Kadai</div>\n<div class="card"><h3>Ginger tea</h3><p>₹15 · strong and spicy</p></div>', steps: [
+    S('.hero { padding: 30px; color: white; background: saddlebrown; font-size: 1.5rem; }\n.card { background: white; padding: 16px; margin: 16px; max-width: 240px; }', 'Flat colours: it works, but looks plain.'),
+    S('.hero { background: linear-gradient(135deg, saddlebrown, peru); }', 'A gradient: the colour of tea with milk.'),
+    S('body { background: #f4f1ea; }\n.card { border-radius: 12px; }', 'A warm page background and rounded corners.'),
+    S('.card { box-shadow: 0 8px 20px rgb(0 0 0 / 12%); }', 'A soft, see-through shadow lifts the card off the page.')
+  ] },
+  11: { title: 'One brand colour', page: '<h1>Kavi Tea Kadai</h1>\n<button>Order now</button>', steps: [
     S(':root { --brand: saddlebrown; }', 'A variable: one place for the brand colour.'),
     S('h1 { color: var(--brand); }\nbutton { background: var(--brand); color: white; border: 0; padding: 10px 16px; }', 'Both use var(--brand).'),
     S(':root { --brand: darkgreen; }', 'Change the variable once: everything follows.'),
     S('button { transition: background 0.3s; }\nbutton:hover { background: black; }', 'A transition: hover over the button in the lesson preview to see it fade.')
   ] },
-  10: { title: 'The homepage makeover', page: NAV + '\n' + BOARD, steps: [
+  12: { title: 'The homepage makeover', page: NAV + '\n' + BOARD, steps: [
     S(':root { --brand: saddlebrown; }\n* { box-sizing: border-box; }\nbody { font-family: system-ui; margin: 0; }', 'Checklist 1–2: variables and the base.'),
     S('header { display: flex; justify-content: space-between; padding: 12px; background: var(--brand); color: white; }\nnav a { color: white; margin-left: 8px; }', 'Checklist 3: the flex header.'),
     S('.board { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 12px; }', 'Checklist 4: the menu grid.'),

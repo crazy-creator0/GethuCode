@@ -158,3 +158,21 @@ describe('HTML mastery score', () => {
     expect(all.skills.length).toBe(7);
   });
 });
+
+describe('CSS track', () => {
+  it('has 2+ exercises in every chapter, a capstone and a 7-skill mastery score', async () => {
+    const { trackMastery, masteryConfig } = await import('../js/render/mastery.js');
+    const { FRONTEND_CHALLENGES } = await import('../js/data/frontendChallenges.js');
+    const css = FRONTEND_CHALLENGES.filter(c => c.track === 'css');
+    const per = {};
+    css.forEach(c => { const n = Number(c.id.match(/^css-(?:kc-)?c(\d+)-/)[1]); per[n] = (per[n] || 0) + 1; });
+    for (let n = 1; n <= 12; n++) expect(per[n]).toBeGreaterThanOrEqual(2);
+    expect(new Set(css.map(c => c.id)).size).toBe(css.length);
+    const cfg = masteryConfig('css');
+    expect(css.some(c => c.id === cfg.capstone)).toBe(true);
+    const all = trackMastery(css, () => true, cfg.capstone, 'css');
+    expect(all.skills.length).toBe(7);
+    expect(all.mastered).toBe(true);
+    expect(trackMastery(css, id => id !== cfg.capstone, cfg.capstone, 'css').mastered).toBe(false);
+  });
+});

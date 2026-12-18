@@ -82,6 +82,12 @@ export function isTrackComplete(state, trackId) {
   return chs.length > 0 && chs.every(c => isChallengePassed(state, c.id));
 }
 
+/** Every non-optional challenge passed (items with level 'mastery' are optional for unlocking). */
+export function isTrackCoreComplete(state, trackId) {
+  const chs = trackChallenges(trackId).filter(c => c.level !== 'mastery');
+  return chs.length > 0 && chs.every(c => isChallengePassed(state, c.id));
+}
+
 const _seen = new Set();
 function guard(id, fn) {
   if (_seen.has(id)) return false;
@@ -97,7 +103,8 @@ export function isUnlocked(state, trackId) {
   if (track.deps.length === 0) return true;
   // A track with no exercises can never be "complete", so it must not block the path:
   // it counts as passed once the learner can reach it.
-  const passed = d => isTrackComplete(state, d) || (trackChallenges(d).length === 0 && guard(d, () => isUnlocked(state, d)));
+  // Optional "mastery" projects and capstones don't gate the next track.
+  const passed = d => isTrackCoreComplete(state, d) || (trackChallenges(d).length === 0 && guard(d, () => isUnlocked(state, d)));
   return track.deps.every(dep => Array.isArray(dep) ? dep.some(passed) : passed(dep));
 }
 

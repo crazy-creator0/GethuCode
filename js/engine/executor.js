@@ -669,7 +669,7 @@ export function executeChallenge(challenge, userCode){
   }
   if (challenge.type === 'html-code') {
     // A real page, checked in a script-free sandbox (see htmlgrader.js).
-    return executeHTML(userCode, challenge.testCases, 5000, { quality: challenge.quality });
+    return executeHTML(userCode, challenge.testCases, 5000, { quality: challenge.quality, track: challenge.track });
   }
   if (challenge.type === 'dom-code') {
     // The learner's JavaScript on a fixed page, checked inside a script-only sandbox.
