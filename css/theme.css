@@ -430,3 +430,20 @@ h1, h2, h3, .hero-title, .chapter-title, .lesson-main-title, .challenge-title { 
 .mastery-pct { font: 600 12px var(--mono, monospace); color: #6b7280; }
 .mastery-tip { margin: 12px 0 0; font-size: 14px; color: #4b5563; }
 @media (max-width: 480px) { .mastery-row { grid-template-columns: 1fr auto; } .mastery-bar { grid-column: 1 / -1; grid-row: 2; } }
+
+/* ---------- Phone: challenge page stacks Task + tests -> Code -> Run/results -> Preview ---------- */
+@media (max-width: 760px) {
+  .split-layout { flex-direction: column; height: auto; }
+  .split-left { display: contents; }
+  .split-left > * { order: 1; padding-left: 18px; padding-right: 18px; }
+  .split-left > .challenge-head { padding-top: 18px; }
+  .split-middle { order: 2; flex: none; min-height: 300px; border-right: 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  .split-middle .code-editor { min-height: 260px; }
+  .split-left > .action-row { order: 3; margin-top: 14px !important; }
+  .split-left > .test-results { order: 3; padding-bottom: 6px; }
+  .split-right { order: 4; flex: none; min-height: 320px; margin-top: 14px; border-top: 1px solid var(--border); }
+  .split-right .live-preview-iframe { min-height: 300px; }
+  .test-result-row { flex-wrap: wrap; }
+  .test-result-row .desc { flex: 1 1 calc(100% - 32px); }
+  .test-result-row .detail { flex-basis: 100%; padding-left: 28px; }
+}
