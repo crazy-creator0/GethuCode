@@ -138,7 +138,7 @@ export const CSS_DEMOS = {
     S(':root { --brand: darkgreen; }', 'Change the variable once: everything follows.'),
     S('button { transition: background 0.3s; }\nbutton:hover { background: black; }', 'A transition: hover over the button in the lesson preview to see it fade.')
   ] },
-  12: { title: 'The homepage makeover', page: NAV + '\n' + BOARD, steps: [
+  16: { title: 'The homepage makeover', page: NAV + '\n' + BOARD, steps: [
     S(':root { --brand: saddlebrown; }\n* { box-sizing: border-box; }\nbody { font-family: system-ui; margin: 0; }', 'Checklist 1–2: variables and the base.'),
     S('header { display: flex; justify-content: space-between; padding: 12px; background: var(--brand); color: white; }\nnav a { color: white; margin-left: 8px; }', 'Checklist 3: the flex header.'),
     S('.board { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 12px; }', 'Checklist 4: the menu grid.'),

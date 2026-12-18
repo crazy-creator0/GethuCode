@@ -166,7 +166,7 @@ describe('CSS track', () => {
     const css = FRONTEND_CHALLENGES.filter(c => c.track === 'css');
     const per = {};
     css.forEach(c => { const n = Number(c.id.match(/^css-(?:kc-)?c(\d+)-/)[1]); per[n] = (per[n] || 0) + 1; });
-    for (let n = 1; n <= 12; n++) expect(per[n]).toBeGreaterThanOrEqual(2);
+    for (let n = 1; n <= 16; n++) expect(per[n]).toBeGreaterThanOrEqual(2);
     expect(new Set(css.map(c => c.id)).size).toBe(css.length);
     const cfg = masteryConfig('css');
     expect(css.some(c => c.id === cfg.capstone)).toBe(true);

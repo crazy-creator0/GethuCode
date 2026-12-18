@@ -361,7 +361,7 @@ export const CSS_MORE = [
   },
   // ---------- Chapter 12 ----------
   {
-    id: 'css-c12-focus', track: 'css', type: 'html-code', difficulty: 'medium', concepts: ['focus-visible', 'accessibility', 'outline'],
+    id: 'css-c16-focus', track: 'css', type: 'html-code', difficulty: 'medium', concepts: ['focus-visible', 'accessibility', 'outline'],
     title: 'Bring Back the Focus Ring',
     whyMatters: 'Removing focus outlines is one of the most common accessibility failures, and AI-written CSS does it often.',
     prompt: 'Someone removed every focus outline, so keyboard users are lost. Fix it:\n- delete the `outline: none` rule\n- add a clear `:focus-visible` style with an `outline` (for example `3px solid darkorange`)',
@@ -375,7 +375,7 @@ export const CSS_MORE = [
     explanation: ':focus-visible shows the ring for keyboard users without showing it on every mouse click, which is usually why people removed it in the first place.'
   },
   {
-    id: 'css-kc-c12-review', track: 'css', type: 'spot', difficulty: 'medium', concepts: ['review', 'responsive', 'ai review'],
+    id: 'css-kc-c16-review', track: 'css', type: 'spot', difficulty: 'medium', concepts: ['review', 'responsive', 'ai review'],
     title: 'Review: The AI-Written Stylesheet',
     whyMatters: 'AI tools test on one screen. Spotting the line that breaks phones is exactly the judgement employers pay for.',
     prompt: 'An AI tool wrote this CSS. On phones the whole page scrolls sideways. Click the line that causes it.',
@@ -385,7 +385,7 @@ export const CSS_MORE = [
     explanation: 'width: 1200px forces the page to 1200px on a 360px phone. Use max-width: 1200px (or width: min(100%, 1200px)) so it can shrink.'
   },
   {
-    id: 'css-c12-card', track: 'css', type: 'html-code', difficulty: 'hard', level: 'mastery', concepts: ['variables', 'flexbox', 'position', 'box-shadow', 'focus-visible', 'accessibility'],
+    id: 'css-c16-card', track: 'css', type: 'html-code', difficulty: 'hard', level: 'mastery', concepts: ['variables', 'flexbox', 'position', 'box-shadow', 'focus-visible', 'accessibility'],
     title: 'Project: Café Price Card',
     whyMatters: 'A brief, not a step list: you decide the CSS. This is how real tickets look.',
     prompt: 'Brief from Kavi: "A price card for our new filter coffee."\n- tokens: a `--brand` variable on `:root`, used by the button\n- `.card`: padding, rounded corners, soft shadow, `max-width` and centred, `position: relative`\n- `.row`: name left, price right (flex + `space-between`)\n- `.badge`: in the card\'s top-right corner (absolute)\n- `button`: a visible `:focus-visible` style\n- no `!important`',
@@ -404,7 +404,7 @@ export const CSS_MORE = [
     explanation: 'Tokens keep colours in one place, the card uses the box model and decoration, the row is a one-line flex layout, the badge is relative/absolute, and the focus style keeps it usable by keyboard.'
   },
   {
-    id: 'css-c12-capstone', track: 'css', type: 'html-code', difficulty: 'hard', level: 'mastery', concepts: ['variables', 'flexbox', 'grid', 'sticky', 'object-fit', 'media queries', 'reduced motion', 'focus-visible', 'accessibility', 'responsive'],
+    id: 'css-c16-capstone', track: 'css', type: 'html-code', difficulty: 'hard', level: 'mastery', concepts: ['variables', 'flexbox', 'grid', 'sticky', 'object-fit', 'media queries', 'reduced motion', 'focus-visible', 'accessibility', 'responsive'],
     title: 'Capstone: Kavi\'s Responsive Menu Page',
     whyMatters: 'Everything in one real page, checked like a code review: layout, responsive, accessible, and clean.',
     prompt: 'Style Kavi\'s menu page from this brief:\n- **tokens**: `:root` with `--brand` (and any others you like); `box-sizing: border-box` on everything\n- **text**: body font in a fallback list, `line-height` 1.4+\n- **header**: sticky at the top, a flex row with `space-between`\n- **menu**: a grid using `repeat(auto-fit, minmax(...))`\n- **photos**: square with `aspect-ratio` and `object-fit: cover`\n- **button**: uses `var(--brand)`, has a `transition`, and a `:focus-visible` outline\n- **motion**: the `.offer` pulse stops inside `@media (prefers-reduced-motion: reduce)`\n- **clean**: no `!important`',

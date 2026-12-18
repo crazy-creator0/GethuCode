@@ -7,6 +7,7 @@
 const T = (description, checks) => ({ input: [], expected: true, description, checks });
 
 import { CSS_MORE } from './cssMore.js';
+import { CSS_P1 } from './cssP1.js';
 
 export const FRONTEND_CHALLENGES = [
   {
@@ -908,7 +909,7 @@ export const FRONTEND_CHALLENGES = [
   },
   // ── CSS Chapter 10 ──
   {
-    id: 'css-c12-project', track: 'css', type: 'html-code', difficulty: 'hard', concepts: ['variables', 'box-sizing', 'flexbox', 'grid', 'media queries', 'transition'],
+    id: 'css-c16-project', track: 'css', type: 'html-code', difficulty: 'hard', concepts: ['variables', 'box-sizing', 'flexbox', 'grid', 'media queries', 'transition'],
     title: 'Kavi\'s Homepage Makeover',
     whyMatters: 'A full page styled by hand from a checklist: exactly the skill you need to direct and check AI-written CSS.',
     prompt: 'Final project! Style the homepage with Divya\'s checklist:\n- `:root` with a `--brand` variable\n- `box-sizing: border-box` on everything, and a `font-family` + `line-height` on body\n- the `header` is a flex row (`justify-content: space-between`)\n- `.menu` is a grid: 1 column by default, **3 columns** inside `@media (min-width: 600px)`\n- `.card` has padding and rounded corners\n- the `button` uses `var(--brand)` and has a `transition`',
@@ -1180,7 +1181,7 @@ export const FRONTEND_CHALLENGES = [
 // Keep CSS exercises in chapter order (stable), so the track page and "next" follow the lessons.
 (function () {
   const chOf = c => Number((c.id.match(/^css-(?:kc-)?c(\d+)-/) || [])[1] || 99);
-  const css = FRONTEND_CHALLENGES.filter(c => c.track === 'css').concat(CSS_MORE)
+  const css = FRONTEND_CHALLENGES.filter(c => c.track === 'css').concat(CSS_MORE, CSS_P1)
     .map((c, i) => ({ c, i })).sort((a, b) => chOf(a.c) - chOf(b.c) || a.i - b.i).map(x => x.c);
   const first = FRONTEND_CHALLENGES.findIndex(c => c.track === 'css');
   const rest = FRONTEND_CHALLENGES.filter(c => c.track !== 'css');

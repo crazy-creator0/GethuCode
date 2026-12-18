@@ -385,6 +385,42 @@ A **pseudo-class** (one colon) matches an element only in a certain state. Hover
 > [!ivlothaan]
 > Classes for most things. A space means "inside", `>` means "directly inside". One colon = a state (`:hover`), two colons = a part (`::before`). Read selectors right to left.
 
+
+---
+
+### Lab 2.6 — Nesting, `:focus-within` and Filtered `:nth-child`
+
+**Native nesting** lets you write a component's rules in one block. `&` means "the selector I'm inside":
+
+```html
+<style>
+  .card {
+    background: cornsilk; padding: 12px; border-radius: 10px; max-width: 280px;
+    & h3 { margin: 0 0 6px; color: saddlebrown; }   /* .card h3 */
+    &:hover { outline: 2px solid peru; }            /* .card:hover */
+    &.sold { opacity: .6; }                         /* .card.sold */
+    @media (min-width: 600px) { padding: 20px; }    /* a media query inside a rule */
+  }
+  form:focus-within { outline: 3px solid darkorange; outline-offset: 4px; }  /* any field inside is focused */
+  li:nth-child(odd of .veg) { background: honeydew; }                       /* count only .veg items */
+</style>
+<div class="card"><h3>Masala tea</h3>₹12</div>
+<form style="margin:16px 4px"><label>Name <input></label> <label>Phone <input></label></form>
+<ul><li class="veg">Vada</li><li>Egg puff</li><li class="veg">Samosa</li><li class="veg">Bajji</li></ul>
+```
+
+| Feature | Means | Support |
+|---|---|---|
+| `& child` / `&:hover` / `&.variant` | nested rules | all modern browsers since 2023 (Baseline) |
+| `:focus-within` | the element **or anything inside it** has focus | long supported |
+| `:nth-child(odd of .veg)` | count only the siblings that match `.veg` | Baseline 2023 |
+
+> [!mistake]
+> Nesting four or five levels deep because it's easy. `.page { & .menu { & ul { & li { & a {} } } } }` produces `.page .menu ul li a`: high specificity and tied to the exact HTML. Keep nesting to one or two levels; most rules should still be one class.
+
+> [!tip]
+> Selectors are read **right to left** by the browser and by your teammates. `.menu-link` is clearer and faster to override than `nav > ul > li:not(.x) > a`. A good selector names *what the thing is*, not *where it happens to sit*.
+
 ---
 
 ## Chapter 3 — Colours, Fonts and Text
@@ -560,6 +596,79 @@ body { font-family: "Kavi Sans", system-ui, sans-serif; }
 **→ Challenge: A Title That Grows**
 
 **→ Challenge: Predict: How Big Is 1.5rem?**
+
+
+---
+
+### Lab 3.5 — Modern Colour: `oklch()` and `color-mix()`
+
+```html
+<style>
+  .row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+  .row div { width: 70px; height: 50px; border-radius: 8px; color: white; font: 12px system-ui; display: grid; place-items: center; }
+  /* hsl: same "lightness" number, very different real brightness */
+  .h1 { background: hsl(60 100% 40%); }  .h2 { background: hsl(240 100% 40%); }
+  /* oklch: lightness matches what eyes see, so these look equally bright */
+  .o1 { background: oklch(55% 0.15 100); } .o2 { background: oklch(55% 0.15 265); }
+  /* color-mix: tints and shades from one brand colour */
+  :root { --brand: saddlebrown; }
+  .m1 { background: color-mix(in oklch, var(--brand), white 30%); }
+  .m2 { background: var(--brand); }
+  .m3 { background: color-mix(in oklch, var(--brand), black 30%); }
+</style>
+<div class="row"><div class="h1">hsl 40%</div><div class="h2">hsl 40%</div></div>
+<div class="row"><div class="o1">oklch 55%</div><div class="o2">oklch 55%</div></div>
+<div class="row"><div class="m1">tint</div><div class="m2">brand</div><div class="m3">shade</div></div>
+```
+
+| Function | Why use it | Support |
+|---|---|---|
+| `oklch(L C H)` | Lightness, Chroma (colourfulness), Hue that match human perception: building palettes with even contrast is easier | Baseline 2023 |
+| `color-mix(in oklch, a, b 30%)` | hover shades and tints from one token, no extra hex codes | Baseline 2023 |
+| `hsl()` | familiar, fine for quick work | everywhere |
+
+> [!tip]
+> Keep a plain fallback for very old browsers: write `background: #a0522d;` on the line **before** `background: color-mix(...)`. A browser that doesn't understand the second line ignores it and keeps the first.
+
+### Lab 3.6 — Wrapping, Variable Fonts and Font Loading
+
+```html
+<style>
+  h2 { text-wrap: balance; max-width: 22ch; }     /* even lines in headings */
+  .pre { white-space: pre-line; }                  /* keep line breaks from the HTML */
+  .code { overflow-wrap: anywhere; }               /* break long URLs anywhere */
+  .tamil { word-break: keep-all; }                  /* don't split words mid-way (CJK rules) */
+  .var { font-family: system-ui; font-weight: 350; }
+</style>
+<h2>Kavi's famous ginger tea is back at the counter this week</h2>
+<p class="pre">Kavi Tea Kadai
+Near the bus stand
+Open 6 AM to 10 PM</p>
+<p class="code">https://kavi-tea-kadai.example.com/menu?item=ginger-tea&amp;size=large&amp;sugar=less</p>
+<p class="var">A variable font can use any weight, like 350, from one file.</p>
+```
+
+| Property | Values | Use |
+|---|---|---|
+| `white-space` | `normal`, `nowrap`, `pre`, `pre-line`, `pre-wrap` | addresses, poems, code |
+| `overflow-wrap` | `normal`, `break-word`, `anywhere` | long URLs and IDs |
+| `word-break` | `normal`, `break-all`, `keep-all` | language-specific breaking |
+| `text-wrap` | `wrap`, `balance` (headings), `pretty` (paragraphs, newer) | nicer line breaks; `balance` is Baseline 2024, treat `pretty` as optional |
+| `hyphens: auto` | needs `lang` on `<html>` | justified narrow text |
+
+**Font loading.** A web font is a download. Until it arrives, the browser either hides the text (FOIT) or shows a fallback (FOUT):
+
+```css
+@font-face {
+  font-family: "Kavi Sans";
+  src: url("/fonts/kavi-sans-var.woff2") format("woff2");
+  font-weight: 100 900;          /* one variable file covers every weight */
+  font-display: swap;            /* show fallback text now, swap when loaded */
+}
+```
+
+> [!tip]
+> **Font metrics:** fonts have different heights and widths, so when the web font swaps in, text can jump. Pick a fallback that's close in size, and keep `line-height` unitless (`1.5`) so it scales with any font.
 
 ---
 
@@ -745,7 +854,67 @@ When two block margins touch **vertically**, they don't add up: the bigger one w
 
 **→ Challenge: Predict: The Gap Between Two Boxes**
 
+
 ---
+
+### Lab 4.6 — Formatting Contexts and `display: flow-root`
+
+A **block formatting context** (BFC) is a mini-layout that keeps its insides to itself: floats inside it are contained, and its children's margins don't collapse through it.
+
+```html
+<style>
+  .card { background: cornsilk; border: 2px solid peru; margin-bottom: 16px; }
+  .pic { float: left; width: 90px; height: 110px; background: peru; margin: 6px; }
+  .fixed { display: flow-root; }  /* new BFC: the card now wraps the float */
+</style>
+<div class="card"><div class="pic"></div>Without a BFC the photo hangs out below the card.</div>
+<div class="card fixed"><div class="pic"></div>With display: flow-root the card grows to contain it.</div>
+```
+
+| Creates a new BFC | Typical use |
+|---|---|
+| `display: flow-root` | ✓ the clean, intention-revealing way |
+| `overflow: hidden / auto` | works, but clips shadows and focus rings |
+| `display: flex` / `grid` (for their items) | items are their own contexts |
+| `position: absolute / fixed`, `float` | side effect |
+
+**Inline formatting context:** text, `<span>`s and `inline-block`s sit on **line boxes**. That's why an `<img>` (inline) has a small gap under it: it sits on the text baseline, leaving room for letters like "g". Fix it with `img { display: block; }` or `vertical-align: middle`.
+
+**Containing block:** percentages and positioned offsets are measured against it. For normal boxes it's the parent's content box; for `absolute` it's the nearest positioned ancestor's padding box; for `fixed` it's usually the viewport (Lab 8.4 shows the exceptions).
+
+**→ Challenge: Contain the Floating Photo**
+
+### Lab 4.7 — Intrinsic Sizing: `min-content`, `max-content`, `fit-content`
+
+**Extrinsic** sizes come from outside (`width: 300px`, `50%`). **Intrinsic** sizes come from the content:
+
+```html
+<style>
+  p { background: honeydew; border: 1px solid #9c9; padding: 4px; margin: 6px 0; }
+  .min { width: min-content; }          /* as narrow as the longest word */
+  .max { width: max-content; }          /* one line, however long */
+  .fit { width: fit-content; }          /* max-content, but never wider than the space */
+</style>
+<p class="min">min-content: Masala tea with ginger</p>
+<p class="max">max-content: Masala tea with ginger</p>
+<p class="fit">fit-content: Masala tea with ginger</p>
+```
+
+| Keyword | Size | Use |
+|---|---|---|
+| `min-content` | the smallest it can be without overflowing (longest word or image) | tight labels, grid tracks |
+| `max-content` | the size if nothing ever wrapped | tags, buttons that must stay one line (careful on phones) |
+| `fit-content` | `max-content`, capped by available space | headings with a background that hugs the text |
+| `fit-content(200px)` | in a grid track: fit the content, but never more than 200px | `grid-template-columns: fit-content(200px) 1fr` |
+| `auto` (block) | fill the container | default for blocks |
+
+**Replaced elements** (`img`, `video`, `iframe`, `input`) have their own natural size from the file or the browser. That's why `img` needs `max-width: 100%` and why `aspect-ratio` matters (Lab 10.3).
+
+> [!ivlothaan]
+> Why is a box this size? Ask: is the size extrinsic (I set it) or intrinsic (content decides)? What is its containing block? Is it in a block, inline, flex or grid context? DevTools → Computed → width shows the final answer.
+
+---
+
 ## Chapter 5 — When Styles Fight
 
 > [!story]
@@ -888,6 +1057,96 @@ Above your `!important` there are still the user's and browser's important rules
 **→ Challenge: Spot the Bug: Why Is It Still Black?**
 
 **→ Challenge: Review: The !important Pile**
+
+
+---
+
+### Lab 5.5 — Cascade Layers: `@layer`
+
+Layers let you decide the order of **whole groups** of CSS, before specificity is even looked at:
+
+```html
+<style>
+  @layer reset, base, components, utilities;   /* order: later layer wins (for normal declarations) */
+
+  @layer base       { a { color: steelblue; } }
+  @layer components { #menu a { color: crimson; } }      /* high specificity... */
+  @layer utilities  { .text-brown { color: saddlebrown; } }  /* ...still loses to a later layer */
+  p a { text-decoration-thickness: 2px; }                 /* unlayered: beats every layer */
+</style>
+<nav id="menu"><a href="#" class="text-brown">Brown: the utilities layer beats an id in an earlier layer</a></nav>
+```
+
+| Rule | For normal declarations | For `!important` declarations |
+|---|---|---|
+| Two layers | the **later** layer wins | the **earlier** layer wins (reversed!) |
+| Layered vs unlayered | **unlayered** CSS wins | **layered** `!important` wins |
+| Inside one layer | specificity, then order | specificity, then order |
+
+`revert-layer` rolls a property back to what the **previous layer** set, like an undo for one layer.
+
+> [!mistake]
+> "My utilities are in the last layer, so they always win." Not against unlayered CSS, and not when someone writes `!important` in an earlier layer. Layers are powerful because the rules are strict: learn the table, don't guess.
+
+**→ Challenge: Predict: Layer or Specificity?**
+
+### Lab 5.6 — Specificity of `:is()`, `:not()`, `:has()`, `:where()`, and Shorthand Resets
+
+| Selector | Specificity |
+|---|---|
+| `:is(#a, .b) p` | takes its **most specific** argument: `#a` → (1,0,1) |
+| `:not(.sold)` | like its argument: (0,1,0) |
+| `.card:has(img)` | `.card` + `img` → (0,1,1) |
+| `:where(#a, .b) p` | arguments count **zero** → (0,0,1) |
+
+```html
+<style>
+  :is(#today, .menu) li { color: crimson; }  /* (1,0,1) even when it matched by .menu! */
+  .menu .item { color: darkgreen; }           /* (0,2,0): loses */
+</style>
+<ul class="menu"><li class="item">Crimson: :is() counted the #today it didn't even use</li></ul>
+```
+
+**Shorthands reset everything they cover.** `background` sets *all* the background longhands, so a later shorthand wipes earlier details:
+
+```html
+<style>
+  .hero { background-image: linear-gradient(peru, saddlebrown); height: 60px; color: white; padding: 8px; }
+  .hero { background: saddlebrown; }   /* resets background-image to none! */
+</style>
+<div class="hero">The gradient is gone: the shorthand reset it</div>
+```
+
+Same trap with `font` (resets `line-height`), `margin`, `border`, `transition`, `animation`.
+
+**→ Challenge: Predict: The Specificity of :is()**
+
+### Lab 5.7 — From Your Code to the Screen: Values and Errors
+
+| Value | What it is | Example for `width: 50%` |
+|---|---|---|
+| specified | what the cascade picked (or inherited / initial) | `50%` |
+| computed | made absolute where possible, before layout | `50%` (still relative) |
+| used | after layout, in real pixels | `400px` |
+| actual | after rounding to device pixels | `400px` |
+
+DevTools **Computed** shows mostly the used/resolved values.
+
+**Error handling.** CSS is forgiving by design: one bad piece is dropped, the rest keeps working.
+
+| Mistake | What the browser drops |
+|---|---|
+| unknown property `colr: red` | that one declaration |
+| bad value `width: big` | that declaration (the earlier valid one stays) |
+| unknown selector in a list `a, b:fake-thing { }` | the **whole rule** (wrap it in `:is()` to make it forgiving) |
+| missing `}` | everything until the parser recovers: often the rest of the file |
+| `color: var(--missing)` | valid at parse time, so it can't fall back to the line above: it becomes `unset` at computed time |
+
+> [!tip]
+> **Scoping proximity:** with `@scope` (Chapter 12), when two scoped rules tie on specificity, the one whose scope root is *closer* to the element wins. Without `@scope`, DOM closeness never matters in CSS, only the cascade steps above.
+
+> [!ivlothaan]
+> Predicting the winner: origin and importance, then layers, then specificity (`:is()` takes its biggest argument, `:where()` is zero), then order. Bad CSS is silently dropped, so if a style "does nothing", look for a ⚠ in DevTools.
 
 ---
 
@@ -1041,6 +1300,100 @@ The `flex` property goes on a **child** and says how it shares leftover space:
 
 **→ Challenge: Predict: Column Direction**
 
+
+---
+
+### Lab 6.5 — The Flex Maths: Basis, Grow, Shrink
+
+Flexbox sizes items in three steps. Knowing them turns "why is it that wide?" into arithmetic:
+
+```text
+1. Base size   flex-basis (if auto → width → else the content size)
+2. Free space  container width − sum of base sizes − gaps
+3. Share it    free > 0 → split by flex-grow ratios
+               free < 0 → take it away by flex-shrink × base size
+```
+
+```html
+<style>
+  .row { display: flex; width: 600px; max-width: 100%; background: #eee; margin-bottom: 8px; }
+  .row div { padding: 8px 0; color: white; text-align: center; font: 13px system-ui; }
+  .a { flex: 1 1 100px; background: peru; }
+  .b { flex: 2 1 200px; background: saddlebrown; }
+</style>
+<div class="row"><div class="a">a: 100 + 100</div><div class="b">b: 200 + 200</div></div>
+```
+
+| Step | a | b |
+|---|---|---|
+| base size (`flex-basis`) | 100px | 200px |
+| free space: 600 − 300 | 300px to share | |
+| grow 1 : 2 | +100 | +200 |
+| final | **200px** | **400px** |
+
+When there is **too little** space, shrinking is weighted by `flex-shrink × base size`, so big items give up more.
+
+`flex-basis` vs `width`: in a row, `flex-basis` wins over `width` for the starting size; `min-width`/`max-width` still clamp the result.
+
+**The automatic minimum size.** Flex items have `min-width: auto`, which means "never smaller than my content". A long URL or a wide `<pre>` then refuses to shrink and pushes the row off the screen:
+
+```html
+<style>
+  .bar { display: flex; gap: 8px; width: 300px; border: 2px dashed crimson; padding: 4px; }
+  .bar .text { flex: 1; }
+  .ok .text { min-width: 0; overflow-wrap: anywhere; }
+</style>
+<div class="bar"><span>🔗</span><span class="text">https://kavi-tea-kadai.example.com/very/long/order/link/123456789</span></div>
+<br>
+<div class="bar ok"><span>🔗</span><span class="text">https://kavi-tea-kadai.example.com/very/long/order/link/123456789</span></div>
+```
+
+> [!mistake]
+> Fighting overflow with `overflow: hidden` on the parent. It hides the symptom and also cuts off focus rings. Fix the cause: `min-width: 0` on the flex item (plus `overflow-wrap` for the text).
+
+**→ Challenge: Calculate: How Wide After flex-grow?**
+
+**→ Challenge: Fix the Overflowing Link Bar**
+
+### Lab 6.6 — Real Flex Layouts
+
+```html
+<style>
+  body { margin: 0; }
+  .page { display: flex; flex-direction: column; min-height: 260px; border: 1px solid #ccc; } /* use min-height: 100dvh for a real page */
+  .page main { flex: 1; padding: 8px; }                     /* takes the spare height: footer stays at the bottom */
+  .page footer, .page header { background: saddlebrown; color: white; padding: 8px; }
+  .cards { display: flex; gap: 8px; flex-wrap: wrap; }
+  .card { flex: 1 1 140px; display: flex; flex-direction: column; background: cornsilk; padding: 8px; border-radius: 8px; }
+  .card button { margin-top: auto; }                        /* pushes the button to the bottom: equal-height cards line up */
+  .toolbar { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .toolbar .spacer { margin-left: auto; }
+</style>
+<div class="page">
+  <header class="toolbar"><strong>Kavi POS</strong><button>New bill</button><button class="spacer">Settings</button></header>
+  <main>
+    <div class="cards">
+      <div class="card"><b>Tea</b><p>Short text</p><button>Add</button></div>
+      <div class="card"><b>Coffee</b><p>A much longer description that takes three or four lines on small screens.</p><button>Add</button></div>
+    </div>
+  </main>
+  <footer>Sticky footer: at the bottom even with little content</footer>
+</div>
+```
+
+| Pattern | Recipe |
+|---|---|
+| sticky footer | `body` (or wrapper) `display: flex; flex-direction: column; min-height: 100dvh` + `main { flex: 1 }` |
+| equal-height cards | flex items stretch by default (`align-items: stretch`); inside, a column flex + `margin-top: auto` on the button |
+| toolbar with right-side actions | `margin-left: auto` on the first right item |
+| nav that wraps on phones | `flex-wrap: wrap; gap` |
+| nested flex | a flex item can itself be a flex container: header row → nav row inside |
+
+> [!tip]
+> Flexbox accessibility: the visual order must match the HTML order. `order` and `row-reverse` don't change the Tab order or what screen readers read (Lab 6.4).
+
+**→ Challenge: Sticky Footer**
+
 ---
 
 ## Chapter 7 — Grid: Rows and Columns
@@ -1173,6 +1526,71 @@ Name the areas, then draw the layout as text. Each string is a row:
 
 **→ Challenge: Page Layout with Areas**
 
+
+---
+
+### Lab 7.5 — The Implicit Grid and Auto-Placement
+
+You define some tracks (the **explicit** grid). When items don't fit, the grid adds **implicit** tracks:
+
+```html
+<style>
+  .g { display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: 60px; gap: 6px; }
+  .g { grid-auto-rows: 40px; }                 /* size of rows the grid adds by itself */
+  .g div { background: cornsilk; padding: 6px; border-radius: 6px; }
+  .g .wide { grid-column: span 2; background: gold; }
+  .dense { grid-auto-flow: row dense; }        /* back-fill holes left by big items */
+</style>
+<div class="g"><div>1</div><div class="wide">2 (wide)</div><div class="wide">3 (wide)</div><div>4</div><div>5</div><div>6</div><div>7</div></div>
+<p>With <code>grid-auto-flow: dense</code>:</p>
+<div class="g dense"><div>1</div><div class="wide">2 (wide)</div><div class="wide">3 (wide)</div><div>4</div><div>5</div><div>6</div><div>7</div></div>
+```
+
+| Property | Controls |
+|---|---|
+| `grid-template-columns/rows` | explicit tracks |
+| `grid-auto-rows` / `grid-auto-columns` | size of implicit tracks |
+| `grid-auto-flow: row / column / dense` | the auto-placement direction, and whether to back-fill gaps |
+| `minmax(150px, 1fr)` | track never below 150px, shares free space above that |
+| `minmax(0, 1fr)` | a `1fr` column that may shrink below its content (fixes grid blowouts from long words) |
+
+> [!mistake]
+> `dense` changes the **visual** order, not the HTML order. Fine for a photo gallery; confusing for a menu people tab through.
+
+**→ Challenge: Predict: Where Does Item 7 Go?**
+
+### Lab 7.6 — Named Lines, Alignment and Subgrid
+
+```html
+<style>
+  .page { display: grid; grid-template-columns: [full-start] 1fr [content-start] minmax(0, 500px) [content-end] 1fr [full-end]; }
+  .page > * { grid-column: content; background: cornsilk; margin: 4px 0; padding: 6px; }
+  .page > .banner { grid-column: full; background: saddlebrown; color: white; }
+
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+  .card { display: grid; grid-row: span 3; grid-template-rows: subgrid; gap: 4px; background: honeydew; padding: 8px; border-radius: 8px; }
+  .card h3 { margin: 0; font-size: 1rem; }
+</style>
+<div class="page"><p>Content column</p><div class="banner">Full-width banner using named lines</div><p>Back in the content column</p></div>
+<div class="cards">
+  <div class="card"><h3>Tea</h3><p>Short.</p><button>Add</button></div>
+  <div class="card"><h3>Filter coffee with jaggery</h3><p>Longer text that wraps over several lines here.</p><button>Add</button></div>
+  <div class="card"><h3>Vada</h3><p>Crispy.</p><button>Add</button></div>
+</div>
+```
+
+| Feature | Does | Support |
+|---|---|---|
+| `[name-start] ... [name-end]` | name grid lines; `grid-column: name` uses the pair | everywhere |
+| `justify-items` / `align-items` | align items inside their cells | everywhere |
+| `justify-content` / `align-content` | align the whole grid inside the container | everywhere |
+| `grid-template-rows: subgrid` | a nested grid reuses the parent's tracks: titles, text and buttons line up **across cards** | Baseline 2023 |
+
+> [!tip]
+> **Grid or flex?** Content decides the size (tags, nav links, a toolbar) → flex. You decide the tracks and things must line up in two directions (cards, dashboards, page shells) → grid. Most pages: grid for the frame, flex inside the pieces.
+
+**→ Challenge: Line Up the Card Buttons**
+
 ---
 
 ## Chapter 8 — Positioning and Layers
@@ -1293,7 +1711,69 @@ When boxes overlap, later ones are drawn on top. `z-index` changes that. It work
 > [!ivlothaan]
 > Badge in a corner: parent `relative`, child `absolute` + `top/right`. Stays on screen: `fixed`. Sticks while scrolling: `sticky; top: 0`. Overlaps: `z-index` on positioned elements or flex/grid items, and watch out for stacking contexts.
 
+
 ---
+
+### Lab 8.4 — Containing Blocks, Painting Order and the Top Layer
+
+**Who is my containing block?**
+
+| `position` | Containing block |
+|---|---|
+| static / relative / sticky | the nearest block ancestor's content box |
+| absolute | the nearest ancestor with `position` ≠ static, **or** with `transform`, `filter`, `contain: paint`, `will-change: transform` (padding box) |
+| fixed | the viewport, **unless** an ancestor has `transform`, `filter`, `perspective`, `contain: paint` or `will-change: transform`: then that ancestor |
+
+```html
+<style>
+  .card { transform: translateZ(0); height: 90px; border: 2px dashed peru; padding: 6px; }  /* a "harmless" transform */
+  .fab { position: fixed; bottom: 6px; right: 6px; background: darkgreen; color: white; padding: 6px 10px; border-radius: 99px; }
+</style>
+<div class="card">Card with a transform
+  <span class="fab">Chat</span>
+</div>
+<p>The "fixed" Chat button is stuck inside the card, not the screen.</p>
+```
+
+**Painting order** inside one stacking context, back to front:
+
+```text
+1. the context's own background and borders
+2. children with negative z-index
+3. normal block boxes
+4. floats
+5. inline content (text)
+6. positioned children with z-index auto / 0 (in HTML order)
+7. positioned children with positive z-index
+```
+
+**New stacking context** is created by: `position` + `z-index` (not auto), `opacity` < 1, `transform`, `filter`, `isolation: isolate`, `mix-blend-mode`, flex/grid items with `z-index`, `will-change` of those, `contain: paint`. Inside it, `z-index: 9999` can never climb above a sibling of the parent.
+
+```html
+<style>
+  .wrap { position: relative; height: 110px; }
+  .modal-parent { position: relative; z-index: 1; }
+  .modal { position: absolute; top: 10px; left: 10px; z-index: 9999; background: darkgreen; color: white; padding: 10px; width: 160px; }
+  .header { position: absolute; top: 30px; left: 60px; z-index: 2; background: saddlebrown; color: white; padding: 10px; width: 180px; }
+</style>
+<div class="wrap">
+  <div class="modal-parent"><div class="modal">z-index 9999, still behind</div></div>
+  <div class="header">z-index 2 wins: compared with the parent's 1</div>
+</div>
+```
+
+**The top layer.** `<dialog>` opened with `showModal()`, `popover`, and fullscreen elements are drawn **above everything**, outside every stacking context. For modals and menus, use them instead of z-index wars (HTML track, Chapter 11).
+
+| Also useful | Does |
+|---|---|
+| `isolation: isolate` | creates a stacking context on purpose, without side effects |
+| `overflow: clip` | clips like hidden, but doesn't create a scroll container (so `sticky` inside still works) |
+| `pointer-events: none` | clicks pass through (decoration overlays). Never on real controls: keyboard users can still reach them |
+
+**→ Challenge: Predict: The Fixed Button That Scrolls Away**
+
+---
+
 ## Chapter 9 — Responsive: Phones First
 
 > [!story]
@@ -1434,6 +1914,70 @@ Users also tell the browser what they need. Respect it:
 > Viewport tag in the head. Images `max-width: 100%`. Phone styles first, then `@media (min-width: ...)` adds. `clamp()` and `auto-fit` make many breakpoints unnecessary. Container queries for reusable components.
 
 **→ Challenge: Predict: The Tiny Desktop Page**
+
+
+---
+
+### Lab 9.5 — Viewport and Container Units
+
+```html
+<style>
+  .slot { container-type: inline-size; border: 1px dashed #999; padding: 6px; margin-bottom: 8px; }
+  .title { font-size: clamp(1rem, 6cqi, 2rem); margin: 0; }  /* grows with the CONTAINER */
+  .pad { padding: 2cqi; background: cornsilk; }
+</style>
+<div class="slot" style="max-width: 240px"><p class="title">Narrow card title</p><div class="pad">cqi = 1% of the container's inline size</div></div>
+<div class="slot"><p class="title">Wide card title</p><div class="pad">Same CSS, bigger container</div></div>
+```
+
+| Unit | 1 unit = | Use |
+|---|---|---|
+| `vw` / `vh` | 1% of the viewport | rarely `vh` on phones: browser bars change it |
+| `svh` | 1% of the **small** viewport (bars shown) | a hero that must always fit |
+| `lvh` | 1% of the **large** viewport (bars hidden) | backgrounds |
+| `dvh` | 1% of the **current** viewport (changes as bars move) | full-height app layouts |
+| `cqi` / `cqw` | 1% of the container's inline size / width | component typography and spacing |
+| `vi` / `vb` | logical versions (inline / block direction) | writing-mode-aware layouts |
+
+**Content-driven breakpoints:** don't start from "iPhone = 390px". Make the window narrower until the design looks bad, and put the breakpoint **there**, in `rem` so it follows the user's font size: `@media (min-width: 40rem)`.
+
+### Lab 9.6 — Print, Input, and Right-to-Left
+
+```css
+/* Print the bill without the website around it */
+@media print {
+  nav, .ads, button { display: none; }
+  body { color: black; background: white; font-size: 12pt; }
+  a[href^="http"]::after { content: " (" attr(href) ")"; }   /* show URLs on paper */
+  .bill { break-inside: avoid; }
+}
+
+/* Hover effects only for real mice; bigger targets for fingers */
+@media (hover: hover) and (pointer: fine) { .card:hover { box-shadow: 0 8px 20px rgb(0 0 0 / 15%); } }
+@media (pointer: coarse) { button { min-height: 44px; } }
+```
+
+**Logical properties** make one stylesheet work for left-to-right (Tamil, English) and right-to-left (Arabic, Urdu) text:
+
+```html
+<style>
+  .note { border-inline-start: 6px solid saddlebrown; padding-inline: 12px; margin-block: 8px; background: cornsilk; }
+</style>
+<p class="note" dir="ltr">Border on the start side: left in English.</p>
+<p class="note" dir="rtl">ملاحظة: the border moves to the right, automatically.</p>
+```
+
+| Physical | Logical |
+|---|---|
+| `margin-left` / `right` | `margin-inline-start` / `end` |
+| `padding-top` / `bottom` | `padding-block-start` / `end` |
+| `width` / `height` | `inline-size` / `block-size` |
+| `left: 0` | `inset-inline-start: 0` |
+| `text-align: left` | `text-align: start` |
+
+**Responsive images** are an HTML + CSS team: HTML `srcset`/`sizes` picks the right file (HTML track, Lab 3.2); CSS `max-width: 100%`, `aspect-ratio` and `object-fit` control the box.
+
+**→ Challenge: Print the Bill**
 
 ---
 
@@ -1698,23 +2242,528 @@ animation: pulse   1.5s   ease-in-out   infinite
 
 **→ Challenge: Predict: The Snapping Button**
 
+
 ---
 
-## Chapter 12 — Projects: Style From a Brief
+### Lab 11.5 — More Animation Control
 
-> [!story] The makeover
-> Time to give the plain homepage its makeover, and then to style real pages from a client's brief. No new properties: everything from Chapters 1–11, put together, plus the checks a professional runs before saying "done".
+```html
+<style>
+  .box { width: 60px; height: 60px; background: peru; border-radius: 8px; margin: 18px; display: inline-block; }
+  @keyframes slide { from { transform: translateX(0); } to { transform: translateX(120px); } }
+  .a { animation: slide 1.2s ease-in-out 0.3s 3 alternate both; }   /* name duration easing delay count direction fill */
+  .spin { transform-origin: bottom left; animation: turn 2s linear infinite; }
+  @keyframes turn { to { rotate: 360deg; } }
+  .stage { perspective: 400px; display: inline-block; }
+  .flip { transform: rotateY(40deg); background: saddlebrown; }
+  @media (prefers-reduced-motion: reduce) { .a, .spin { animation: none; } }
+</style>
+<div class="box a"></div><br>
+<div class="box spin"></div>
+<div class="stage"><div class="box flip"></div></div>
+```
+
+| Property | Values | Means |
+|---|---|---|
+| `animation-delay` | `0.3s`, negative starts part-way | wait before starting |
+| `animation-iteration-count` | `3`, `infinite` | how many times |
+| `animation-direction` | `normal`, `reverse`, `alternate` | back and forth |
+| `animation-fill-mode` | `none`, `forwards`, `backwards`, `both` | keep the first/last frame's styles before/after |
+| `animation-play-state` | `paused`, `running` | pause on hover |
+| `transform-origin` | `center` (default), `top left`, `50% 100%` | the pivot point |
+| `translate` / `rotate` / `scale` | separate properties | combine without overwriting `transform` |
+| `perspective` + `rotateY()` | 3D depth | card flips |
+
+**Multiple transforms run right to left:** `transform: translateX(100px) rotate(45deg)` rotates first, then moves along the original axis. Swap them and the result changes.
+
+**Layout → Paint → Composite.** Each frame, the browser may have to:
+
+```text
+Style      which rules apply?
+Layout     where and how big is every box?      ← width, height, top, margin, font-size
+Paint      fill in the pixels                   ← color, background, box-shadow
+Composite  stack the painted layers             ← often transform, opacity
+```
+
+Changing a later-stage property *can* skip earlier stages. But it depends on the browser and the page: a huge element, many animated items, or a `filter` can still be slow. **Measure:** DevTools → Performance → record, interact, and look for red long frames and purple (layout) / green (paint) bars. DevTools → Rendering → "Paint flashing" shows what repaints.
+
+> [!tip]
+> Debug animations in DevTools → **Animations** panel: slow them to 10%, scrub through, and replay.
+
+**→ Challenge: Predict: What Does the Browser Redo?**
+
+---
+
+## Chapter 12 — Modern CSS and Browser Support
+
+> [!story]
+> Divya reads about a shiny new CSS feature on social media and uses it everywhere. On Kavi's old Android phone, half the page breaks. Modern CSS is wonderful, but a professional asks two questions first: **does it work for my users**, and **what happens if it doesn't**?
 
 **What you will learn in this chapter:**
 
 | Idea | Lab |
 |---|---|
-| A style plan: tokens, base, layout, components | 12.1 |
-| The pro checklist: accessibility, responsive, debugging | 12.2 |
-| Guided project: Kavi's homepage makeover | 12.3 |
-| Review AI-written CSS | 12.4 |
+| Support levels, Baseline, progressive enhancement | 12.1 |
+| `@supports` and fallbacks | 12.2 |
+| `@property`, `@scope` and smarter custom properties | 12.3 |
+| Optional previews: anchor positioning, scroll-driven animations, view transitions | 12.4 |
 
-### Lab 12.1 — Divya's Style Plan
+### Lab 12.1 — How to Check Support
+
+| Where | What it tells you |
+|---|---|
+| MDN page → **Baseline** badge | "Widely available" (safe), "Newly available" (works in all current major browsers, maybe not older ones), "Limited" (not in every engine yet) |
+| caniuse.com | % of real users whose browser supports it, plus known bugs |
+| your own analytics | which browsers *your* visitors use (Kavi's customers use older Android phones) |
+
+There are three main browser **engines**: Chromium (Chrome, Edge, Samsung Internet, Opera), WebKit (Safari, and every browser on iPhone), and Gecko (Firefox). Test in at least one of each.
+
+| Strategy | Means | Example |
+|---|---|---|
+| **Progressive enhancement** | build a solid basic version, add extras for browsers that can | plain colour, then `color-mix()` tint on top |
+| **Graceful degradation** | build the full version, make sure it fails politely | a grid that becomes a stacked list |
+| **Vendor prefixes** (`-webkit-`) | old experimental names | leave them to a build tool (Autoprefixer); don't write new code that depends on them |
+
+> [!mistake]
+> "It works on my laptop" is not testing. Your laptop has the newest Chrome; many users don't. Check Baseline, and try your page in Safari or Firefox too.
+
+### Lab 12.2 — Fallbacks and `@supports`
+
+The simplest fallback is the cascade itself: a browser drops declarations it doesn't understand and keeps the previous one.
+
+```html
+<style>
+  .btn {
+    background: #a0522d;                                         /* everyone */
+    background: color-mix(in oklch, saddlebrown, white 15%);    /* newer browsers override it */
+    color: white; border: 0; padding: 10px 16px; border-radius: 8px;
+  }
+  .cards { display: flex; flex-wrap: wrap; gap: 8px; }          /* fallback layout */
+  @supports (grid-template-rows: subgrid) {
+    .cards { display: grid; grid-template-columns: repeat(3, 1fr); }  /* only if subgrid exists */
+  }
+  @supports not (text-wrap: balance) {
+    h2 { max-width: 20ch; }                                       /* rough substitute */
+  }
+  .cards div { background: cornsilk; padding: 8px; flex: 1 1 120px; }
+</style>
+<button class="btn">Order</button>
+<h2>Kavi's new filter coffee is here</h2>
+<div class="cards"><div>Tea</div><div>Coffee</div><div>Vada</div></div>
+```
+
+| Syntax | Means |
+|---|---|
+| `@supports (prop: value)` | apply if the browser understands that declaration |
+| `@supports not (...)` | apply if it doesn't |
+| `@supports selector(:has(a))` | test a selector |
+| `(a) and (b)`, `(a) or (b)` | combine |
+
+**→ Challenge: Predict: The Fallback Line**
+
+**→ Challenge: Safe Upgrade with @supports**
+
+### Lab 12.3 — `@property`, `@scope` and Custom Property Inheritance
+
+Custom properties **inherit** by default and are just text to the browser, so it can't animate them. `@property` registers a type:
+
+```html
+<style>
+  @property --angle { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+  .ring { width: 90px; height: 90px; border-radius: 50%;
+    background: conic-gradient(saddlebrown var(--angle), cornsilk 0);
+    transition: --angle 1s; }
+  .ring:hover { --angle: 270deg; }      /* now it animates smoothly */
+  @media (prefers-reduced-motion: reduce) { .ring { transition: none; } }
+
+  @scope (.card) to (.card-body) {      /* style inside .card, but stop at .card-body */
+    p { color: saddlebrown; font-weight: bold; }
+  }
+</style>
+<div class="ring" title="Hover me"></div>
+<div class="card"><p>Inside the card: styled</p><div class="card-body"><p>Inside the body: left alone</p></div></div>
+<p>Outside the card: left alone</p>
+```
+
+| Feature | Use | Support |
+|---|---|---|
+| `@property` | typed, animatable custom properties; `inherits: false` stops leaking into children | Baseline 2024 |
+| `@scope (root) to (limit)` | styles that only apply inside a component, with a lower boundary | newer: check Baseline; keep a class-based fallback |
+| `inherits: false` / scoped tokens | stop a parent's `--color` changing every nested component | |
+
+### Lab 12.4 — Optional Previews (Check Support Before Using)
+
+> [!tip]
+> These are newer features. At the time of writing, not every engine supports all of them, so treat this lab as **optional** and always pair them with a fallback.
+
+```css
+/* Anchor positioning: a tooltip tied to its button, no JavaScript */
+.btn  { anchor-name: --order; }
+.tip  { position: absolute; position-anchor: --order; top: anchor(bottom); left: anchor(center); }
+
+/* Scroll-driven animation: a reading progress bar */
+@keyframes grow { from { scale: 0 1; } to { scale: 1 1; } }
+.progress { transform-origin: left; animation: grow linear both; animation-timeline: scroll(); }
+
+/* View transitions: smooth change between two states or pages */
+@view-transition { navigation: auto; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .25s; }
+```
+
+| Feature | What it replaces | Fallback |
+|---|---|---|
+| anchor positioning | JS tooltip libraries | plain `position: absolute` under the button |
+| scroll-driven animations | scroll event listeners | no animation (wrap in `@supports (animation-timeline: scroll())`) |
+| view transitions | page-change animation libraries | instant change (browsers without it just skip the animation) |
+
+> [!ivlothaan]
+> Check Baseline. Write the safe version first and let the cascade or `@supports` add the new one. Mark experimental features as optional and never let core content depend on them.
+
+---
+
+## Chapter 13 — Accessible CSS
+
+> [!story]
+> Mani can't use a mouse well, so he uses the Tab key. Kavi's cousin in Madurai uses Windows high-contrast mode. A school student reads the site zoomed to 200% on a cheap phone. The page *looked* finished. It wasn't. CSS can make or break all three.
+
+**What you will learn in this chapter:**
+
+| Idea | Lab |
+|---|---|
+| Focus you can see, targets you can tap | 13.1 |
+| Zoom, text spacing and reflow | 13.2 |
+| Forced colours, dark mode and contrast | 13.3 |
+| Hidden content, generated content and order | 13.4 |
+
+### Lab 13.1 — Focus Indicators and Touch Targets
+
+```html
+<style>
+  a, button { font: inherit; }
+  :focus-visible { outline: 3px solid darkorange; outline-offset: 3px; }
+  .chip { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; padding: 0 12px; border: 1px solid #ccc; border-radius: 99px; background: white; }
+  .tiny { font-size: 11px; padding: 0 2px; }
+</style>
+<p>Press Tab: <button class="chip">Tea</button> <button class="chip">Coffee</button> <button class="tiny">x</button></p>
+```
+
+| Requirement | Guideline |
+|---|---|
+| focus is visible | WCAG 2.4.7; a good ring has ≥ 3:1 contrast and isn't hidden under other boxes |
+| focus isn't covered | WCAG 2.4.11: sticky headers must not hide the focused element (add `scroll-padding-top`) |
+| target size | WCAG 2.2: at least **24 × 24 px** (AA); **44 × 44 px** is the comfortable target (AAA, and platform guidelines) |
+
+> [!mistake]
+> Focus styles made only with `box-shadow`. In Windows high-contrast (forced colours) mode, shadows are removed and the focus disappears. Use `outline` (it's kept), or add `outline: 2px solid transparent` next to the shadow: invisible normally, visible in forced colours.
+
+**→ Challenge: Bigger Tap Targets**
+
+### Lab 13.2 — Zoom, Text Size and Reflow
+
+| Test | Must still work | WCAG |
+|---|---|---|
+| zoom to 200% | everything readable, nothing cut off | 1.4.4 Resize text |
+| 320 CSS px wide (= 1280px at 400% zoom) | no sideways scroll for normal text pages | 1.4.10 Reflow |
+| bigger letter/line/word spacing | text doesn't overlap or get clipped | 1.4.12 Text spacing |
+
+What breaks these: fixed `height` on text boxes, `overflow: hidden` on text, font sizes in `px` only, `max-width` in `px` too small, and `user-scalable=no`.
+
+```html
+<style>
+  .bad  { height: 40px; overflow: hidden; width: 200px; background: mistyrose; }
+  .good { min-height: 40px; max-width: 100%; background: honeydew; }
+  .bad, .good { padding: 6px; margin: 6px 0; line-height: 1.5; letter-spacing: 0.12em; word-spacing: 0.16em; }
+</style>
+<div class="bad">With extra text spacing, the end of this text is cut off and lost.</div>
+<div class="good">With min-height, the box grows and nothing is lost.</div>
+```
+
+### Lab 13.3 — Forced Colours, Dark Mode and Contrast
+
+```html
+<style>
+  :root { --bg: #fffaf0; --text: #2b1d10; --brand: saddlebrown; color-scheme: light dark; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #1d1712; --text: #f3e9dc; --brand: #e0a46b; }   /* re-check contrast for BOTH themes */
+  }
+  body { background: var(--bg); color: var(--text); }
+  .btn { background: var(--brand); color: var(--bg); border: 2px solid transparent; padding: 8px 14px; border-radius: 8px; }
+  @media (forced-colors: active) {
+    .btn { border-color: ButtonText; }   /* system colour keywords */
+  }
+</style>
+<p>Switch your system to dark mode to see the second theme.</p>
+<button class="btn">Order</button>
+```
+
+| Situation | What happens | What you do |
+|---|---|---|
+| `forced-colors: active` (Windows contrast themes) | the user's colours replace yours; backgrounds, shadows, gradients removed | use real borders/outlines (even transparent ones), system colours like `CanvasText`, `ButtonText` |
+| `prefers-color-scheme: dark` | user prefers dark | tokens per theme; test contrast in both |
+| `prefers-contrast: more` | wants stronger contrast | thicker borders, no faint greys |
+| `color-scheme: light dark` | tells the browser both themes exist | form controls and scrollbars follow |
+
+### Lab 13.4 — Hidden Content, Generated Content and Order
+
+```html
+<style>
+  .visually-hidden { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+  .new::after { content: " ★" / ""; color: goldenrod; }   /* decorative star: empty alt text after the slash */
+</style>
+<button><span aria-hidden="true">🛒</span><span class="visually-hidden">Cart, 2 items</span></button>
+<p class="new">Ginger tea (new) ₹15</p>
+```
+
+| Need | Use |
+|---|---|
+| hide from everyone | `display: none` or `hidden` |
+| hide visually, keep for screen readers | `.visually-hidden` utility (the one place `!important` is reasonable: a utility must always win) |
+| visible decoration screen readers should skip | `aria-hidden="true"` in HTML, or `content: "★" / ""` |
+| real information | real HTML text, never only `::before` |
+
+**Visual order vs DOM order:** `order`, `row-reverse`, `grid-area` placement and `dense` move boxes on screen, not in the Tab sequence or reading order. If the visual order must change, change the HTML.
+
+**Accessible form styling:** keep labels visible (placeholders vanish when you type), show errors with text and an icon, not only red borders, and make `:focus-visible` obvious on every field.
+
+> [!ivlothaan]
+> Visible focus (outline, not just shadow), targets 24px+ (44px better), nothing breaks at 200% zoom or 320px, both themes pass contrast, forced colours keeps borders, and the screen order matches the HTML order. Then **test** with Tab, zoom and DevTools emulation: looking right is not proof.
+
+**→ Challenge: Accessibility Rescue: Kavi's Old Page**
+
+---
+
+## Chapter 14 — CSS Architecture
+
+> [!story]
+> Kavi's site now has 900 lines of CSS written by three people over two years. Every change breaks something else, and every fix adds another `!important`. Divya's new rule: before writing a new line, decide **where** it belongs.
+
+**What you will learn in this chapter:**
+
+| Idea | Lab |
+|---|---|
+| Tokens, base, layout, components, utilities | 14.1 |
+| Naming: BEM and friends | 14.2 |
+| Layers, specificity budget and file structure | 14.3 |
+| Refactoring legacy CSS | 14.4 |
+
+### Lab 14.1 — The Layers of a Stylesheet
+
+| Layer | Holds | Example |
+|---|---|---|
+| tokens | design decisions as variables | `--color-brand`, `--space-2`, `--radius-m` |
+| reset / base | browser differences, element defaults | `* { box-sizing }`, `body { font }`, `img { max-width }` |
+| layout | page structure | `.container`, `.page-grid`, `.stack` |
+| components | reusable pieces | `.card`, `.btn`, `.menu` |
+| utilities | one-job helpers | `.visually-hidden`, `.text-center`, `.mt-2` |
+
+**Reset vs normalise:** a *reset* removes browser defaults (then you rebuild them); a *normalise* keeps useful defaults and only fixes inconsistencies. Most modern projects use a small "modern reset": `box-sizing`, `margin: 0` on body, `img { display: block; max-width: 100% }`, `font: inherit` on form controls.
+
+```css
+:root {
+  --color-brand: saddlebrown;  --color-surface: cornsilk;
+  --space-1: .25rem; --space-2: .5rem; --space-3: 1rem; --space-4: 2rem;   /* a spacing scale */
+  --radius-m: 10px;
+}
+```
+
+> [!tip]
+> A spacing **scale** (4, 8, 16, 32...) instead of random values (13px, 17px, 22px) makes pages look consistent and makes reviews faster: anything off-scale stands out.
+
+### Lab 14.2 — Naming: BEM
+
+**BEM** = Block, Element, Modifier: `.block__element--modifier`.
+
+```html
+<style>
+  .card { background: var(--surface, cornsilk); padding: 12px; border-radius: 10px; max-width: 260px; margin-bottom: 8px; }
+  .card__title { margin: 0; color: saddlebrown; }
+  .card__price { font-weight: bold; }
+  .card--featured { outline: 3px solid gold; }
+</style>
+<article class="card"><h3 class="card__title">Masala tea</h3><p class="card__price">₹12</p></article>
+<article class="card card--featured"><h3 class="card__title">Ginger tea</h3><p class="card__price">₹15</p></article>
+```
+
+| Approach | Looks like | Good for |
+|---|---|---|
+| BEM | `.card__title--big` | flat specificity (one class), clear ownership |
+| utility classes | `class="p-3 rounded bg-cream"` | fast building, tiny CSS; HTML gets busy |
+| component-scoped CSS | CSS Modules, `@scope`, framework styles | apps with many components |
+
+There's no single right methodology. The goals are the same: **one class per rule, predictable specificity, names that say what a thing is**.
+
+### Lab 14.3 — Layers, Specificity Budget and Files
+
+```css
+/* main.css */
+@layer reset, tokens, base, layout, components, utilities;
+@import url("base/reset.css") layer(reset);
+@import url("tokens/colors.css") layer(tokens);
+@import url("components/card.css") layer(components);
+@import url("utilities/a11y.css") layer(utilities);
+```
+
+```text
+styles/
+├── base/        reset.css, typography.css
+├── tokens/      colors.css, spacing.css
+├── layouts/     container.css, grid.css
+├── components/  button.css, card.css, form.css
+├── utilities/   spacing.css, accessibility.css
+└── main.css     the layer order + imports
+```
+
+This is one reasonable structure, not a law. The reasoning matters: **find things fast, change one thing safely**.
+
+| Specificity budget | Rule |
+|---|---|
+| ids in CSS | none |
+| nesting depth | 1–2 levels |
+| `!important` | only in utilities that must always win |
+| element selectors | only in base |
+
+> [!tip]
+> Note *why* in a comment when a rule is surprising: `/* z-index 20: above the sticky header (10), below modals (100) */`. Future you is a teammate too.
+
+### Lab 14.4 — Refactoring Legacy CSS
+
+A safe order for cleaning up a messy stylesheet:
+
+```text
+1. Screenshot every page (before)        so you can compare after
+2. Extract tokens                         repeated colours/spacing → variables
+3. Remove duplicates                      the same declarations in 4 places → one class
+4. Lower specificity                      #ids and deep chains → one class each
+5. Delete the !important flags            one at a time, checking the page each time
+6. Wrap old code in a layer               @layer legacy { ... }: new code wins without a fight
+7. Compare screenshots (after)            visual regression: nothing should change by accident
+```
+
+> [!ivlothaan]
+> Tokens for decisions, base for elements, layout for structure, components for pieces, utilities for one-off jobs. One class per rule. Layers decide order. Refactor in small steps and compare screenshots.
+
+**→ Challenge: Refactor: Remove the !important Flags**
+
+**→ Challenge: Review: Which Class Name Fits BEM?**
+
+---
+
+## Chapter 15 — Rendering, Performance and Debugging
+
+> [!story]
+> On Kavi's old phone, the homepage takes four seconds before anything shows, and the menu jumps down when the photos load. Divya wants to fix it, but she has learned the hard way: **measure first, then change**.
+
+**What you will learn in this chapter:**
+
+| Idea | Lab |
+|---|---|
+| DOM + CSSOM → render tree → pixels | 15.1 |
+| Render-blocking CSS and layout shifts | 15.2 |
+| Containment, `content-visibility`, `will-change` | 15.3 |
+| A debugging method for any layout bug | 15.4 |
+
+### Lab 15.1 — How CSS Becomes Pixels
+
+```text
+HTML ──parse──▶ DOM ─┐
+                     ├─▶ Style (match rules) ─▶ Render tree ─▶ Layout ─▶ Paint ─▶ Composite ─▶ screen
+CSS  ──parse──▶ CSSOM┘          (display:none boxes are left out of the render tree)
+```
+
+| Stage | Triggered again by changing... |
+|---|---|
+| style recalculation | classes, attributes, `:hover`, almost anything |
+| layout (reflow) | sizes, positions, fonts, content, window width |
+| paint | colours, shadows, backgrounds, visibility |
+| composite | often `transform`, `opacity` (if the element has its own layer) |
+
+> [!mistake]
+> "Transforms are always free." Promoting many elements to layers costs memory, big layers take time to upload, and some combinations still repaint. These are tendencies, not laws: measure in DevTools on a slow device profile.
+
+### Lab 15.2 — Render-Blocking CSS and Layout Shifts
+
+The browser won't paint the page until the CSS in `<head>` has loaded (otherwise you'd see an unstyled flash). So CSS size and requests matter.
+
+| Problem | Fix |
+|---|---|
+| one huge CSS file for every page | split per page/feature; remove unused rules (DevTools → **Coverage**) |
+| `@import` chains inside CSS | they load one after another: use `<link>`s or a build step |
+| print CSS blocking the screen | `<link rel="stylesheet" href="print.css" media="print">` doesn't block rendering |
+| web fonts delaying text | `font-display: swap`, preload the one or two critical fonts |
+| images pushing content down (layout shift, CLS) | `width`/`height` attributes or `aspect-ratio` reserve the space |
+
+```html
+<style>
+  .slot { max-width: 260px; background: #eee; }
+  .slot img { width: 100%; height: auto; aspect-ratio: 4 / 3; display: block; }
+</style>
+<div class="slot"><img src="lessons/img/kadai.svg" alt="The kadai" width="400" height="300"></div>
+<p>This text never jumps: the image space was reserved before it loaded.</p>
+```
+
+**→ Challenge: Stop the Jumping Menu**
+
+### Lab 15.3 — Containment, `content-visibility`, `will-change`
+
+```css
+.menu-card  { contain: layout paint; }             /* changes inside can't affect outside layout */
+.long-list  { content-visibility: auto; contain-intrinsic-size: auto 600px; }  /* skip rendering off-screen sections */
+.drawer     { will-change: transform; }            /* only while it's about to animate, then remove */
+```
+
+| Tool | Helps when | Careful |
+|---|---|---|
+| `contain` | big pages with independent widgets | `paint` clips overflow; it creates a containing block |
+| `content-visibility: auto` | very long pages (menus, feeds, docs) | needs `contain-intrinsic-size` or the scrollbar jumps; Baseline 2024 |
+| `will-change` | a known, upcoming animation | permanent `will-change` on many elements wastes memory |
+
+**Measure:** DevTools → **Performance** (record, look for long tasks and layout/paint bars), **Lighthouse** (LCP, CLS), **Rendering** (paint flashing, layout shift regions), **Coverage** (unused CSS).
+
+**→ Challenge: Predict: Which Change Is Cheapest?**
+
+### Lab 15.4 — Debugging Any Layout Bug
+
+Find the **root cause** before you type a fix:
+
+```text
+1. Reproduce    which width? which browser? which content?
+2. Isolate      Inspect the broken box; turn rules off one by one (tick boxes)
+3. Read         Computed: final size/position, and which rule won (Styles: crossed-out losers)
+4. Visualise    box model diagram, flex/grid overlay badges, "Show layout shift regions"
+5. Explain      say in one sentence WHY it happens ("the span's min-width: auto stops it shrinking")
+6. Fix + test   the smallest change; check other widths and the keyboard again
+```
+
+| Symptom | Usual suspect | Tool |
+|---|---|---|
+| sideways scroll on phones | fixed width, long word, `100vw` with a scrollbar | device toolbar + `* { outline: 1px solid red }` |
+| style "does nothing" | selector doesn't match, lost the cascade, invalid value | Styles panel ⚠ and crossed-out rules |
+| element behind another | stacking context | 3D View / Layers panel |
+| flex item won't shrink | `min-width: auto` | Computed min-width |
+| gap you can't explain | margin collapse, inline whitespace, image baseline gap | box model diagram |
+
+**Testing beyond your eyes:** visual regression tools (screenshot before/after with a small tolerance), Lighthouse and axe for accessibility, and a real device or two.
+
+> [!ivlothaan]
+> DOM + CSSOM → style → layout → paint → composite. CSS in the head blocks the first paint, so keep it lean. Reserve space for images. Measure before optimising. Debug by reproducing, isolating, reading Computed, and explaining the cause, then fix.
+
+---
+
+## Chapter 16 — Projects: Style From a Brief
+
+> [!story] The makeover
+> Time to give the plain homepage its makeover, and then to style real pages from a client's brief. No new properties: everything from Chapters 1–15, put together, plus the checks a professional runs before saying "done".
+
+**What you will learn in this chapter:**
+
+| Idea | Lab |
+|---|---|
+| A style plan: tokens, base, layout, components | 16.1 |
+| The pro checklist: accessibility, responsive, debugging | 16.2 |
+| Guided project: Kavi's homepage makeover | 16.3 |
+| Review AI-written CSS | 16.4 |
+
+### Lab 16.1 — Divya's Style Plan
 
 Real stylesheets are ordered from general to specific, so the cascade works **for** you:
 
@@ -1731,7 +2780,7 @@ Real stylesheets are ordered from general to specific, so the cascade works **fo
 > [!tip]
 > Name classes by **what they are**, not how they look: `.btn-primary`, not `.green-button`. When Kavi changes the brand to blue, `.green-button` becomes a lie.
 
-### Lab 12.2 — The Pro Checklist
+### Lab 16.2 — The Pro Checklist
 
 Looking right is not the same as being accessible. A page can look perfect and still trap keyboard users, break at 200% zoom, or read in the wrong order. Before you call a page done, **test** it:
 
@@ -1761,7 +2810,7 @@ Looking right is not the same as being accessible. A page can look perfect and s
 
 **→ Challenge: Bring Back the Focus Ring**
 
-### Lab 12.3 — Guided Project: Kavi's Homepage Makeover
+### Lab 16.3 — Guided Project: Kavi's Homepage Makeover
 
 ```html
 <style>
@@ -1783,7 +2832,7 @@ Looking right is not the same as being accessible. A page can look perfect and s
 
 **→ Challenge: Kavi's Homepage Makeover**
 
-### Lab 12.4 — Review AI-Written CSS
+### Lab 16.4 — Review AI-Written CSS
 
 AI tools write CSS fast, and it often *looks* fine on the screen it was tested on. Your value is knowing what to check. Common problems in generated CSS:
 

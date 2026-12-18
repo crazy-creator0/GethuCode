@@ -84,7 +84,7 @@ const MIGRATIONS = [
 ];
 
 /** Exercises that moved to another chapter keep their progress under the new id. */
-const RENAMED_EXERCISES = { 'html-c7-share': 'html-c8-share', 'html-c8-project': 'html-c12-project', 'html-kc-c8-review': 'html-kc-c12-review', 'css-c8-phone': 'css-c9-phone', 'css-c9-vars': 'css-c11-vars', 'css-c10-project': 'css-c12-project' };
+const RENAMED_EXERCISES = { 'html-c7-share': 'html-c8-share', 'html-c8-project': 'html-c12-project', 'html-kc-c8-review': 'html-kc-c12-review', 'css-c8-phone': 'css-c9-phone', 'css-c9-vars': 'css-c11-vars', 'css-c10-project': 'css-c16-project', 'css-c12-project': 'css-c16-project', 'css-c12-focus': 'css-c16-focus', 'css-kc-c12-review': 'css-kc-c16-review', 'css-c12-card': 'css-c16-card', 'css-c12-capstone': 'css-c16-capstone' };
 function renameExercises(state) {
   if (!state.progress) return;
   Object.keys(RENAMED_EXERCISES).forEach(function (from) {

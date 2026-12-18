@@ -22,6 +22,11 @@
  *   focusVisible          selector  (shows an outline or box-shadow ring when focused)
  *   sameRow               selector, other  (the two boxes overlap vertically: side by side)
  *   corner                selector, other, corner?, tolerance?  (centre near that corner of other)
+ *   contains              selector, other  (other's box is inside selector's box)
+ *   touchesBottom         selector  (its bottom edge is at the bottom of the viewport)
+ *   sameTop               selector  (every match starts at the same height)
+ *   minSize               selector, min  (every match is at least min × min px)
+ *   contrast              selector, min?  (WCAG text contrast, default 4.5)
  * Any check can take width: N to run at an N px wide viewport (default 1024).
  *   rule                  selector (text inside a CSS selector, e.g. 'a:hover'), prop?, value?,
  *                         media? (the rule must sit in an @media whose condition contains it)
@@ -40,6 +45,34 @@ function allRules(doc) {
   };
   Array.prototype.forEach.call(doc.styleSheets, function (sh) { try { walk(sh.cssRules, ''); } catch (e) { /* cross-origin sheet */ } });
   return out;
+}
+
+/** sRGB channels of a computed colour string, or null. */
+function rgbOf(str) {
+  const m = String(str).match(/rgba?\(([^)]+)\)/);
+  if (!m) return null;
+  const p = m[1].split(/[\s,/]+/).filter(Boolean).map(parseFloat);
+  return { r: p[0], g: p[1], b: p[2], a: p.length > 3 ? p[3] : 1 };
+}
+function luminance(c) {
+  const f = function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+  return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b);
+}
+/** WCAG contrast of an element's text against the first solid background behind it (null if unknown, e.g. images). */
+function contrastRatio(win, el) {
+  const fg = rgbOf(win.getComputedStyle(el).color);
+  let node = el, bg = null;
+  while (node && node.nodeType === 1) {
+    const cs = win.getComputedStyle(node);
+    if (cs.backgroundImage && cs.backgroundImage !== 'none') return null;
+    const c = rgbOf(cs.backgroundColor);
+    if (c && c.a > 0.99) { bg = c; break; }
+    node = node.parentElement;
+  }
+  if (!fg) return null;
+  bg = bg || { r: 255, g: 255, b: 255, a: 1 };
+  const l1 = luminance(fg), l2 = luminance(bg);
+  return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
 }
 
 function checkOne(doc, win, src, ck) {
@@ -104,6 +137,8 @@ function checkOne(doc, win, src, ck) {
     case 'value':
       if (!el) return 'Could not find ' + ck.selector + '.';
       return String(el.value).toLowerCase() === v || ck.selector + ' should hold "' + ck.value + '" (it holds "' + el.value + '").';
+    case 'match':
+      try { return new RegExp(ck.value, 'i').test(src) || (ck.message || 'Your code does not have the required pattern yet.'); } catch (e) { return 'Bad pattern in this exercise.'; }
     case 'source':
       return src.toLowerCase().indexOf(v) !== -1 || 'Your code should use ' + ck.value + '.';
     case 'notSource':
@@ -154,6 +189,36 @@ function checkOne(doc, win, src, ck) {
       const tx = /right/.test(ck.corner || 'top-right') ? b.right : b.left, ty = /bottom/.test(ck.corner || 'top-right') ? b.bottom : b.top;
       const d = Math.max(Math.abs(cx - tx), Math.abs(cy - ty));
       return d <= (ck.tolerance || 40) || ck.selector + ' is not at the ' + (ck.corner || 'top-right') + ' corner of ' + ck.other + ' (' + Math.round(d) + 'px away). Investigate: which box is it positioned against? Look for the nearest ancestor with a position.';
+    }
+    case 'contains': {
+      const o = doc.querySelector(ck.other);
+      if (!el || !o) return 'Could not find ' + (el ? ck.other : ck.selector) + '.';
+      const a = el.getBoundingClientRect(), b = o.getBoundingClientRect();
+      return (b.top >= a.top - 1 && b.bottom <= a.bottom + 1 && b.left >= a.left - 1 && b.right <= a.right + 1) || ck.other + ' sticks out of ' + ck.selector + '. Investigate: hover the parent in DevTools; does its box wrap the child? Floats and absolute children are not counted unless the parent contains them.';
+    }
+    case 'touchesBottom': {
+      if (!el) return 'Could not find ' + ck.selector + '.';
+      const r = el.getBoundingClientRect();
+      return Math.abs(r.bottom - win.innerHeight) <= 2 || ck.selector + ' ends ' + Math.round(win.innerHeight - r.bottom) + 'px above the bottom of the screen. Investigate: is the page at least as tall as the screen, and does something take the free space?';
+    }
+    case 'sameTop': {
+      if (all.length < 2) return 'Need at least two ' + ck.selector + '.';
+      const tops = all.map(function (e) { return e.getBoundingClientRect().top; });
+      const spread = Math.max.apply(null, tops) - Math.min.apply(null, tops);
+      return spread <= 2 || 'The ' + ck.selector + ' elements are not lined up: their tops differ by ' + Math.round(spread) + 'px. Investigate: turn on the grid overlay in DevTools; do the cards share row lines?';
+    }
+    case 'minSize': {
+      if (!all.length) return 'Could not find ' + ck.selector + '.';
+      const small = all.find(function (e) { const r = e.getBoundingClientRect(); return r.width < ck.min - 0.5 || r.height < ck.min - 0.5; });
+      if (!small) return true;
+      const r = small.getBoundingClientRect();
+      return 'A ' + ck.selector + ' is only ' + Math.round(r.width) + ' × ' + Math.round(r.height) + 'px; tap targets should be at least ' + ck.min + ' × ' + ck.min + 'px. Investigate: Computed tab → width/height; add padding or min-height.';
+    }
+    case 'contrast': {
+      if (!el) return 'Could not find ' + ck.selector + '.';
+      const ratio = contrastRatio(win, el);
+      const need = ck.min || 4.5;
+      return ratio === null || ratio >= need - 0.01 || ck.selector + ' text has a contrast ratio of ' + ratio.toFixed(2) + ':1; it needs at least ' + need + ':1. Investigate: click the colour in DevTools Styles; the picker shows the ratio and the line where it passes.';
     }
     default:
       return 'Unknown check ' + ck.type;

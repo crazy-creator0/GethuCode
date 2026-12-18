@@ -22,7 +22,7 @@ const CSS_SKILLS = [
   { key: 'standards', name: 'Cascade & best practice', weight: 10, test: c => /specificity|cascade|inherit|variables|important|box-sizing|syntax/i.test((c.concepts || []).join(' ')) },
   { key: 'readable', name: 'Clean, readable code', weight: 5, test: c => c.type === 'html-code' }
 ];
-const SKILL_SETS = { html: { skills: HTML_SKILLS, label: 'HTML', capstone: 'html-c12-capstone' }, css: { skills: CSS_SKILLS, label: 'CSS', capstone: 'css-c12-capstone' } };
+const SKILL_SETS = { html: { skills: HTML_SKILLS, label: 'HTML', capstone: 'html-c12-capstone' }, css: { skills: CSS_SKILLS, label: 'CSS', capstone: 'css-c16-capstone' } };
 
 /** The mastery setup for a track, or null if the track has no mastery score yet. */
 export function masteryConfig(trackId) { return SKILL_SETS[trackId] || null; }
