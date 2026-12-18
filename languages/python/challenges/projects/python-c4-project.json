@@ -12,9 +12,9 @@
   ],
   "title": "Infinite Pattern Stream",
   "whyMatters": "This is the generator pipeline pattern used in real-time data processing: a chain of generator functions where each transforms the stream without storing it. Same architecture as Kafka streams, log processors, and signal generators.",
-  "prompt": "Write a generator function `pattern_stream(kind)` that yields an infinite stream of strings based on `kind`:\n- `\"wave\"`: yields `\"~~~\"`, `\"~~~~\"`, `\"~~~~~\"`, `\"~~~~\"`, `\"~~~\"`, `\"~~\"`, `\"~\"`, `\"~~\"`, then repeats (sine wave of tildes, length oscillating 3-5-3-1)\n- `\"pulse\"`: yields `\"[==]\"`, `\"[===]\"`, `\"[====]\"`, `\"[===]\"`, `\"[==]\"`, then repeats\n- `\"noise\"`: alternates `\".\"` and `\"#\"` in a binary pattern: starts with `\".\"`, each step appends the opposite: `\".\"`, `\".#\"`, `\".#.\"`, `\".#.#\"`, ...\n\nWrite a helper `take(stream, n)` (a generator that yields the first n items from a stream) and use it. The test calls `list(take(pattern_stream(kind), count))`.",
-  "functionSignature": "def pattern_stream(kind: str):",
-  "starterCode": "def pattern_stream(kind: str):\n    # Yield infinite stream of pattern strings\n    pass\n\ndef take(stream, n: int):\n    # Yield first n items from a generator\n    pass",
+  "prompt": "Write a generator function `pattern_stream(kind)` that yields an infinite stream of strings based on `kind`:\n- `\"wave\"`: yields `\"~~~\"`, `\"~~~~\"`, `\"~~~~~\"`, `\"~~~~\"`, `\"~~~\"`, `\"~~\"`, `\"~\"`, `\"~~\"`, then repeats (sine wave of tildes, length oscillating 3-5-3-1)\n- `\"pulse\"`: yields `\"[==]\"`, `\"[===]\"`, `\"[====]\"`, `\"[===]\"`, `\"[==]\"`, then repeats\n- `\"noise\"`: alternates `\".\"` and `\"#\"` in a binary pattern: starts with `\".\"`, each step appends the opposite: `\".\"`, `\".#\"`, `\".#.\"`, `\".#.#\"`, ...\n\nThen write `first_patterns(kind, count)` that returns the first `count` items of `pattern_stream(kind)` as a list. Hint: a helper generator `take(stream, n)`, or `itertools.islice`. The tests call `first_patterns(kind, count)`.",
+  "functionSignature": "def pattern_stream(kind: str):\n\ndef first_patterns(kind: str, count: int) -> list:",
+  "starterCode": "def pattern_stream(kind: str):\n    # yield strings forever, depending on kind\n    pass\n\n\ndef first_patterns(kind: str, count: int) -> list:\n    # return the first `count` items of pattern_stream(kind)\n    pass",
   "testCases": [
     {
       "input": [
@@ -72,12 +72,12 @@
       "description": "wave first item"
     }
   ],
-  "solutionCode": "def pattern_stream(kind: str):\n    from itertools import cycle\n    if kind == \"wave\":\n        lengths = cycle([3, 4, 5, 4, 3, 2, 1, 2])\n        for n in lengths:\n            yield '~' * n\n    elif kind == \"pulse\":\n        lengths = cycle([2, 3, 4, 3, 2])\n        for n in lengths:\n            yield '[{}]'.format('=' * n)\n    elif kind == \"noise\":\n        chars = ['.']\n        yield '.'\n        toggle = True\n        while True:\n            chars.append('#' if toggle else '.')\n            toggle = not toggle\n            yield ''.join(chars)\n\ndef take(stream, n: int):\n    for i, item in enumerate(stream):\n        if i >= n:\n            break\n        yield item",
+  "solutionCode": "def pattern_stream(kind: str):\n    from itertools import cycle\n    if kind == \"wave\":\n        lengths = cycle([3, 4, 5, 4, 3, 2, 1, 2])\n        for n in lengths:\n            yield '~' * n\n    elif kind == \"pulse\":\n        lengths = cycle([2, 3, 4, 3, 2])\n        for n in lengths:\n            yield '[{}]'.format('=' * n)\n    elif kind == \"noise\":\n        chars = ['.']\n        yield '.'\n        toggle = True\n        while True:\n            chars.append('#' if toggle else '.')\n            toggle = not toggle\n            yield ''.join(chars)\n\ndef take(stream, n: int):\n    for i, item in enumerate(stream):\n        if i >= n:\n            break\n        yield item\n\ndef first_patterns(kind: str, count: int) -> list:\n    return list(take(pattern_stream(kind), count))",
   "hints": [
     "Use itertools.cycle() to repeat length sequences infinitely",
     "The 'noise' pattern: start with ['.'], each step append alternating '#' or '.'",
     "take() should yield from stream until count reaches n, then break",
-    "Generators never store history \u2014 each yield is computed on demand"
+    "Generators never store history — each yield is computed on demand"
   ],
-  "explanation": "`cycle()` from itertools infinitely repeats a sequence \u2014 perfect for oscillating patterns. Each generator yields values lazily: `pattern_stream` yields the next pattern string, `take` limits to n items. No lists are created. This is the same architecture used by real-time data pipelines: infinite source + bounded consumer."
+  "explanation": "`cycle()` from itertools infinitely repeats a sequence — perfect for oscillating patterns. Each generator yields values lazily: `pattern_stream` yields the next pattern string, `take` limits to n items. No lists are created. This is the same architecture used by real-time data pipelines: infinite source + bounded consumer."
 }

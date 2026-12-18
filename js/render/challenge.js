@@ -278,6 +278,7 @@ function renderCodeEditorSplit(splitLayout, challenge, isCompleted, leftPane) {
       watchBtn.disabled = true;
       tracePython(full, [], 15000, []).then(function (result) {
         fr.style.height = '100%';
+        fr.dataset.vizFill = '1';
         fr.srcdoc = pyVizDoc(full, result);
       }).finally(function () { watchBtn.disabled = false; });
     };

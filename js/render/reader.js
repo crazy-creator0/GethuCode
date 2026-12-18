@@ -11,6 +11,7 @@ import { isChallengePassed, isUnlocked, isTrackComplete } from '../engine/core.j
 import { saveProgress } from '../engine/state.js';
 import { tracePython } from '../engine/executor.js';
 import { pyVizDoc, pyVizPlaceholderDoc } from './pyviz.js';
+import { pyDemoFor, showPythonDemo } from './pydemo.js';
 import { openMetaphorList, openMetaphor, METAPHORS } from './metaphor.js';
 import { trapFocus, releaseFocus } from '../utils/focus.js';
 import { showToast } from '../utils/toast.js';
@@ -3997,15 +3998,19 @@ function renderChapterPage(chapter, chapters, lesson, nextLesson, goToChapter) {
   infoBar.innerHTML =
     '<span class="cpb-label">Chapter ' + chapter.num + ' of ' + chapters.length + '</span>' +
     '<span class="cpb-pct">' + pct + '%</span>';
+  // Python lessons: the demo is a real program from the chapter, played step by step.
+  // Chapters without one get no button (the old decorative animations taught nothing).
+  let isPyLesson = !!(lesson && lesson.id && lesson.id.startsWith('python'));
+  let pyDemo = isPyLesson ? pyDemoFor(lesson.id, chapter.title) : null;
   let demoBtn = document.createElement('button');
   demoBtn.className = 'cpb-demo-btn';
-  demoBtn.textContent = '🎬 Demo';
-  demoBtn.title = 'Re-open animated demo';
+  demoBtn.textContent = isPyLesson ? '🎬 Watch it run' : '🎬 Demo';
+  demoBtn.title = isPyLesson ? 'Watch a small program from this chapter run step by step' : 'Re-open animated demo';
   demoBtn.onclick = function () {
-    if (lesson && lesson.id && lesson.id.startsWith('python')) { showAnimationLab(lesson, chapter); }
+    if (isPyLesson) { showPythonDemo(pyDemo); }
     else { showWatchModal(lesson, chapter); }
   };
-  infoBar.appendChild(demoBtn);
+  if (!isPyLesson || pyDemo) infoBar.appendChild(demoBtn);
   let tocBtn = document.createElement('button');
   tocBtn.className = 'cpb-toc-btn';
   tocBtn.textContent = '📖 Contents';
@@ -4018,13 +4023,13 @@ function renderChapterPage(chapter, chapters, lesson, nextLesson, goToChapter) {
   animLabBtn.textContent = '🧠 AnimLab';
   animLabBtn.title = 'Step-through visual concept metaphors';
   animLabBtn.onclick = function () { openMetaphorList(); };
-  infoBar.appendChild(animLabBtn);
+  if (!isPyLesson) infoBar.appendChild(animLabBtn);
   let cssLabBtn = document.createElement('button');
   cssLabBtn.className = 'cpb-toc-btn';
   cssLabBtn.textContent = '🎨 CSS Lab';
   cssLabBtn.title = 'CSS animation sandbox';
   cssLabBtn.onclick = function () { showAnimationLab(lesson, chapter); };
-  infoBar.appendChild(cssLabBtn);
+  if (!isPyLesson) infoBar.appendChild(cssLabBtn);
   wrap.appendChild(infoBar);
 
   let progBar = document.createElement('div');
@@ -4119,14 +4124,14 @@ function renderChapterPage(chapter, chapters, lesson, nextLesson, goToChapter) {
   watchWrap.style.cssText = 'margin:20px 0;text-align:center';
   let watchBtn = document.createElement('button');
   watchBtn.className = 'btn outline btn-icon';
-  watchBtn.innerHTML = '🎬 Watch Chapter ' + chapter.num + ' — Animated Demo';
+  watchBtn.innerHTML = isPyLesson && pyDemo ? '🎬 Watch it run: ' + escHtml(pyDemo.title) : '🎬 Watch Chapter ' + chapter.num + ' — Animated Demo';
   watchBtn.style.cssText = 'padding:10px 24px;font-size:14px';
   watchBtn.onclick = function () {
-    if (lesson && lesson.id && lesson.id.startsWith('python')) { showAnimationLab(lesson, chapter); }
+    if (isPyLesson) { showPythonDemo(pyDemo); }
     else { showWatchModal(lesson, chapter); }
   };
   watchWrap.appendChild(watchBtn);
-  wrap.appendChild(watchWrap);
+  if (!isPyLesson || pyDemo) wrap.appendChild(watchWrap);
 
   // ── Chapter-specific AnimLab metaphors ────────────────────
   let metaIds = getChapterMetaphors(lesson.id, chapter.num);

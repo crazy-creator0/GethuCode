@@ -21,11 +21,12 @@ const CSS = [
   '.story b{color:#fff}',
   '.grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:0}',
   '@media (max-width:560px){.grid{grid-template-columns:1fr}}',
-  '.pane{padding:8px 0;overflow:auto;max-height:330px}',
+  '.pane{padding:8px 0;overflow:auto;max-height:440px}',
   '.pane+.pane{border-left:1px solid #262a38}',
   '@media (max-width:560px){.pane+.pane{border-left:0;border-top:1px solid #262a38}}',
   '.label{font:600 10px/1 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#6f788a;padding:2px 12px 8px}',
-  '.ln{display:flex;white-space:pre;padding:0 10px 0 0;min-height:20px}',
+  '.ln{display:flex;padding:0 10px 0 0;min-height:20px}',
+  '.ln .c{flex:1;min-width:0;white-space:pre-wrap;overflow-wrap:anywhere}',
   '.ln .n{width:34px;text-align:right;color:#4d5568;padding-right:10px;flex:none;user-select:none}',
   '.ln .a{width:16px;flex:none;color:#35d999}',
   '.ln.cur{background:rgba(53,217,153,.14)}',
@@ -85,8 +86,9 @@ export function pyVizPlaceholderDoc(message) {
 }
 
 /** Full visualiser document for a finished trace. */
-export function pyVizDoc(code, result) {
-  const data = { code: code, steps: result.steps || [], output: result.output || '', error: result.error || null, help: ERROR_HELP };
+export function pyVizDoc(code, result, opts) {
+  opts = opts || {};
+  const data = { code: code, steps: result.steps || [], output: result.output || '', error: result.error || null, help: ERROR_HELP, autoplay: !!opts.autoplay, speed: opts.speed || 0 };
   const json = JSON.stringify(data).replace(/</g, '\\u003c');
   return '<!DOCTYPE html><html><head><meta charset="utf-8"><style>' + CSS + '</style></head><body>' +
     '<div class="bar">' +
@@ -174,7 +176,7 @@ function vizMain(D) {
       var n = k + 1;
       var cls = s && s.line === n ? 'cur' : (prev && prev.line === n ? 'prev' : '');
       if (errLine === n) cls = 'err';
-      return '<div class="ln ' + cls + '"><span class="n">' + n + '</span><span class="a">' + (s && s.line === n ? '➜' : '') + '</span>' + esc(l) + '</div>';
+      return '<div class="ln ' + cls + '"><span class="n">' + n + '</span><span class="a">' + (s && s.line === n ? '➜' : '') + '</span><span class="c">' + esc(l) + '</span></div>';
     }).join('');
     var before = varsOf(prev);
     $('mem').innerHTML = s ? s.stack.map(function (f, fi) {
@@ -189,9 +191,23 @@ function vizMain(D) {
     if (i === N - 1 || !N) $('out').textContent = D.output;
     var e = D.error;
     $('err').innerHTML = e && (i === N - 1 || !N) ? '<div class="errbox"><b>' + esc(e.type) + (e.line ? ' on line ' + e.line : '') + ':</b> ' + esc(e.msg) + (D.help[e.type] ? '<br>💡 ' + esc(D.help[e.type]) : '') + '</div>' : '';
+    // Keep the current line in view by scrolling only the code pane, never the page.
     var cur = document.querySelector('.ln.cur');
-    if (cur && cur.scrollIntoView) cur.scrollIntoView({ block: 'nearest' });
+    var pane = cur && cur.closest('.pane');
+    if (pane) {
+      var top = cur.offsetTop - pane.offsetTop;
+      if (top < pane.scrollTop + 24 || top > pane.scrollTop + pane.clientHeight - 40) pane.scrollTop = Math.max(0, top - pane.clientHeight / 3);
+    }
+    sendHeight();
   }
+  // Tell the page how tall this visualiser is so the frame fits it (no inner scrollbars,
+  // no empty space). Only ever grows, so the page does not jump while it plays.
+  var sentH = 0;
+  function sendHeight() {
+    var h = document.body.scrollHeight;
+    if (h > sentH) { sentH = h; try { parent.postMessage({ gcVizHeight: h }, '*'); } catch (e) { } }
+  }
+  window.addEventListener('resize', function () { sentH = 0; sendHeight(); });
   function go(k) { i = Math.max(0, Math.min(N - 1, k)); render(); }
   function stop() { if (timer) { clearInterval(timer); timer = null; $('play').textContent = '▶ Play'; } }
   $('first').onclick = function () { stop(); go(0); };
@@ -203,7 +219,7 @@ function vizMain(D) {
     if (timer) { stop(); return; }
     if (i >= N - 1) go(0);
     $('play').textContent = '⏸ Pause';
-    timer = setInterval(function () { if (i >= N - 1) { stop(); return; } go(i + 1); }, 750);
+    timer = setInterval(function () { if (i >= N - 1) { stop(); return; } go(i + 1); }, D.speed || 750);
   };
   document.addEventListener('keydown', function (ev) {
     if (ev.key === 'ArrowRight') { stop(); go(i + 1); }
@@ -211,5 +227,27 @@ function vizMain(D) {
   });
   // Short programs play themselves from line 1, so the learner sees the code run.
   // Long ones open on the final state; Play replays them.
-  if (N > 1 && N <= 40 && !D.error) { i = 0; render(); $('play').onclick(); } else render();
+  // The final step is the tallest, so measure it first and the frame never jumps while playing.
+  render();
+  if (N > 1 && (D.autoplay || N <= 40) && !D.error) { i = 0; render(); $('play').onclick(); }
+}
+
+/**
+ * Frames that show the visualiser report their height with postMessage. Resize the
+ * matching iframe so it fits its content: no scrollbar inside, no blank space below.
+ */
+if (typeof window !== 'undefined' && typeof window.addEventListener === 'function' && !window.__gcVizHeight) {
+  window.__gcVizHeight = true;
+  window.addEventListener('message', function (e) {
+    const h = e.data && e.data.gcVizHeight;
+    if (typeof h !== 'number' || !e.source) return;
+    const frames = document.getElementsByTagName('iframe');
+    for (let k = 0; k < frames.length; k++) {
+      if (frames[k].contentWindow === e.source) {
+        if (frames[k].dataset.vizFill === '1') return;
+        frames[k].style.height = Math.min(Math.ceil(h) + 2, 1400) + 'px';
+        return;
+      }
+    }
+  });
 }

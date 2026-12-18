@@ -12,7 +12,7 @@
     "mosaic"
   ],
   "title": "Mosaic Builder",
-  "whyMatters": "This is data transformation in miniature: a palette dict maps symbols, a grid list of lists holds positions, sets validate uniqueness \u2014 every collection type works together to produce visual output.",
+  "whyMatters": "This is data transformation in miniature: a palette dict maps symbols, a grid list of lists holds positions, sets validate uniqueness — every collection type works together to produce visual output.",
   "prompt": "Write a function `mosaic_builder(palette, grid)` that renders a text mosaic. `palette` is a dict mapping single-char keys to transformation strings (e.g., `{\"r\": \"[RED]\", \"g\": \"[GRN]\", \"b\": \"[BLU]\", \".\": \"   \"}`). `grid` is a list of strings (each same length). Return a string where each character in the grid is replaced by its palette mapping, and rows are joined by `'\\n'`.\n\nIf any character in the grid is not in the palette, raise a KeyError. If rows have different lengths, raise ValueError.",
   "functionSignature": "def mosaic_builder(palette: dict, grid: list) -> str:",
   "starterCode": "def mosaic_builder(palette: dict, grid: list) -> str:\n    # Render a text mosaic from a palette and grid\n    pass",
@@ -44,7 +44,7 @@
           ".#."
         ]
       ],
-      "expected": "##    ##\n  ##  ",
+      "expected": "##  ##\n  ##  ",
       "description": "checkerboard mosaic"
     },
     {
@@ -66,8 +66,8 @@
   "hints": [
     "First check all rows have the same length using a set of lengths",
     "Iterate over each row, build the mapped string using comprehension",
-    "Access palette[ch] \u2014 it will raise KeyError automatically for missing keys",
+    "Access palette[ch] — it will raise KeyError automatically for missing keys",
     "Join mapped rows with '\\n'"
   ],
-  "explanation": "The mosaic builder uses dicts for lookup (palette), sets for validation (row lengths), and list comprehensions for transformation. Each character in the grid is mapped through the palette \u2014 this is exactly how terminal graphics, tile-based games, and data visualization libraries render output from discrete symbol sets."
+  "explanation": "The mosaic builder uses dicts for lookup (palette), sets for validation (row lengths), and list comprehensions for transformation. Each character in the grid is mapped through the palette — this is exactly how terminal graphics, tile-based games, and data visualization libraries render output from discrete symbol sets."
 }

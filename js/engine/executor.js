@@ -355,7 +355,7 @@ var PY_RUN_TIMEOUT_MS = 8000;
 
 /** Python test harness, run inside Pyodide. Reads the job from __wdm_job, returns JSON. */
 var PY_HARNESS = [
-  'import json, inspect, io, contextlib',
+  'import json, inspect, io, contextlib, itertools',
   '_job = json.loads(__wdm_job)',
   'def _norm(v):',
   '    if isinstance(v, (list, tuple)): return [_norm(x) for x in v]',
@@ -381,6 +381,7 @@ var PY_HARNESS = [
   '            with contextlib.redirect_stdout(io.StringIO()):',
   '                v = fn(*tc.get("input", []))',
   '                if inspect.isawaitable(v): v = await v',
+  '                if inspect.isgenerator(v): v = list(itertools.islice(v, 1000))',
   '            results.append({"index": i, "actual": _norm(v)})',
   '        except BaseException as e:',
   '            results.append({"index": i, "threw": True, "actual": type(e).__name__ + ": " + str(e)})',

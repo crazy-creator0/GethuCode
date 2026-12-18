@@ -10,7 +10,7 @@
     "sorting"
   ],
   "title": "Frequency Map",
-  "whyMatters": "Counting frequencies is the #1 dict use case \u2014 word counts, analytics, inventory \u2014 all built on the same pattern.",
+  "whyMatters": "Counting frequencies is the #1 dict use case — word counts, analytics, inventory — all built on the same pattern.",
   "prompt": "Write a function `char_frequencies(text)` that counts character frequencies (case-sensitive, include spaces) and returns a list of the top 3 most frequent characters as tuples `(char, count)` sorted descending by count, then alphabetically for ties.",
   "functionSignature": "def char_frequencies(text: str) -> list:",
   "starterCode": "def char_frequencies(text: str) -> list:\n    # Count characters, return top 3 as (char, count) tuples\n    pass",
@@ -25,11 +25,11 @@
           2
         ],
         [
-          "h",
+          "e",
           1
         ],
         [
-          "e",
+          "h",
           1
         ]
       ],
@@ -89,5 +89,5 @@
     "Sort by (-count, char) for descending count then alphabetical",
     "Slice [:3] for top 3, return as list of [char, count] pairs"
   ],
-  "explanation": "`Counter(text)` builds a frequency dict in one step. Sorting with `key=lambda x: (-x[1], x[0])` sorts descending by count (negation) then ascending by character. Slicing `[:3]` takes the top 3. This pattern \u2014 count, sort, slice \u2014 is universal in data analysis."
+  "explanation": "`Counter(text)` builds a frequency dict in one step. Sorting with `key=lambda x: (-x[1], x[0])` sorts descending by count (negation) then ascending by character. Slicing `[:3]` takes the top 3. This pattern — count, sort, slice — is universal in data analysis."
 }

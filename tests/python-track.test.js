@@ -52,3 +52,25 @@ describe('Exercise cards', () => {
       .toBe('Write greet(name) that returns "Hello, {name}! Welcome." using an f-string.');
   });
 });
+
+describe('Python chapter demos', () => {
+  it('has a real program for every Foundations chapter', async () => {
+    const { pyDemoFor } = await import('../js/render/pydemo.js');
+    ['Chapter 1 — First Light', 'Chapter 2 — Control Flow', 'Chapter 3 — Collections', 'Chapter 4 — Comprehensions',
+      'Chapter 4B — Recursion', 'Chapter 4C — Sorting'].forEach(title => {
+      const d = pyDemoFor('python-foundation', title);
+      expect(d && d.code.length).toBeGreaterThan(3);
+      expect(d.watch.length).toBeGreaterThan(0);
+    });
+    expect(pyDemoFor('python-core', 'Chapter 5 — Files')).toBe(null);
+  });
+
+  it('Foundations lesson links only challenges that exist and has no Animlab leftovers', () => {
+    const md = fs.readFileSync('languages/python/lesson/lessons/foundation.md', 'utf8');
+    expect(md).not.toMatch(/### Animlab/);
+    const titles = [...md.matchAll(/\*\*→ Challenge: (.+?)\*\*/g)].map(m => m[1]);
+    const files = fs.readdirSync('languages/python/challenges', { recursive: true }).filter(f => f.endsWith('.json'));
+    const all = files.map(f => JSON.parse(fs.readFileSync('languages/python/challenges/' + f, 'utf8').replace(/^\uFEFF/, '')).title);
+    titles.forEach(t => expect(all).toContain(t));
+  });
+});

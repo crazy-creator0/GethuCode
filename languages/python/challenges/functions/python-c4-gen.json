@@ -9,7 +9,7 @@
     "lazy-evaluation"
   ],
   "title": "Generator Pipeline",
-  "whyMatters": "Generators process data one item at a time \u2014 no intermediate lists, no memory blowup. Every file parser, log stream, and data feed uses this pattern.",
+  "whyMatters": "Generators process data one item at a time — no intermediate lists, no memory blowup. Every file parser, log stream, and data feed uses this pattern.",
   "prompt": "Write a generator function `every_nth(items, n)` that yields every nth item from `items` (starting from index 0). For `n=1`, yield everything. For `n=2`, yield items at indices 0, 2, 4, etc. Use `yield` and `enumerate`. Stop when items are exhausted.",
   "functionSignature": "def every_nth(items, n: int):",
   "starterCode": "def every_nth(items, n: int):\n    # Yield every nth item starting from index 0\n    pass",
@@ -81,5 +81,5 @@
     "Yield the item when index % n == 0",
     "Generators use yield instead of return"
   ],
-  "explanation": "`enumerate(items)` gives (index, value) tuples. When `i % n == 0`, yield the item. This creates a lazy filter that processes items one at a time \u2014 no list is ever built. Chaining generators like this is how production data pipelines handle gigabytes of data."
+  "explanation": "`enumerate(items)` gives (index, value) tuples. When `i % n == 0`, yield the item. This creates a lazy filter that processes items one at a time — no list is ever built. Chaining generators like this is how production data pipelines handle gigabytes of data."
 }
