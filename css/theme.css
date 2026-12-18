@@ -454,3 +454,20 @@ h1, h2, h3, .hero-title, .chapter-title, .lesson-main-title, .challenge-title { 
 .hint-steps li { background: var(--surface, #fff); border: 1px solid var(--border); border-left: 4px solid #f2b705; border-radius: 10px; padding: 10px 12px; font-size: 14.5px; line-height: 1.5; }
 .hint-steps li b { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: #9a6b00; margin-bottom: 2px; }
 .hint-solution { margin-top: 8px; white-space: pre-wrap; }
+
+/* ---------- CSS playgrounds (lessons) ---------- */
+.css-pg { border: 1px solid var(--border); border-radius: 14px; margin: 18px 0; overflow: hidden; background: var(--surface, #fff); }
+.pg-head { font-weight: 700; padding: 10px 14px; background: #fff7e0; border-bottom: 1px solid var(--border); color: #6b4a00; }
+.pg-body { display: grid; grid-template-columns: minmax(200px, 260px) 1fr; }
+.pg-controls { padding: 12px 14px; display: grid; gap: 10px; align-content: start; border-right: 1px solid var(--border); }
+.pg-row { display: grid; gap: 4px; font-size: 13.5px; }
+.pg-row span { display: flex; justify-content: space-between; gap: 8px; }
+.pg-row output { font-family: var(--mono); color: var(--accent, #0a7); }
+.pg-row select { font: inherit; padding: 4px 6px; border-radius: 8px; border: 1px solid var(--border); }
+.pg-row input[type=range] { width: 100%; min-height: 24px; }
+.pg-check { grid-template-columns: auto 1fr; align-items: center; }
+.pg-stage { overflow: auto; background: repeating-conic-gradient(#f7f7f7 0 25%, #fff 0 50%) 0 / 16px 16px; min-height: 200px; }
+.pg-frame { display: block; border: 0; width: 100%; height: 230px; background: #fff; }
+.pg-code { margin: 0; padding: 10px 14px; background: #161b22; color: #e6edf3; font: 13px/1.5 var(--mono); white-space: pre-wrap; border-top: 1px solid var(--border); }
+.pg-info { margin: 0; padding: 10px 14px; font-size: 14.5px; line-height: 1.5; border-top: 1px solid var(--border); }
+@media (max-width: 760px) { .pg-body { grid-template-columns: 1fr; } .pg-stage { order: -1; position: sticky; top: 0; z-index: 1; border-bottom: 1px solid var(--border); } .pg-frame { height: 190px; } .pg-controls { border-right: 0; grid-template-columns: 1fr 1fr; } .pg-check { grid-column: 1 / -1; } }

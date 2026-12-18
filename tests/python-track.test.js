@@ -171,8 +171,10 @@ describe('CSS track', () => {
     const cfg = masteryConfig('css');
     expect(css.some(c => c.id === cfg.capstone)).toBe(true);
     const all = trackMastery(css, () => true, cfg.capstone, 'css');
-    expect(all.skills.length).toBe(7);
+    expect(all.skills.length).toBe(9);
     expect(all.mastered).toBe(true);
     expect(trackMastery(css, id => id !== cfg.capstone, cfg.capstone, 'css').mastered).toBe(false);
+    expect(trackMastery(css, id => id !== 'css-c16-portfolio', cfg.capstone, 'css').mastered).toBe(false);
+    expect(all.skills.reduce((a, s) => a + s.weight, 0)).toBe(100);
   });
 });

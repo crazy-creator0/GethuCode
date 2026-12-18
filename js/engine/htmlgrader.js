@@ -332,6 +332,12 @@ export function executeHTML(userCode, testCases, timeoutMs, opts) {
         const win = frame.contentWindow;
         const results = testCases.map(function (tc, i) {
           const msgs = (tc.checks || []).map(function (ck) {
+            if (ck.not) {
+              // Inverted check, e.g. "NOT side by side on a phone"
+              const inner = Object.assign({}, ck, { not: false });
+              if (ck.width) frame.style.width = ck.width + 'px';
+              try { return checkOne(doc, win, userCode, inner) === true ? (ck.message || 'This should not be true at ' + win.innerWidth + 'px.') : true; } finally { frame.style.width = '1024px'; }
+            }
             if (!ck.width) return checkOne(doc, win, userCode, ck);
             frame.style.width = ck.width + 'px';
             try { return checkOne(doc, win, userCode, ck); } finally { frame.style.width = '1024px'; }

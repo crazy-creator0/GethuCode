@@ -13,6 +13,7 @@ import { tracePython } from '../engine/executor.js';
 import { pyVizDoc, pyVizPlaceholderDoc } from './pyviz.js';
 import { pyDemoFor, showPythonDemo } from './pydemo.js';
 import { buildLabStepper } from './labsteps.js';
+import { mountPlaygrounds } from './playground.js';
 import { htmlDemoFor, showHtmlDemo } from './htmldemo.js';
 import { openMetaphorList, openMetaphor, METAPHORS } from './metaphor.js';
 import { trapFocus, releaseFocus } from '../utils/focus.js';
@@ -3697,6 +3698,12 @@ function parseMarkdownBlock(md, lessonId, chapterNum) {
         // Closing fence — emit the accumulated code block
         let id = 'code_' + Math.random().toString(36).substr(2, 8);
         let lc = codeLang.toLowerCase();
+        // ```playground <kind>``` → an interactive CSS playground (js/render/playground.js)
+        if (lc.indexOf('playground') === 0) {
+          out.push('<div class="css-pg" data-kind="' + escHtml((lc.split(/\s+/)[1] || codeBuf).trim()) + '"></div>');
+          codeBuf = ''; codeLang = ''; inCode = false;
+          i++; continue;
+        }
         let hasPreview = ['html', 'css', 'js', 'javascript', 'ts', 'typescript', 'jsx',
           'sql', 'vue', 'python', 'java', 'php', 'go', 'rust'].indexOf(lc) !== -1;
 
@@ -4105,6 +4112,7 @@ function renderChapterPage(chapter, chapters, lesson, nextLesson, goToChapter) {
     };
   });
   // Every lesson: one lab at a time instead of one long page.
+  mountPlaygrounds(contentDiv);
   buildLabStepper(contentDiv, chapter);
   wrap.appendChild(contentDiv);
 

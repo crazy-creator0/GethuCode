@@ -13,16 +13,20 @@ const HTML_SKILLS = [
   { key: 'standards', name: 'Standards & best practice', weight: 10, test: c => /seo|meta|canonical|json-ld|defer|async|lazy|validation|performance|robots|open graph|parsing|dialog|template|security|boolean|obsolete/i.test((c.concepts || []).join(' ')) },
   { key: 'readable', name: 'Clean, readable code', weight: 5, test: c => c.type === 'html-code' }
 ];
+const cssConcepts = c => (c.concepts || []).join(' ') + ' ' + c.id;
+// Weights from the CSS curriculum proposal (Dec 2026).
 const CSS_SKILLS = [
-  { key: 'practical', name: 'Practical styling', weight: 25, test: c => c.type === 'html-code' && !/-bug/.test(c.id) },
   { key: 'conceptual', name: 'Conceptual understanding', weight: 15, test: c => c.type === 'mcq' },
-  { key: 'debugging', name: 'Debugging & review', weight: 15, test: c => c.type === 'spot' || c.type === 'fix' || /-bug|review/.test(c.id) },
-  { key: 'layout', name: 'Layout (flex, grid, position)', weight: 15, test: c => /flex|grid|position|sticky|absolute|layout/i.test((c.concepts || []).join(' ')) },
-  { key: 'a11y', name: 'Accessible & responsive', weight: 15, test: c => /access|focus|reduced motion|readab|contrast|responsive|media quer|viewport|clamp/i.test((c.concepts || []).join(' ')) },
-  { key: 'standards', name: 'Cascade & best practice', weight: 10, test: c => /specificity|cascade|inherit|variables|important|box-sizing|syntax/i.test((c.concepts || []).join(' ')) },
-  { key: 'readable', name: 'Clean, readable code', weight: 5, test: c => c.type === 'html-code' }
+  { key: 'layout', name: 'Layout implementation', weight: 20, test: c => c.type === 'html-code' && /flex|grid|position|sticky|absolute|layout|float|formatting|box model|display/i.test(cssConcepts(c)) },
+  { key: 'responsive', name: 'Responsive design', weight: 15, test: c => /responsive|media quer|viewport|clamp|container|print|images|object-fit|aspect/i.test(cssConcepts(c)) },
+  { key: 'debugging', name: 'Debugging skills', weight: 15, test: c => c.type === 'spot' || c.type === 'fix' || /-bug|review|overflow|rescue|broken|refactor|debugging/i.test(cssConcepts(c)) },
+  { key: 'architecture', name: 'CSS architecture', weight: 10, test: c => /variables|tokens|architecture|BEM|refactoring|naming|themes|cascade layers|specificity|important/i.test(cssConcepts(c)) },
+  { key: 'a11y', name: 'Accessibility', weight: 10, test: c => /access|focus|reduced motion|contrast|touch|readab/i.test(cssConcepts(c)) },
+  { key: 'modern', name: 'Modern CSS & standards', weight: 5, test: c => /@supports|compatibility|fallback|:is\(\)|subgrid|cascade layers|progressive|clamp|container/i.test(cssConcepts(c)) },
+  { key: 'performance', name: 'Performance awareness', weight: 5, test: c => /performance|rendering|layout shift|compositing/i.test(cssConcepts(c)) },
+  { key: 'readable', name: 'Code readability', weight: 5, test: c => c.type === 'html-code' }
 ];
-const SKILL_SETS = { html: { skills: HTML_SKILLS, label: 'HTML', capstone: 'html-c12-capstone' }, css: { skills: CSS_SKILLS, label: 'CSS', capstone: 'css-c16-capstone' } };
+const SKILL_SETS = { html: { skills: HTML_SKILLS, label: 'HTML', capstone: 'html-c12-capstone' }, css: { skills: CSS_SKILLS, label: 'CSS', capstone: 'css-c16-capstone', projects: true } };
 
 /** The mastery setup for a track, or null if the track has no mastery score yet. */
 export function masteryConfig(trackId) { return SKILL_SETS[trackId] || null; }
@@ -37,7 +41,7 @@ export function trackMastery(chs, isPassed, capstoneId, trackId) {
   }).filter(function (s) { return s.total > 0; });
   const wsum = skills.reduce(function (a, s) { return a + s.weight; }, 0) || 1;
   const overall = Math.round(skills.reduce(function (a, s) { return a + s.weight * s.pct; }, 0) / wsum);
-  const capstone = !capstoneId || isPassed(capstoneId);
+  const capstone = (!capstoneId || isPassed(capstoneId)) && (!cfg.projects || chs.filter(function (c) { return c.level === 'mastery'; }).every(function (c) { return isPassed(c.id); }));
   return { skills: skills, overall: overall, capstone: capstone, mastered: overall >= MASTERY_TARGET && capstone, label: cfg.label };
 }
 
@@ -49,11 +53,11 @@ export function masteryCardHtml(m) {
   return '<div class="mastery-card' + (m.mastered ? ' is-mastered' : '') + '">' +
     '<div class="mastery-head"><div><div class="mastery-label">Mastery score</div>' +
     '<div class="mastery-score">' + m.overall + '%<span> / ' + MASTERY_TARGET + '% needed</span></div></div>' +
-    '<div class="mastery-badge">' + (m.mastered ? '🏆 ' + esc(m.label || 'Track') + ' mastered' : m.capstone ? 'Capstone passed ✓' : 'Capstone not done yet') + '</div></div>' +
+    '<div class="mastery-badge">' + (m.mastered ? '🏆 ' + esc(m.label || 'Track') + ' mastered' : m.capstone ? (m.label === 'CSS' ? 'Projects + capstone passed ✓' : 'Capstone passed ✓') : (m.label === 'CSS' ? 'Projects + capstone not done yet' : 'Capstone not done yet')) + '</div></div>' +
     '<div class="mastery-bars">' + m.skills.map(function (s) {
       return '<div class="mastery-row"><span class="mastery-name">' + esc(s.name) + ' <small>(' + s.weight + '%)</small></span>' +
         '<span class="mastery-bar"><i style="width:' + s.pct + '%"></i></span><span class="mastery-pct">' + s.done + '/' + s.total + '</span></div>';
     }).join('') + '</div>' +
-    (m.mastered ? '' : '<p class="mastery-tip">Next: practise <b>' + esc(weakest.name.toLowerCase()) + '</b>. Mastery needs ' + MASTERY_TARGET + '% across all skills <b>and</b> the capstone, not just finished lessons.</p>') +
+    (m.mastered ? '' : '<p class="mastery-tip">Next: practise <b>' + esc(weakest.name.toLowerCase()) + '</b>. Mastery needs ' + MASTERY_TARGET + '% across all skills <b>and</b> ' + (m.label === 'CSS' ? 'every project and the capstone' : 'the capstone') + ', not just finished lessons.</p>') +
     '</div>';
 }

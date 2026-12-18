@@ -745,6 +745,9 @@ By default, `width` is the width of the **content only**. Padding and border are
 <div class="fixed">border-box: exactly 100%, padding goes inside.</div>
 ```
 
+```playground box
+```
+
 Almost every real website starts with this rule, so `width` means the whole box:
 
 ```css
@@ -983,6 +986,9 @@ Every selector gets a score of three columns: **(ids, classes, tags)**. Compare 
 | `[type="email"]` | 0 | 1 | 0 |
 | `#today .price` | 1 | 1 | 0 |
 | `*`, `>`, `+`, `~` | 0 | 0 | 0 |
+
+```playground cascade
+```
 
 **One id beats any number of classes**: `#a` (1,0,0) beats `.b.c.d.e.f.g` (0,6,0). It's not "points added up", it's columns.
 
@@ -1331,6 +1337,9 @@ Flexbox sizes items in three steps. Knowing them turns "why is it that wide?" in
 | grow 1 : 2 | +100 | +200 |
 | final | **200px** | **400px** |
 
+```playground flex
+```
+
 When there is **too little** space, shrinking is weighted by `flex-shrink × base size`, so big items give up more.
 
 `flex-basis` vs `width`: in a row, `flex-basis` wins over `width` for the starting size; `min-width`/`max-width` still clamp the result.
@@ -1447,6 +1456,9 @@ This one line makes a grid that adjusts to any screen, **without media queries**
 <div class="board">
   <div>Tea</div><div>Coffee</div><div>Milk</div><div>Vada</div><div>Samosa</div>
 </div>
+```
+
+```playground grid
 ```
 
 Read it as: "make as many columns as fit, each at least 120px, then share the leftover space equally". Narrow the window and watch columns drop.
@@ -1762,6 +1774,9 @@ When boxes overlap, later ones are drawn on top. `z-index` changes that. It work
 </div>
 ```
 
+```playground stacking
+```
+
 **The top layer.** `<dialog>` opened with `showModal()`, `popover`, and fullscreen elements are drawn **above everything**, outside every stacking context. For modals and menus, use them instead of z-index wars (HTML track, Chapter 11).
 
 | Also useful | Does |
@@ -1843,6 +1858,9 @@ Make your browser window narrow (or open it on your phone) and watch it change.
 | `min-width: 600px` | big phones sideways, small tablets |
 | `min-width: 900px` | tablets sideways, laptops |
 | `min-width: 1200px` | big screens |
+
+```playground responsive
+```
 
 Pick breakpoints where **your content** starts to look bad, not for particular phone models.
 
@@ -2273,6 +2291,9 @@ animation: pulse   1.5s   ease-in-out   infinite
 | `transform-origin` | `center` (default), `top left`, `50% 100%` | the pivot point |
 | `translate` / `rotate` / `scale` | separate properties | combine without overwriting `transform` |
 | `perspective` + `rotateY()` | 3D depth | card flips |
+
+```playground animation
+```
 
 **Multiple transforms run right to left:** `transform: translateX(100px) rotate(45deg)` rotates first, then moves along the original axis. Swap them and the result changes.
 
@@ -2850,6 +2871,44 @@ AI tools write CSS fast, and it often *looks* fine on the screen it was tested o
 > Plan first (tokens, base, layout, components), build, then run the checklist. Knowing **why** each line exists is what lets you judge AI output instead of just accepting it.
 
 **→ Challenge: Review: The AI-Written Stylesheet**
+
+
+---
+
+### Lab 16.5 — Build From a Brief
+
+These projects give you a **brief**, not steps. Plan first (Lab 16.1), build, then run the pro checklist (Lab 16.2). The checker tests what the browser shows, at laptop and phone widths, so any sound technique passes.
+
+| Project | You practise | Checked |
+|---|---|---|
+| Personal Portfolio | HTML + CSS from scratch, flex header, readable column | structure, nav row, contrast, focus, 360px |
+| Product Catalogue | auto-fit grid, `object-fit`, aligned buttons | columns at both widths, photos, alignment, focus |
+| Sales Dashboard | tokens, KPI grid, scrollable data table | tokens, wrapping, page reflow, contrast |
+| Registration Form | form layout, focus, error states, targets | stacking, 44px targets, `:invalid`, contrast |
+| Responsive News Article | content-driven layout, line length, fluid type | sidebar at both widths, `ch`, `clamp()`, images |
+| Themeable Component Library | tokens, BEM components, dark theme | token-only theme, contrast in both themes |
+| Broken Website Rescue | debugging someone else's HTML + CSS | reviewer check, reflow, cascade, duplicates |
+| Design to Code | turning a design into structure and layout | layout at both widths, focus, reflow |
+| **Capstone** | everything | the full brief |
+
+> [!tip]
+> The checker can't judge everything: taste, naming, and whether your choices are easy for a teammate to change. Ask someone to review your code, or review it yourself a day later, and write one sentence per decision ("grid for the cards because they must align in two directions").
+
+**→ Challenge: Project: Personal Portfolio**
+
+**→ Challenge: Project: Product Catalogue**
+
+**→ Challenge: Project: Sales Dashboard**
+
+**→ Challenge: Project: Registration Form**
+
+**→ Challenge: Project: Responsive News Article**
+
+**→ Challenge: Project: Themeable Component Library**
+
+**→ Challenge: Project: Broken Website Rescue**
+
+**→ Challenge: Project: Design to Code**
 
 **→ Challenge: Project: Café Price Card**
 

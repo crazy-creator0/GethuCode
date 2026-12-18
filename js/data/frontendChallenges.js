@@ -8,6 +8,7 @@ const T = (description, checks) => ({ input: [], expected: true, description, ch
 
 import { CSS_MORE } from './cssMore.js';
 import { CSS_P1 } from './cssP1.js';
+import { CSS_PROJECTS } from './cssProjects.js';
 
 export const FRONTEND_CHALLENGES = [
   {
@@ -1181,7 +1182,7 @@ export const FRONTEND_CHALLENGES = [
 // Keep CSS exercises in chapter order (stable), so the track page and "next" follow the lessons.
 (function () {
   const chOf = c => Number((c.id.match(/^css-(?:kc-)?c(\d+)-/) || [])[1] || 99);
-  const css = FRONTEND_CHALLENGES.filter(c => c.track === 'css').concat(CSS_MORE, CSS_P1)
+  const css = FRONTEND_CHALLENGES.filter(c => c.track === 'css').concat(CSS_MORE, CSS_P1, CSS_PROJECTS)
     .map((c, i) => ({ c, i })).sort((a, b) => chOf(a.c) - chOf(b.c) || a.i - b.i).map(x => x.c);
   const first = FRONTEND_CHALLENGES.findIndex(c => c.track === 'css');
   const rest = FRONTEND_CHALLENGES.filter(c => c.track !== 'css');
