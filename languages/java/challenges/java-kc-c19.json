@@ -1,0 +1,29 @@
+{
+  "id": "java-kc-c19",
+  "track": "java",
+  "type": "mcq",
+  "title": "Knowledge Check (Chapter 19)",
+  "concepts": [
+    "knowledge-check"
+  ],
+  "prompt": "What is JDBC used for?",
+  "options": [
+    {
+      "text": "Connecting to relational databases",
+      "correct": true
+    },
+    {
+      "text": "Parsing JSON",
+      "correct": false
+    },
+    {
+      "text": "Handling HTTP requests",
+      "correct": false
+    },
+    {
+      "text": "Writing unit tests",
+      "correct": false
+    }
+  ],
+  "explanation": "Java Database Connectivity (JDBC) is the API for connecting and executing queries against databases."
+}

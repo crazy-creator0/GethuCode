@@ -1,0 +1,22 @@
+{
+  "id": "python-univ-test-03",
+  "track": "testing",
+  "lang": "python",
+  "type": "code",
+  "difficulty": "hard",
+  "concepts": ["testing", "pytest", "fixtures", "parametrize"],
+  "title": "Parametrized Tests",
+  "prompt": "Write a parametrized test function `test_validate_email()` using `@pytest.mark.parametrize`. The function under test `validate_email(email)` returns `True` if the email contains exactly one '@' and has a non-empty local part and domain. Test these cases: 'a@b.com' → True, '' → False, 'noat' → False, '@only' → False, 'a@' → False, 'a@b@c.com' → False.",
+  "functionSignature": "def test_validate_email(email: str, expected: bool) -> None:",
+  "starterCode": "import pytest\n\ndef validate_email(email: str) -> bool:\n    if not email:\n        return False\n    parts = email.split('@')\n    return len(parts) == 2 and len(parts[0]) > 0 and len(parts[1]) > 0\n\ndef test_validate_email(email, expected):\n    # Parametrize this test with pytest.mark.parametrize\n    pass",
+  "testCases": [
+    {"input": [], "expected": "pass", "description": "all parametrized cases pass"}
+  ],
+  "solutionCode": "import pytest\n\ndef validate_email(email: str) -> bool:\n    if not email:\n        return False\n    parts = email.split('@')\n    return len(parts) == 2 and len(parts[0]) > 0 and len(parts[1]) > 0\n\n@pytest.mark.parametrize('email,expected', [\n    ('a@b.com', True),\n    ('', False),\n    ('noat', False),\n    ('@only', False),\n    ('a@', False),\n    ('a@b@c.com', False),\n])\ndef test_validate_email(email, expected):\n    assert validate_email(email) == expected",
+  "hints": [
+    "Use @pytest.mark.parametrize decorator with comma-separated arg names and a list of tuples",
+    "The first argument to parametrize is a string of arg names matching the test function signature",
+    "Each tuple in the list provides one set of arguments"
+  ],
+  "explanation": "@pytest.mark.parametrize runs the same test function with multiple inputs, generating separate test cases for each. This reduces boilerplate and ensures edge cases aren't forgotten."
+}

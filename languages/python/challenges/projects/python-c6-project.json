@@ -1,0 +1,87 @@
+{
+  "id": "python-c6-project",
+  "track": "python-pt2",
+  "type": "code",
+  "difficulty": "hard+",
+  "concepts": [
+    "classes",
+    "inheritance",
+    "polymorphism",
+    "dataclass",
+    "property",
+    "dunder-methods"
+  ],
+  "title": "Character Builder",
+  "whyMatters": "OOP modeling is how real games, simulations, and business systems are built. A clean class hierarchy with polymorphic behavior reduces duplication and makes adding new types trivial.",
+  "prompt": "Build a character class hierarchy:\n\n1. `@dataclass Stats`: `strength: int = 10`, `speed: int = 10`, `intelligence: int = 10`\n\n2. Class `Character`: `__init__(self, name: str, stats: Stats)`, stores name and stats, has `@property` `alive` (True if health > 0), `__lt__(self, other)` (compare by total stats sum), method `attack(self)` \u2192 returns damage int (stats.strength by default), `take_damage(self, amount)` reduces health by amount, defaults health=100.\n\n3. Subclass `Warrior(Character)`: overrides `attack` \u2192 returns `stats.strength * 2`\n4. Subclass `Mage(Character)`: overrides `attack` \u2192 returns `stats.intelligence * 3`\n5. Subclass `Archer(Character)`: overrides `attack` \u2192 returns `stats.speed * 2`\n\nThe test creates characters, has them attack, takes damage, and checks alive status via properties.",
+  "functionSignature": "from dataclasses import dataclass\n\n@dataclass\nclass Stats: ...\n\nclass Character: ...\nclass Warrior(Character): ...\nclass Mage(Character): ...\nclass Archer(Character): ...",
+  "starterCode": "from dataclasses import dataclass\n\n@dataclass\nclass Stats:\n    strength: int = 10\n    speed: int = 10\n    intelligence: int = 10\n\nclass Character:\n    def __init__(self, name: str, stats: Stats):\n        pass\n\nclass Warrior(Character):\n    pass\n\nclass Mage(Character):\n    pass\n\nclass Archer(Character):\n    pass",
+  "testCases": [
+    {
+      "input": [
+        "Aragorn",
+        "warrior",
+        10,
+        10,
+        10
+      ],
+      "expected": {
+        "alive": true,
+        "attack": 20,
+        "health_after_hit": 80
+      },
+      "description": "Warrior attacks for 20, takes 20 damage \u2192 health 80"
+    },
+    {
+      "input": [
+        "Gandalf",
+        "mage",
+        5,
+        5,
+        20
+      ],
+      "expected": {
+        "alive": true,
+        "attack": 60,
+        "health_after_hit": 40
+      },
+      "description": "Mage attacks for 60, takes 20 \u2192 health 40"
+    },
+    {
+      "input": [
+        "Legolas",
+        "archer",
+        5,
+        25,
+        5
+      ],
+      "expected": {
+        "alive": true,
+        "attack": 50,
+        "health_after_hit": 50
+      },
+      "description": "Archer attacks for 50"
+    },
+    {
+      "input": [
+        "DeadGuy",
+        "warrior",
+        1,
+        1,
+        1
+      ],
+      "expected": {
+        "alive": false
+      },
+      "description": "character with 0 health after damage"
+    }
+  ],
+  "solutionCode": "@dataclass\nclass Stats:\n    strength: int = 10\n    speed: int = 10\n    intelligence: int = 10\n\nclass Character:\n    def __init__(self, name: str, stats: Stats):\n        self.name = name\n        self.stats = stats\n        self.health = 100\n    \n    @property\n    def alive(self) -> bool:\n        return self.health > 0\n    \n    def __lt__(self, other):\n        s1 = self.stats.strength + self.stats.speed + self.stats.intelligence\n        s2 = other.stats.strength + other.stats.speed + other.stats.intelligence\n        return s1 < s2\n    \n    def attack(self) -> int:\n        return self.stats.strength\n    \n    def take_damage(self, amount: int):\n        self.health -= amount\n\nclass Warrior(Character):\n    def attack(self) -> int:\n        return self.stats.strength * 2\n\nclass Mage(Character):\n    def attack(self) -> int:\n        return self.stats.intelligence * 3\n\nclass Archer(Character):\n    def attack(self) -> int:\n        return self.stats.speed * 2",
+  "hints": [
+    "@dataclass auto-generates __init__, __repr__, __eq__ for Stats",
+    "@property makes alive() look like an attribute \u2014 no () when accessing",
+    "Subclasses override attack() but inherit take_damage(), alive, and __lt__",
+    "super().__init__(name, stats) in subclasses calls Character's __init__"
+  ],
+  "explanation": "The class hierarchy uses inheritance for shared behavior (health, alive, take_damage) and polymorphism for unique behavior (each subclass overrides attack()). `@property` makes alive look like an attribute. `@dataclass` auto-generates Stats boilerplate. This is the standard OOP pattern for game entities, plugin systems, and business domain models."
+}

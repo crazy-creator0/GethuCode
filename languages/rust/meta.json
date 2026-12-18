@@ -1,0 +1,1 @@
+{"id":"rust","label":"Rust","color":"var(--lang-rust)","lessonChapters":8,"challengeCount":6,"concepts":["rust","ownership","borrowing","traits","error-handling","concurrency"]}

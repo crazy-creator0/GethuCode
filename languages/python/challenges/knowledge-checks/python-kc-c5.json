@@ -1,0 +1,33 @@
+{
+  "id": "python-kc-c5",
+  "track": "python-pt1",
+  "type": "mcq",
+  "difficulty": "medium",
+  "concepts": [
+    "decorators",
+    "closures",
+    "function-wrapping"
+  ],
+  "title": "Chapter 5 Knowledge Check \u2014 Decorators & Closures",
+  "whyMatters": "Decorators power Flask routes, pytest fixtures, caching, and authentication. Closures enable stateful functions without classes.",
+  "prompt": "What is the primary purpose of using `@functools.wraps(func)` inside a decorator's wrapper function?",
+  "options": [
+    {
+      "text": "It preserves the original function's `__name__` and `__doc__` metadata on the wrapper, so introspection tools and debuggers still see the original function's identity",
+      "correct": true
+    },
+    {
+      "text": "It makes the decorator run faster by caching the function result",
+      "correct": false
+    },
+    {
+      "text": "It prevents the decorator from being applied more than once",
+      "correct": false
+    },
+    {
+      "text": "It is required for the decorator to work with async functions",
+      "correct": false
+    }
+  ],
+  "explanation": "Without `@functools.wraps(func)`, the wrapper function replaces the original, so `wrapped_fn.__name__` becomes `'wrapper'` and `wrapped_fn.__doc__` becomes the wrapper's docstring (or None). `@functools.wraps(func)` copies `__name__`, `__doc__`, `__module__`, `__qualname__`, and `__annotations__` from `func` to `wrapper`, keeping the decorated function transparent to introspection, logging, and documentation tools."
+}

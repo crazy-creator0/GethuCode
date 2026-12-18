@@ -1,0 +1,43 @@
+{
+  "id": "python-c9-explorer",
+  "track": "python-pt2",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "pathlib",
+    "file-io",
+    "directory-traversal"
+  ],
+  "title": "File Explorer",
+  "whyMatters": "pathlib is the modern Python way to handle files. Every CLI tool, build script, and deployment automation uses path operations.",
+  "prompt": "Write a function `explore(directory)` that uses `pathlib.Path` to:\n1. List all `.txt` files in the directory (non-recursive)\n2. For each file, get its name (without extension) and size in bytes\n3. Return a sorted list of `\"{name}: {size}B\"` strings, sorted alphabetically by name.\n\nAssume the directory exists.",
+  "functionSignature": "def explore(directory: str) -> list:",
+  "starterCode": "from pathlib import Path\n\ndef explore(directory: str) -> list:\n    pass",
+  "testCases": [
+    {
+      "input": [
+        "test_data/simple"
+      ],
+      "expected": [
+        "notes: 27B",
+        "todo: 12B"
+      ],
+      "description": "simple directory"
+    },
+    {
+      "input": [
+        "test_data/empty"
+      ],
+      "expected": [],
+      "description": "empty directory"
+    }
+  ],
+  "solutionCode": "from pathlib import Path\n\ndef explore(directory: str) -> list:\n    path = Path(directory)\n    files = []\n    for f in sorted(path.glob(\"*.txt\")):\n        name = f.stem\n        size = f.stat().st_size\n        files.append(f\"{name}: {size}B\")\n    return files",
+  "hints": [
+    "Use Path(directory).glob('*.txt') to find text files",
+    "f.stem gives the filename without extension",
+    "f.stat().st_size gives the file size in bytes",
+    "Sort the results with sorted() for alphabetical order"
+  ],
+  "explanation": "`Path.glob('*.txt')` finds all files matching the pattern. `f.stem` extracts the name without extension. `f.stat().st_size` gets the file size. `sorted()` ensures consistent alphabetical ordering. This is the standard pattern for directory exploration and file analysis tools."
+}

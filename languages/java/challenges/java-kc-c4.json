@@ -1,0 +1,29 @@
+{
+  "id": "java-kc-c4",
+  "track": "java",
+  "type": "mcq",
+  "title": "Knowledge Check (Chapter 4)",
+  "concepts": [
+    "knowledge-check"
+  ],
+  "prompt": "Which operator is used to find the remainder of a division?",
+  "options": [
+    {
+      "text": "%",
+      "correct": true
+    },
+    {
+      "text": "/",
+      "correct": false
+    },
+    {
+      "text": "//",
+      "correct": false
+    },
+    {
+      "text": "mod",
+      "correct": false
+    }
+  ],
+  "explanation": "The modulo operator (%) returns the remainder of a division operation."
+}

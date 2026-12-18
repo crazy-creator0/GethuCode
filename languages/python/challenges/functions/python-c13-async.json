@@ -1,0 +1,62 @@
+{
+  "id": "python-c13-async",
+  "track": "python-pt3",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "asyncio",
+    "async-await",
+    "concurrency",
+    "gather"
+  ],
+  "title": "Async Basics",
+  "whyMatters": "Async is how Python handles thousands of concurrent I/O operations \u2014 database calls, API requests, file uploads \u2014 without threads or multiprocessing.",
+  "prompt": "Write an async function `fetch_all(urls: list[str], delay: float)` that simulates fetching multiple URLs concurrently. For each URL, `simulate_fetch(url, delay)` sleeps for `delay` seconds and returns `f\"Data from {url}\"`. Use `asyncio.gather` to run all fetches concurrently. Return the list of results in the same order as input URLs.",
+  "functionSignature": "import asyncio\n\nasync def simulate_fetch(url: str, delay: float) -> str:\n    await asyncio.sleep(delay)\n    return f\"Data from {url}\"\n\nasync def fetch_all(urls: list[str], delay: float = 0.1) -> list[str]: ...",
+  "starterCode": "import asyncio\n\nasync def simulate_fetch(url: str, delay: float = 0.1) -> str:\n    await asyncio.sleep(delay)\n    return f\"Data from {url}\"\n\nasync def fetch_all(urls: list[str], delay: float = 0.1) -> list[str]:\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          "a.com",
+          "b.com",
+          "c.com"
+        ],
+        0.05
+      ],
+      "expected": [
+        "Data from a.com",
+        "Data from b.com",
+        "Data from c.com"
+      ],
+      "description": "3 concurrent fetches"
+    },
+    {
+      "input": [
+        [
+          "only.com"
+        ],
+        0.05
+      ],
+      "expected": [
+        "Data from only.com"
+      ],
+      "description": "single fetch"
+    },
+    {
+      "input": [
+        [],
+        0.05
+      ],
+      "expected": [],
+      "description": "empty list"
+    }
+  ],
+  "solutionCode": "import asyncio\n\nasync def simulate_fetch(url: str, delay: float = 0.1) -> str:\n    await asyncio.sleep(delay)\n    return f\"Data from {url}\"\n\nasync def fetch_all(urls: list[str], delay: float = 0.1) -> list[str]:\n    tasks = [simulate_fetch(url, delay) for url in urls]\n    return await asyncio.gather(*tasks)",
+  "hints": [
+    "Create a list of coroutines: [simulate_fetch(url, delay) for url in urls]",
+    "Use await asyncio.gather(*tasks) to run them concurrently",
+    "asyncio.gather preserves input order in results"
+  ],
+  "explanation": "`asyncio.gather()` takes multiple awaitables and runs them concurrently. It returns results in the same order as the inputs. The `*tasks` unpacking sends the list items as individual arguments. The total time is approximately `delay` seconds (not `delay * len(urls)`) because all fetches run at the same time."
+}

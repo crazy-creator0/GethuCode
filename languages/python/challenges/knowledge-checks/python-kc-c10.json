@@ -1,0 +1,35 @@
+{
+  "id": "python-kc-c10",
+  "track": "python-pt3",
+  "type": "mcq",
+  "difficulty": "medium",
+  "concepts": [
+    "sqlalchemy",
+    "orm",
+    "sqlite",
+    "database",
+    "parameterized-queries"
+  ],
+  "title": "Chapter 10 Knowledge Check \u2014 Databases & SQLAlchemy",
+  "whyMatters": "Using parameterized queries and an ORM prevents SQL injection and makes database code portable across engines.",
+  "prompt": "Why should you always use parameterized queries (e.g., `cursor.execute(\"SELECT * FROM users WHERE id=?\", (user_id,))`) instead of string formatting for SQL?",
+  "options": [
+    {
+      "text": "Parameterized queries send user input as data, not as SQL text, so the database never interprets it as code \u2014 this is the only reliable defense against SQL injection",
+      "correct": true
+    },
+    {
+      "text": "Parameterized queries are faster because the database caches the query plan",
+      "correct": false
+    },
+    {
+      "text": "String formatting only works for integers; parameters are needed for strings",
+      "correct": false
+    },
+    {
+      "text": "Parameterized queries automatically sanitize special characters by escaping them with backslashes",
+      "correct": false
+    }
+  ],
+  "explanation": "SQL injection works by inserting SQL syntax into user input that gets concatenated into a query string. Parameterized queries send the SQL template and user values *separately* \u2014 the database engine binds them at execution time, treating the value as a data literal never as SQL. Performance (plan caching) is a secondary benefit, but security is the primary reason. Backslash escaping is not reliable protection; parameterization is."
+}

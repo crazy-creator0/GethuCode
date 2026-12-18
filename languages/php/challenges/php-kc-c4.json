@@ -1,0 +1,29 @@
+{
+  "id": "php-kc-c4",
+  "track": "php",
+  "type": "mcq",
+  "title": "Knowledge Check (Chapter 4)",
+  "concepts": [
+    "knowledge-check"
+  ],
+  "prompt": "Which function gets the length of a string?",
+  "options": [
+    {
+      "text": "strlen()",
+      "correct": true
+    },
+    {
+      "text": "str_len()",
+      "correct": false
+    },
+    {
+      "text": "length()",
+      "correct": false
+    },
+    {
+      "text": "size()",
+      "correct": false
+    }
+  ],
+  "explanation": "strlen() is the built-in function to get the length of a string in PHP."
+}

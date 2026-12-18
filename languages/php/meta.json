@@ -1,0 +1,1 @@
+{"id":"php","label":"PHP","color":"var(--lang-php)","lessonChapters":16,"challengeCount":5,"concepts":["php","type-juggling","sql-injection","sessions","composer","laravel","eloquent","pest","phpunit","testing","security","devops","concurrency","fibers","websockets","caching","docker"]}

@@ -1,0 +1,25 @@
+{
+  "id": "python-univ-sec-02",
+  "track": "security",
+  "lang": "python",
+  "type": "code",
+  "difficulty": "hard",
+  "concepts": ["security", "input-validation", "sanitization"],
+  "title": "Input Sanitizer",
+  "prompt": "Write a function `sanitize_html(text)` that strips dangerous HTML tags and attributes. Keep only safe tags: `<b>`, `<i>`, `<em>`, `<strong>`, `<p>`, `<br>`, `<ul>`, `<ol>`, `<li>`, `<code>`, `<pre>`. Strip all attributes from all tags. Remove any tag not in the safe list entirely. Return the sanitized string. Use `re.sub`.",
+  "functionSignature": "def sanitize_html(text: str) -> str:",
+  "starterCode": "import re\n\ndef sanitize_html(text: str) -> str:\n    # Strip dangerous tags, keep only safe ones\n    pass",
+  "testCases": [
+    {"input": ["Hello <b>world</b>"], "expected": "Hello <b>world</b>", "description": "keeps safe <b> tag"},
+    {"input": ["<script>alert('xss')</script>"], "expected": "alert('xss')", "description": "removes <script> entirely"},
+    {"input": ["<a href='evil.com'>click</a>"], "expected": "click", "description": "removes <a> with attribute entirely"},
+    {"input": ["<p><b>nested</b></p>"], "expected": "<p><b>nested</b></p>", "description": "keeps nested safe tags"}
+  ],
+  "solutionCode": "import re\n\ndef sanitize_html(text: str) -> str:\n    safe_tags = {'b', 'i', 'em', 'strong', 'p', 'br', 'ul', 'ol', 'li', 'code', 'pre'}\n    # Remove all attributes from any tag\n    text = re.sub(r'<\\w+[^>]*>', lambda m: m.group(0).split()[0] + '>', text)\n    # Remove entirely any tag not in safe list (including its content? No — only the tag)\n    def clean_tag(m):\n        full = m.group(0)\n        tagname = re.match(r'</?(\\w+)', full).group(1)\n        if tagname in safe_tags:\n            return full\n        return ''\n    text = re.sub(r'</?\\w+[^>]*>', clean_tag, text)\n    return text",
+  "hints": [
+    "Use re.sub with a lambda/function to decide per-match whether to keep or strip",
+    "First pass: strip attributes. Second pass: remove non-safe tags",
+    "re.match(r'</?(\\w+)', tag).group(1) extracts the tag name"
+  ],
+  "explanation": "Input sanitization is a defense-in-depth layer. Never rely on client-side validation alone. Strip attributes and unknown tags server-side to prevent XSS and markup injection."
+}

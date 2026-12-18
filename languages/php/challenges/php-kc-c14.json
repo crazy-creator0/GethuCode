@@ -1,0 +1,29 @@
+{
+  "id": "php-kc-c14",
+  "track": "php",
+  "type": "mcq",
+  "title": "Knowledge Check (Chapter 14)",
+  "concepts": [
+    "knowledge-check"
+  ],
+  "prompt": "Which function returns a JSON representation of a value?",
+  "options": [
+    {
+      "text": "json_encode()",
+      "correct": true
+    },
+    {
+      "text": "json_decode()",
+      "correct": false
+    },
+    {
+      "text": "to_json()",
+      "correct": false
+    },
+    {
+      "text": "parse_json()",
+      "correct": false
+    }
+  ],
+  "explanation": "json_encode() returns the JSON representation of a value."
+}

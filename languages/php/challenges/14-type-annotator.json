@@ -1,0 +1,18 @@
+{
+  "id": "php-14-type-annotator",
+  "track": "php",
+  "type": "code",
+  "title": "Type Annotator**",
+  "concepts": [
+    "basics"
+  ],
+  "prompt": "Add type declarations to an existing function that takes an array of strings and returns an associative array of lengths.",
+  "setup": "<?php\n// Your code here\n?>",
+  "solution": "<?php\n// Your code here\n?>",
+  "tests": [
+    {
+      "test": "expect(result.stdout).toContain('<?php\ndeclare(strict_types=1);\n\nfunction total(array $items): float {\n    return array_sum($items);\n}\n\nfunction find(string $name, ?string $default = null): ?string {\n    // ...\n    return $default;\n}')",
+      "message": "Output must match expected"
+    }
+  ]
+}

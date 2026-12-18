@@ -1,0 +1,18 @@
+{
+  "id": "java-19-api-basics",
+  "track": "java",
+  "type": "code",
+  "title": "API Basics**",
+  "concepts": [
+    "basics"
+  ],
+  "prompt": "Create a GET endpoint `/health` that returns `{\"status\": \"ok\"}`.",
+  "setup": "public class Main {\n    public static void main(String[] args) {\n        // Your code here\n    }\n}",
+  "solution": "public class Main {\n    public static void main(String[] args) {\n        // Your code here\n    }\n}",
+  "tests": [
+    {
+      "test": "expect(result.stdout).toContain('@RestController\nclass CanvasController {\n\n    record CanvasRequest(String word, String style) {}\n\n    @PostMapping(\"/canvas\")\n    CanvasResponse createCanvas(@RequestBody CanvasRequest req) {\n        return new CanvasResponse(asciiCanvas(req.word()));\n    }\n}')",
+      "message": "Output must match expected"
+    }
+  ]
+}

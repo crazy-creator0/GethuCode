@@ -1,0 +1,34 @@
+{
+  "id": "python-kc-c7",
+  "track": "python-pt2",
+  "type": "mcq",
+  "difficulty": "medium",
+  "concepts": [
+    "type-hints",
+    "typing",
+    "annotations",
+    "generics"
+  ],
+  "title": "Chapter 7 Knowledge Check \u2014 Type Hints & Typing",
+  "whyMatters": "Type hints make Python code self-documenting and enable static analysis tools like mypy and Pyright to catch bugs before runtime.",
+  "prompt": "Which type hint correctly annotates a function that accepts a list of strings and returns either a string or `None`?",
+  "options": [
+    {
+      "text": "`def find(items: list[str]) -> str | None:`",
+      "correct": true
+    },
+    {
+      "text": "`def find(items: List) -> Optional:`",
+      "correct": false
+    },
+    {
+      "text": "`def find(items: array[str]) -> maybe[str]:`",
+      "correct": false
+    },
+    {
+      "text": "`def find(items: str[]) -> str?:`",
+      "correct": false
+    }
+  ],
+  "explanation": "In Python 3.10+, `list[str]` is valid as a built-in generic (no import needed). `str | None` is the union syntax (also Python 3.10+); older code uses `Optional[str]` from `typing`. `List` and `Optional` (uppercase, from `typing`) are valid but deprecated in favour of the built-in lowercase forms. The other options use invalid Python syntax borrowed from other languages."
+}

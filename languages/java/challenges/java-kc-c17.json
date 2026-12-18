@@ -1,0 +1,29 @@
+{
+  "id": "java-kc-c17",
+  "track": "java",
+  "type": "mcq",
+  "title": "Knowledge Check (Chapter 17)",
+  "concepts": [
+    "knowledge-check"
+  ],
+  "prompt": "How do you catch multiple exception types in a single catch block?",
+  "options": [
+    {
+      "text": "catch (ExceptionA | ExceptionB e)",
+      "correct": true
+    },
+    {
+      "text": "catch (ExceptionA, ExceptionB e)",
+      "correct": false
+    },
+    {
+      "text": "catch (ExceptionA or ExceptionB e)",
+      "correct": false
+    },
+    {
+      "text": "catch (ExceptionA && ExceptionB e)",
+      "correct": false
+    }
+  ],
+  "explanation": "Java 7 introduced multi-catch using the pipe (|) symbol."
+}

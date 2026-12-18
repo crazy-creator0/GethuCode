@@ -1,0 +1,35 @@
+{
+  "id": "python-kc-c16",
+  "track": "python-pt4",
+  "type": "mcq",
+  "difficulty": "medium",
+  "concepts": [
+    "fullstack",
+    "bridge",
+    "fetch",
+    "api-integration",
+    "cors"
+  ],
+  "title": "Chapter 16 Knowledge Check \u2014 The Fullstack Bridge",
+  "whyMatters": "Connecting a frontend to a backend is the final step. Understanding HTTP verbs, JSON parsing, and CORS is essential for building modern web applications.",
+  "prompt": "When a browser makes a cross-origin request (e.g., frontend on `localhost:3000` fetching from backend on `localhost:8000`), what does it often send before the actual `POST` or `PUT` request?",
+  "options": [
+    {
+      "text": "An HTTP `OPTIONS` request (a \"preflight\" request) to check if the server's CORS headers permit the actual request",
+      "correct": true
+    },
+    {
+      "text": "A WebSocket upgrade request to establish a persistent connection",
+      "correct": false
+    },
+    {
+      "text": "An HTTP `GET` request to verify the endpoint exists",
+      "correct": false
+    },
+    {
+      "text": "A `ping` packet at the TCP layer",
+      "correct": false
+    }
+  ],
+  "explanation": "Cross-Origin Resource Sharing (CORS) is a browser security feature. When a frontend makes a complex cross-origin request (like a POST with a JSON body), the browser automatically sends a preflight `OPTIONS` request first. The backend must respond to this with headers like `Access-Control-Allow-Origin` and `Access-Control-Allow-Methods`. If the backend's CORS middleware is missing or misconfigured, the browser blocks the actual request."
+}

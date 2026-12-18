@@ -1,0 +1,23 @@
+{
+  "id": "python-univ-devops-02",
+  "track": "devops",
+  "lang": "python",
+  "type": "code",
+  "difficulty": "hard",
+  "concepts": ["devops", "environment", "config"],
+  "title": "Config Loader",
+  "prompt": "Write a function `load_config(env)` that returns a config dict. It reads environment variables with `os.environ.get()` with defaults. Config keys: DB_HOST (default 'localhost'), DB_PORT (default 5432, cast to int), DEBUG (default False, cast to bool from string 'true'/'false'), SECRET_KEY (default ''). The function should accept 'development', 'staging', or 'production' as env, and for 'production' require SECRET_KEY to be non-empty (raise ValueError if missing).",
+  "functionSignature": "def load_config(env: str) -> dict:",
+  "starterCode": "import os\n\ndef load_config(env: str) -> dict:\n    # Build config from env vars with defaults and validation\n    pass",
+  "testCases": [
+    {"input": ["development"], "expected": {"DB_HOST":"localhost","DB_PORT":5432,"DEBUG":false,"SECRET_KEY":"","env":"development"}, "description": "development defaults"},
+    {"input": ["production"], "expected": "ValueError", "description": "production requires SECRET_KEY"}
+  ],
+  "solutionCode": "import os\n\ndef load_config(env: str) -> dict:\n    db_host = os.environ.get('DB_HOST', 'localhost')\n    db_port = int(os.environ.get('DB_PORT', '5432'))\n    debug_str = os.environ.get('DEBUG', 'false').lower()\n    debug = debug_str == 'true'\n    secret = os.environ.get('SECRET_KEY', '')\n    if env == 'production' and not secret:\n        raise ValueError('SECRET_KEY required in production')\n    return {'DB_HOST': db_host, 'DB_PORT': db_port, 'DEBUG': debug, 'SECRET_KEY': secret, 'env': env}",
+  "hints": [
+    "os.environ.get(key, default) safely reads env vars with a fallback",
+    "Cast string to int with int(), parse bool with string comparison",
+    "Validate critical configs early — fail fast in production"
+  ],
+  "explanation": "The Twelve-Factor App methodology stores config in environment variables. Load them at startup with sensible defaults and fail fast if production requirements aren't met."
+}

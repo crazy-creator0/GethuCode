@@ -1,0 +1,1353 @@
+﻿# Python Core
+
+## Chapter 5 — Functions: Advanced Techniques
+
+Concepts in this chapter: closures, `lambda`, `*args`/`**kwargs`, decorators, `@functools.wraps`, parametrized decorators, `@cache`, `functools.partial`
+
+### Lab 5.1 — Closures: Functions Remember
+
+A closure captures variables from the enclosing scope:
+
+```python
+def make_multiplier(factor):
+    def multiply(x):
+        return x * factor
+    return multiply
+
+double = make_multiplier(2)
+double(5)  # 10
+```
+
+**Mini-Lab:** Write a function `make_counter(start)` that returns a closure — each call increments and returns the counter.
+
+**→ Challenge: Closure Counter**
+
+### Lab 5.2 — Variable Arguments & Lambda
+
+`*args` captures positional args as a tuple. `**kwargs` captures keyword args as a dict.
+
+```python
+def log(format, *values):
+    print(format % values)
+
+log("Score: %d, Level: %s", 95, "Pro")
+```
+
+`lambda` creates anonymous single-expression functions:
+
+```python
+sorted(items, key=lambda x: x[1])
+```
+
+**Mini-Lab:** Write a function `flexible_printer` that takes any number of positional and keyword arguments and formats them into a string.
+
+**→ Challenge: Flex Args**
+
+### Lab 5.2B — Pure vs Impure Functions
+
+A **pure function** always returns the same output for the same input and has no side effects. An **impure function** depends on or modifies external state:
+
+```python
+# Pure — deterministic, testable, cacheable
+def add(a: int, b: int) -> int:
+    return a + b
+
+# Impure — depends on external state
+def get_current_time() -> str:
+    return datetime.now().isoformat()
+
+# Impure — modifies external state
+total = 0
+def add_to_total(x: int) -> int:
+    global total
+    total += x
+    return total
+```
+
+Pure functions are easier to test (no mocking), easier to cache (`@lru_cache`), and easier to reason about. Keep impure code at the edges of your system.
+
+```python
+# Push side effects to the edges:
+def render_canvas_pure(word: str) -> str:
+    """Pure — takes a word, returns ASCII art"""
+    return f"╔═══╗\n║ {word} ║\n╚═══╝"
+
+def save_and_display(canvas: str, path: str) -> None:
+    """Impure — handles I/O at the edge"""
+    Path(path).write_text(canvas)
+    print(canvas)
+```
+
+**Mini-Lab:** Identify 3 impure functions in the canvas codebase (or write them), then refactor them into pure functions + a thin impure wrapper.
+
+**→ Challenge: Pure Functions**
+
+### Lab 5.3 — Decorators: Wrapping Power
+
+A decorator wraps a function to extend its behavior:
+
+```python
+def log_calls(func):
+    @functools.wraps(func)
+    def wrapper(*args, **kwargs):
+        print(f"Calling {func.__name__}")
+        return func(*args, **kwargs)
+    return wrapper
+
+@log_calls
+def add(a, b):
+    return a + b
+```
+
+Parametrized decorators add another layer:
+
+```python
+def repeat(n):
+    def decorator(func):
+        @wraps(func)
+        def wrapper(*args, **kwargs):
+            results = []
+            for _ in range(n):
+                results.append(func(*args, **kwargs))
+            return results
+        return wrapper
+    return decorator
+```
+
+**Mini-Lab:** Write a `@timer` decorator that prints how long a function took to run.
+
+**→ Challenge: Decorator Chain**
+
+### Animlab: Decorator Studio
+
+Build a collection of visual decorators that each transform a function's string output. Stack them to compose effects.
+
+```python
+@frame
+@double
+@emphasize
+def canvas(word: str) -> str: ...
+```
+
+Each decorator wraps the output differently — one adds a border, one repeats it, one adds symbols. Stacking them composes the effects.
+
+**→ Challenge: Decorator Studio**
+
+---
+
+## Chapter 6 — OOP: Classes & Objects
+
+Concepts in this chapter: `class`, `__init__`, `self`, `@property`, dunder methods, inheritance, `super()`, `@dataclass`, `NamedTuple`
+
+### Lab 6.1 — Classes: Blueprints for Objects
+
+A class bundles data and behavior:
+
+```python
+class Player:
+    def __init__(self, name, health=100):
+        self.name = name
+        self.health = health
+
+    def attack(self, other):
+        other.health -= 10
+```
+
+**Mini-Lab:** Define a `Book` class with title, author, and a method that returns a formatted string.
+
+**→ Challenge: Class Architect**
+
+### Lab 6.1B — OOP Principles: The Four Pillars
+
+Beyond syntax, OOP is built on four principles. Understand these and class design becomes intentional:
+
+**Encapsulation** — bundle data and behavior, hide internal state:
+
+```python
+class BankAccount:
+    def __init__(self, owner: str):
+        self.owner = owner
+        self._balance = 0  # protected by convention
+
+    def deposit(self, amount: int) -> None:
+        if amount <= 0:
+            raise ValueError("Amount must be positive")
+        self._balance += amount
+
+    def withdraw(self, amount: int) -> None:
+        if amount > self._balance:
+            raise ValueError("Insufficient funds")
+        self._balance -= amount
+
+    @property
+    def balance(self) -> int:
+        return self._balance  # read-only externally
+```
+
+The `_` prefix says "internal — don't touch". The `@property` exposes balance without allowing direct assignment.
+
+**Polymorphism** — different classes respond to the same method name:
+
+```python
+class PDFReport:
+    def render(self) -> str:
+        return "PDF: [data]"
+
+class HTMLReport:
+    def render(self) -> str:
+        return "<html>[data]</html>"
+
+class JSONReport:
+    def render(self) -> str:
+        return '{"data": "..."}'
+
+def generate(report) -> str:
+    return report.render()  # same call, different behavior
+
+print(generate(PDFReport()))   # PDF: [data]
+print(generate(HTMLReport()))  # <html>[data]</html>
+```
+
+**Abstraction** — hide complexity behind a simple interface:
+
+```python
+from abc import ABC, abstractmethod
+
+class Report(ABC):
+    @abstractmethod
+    def render(self) -> str: ...
+
+class CSVReport(Report):
+    def render(self) -> str:
+        return "col1,col2\na,b"
+
+class XMLReport(Report):
+    def render(self) -> str:
+        return "<data><item>a</item></data>"
+
+# Report()  # TypeError — abstract class cannot be instantiated
+```
+
+ABCs define contracts: any subclass **must** implement every abstract method.
+
+**Composition** — build objects from other objects (prefer over inheritance):
+
+```python
+class Engine:
+    def start(self) -> str:
+        return "Engine running"
+
+class Wheels:
+    def rotate(self) -> str:
+        return "Wheels spinning"
+
+class Car:
+    def __init__(self):
+        self.engine = Engine()   # composition
+        self.wheels = Wheels()
+
+    def drive(self) -> str:
+        return f"{self.engine.start()} — {self.wheels.rotate()}"
+```
+
+Favor composition over inheritance: a `Car` has an `Engine`, not `Car(Engine)`.
+
+**Mini-Lab:** Design a `MediaPlayer` class hierarchy: abstract base with `play()` and `stop()`, concrete subclasses `AudioPlayer` and `VideoPlayer`, composition with a `VolumeControl` class. Each subclass must implement the abstract methods.
+
+**→ Challenge: OOP Principles**
+
+### Lab 6.2 — Properties & Dunders
+
+`@property` makes methods look like attributes:
+
+```python
+class Circle:
+    def __init__(self, radius):
+        self._radius = radius
+
+    @property
+    def area(self):
+        return 3.14159 * self._radius ** 2
+
+    def __repr__(self):
+        return f"Circle({self._radius})"
+
+    def __eq__(self, other):
+        return self._radius == other._radius
+```
+
+**Mini-Lab:** Extend `Circle` with `__lt__`, `__add__`, and a `@property` for circumference.
+
+**→ Challenge: Dunder Builder**
+
+### Lab 6.3 — Inheritance & Dataclasses
+
+Inheritance shares behavior; `super()` calls the parent:
+
+```python
+class Enemy(Player):
+    def __init__(self, name, health, damage):
+        super().__init__(name, health)
+        self.damage = damage
+
+    def attack(self, other):
+        other.health -= self.damage
+```
+
+`@dataclass` auto-generates `__init__`, `__repr__`, `__eq__`:
+
+```python
+from dataclasses import dataclass
+
+@dataclass
+class Config:
+    width: int = 80
+    height: int = 24
+    bg_char: str = "."
+```
+
+**Mini-Lab:** Use `@dataclass` to define an `Inventory` with items (list), capacity (int), and a method to check if full.
+
+**→ Challenge: Dataclass Designer**
+
+### Animlab: Character Builder
+
+Build a class hierarchy of game characters. Base class `Character` with properties for health/alive status, dunders for comparison, dataclass for stats. Subclasses `Warrior`, `Mage`, `Archer` each with unique attack styles. Render stats as ASCII art.
+
+```python
+class Character:
+    @property
+    def alive(self) -> bool: ...
+
+    def __lt__(self, other): ...
+
+@dataclass
+class Stats: ...
+```
+
+**→ Challenge: Character Builder**
+
+---
+
+## Chapter 7 — Type System
+
+Concepts in this chapter: type hints, `Optional`, `Union` (`|`), `TypeVar`, `Generic`, `Protocol`, `TypedDict`, `Literal`, `Final`, `Self`
+
+### Lab 7.1 — Gradual Typing
+
+Type hints document intent and enable static checking (mypy/pyright):
+
+```python
+def total(items: list[float]) -> float:
+    return sum(items)
+
+def find(name: str, default: str | None = None) -> str | None: ...
+```
+
+**Mini-Lab:** Add type hints to an existing function that takes a list of strings and returns a dict of lengths.
+
+**→ Challenge: Type Annotator**
+
+### Lab 7.2 — Generics & Protocols
+
+`TypeVar` for generic functions. `Protocol` for structural typing:
+
+```python
+from typing import TypeVar, Protocol
+
+T = TypeVar('T')
+
+def first(items: list[T]) -> T:
+    return items[0]
+
+class Drawable(Protocol):
+    def render(self) -> str: ...
+
+def display(art: Drawable) -> None:
+    print(art.render())
+```
+
+**Mini-Lab:** Define a `Comparable` Protocol and write a generic `max_item` function.
+
+**→ Challenge: Protocol Craft**
+
+### Lab 7.3 — TypedDict & Advanced Patterns
+
+`TypedDict` for dict schemas. `Literal` for exact values. `Self` for return type:
+
+```python
+from typing import TypedDict, Literal, Self
+
+class CanvasConfig(TypedDict):
+    width: int
+    height: int
+    style: Literal["box", "line", "dots"]
+
+@dataclass
+class Canvas:
+    def with_border(self, char: str) -> Self: ...
+```
+
+**Mini-Lab:** Define a TypedDict for a player profile with name, level, and skills list.
+
+**→ Challenge: Typed Config**
+
+### Animlab: Type Safe Engine
+
+Build a fully typed configuration engine. Protocol for renderable objects, TypedDict for config schemas, TypeVar for generic collections, Literal for constrained values.
+
+```python
+class Renderable(Protocol):
+    def render(self) -> str: ...
+
+class Config(TypedDict):
+    style: Literal["minimal", "detailed", "full"]
+    width: int
+```
+
+**→ Challenge: Type Safe Engine**
+
+---
+
+## Chapter 8 — Error Handling & Logging
+
+Concepts in this chapter: `try`/`except`/`else`/`finally`, `raise`/`raise from`, custom exceptions, `ExceptionGroup`, `logging`, `contextvars`
+
+### Lab 8.1 — Exceptions: Graceful Failure
+
+Handle errors where they happen, let others propagate:
+
+```python
+try:
+    result = risky_operation()
+except ValueError as e:
+    result = default_value()
+else:
+    log.info("Operation succeeded")
+finally:
+    cleanup()
+```
+
+**Mini-Lab:** Write a safe division function that returns `None` on division by zero instead of crashing.
+
+**→ Challenge: Safe Executor**
+
+### Lab 8.2 — Custom Exceptions & Chaining
+
+Domain-specific exceptions clarify intent:
+
+```python
+class CanvasError(Exception): ...
+class InvalidDimension(CanvasError): ...
+class RenderError(CanvasError): ...
+
+raise InvalidDimension("width must be positive") from cause
+```
+
+**Mini-Lab:** Create an exception hierarchy for a data validation system: `ValidationError` → `TypeError`, `RangeError`, `FormatError`.
+
+**→ Challenge: Exception Hierarchy**
+
+### Lab 8.3 — Logging & Correlation
+
+Structured logging with correlation IDs for tracing:
+
+```python
+import logging
+from contextvars import ContextVar
+
+request_id: ContextVar[str] = ContextVar("request_id")
+
+logger = logging.getLogger(__name__)
+logger.info("Processing canvas", extra={"req_id": request_id.get()})
+```
+
+**Mini-Lab:** Configure a logger with a custom formatter that includes timestamp, level, and message. Log 3 events.
+
+**→ Challenge: Log Builder**
+
+### Animlab: Robust Pipeline
+
+Build a data processing pipeline with error handling at every stage. Custom exceptions for different failure types, ExceptionGroup for batch processing, structured logging with correlation IDs, graceful fallbacks.
+
+```python
+def process_batch(items: list) -> list:
+    results = []
+    errors = []
+    for item in items:
+        try:
+            results.append(process_one(item))
+        except ValueError as e:
+            errors.append(e)
+    if errors:
+        raise ExceptionGroup("Batch errors", errors)
+    return results
+```
+
+**→ Challenge: Robust Pipeline**
+
+---
+
+## Chapter 9 — I/O, Files & CLI
+
+Concepts in this chapter: `open()`, `with`, `pathlib`, `csv`, `json`, `re`, `tempfile`, `argparse`
+
+### Lab 9.1 — Paths & File I/O with pathlib
+
+`pathlib` is the modern Python way to handle files:
+
+```python
+from pathlib import Path
+
+data_dir = Path("data")
+data_dir.mkdir(exist_ok=True)
+file = data_dir / "notes.txt"
+file.write_text("Hello from Python Lab")
+content = file.read_text()
+```
+
+**Mini-Lab:** Write a function that takes a directory path, lists all `.txt` files, and returns their sizes.
+
+**→ Challenge: File Explorer**
+
+### Lab 9.2 — CSV, JSON & Regex
+
+Read/write structured data:
+
+```python
+import csv, json
+
+with open("data.csv") as f:
+    rows = list(csv.DictReader(f))
+
+with open("data.json", "w") as f:
+    json.dump(rows, f, indent=2)
+```
+
+Regex for pattern matching:
+
+```python
+import re
+match = re.search(r"error: (\w+)", log_line)
+if match:
+    code = match.group(1)
+```
+
+**Mini-Lab:** Read a CSV of scores, compute averages, write results as JSON.
+
+**→ Challenge: Data Converter**
+
+### Lab 9.3 — CLI with argparse
+
+Build command-line tools:
+
+```python
+import argparse
+
+parser = argparse.ArgumentParser()
+parser.add_argument("input", help="Input file")
+parser.add_argument("--format", choices=["json", "csv"], default="json")
+args = parser.parse_args()
+```
+
+**Mini-Lab:** Build a CLI tool that takes a file path and optional `--uppercase` flag, reads the file, and prints its content (optionally uppercased).
+
+**→ Challenge: CLI Builder**
+
+### Animlab: File Explorer
+
+Build a CLI tool that explores a directory tree, analyzes CSV/JSON data files, generates a visual ASCII report, and writes the results. Uses pathlib for walking, csv/json for parsing, re for pattern matching, argparse for CLI.
+
+```python
+def explore(path: str, pattern: str = "*") -> str:
+    """Walk directory, analyze files, return ASCII report"""
+```
+
+**→ Challenge: File Explorer**
+
+---
+
+## Chapter 10 — SQL & Databases
+
+Concepts in this chapter: `sqlite3`, parameterized queries, transactions, SQLAlchemy Core, SQLAlchemy ORM, Alembic migrations
+
+### Lab 10.1 — SQLite: Embedded Database
+
+SQLite requires no server — perfect for learning:
+
+```python
+import sqlite3
+
+conn = sqlite3.connect("gallery.db")
+conn.execute("CREATE TABLE IF NOT EXISTS canvases (id INTEGER PRIMARY KEY, title TEXT, content TEXT)")
+conn.execute("INSERT INTO canvases (title, content) VALUES (?, ?)", ("My Art", "*** Python ***"))
+conn.commit()
+```
+
+**Mini-Lab:** Create a table, insert 3 rows, query them back, format as ASCII table.
+
+**→ Challenge: SQLite Studio**
+
+### Lab 10.2 — SQLAlchemy: The ORM Way
+
+SQLAlchemy 2.x style — declarative models, sessions:
+
+```python
+from sqlalchemy import create_engine, Column, Integer, String
+from sqlalchemy.orm import DeclarativeBase, Session
+
+class Base(DeclarativeBase): ...
+
+class Canvas(Base):
+    __tablename__ = "canvases"
+    id = Column(Integer, primary_key=True)
+    title = Column(String)
+    content = Column(String)
+
+engine = create_engine("sqlite:///gallery.db")
+Base.metadata.create_all(engine)
+
+with Session(engine) as session:
+    session.add(Canvas(title="Hello", content="World"))
+    session.commit()
+```
+
+**Mini-Lab:** Define a `User` model with name and email, write a query that finds users by email domain.
+
+**→ Challenge: ORM Designer**
+
+### Lab 10.3 — Transactions: All or Nothing
+
+A transaction groups several writes so they either all succeed or all roll back — critical for batch operations like importing multiple canvases at once:
+
+```python
+import sqlite3
+
+conn = sqlite3.connect("gallery.db")
+
+def import_canvases(items: list[tuple[str, str]]) -> None:
+    try:
+        for title, content in items:
+            conn.execute(
+                "INSERT INTO canvases (title, content) VALUES (?, ?)",
+                (title, content),
+            )
+        conn.commit()   # only reached if every insert succeeded
+    except Exception:
+        conn.rollback() # undo every insert in this batch
+        raise
+```
+
+The same pattern with SQLAlchemy's ORM session — a session is a transaction boundary:
+
+```python
+def transfer_canvas(session: Session, canvas_id: int, new_owner_id: int) -> None:
+    try:
+        canvas = session.get(Canvas, canvas_id)
+        canvas.owner_id = new_owner_id
+        owner = session.get(User, new_owner_id)
+        owner.canvas_count += 1
+        session.commit()          # both changes commit together
+    except Exception:
+        session.rollback()        # neither change is applied
+        raise
+```
+
+**Mini-Lab:** Write `import_canvases(items)` that inserts a list of `(title, content)` pairs inside one transaction. Deliberately pass a bad row (e.g. `None` for title) partway through the list and confirm the earlier rows are rolled back, not partially saved.
+
+**→ Challenge: Transaction Guard**
+
+### Lab 10.3B — SQLAlchemy Core: Below the ORM
+
+The ORM maps rows to Python objects; **Core** is the SQL expression layer underneath it — closer to raw SQL, useful for reporting queries, bulk operations, and anything where you want precise control without an ORM's object overhead:
+
+```python
+from sqlalchemy import create_engine, MetaData, Table, Column, Integer, String, select, insert
+
+engine = create_engine("sqlite:///gallery.db")
+metadata = MetaData()
+
+canvases = Table(
+    "canvases", metadata,
+    Column("id", Integer, primary_key=True),
+    Column("title", String),
+    Column("content", String),
+)
+metadata.create_all(engine)
+
+with engine.connect() as conn:
+    # Insert with Core:
+    conn.execute(insert(canvases).values(title="Hello", content="World"))
+    conn.commit()
+
+    # Query with Core — builds SQL, doesn't hydrate ORM objects:
+    result = conn.execute(select(canvases.c.id, canvases.c.title).where(canvases.c.title.like("H%")))
+    for row in result:
+        print(row.id, row.title)
+```
+
+**When to reach for Core instead of the ORM:**
+
+| ORM | Core |
+|-----|------|
+| Working with objects and relationships | Working with rows and columns directly |
+| CRUD on individual records | Bulk inserts, reporting, aggregation queries |
+| Business logic lives on model classes | No object mapping overhead |
+
+**Mini-Lab:** Rewrite `search_gallery(keyword)` using Core's `select()` and `.where(canvases.c.title.contains(keyword))` instead of the ORM's `session.query()`. Compare the two versions.
+
+**→ Challenge: Core Query Builder**
+
+### Animlab: Canvas Gallery DB
+
+Build a database-backed gallery for ASCII art. SQLite schema for artworks, SQLAlchemy ORM for queries, Core for a reporting endpoint, parameterized search, transaction management for batch operations.
+
+```python
+def search_gallery(keyword: str) -> list[dict]:
+    with Session(engine) as session:
+        results = session.query(Canvas).filter(Canvas.title.contains(keyword)).all()
+        return [{"id": c.id, "title": c.title} for c in results]
+
+def import_canvases_batch(items: list[tuple[str, str]]) -> None:
+    with Session(engine) as session:
+        try:
+            for title, content in items:
+                session.add(Canvas(title=title, content=content))
+            session.commit()
+        except Exception:
+            session.rollback()
+            raise
+```
+
+**→ Challenge: Canvas Gallery**
+
+### Lab 10.4 — Alembic Migrations
+
+Schema evolution is version-controlled with migration scripts:
+
+```bash
+pip install alembic
+alembic init alembic
+```
+
+Configure `alembic.ini` with your database URL, then:
+
+```python
+# alembic/env.py — configure target metadata
+from myapp.models import Base
+target_metadata = Base.metadata
+```
+
+Create and apply a migration:
+
+```bash
+alembic revision --autogenerate -m "add canvas color"
+alembic upgrade head
+```
+
+The generated migration script lives in `alembic/versions/` and can be committed to version control. Rolling back: `alembic downgrade -1`.
+
+**Mini-Lab:** Initialize Alembic for the gallery database, add a `color` column to the Canvas model, generate a migration, and run `upgrade head`.
+
+**→ Challenge: Migration Manager**
+
+### Lab 10.5 — NoSQL with MongoDB
+
+Not all data fits relational tables. MongoDB stores documents as JSON-like objects — flexible schemas, nested data, no joins:
+
+```python
+from pymongo import MongoClient
+
+client = MongoClient("mongodb://localhost:27017")
+db = client.canvas_gallery
+collection = db.canvases
+
+# Insert a document (no schema required):
+result = collection.insert_one({
+    "title": "My First Canvas",
+    "content": "*** Python ***",
+    "tags": ["python", "ascii"],
+    "meta": {"width": 30, "height": 5}
+})
+print(result.inserted_id)
+
+# Query with filters:
+for doc in collection.find({"tags": "python"}):
+    print(doc["title"])
+
+# Update one document:
+collection.update_one(
+    {"_id": result.inserted_id},
+    {"$set": {"meta.width": 40}}
+)
+
+# Index for performance:
+collection.create_index([("tags", 1)])
+```
+
+**When to use NoSQL vs SQL:**
+
+| SQL (Postgres, SQLite) | NoSQL (MongoDB, Firestore) |
+|------------------------|----------------------------|
+| Structured, related data | Flexible, nested documents |
+| Complex joins & aggregations | Denormalized reads |
+| Strict schemas | Evolving schemas |
+| ACID transactions | High write throughput |
+
+**Mini-Lab:** Store a list of canvas objects in MongoDB, each with title, content, and tags. Write a query to find canvases by tag, and another to update a canvas title by ID.
+
+**→ Challenge: NoSQL Gallery**
+
+---
+
+## Chapter 11 — Testing
+
+Concepts in this chapter: pytest, fixtures, parametrize, monkeypatch, mock, coverage, hypothesis
+
+### Lab 11.1 — pytest Basics
+
+Pytest discovers and runs `test_*` functions:
+
+```python
+# test_canvas.py
+def test_canvas_creates_box():
+    result = ascii_canvas("Hi")
+    assert "Hi" in result
+    assert result.startswith("╔")
+    assert result.endswith("╝")
+```
+
+Run: `pytest test_canvas.py -v`
+
+**Mini-Lab:** Write 3 test functions for `ascii_canvas` from Chapter 1.
+
+**→ Challenge: Test Basics**
+
+### Lab 11.2 — Fixtures & Parametrize
+
+Fixtures provide reusable test context:
+
+```python
+import pytest
+
+@pytest.fixture
+def sample_canvas():
+    return ascii_canvas("Test")
+
+@pytest.mark.parametrize("word,expected_len", [
+    ("A", 11), ("Hello", 15), ("", 0)
+])
+def test_canvas_width(word, expected_len):
+    result = ascii_canvas(word)
+    if word:
+        lines = result.split("\n")
+        assert len(lines[0]) == expected_len
+```
+
+**Mini-Lab:** Write a parametrized test for `math_chain` with 5 cases.
+
+**→ Challenge: Fixture Forge**
+
+### Lab 11.2B — `monkeypatch`: pytest's Built-in Patcher
+
+`monkeypatch` is pytest's own fixture for temporarily changing attributes, environment variables, or dictionary entries — and it auto-reverts after each test, so you never clean up manually:
+
+```python
+def get_max_canvas_size() -> int:
+    import os
+    return int(os.environ.get("MAX_CANVAS_SIZE", "100"))
+
+def test_max_canvas_size_from_env(monkeypatch):
+    monkeypatch.setenv("MAX_CANVAS_SIZE", "500")
+    assert get_max_canvas_size() == 500
+
+def test_max_canvas_size_default(monkeypatch):
+    monkeypatch.delenv("MAX_CANVAS_SIZE", raising=False)
+    assert get_max_canvas_size() == 100
+```
+
+`monkeypatch` can also swap out an attribute or function directly — handy when you don't want the ceremony of `unittest.mock.patch`:
+
+```python
+def test_render_uses_current_time(monkeypatch):
+    import datetime
+
+    class FakeDatetime:
+        @classmethod
+        def now(cls):
+            return datetime.datetime(2026, 1, 1)
+
+    monkeypatch.setattr(datetime, "datetime", FakeDatetime)
+    assert datetime.datetime.now().year == 2026
+```
+
+**Mini-Lab:** Use `monkeypatch.setenv` to test that the canvas API reads its database URL from an environment variable, and `monkeypatch.setattr` to freeze a "created_at" timestamp function so a test isn't flaky.
+
+**→ Challenge: Patch Bench**
+
+### Lab 11.3 — Mocks & Property Tests
+
+Mock external dependencies; use hypothesis for property-based tests:
+
+```python
+from unittest.mock import patch
+
+@patch("builtins.open")
+def test_read_canvas(mock_open):
+    mock_open.return_value.read.return_value = "test data"
+    result = load_canvas("fake.txt")
+    assert result == "test data"
+
+from hypothesis import given, strategies as st
+
+@given(st.text(min_size=1, max_size=20))
+def test_canvas_always_has_border(word):
+    result = ascii_canvas(word)
+    assert result.startswith("╔")
+```
+
+**Mini-Lab:** Mock a database connection and test that a function handles DB errors gracefully.
+
+**→ Challenge: Mock Test**
+
+### Lab 11.3B — Measuring Test Coverage
+
+Coverage tells you which lines your tests actually exercise — a low number means real code paths (often error branches) are untested:
+
+```bash
+pip install pytest-cov
+pytest --cov=app --cov-report=term-missing
+```
+
+Output shows a per-file percentage and the exact missing line numbers:
+
+```text
+Name              Stmts   Miss  Cover   Missing
+-----------------------------------------------
+app/canvas.py        42      3    93%   58-60
+app/api.py            30      0   100%
+-----------------------------------------------
+TOTAL                 72      3    96%
+```
+
+Fail the build if coverage drops below a threshold — the same flag used in Chapter 15's CI pipeline:
+
+```bash
+pytest --cov=app --cov-fail-under=80
+```
+
+Coverage percentage is a floor, not a goal — 100% coverage with weak assertions (`assert result is not None`) is worse than 85% coverage with assertions that actually check behavior.
+
+**Mini-Lab:** Run coverage on the canvas test suite, find the lowest-covered file, add tests until it's above 90%, then wire `--cov-fail-under=80` into a local pre-commit-style check.
+
+**→ Challenge: Coverage Report**
+
+### Animlab: Test the Canvas
+
+Write a comprehensive test suite for the entire canvas system. Fixtures for reusable test data, parametrized edge cases, mocks for file I/O, property-based tests for rendering invariants.
+
+```python
+@given(st.text(min_size=1, max_size=30))
+def test_canvas_invariant(word):
+    result = ascii_canvas(word)
+    lines = result.split("\n")
+    assert len(lines) == 3
+    assert len(lines[0]) == len(lines[1]) == len(lines[2])
+```
+
+**→ Challenge: Test the Canvas**
+
+---
+# Ch 12 · Web APIs with FastAPI
+<!-- STATUS: DONE -->
+
+**Unit 4 — Web & Async**
+Prerequisites: Ch 6 (Classes & Dataclasses), Ch 7 (Type System), Ch 8 (Error Handling)
+
+---
+
+## 12.1 First Endpoint
+<!-- STATUS: DONE -->
+
+### Lesson
+
+FastAPI is a Python web framework built on two ideas you already know: **type hints** (Ch 7) and **dataclasses/Pydantic models** (Ch 6). You declare what a request/response looks like using normal Python types, and FastAPI handles validation, docs, and serialization for you.
+
+Every FastAPI app starts with an `app` object and route decorators:
+
+```python
+# main.py
+from fastapi import FastAPI
+
+app = FastAPI()
+
+@app.get("/health")
+def health_check():
+    return {"status": "ok"}
+
+@app.get("/canvases/{canvas_id}")
+def get_canvas(canvas_id: int):
+    return {"id": canvas_id, "title": f"Canvas #{canvas_id}"}
+```
+
+Run it with:
+
+```bash
+pip install fastapi uvicorn --break-system-packages
+uvicorn main:app --reload
+```
+
+Key things happening here:
+- `@app.get("/health")` registers a route for HTTP GET requests.
+- `canvas_id: int` in the path — FastAPI reads the `{canvas_id}` from the URL, converts it to `int`, and **automatically returns a 422 error** if someone passes a non-integer.
+- Visit `http://localhost:8000/docs` — FastAPI auto-generates interactive Swagger docs from your type hints. No extra work.
+
+Path vs. query parameters:
+
+```python
+@app.get("/canvases")
+def list_canvases(limit: int = 10, style: str | None = None):
+    # /canvases?limit=5&style=abstract
+    return {"limit": limit, "style": style}
+```
+
+Anything not in the `{}` path becomes a query parameter automatically. Give it a default value (`limit: int = 10`) to make it optional.
+
+### Exercise 12.1 — Canvas Gallery Health & Listing
+
+Build a FastAPI app with:
+1. `GET /health` → returns `{"status": "ok"}`
+2. `GET /canvases/{canvas_id}` → returns `{"id": canvas_id}`, but if `canvas_id < 1`, raise `HTTPException(status_code=404, detail="Canvas not found")`
+3. `GET /canvases` → accepts optional query params `limit: int = 10` and `sort: str = "newest"`, returns them in a dict
+
+<details>
+<summary>Solution</summary>
+
+```python
+from fastapi import FastAPI, HTTPException
+
+app = FastAPI()
+
+@app.get("/health")
+def health_check():
+    return {"status": "ok"}
+
+@app.get("/canvases/{canvas_id}")
+def get_canvas(canvas_id: int):
+    if canvas_id < 1:
+        raise HTTPException(status_code=404, detail="Canvas not found")
+    return {"id": canvas_id}
+
+@app.get("/canvases")
+def list_canvases(limit: int = 10, sort: str = "newest"):
+    return {"limit": limit, "sort": sort}
+```
+</details>
+
+---
+
+## 12.2 Dependencies & Validation
+<!-- STATUS: DONE -->
+
+### Lesson
+
+**Request bodies** use Pydantic models — this is where the Ch 6/Ch 7 connection really pays off:
+
+```python
+from pydantic import BaseModel, Field
+
+class CanvasCreate(BaseModel):
+    title: str = Field(min_length=1, max_length=80)
+    width: int = Field(gt=0, le=500)
+    height: int = Field(gt=0, le=500)
+    style: str = "abstract"
+
+@app.post("/canvases")
+def create_canvas(canvas: CanvasCreate):
+    # canvas is already validated — bad input never reaches this line
+    return {"created": canvas.model_dump()}
+```
+
+If a client POSTs `{"title": "", "width": 9999}`, FastAPI returns a 422 with a detailed error body — you never wrote a single `if` statement for it.
+
+**Dependency Injection** is FastAPI's way of sharing reusable logic (DB sessions, auth checks, pagination) across routes without repeating code:
+
+```python
+from fastapi import Depends
+
+def get_current_user(token: str = ""):
+    if token != "secret-token":
+        raise HTTPException(status_code=401, detail="Unauthorized")
+    return {"username": "alice"}
+
+@app.get("/me")
+def read_me(user: dict = Depends(get_current_user)):
+    return user
+```
+
+`Depends(get_current_user)` tells FastAPI: "before running this route, call `get_current_user`, and inject its return value as the `user` argument." The same dependency can be reused across dozens of routes — write the auth check once.
+
+### Exercise 12.2 — Validated Canvas Creation + Auth Dependency
+
+1. Create a `CanvasCreate` Pydantic model with `title` (1–80 chars), `width`/`height` (1–500), `style` (default `"abstract"`).
+2. Create a `POST /canvases` route that accepts this model and returns `{"created": True, "canvas": ...}`.
+3. Create a dependency `require_api_key` that reads a query param `api_key: str` and raises `401` unless it equals `"canvas-secret"`.
+4. Protect the POST route with this dependency.
+
+<details>
+<summary>Solution</summary>
+
+```python
+from fastapi import FastAPI, HTTPException, Depends
+from pydantic import BaseModel, Field
+
+app = FastAPI()
+
+class CanvasCreate(BaseModel):
+    title: str = Field(min_length=1, max_length=80)
+    width: int = Field(gt=0, le=500)
+    height: int = Field(gt=0, le=500)
+    style: str = "abstract"
+
+def require_api_key(api_key: str = ""):
+    if api_key != "canvas-secret":
+        raise HTTPException(status_code=401, detail="Invalid API key")
+    return True
+
+@app.post("/canvases")
+def create_canvas(canvas: CanvasCreate, _auth: bool = Depends(require_api_key)):
+    return {"created": True, "canvas": canvas.model_dump()}
+```
+</details>
+
+---
+
+## Animlab: Canvas API Service
+<!-- STATUS: DONE -->
+
+Picture the route table lighting up as requests land:
+
+```
+GET    /health              -> 200 {"status": "ok"}
+GET    /canvases/{id}       -> 200 {"id": 3}          | 404 if id < 1
+GET    /canvases            -> 200 {"limit": 10, "sort": "newest"}
+POST   /canvases            -> 201 {"created": true}  | 401 no api_key | 422 bad body
+```
+
+Each request travels down this table until it matches a path + method pair. Path params get pulled out and type-converted; query params fill in from the `?key=value` tail; the body gets parsed into your Pydantic model — all before your function body runs.
+
+---
+
+## 12.3 Testing with TestClient
+<!-- STATUS: DONE -->
+
+### Lesson
+
+FastAPI ships with a built-in test client (`fastapi.testclient.TestClient`) built on `httpx`, so you can test your API without running a live server. It behaves like `requests` but talks directly to your ASGI app in-process.
+
+```python
+# test_main.py
+from fastapi.testclient import TestClient
+from main import app
+
+client = TestClient(app)
+
+def test_health():
+    response = client.get("/health")
+    assert response.status_code == 200
+    assert response.json() == {"status": "ok"}
+
+def test_get_canvas_invalid_id():
+    response = client.get("/canvases/0")
+    assert response.status_code == 404
+
+def test_create_canvas_requires_auth():
+    response = client.post("/canvases", json={"title": "Sunset", "width": 100, "height": 100})
+    assert response.status_code == 401
+```
+
+For routes with dependencies you don't want to hit for real (a database, a slow auth service), override them in tests:
+
+```python
+app.dependency_overrides[require_api_key] = lambda: True
+
+def test_create_canvas_with_override():
+    response = client.post("/canvases", json={"title": "Sunset", "width": 100, "height": 100})
+    assert response.status_code == 200
+
+app.dependency_overrides.clear()
+```
+
+This swaps `require_api_key` for a fake only during tests — production code is untouched.
+
+### Exercise 12.3 — Full Test Suite for the Canvas Gallery API
+
+Write `test_main.py` covering: health check, valid/invalid canvas id, GET list defaults vs custom params, POST without auth (401), POST with bad body (422), POST success (200), and one test using `dependency_overrides`.
+
+<details>
+<summary>Solution</summary>
+
+```python
+from fastapi.testclient import TestClient
+from main import app, require_api_key
+
+client = TestClient(app)
+
+def test_health():
+    assert client.get("/health").json() == {"status": "ok"}
+
+def test_get_canvas_valid():
+    assert client.get("/canvases/5").json() == {"id": 5}
+
+def test_get_canvas_invalid():
+    assert client.get("/canvases/0").status_code == 404
+
+def test_list_defaults():
+    assert client.get("/canvases").json() == {"limit": 10, "sort": "newest"}
+
+def test_list_custom():
+    assert client.get("/canvases?limit=3&sort=oldest").json() == {"limit": 3, "sort": "oldest"}
+
+def test_create_unauthorized():
+    r = client.post("/canvases", json={"title": "A", "width": 10, "height": 10})
+    assert r.status_code == 401
+
+def test_create_invalid_body():
+    r = client.post("/canvases?api_key=canvas-secret", json={"title": "", "width": 10, "height": 10})
+    assert r.status_code == 422
+
+def test_create_success():
+    r = client.post("/canvases?api_key=canvas-secret", json={"title": "Sunset", "width": 100, "height": 100})
+    assert r.status_code == 200
+    assert r.json()["created"] is True
+
+def test_create_with_override():
+    app.dependency_overrides[require_api_key] = lambda: True
+    r = client.post("/canvases", json={"title": "Sunset", "width": 100, "height": 100})
+    assert r.status_code == 200
+    app.dependency_overrides.clear()
+```
+</details>
+
+---
+
+## 12.4 GraphQL
+<!-- STATUS: DONE -->
+
+### Lesson
+
+REST gives each resource its own URL and fixed shape. GraphQL flips that: one endpoint (`/graphql`), and the client specifies exactly which fields it wants back — avoiding over-fetching and under-fetching.
+
+FastAPI doesn't include GraphQL natively — add it with `strawberry-graphql`, which uses the same type-hint style as Pydantic:
+
+```bash
+pip install strawberry-graphql --break-system-packages
+```
+
+```python
+# graphql_schema.py
+import strawberry
+
+@strawberry.type
+class Canvas:
+    id: int
+    title: str
+    width: int
+    height: int
+
+canvases_db = [
+    Canvas(id=1, title="Sunset", width=200, height=100),
+    Canvas(id=2, title="Ocean", width=150, height=150),
+]
+
+@strawberry.type
+class Query:
+    @strawberry.field
+    def canvas(self, id: int) -> Canvas | None:
+        return next((c for c in canvases_db if c.id == id), None)
+
+    @strawberry.field
+    def canvases(self) -> list[Canvas]:
+        return canvases_db
+
+schema = strawberry.Schema(query=Query)
+```
+
+Mount it onto the same FastAPI app — REST and GraphQL live side by side:
+
+```python
+# main.py (append)
+from strawberry.fastapi import GraphQLRouter
+from graphql_schema import schema
+
+app.include_router(GraphQLRouter(schema), prefix="/graphql")
+```
+
+A client POSTs to `/graphql`:
+
+```graphql
+{ canvas(id: 1) { title width } }
+```
+
+...and gets back exactly `{"data": {"canvas": {"title": "Sunset", "width": 200}}}` — nothing more.
+
+**When to use which:** REST is simpler to cache, log, and rate-limit per route — the right default (and what Ch 14–18 assume). GraphQL earns its complexity when many different clients want different slices of the same data.
+
+### Exercise 12.4 — GraphQL Bridge for the Canvas Gallery
+
+Define a Strawberry `Canvas` type mirroring `CanvasCreate`, add `canvas(id)` and `canvases()` query fields, mount at `/graphql`, and write a `TestClient` test asserting the response contains only requested fields.
+
+<details>
+<summary>Solution</summary>
+
+```python
+# graphql_schema.py
+import strawberry
+
+@strawberry.type
+class Canvas:
+    id: int
+    title: str
+    width: int
+    height: int
+    style: str
+
+canvases_db = [
+    Canvas(id=1, title="Sunset", width=200, height=100, style="abstract"),
+]
+
+@strawberry.type
+class Query:
+    @strawberry.field
+    def canvas(self, id: int) -> Canvas | None:
+        return next((c for c in canvases_db if c.id == id), None)
+
+    @strawberry.field
+    def canvases(self) -> list[Canvas]:
+        return canvases_db
+
+schema = strawberry.Schema(query=Query)
+```
+
+```python
+def test_graphql_canvas_query():
+    query = "{ canvas(id: 1) { title width } }"
+    r = client.post("/graphql", json={"query": query})
+    data = r.json()["data"]["canvas"]
+    assert data == {"title": "Sunset", "width": 200}
+    assert "height" not in data
+```
+</details>
+
+---
+
+## Challenges
+<!-- STATUS: DONE -->
+- [x] API Basics — covered by 12.1
+- [x] API Validator — covered by 12.2
+- [x] Canvas API — covered by 12.1/12.2 (in-memory; wire in Ch 10's SQLAlchemy layer for real persistence)
+- [x] API Test Suite — covered by 12.3
+- [x] GraphQL Bridge — covered by 12.4
+
+---
+

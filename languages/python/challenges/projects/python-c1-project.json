@@ -1,0 +1,59 @@
+{
+  "id": "python-c1-project",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "hard+",
+  "concepts": [
+    "synthesis",
+    "functions",
+    "method-chaining",
+    "strings",
+    "variables",
+    "composition"
+  ],
+  "title": "ASCII Canvas Builder",
+  "whyMatters": "This is the moment everything clicks. Variables hold state. Methods transform. Functions compose. You chain them all into something visually striking. This is what creative coding feels like \u2014 and it's the same skill stack used in data pipelines, CLI tools, and game engines.",
+  "prompt": "Write a function `ascii_canvas(word)` that produces a multi-line ASCII art canvas. The canvas must follow this exact structure:\n```\n\u2554\u2550\u2550\u2550<fill>\u2550\u2550\u2550\u2557\n\u2551  \u2605 <WORD> \u2605\u2551\n\u255a\u2550\u2550\u2550<fill>\u2550\u2550\u2550\u255d\n```\nWhere:\n- `<WORD>` is the input word converted to UPPERCASE\n- `<fill>` uses `=` characters to fill remaining space so the top and bottom borders match the middle line width\n- The middle line must have the word centered between `\u2605` symbols, with enough padding so the final width matches the border\n- The border width is: `len(word) + 8` (for the 2 spaces + 2 stars + 2 spaces + 2 corner chars)\n\nRules:\n- Must define and use at least 2 helper functions\n- Must declare at least 4 variables\n- Must chain at least 3 string methods on the word\n- Must return a multi-line string with exact box structure\n\nEdge cases: if word is empty, return an empty string.",
+  "functionSignature": "def ascii_canvas(word: str) -> str:",
+  "starterCode": "def ascii_canvas(word: str) -> str:\n    # Build a multi-line ASCII canvas\n    # Define helper functions\n    pass",
+  "testCases": [
+    {
+      "input": [
+        "Python"
+      ],
+      "expected": "\u2554\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2557\n\u2551  \u2605 PYTHON \u2605  \u2551\n\u255a\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u255d",
+      "description": "canvas for Python"
+    },
+    {
+      "input": [
+        "Hi"
+      ],
+      "expected": "\u2554\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2557\n\u2551 \u2605 HI \u2605 \u2551\n\u255a\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u255d",
+      "description": "canvas for short word"
+    },
+    {
+      "input": [
+        "CODE"
+      ],
+      "expected": "\u2554\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2557\n\u2551 \u2605 CODE \u2605   \u2551\n\u255a\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u255d",
+      "description": "canvas for CODE"
+    },
+    {
+      "input": [
+        ""
+      ],
+      "expected": "",
+      "description": "empty input returns empty string"
+    }
+  ],
+  "solutionCode": "def ascii_canvas(word: str) -> str:\n    if not word:\n        return \"\"\n    def transform(w: str) -> str:\n        return w.strip().upper()\n    def make_line(content: str, width: int, corner_l: str, corner_r: str) -> str:\n        inner = content.center(width - 2, '=')\n        return corner_l + inner + corner_r\n    word_up = transform(word)\n    inner_content = f\"  \\u2605 {word_up} \\u2605\"\n    line_w = len(word_up) + 8\n    top = make_line(\"\", line_w, \"\\u2554\", \"\\u2557\")\n    mid = \"\\u2551\" + inner_content.center(line_w - 2) + \"\\u2551\"\n    bot = make_line(\"\", line_w, \"\\u255a\", \"\\u255d\")\n    return f\"{top}\\n{mid}\\n{bot}\"",
+  "hints": [
+    "Start by handling the empty string edge case: if not word: return ''",
+    "\"\u2605\" is Unicode U+2605 \u2014 use it directly in the string",
+    "The border characters: \u2554 (U+2554), \u2557 (U+2557), \u2551 (U+2551), \u255a (U+255A), \u255d (U+255D)",
+    "Break the problem down: (1) transform word, (2) build middle line, (3) compute width, (4) build top/bottom, (5) join with newlines",
+    "The middle line is: \u2551 + padding/spaces + \u2605 + space + WORD + space + \u2605 + padding/spaces + \u2551",
+    "Use .center() to pad content to the right width"
+  ],
+  "explanation": "This project synthesizes everything from Chapter 1. `transform()` chains string methods. `make_line()` builds border segments using string centering. Variables like `word_up`, `line_w`, `inner_content` hold intermediate state. The f-string with `\\n` joins the three lines into the final canvas. Each helper does one thing; composed they produce the full artwork."
+}

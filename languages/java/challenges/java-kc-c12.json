@@ -1,0 +1,29 @@
+{
+  "id": "java-kc-c12",
+  "track": "java",
+  "type": "mcq",
+  "title": "Knowledge Check (Chapter 12)",
+  "concepts": [
+    "knowledge-check"
+  ],
+  "prompt": "Which method starts a Stream pipeline from a List?",
+  "options": [
+    {
+      "text": ".stream()",
+      "correct": true
+    },
+    {
+      "text": ".start()",
+      "correct": false
+    },
+    {
+      "text": ".pipeline()",
+      "correct": false
+    },
+    {
+      "text": ".map()",
+      "correct": false
+    }
+  ],
+  "explanation": "The .stream() method on a Collection creates a sequential Stream."
+}

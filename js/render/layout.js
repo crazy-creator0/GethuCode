@@ -1,0 +1,238 @@
+
+import { LANGUAGES, TRACKS } from '../data/constants.js';
+import { CHALLENGES } from '../data/challenges.js';
+import { getAllChallenges, resolveTrackId } from '../data/challengeLoader.js';
+import { STATE_SCHEMA, validateStateImport } from '../utils/validate.js';
+import { escHtml } from '../utils/dom.js';
+import { showToast } from '../utils/toast.js';
+import { BYPASS, setBypass, saveBypass } from '../engine/bypass.js';
+import { VIEW } from '../engine/view-state.js';
+import { STATE } from '../engine/app-context.js';
+import { saveProgress } from '../engine/state.js';
+import { checkTierUnlocks } from '../engine/core.js';
+import { renderLangPicker } from './langpicker.js';
+import { renderTopbar } from './topbar.js';
+import { renderBypassBar, renderSidebar, SCROLL_POSITIONS, updateSidebarChapters } from './sidebar.js';
+import { renderPanel } from './panel.js';
+import { renderVictoryPathScreen } from './victory.js';
+import { announce } from '../utils/focus.js';
+
+export function langMeta(id){
+  return LANGUAGES.find(l => l.id === id) || LANGUAGES[0];
+}
+
+export { updateSidebarChapters };
+
+export var esc = escHtml;
+
+let _lastRenderError = null;
+
+window.__showErrors = function() {
+  if (_lastRenderError) {
+    console.log('=== Last Render Error ===');
+    console.error(_lastRenderError);
+    alert('Render error: ' + _lastRenderError.message + '\n\nCheck console for stack trace.');
+  } else {
+    console.log('No render errors recorded.');
+    alert('No render errors recorded.');
+  }
+};
+
+function renderAppError(error) {
+  const container = document.createElement('div');
+  container.className = 'fatal-error';
+  container.innerHTML =
+    '<div class="fatal-error-card">' +
+      '<div class="fatal-error-icon">💥</div>' +
+      '<h2 class="fatal-error-title">Render Error</h2>' +
+      '<p class="fatal-error-msg">' + esc(error.message || 'Unknown error') + '</p>' +
+      '<pre class="fatal-error-stack">' + esc(error.stack || '') + '</pre>' +
+      '<div class="fatal-error-actions">' +
+        '<button class="btn primary" id="fatalRetryBtn">↻ Retry</button>' +
+      '</div>' +
+    '</div>';
+  setTimeout(function() {
+    const retryBtn = document.getElementById('fatalRetryBtn');
+    if (retryBtn) retryBtn.onclick = function() { renderApp(); };
+  }, 0);
+  return container;
+}
+
+function renderSafe(fn, fallbackMsg) {
+  try { return fn(); } catch(e) {
+    console.error('Render error:', e);
+    const fallback = document.createElement('div');
+    fallback.className = 'error-boundary';
+    fallback.innerHTML = '<div class="glyph" style="font-size:24px;">⚠</div><div style="font-size:13px;color:var(--fail);">' +
+      esc(fallbackMsg || 'Something went wrong rendering this section.') + '</div>' +
+      '<div style="font-size:11px;color:var(--text-dim);margin-top:4px;">' + esc(e.message) + '</div>';
+    return fallback;
+  }
+}
+
+export function renderApp(){
+  try {
+    const app = document.getElementById('app');
+    const mainPanel = document.getElementById('mainPanel');
+    const lessonContent = document.getElementById('lessonContentArea');
+    SCROLL_POSITIONS.mainPanel = mainPanel ? mainPanel.scrollTop : 0;
+    SCROLL_POSITIONS.lessonContent = lessonContent ? lessonContent.scrollTop : 0;
+
+    document.querySelectorAll('.overlay').forEach(function(el){ el.remove(); });
+
+    document.documentElement.setAttribute('data-theme', STATE.theme || 'dark');
+
+    const fragment = document.createElement('div');
+
+    const bypassBar = renderBypassBar();
+    if (bypassBar) fragment.appendChild(bypassBar);
+
+    fragment.appendChild(renderSafe(renderTopbar, 'Failed to render topbar'));
+    const layout = document.createElement('div');
+    layout.className = 'main-layout';
+    layout.appendChild(renderSafe(renderSidebar, 'Failed to render sidebar'));
+    layout.appendChild(renderSafe(renderPanel, 'Failed to render content'));
+    fragment.appendChild(layout);
+
+    app.innerHTML = '';
+    while (fragment.firstChild) {
+      app.appendChild(fragment.firstChild);
+    }
+
+    if (VIEW.showingLangSettings){
+      document.body.appendChild(renderSafe(function(){ return renderLangPicker(false); }, 'Failed to render language picker'));
+    }
+
+    if (VIEW.showingPathSelection){
+      document.body.appendChild(renderSafe(renderVictoryPathScreen, 'Failed to render victory screen'));
+    }
+
+    setTimeout(function(){
+      const allBtn = document.getElementById('bypassAllBtn');
+      if (allBtn) allBtn.onclick = function(){
+        const all = CHALLENGES.concat(getAllChallenges());
+        all.forEach(function(c){ STATE.progress[c.id] = { pass:true, attempts:1, history:[{ok:true,ts:Date.now()}] }; });
+        checkTierUnlocks(STATE);
+        saveProgress(STATE);
+        showToast('✔ All challenges completed (bypass)');
+        renderApp();
+      };
+      const foundationBtn = document.getElementById('bypassFoundationBtn');
+      if (foundationBtn) foundationBtn.onclick = function(){
+        const ids = TRACKS.filter(function(t){ return t.branch === 'foundation'; }).map(function(t){ return resolveTrackId(t.id); });
+        const all = CHALLENGES.concat(getAllChallenges());
+        all.forEach(function(c){
+          if (ids.includes(c.track)) STATE.progress[c.id] = { pass:true, attempts:1, history:[{ok:true,ts:Date.now()}] };
+        });
+        checkTierUnlocks(STATE);
+        saveProgress(STATE);
+        showToast('🔰 Foundation tracks completed (bypass)');
+        renderApp();
+      };
+      const advancedBtn = document.getElementById('bypassAdvancedBtn');
+      if (advancedBtn) advancedBtn.onclick = function(){
+        const ids = TRACKS.filter(function(t){ return t.branch === 'advanced'; }).map(function(t){ return resolveTrackId(t.id); });
+        const all = CHALLENGES.concat(getAllChallenges());
+        all.forEach(function(c){
+          if (ids.includes(c.track)) STATE.progress[c.id] = { pass:true, attempts:1, history:[{ok:true,ts:Date.now()}] };
+        });
+        checkTierUnlocks(STATE);
+        saveProgress(STATE);
+        showToast('🚀 Advanced tracks completed (bypass)');
+        renderApp();
+      };
+      const unlockBtn = document.getElementById('bypassUnlockBtn');
+      if (unlockBtn) unlockBtn.onclick = function(){
+        STATE.unlockedTiers = { 1:true, 2:true, 3:true, 4:true, 5:true };
+        saveProgress(STATE);
+        showToast('🔓 All tiers unlocked (bypass)');
+        renderApp();
+      };
+      const toggleBtn = document.getElementById('bypassToggleBtn');
+      if (toggleBtn) toggleBtn.onclick = function(){
+        setBypass(!BYPASS);
+        saveBypass();
+        renderApp();
+      };
+      const resetBtn = document.getElementById('bypassResetBtn');
+      if (resetBtn) resetBtn.onclick = function(){
+        if (!confirm('Reset ALL progress? This cannot be undone. All challenges, unlocks, and achievements will be cleared.')) return;
+        STATE.progress = {};
+        STATE.unlockedTiers = { 1:true };
+        STATE.capstone = {};
+        STATE.bookmark = null;
+        STATE.achievements = [];
+        STATE.selectedLang = 'javascript';
+        saveProgress(STATE);
+        showToast('🔄 All progress reset — starting fresh');
+        renderApp();
+      };
+
+      const exportBtn = document.getElementById('exportProgressBtn');
+      if (exportBtn) exportBtn.onclick = function(){
+        const data = JSON.stringify(STATE, null, 2);
+        const blob = new Blob([data], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'gethucode-progress.json';
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(function() {
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+        }, 100);
+        showToast('✔ Progress exported');
+      };
+
+      const importBtn = document.getElementById('importProgressBtn');
+      const importInput = document.getElementById('importFileInput');
+      if (importBtn && importInput) {
+        importBtn.onclick = function(){ importInput.click(); };
+        importInput.onchange = function(e) {
+          const file = e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = function(ev) {
+            try {
+              const imported = JSON.parse(ev.target.result);
+              const validation = validateStateImport(imported);
+              if (!validation.valid) {
+                showToast('✖ ' + validation.error);
+                return;
+              }
+              var allowedKeys = Object.keys(STATE_SCHEMA);
+              allowedKeys.forEach(function(key) {
+                if (imported[key] !== undefined) STATE[key] = imported[key];
+              });
+              saveProgress(STATE);
+              showToast('✔ Progress imported!');
+              renderApp();
+            } catch(err) {
+              showToast('✖ Failed to import: ' + err.message);
+            }
+          };
+          reader.readAsText(file);
+          importInput.value = '';
+        };
+      }
+
+      const restoredPanel = document.getElementById('mainPanel');
+      if (restoredPanel && SCROLL_POSITIONS.mainPanel) restoredPanel.scrollTop = SCROLL_POSITIONS.mainPanel;
+      const restoredContent = document.getElementById('lessonContentArea');
+      if (restoredContent && SCROLL_POSITIONS.lessonContent) restoredContent.scrollTop = SCROLL_POSITIONS.lessonContent;
+      var mainEl = document.querySelector('[role="main"], #mainPanel, .panel');
+      if (mainEl && typeof mainEl.focus === 'function') {
+        mainEl.setAttribute('tabindex', '-1');
+        mainEl.focus();
+      }
+    }, 0);
+  } catch(e) {
+    console.error('FATAL render error:', e);
+    _lastRenderError = e;
+    const app = document.getElementById('app');
+    if (!app) return;
+    app.innerHTML = '';
+    app.appendChild(renderAppError(e));
+  }
+}

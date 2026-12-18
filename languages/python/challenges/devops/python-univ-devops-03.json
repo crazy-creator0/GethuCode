@@ -1,0 +1,23 @@
+{
+  "id": "python-univ-devops-03",
+  "track": "devops",
+  "lang": "python",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": ["devops", "logging", "structured-logs"],
+  "title": "Structured Logger",
+  "prompt": "Write a function `log_event(level, message, **extra)` that returns a JSON string. The log entry should include: \"timestamp\" (ISO 8601 UTC using datetime.utcnow()), \"level\", \"message\", \"service\" (always \"myapp\"), and any extra keyword arguments. Use `json.dumps` with `sort_keys=True`.",
+  "functionSignature": "def log_event(level: str, message: str, **extra) -> str:",
+  "starterCode": "import json\nfrom datetime import datetime\n\ndef log_event(level: str, message: str, **extra) -> str:\n    # Return a JSON log line\n    pass",
+  "testCases": [
+    {"input": ["INFO", "Server started", "port", 8080], "expected": "timestamp", "description": "returns JSON with timestamp, level, message, service, and extra fields"},
+    {"input": ["ERROR", "DB connection failed"], "expected": "timestamp", "description": "minimal log with no extras"}
+  ],
+  "solutionCode": "import json\nfrom datetime import datetime\n\ndef log_event(level: str, message: str, **extra) -> str:\n    entry = {\n        'timestamp': datetime.utcnow().isoformat() + 'Z',\n        'level': level,\n        'message': message,\n        'service': 'myapp',\n        **extra\n    }\n    return json.dumps(entry, sort_keys=True)",
+  "hints": [
+    "datetime.utcnow().isoformat() gives ISO 8601 format",
+    "The **extra dict unpacking merges keyword arguments into the log entry",
+    "json.dumps with sort_keys=True produces consistent, diffable output"
+  ],
+  "explanation": "Structured logging (JSON) is machine-parseable and queryable. Centralized log systems like ELK, Datadog, and CloudWatch parse JSON logs for filtering, alerting, and dashboards."
+}

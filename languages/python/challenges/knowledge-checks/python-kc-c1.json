@@ -1,0 +1,34 @@
+{
+  "id": "python-kc-c1",
+  "track": "python-pt1",
+  "type": "mcq",
+  "difficulty": "easy",
+  "concepts": [
+    "variables",
+    "f-strings",
+    "functions",
+    "types"
+  ],
+  "title": "Chapter 1 Knowledge Check \u2014 Python Foundations",
+  "whyMatters": "Variables, types, functions, and f-strings are the atoms of every Python program.",
+  "prompt": "What does the following code print?\n\n```python\na, b = 10, 3\nresult = a // b\nprint(f\"{a} // {b} = {result}\")\n```",
+  "options": [
+    {
+      "text": "10 // 3 = 3",
+      "correct": true
+    },
+    {
+      "text": "10 // 3 = 3.33",
+      "correct": false
+    },
+    {
+      "text": "10 // 3 = 4",
+      "correct": false
+    },
+    {
+      "text": "10 // 3 = 0",
+      "correct": false
+    }
+  ],
+  "explanation": "The `//` operator performs floor division \u2014 it divides and rounds down to the nearest integer. `10 // 3` is `3` (not `3.33`, which is regular `/` division). The f-string embeds all three variables, so the output is `10 // 3 = 3`."
+}

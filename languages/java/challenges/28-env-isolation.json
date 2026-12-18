@@ -1,0 +1,18 @@
+{
+  "id": "java-28-env-isolation",
+  "track": "java",
+  "type": "code",
+  "title": "Env Isolation**",
+  "concepts": [
+    "basics"
+  ],
+  "prompt": "Set up a Maven project for the canvas project, declare its dependencies in `pom.xml`, and build it with `mvn clean package`.",
+  "setup": "public class Main {\n    public static void main(String[] args) {\n        // Your code here\n    }\n}",
+  "solution": "public class Main {\n    public static void main(String[] args) {\n        // Your code here\n    }\n}",
+  "tests": [
+    {
+      "test": "expect(result.stdout).toContain('sdk install java 21.0.2-tem\nsdk use java 21.0.2-tem\n\nmvn clean install     # or: ./gradlew build')",
+      "message": "Output must match expected"
+    }
+  ]
+}

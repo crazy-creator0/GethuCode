@@ -1,0 +1,74 @@
+{
+  "id": "python-c2-grade",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "control-flow",
+    "if-elif-else",
+    "comparison"
+  ],
+  "title": "Grade Classifier",
+  "whyMatters": "Branching logic is how programs make decisions. Every user-facing app uses if/elif/else to route behavior based on input.",
+  "prompt": "Write a function `classify_grade(score)` that returns the letter grade: `\"A\"` for score >= 90, `\"B\"` for >= 80, `\"C\"` for >= 70, `\"D\"` for >= 60, `\"F\"` for below 60. Use if/elif/else chain. Return the grade as a single uppercase string.",
+  "functionSignature": "def classify_grade(score: int) -> str:",
+  "starterCode": "def classify_grade(score: int) -> str:\n    # Return letter grade based on score\n    pass",
+  "testCases": [
+    {
+      "input": [
+        95
+      ],
+      "expected": "A",
+      "description": "score 95 is A"
+    },
+    {
+      "input": [
+        85
+      ],
+      "expected": "B",
+      "description": "score 85 is B"
+    },
+    {
+      "input": [
+        72
+      ],
+      "expected": "C",
+      "description": "score 72 is C"
+    },
+    {
+      "input": [
+        64
+      ],
+      "expected": "D",
+      "description": "score 64 is D"
+    },
+    {
+      "input": [
+        30
+      ],
+      "expected": "F",
+      "description": "score 30 is F"
+    },
+    {
+      "input": [
+        100
+      ],
+      "expected": "A",
+      "description": "boundary 100 is A"
+    },
+    {
+      "input": [
+        59
+      ],
+      "expected": "F",
+      "description": "boundary 59 is F"
+    }
+  ],
+  "solutionCode": "def classify_grade(score: int) -> str:\n    if score >= 90:\n        return \"A\"\n    elif score >= 80:\n        return \"B\"\n    elif score >= 70:\n        return \"C\"\n    elif score >= 60:\n        return \"D\"\n    else:\n        return \"F\"",
+  "hints": [
+    "Start with the highest condition (>= 90) and work down",
+    "elif removes the need to check upper bounds since earlier conditions already failed",
+    "The else catches everything below 60"
+  ],
+  "explanation": "elif chains let you test ordered conditions without nesting. Each elif only runs if all previous conditions were False. This is the standard grading pattern in every programming language."
+}

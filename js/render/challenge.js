@@ -1,0 +1,985 @@
+import { esc, renderApp } from './layout.js';
+import { e, escHtml } from '../utils/dom.js';
+import { showToast } from '../utils/toast.js';
+import { STATE, PENDING_RESPONSE, LAST_RESULT, setPendingResponse, setLastResult } from '../engine/app-context.js';
+import { VIEW } from '../engine/view-state.js';
+import { BYPASS } from '../engine/bypass.js';
+import { CHALLENGES } from '../data/challenges.js';
+import { getAllChallenges } from '../data/challengeLoader.js';
+import { executeChallenge } from '../engine/executor.js';
+import {
+  isChallengePassed, isBookmarked, toggleBookmark, recordAttempt,
+  getRetryCount, incrementRetry, resetRetries, checkAchievements,
+  getKnowledgeCheckMcqs, needsKnowledgeCheck, markKnowledgeCheckDone,
+  getFoundationRefresherChallenges, grade,
+  scheduleKnowledgeCheck
+} from '../engine/core.js';
+
+const CODE_RESULTS = {};
+const activeBlobUrls = {};
+
+function revokeBlobUrl(key) {
+  if (activeBlobUrls[key]) {
+    try { URL.revokeObjectURL(activeBlobUrls[key]); } catch (e) { /* ignore */ }
+    delete activeBlobUrls[key];
+  }
+}
+
+function revokeAllBlobUrls() {
+  Object.keys(activeBlobUrls).forEach(revokeBlobUrl);
+}
+
+function createTrackedBlobUrl(key, content, mimeType) {
+  const blob = new Blob([content], { type: mimeType || 'text/html' });
+  const url = URL.createObjectURL(blob);
+  if (activeBlobUrls[key]) {
+    try { URL.revokeObjectURL(activeBlobUrls[key]); } catch (e) { /* ignore */ }
+  }
+  activeBlobUrls[key] = url;
+  return url;
+}
+
+window.addEventListener('beforeunload', revokeAllBlobUrls);
+
+// Render knowledge check interstitials (forced MCQs after 2 failed tests)
+function renderKnowledgeCheck() {
+  const queue = STATE.knowledgeCheckQueue;
+  if (!queue || queue.length === 0) return null;
+  const item = queue[0];
+  const wrap = document.createElement('div');
+  wrap.className = 'challenge-wrap';
+  const card = document.createElement('div');
+  card.className = 'challenge-card';
+  card.style.border = '2px solid var(--warn)';
+  card.innerHTML = '<div class="challenge-head"><div class="challenge-title">📚 Knowledge Check (' + (STATE.knowledgeCheckDone[item.challengeId] ? '✅' : '✍') + ')</div></div>' +
+    '<div class="why-matters"><span class="icon">💡</span><span>Complete this to unlock more challenges</span></div>' +
+    '<div class="prompt-text">' + esc(item.prompt) + '</div>';
+  const optsDiv = document.createElement('div');
+  optsDiv.className = 'test-q-opts';
+  item.options.forEach(function (opt, oi) {
+    if (STATE.knowledgeCheckDone[item.challengeId]) {
+      const lbl = document.createElement('div');
+      lbl.className = opt.correct ? 'correct-answer' : '';
+      lbl.textContent = opt.text;
+      optsDiv.appendChild(lbl);
+    } else {
+      const btn = document.createElement('button');
+      btn.innerHTML = '<span class="opt-key">' + String.fromCharCode(65 + oi) + '</span><span>' + esc(opt.text) + '</span>';
+      btn.onclick = function () {
+        STATE.testAnswers[item.challengeId] = oi;
+        if (opt.correct) {
+          markKnowledgeCheckDone(STATE, item.challengeId);
+          STATE.knowledgeCheckQueue.shift();
+          if (STATE.knowledgeCheckQueue.length === 0) {
+            STATE.failedTestCount = 0;
+            showToast('✔ Knowledge checks complete — you can proceed!');
+          }
+          renderApp();
+        } else {
+          showToast('✖ Incorrect. Try again.');
+        }
+      };
+      optsDiv.appendChild(btn);
+    }
+  });
+  card.appendChild(optsDiv);
+  wrap.appendChild(card);
+  return wrap;
+}
+
+export function renderChallenge(track, chs, challenge) {
+  if (STATE.knowledgeCheckQueue && STATE.knowledgeCheckQueue.length > 0 && !BYPASS) {
+    const kc = renderKnowledgeCheck();
+    if (kc) return kc;
+  }
+
+  const wrap = document.createElement('div');
+  wrap.className = 'challenge-wrap';
+  const isCompleted = isChallengePassed(STATE, challenge.id);
+
+  const idxInTrack = chs.findIndex(function (c) { return c.id === challenge.id; }) + 1;
+  const crumb = document.createElement('div');
+  crumb.className = 'crumb';
+  crumb.innerHTML = esc(track.name) + '<span class="sep">/</span>challenge ' + idxInTrack + ' of ' + chs.length;
+  var kcBtn = document.createElement('button');
+  kcBtn.className = 'btn outline';
+  kcBtn.textContent = '📚 Practice KC';
+  kcBtn.title = 'Open a knowledge check quiz';
+  kcBtn.style.cssText = 'font-size:11px;padding:2px 8px;margin-left:8px;vertical-align:middle';
+  kcBtn.onclick = function () {
+    scheduleKnowledgeCheck(STATE, track.id);
+    if (STATE.knowledgeCheckQueue && STATE.knowledgeCheckQueue.length > 0) {
+      renderApp();
+    } else {
+      showToast('No knowledge check questions available for this track');
+    }
+  };
+  crumb.appendChild(kcBtn);
+  wrap.appendChild(crumb);
+
+  if (challenge.type === 'code' || challenge.type === 'css-code') {
+    wrap.style.display = 'flex';
+    wrap.style.flexDirection = 'column';
+    wrap.style.height = '100%';
+
+    const headerSplit = document.createElement('div');
+    headerSplit.style.padding = '10px 20px';
+    headerSplit.style.borderBottom = '1px solid var(--border)';
+    headerSplit.appendChild(crumb);
+    wrap.appendChild(headerSplit);
+
+    const splitLayout = document.createElement('div');
+    splitLayout.className = 'split-layout';
+
+    const leftPane = document.createElement('div');
+    leftPane.className = 'split-left';
+    const head = document.createElement('div');
+    head.className = 'challenge-head';
+    head.innerHTML =
+      '<div class="challenge-title">' + esc(challenge.title) + '<button class="bookmark-btn' + (isBookmarked(STATE, challenge.id) ? ' bookmarked' : '') + '" id="bmBtn' + challenge.id + '">' + (isBookmarked(STATE, challenge.id) ? '⭐' : '☆') + '</button></div>' +
+      '<div class="challenge-meta"><span class="badge difficulty-' + challenge.difficulty + '">' + challenge.difficulty + '</span></div>';
+    leftPane.appendChild(head);
+
+    const prompt = document.createElement('div');
+    prompt.className = 'prompt-text';
+    prompt.textContent = challenge.prompt;
+    leftPane.appendChild(prompt);
+
+    splitLayout.appendChild(leftPane);
+
+    renderCodeEditorSplit(splitLayout, challenge, isCompleted, leftPane);
+
+    wrap.appendChild(splitLayout);
+  } else {
+    wrap.appendChild(crumb);
+    const card = document.createElement('div');
+    card.className = 'challenge-card';
+    const isShowingSolution = STATE.testPhase[challenge.id] === 'solution';
+
+    const head = document.createElement('div');
+    head.className = 'challenge-head';
+    head.innerHTML =
+      '<div class="challenge-title">' + esc(challenge.title) + '<button class="bookmark-btn' + (isBookmarked(STATE, challenge.id) ? ' bookmarked' : '') + '" id="bmBtn' + challenge.id + '">' + (isBookmarked(STATE, challenge.id) ? '⭐' : '☆') + '</button></div>' +
+      '<div class="challenge-meta"><span class="badge difficulty-' + challenge.difficulty + '">' + challenge.difficulty + '</span></div>';
+    card.appendChild(head);
+
+    if (challenge.whyMatters) {
+      const why = document.createElement('div');
+      why.className = 'why-matters';
+      why.innerHTML = '<span class="icon">💡</span><span>' + esc(challenge.whyMatters) + '</span>';
+      card.appendChild(why);
+    }
+
+    const prompt = document.createElement('div');
+    prompt.className = 'prompt-text';
+    prompt.textContent = challenge.prompt;
+    card.appendChild(prompt);
+
+    renderStandardChallenge(card, challenge, isCompleted, isShowingSolution, chs);
+    wrap.appendChild(card);
+  }
+
+  setTimeout(function () {
+    const bmBtn = document.getElementById('bmBtn' + challenge.id);
+    if (bmBtn) bmBtn.onclick = function (e) { e.stopPropagation(); toggleBookmark(STATE, challenge.id); renderApp(); };
+  }, 0);
+  return wrap;
+}
+
+function inferChallengeLang(challenge) {
+  if (challenge.lang) return challenge.lang;
+  if (challenge.type === 'css-code') return 'CSS';
+  var trackToLang = { python: 'python', java: 'java', go: 'go', rust: 'rust', php: 'php', ruby: 'ruby', csharp: 'csharp', kotlin: 'kotlin', swift: 'swift', html: 'html', css: 'css', jscore: 'javascript', node: 'javascript', react: 'jsx', vue: 'vue', angular: 'typescript', ts: 'typescript', tsreview: 'typescript', polyglot: 'javascript', sql: 'sql', testing: 'javascript' };
+  return trackToLang[challenge.track] || 'javascript';
+}
+
+function renderCodeEditorSplit(splitLayout, challenge, isCompleted, leftPane) {
+  const lang = inferChallengeLang(challenge);
+  const editorId = 'codeEditor_' + challenge.id;
+
+  const middlePane = document.createElement('div');
+  middlePane.className = 'split-middle';
+
+  const hdr = document.createElement('div');
+  hdr.className = 'split-header';
+  hdr.innerHTML = 'Editor <span style="float:right; color:var(--accent);">' + esc(lang) + '</span>';
+  middlePane.appendChild(hdr);
+
+  const edWrap = document.createElement('div');
+  edWrap.className = 'code-editor';
+  edWrap.style.flex = '1';
+  edWrap.style.border = 'none';
+  edWrap.style.borderRadius = '0';
+
+  const lineNums = document.createElement('div');
+  lineNums.className = 'line-numbers';
+  lineNums.id = 'lineNums_' + challenge.id;
+  edWrap.appendChild(lineNums);
+
+  const ta = document.createElement('textarea');
+  ta.id = editorId;
+  ta.spellcheck = false;
+  ta.className = 'mono';
+  ta.style.height = '100%';
+  const savedCode = STATE.testAnswers && STATE.testAnswers[challenge.id + '_code'];
+  ta.value = savedCode || challenge.starterCode || '';
+  edWrap.appendChild(ta);
+  // Note: textarea stays editable after passing so users can experiment further
+  middlePane.appendChild(edWrap);
+  splitLayout.appendChild(middlePane);
+
+  const rightPane = document.createElement('div');
+  rightPane.className = 'split-right';
+
+  const previewHdr = document.createElement('div');
+  previewHdr.className = 'split-header';
+  previewHdr.innerHTML = 'Live Preview';
+  rightPane.appendChild(previewHdr);
+
+  const iframe = document.createElement('iframe');
+  iframe.className = 'live-preview-iframe';
+  iframe.id = 'previewIframe_' + challenge.id;
+  iframe.setAttribute('sandbox', 'allow-scripts');
+  rightPane.appendChild(iframe);
+  splitLayout.appendChild(rightPane);
+
+  const actions = document.createElement('div');
+  actions.className = 'action-row';
+  actions.style.marginTop = '20px';
+  const runBtn = document.createElement('button');
+  runBtn.className = 'btn primary';
+  runBtn.id = 'runBtn_' + challenge.id;
+  runBtn.innerHTML = '▶ Run Tests';
+  actions.appendChild(runBtn);
+  leftPane.appendChild(actions);
+
+  const resultsWrap = document.createElement('div');
+  resultsWrap.className = 'test-results';
+  resultsWrap.id = 'resultsWrap_' + challenge.id;
+  const prevResults = CODE_RESULTS[challenge.id];
+  if (prevResults) renderTestResults(resultsWrap, challenge, prevResults);
+  leftPane.appendChild(resultsWrap);
+
+  // Bind live preview logic
+  ta.oninput = function () {
+    updateLineNums(challenge.id);
+    if (!STATE.testAnswers) STATE.testAnswers = {};
+    STATE.testAnswers[challenge.id + '_code'] = ta.value;
+    updateLivePreview(challenge.id, ta.value);
+  };
+  ta.onscroll = function () {
+    const nums = document.getElementById('lineNums_' + challenge.id);
+    if (nums) nums.scrollTop = ta.scrollTop;
+  };
+
+  setTimeout(function () {
+    updateLineNums(challenge.id);
+    updateLivePreview(challenge.id, ta.value);
+    const rBtn = document.getElementById('runBtn_' + challenge.id);
+    if (rBtn) rBtn.onclick = function () {
+      rBtn.disabled = true;
+      rBtn.textContent = 'Running...';
+      handleCodeSubmit(challenge, document.getElementById(editorId).value);
+    };
+  }, 0);
+}
+
+function transpileJavaToJS(code) {
+  let js = code;
+  js = js.replace(/public\s+class\s+\w+\s*\{/g, '');
+  js = js.replace(/public\s+static\s+void\s+main\s*\(\s*String\[\]\s+\w+\s*\)\s*\{/g, '');
+  js = js.replace(/\}/g, '');
+  js = js.replace(/System\.out\.println\((.*?)\);?/g, 'print($1);');
+  js = js.replace(/System\.out\.print\((.*?)\);?/g, 'print($1);');
+  js = js.replace(/System\.out\.printf\((.*?)\);?/g, 'print($1);');
+  js = js.replace(/\b(String|int|double|boolean|float|char|long|short|byte)\s+(\w+)\s*=/g, 'let $2 =');
+  js = js.replace(/\bvar\s+(\w+)\s*=/g, 'let $1 =');
+  return js;
+}
+
+function escapeScriptTag(s) {
+  return s.replace(/<\/script>/gi, '<\\/script>');
+}
+
+function buildJavaPreviewDoc(code) {
+  let jsCode = escapeScriptTag(transpileJavaToJS(code));
+  return [
+    '<!DOCTYPE html><html><head><style>',
+    'body{margin:0;padding:0;font-family:monospace;background:#1e1e2e;color:#cdd6f4;font-size:14px;padding:16px;white-space:pre-wrap}',
+    '.out{color:#a6e3a1}.err{color:#f38ba8}',
+    '</style></head><body>',
+    '<div id="output"></div>',
+    '<script>',
+    'let out=document.getElementById("output");',
+    'let print=function(){let a=Array.from(arguments).map(function(x){return typeof x==="object"?JSON.stringify(x):x});out.innerHTML+="<span class=\\"out\\">"+a.join(" ")+"</span>\\n";};',
+    'try{',
+    jsCode,
+    '}catch(e){out.innerHTML+="<span class=\\"err\\">✖ Error: "+e.message+"</span>\\n"}',
+    '</script></body></html>'
+  ].join('\n');
+}
+
+function transpilePhpToJS(code) {
+  let js = code;
+  js = js.replace(/<\?php/g, '');
+  js = js.replace(/\\?>/g, '');
+  js = js.replace(/(^|;|{|}|\s)\\$([a-zA-Z0-9_]+)\\s*=/g, '$1let $$$2 =');
+  js = js.replace(/\\becho\\b([^;]+);/g, 'print($1);');
+  js = js.replace(/\\bprint_r\\((.*?)\\);/g, 'print($1);');
+  js = js.replace(/\\bvar_dump\\((.*?)\\);/g, 'print($1);');
+  return js;
+}
+
+function buildPhpPreviewDoc(code) {
+  let jsCode = escapeScriptTag(transpilePhpToJS(code));
+  return [
+    '<!DOCTYPE html><html><head><style>',
+    'body{margin:0;padding:0;font-family:monospace;background:#1e1e2e;color:#cdd6f4;font-size:14px;padding:16px;white-space:pre-wrap}',
+    '.out{color:#a6e3a1}.err{color:#f38ba8}',
+    '</style></head><body>',
+    '<div id="output"></div>',
+    '<script>',
+    'let out=document.getElementById("output");',
+    'let print=function(){let a=Array.from(arguments).map(function(x){return typeof x==="object"?JSON.stringify(x):x});out.innerHTML+="<span class=\\"out\\">"+a.join(" ")+"</span>\\n";};',
+    'try{',
+    jsCode,
+    '}catch(e){out.innerHTML+="<span class=\\"err\\">✖ Error: "+e.message+"</span>\\n"}',
+    '</script></body></html>'
+  ].join('\n');
+}
+
+function transpilePythonToJS(code) {
+  let js = code.replace(/^[ \t]*#.*$/gm, '');
+
+  let lines = js.split('\n');
+  let processedLines = [];
+
+  for (let line of lines) {
+    let match = line.match(/^([ \t]*)(.*)$/);
+    let indent = match[1] || '';
+    let content = match[2] || '';
+
+    let strParts = [];
+    strParts.push('');
+    content = content.replace(/(["'`])(?:(?!\1|\\).|\\.)*\1/g, function (m) {
+      let idx = strParts.length;
+      strParts.push(m);
+      return '\x00STR' + idx + '\x00';
+    });
+
+    content = content.replace(/\b and \b/g, ' && ');
+    content = content.replace(/\b or \b/g, ' || ');
+    content = content.replace(/\bnot(?=\s)/g, '!');
+
+    content = content.replace(/\x00STR(\d+)\x00/g, function (m, idx) {
+      return strParts[parseInt(idx)];
+    });
+
+    processedLines.push(indent + content);
+  }
+
+  js = processedLines.join('\n');
+
+  js = js.replace(/#.*/g, '');
+  js = js.replace(/f"([^"]*)"/g, function (m, p1) { return '`' + p1.replace(/\{([^}]+)\}/g, '${$1}') + '`'; });
+  js = js.replace(/f'([^']*)'/g, function (m, p1) { return '`' + p1.replace(/\{([^}]+)\}/g, '${$1}') + '`'; });
+  js = js.replace(/((?:[\w.]|\([^()]*\))+)\s*\*\*\s*((?:[\w.]|\([^()]*\))+)/g, 'Math.pow($1, $2)');
+  js = js.replace(/((?:[\w.]|\([^()]*\))+)\s*\/\/\s*((?:[\w.]|\([^()]*\))+)/g, 'Math.floor($1 / $2)');
+
+  js = js.replace(/^([ \t]*)([a-zA-Z0-9_]+)\s*,\s*([a-zA-Z0-9_]+)\s*,\s*([a-zA-Z0-9_]+)\s*=\s*(.+?)\s*,\s*(.+?)\s*,\s*(.+)$/gm, '$1;[$2, $3, $4] = [$5, $6, $7]');
+  js = js.replace(/^([ \t]*)([a-zA-Z0-9_]+)\s*,\s*([a-zA-Z0-9_]+)\s*=\s*(.+?)\s*,\s*(.+)$/gm, '$1;[$2, $3] = [$4, $5]');
+
+  let seenVars = new Set(['print', 'range', 'len', 'int', 'str', 'float', 'bool', 'list', 'dict', 'set', 'tuple', 'type', 'sorted', 'reversed', 'enumerate', 'zip', 'map', 'filter', 'any', 'all', 'sum', 'min', 'max', 'abs', 'round', 'super', 'isinstance', 'hasattr', 'getattr', 'setattr', 'True', 'False', 'None']);
+
+  let lines2 = js.split('\n');
+  let result = [];
+  let indentStack = [0];
+  let indentWidth = 4;
+  for (let line of lines2) {
+    if (!line.trim() || /^\s*#/.test(line)) continue;
+    let m = line.match(/^([ \t]+)/);
+    if (m) { indentWidth = m[1][0] === '\t' ? 1 : m[1].length; break; }
+  }
+
+  for (let line of lines2) {
+    if (line.trim().length === 0) {
+      result.push(line);
+      continue;
+    }
+    let indentMatch = line.match(/^[ \t]*/);
+    let indent = indentMatch ? indentMatch[0].length : 0;
+
+    while (indent < indentStack[indentStack.length - 1]) {
+      indentStack.pop();
+      result.push('}'.padStart(indentStack[indentStack.length - 1] + 1));
+    }
+
+    let trimmed = line.trim();
+
+    if (trimmed.startsWith('def ')) {
+      line = line.replace(/def\s+([a-zA-Z0-9_]+)\s*\(([^)]*)\)\s*(?:->[^:]+)?\s*:/, function (m, name, args) {
+        let cleanArgs = args.replace(/\s*:\s*[a-zA-Z_][a-zA-Z0-9_\[\],\s<>]*?/g, '');
+        return 'function ' + name + '(' + cleanArgs + ') {';
+      });
+      indentStack.push(indent + indentWidth);
+    } else if (trimmed.startsWith('elif ')) {
+      line = line.replace(/elif\s+(.+)\s*:/, '} else if ($1) {');
+      indentStack.push(indent + indentWidth);
+    } else if (trimmed.startsWith('else:')) {
+      line = line.replace(/else\s*:/, '} else {');
+      indentStack.push(indent + indentWidth);
+    } else if (trimmed.startsWith('if ')) {
+      line = line.replace(/if\s+(.+)\s*:/, 'if ($1) {');
+      indentStack.push(indent + indentWidth);
+    } else if (trimmed.startsWith('for ')) {
+      line = line.replace(/for\s+([a-zA-Z0-9_]+)\s+in\s+(.+)\s*:/, 'for (let $1 of $2) {');
+      indentStack.push(indent + indentWidth);
+    } else if (trimmed.startsWith('while ')) {
+      line = line.replace(/while\s+(.+)\s*:/, 'while ($1) {');
+      indentStack.push(indent + indentWidth);
+    } else if (/^[a-zA-Z_$][a-zA-Z0-9_$]*\s*=(?![=+\-*/%<>&^|?])/.test(trimmed) && !trimmed.startsWith('function ')) {
+      let varName = trimmed.match(/^([a-zA-Z_$][a-zA-Z0-9_$]*)/)[1];
+      if (!seenVars.has(varName)) {
+        seenVars.add(varName);
+        line = line.replace(/^([ \t]*)([a-zA-Z_$][a-zA-Z0-9_$]*)(\s*=)/, '$1let $2$3');
+      }
+    } else if (trimmed.startsWith('import ') || trimmed.startsWith('from ')) {
+      // Comment out python imports so they don't break the JS parser
+      line = '// ' + line;
+    }
+
+    result.push(line);
+  }
+
+  while (indentStack.length > 1) {
+    indentStack.pop();
+    result.push('}');
+  }
+
+  return result.join('\n');
+}
+
+function buildPythonPreviewDoc(code) {
+  let jsCode = escapeScriptTag(transpilePythonToJS(code));
+  return [
+    '<!DOCTYPE html><html><head><style>',
+    'body{margin:0;padding:0;font-family:monospace;background:#1e1e2e;color:#cdd6f4;font-size:14px;padding:16px;white-space:pre-wrap}',
+    '.out{color:#a6e3a1}.err{color:#f38ba8}.inp{color:#89b4fa}.prompt{color:#6c7086}',
+    '.builtin{color:#cba6f7}</style>',
+    '<script>',
+    '   try { var _ = window.localStorage; } catch(e) {',
+    '     Object.defineProperty(window, "localStorage", {',
+    '       get: function() { return { getItem: function(){return null}, setItem: function(){}, removeItem: function(){}, clear: function(){} }; }',
+    '     });',
+    '   }',
+    '</script>',
+    '</head><body>',
+    '<div id="output"></div>',
+    '<script>',
+    'let out=document.getElementById("output");',
+    'function escapeHtml(unsafe) { return (unsafe || "").toString().replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/\'/g, "&#039;"); }',
+    'try {',
+    '  var print = function(){let a=Array.from(arguments).map(function(x){return typeof x==="object"?JSON.stringify(x):x});out.innerHTML+="<span class=\\"out\\">"+escapeHtml(a.join(" "))+"</span>\\n";};',
+    '  Object.defineProperty(Array.prototype,"append",{value:Array.prototype.push});',
+    '  Object.defineProperty(Array.prototype,"remove",{value:function(v){var i=this.indexOf(v);if(i>-1)this.splice(i,1);}});',
+    '  Object.defineProperty(Set.prototype,"remove",{value:Set.prototype["delete"]});',
+    '  var dict=function(x){if(!x)return{};return Array.from(x).reduce(function(o,p){o[p[0]]=p[1];return o;},{});};',
+    '  var set=function(x){return new Set(x||[]);};',
+    '  var list=function(x){return Array.from(x||[]);};',
+    '  var sorted=function(a){return Array.from(a).sort(function(x,y){return x-y;});};',
+    '  var sum=function(a){return Array.from(a).reduce(function(s,v){return s+v;},0);};',
+    '  Object.defineProperty(Object.prototype,"keys",{value:function(){return Object.keys(this);}});',
+    '  Object.defineProperty(Object.prototype,"values",{value:function(){return Object.values(this);}});',
+    '  Object.defineProperty(Object.prototype,"items",{value:function(){return Object.entries(this);}});',
+    '  Object.defineProperty(Object.prototype,"get",{value:function(k,d){return this.hasOwnProperty(k)?this[k]:d;}});',
+    '  ' + jsCode,
+    '} catch(e) { out.innerHTML += "<span class=\\"err\\">✖ Error: " + escapeHtml(e.message) + "</span>\\n"; }',
+    '</script>',
+    '<script type=\"module\">',
+    'import { loadPyodide } from \"https://cdn.jsdelivr.net/pyodide/v0.26.1/full/pyodide.mjs\";',
+    'let out=document.getElementById("output");',
+    'function escapeHtml(unsafe) { return (unsafe || "").toString().replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/\'/g, "&#039;"); }',
+    'function logOut(text){ out.innerHTML += "<span class=\\"out\\">" + escapeHtml(text) + "</span>\\n"; }',
+    'function logErr(text){ out.innerHTML += "<span class=\\"err\\">" + escapeHtml(text) + "</span>\\n"; }',
+    'var __pyCode = ' + JSON.stringify(code) + ';',
+    'async function runPython() {',
+    '  try {',
+    '    let pyodide = await loadPyodide({ stdout: logOut, stderr: logErr });',
+    '    out.innerHTML = "";', // clear loading message
+    '    await pyodide.runPythonAsync(__pyCode);',
+    '  } catch (e) {',
+    '    logErr(e.message);',
+    '  }',
+    '}',
+    'runPython();',
+    '</script></body></html>'
+  ].join('\n');
+}
+
+function buildReadonlyPreview(code, lang) {
+  var label = lang.charAt(0).toUpperCase() + lang.slice(1);
+  var escaped = code.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  return [
+    '<!DOCTYPE html><html><head><style>',
+    'body{margin:0;padding:0;font-family:Consolas,monospace;background:#0d1117;color:#c9d1d9;font-size:14px;padding:16px;line-height:1.6}',
+    '.code-wrap{background:#161b22;border:1px solid #30363d;border-radius:8px;overflow:hidden}',
+    '.code-header{padding:8px 14px;background:#21262d;border-bottom:1px solid #30363d;font-size:11px;color:#8b949e;text-transform:uppercase;letter-spacing:0.05em}',
+    '.code-body{padding:14px;white-space:pre-wrap;overflow-x:auto}',
+    '</style></head><body>',
+    '<div class="code-wrap"><div class="code-header">',
+    label, ' Code <span style="float:right;color:#58a6ff;font-weight:600">⏵ Read-only preview</span></div>',
+    '<div class="code-body">', escaped, '</div></div>',
+    '</body></html>'
+  ].join('\n');
+}
+
+function updateLivePreview(challengeId, code) {
+  var iframe = document.getElementById('previewIframe_' + challengeId);
+  if (!iframe) return;
+
+  var challenge = CHALLENGES.find(function (c) { return c.id === challengeId; }) || getAllChallenges().find(function (c) { return c.id === challengeId; });
+  var isCssCode = challenge && challenge.type === 'css-code';
+  var lang = challenge && challenge.lang ? challenge.lang.toLowerCase() : '';
+  if (!lang && challenge && challenge.track) {
+    var trackToLang = { python: 'python', java: 'java', go: 'go', rust: 'rust', php: 'php', ruby: 'ruby', csharp: 'csharp', kotlin: 'kotlin', swift: 'swift', html: 'html', css: 'css', jscore: 'javascript', node: 'javascript', react: 'jsx', vue: 'vue', angular: 'typescript', ts: 'typescript', tsreview: 'typescript', polyglot: 'javascript', sql: 'sql', testing: 'javascript' };
+    lang = trackToLang[challenge.track] || 'javascript';
+  }
+
+  iframe.style.display = '';
+  var placeholder = document.getElementById('previewPlaceholder_' + challengeId);
+  if (placeholder) placeholder.remove();
+
+  function setContent(html) {
+    iframe.onload = function () {
+      try { var h = iframe.contentDocument.body.scrollHeight; if (h > 60) iframe.style.height = Math.min(h + 24, 400) + 'px'; } catch (e) { }
+    };
+    iframe.srcdoc = html;
+  }
+
+  function setBlob(key, html) {
+    iframe.onload = function () {
+      try { var h = iframe.contentDocument.body.scrollHeight; if (h > 60) iframe.style.height = Math.min(h + 24, 400) + 'px'; } catch (e) { }
+    };
+    iframe.src = createTrackedBlobUrl(key, html);
+  }
+
+  if (isCssCode) {
+    var demoHtml = '<div class="preview-demo">' +
+      '<div class="spinner"></div>' +
+      '<button class="pulse-btn">Click</button>' +
+      '<div class="hamburger"><div class="line"></div><div class="line"></div><div class="line"></div></div>' +
+      '<div class="card">Card</div>' +
+      '<div class="ball"></div>' +
+      '<div class="typewriter">Hello</div>' +
+      '<div class="side-panel">Panel</div>' +
+      '</div>' +
+      '<div id="output"><span style="color:#888;font-size:12px;">▸ CSS preview</span></div>';
+    var htmlContent = '<!DOCTYPE html><html><head><meta charset="utf-8"><style id="userStyles">' +
+      'body{font-family:sans-serif;padding:16px;background:#fff;color:#222;min-height:100px;}' +
+      '.preview-demo{display:flex;flex-wrap:wrap;gap:16px;padding:12px;margin-bottom:12px;background:#f9f9f9;border-radius:6px;border:1px solid #e0e0e0;align-items:center;}' +
+      '.spinner{width:32px;height:32px;border:3px solid #e0e0e0;border-top-color:#4caf50;border-radius:50%;animation:spin 0.8s linear infinite;}' +
+      '.pulse-btn{border:none;border-radius:6px;padding:8px 20px;background:#4caf50;color:#fff;font-size:14px;cursor:pointer;animation:pulse 1.5s ease-in-out infinite;}' +
+      '.hamburger{display:flex;flex-direction:column;gap:4px;width:28px;cursor:pointer;}' +
+      '.hamburger .line{width:100%;height:3px;background:#555;border-radius:2px;}' +
+      '.card{border:1px solid #e0e0e0;border-radius:8px;padding:16px 24px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,0.06);color:#333;font-size:14px;}' +
+      '.ball{width:40px;height:40px;background:linear-gradient(135deg,#4facfe,#00f2fe);border-radius:50%;animation:bounce 0.6s ease-in-out infinite alternate;}' +
+      '.typewriter{font-family:monospace;font-size:16px;color:#333;}' +
+      '.side-panel{border-left:3px solid #4caf50;padding:8px 12px;background:#f5f5f5;border-radius:4px;font-size:13px;color:#555;}' +
+      '@keyframes spin{to{transform:rotate(360deg)}}' +
+      '@keyframes pulse{0%{opacity:1;transform:scale(1)}50%{opacity:0.8;transform:scale(1.05)}100%{opacity:1;transform:scale(1)}}' +
+      '@keyframes bounce{0%{transform:translateY(0) scale(1)}100%{transform:translateY(-24px) scale(0.95)}}' +
+      '</style></head><body>' + demoHtml + '<script>' +
+      'try{' + escapeScriptTag(code) + ' var __css=getStyles();' +
+      'document.getElementById("userStyles").textContent+=__css;' +
+      'document.getElementById("output").innerHTML="<span style=\\"color:#4caf50;font-size:12px;\\">▸ CSS loaded ("+__css.length+" chars)</span>";' +
+      '}catch(e){' +
+      'document.getElementById("output").innerHTML="<span style=\\"color:#d32f2f;font-size:12px;\\">✖ Error: "+e.message+"</span>";' +
+      '}' +
+      'try{window.parent.postMessage({type:"__wdm_h",id:"' + challengeId + '",height:document.body.scrollHeight},\'*\');}catch(e){}' +
+      '</script></body></html>';
+    setBlob('css_preview_' + challengeId, htmlContent);
+    return;
+  }
+
+  if (lang === 'html') {
+    var htmlDoc = code.indexOf('<html') !== -1 ? code : '<!DOCTYPE html><html><head><meta charset="utf-8"></head><body>' + code + '</body></html>';
+    setContent(htmlDoc);
+    return;
+  }
+
+  if (lang === 'python') {
+    setContent(buildPythonPreviewDoc(code));
+    return;
+  }
+
+  if (lang === 'java') {
+    setContent(buildJavaPreviewDoc(code));
+    return;
+  }
+
+  if (lang === 'php') {
+    setContent(buildPhpPreviewDoc(code));
+    return;
+  }
+
+  var readOnlyLangs = { go: 1, golang: 1, rust: 1, rs: 1, ruby: 1, csharp: 1, kotlin: 1, swift: 1 };
+  if (readOnlyLangs[lang]) {
+    setContent(buildReadonlyPreview(code, lang));
+    return;
+  }
+
+  htmlContent = code;
+  if (!code.includes('<html') && !code.includes('<body') && !code.includes('<div')) {
+    var safeCode = escapeScriptTag(code);
+    htmlContent = '<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{font-family:sans-serif;padding:16px;background:#fff;color:#222;min-height:100px;}</style></head><body>' +
+      '<div id="output"><span style="color:#888;font-size:12px;">▸ output</span></div><script>' +
+      'var out = document.getElementById("output");' +
+      'var originalLog = console.log;' +
+      'console.log = function(){var d = document.createElement("div");d.textContent=Array.from(arguments).map(function(a){return typeof a==="object"?JSON.stringify(a,null,2):String(a)}).join(" ");out.appendChild(d);originalLog.apply(console,arguments)};' +
+      'console.error = function(){var d = document.createElement("div");d.style.color="#d32f2f";d.textContent=Array.from(arguments).map(String).join(" ");out.appendChild(d)};' +
+      'try { ' + safeCode + ' } catch(e) { ' +
+      '  var d = document.createElement("div");' +
+      '  d.style.cssText = "color:#d32f2f;background:#ffeef0;padding:8px;border-radius:4px;margin:4px 0;font-family:monospace;white-space:pre-wrap;";' +
+      '  d.textContent = "✖ Error: " + (e.message || e);' +
+      '  out.appendChild(d);' +
+      '}' +
+      'if (out.children.length === 1) {' +
+      '  out.innerHTML = "<span style=\\"color:#4caf50;font-size:12px;\\">▸ no output (code ran without console.log)</span>";' +
+      '}' +
+      'try{window.parent.postMessage({type:"__wdm_h",id:"' + challengeId + '",height:document.body.scrollHeight},\'*\');}catch(e){}' +
+      '</script></body></html>';
+  }
+  setBlob('preview_' + challengeId, htmlContent);
+}
+
+window.addEventListener('message', function (e) {
+  if (e.data && e.data.type === '__wdm_h') {
+    var h = e.data.height;
+    var iframe = document.getElementById('previewIframe_' + e.data.id);
+    if (iframe && h > 60) iframe.style.height = Math.min(h + 24, 400) + 'px';
+  }
+});
+
+function updateLineNums(challengeId) {
+  const ta = document.getElementById('codeEditor_' + challengeId);
+  const nums = document.getElementById('lineNums_' + challengeId);
+  if (!ta || !nums) return;
+  const lines = ta.value.split('\n').length;
+  let html = '';
+  for (let i = 1; i <= Math.max(lines, 1); i++) html += '<span>' + i + '</span>';
+  nums.innerHTML = html;
+  nums.scrollTop = ta.scrollTop;
+}
+
+function handleCodeSubmit(challenge, code) {
+  if (!code || code.trim() === '') {
+    showToast('Write some code before running tests.');
+    return;
+  }
+
+  const trackId = challenge.track;
+
+  const retries = getRetryCount(STATE, challenge.id);
+  if (retries >= 3) {
+    showToast('Max retries reached. Reset your attempt or move on.');
+    STATE.testFailedQs[challenge.id] = true;
+    setLastResult({ ok: false, challengeId: challenge.id });
+    renderApp();
+    return;
+  }
+
+  executeChallenge(challenge, code).then(function (result) {
+    CODE_RESULTS[challenge.id] = result;
+    const ok = result.ok;
+
+    if (ok) {
+      STATE.testPhase[challenge.id] = 'complete';
+      recordAttempt(STATE, challenge.id, true);
+      checkAchievements(STATE);
+      showToast('✔ All tests passed!');
+    } else {
+      STATE.testFailedQs[challenge.id] = true;
+      STATE.testPhase[challenge.id] = null;
+      incrementRetry(STATE, challenge.id);
+      recordAttempt(STATE, challenge.id, false);
+      showToast('✖ Some tests failed. Hint available. Retries left: ' + (3 - getRetryCount(STATE, challenge.id)));
+
+      if (needsKnowledgeCheck(STATE, trackId)) {
+        const mcqs = getKnowledgeCheckMcqs(STATE, trackId, 3, challenge.id);
+        if (mcqs.length > 0) {
+          STATE.knowledgeCheckQueue = mcqs.map(function (m) {
+            return { challengeId: m.id, prompt: m.prompt, options: m.options, explanation: m.explanation };
+          });
+          showToast('📚 Complete 3 knowledge checks to unlock more challenges');
+        }
+      }
+    }
+    setLastResult({ ok: ok, challengeId: challenge.id });
+
+    renderApp();
+  });
+}
+
+function renderTestResults(wrap, challenge, result) {
+  wrap.innerHTML = '';
+  const passed = result.results.filter(function (r) { return r.pass; }).length;
+  const total = result.results.length;
+
+  const summary = document.createElement('div');
+  summary.className = 'test-summary ' + (result.ok ? 'all-pass' : 'some-fail');
+  summary.innerHTML = '<span class="score">' + passed + '/' + total + '</span> ' + (result.ok ? 'All tests passed!' : 'Some tests failed');
+  wrap.appendChild(summary);
+
+  result.results.forEach(function (r) {
+    const tc = challenge.testCases[r.index];
+    const row = document.createElement('div');
+    row.className = 'test-result-row ' + (r.pass ? 'pass' : 'fail');
+    row.innerHTML =
+      '<span class="status">' + (r.pass ? '\u2713' : '\u2717') + '</span>' +
+      '<span class="desc">' + esc(tc.description || 'Test case ' + (r.index + 1)) + '</span>' +
+      (r.pass ? '' : '<span class="detail">expected ' + esc(JSON.stringify(r.expected)) + (r.error ? ', error: ' + esc(r.actual) : ', got ' + esc(JSON.stringify(r.actual))) + '</span>');
+    wrap.appendChild(row);
+  });
+
+  if (!result.ok && STATE.testFailedQs[challenge.id]) {
+    const resetBtn = document.createElement('button');
+    resetBtn.className = 'btn';
+    resetBtn.style.marginTop = '12px';
+    resetBtn.textContent = '↻ Reset & Try Again';
+    resetBtn.onclick = function () {
+      STATE.testFailedQs[challenge.id] = false;
+      STATE.testPhase[challenge.id] = null;
+      CODE_RESULTS[challenge.id] = null;
+      resetRetries(STATE, challenge.id);
+      renderApp();
+    };
+    wrap.appendChild(resetBtn);
+
+    const retryCount = getRetryCount(STATE, challenge.id);
+    if (retryCount >= 3) {
+      const skipBtn = document.createElement('button');
+      skipBtn.className = 'btn';
+      skipBtn.style.marginTop = '8px';
+      skipBtn.textContent = '⏭ Skip (come back later)';
+      skipBtn.onclick = function () {
+        STATE.skippedChallenges[challenge.id] = true;
+        STATE.testFailedQs[challenge.id] = false;
+        STATE.testPhase[challenge.id] = null;
+        CODE_RESULTS[challenge.id] = null;
+        showToast('Challenge skipped. You can revisit it anytime.');
+        renderApp();
+      };
+      wrap.appendChild(skipBtn);
+    }
+  }
+}
+
+// ===== STANDARD CHALLENGES (MCQ / spot / fix) =====
+function renderStandardChallenge(card, challenge, isCompleted, isShowingSolution, chs) {
+  if (challenge.code && challenge.codeDisplay !== false) {
+    const block = document.createElement('div');
+    block.className = 'code-block';
+    if (challenge.type === 'spot' && !isCompleted) block.classList.add('spottable');
+
+    challenge.code.forEach(function (line, i) {
+      const ln = document.createElement('div');
+      ln.className = 'code-line';
+      ln.textContent = line;
+      if (challenge.type === 'spot' && !isCompleted) {
+        ln.onclick = function () {
+          setPendingResponse({ lineIndex: i });
+          submitChallenge(challenge);
+        };
+      }
+      block.appendChild(ln);
+    });
+    card.appendChild(block);
+  }
+
+  if (challenge.options && challenge.type !== 'spot') {
+    const optsDiv = document.createElement('div');
+    optsDiv.className = 'options-list';
+    challenge.options.forEach(function (opt, oi) {
+      const btn = document.createElement('button');
+      btn.className = 'opt-btn';
+      if (isCompleted || isShowingSolution) {
+        btn.className += opt.correct ? ' opt-correct' : ' opt-incorrect';
+        btn.disabled = true;
+      } else {
+        btn.onclick = function () {
+          setPendingResponse({ optionIndex: oi });
+          submitChallenge(challenge);
+        };
+      }
+      btn.innerHTML = '<span class="opt-key">' + String.fromCharCode(65 + oi) + '</span><span>' + esc(opt.text) + '</span>';
+      optsDiv.appendChild(btn);
+    });
+    card.appendChild(optsDiv);
+  }
+
+  if (isCompleted && challenge.explanation) {
+    const expl = document.createElement('div');
+    expl.className = 'why-matters';
+    expl.style.marginTop = '12px';
+    expl.innerHTML = '<span class="icon">✓</span><span>' + esc(challenge.explanation) + '</span>';
+    card.appendChild(expl);
+  }
+
+  if (STATE.testFailedQs[challenge.id] && !isCompleted) {
+    if (challenge.explanation) {
+      const expl = document.createElement('div');
+      expl.className = 'why-matters';
+      expl.style.marginTop = '12px';
+      expl.style.borderColor = 'var(--fail)';
+      expl.style.background = 'var(--fail-dim)';
+      expl.innerHTML = '<span class="icon">✗</span><span>' + esc(challenge.explanation) + '</span>';
+      card.appendChild(expl);
+    }
+    const retryBtn = document.createElement('button');
+    retryBtn.className = 'btn';
+    retryBtn.textContent = '↻ Try again';
+    retryBtn.style.marginTop = '10px';
+    retryBtn.onclick = function () {
+      STATE.testFailedQs[challenge.id] = false;
+      renderApp();
+    };
+    card.appendChild(retryBtn);
+
+    if (challenge.solutionCode) {
+      const showBtn = document.createElement('button');
+      showBtn.className = 'btn';
+      showBtn.style.marginTop = '8px';
+      showBtn.style.marginLeft = '8px';
+      showBtn.textContent = '💡 Show Solution';
+      showBtn.onclick = function () {
+        STATE.testPhase[challenge.id] = 'solution';
+        renderApp();
+      };
+      card.appendChild(showBtn);
+    }
+
+    // Show refresher challenges for foundation exam
+    if (challenge.track === 'foundation-exam' && challenge.id.indexOf('refresher') === -1) {
+      const refreshChs = getFoundationRefresherChallenges(STATE);
+      if (refreshChs.length > 0) {
+        const refreshBox = document.createElement('div');
+        refreshBox.style.cssText = 'margin-top:14px;padding:12px 16px;background:var(--surface);border-radius:var(--radius);border:1px solid var(--border);';
+        refreshBox.innerHTML = '<div style="font-weight:600;font-size:13px;margin-bottom:8px;">📚 Review these refresher challenges before retrying:</div>';
+        refreshChs.forEach(function (rc) {
+          const isDone = isChallengePassed(STATE, rc.id);
+          const row = document.createElement('div');
+          row.style.cssText = 'display:flex;align-items:center;gap:10px;padding:6px 0;font-size:13px;cursor:pointer;';
+          row.innerHTML = '<span>' + (isDone ? '✅' : '📖') + '</span><span>' + esc(rc.title) + '</span>';
+          row.onclick = function () {
+            VIEW.trackId = 'foundation-exam';
+            VIEW.challengeId = rc.id;
+            renderApp();
+          };
+          refreshBox.appendChild(row);
+        });
+        card.appendChild(refreshBox);
+      }
+    }
+  }
+
+  if ((isCompleted || isShowingSolution) && challenge.solutionCode && challenge.type !== 'code' && challenge.type !== 'css-code') {
+    if (isShowingSolution) {
+      const sandbox = document.createElement('div');
+      sandbox.id = 'breakIt_' + challenge.id;
+      sandbox.style.marginTop = '10px';
+      const ta = document.createElement('textarea');
+      ta.className = 'mono';
+      ta.readOnly = true;
+      ta.value = challenge.solutionCode;
+      ta.style.width = '100%';
+      ta.style.height = '100px';
+      ta.style.padding = '8px';
+      ta.style.background = 'var(--bg)';
+      ta.style.color = 'var(--text)';
+      ta.style.border = '1px solid var(--border)';
+      ta.style.borderRadius = 'var(--radius)';
+      ta.style.fontSize = '12px';
+      ta.style.fontFamily = 'var(--mono)';
+      sandbox.appendChild(ta);
+      card.appendChild(sandbox);
+    } else {
+      const banner = document.createElement('div');
+      banner.className = 'break-it-banner';
+      banner.innerHTML = '<span class="icon">⚡</span><span>Challenge passed! <strong>Break it</strong> — edit the solution and see what breaks</span>';
+      banner.onclick = function () {
+        const existing = document.getElementById('breakIt_' + challenge.id);
+        if (existing) {
+          existing.style.display = existing.style.display === 'none' ? 'block' : 'none';
+          return;
+        }
+        const sandbox = document.createElement('div');
+        sandbox.id = 'breakIt_' + challenge.id;
+        sandbox.style.marginTop = '10px';
+        const ta = document.createElement('textarea');
+        ta.className = 'mono';
+        ta.value = challenge.solutionCode;
+        ta.style.width = '100%';
+        ta.style.height = '100px';
+        ta.style.padding = '8px';
+        ta.style.background = 'var(--bg)';
+        ta.style.color = 'var(--text)';
+        ta.style.border = '1px solid var(--border)';
+        ta.style.borderRadius = 'var(--radius)';
+        ta.style.fontSize = '12px';
+        ta.style.fontFamily = 'var(--mono)';
+        sandbox.appendChild(ta);
+        card.appendChild(sandbox);
+      };
+      card.appendChild(banner);
+    }
+  }
+
+  if (challenge.hints && challenge.hints.length > 0 && !isCompleted && !isShowingSolution) {
+    let hintIndex = 0;
+    const hintBtn = document.createElement('button');
+    hintBtn.className = 'btn';
+    hintBtn.textContent = '💡 Hint (' + hintIndex + '/' + challenge.hints.length + ')';
+    hintBtn.style.marginTop = '10px';
+    const box = document.createElement('div');
+    box.className = 'hints-box';
+    box.style.display = 'none';
+    card.appendChild(box); // hint box sits above the button (button appended below)
+    hintBtn.onclick = function () {
+      if (hintIndex < challenge.hints.length) {
+        box.style.display = 'block';
+        const row = document.createElement('div');
+        row.className = 'hint-row';
+        row.textContent = (hintIndex + 1) + '. ' + challenge.hints[hintIndex];
+        box.appendChild(row);
+        hintIndex++;
+        if (hintIndex < challenge.hints.length) {
+          hintBtn.textContent = '💡 Hint (' + hintIndex + '/' + challenge.hints.length + ')';
+        } else {
+          hintBtn.textContent = '💡 All hints shown';
+          hintBtn.disabled = true;
+        }
+      }
+    };
+    card.appendChild(hintBtn);
+  }
+}
+
+function submitChallenge(challenge) {
+  const ok = grade(challenge, PENDING_RESPONSE);
+  recordAttempt(STATE, challenge.id, ok);
+
+  if (ok) {
+    STATE.testPhase[challenge.id] = 'complete';
+    checkAchievements(STATE);
+  } else {
+    STATE.testFailedQs[challenge.id] = true;
+  }
+
+  setLastResult({ ok: ok, challengeId: challenge.id });
+  renderApp();
+}
+
+// Expose sync on scroll for line numbers
+document.addEventListener('scroll', function () {
+  // handled per-editor
+}, true);

@@ -1,0 +1,29 @@
+{
+  "id": "java-kc-c3",
+  "track": "java",
+  "type": "mcq",
+  "title": "Knowledge Check (Chapter 3)",
+  "concepts": [
+    "knowledge-check"
+  ],
+  "prompt": "What does the `.getClass().getSimpleName()` method do?",
+  "options": [
+    {
+      "text": "Returns the short name of the class",
+      "correct": true
+    },
+    {
+      "text": "Gets the memory address",
+      "correct": false
+    },
+    {
+      "text": "Returns the package name",
+      "correct": false
+    },
+    {
+      "text": "Fails to compile",
+      "correct": false
+    }
+  ],
+  "explanation": "It returns the simple (non-packaged) name of the underlying class of an object."
+}

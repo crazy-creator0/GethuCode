@@ -1,0 +1,62 @@
+# GethuCode
+
+**Code with gethu. Skills AI can't replace.**
+
+An interactive, browser-based path from your first line of HTML to full-stack and Python, with lessons you can edit live and challenges that are graded automatically.
+
+## What's inside
+
+- **Interactive lessons:** HTML, CSS, JavaScript, TypeScript, React, Vue, Angular, Node.js, SQL, testing, DevOps, security and more. Code blocks are editable and render live.
+- **Auto-graded challenges:** multiple choice, spot-the-bug, fix-the-code, and write-the-function tasks.
+  - JavaScript and CSS run in a sandboxed iframe.
+  - Python runs as real Python in the browser through [Pyodide](https://pyodide.org).
+- **Python track:** Foundations through NumPy and Pandas. It's open from day one, so data-science learners don't have to finish the web track first.
+- **Works offline:** after the first visit, a service worker caches the app. Progress is stored in your browser and can be exported or imported as JSON.
+
+## Run it locally
+
+```bash
+npm ci
+npm run dev      # http://localhost:5173
+```
+
+| Command | What it does |
+|---|---|
+| `npm test` | Unit tests (Vitest) |
+| `npm run lint` | ESLint |
+| `npm run build` | Production build in `dist/` (includes lesson Markdown and the service worker) |
+| `npm run preview` | Serve the production build locally |
+
+## Deploy
+
+Pushing to `main` runs `.github/workflows/ci.yml`: lint, then tests, then build, then deploy to **GitHub Pages**.
+Turn it on once in the repo under **Settings → Pages → Source: GitHub Actions**.
+
+A `Dockerfile` (nginx) is also included if you want to host it yourself.
+
+## Project layout
+
+```
+index.html, app.html   landing page and app shell
+js/engine/             grading (executor.js), progress, unlock rules
+js/render/             UI: lessons (reader.js), challenges, sidebar
+js/data/               tracks, lesson list, built-in challenges, challengeHealth.js
+lessons/               web lessons (Markdown)
+languages/<lang>/      language lessons and challenge JSON
+tests/                 Vitest tests
+```
+
+## Content status
+
+- Go, Rust, Ruby, C#, Kotlin and Swift are hidden until real lessons exist (`COMING_SOON` in `js/data/constants.js`).
+- Java and PHP lessons are visible, but their challenges are hidden because they can't be graded as written.
+- `js/data/challengeHealth.js` lists challenges whose official solution fails its own tests. To bring one back, fix its JSON so the solution passes, then remove its id from that list.
+
+## License
+
+| Part | License |
+|---|---|
+| Source code | [Apache 2.0](LICENSE) |
+| Lessons and challenges (`lessons/`, `languages/`, built-in challenge data) | [CC BY-NC-SA 4.0](LICENSE-CONTENT): free to learn from and share with credit, not for resale |
+
+The GethuCode name is not covered by either license. See [NOTICE](NOTICE).

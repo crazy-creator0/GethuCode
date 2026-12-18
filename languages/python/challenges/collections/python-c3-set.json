@@ -1,0 +1,95 @@
+{
+  "id": "python-c3-set",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "easy-medium",
+  "concepts": [
+    "sets",
+    "set-operations",
+    "intersection",
+    "uniqueness"
+  ],
+  "title": "Set Alchemist",
+  "whyMatters": "Set operations (intersection, union, difference) solve data comparison problems in O(1) per lookup \u2014 faster than nested loops.",
+  "prompt": "Write a function `common_elements(list_a, list_b)` that returns a sorted list of elements that appear in both lists (unique intersection).",
+  "functionSignature": "def common_elements(list_a: list, list_b: list) -> list:",
+  "starterCode": "def common_elements(list_a: list, list_b: list) -> list:\n    # Return sorted list of common unique elements\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          1,
+          2,
+          3,
+          4
+        ],
+        [
+          3,
+          4,
+          5,
+          6
+        ]
+      ],
+      "expected": [
+        3,
+        4
+      ],
+      "description": "standard intersection"
+    },
+    {
+      "input": [
+        [
+          1,
+          2,
+          3
+        ],
+        [
+          4,
+          5,
+          6
+        ]
+      ],
+      "expected": [],
+      "description": "no common elements"
+    },
+    {
+      "input": [
+        [
+          1,
+          1,
+          2,
+          3
+        ],
+        [
+          1,
+          3,
+          3,
+          5
+        ]
+      ],
+      "expected": [
+        1,
+        3
+      ],
+      "description": "handles duplicates"
+    },
+    {
+      "input": [
+        [],
+        [
+          1,
+          2
+        ]
+      ],
+      "expected": [],
+      "description": "empty list"
+    }
+  ],
+  "solutionCode": "def common_elements(list_a: list, list_b: list) -> list:\n    return sorted(set(list_a) & set(list_b))",
+  "hints": [
+    "Convert both lists to sets to remove duplicates",
+    "Use the & operator for set intersection",
+    "Use sorted() to return the result in order"
+  ],
+  "explanation": "`set(list_a) & set(list_b)` computes the intersection \u2014 elements present in both sets \u2014 in O(min(len(a), len(b))) time. Duplicates are automatically removed since sets only hold unique elements. `sorted()` returns the result in ascending order."
+}

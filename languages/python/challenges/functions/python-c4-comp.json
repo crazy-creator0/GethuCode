@@ -1,0 +1,59 @@
+{
+  "id": "python-c4-comp",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "list-comprehension",
+    "dict-comprehension",
+    "comprehensions"
+  ],
+  "title": "Comprehension Studio",
+  "whyMatters": "Comprehensions are the Pythonic replacement for manual loops. They're faster, shorter, and more readable \u2014 production code prefers them.",
+  "prompt": "Write a function `swap_keys_values(d)` that takes a dict with unique values and returns a new dict with keys and values swapped, using a single dict comprehension. Assume all values are unique and hashable. The input dict uses string keys and string values.",
+  "functionSignature": "def swap_keys_values(d: dict) -> dict:",
+  "starterCode": "def swap_keys_values(d: dict) -> dict:\n    # Use a single dict comprehension to swap keys and values\n    pass",
+  "testCases": [
+    {
+      "input": [
+        {
+          "a": "1",
+          "b": "2",
+          "c": "3"
+        }
+      ],
+      "expected": {
+        "1": "a",
+        "2": "b",
+        "3": "c"
+      },
+      "description": "basic swap"
+    },
+    {
+      "input": [
+        {
+          "x": "apple",
+          "y": "banana"
+        }
+      ],
+      "expected": {
+        "apple": "x",
+        "banana": "y"
+      },
+      "description": "string values"
+    },
+    {
+      "input": [
+        {}
+      ],
+      "expected": {},
+      "description": "empty dict"
+    }
+  ],
+  "solutionCode": "def swap_keys_values(d: dict) -> dict:\n    return {v: k for k, v in d.items()}",
+  "hints": [
+    "Iterate over d.items() which gives (key, value) tuples",
+    "In the comprehension, write {value: key for key, value in d.items()}"
+  ],
+  "explanation": "The dict comprehension `{v: k for k, v in d.items()}` walks each key-value pair and reverses them in the new dict. This is the standard Python inversion pattern \u2014 concise, readable, and O(n)."
+}

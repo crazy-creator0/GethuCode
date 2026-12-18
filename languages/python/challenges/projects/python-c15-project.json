@@ -1,0 +1,59 @@
+{
+  "id": "python-c15-project",
+  "track": "python-pt4",
+  "type": "code",
+  "difficulty": "hard+",
+  "concepts": [
+    "logging",
+    "dictconfig",
+    "structured-logging",
+    "docker",
+    "ci-cd",
+    "packaging",
+    "profiling"
+  ],
+  "title": "Canvas Service Deployment",
+  "whyMatters": "Production readiness is the final step from coder to engineer. Structured logging for observability, Docker for reproducibility, CI/CD for reliability, profiling for performance \u2014 these are the skills that ship software to users.",
+  "prompt": "Build a production-ready service configuration:\n\n1. `setup_logging()` \u2014 configure dictConfig with:\n   - JSON formatter: `{\"time\": \"%(asctime)s\", \"level\": \"%(levelname)s\", \"logger\": \"%(name)s\", \"message\": \"%(message)s\"}`\n   - Console handler at INFO level\n   - File handler at ERROR level -> \"service.log\"\n2. `class ServiceConfig(BaseSettings)` from pydantic-settings with:\n   - `service_name: str = \"canvas-service\"`\n   - `host: str = \"0.0.0.0\"`\n   - `port: int = 8000`\n   - `log_level: str = \"INFO\"`\n   - `allowed_origins: list[str] = [\"http://localhost:5173\"]`\n3. `dockerfile_content()` \u2014 return a string with a multi-stage Dockerfile:\n   - Stage 1 (builder): python:3.12-slim, copy pyproject.toml, pip install\n   - Stage 2 (runner): python:3.12-slim, copy from builder, copy app/, CMD uvicorn\n4. `ci_workflow_content()` \u2014 return a string with GitHub Actions YAML:\n   - Trigger: push to main, pull_request\n   - Jobs: lint (ruff), typecheck (mypy), test (pytest), security (pip-audit)\n5. `profile_function(func, *args)` \u2014 use timeit to measure execution time, return `{\"function\": name, \"time_seconds\": float}`",
+  "functionSignature": "import logging.config\nimport json\nfrom pydantic_settings import BaseSettings\nimport timeit\n\nclass ServiceConfig(BaseSettings): ...\n\ndef setup_logging() -> None: ...\ndef dockerfile_content() -> str: ...\ndef ci_workflow_content() -> str: ...\ndef profile_function(func, *args) -> dict: ...",
+  "starterCode": "import logging.config\nfrom pydantic_settings import BaseSettings\nimport timeit\n\nclass ServiceConfig(BaseSettings):\n    class Config:\n        env_file = \".env\"\n\ndef setup_logging() -> None:\n    pass\n\ndef dockerfile_content() -> str:\n    pass\n\ndef ci_workflow_content() -> str:\n    pass\n\ndef profile_function(func, *args) -> dict:\n    pass",
+  "testCases": [
+    {
+      "input": [],
+      "expected": "production_config_works"
+    },
+    {
+      "input": [
+        "test_logging"
+      ],
+      "expected": "pass"
+    },
+    {
+      "input": [
+        "test_docker"
+      ],
+      "expected": "pass"
+    },
+    {
+      "input": [
+        "test_ci"
+      ],
+      "expected": "pass"
+    },
+    {
+      "input": [
+        "test_profile"
+      ],
+      "expected": "pass"
+    }
+  ],
+  "solutionCode": "import logging.config\nfrom pydantic_settings import BaseSettings\nimport timeit\n\nclass ServiceConfig(BaseSettings):\n    service_name: str = \"canvas-service\"\n    host: str = \"0.0.0.0\"\n    port: int = 8000\n    log_level: str = \"INFO\"\n    allowed_origins: list[str] = [\"http://localhost:5173\"]\n\n    class Config:\n        env_file = \".env\"\n\ndef setup_logging() -> None:\n    config = {\n        \"version\": 1,\n        \"disable_existing_loggers\": False,\n        \"formatters\": {\n            \"json\": {\n                \"format\": '{\"time\": \"%(asctime)s\", \"level\": \"%(levelname)s\", \"logger\": \"%(name)s\", \"message\": \"%(message)s\"}',\n            },\n        },\n        \"handlers\": {\n            \"console\": {\n                \"class\": \"logging.StreamHandler\",\n                \"formatter\": \"json\",\n                \"level\": \"INFO\",\n            },\n            \"file\": {\n                \"class\": \"logging.FileHandler\",\n                \"filename\": \"service.log\",\n                \"formatter\": \"json\",\n                \"level\": \"ERROR\",\n            },\n        },\n        \"root\": {\n            \"level\": \"INFO\",\n            \"handlers\": [\"console\", \"file\"],\n        },\n    }\n    logging.config.dictConfig(config)\n\ndef dockerfile_content() -> str:\n    return '''FROM python:3.12-slim AS builder\nWORKDIR /app\nCOPY pyproject.toml .\nRUN pip install --no-cache-dir .\n\nFROM python:3.12-slim AS runner\nWORKDIR /app\nCOPY --from=builder /usr/local/lib/python3.12/site-packages /usr/local/lib/python3.12/site-packages\nCOPY app/ /app/\nCMD [\"uvicorn\", \"app.main:app\", \"--host\", \"0.0.0.0\", \"--port\", \"8000\"]\n'''\n\ndef ci_workflow_content() -> str:\n    return '''name: CI\non:\n  push:\n    branches: [main]\n  pull_request:\njobs:\n  quality:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-python@v5\n        with:\n          python-version: \"3.12\"\n      - run: pip install ruff mypy pytest pip-audit\n      - run: ruff check .\n      - run: mypy .\n      - run: pytest\n      - run: pip-audit\n'''\n\ndef profile_function(func, *args) -> dict:\n    name = func.__name__\n    def wrapper():\n        return func(*args)\n    elapsed = timeit.timeit(wrapper, number=100)\n    return {\"function\": name, \"time_seconds\": round(elapsed / 100, 6)}",
+  "hints": [
+    "dictConfig must have 'version': 1 and 'disable_existing_loggers': False",
+    "pydantic-settings BaseSettings auto-reads from env vars and .env file",
+    "Dockerfile: multi-stage reduces final image size significantly",
+    "GitHub Actions: 'on' triggers, 'jobs' define parallel work, 'steps' run commands",
+    "timeit.timeit runs the function multiple times \u2014 divide by number for average"
+  ],
+  "explanation": "This is a production-readiness checklist: structured logging (machine-parseable JSON), environment-based config (12-factor app), Docker multi-stage build (small images), GitHub Actions CI (automated quality gates), and profiling (performance measurement). Each pattern is essential for deploying Python services that teams can operate reliably."
+}

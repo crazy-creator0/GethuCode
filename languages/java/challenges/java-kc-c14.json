@@ -1,0 +1,29 @@
+{
+  "id": "java-kc-c14",
+  "track": "java",
+  "type": "mcq",
+  "title": "Knowledge Check (Chapter 14)",
+  "concepts": [
+    "knowledge-check"
+  ],
+  "prompt": "How do you convert a Stream back into a List?",
+  "options": [
+    {
+      "text": ".toList()",
+      "correct": true
+    },
+    {
+      "text": ".asList()",
+      "correct": false
+    },
+    {
+      "text": ".collectList()",
+      "correct": false
+    },
+    {
+      "text": ".toArray()",
+      "correct": false
+    }
+  ],
+  "explanation": "In modern Java, .toList() is a convenient terminal operation to collect a Stream into an unmodifiable List."
+}

@@ -1,0 +1,29 @@
+{
+  "id": "php-kc-c7",
+  "track": "php",
+  "type": "mcq",
+  "title": "Knowledge Check (Chapter 7)",
+  "concepts": [
+    "knowledge-check"
+  ],
+  "prompt": "Which superglobal array holds form data sent via POST?",
+  "options": [
+    {
+      "text": "$_POST",
+      "correct": true
+    },
+    {
+      "text": "$_GET",
+      "correct": false
+    },
+    {
+      "text": "$_REQUEST",
+      "correct": false
+    },
+    {
+      "text": "$_FORM",
+      "correct": false
+    }
+  ],
+  "explanation": "$_POST is an associative array of variables passed via the HTTP POST method."
+}

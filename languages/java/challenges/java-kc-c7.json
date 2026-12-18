@@ -1,0 +1,29 @@
+{
+  "id": "java-kc-c7",
+  "track": "java",
+  "type": "mcq",
+  "title": "Knowledge Check (Chapter 7)",
+  "concepts": [
+    "knowledge-check"
+  ],
+  "prompt": "Which logical operator represents 'AND'?",
+  "options": [
+    {
+      "text": "&&",
+      "correct": true
+    },
+    {
+      "text": "||",
+      "correct": false
+    },
+    {
+      "text": "!",
+      "correct": false
+    },
+    {
+      "text": "&",
+      "correct": false
+    }
+  ],
+  "explanation": "The && operator is the logical AND operator in Java."
+}

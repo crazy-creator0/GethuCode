@@ -1,0 +1,33 @@
+{
+  "id": "python-kc-c13",
+  "track": "python-pt3",
+  "type": "mcq",
+  "difficulty": "medium",
+  "concepts": [
+    "asyncio",
+    "async-await",
+    "concurrency"
+  ],
+  "title": "Chapter 13 Knowledge Check \u2014 Concurrency & Asyncio",
+  "whyMatters": "Asyncio allows a single Python thread to handle thousands of concurrent I/O-bound tasks by yielding control during waiting periods.",
+  "prompt": "What happens when you call an `async def` function in standard synchronous Python code (e.g., `result = my_async_func()`) without using `await` or `asyncio.run()`?",
+  "options": [
+    {
+      "text": "It returns an unexecuted coroutine object immediately, and the code inside the function does not run",
+      "correct": true
+    },
+    {
+      "text": "It blocks the main thread and runs the function synchronously",
+      "correct": false
+    },
+    {
+      "text": "It spawns a new background thread to execute the function",
+      "correct": false
+    },
+    {
+      "text": "It throws a SyntaxError",
+      "correct": false
+    }
+  ],
+  "explanation": "Calling an `async def` function creates and returns a coroutine object; it does not actually execute the body of the function. To execute the coroutine, it must be scheduled on the event loop, typically by using `await my_async_func()` (if you are inside another async function) or `asyncio.run(my_async_func())` (if you are in synchronous code)."
+}

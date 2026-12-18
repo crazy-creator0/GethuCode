@@ -1,0 +1,542 @@
+/** Extract the function name from a `function foo(...)` signature string. Defaults to 'solution'. */
+export function extractFuncName(signature){
+  var match = signature.match(/function\s+(\w+)/);
+  return match ? match[1] : 'solution';
+}
+
+/** Python entry point: the last top-level `def`/`async def` in the signature (projects list helpers first). */
+export function extractPythonFuncName(signature){
+  var re = /^(?:async\s+)?def\s+(\w+)/gm, m, last = null;
+  while ((m = re.exec(signature || '')) !== null) last = m[1];
+  return last || 'solution';
+}
+
+/** True when a challenge is written in Python (graded with Pyodide, not the JS runner). */
+export function isPythonChallenge(challenge){
+  if (challenge.language) return challenge.language === 'python';
+  var sig = challenge.functionSignature || '';
+  if (/^\s*function\s/m.test(sig)) return false;
+  return /^python/.test(challenge.track || '') || /^(?:async\s+)?def\s/m.test(sig);
+}
+
+/**
+ * Code that runs INSIDE the sandboxed runner iframe. It is serialised with
+ * Function.prototype.toString, so it must not reference anything outside itself.
+ * - user code is loaded with an indirect (global, non-strict) eval, so both
+ *   `function f(){}` and `const f = () => {}` work
+ * - function inputs arrive as {__wdmFn: source} and are revived here
+ * - `runCode` test cases run a snippet with the user's function in scope
+ * - promise results are awaited (a rejection is compared to `expected` when tc.error is set)
+ */
+function codeRunnerMain(DEFAULT_TIMEOUT, MAX_DEPTH) {
+  var timeoutId = null;
+  var done = false;
+  function send(msg) { if (!done) { done = true; window.parent.postMessage(msg, '*'); } }
+  function __deepEq(a, b, depth) {
+    if (depth > MAX_DEPTH) return false;
+    if (a === b) return true;
+    if (typeof a === 'number' && typeof b === 'number' && isNaN(a) && isNaN(b)) return true;
+    if (a == null || b == null) return a === b;
+    if (typeof a !== typeof b) return false;
+    if (Array.isArray(a) !== Array.isArray(b)) return false;
+    if (Array.isArray(a)) {
+      if (a.length !== b.length) return false;
+      for (var i = 0; i < a.length; i++) if (!__deepEq(a[i], b[i], depth + 1)) return false;
+      return true;
+    }
+    if (typeof a === 'object') {
+      var ka = Object.keys(a), kb = Object.keys(b);
+      if (ka.length !== kb.length) return false;
+      for (var j = 0; j < ka.length; j++) if (!__deepEq(a[ka[j]], b[ka[j]], depth + 1)) return false;
+      return true;
+    }
+    return false;
+  }
+  function validate(c) {
+    var f = ['import ', 'import(', 'require(', 'fetch(', 'XMLHttpRequest', 'WebSocket(', 'importScripts('];
+    for (var i = 0; i < f.length; i++) if (c.indexOf(f[i]) !== -1) throw new Error('Forbidden API: ' + f[i]);
+  }
+  var globalEval = eval;
+  function load(code, name) {
+    var fn = globalEval(code + '\n;typeof ' + name + ' === "function" ? ' + name + ' : undefined');
+    if (typeof fn !== 'function') throw new Error(name + ' is not defined. Keep the function name from the starter code.');
+    return fn;
+  }
+  function revive(v) {
+    if (v && typeof v === 'object') {
+      if (typeof v.__wdmFn === 'string') return globalEval('(' + v.__wdmFn + ')');
+      if (Array.isArray(v)) return v.map(revive);
+      var o = {};
+      Object.keys(v).forEach(function (k) { o[k] = revive(v[k]); });
+      return o;
+    }
+    return v;
+  }
+  function safe(v) {
+    if (typeof v === 'function') return String(v);
+    if (v === undefined) return 'undefined';
+    try { return JSON.parse(JSON.stringify(v)); } catch (e) { return String(v); }
+  }
+  function runOne(fn, funcName, tc) {
+    return new Promise(function (resolve) {
+      var value;
+      try {
+        if (tc.runCode) value = new Function(funcName, tc.runCode)(fn);
+        else value = fn.apply(null, revive(tc.input || []));
+      } catch (e) { resolve({ threw: true, value: e && e.message ? e.message : String(e) }); return; }
+      if (value && typeof value.then === 'function') {
+        value.then(function (v) { resolve({ value: v }); }, function (e) { resolve({ threw: true, value: e && e.message ? e.message : String(e) }); });
+      } else resolve({ value: value });
+    });
+  }
+  window.addEventListener('message', function (e) {
+    var d = e.data;
+    if (!d || d.type !== 'runCode') return;
+    timeoutId = setTimeout(function () {
+      send({ type: 'result', ok: false, results: [], error: 'Execution timed out (infinite loop or a promise that never settles?)' });
+    }, d.timeout || DEFAULT_TIMEOUT);
+    var fn;
+    try { validate(d.userCode); fn = load(d.userCode, d.funcName); }
+    catch (err) { clearTimeout(timeoutId); send({ type: 'result', ok: false, results: [], error: '' + err.message }); return; }
+    var results = [];
+    var chain = Promise.resolve();
+    d.testCases.forEach(function (tc, i) {
+      chain = chain.then(function () {
+        return runOne(fn, d.funcName, tc).then(function (r) {
+          var pass = tc.error ? (r.threw && (tc.expected == null || __deepEq(r.value, tc.expected, 0))) : (!r.threw && __deepEq(r.value, tc.expected, 0));
+          results.push({ index: i, pass: pass, actual: safe(r.value), expected: tc.expected, error: r.threw && !tc.error });
+        });
+      });
+    });
+    chain.then(function () {
+      clearTimeout(timeoutId);
+      send({ type: 'result', ok: results.every(function (r) { return r.pass; }), results: results });
+    });
+  });
+  window.parent.postMessage({ type: 'ready' }, '*');
+}
+
+/** Generate the sandboxed iframe HTML for running JavaScript challenge code (runCode messages, deepEq checks, "timed out" guard). */
+export function makeCodeRunnerHtml() {
+  return '<!DOCTYPE html><html><head><script>' +
+    '"use strict";(' + codeRunnerMain.toString() + ')(' + DEFAULT_TIMEOUT_MS + ',' + MAX_RUNNER_DEEP_EQ_DEPTH + ');' +
+    '<\/script></head><body></body></html>';
+}
+
+/** Functions can't cross postMessage, so send them as source and revive them in the runner. */
+function serializeTestCases(testCases) {
+  function enc(v) {
+    if (typeof v === 'function') return { __wdmFn: v.toString() };
+    if (Array.isArray(v)) return v.map(enc);
+    if (v && typeof v === 'object') {
+      var o = {};
+      Object.keys(v).forEach(function (k) { o[k] = enc(v[k]); });
+      return o;
+    }
+    return v;
+  }
+  return testCases.map(function (tc) {
+    var out = {};
+    Object.keys(tc).forEach(function (k) { out[k] = k === 'input' ? enc(tc[k]) : tc[k]; });
+    return out;
+  });
+}
+
+/** Generate the sandboxed iframe HTML for running CSS challenge code. */
+export function makeCSSRunnerHtml() {
+  return '<!DOCTYPE html><html><head><script>' +
+  '"use strict";' +
+  'var __results=[];var __timedOut=false;var __timeoutId;' +
+  'var __cssRules=[];' +
+  // A value that does not look like a selector (e.g. 'scale', 'box-shadow') is searched for in the CSS text instead.
+  'var __rawCss="";function __isSel(v){return /^[.#@:\\[*]/.test(v)||/[\\s>+~(]/.test(v);}' +
+  'function __selMatch(r,sel){return r.selector.split(",").map(function(s){return s.trim();}).some(function(s){return s===sel||s.indexOf(sel+":")!==-1||s.indexOf(sel+" ")!==-1||s.indexOf(sel+".")!==-1||s.indexOf(sel+"#")!==-1||s.indexOf(sel+"[")!==-1;});}' +
+  'function __norm(v){return String(v).toLowerCase().replace(/\\s+/g,"").replace(/(^|[^\\d.])0(px|deg|s|%)/g,"$10");}' +
+  'function __hasSelector(sel){if(!__isSel(sel))return __rawCss.toLowerCase().indexOf(sel.toLowerCase())!==-1;return __cssRules.some(function(r){return __selMatch(r,sel);});}' +
+  'function __hasDeclaration(sel,prop,val){return __cssRules.some(function(r){if(!__selMatch(r,sel))return false;var got=r.style?r.style.getPropertyValue(prop):"";if(!got){var m=r.declarations.split(";").map(function(d){return d.trim();}).filter(function(d){return d.split(":")[0].trim()===prop;})[0];got=m?m.split(":").slice(1).join(":"):"";}if(!got)return false;return !val||__norm(got).indexOf(__norm(val))!==-1;});}' +
+  'function __countSelectors(sel){if(!__isSel(sel))return __cssRules.filter(function(r){return (r.selector+"{"+r.declarations+"}").indexOf(sel)!==-1;}).length;return __cssRules.filter(function(r){return __selMatch(r,sel);}).length;}' +
+  'function __hasKeyframe(name){return __cssRules.filter(function(r){return r.isKeyframe&&r.selector.split(",").map(function(s){return s.trim();}).some(function(s){return s.indexOf(name)!==-1;});}).length;}' +
+  'var __DEEP_EQ_MAX_DEPTH=' + MAX_RUNNER_DEEP_EQ_DEPTH + ';function __deepEq(a,b,depth){if(depth==null)depth=0;if(depth>__DEEP_EQ_MAX_DEPTH)return false;if(a===b)return true;if(a==null||b==null)return a===b;if(typeof a!==typeof b)return false;if(Array.isArray(a)&&Array.isArray(b)){if(a.length!==b.length)return false;for(var i=0;i<a.length;i++)if(!__deepEq(a[i],b[i],depth+1))return false;return true;}if(typeof a==="object"&&a!==null&&b!==null){var ka=Object.keys(a),kb=Object.keys(b);if(ka.length!==kb.length)return false;for(var i=0;i<ka.length;i++){var k=ka[i];if(!__deepEq(a[k],b[k],depth+1))return false;}return true;}return false;}function __validateCode(c){var f=["import ","import(","require(","fetch(","XMLHttpRequest","WebSocket(","importScripts("];for(var i=0;i<f.length;i++){if(c.indexOf(f[i])!==-1)throw new Error("Forbidden API: "+f[i]);}}function __load(code,name){var __g=(0,eval);var f=__g(code+"\\n;typeof "+name+"===\\"function\\"?"+name+":undefined");if(typeof f!=="function")throw new Error(name+" is not defined. Keep the function name from the starter code.");return f;}' +
+  'window.addEventListener("message",function(e){' +
+    'var d=e.data;' +
+          'if(d.type==="runCSS"){' +
+      'clearTimeout(__timeoutId);__results=[];__cssRules=[];__timedOut=false;' +
+      '__timeoutId=setTimeout(function(){__timedOut=true;window.parent.postMessage({type:"result",ok:false,results:[],error:"Execution timed out"},"*");},d.timeout||' + DEFAULT_TIMEOUT_MS + ');' +
+      'try{' +
+        '__validateCode(d.userCode);' +
+        'var __fn=__load(d.userCode,d.funcName);' +
+        'try{' +
+          'var __raw=__fn();' +
+          'if(typeof __raw!=="string")throw new Error("getStyles() must return a CSS string");' +
+          'var __style=document.createElement("style");' +
+          '__style.textContent=__raw;__rawCss=__raw;' +
+          'document.head.appendChild(__style);' +
+          'var __sheet=document.styleSheets[document.styleSheets.length-1];' +
+          'for(var __i=0;__i<__sheet.cssRules.length;__i++){' +
+            'var __rule=__sheet.cssRules[__i];' +
+            'if(__rule.type===CSSRule.STYLE_RULE){' +
+              '__cssRules.push({selector:__rule.selectorText,declarations:__rule.style.cssText,style:__rule.style,type:"style"});' +
+            '}else if(__rule.type===CSSRule.KEYFRAMES_RULE){' +
+              'var kf="";' +
+              'for(var j=0;j<__rule.cssRules.length;j++){kf+=__rule.cssRules[j].keyText+"{"+__rule.cssRules[j].style.cssText+"}";}' +
+              '__cssRules.push({selector:"@keyframes "+__rule.name,declarations:kf,isKeyframe:true,type:"keyframes"});' +
+            '}else if(__rule.type===CSSRule.MEDIA_RULE){' +
+              'var mb="";' +
+              'for(var j=0;j<__rule.cssRules.length;j++){if(__rule.cssRules[j].type===CSSRule.STYLE_RULE){mb+=__rule.cssRules[j].selectorText+"{"+__rule.cssRules[j].style.cssText+"}";}}' +
+              '__cssRules.push({selector:"@media "+__rule.conditionText,declarations:mb});' +
+            '}' +
+          '}' +
+        '}catch(e){__results.push({index:0,pass:false,actual:""+e.message,expected:"valid CSS",error:true});}' +
+        'function __cmpCount(cnt,op,val){switch(op){case"===":return cnt===val;case"!==":return cnt!==val;case">":return cnt>val;case"<":return cnt<val;case">=":return cnt>=val;case"<=":return cnt<=val;default:return cnt!==val;}}' +
+        'd.testCases.forEach(function(tc,i){' +
+          'if(tc.cssChecks){' +
+            'try{' +
+              'var __pass=true;var __detail="";' +
+              'tc.cssChecks.forEach(function(chk){' +
+                'var valStr=String(chk.value);' +
+                'if(chk.type==="hasSelector"){if(!__hasSelector(valStr)){__pass=false;__detail+="Missing selector: "+valStr+"\\\\n";}}' +
+                'else if(chk.type==="hasDeclaration"){if(!__hasDeclaration(String(chk.selector),String(chk.property),chk.value==null?"":String(chk.value))){__pass=false;__detail+="Missing "+chk.property+": "+JSON.stringify(chk.value)+" in "+JSON.stringify(chk.selector)+"\\\\n";}}' +
+                'else if(chk.type==="hasKeyframe"){if(!__hasKeyframe(valStr)){__pass=false;__detail+="Missing @keyframes "+valStr+"\\\\n";}}' +
+                'else if(chk.type==="countSelectors"){var cnt=__countSelectors(valStr);if(!__cmpCount(cnt,chk.op||"!==",chk.count)){__pass=false;__detail+="Expected "+chk.count+" selectors matching "+valStr+", got "+cnt+"\\\\n";}}' +
+              '});' +
+              '__results.push({index:i,pass:__pass,actual:__detail||"all checks passed",expected:"all "+tc.cssChecks.length+" checks"});' +
+            '}catch(e){__results.push({index:i,pass:false,actual:""+e.message,expected:"valid CSS",error:true});}' +
+          '}else{' +
+            'try{' +
+              'var __actual=__fn.apply(null,JSON.parse(JSON.stringify(tc.input||[])));' +
+              '__results.push({index:i,pass:__deepEq(__actual,tc.expected),actual:__actual,expected:tc.expected});' +
+            '}catch(e){__results.push({index:i,pass:false,actual:""+e.message,expected:tc.expected,error:true});}' +
+          '}' +
+        '});' +
+        'if(!__timedOut){' +
+          'var __ok=__results.every(function(r){return r.pass;});' +
+          'window.parent.postMessage({type:"result",ok:__ok,results:__results},"*");' +
+        '}' +
+      '}catch(e){' +
+        'window.parent.postMessage({type:"result",ok:false,results:[],error:""+e.message},"*");' +
+      '}' +
+    '}' +
+  '});' +
+  'window.parent.postMessage({type:"ready"},"*");' +
+  '<\/script></head><body></body></html>';
+}
+
+function executeInSandbox(runnerHtml, params, timeoutMs) {
+  timeoutMs = timeoutMs || 3000;
+  return new Promise(function(resolve) {
+    var iframe = document.createElement('iframe');
+    iframe.style.display = 'none';
+    iframe.setAttribute('sandbox', 'allow-scripts');
+    document.body.appendChild(iframe);
+
+    var blob = new Blob([runnerHtml], { type: 'text/html' });
+    var url = URL.createObjectURL(blob);
+    iframe.src = url;
+
+    var timedOut = false;
+    var timer = setTimeout(function() {
+      timedOut = true;
+      cleanup();
+      resolve({ ok: false, results: [], error: 'Execution timed out' });
+    }, timeoutMs);
+
+    function cleanup() {
+      window.removeEventListener('message', msgHandler);
+      URL.revokeObjectURL(url);
+      if (iframe.parentNode) iframe.parentNode.removeChild(iframe);
+    }
+
+    var expectedOrigin = 'null';
+
+    function msgHandler(e) {
+      if (e.source !== iframe.contentWindow) return;
+      if (e.origin !== expectedOrigin) return;
+      if (e.data.type === 'ready') {
+        params.timeout = timeoutMs;
+        // sandboxed iframe has an opaque origin, so '*' is the only valid target
+        iframe.contentWindow.postMessage(params, '*');
+      } else if (e.data.type === 'result') {
+        clearTimeout(timer);
+        if (!timedOut) {
+          resolve({ ok: e.data.ok, results: e.data.results, error: e.data.error });
+        }
+        cleanup();
+      }
+    }
+    window.addEventListener('message', msgHandler);
+  });
+}
+
+var CODE_RUNNER_HTML = null;
+var CSS_RUNNER_HTML = null;
+
+function getCodeRunnerHtml() {
+  if (!CODE_RUNNER_HTML) CODE_RUNNER_HTML = makeCodeRunnerHtml();
+  return CODE_RUNNER_HTML;
+}
+
+function getCSSRunnerHtml() {
+  if (!CSS_RUNNER_HTML) CSS_RUNNER_HTML = makeCSSRunnerHtml();
+  return CSS_RUNNER_HTML;
+}
+
+export const DEFAULT_TIMEOUT_MS = 3000;
+export const MAX_RETRIES_BEFORE_KNOWLEDGE_CHECK = 2;
+export const KNOWLEDGE_CHECK_MCQ_COUNT = 3;
+export const MIN_CHALLENGES_BEFORE_ADVANCE = 3;
+export const MAX_CODE_LENGTH = 50000;
+export const MAX_RUNNER_DEEP_EQ_DEPTH = 50;
+
+var FORBIDDEN_PATTERNS = [
+  /\bimport\s*[`'"(\/]/,
+  /\brequire\s*\(/,
+  /\bfetch\s*\(/,
+  /\bXMLHttpRequest\b/,
+  /\bWebSocket\s*\(/,
+  /\bimportScripts\s*\(/,
+];
+
+function validateUserCode(code) {
+  for (var i = 0; i < FORBIDDEN_PATTERNS.length; i++) {
+    if (FORBIDDEN_PATTERNS[i].test(code)) {
+      return { ok: false, error: 'Code contains forbidden API calls (network/module APIs are not allowed in challenge code)' };
+    }
+  }
+  return null;
+}
+
+/** Execute JavaScript challenge code in a sandboxed iframe with test cases. Returns { ok, results, error }. */
+export function executeCode(userCode, testCases, funcName, timeoutMs) {
+  timeoutMs = timeoutMs || DEFAULT_TIMEOUT_MS;
+  return executeInSandbox(getCodeRunnerHtml(), {
+    type: 'runCode',
+    userCode: userCode,
+    testCases: serializeTestCases(testCases),
+    funcName: funcName
+  }, timeoutMs).then(function(data) {
+    if (data.error) {
+      return {
+        ok: false,
+        error: data.error,
+        results: testCases.map(function(tc, i) {
+          return { index: i, pass: false, actual: data.error, expected: tc.expected, error: true };
+        })
+      };
+    }
+    return { ok: data.ok, results: data.results };
+  });
+}
+
+/** Execute CSS challenge code in a sandboxed iframe with test cases. Returns { ok, results, error }. */
+export function executeCSS(userCode, testCases, funcName, timeoutMs) {
+  timeoutMs = timeoutMs || DEFAULT_TIMEOUT_MS;
+  return executeInSandbox(getCSSRunnerHtml(), {
+    type: 'runCSS',
+    userCode: userCode,
+    testCases: testCases,
+    funcName: funcName
+  }, timeoutMs).then(function(data) {
+    if (data.error) {
+      return {
+        ok: false,
+        error: data.error,
+        results: testCases.map(function(tc, i) {
+          return { index: i, pass: false, actual: data.error, expected: tc.expected, error: true };
+        })
+      };
+    }
+    return { ok: data.ok, results: data.results };
+  });
+}
+
+export var PYODIDE_BASE = 'https://cdn.jsdelivr.net/pyodide/v0.26.1/full/';
+var PY_LOAD_TIMEOUT_MS = 60000;
+var PY_RUN_TIMEOUT_MS = 8000;
+
+/** Python test harness, run inside Pyodide. Reads the job from __wdm_job, returns JSON. */
+var PY_HARNESS = [
+  'import json, inspect, io, contextlib',
+  '_job = json.loads(__wdm_job)',
+  'def _norm(v):',
+  '    if isinstance(v, (list, tuple)): return [_norm(x) for x in v]',
+  '    if isinstance(v, (set, frozenset)):',
+  '        try: return sorted(_norm(x) for x in v)',
+  '        except TypeError: return [_norm(x) for x in v]',
+  '    if isinstance(v, dict): return {str(k): _norm(x) for k, x in v.items()}',
+  '    if v is None or isinstance(v, (bool, int, float, str)): return v',
+  '    return repr(v)',
+  'async def _main():',
+  '    ns = {"__name__": "__wdm_solution__"}',
+  '    try:',
+  '        with contextlib.redirect_stdout(io.StringIO()):',
+  '            exec(compile(_job["code"], "solution.py", "exec"), ns)',
+  '    except BaseException as e:',
+  '        return {"error": type(e).__name__ + ": " + str(e)}',
+  '    fn = ns.get(_job["name"])',
+  '    if not callable(fn):',
+  '        return {"error": _job["name"] + " is not defined. Keep the function name from the starter code."}',
+  '    results = []',
+  '    for i, tc in enumerate(_job["tests"]):',
+  '        try:',
+  '            with contextlib.redirect_stdout(io.StringIO()):',
+  '                v = fn(*tc.get("input", []))',
+  '                if inspect.isawaitable(v): v = await v',
+  '            results.append({"index": i, "actual": _norm(v)})',
+  '        except BaseException as e:',
+  '            results.append({"index": i, "threw": True, "actual": type(e).__name__ + ": " + str(e)})',
+  '    return {"results": results}',
+  'json.dumps(await _main())'
+].join('\n');
+
+/** Runs inside the Python runner iframe (serialised with toString). */
+function pythonRunnerMain(BASE, HARNESS) {
+  var py = null;
+  // A sandboxed (opaque-origin) frame throws on storage access, and Pyodide touches it, so give it an in-memory stand-in.
+  ['sessionStorage', 'localStorage'].forEach(function (name) {
+    try { void window[name]; } catch (e) {
+      var data = {};
+      var mem = { getItem: function (k) { return Object.prototype.hasOwnProperty.call(data, k) ? data[k] : null; }, setItem: function (k, v) { data[k] = String(v); }, removeItem: function (k) { delete data[k]; }, clear: function () { data = {}; }, key: function (i) { return Object.keys(data)[i] || null; } };
+      Object.defineProperty(mem, 'length', { get: function () { return Object.keys(data).length; } });
+      try { Object.defineProperty(window, name, { value: mem, configurable: true }); } catch (e2) { /* ignore */ }
+    }
+  });
+  // Built with new Function so bundlers don't rewrite this dynamic import.
+  var dynamicImport = new Function('u', 'return import(u)');
+  dynamicImport(BASE + 'pyodide.mjs').then(function (m) {
+    return m.loadPyodide({ indexURL: BASE });
+  }).then(function (p) {
+    py = p;
+    window.parent.postMessage({ type: 'ready' }, '*');
+  }).catch(function (e) {
+    window.parent.postMessage({ type: 'loadError', error: 'Could not load the Python engine: ' + (e && e.message ? e.message : e) }, '*');
+  });
+  window.addEventListener('message', function (e) {
+    var d = e.data;
+    if (!d || d.type !== 'runPython' || !py) return;
+    py.globals.set('__wdm_job', JSON.stringify({ code: d.userCode, name: d.funcName, tests: d.testCases }));
+    // Fetch Pyodide packages the code imports (e.g. sqlite3); unknown imports surface as ModuleNotFoundError.
+    py.loadPackagesFromImports(d.userCode).catch(function () {}).then(function () {
+      return py.runPythonAsync(HARNESS);
+    }).then(function (out) {
+      window.parent.postMessage({ type: 'result', id: d.id, data: JSON.parse(out) }, '*');
+    }, function (err) {
+      window.parent.postMessage({ type: 'result', id: d.id, data: { error: String(err && err.message ? err.message : err) } }, '*');
+    });
+  });
+}
+
+function makePythonRunnerHtml(base) {
+  return '<!DOCTYPE html><html><head><script>"use strict";(' + pythonRunnerMain.toString() + ')(' +
+    JSON.stringify(base) + ',' + JSON.stringify(PY_HARNESS).replace(/</g, '\\u003c') + ');<\/script></head><body></body></html>';
+}
+
+/** Loose equality for Python results: ints vs floats and tiny float error are tolerated. */
+function pyEqual(a, b, depth) {
+  depth = depth || 0;
+  if (depth > MAX_RUNNER_DEEP_EQ_DEPTH) return false;
+  if (typeof a === 'number' && typeof b === 'number') return a === b || Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(a), Math.abs(b));
+  if (a === b) return true;
+  if (a == null || b == null || typeof a !== typeof b) return false;
+  if (Array.isArray(a) !== Array.isArray(b)) return false;
+  if (Array.isArray(a)) return a.length === b.length && a.every(function (x, i) { return pyEqual(x, b[i], depth + 1); });
+  if (typeof a === 'object') {
+    var ka = Object.keys(a), kb = Object.keys(b);
+    return ka.length === kb.length && ka.every(function (k) { return pyEqual(a[k], b[k], depth + 1); });
+  }
+  return false;
+}
+
+var pyRunner = null; // { iframe, ready: Promise, handlers }
+var pyJobId = 0;
+
+function destroyPyRunner() {
+  if (pyRunner) {
+    window.removeEventListener('message', pyRunner.onMessage);
+    if (pyRunner.iframe.parentNode) pyRunner.iframe.parentNode.removeChild(pyRunner.iframe);
+    URL.revokeObjectURL(pyRunner.url);
+  }
+  pyRunner = null;
+}
+
+/** One long-lived sandboxed iframe with Pyodide loaded, reused between runs (loading takes seconds). */
+function getPyRunner() {
+  if (pyRunner) return pyRunner;
+  var base = (typeof window !== 'undefined' && window.__WDM_PYODIDE_BASE) || PYODIDE_BASE;
+  var iframe = document.createElement('iframe');
+  iframe.style.display = 'none';
+  iframe.setAttribute('sandbox', 'allow-scripts');
+  var url = URL.createObjectURL(new Blob([makePythonRunnerHtml(base)], { type: 'text/html' }));
+  var runner = { iframe: iframe, url: url, jobs: {} };
+  runner.ready = new Promise(function (resolve, reject) {
+    var t = setTimeout(function () { reject(new Error('The Python engine took too long to load. Check your connection and try again.')); }, PY_LOAD_TIMEOUT_MS);
+    runner.onMessage = function (e) {
+      if (e.source !== iframe.contentWindow || !e.data) return;
+      if (e.data.type === 'ready') { clearTimeout(t); resolve(); }
+      else if (e.data.type === 'loadError') { clearTimeout(t); reject(new Error(e.data.error)); }
+      else if (e.data.type === 'result' && runner.jobs[e.data.id]) { runner.jobs[e.data.id](e.data.data); delete runner.jobs[e.data.id]; }
+    };
+  });
+  window.addEventListener('message', runner.onMessage);
+  iframe.src = url;
+  document.body.appendChild(iframe);
+  pyRunner = runner;
+  return runner;
+}
+
+/** Execute Python challenge code with Pyodide. Returns { ok, results, error }. */
+export function executePython(userCode, testCases, funcName, timeoutMs) {
+  timeoutMs = timeoutMs || PY_RUN_TIMEOUT_MS;
+  function fail(msg) {
+    return { ok: false, error: msg, results: testCases.map(function (tc, i) { return { index: i, pass: false, actual: msg, expected: tc.expected, error: true }; }) };
+  }
+  var runner = getPyRunner();
+  return runner.ready.then(function () {
+    return new Promise(function (resolve) {
+      var id = ++pyJobId;
+      var timer = setTimeout(function () {
+        delete runner.jobs[id];
+        destroyPyRunner(); // an endless loop blocks the engine, so start a fresh one next time
+        resolve(fail('Execution timed out (infinite loop?)'));
+      }, timeoutMs);
+      runner.jobs[id] = function (data) {
+        clearTimeout(timer);
+        if (data.error) { resolve(fail(data.error)); return; }
+        var results = data.results.map(function (r) {
+          var tc = testCases[r.index];
+          return { index: r.index, pass: !r.threw && pyEqual(r.actual, tc.expected), actual: r.actual, expected: tc.expected, error: !!r.threw };
+        });
+        resolve({ ok: results.every(function (r) { return r.pass; }), results: results });
+      };
+      runner.iframe.contentWindow.postMessage({ type: 'runPython', id: id, userCode: userCode, funcName: funcName, testCases: testCases }, '*');
+    });
+  }, function (err) {
+    destroyPyRunner();
+    return fail(err.message);
+  });
+}
+
+/** Execute a challenge (code or CSS type) with user code. Validates length and returns { ok, results, error }. */
+export function executeChallenge(challenge, userCode){
+  if (!challenge.testCases || challenge.testCases.length === 0){
+    return Promise.resolve({ ok: false, results: [] });
+  }
+  if (userCode.length > MAX_CODE_LENGTH) {
+    return Promise.resolve({ ok: false, results: [], error: 'Code exceeds maximum length of ' + MAX_CODE_LENGTH + ' characters' });
+  }
+  if (challenge.type === 'code' && isPythonChallenge(challenge)) {
+    // Python may use `import`; the sandboxed iframe is the security boundary.
+    return executePython(userCode, challenge.testCases, extractPythonFuncName(challenge.functionSignature));
+  }
+  var validationError = validateUserCode(userCode);
+  if (validationError) {
+    return Promise.resolve(validationError);
+  }
+  if (challenge.type === 'css-code') {
+    var funcName = extractFuncName(challenge.functionSignature || 'function getStyles()');
+    return executeCSS(userCode, challenge.testCases, funcName);
+  }
+  if (challenge.type !== 'code'){
+    return Promise.resolve({ ok: false, results: [] });
+  }
+  return executeCode(userCode, challenge.testCases, extractFuncName(challenge.functionSignature));
+}

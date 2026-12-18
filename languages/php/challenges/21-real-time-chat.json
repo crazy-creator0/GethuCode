@@ -1,0 +1,18 @@
+{
+  "id": "php-21-real-time-chat",
+  "track": "php",
+  "type": "code",
+  "title": "Real-Time Chat**",
+  "concepts": [
+    "basics"
+  ],
+  "prompt": "Create a WebSocket echo server with Ratchet. Connect with a JS `WebSocket` client, send a message, verify the echo response.",
+  "setup": "<?php\n// Your code here\n?>",
+  "solution": "<?php\n// Your code here\n?>",
+  "tests": [
+    {
+      "test": "expect(result.stdout).toContain('<?php\nuse Ratchet\\MessageComponentInterface;\nuse Ratchet\\ConnectionInterface;\n\nclass EchoServer implements MessageComponentInterface {\n    public function onOpen(ConnectionInterface $conn): void {}\n    public function onMessage(ConnectionInterface $from, $msg): void {\n        $from->send(\"Echo: {$msg}\");\n    }\n    public function onClose(ConnectionInterface $conn): void {}\n    public function onError(ConnectionInterface $conn, \\Exception $e): void {\n        $conn->close();\n    }\n}')",
+      "message": "Output must match expected"
+    }
+  ]
+}

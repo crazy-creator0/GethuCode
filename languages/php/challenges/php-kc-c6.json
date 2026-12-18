@@ -1,0 +1,29 @@
+{
+  "id": "php-kc-c6",
+  "track": "php",
+  "type": "mcq",
+  "title": "Knowledge Check (Chapter 6)",
+  "concepts": [
+    "knowledge-check"
+  ],
+  "prompt": "How do you access the value of 'name' in an associative array $user?",
+  "options": [
+    {
+      "text": "$user['name']",
+      "correct": true
+    },
+    {
+      "text": "$user.name",
+      "correct": false
+    },
+    {
+      "text": "$user->name",
+      "correct": false
+    },
+    {
+      "text": "$user[name]",
+      "correct": false
+    }
+  ],
+  "explanation": "Associative arrays use strings as keys, accessed via square brackets: $user['name']."
+}

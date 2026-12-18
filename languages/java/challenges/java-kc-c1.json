@@ -1,0 +1,29 @@
+{
+  "id": "java-kc-c1",
+  "track": "java",
+  "type": "mcq",
+  "title": "Knowledge Check (Chapter 1)",
+  "concepts": [
+    "knowledge-check"
+  ],
+  "prompt": "Which symbol is used for an end-of-statement in Java?",
+  "options": [
+    {
+      "text": ";",
+      "correct": true
+    },
+    {
+      "text": ".",
+      "correct": false
+    },
+    {
+      "text": ":",
+      "correct": false
+    },
+    {
+      "text": ",",
+      "correct": false
+    }
+  ],
+  "explanation": "Java requires a semicolon (;) at the end of every statement."
+}

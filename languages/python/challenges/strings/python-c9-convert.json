@@ -1,0 +1,34 @@
+{
+  "id": "python-c9-convert",
+  "track": "python-pt2",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "csv",
+    "json",
+    "file-conversion",
+    "dict-reader"
+  ],
+  "title": "Data Converter",
+  "whyMatters": "CSV \u2194 JSON conversion is the most common data transformation in the real world. Every analytics pipeline starts with reading CSVs and producing structured output.",
+  "prompt": "Write a function `csv_to_json(csv_path, json_path)` that:\n1. Reads a CSV file from `csv_path` using `csv.DictReader`\n2. Writes the rows as a JSON array to `json_path` using `json.dump` with `indent=2`\n3. Returns the number of rows written (excluding header)\n\nThe CSV has a header row.",
+  "functionSignature": "def csv_to_json(csv_path: str, json_path: str) -> int:",
+  "starterCode": "import csv\nimport json\n\ndef csv_to_json(csv_path: str, json_path: str) -> int:\n    pass",
+  "testCases": [
+    {
+      "input": [
+        "test_data/input.csv",
+        "test_data/output.json"
+      ],
+      "expected": 3,
+      "description": "3 data rows converted"
+    }
+  ],
+  "solutionCode": "import csv\nimport json\n\ndef csv_to_json(csv_path: str, json_path: str) -> int:\n    with open(csv_path, newline='') as f:\n        reader = csv.DictReader(f)\n        rows = list(reader)\n    with open(json_path, 'w') as f:\n        json.dump(rows, f, indent=2)\n    return len(rows)",
+  "hints": [
+    "csv.DictReader reads CSV rows as dicts using the header row as keys",
+    "Open csv file with newline='' as recommended by csv module docs",
+    "json.dump with indent=2 writes pretty-printed JSON"
+  ],
+  "explanation": "`csv.DictReader` uses the first row as keys and each subsequent row as values. Converting to a list then dumping with `json.dump(rows, f, indent=2)` writes a pretty-printed JSON array. This exact pattern is used in countless ETL pipelines."
+}

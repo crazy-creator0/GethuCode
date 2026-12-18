@@ -1,0 +1,11 @@
+GethuCode
+Copyright 2026 Dhileep (crazy-creator0, Crazy Creators)
+
+The source code is licensed under the Apache License, Version 2.0 (see LICENSE).
+The learning content (lessons and challenges) is licensed under
+CC BY-NC-SA 4.0 (see LICENSE-CONTENT).
+
+"GethuCode" and the GethuCode logo are not licensed under either license.
+
+This product loads Pyodide (https://pyodide.org, Mozilla Public License 2.0)
+from a CDN at runtime to run Python in the browser.

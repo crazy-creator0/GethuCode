@@ -1,0 +1,33 @@
+{
+  "id": "python-kc-c2",
+  "track": "python-pt1",
+  "type": "mcq",
+  "difficulty": "easy",
+  "concepts": [
+    "control-flow",
+    "if-elif-else",
+    "match-case"
+  ],
+  "title": "Chapter 2 Knowledge Check \u2014 Control Flow",
+  "whyMatters": "Correct branching logic is the foundation of any decision-making program.",
+  "prompt": "What is the output of this code?\n\n```python\nx = 15\nif x > 20:\n    print(\"big\")\nelif x > 10:\n    print(\"medium\")\nelse:\n    print(\"small\")\n```",
+  "options": [
+    {
+      "text": "medium",
+      "correct": true
+    },
+    {
+      "text": "big",
+      "correct": false
+    },
+    {
+      "text": "small",
+      "correct": false
+    },
+    {
+      "text": "medium\\nbig",
+      "correct": false
+    }
+  ],
+  "explanation": "`x` is 15. The first condition `x > 20` is False. The second condition `x > 10` is True, so `\"medium\"` is printed and the rest of the chain is skipped. Python evaluates `if/elif/else` top to bottom and stops at the first match."
+}

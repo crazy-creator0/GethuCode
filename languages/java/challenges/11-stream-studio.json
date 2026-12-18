@@ -1,0 +1,18 @@
+{
+  "id": "java-11-stream-studio",
+  "track": "java",
+  "type": "code",
+  "title": "Stream Studio**",
+  "concepts": [
+    "basics"
+  ],
+  "prompt": "Use a single stream `.collect(Collectors.toMap(...))` to swap keys and values of a `Map` (assume values are unique).",
+  "setup": "public class Main {\n    public static void main(String[] args) {\n        // Your code here\n    }\n}",
+  "solution": "public class Main {\n    public static void main(String[] args) {\n        // Your code here\n    }\n}",
+  "tests": [
+    {
+      "test": "expect(result.stdout).toContain('List<Integer> squares = IntStream.range(0, 10)\n    .filter(x -> x % 2 == 0)\n    .map(x -> x * x)\n    .boxed()\n    .collect(Collectors.toList());\n// [0, 4, 16, 36, 64]\n\nList<int[]> pairs = IntStream.range(0, 3)\n    .boxed()\n    .flatMap(a -> IntStream.range(0, 3).mapToObj(b -> new int[]{a, b}))\n    .collect(Collectors.toList());')",
+      "message": "Output must match expected"
+    }
+  ]
+}

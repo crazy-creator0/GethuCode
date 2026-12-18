@@ -1,0 +1,37 @@
+/* ===== BOOKMARK STAR ===== */
+.bookmark-btn{
+  background:none; border:none; font-size:20px; cursor:pointer;
+  padding:2px; line-height:1; transition:transform .15s;
+  color:var(--text-dim);
+}
+.bookmark-btn:hover{ transform:scale(1.2); }
+.bookmark-btn.bookmarked{ color:var(--warn); }
+.bookmark-btn:not(.bookmarked){ color:var(--text-dim); opacity:.4; }
+.bookmark-btn:not(.bookmarked):hover{ opacity:.8; }
+
+/* ===== SKILL TREE ===== */
+.skill-tree{ margin:20px 0; }
+.skill-tree svg{ width:100%; height:auto; }
+.skill-node{ cursor:pointer; transition:opacity .15s; }
+.skill-node:hover{ opacity:.8; }
+.skill-node.active .skill-node-bg{ fill:var(--accent-dim); stroke:var(--accent); }
+.skill-node.locked .skill-node-bg{ fill:var(--bg-raised); stroke:var(--border); opacity:.5; }
+.skill-node.done .skill-node-bg{ fill:var(--pass-dim); stroke:var(--pass); }
+.skill-node-text{ font-family:var(--mono); font-size:9px; fill:var(--text-muted); text-anchor:middle; pointer-events:none; }
+.skill-edge{ stroke:var(--border); stroke-width:1.5; fill:none; }
+.skill-edge.done{ stroke:var(--pass); }
+.skill-edge.active{ stroke:var(--accent); stroke-dasharray:4; }
+
+/* ===== NOTEBOOK ===== */
+.notebook-wrap{ padding:8px 4px; }
+.notebook-wrap textarea{
+  width:100%; min-height:120px;
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:var(--radius); padding:10px 12px;
+  color:var(--text); font-family:var(--mono); font-size:12px; line-height:1.5;
+  resize:vertical; transition:border-color .15s;
+}
+.notebook-wrap textarea:focus{ border-color:var(--accent); outline:none; }
+.notebook-wrap .note-label{ font-family:var(--mono); font-size:9.5px; color:var(--text-dim); text-transform:uppercase; letter-spacing:.08em; margin-bottom:6px; display:flex; align-items:center; gap:6px; }
+.notebook-wrap .note-saved{ font-size:10px; color:var(--pass); opacity:0; transition:opacity .3s; }
+.notebook-wrap .note-saved.show{ opacity:1; }

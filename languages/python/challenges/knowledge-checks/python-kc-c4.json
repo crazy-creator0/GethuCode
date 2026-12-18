@@ -1,0 +1,33 @@
+{
+  "id": "python-kc-c4",
+  "track": "python-pt1",
+  "type": "mcq",
+  "difficulty": "medium",
+  "concepts": [
+    "list-comprehension",
+    "generators",
+    "lazy-evaluation"
+  ],
+  "title": "Chapter 4 Knowledge Check \u2014 Comprehensions & Generators",
+  "whyMatters": "Comprehensions make transformations concise; generators make them memory-efficient \u2014 knowing when to use each is a key Python skill.",
+  "prompt": "What is the key difference between `[x*2 for x in range(1000)]` and `(x*2 for x in range(1000))`?",
+  "options": [
+    {
+      "text": "The list comprehension builds all 1000 values in memory immediately; the generator expression produces them one at a time on demand",
+      "correct": true
+    },
+    {
+      "text": "They are identical \u2014 parentheses vs brackets is just syntax sugar",
+      "correct": false
+    },
+    {
+      "text": "The generator is always faster for all operations including indexing",
+      "correct": false
+    },
+    {
+      "text": "Only the list comprehension supports `if` filters",
+      "correct": false
+    }
+  ],
+  "explanation": "Square brackets `[...]` create a list comprehension that evaluates eagerly \u2014 all 1000 values are computed and stored in memory at once. Parentheses `(...)` create a generator expression that evaluates lazily \u2014 values are produced one at a time only when asked (via `next()` or a loop). Generators use O(1) memory vs O(n) for lists, making them ideal for large or infinite sequences."
+}

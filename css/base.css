@@ -1,0 +1,83 @@
+@font-face{
+  font-family:'JetBrains Mono';
+  src: local('JetBrains Mono'), local('Consolas');
+}
+
+*{ box-sizing:border-box; }
+html,body{ height:100%; }
+body{
+  margin:0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  -webkit-font-smoothing: antialiased;
+  transition: background .25s, color .25s;
+}
+::selection{ background: var(--accent-dim); color:var(--text); }
+::-webkit-scrollbar{ width:8px; height:8px; }
+::-webkit-scrollbar-track{ background:transparent; }
+::-webkit-scrollbar-thumb{ background: var(--border); border-radius:4px; }
+::-webkit-scrollbar-thumb:hover{ background: var(--text-dim); }
+
+code, pre, .mono{ font-family: var(--mono); }
+
+button{ font-family: inherit; cursor:pointer; }
+button:focus-visible, a:focus-visible, [tabindex]:focus-visible{
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.fatal-error {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  min-height:100vh;
+  padding:24px;
+  background:var(--bg);
+}
+.fatal-error-card {
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:32px;
+  max-width:560px;
+  width:100%;
+  text-align:center;
+}
+.fatal-error-icon {
+  font-size:48px;
+  margin-bottom:12px;
+}
+.fatal-error-title {
+  font-size:20px;
+  margin:0 0 8px;
+  color:var(--fail);
+}
+.fatal-error-msg {
+  font-size:14px;
+  color:var(--text);
+  margin:0 0 16px;
+  word-break:break-word;
+}
+.fatal-error-stack {
+  font-size:11px;
+  color:var(--text-dim);
+  background:var(--bg);
+  border-radius:var(--radius);
+  padding:12px;
+  margin:0 0 20px;
+  text-align:left;
+  max-height:200px;
+  overflow:auto;
+  white-space:pre-wrap;
+  word-break:break-all;
+}
+.fatal-error-actions {
+  display:flex;
+  gap:8px;
+  justify-content:center;
+}
+
+@media (prefers-reduced-motion: reduce){
+  *{ animation-duration:0.001ms !important; transition-duration:0.001ms !important; }
+}

@@ -1,0 +1,29 @@
+{
+  "id": "java-kc-c9",
+  "track": "java",
+  "type": "mcq",
+  "title": "Knowledge Check (Chapter 9)",
+  "concepts": [
+    "knowledge-check"
+  ],
+  "prompt": "Which feature was introduced to replace complex switch statements with a more concise syntax?",
+  "options": [
+    {
+      "text": "Switch Expressions",
+      "correct": true
+    },
+    {
+      "text": "Pattern Matching",
+      "correct": false
+    },
+    {
+      "text": "Records",
+      "correct": false
+    },
+    {
+      "text": "Lambdas",
+      "correct": false
+    }
+  ],
+  "explanation": "Switch expressions (introduced in Java 12/14) allow switch to return a value using arrow syntax."
+}

@@ -1,0 +1,18 @@
+{
+  "id": "java-20-async-basics",
+  "track": "java",
+  "type": "code",
+  "title": "Async Basics**",
+  "concepts": [
+    "basics"
+  ],
+  "prompt": "Write 3 methods that each simulate a delay and return a message. Run them sequentially vs via `CompletableFuture` to see the time difference.",
+  "setup": "public class Main {\n    public static void main(String[] args) {\n        // Your code here\n    }\n}",
+  "solution": "public class Main {\n    public static void main(String[] args) {\n        // Your code here\n    }\n}",
+  "tests": [
+    {
+      "test": "expect(result.stdout).toContain('CompletableFuture<String> fetchData(String url) {\n    return CompletableFuture.supplyAsync(() -> {\n        sleep(1000);  // simulate IO\n        return \"data from \" + url;\n    });\n}\n\nvoid main() throws Exception {\n    String result = fetchData(\"https://example.com\").get();\n    System.out.println(result);\n}')",
+      "message": "Output must match expected"
+    }
+  ]
+}

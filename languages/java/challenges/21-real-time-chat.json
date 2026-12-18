@@ -1,0 +1,18 @@
+{
+  "id": "java-21-real-time-chat",
+  "track": "java",
+  "type": "code",
+  "title": "Real-Time Chat**",
+  "concepts": [
+    "basics"
+  ],
+  "prompt": "Create a WebSocket echo server. Connect with a WebSocket client, send a message, verify the echo response.",
+  "setup": "public class Main {\n    public static void main(String[] args) {\n        // Your code here\n    }\n}",
+  "solution": "public class Main {\n    public static void main(String[] args) {\n        // Your code here\n    }\n}",
+  "tests": [
+    {
+      "test": "expect(result.stdout).toContain('class EchoHandler extends TextWebSocketHandler {\n    @Override\n    protected void handleTextMessage(WebSocketSession session, TextMessage message) throws Exception {\n        session.sendMessage(new TextMessage(\"Echo: \" + message.getPayload()));\n    }\n}\n\n@Configuration\n@EnableWebSocket\nclass WebSocketConfig implements WebSocketConfigurer {\n    public void registerWebSocketHandlers(WebSocketHandlerRegistry registry) {\n        registry.addHandler(new EchoHandler(), \"/ws/echo\");\n    }\n}')",
+      "message": "Output must match expected"
+    }
+  ]
+}

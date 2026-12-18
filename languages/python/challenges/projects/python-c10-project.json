@@ -1,0 +1,81 @@
+{
+  "id": "python-c10-project",
+  "track": "python-pt3",
+  "type": "code",
+  "difficulty": "hard+",
+  "concepts": [
+    "sqlalchemy",
+    "orm",
+    "database",
+    "models",
+    "queries",
+    "session"
+  ],
+  "title": "Canvas Gallery DB",
+  "whyMatters": "SQLAlchemy is the most popular Python ORM \u2014 used by FastAPI, Flask, and major web frameworks. It bridges the gap between Python objects and relational tables.",
+  "prompt": "Build a SQLAlchemy-backed gallery:\n1. Engine connected to `\":memory:\"` with echo=False\n2. DeclarativeBase `Base`\n3. Model `Artwork`: id (Integer PK), title (String, not null), artist (String), year (Integer), medium (String, default `\"digital\"`)\n4. Create all tables\n5. Function `seed_gallery()` inserts: `(\"Mona Lisa\", \"Da Vinci\", 1503, \"oil\")`, `(\"Starry Night\", \"Van Gogh\", 1889, \"oil\")`, `(\"Python Lab\", \"Student\", 2026, \"digital\")`\n6. Function `search_artworks(keyword)` returns artworks where title contains keyword (case-insensitive), ordered by year ascending, as list of dicts with keys: id, title, artist, year, medium",
+  "functionSignature": "from sqlalchemy import create_engine, Column, Integer, String\nfrom sqlalchemy.orm import DeclarativeBase, Session\n\nBase = DeclarativeBase()\n\nclass Artwork(Base): ...\ndef seed_gallery(): ...\ndef search_artworks(keyword: str) -> list: ...",
+  "starterCode": "from sqlalchemy import create_engine, Column, Integer, String\nfrom sqlalchemy.orm import DeclarativeBase, Session\n\nengine = create_engine(\"sqlite:///:memory:\", echo=False)\n\nclass Base(DeclarativeBase):\n    pass\n\nclass Artwork(Base):\n    __tablename__ = \"artworks\"\n    pass\n\ndef seed_gallery():\n    pass\n\ndef search_artworks(keyword: str) -> list:\n    pass",
+  "testCases": [
+    {
+      "input": [
+        "Mona"
+      ],
+      "expected": [
+        {
+          "id": 1,
+          "title": "Mona Lisa",
+          "artist": "Da Vinci",
+          "year": 1503,
+          "medium": "oil"
+        }
+      ],
+      "description": "search for 'Mona'"
+    },
+    {
+      "input": [
+        "oil"
+      ],
+      "expected": [
+        {
+          "id": 1,
+          "title": "Mona Lisa",
+          "artist": "Da Vinci",
+          "year": 1503,
+          "medium": "oil"
+        },
+        {
+          "id": 2,
+          "title": "Starry Night",
+          "artist": "Van Gogh",
+          "year": 1889,
+          "medium": "oil"
+        }
+      ],
+      "description": "search for 'oil'"
+    },
+    {
+      "input": [
+        "python"
+      ],
+      "expected": [
+        {
+          "id": 3,
+          "title": "Python Lab",
+          "artist": "Student",
+          "year": 2026,
+          "medium": "digital"
+        }
+      ],
+      "description": "search for 'python'"
+    }
+  ],
+  "solutionCode": "from sqlalchemy import create_engine, Column, Integer, String\nfrom sqlalchemy.orm import DeclarativeBase, Session\n\nengine = create_engine(\"sqlite:///:memory:\", echo=False)\n\nclass Base(DeclarativeBase):\n    pass\n\nclass Artwork(Base):\n    __tablename__ = \"artworks\"\n    id = Column(Integer, primary_key=True)\n    title = Column(String, nullable=False)\n    artist = Column(String)\n    year = Column(Integer)\n    medium = Column(String, default=\"digital\")\n\nBase.metadata.create_all(engine)\n\ndef seed_gallery():\n    with Session(engine) as session:\n        session.add_all([\n            Artwork(title=\"Mona Lisa\", artist=\"Da Vinci\", year=1503, medium=\"oil\"),\n            Artwork(title=\"Starry Night\", artist=\"Van Gogh\", year=1889, medium=\"oil\"),\n            Artwork(title=\"Python Lab\", artist=\"Student\", year=2026, medium=\"digital\"),\n        ])\n        session.commit()\n\ndef search_artworks(keyword: str) -> list:\n    with Session(engine) as session:\n        results = session.query(Artwork).filter(\n            Artwork.title.ilike(f\"%{keyword}%\")\n        ).order_by(Artwork.year.asc()).all()\n        return [\n            {\"id\": a.id, \"title\": a.title, \"artist\": a.artist,\n             \"year\": a.year, \"medium\": a.medium}\n            for a in results\n        ]",
+  "hints": [
+    "Use DeclarativeBase for SQLAlchemy 2.x style models",
+    "ilike() does case-insensitive matching \u2014 use with % wildcards",
+    "session.add_all() accepts a list of model instances",
+    "Always use `with Session(engine) as session:` for automatic cleanup"
+  ],
+  "explanation": "SQLAlchemy ORM maps Python classes to database tables. `DeclarativeBase` is the 2.x-style base class. Columns are defined as class attributes. `session.query(Artwork).filter(...)` builds a query with SQLAlchemy's expression language \u2014 type-safe and composable. `ilike()` provides case-insensitive pattern matching. The `with Session` context manager ensures proper cleanup."
+}

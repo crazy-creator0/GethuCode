@@ -1,0 +1,29 @@
+{
+  "id": "php-kc-c10",
+  "track": "php",
+  "type": "mcq",
+  "title": "Knowledge Check (Chapter 10)",
+  "concepts": [
+    "knowledge-check"
+  ],
+  "prompt": "How do you instantiate a class in PHP?",
+  "options": [
+    {
+      "text": "$obj = new ClassName();",
+      "correct": true
+    },
+    {
+      "text": "obj = ClassName()",
+      "correct": false
+    },
+    {
+      "text": "ClassName obj = new ClassName();",
+      "correct": false
+    },
+    {
+      "text": "$obj = ClassName::new();",
+      "correct": false
+    }
+  ],
+  "explanation": "The 'new' keyword is used to create an instance of a class."
+}

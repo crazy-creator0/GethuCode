@@ -1,0 +1,29 @@
+{
+  "id": "java-kc-c16",
+  "track": "java",
+  "type": "mcq",
+  "title": "Knowledge Check (Chapter 16)",
+  "concepts": [
+    "knowledge-check"
+  ],
+  "prompt": "What does the 'extends' keyword do?",
+  "options": [
+    {
+      "text": "Inherits from a class",
+      "correct": true
+    },
+    {
+      "text": "Implements an interface",
+      "correct": false
+    },
+    {
+      "text": "Creates a generic type",
+      "correct": false
+    },
+    {
+      "text": "Throws an exception",
+      "correct": false
+    }
+  ],
+  "explanation": "The 'extends' keyword is used to inherit from a superclass."
+}

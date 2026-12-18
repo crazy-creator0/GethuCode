@@ -1,0 +1,49 @@
+{
+  "id": "python-c5-project",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "hard+",
+  "concepts": [
+    "decorators",
+    "closures",
+    "function-composition",
+    "wraps",
+    "string-formatting"
+  ],
+  "title": "Decorator Studio",
+  "whyMatters": "Decorator composition is functional programming in Python. Each decorator adds a visual layer; stacked, they create complex output from simple base functions. This is the same pattern as middleware stacks in web frameworks.",
+  "prompt": "Write three decorators and stack them on a `base(word)` function:\n1. `@emphasize` \u2014 wraps the output in `\"*** \"` prefix and `\" ***\"` suffix\n2. `@double` \u2014 repeats the output twice, separated by `'\\n'`\n3. `@frame` \u2014 adds a top border `\"\u2554\u2550\u2550\u2550\u2557\"` and bottom border `\"\u255a\u2550\u2550\u2550\u255d\"` around the output\n\nOrder: `@frame` should be outermost, `@double` middle, `@emphasize` innermost (applied first). So `base(\"Hi\")` should produce:\n```\n\u2554\u2550\u2550\u2550\u2557\n*** Hi ***\n*** Hi ***\n\u255a\u2550\u2550\u2550\u255d\n```\nAll decorators must use `@functools.wraps`.",
+  "functionSignature": "def base(word: str) -> str:",
+  "starterCode": "import functools\n\ndef emphasize(func):\n    @functools.wraps(func)\n    def wrapper(*args, **kwargs):\n        # wrap output in *** ***\n        pass\n    return wrapper\n\ndef double(func):\n    @functools.wraps(func)\n    def wrapper(*args, **kwargs):\n        # repeat output twice\n        pass\n    return wrapper\n\ndef frame(func):\n    @functools.wraps(func)\n    def wrapper(*args, **kwargs):\n        # add top and bottom border\n        pass\n    return wrapper\n\n@frame\n@double\n@emphasize\ndef base(word: str) -> str:\n    return f\"{word}\"",
+  "testCases": [
+    {
+      "input": [
+        "Hi"
+      ],
+      "expected": "\u2554\u2550\u2550\u2550\u2557\n*** Hi ***\n*** Hi ***\n\u255a\u2550\u2550\u2550\u255d",
+      "description": "base 'Hi'"
+    },
+    {
+      "input": [
+        "Python"
+      ],
+      "expected": "\u2554\u2550\u2550\u2550\u2557\n*** Python ***\n*** Python ***\n\u255a\u2550\u2550\u2550\u255d",
+      "description": "base 'Python'"
+    },
+    {
+      "input": [
+        ""
+      ],
+      "expected": "\u2554\u2550\u2550\u2550\u2557\n***  ***\n***  ***\n\u255a\u2550\u2550\u2550\u255d",
+      "description": "empty string"
+    }
+  ],
+  "solutionCode": "import functools\n\ndef emphasize(func):\n    @functools.wraps(func)\n    def wrapper(*args, **kwargs):\n        result = func(*args, **kwargs)\n        return f\"*** {result} ***\"\n    return wrapper\n\ndef double(func):\n    @functools.wraps(func)\n    def wrapper(*args, **kwargs):\n        result = func(*args, **kwargs)\n        return f\"{result}\\n{result}\"\n    return wrapper\n\ndef frame(func):\n    @functools.wraps(func)\n    def wrapper(*args, **kwargs):\n        result = func(*args, **kwargs)\n        return f\"\u2554\u2550\u2550\u2550\u2557\\n{result}\\n\u255a\u2550\u2550\u2550\u255d\"\n    return wrapper\n\n@frame\n@double\n@emphasize\ndef base(word: str) -> str:\n    return f\"{word}\"",
+  "hints": [
+    "Decorators stack bottom-up: @frame is applied last, so frame sees double's output",
+    "emphasize wraps the base result, double repeats emphasize's output, frame wraps everything",
+    "Each decorator calls func(*args, **kwargs), transforms the result, and returns it",
+    "Use @functools.wraps(func) on every wrapper to preserve metadata"
+  ],
+  "explanation": "Decorator stacking applies bottom-up: `base` \u2192 `emphasize` wraps it \u2192 `double` wraps that \u2192 `frame` wraps everything. Each layer transforms the previous layer's output. `@functools.wraps` ensures metadata propagates. This stacking pattern is identical to middleware pipelines in FastAPI, Django, and Flask \u2014 each layer adds or transforms behavior."
+}

@@ -1,0 +1,45 @@
+export const LESSONS = [
+  { id: 'html', name: 'HTML Fundamentals', desc: 'Advanced HTML & A11y Patterns', path: 'lessons/html/tutorial.md' },
+  { id: 'css', name: 'CSS Fundamentals & Layout', desc: 'Advanced CSS & Layout Gotchas', path: 'lessons/css/tutorial.md' },
+  { id: 'css-anim', name: 'CSS Animations & Effects', desc: 'Transitions, Keyframes & Performance', path: 'lessons/css-anim/tutorial.md' },
+  { id: 'jscore', name: 'JavaScript Core', desc: 'Advanced JavaScript Core', path: 'lessons/javascript/tutorial.md' },
+  { id: 'ts', name: 'TypeScript', desc: 'TypeScript Advanced Patterns', path: 'lessons/ts/tutorial.md' },
+  { id: 'ts-review', name: 'TypeScript Review', desc: 'Consolidated TypeScript Deep-Dive', path: 'lessons/ts-review/tutorial.md' },
+  { id: 'react', name: 'React Patterns', desc: 'React Advanced Patterns', path: 'lessons/react/tutorial.md' },
+  { id: 'state-management', name: 'State Management', desc: 'Zustand, Pinia, & Server State', path: 'lessons/state-management/tutorial.md' },
+  { id: 'build-tools', name: 'Build Tools & Bundlers', desc: 'Vite, Webpack, & Transpilation', path: 'lessons/build-tools/tutorial.md' },
+  { id: 'performance', name: 'Web Performance Optimization', desc: 'Core Web Vitals & Optimization', path: 'lessons/performance/tutorial.md' },
+  { id: 'vue', name: 'Vue.js — Progressive Framework', desc: 'Vue.js Advanced Patterns', path: 'lessons/vue/tutorial.md' },
+  { id: 'angular', name: 'Angular — Enterprise Framework', desc: 'Angular Advanced Patterns', path: 'lessons/angular/tutorial.md' },
+  { id: 'node', name: 'Node.js & Backend APIs', desc: 'Node.js Advanced Patterns', path: 'lessons/node/tutorial.md' },
+  { id: 'polyglot-survey', name: 'Polyglot Survey', desc: 'Multi-Language Backend Patterns', path: 'lessons/polyglot-survey/tutorial.md' },
+  { id: 'sql', name: 'SQL & Databases', desc: 'SQL & Relational Database Patterns', path: 'lessons/sql/tutorial.md' },
+  { id: 'testing', name: 'Testing — Ship With Confidence', desc: 'Software Testing Advanced Patterns', path: 'lessons/testing/tutorial.md' },
+  { id: 'devops', name: 'DevOps & Deployment', desc: 'DevOps & Deployment Patterns', path: 'lessons/devops/tutorial.md' },
+  { id: 'security', name: 'Security / Ethical Hacking', desc: 'Web Security Advanced Gotchas', path: 'lessons/security/tutorial.md' },
+  { id: 'ui-ux', name: 'UI/UX Design Principles', desc: 'Typography, Color, Accessibility & Design Systems', path: 'lessons/ui-ux/tutorial.md' },
+  { id: 'meta-frameworks', name: 'Meta-Frameworks: Next.js & SSR', desc: 'Server-Side Rendering, SSG, and Next.js Patterns', path: 'lessons/meta-frameworks/tutorial.md' },
+  { id: 'modern-css', name: 'Modern CSS Tooling', desc: 'Tailwind CSS, CSS-in-JS, and Utility-First Design', path: 'lessons/modern-css/tutorial.md' },
+  { id: 'pwa-apis', name: 'PWAs & Advanced Web APIs', desc: 'Service Workers, Offline Apps, and WebSockets', path: 'lessons/pwa-apis/tutorial.md' },
+  { id: 'foundation-exam', name: 'Senior-Level Capstone & Exam', desc: 'Prove Senior-Level Mastery with a Capstone Project', path: 'lessons/foundation-exam/tutorial.md' },
+  // Python sub-tracks — each points to a focused split file
+  { id: 'python-foundation', name: 'Python: Foundations', desc: 'First Light through Sorting & Algorithms (Ch 1–4C)', path: 'languages/python/lesson/lessons/foundation.md' },
+  { id: 'python-core', name: 'Python: Core', desc: 'Advanced Functions, OOP, Types, I/O, SQL & Testing (Ch 5–11)', path: 'languages/python/lesson/lessons/core.md' },
+  { id: 'python-web', name: 'Python: Web & APIs', desc: 'FastAPI, Async, Security, DevOps, Fullstack & Django (Ch 12–24)', path: 'languages/python/lesson/lessons/web-apis.md' },
+  { id: 'python-polyglot', name: 'Python: Polyglot Patterns', desc: 'Multi-Language Backend Patterns (Ch 1-14)', path: 'languages/python/lesson/tutorial-polyglot.md' },
+  { id: 'python-extras', name: 'Python: Extras', desc: 'NumPy & Pandas (Ch 25–28)', path: 'languages/python/lesson/lessons/extras.md' },
+  { id: 'python-summarizer', name: 'Python: Animlab Summarizer', desc: 'Visual overview of Python track animations', path: 'languages/python/lesson/lessons/summarizer.md' },
+
+  { id: 'java', name: 'Java / Spring', desc: 'Java, Spring Boot & JVM Patterns', path: 'languages/java/lesson/tutorial.md' },
+  { id: 'go', name: 'Go / Golang', desc: 'Go, Concurrency & Cloud-Native Patterns', path: 'languages/go/lesson/tutorial.md' },
+  { id: 'rust', name: 'Rust', desc: 'Rust, Ownership & Systems Programming', path: 'languages/rust/lesson/tutorial.md' },
+  { id: 'php', name: 'PHP / Laravel', desc: 'PHP, Laravel & Web Patterns', path: 'languages/php/lesson/tutorial.md' },
+  { id: 'ruby', name: 'Ruby / Rails', desc: 'Ruby, Rails & Metaprogramming', path: 'languages/ruby/lesson/tutorial.md' },
+  { id: 'csharp', name: 'C# / .NET', desc: 'C#, ASP.NET & .NET Patterns', path: 'languages/csharp/lesson/tutorial.md' },
+  { id: 'kotlin', name: 'Kotlin / Ktor', desc: 'Kotlin, Coroutines & JVM Patterns', path: 'languages/kotlin/lesson/tutorial.md' },
+  { id: 'swift', name: 'Swift / Vapor', desc: 'Swift, Vapor & Server-Side Swift', path: 'languages/swift/lesson/tutorial.md' }
+];
+// Cache cleared for ts/react/node — these now fetch from updated .md files
+// Only html/css/jscore cached as they are large and unchanged
+export const TUTORIAL_CACHE = {
+};

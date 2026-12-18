@@ -1,0 +1,24 @@
+{
+  "id": "python-univ-sql-01",
+  "track": "sql",
+  "lang": "python",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": ["sql", "sqlite3", "querying"],
+  "title": "SQLite Query Builder",
+  "prompt": "Write a function `query_users(cursor, min_age)` that takes a sqlite3 cursor and a minimum age, executes `SELECT name, age FROM users WHERE age >= ? ORDER BY age`, fetches all results, and returns them as a list of dicts with keys \"name\" and \"age\".",
+  "functionSignature": "def query_users(cursor, min_age: int) -> list[dict]:",
+  "starterCode": "import sqlite3\n\ndef query_users(cursor, min_age: int) -> list[dict]:\n    # Execute query and return results as list of dicts\n    pass",
+  "testCases": [
+    {"input": ["cursor:in_memory:(name,age):Alice,30|Bob,25|Carol,35", 30], "expected": [{"name":"Alice","age":30},{"name":"Carol","age":35}], "description": "filters by min_age 30"},
+    {"input": ["cursor:in_memory:(name,age):Alice,30|Bob,25|Carol,35", 20], "expected": [{"name":"Bob","age":25},{"name":"Alice","age":30},{"name":"Carol","age":35}], "description": "filters by min_age 20 (all)"},
+    {"input": ["cursor:in_memory:(name,age):Alice,30|Bob,25|Carol,35", 40], "expected": [], "description": "no results above 40"}
+  ],
+  "solutionCode": "import sqlite3\n\ndef query_users(cursor, min_age: int) -> list[dict]:\n    cursor.execute('SELECT name, age FROM users WHERE age >= ? ORDER BY age', (min_age,))\n    return [{'name': row[0], 'age': row[1]} for row in cursor.fetchall()]",
+  "hints": [
+    "Use cursor.execute() with parameterized query (the ? placeholder)",
+    "cursor.fetchall() returns a list of tuples",
+    "Use a list comprehension to convert tuples to dicts"
+  ],
+  "explanation": "Parameterized queries with ? placeholders prevent SQL injection. Always use them instead of f-string interpolation. The cursor returns tuples; convert to dicts for cleaner APIs."
+}

@@ -1,0 +1,29 @@
+{
+  "id": "java-kc-c5",
+  "track": "java",
+  "type": "mcq",
+  "title": "Knowledge Check (Chapter 5)",
+  "concepts": [
+    "knowledge-check"
+  ],
+  "prompt": "In Java, strings are immutable. What does this mean?",
+  "options": [
+    {
+      "text": "Their value cannot be changed after creation",
+      "correct": true
+    },
+    {
+      "text": "They cannot be concatenated",
+      "correct": false
+    },
+    {
+      "text": "They cannot contain numbers",
+      "correct": false
+    },
+    {
+      "text": "They are passed by value",
+      "correct": false
+    }
+  ],
+  "explanation": "Immutable means the object's state cannot be modified after it is created. String concatenation creates a new String object."
+}

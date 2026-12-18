@@ -1,0 +1,33 @@
+{
+  "id": "python-kc-c15",
+  "track": "python-pt4",
+  "type": "mcq",
+  "difficulty": "medium",
+  "concepts": [
+    "logging",
+    "structured-logging",
+    "profiling"
+  ],
+  "title": "Chapter 15 Knowledge Check \u2014 Logging & Observability",
+  "whyMatters": "Print statements are useless in production. Structured logging enables search, alerts, and performance monitoring across distributed systems.",
+  "prompt": "Why is using the standard `logging` module (e.g., `logger.error(\"msg\")`) preferred over using `print()` in a production backend application?",
+  "options": [
+    {
+      "text": "Logging allows you to attach severity levels, timestamps, context metadata, and route output to different destinations (files, log aggregators) without changing the code",
+      "correct": true
+    },
+    {
+      "text": "Logging is executed asynchronously and is therefore much faster than `print()`",
+      "correct": false
+    },
+    {
+      "text": "Logging automatically prevents sensitive data like passwords from being written to the output",
+      "correct": false
+    },
+    {
+      "text": "`print()` only works in Python 2; Python 3 requires the `logging` module",
+      "correct": false
+    }
+  ],
+  "explanation": "The Python `logging` module provides severity levels (DEBUG, INFO, WARNING, ERROR, CRITICAL) so you can filter noise in production. It supports formatters (to add timestamps, thread IDs, or format as JSON) and handlers (to send logs to files, stdout, or remote aggregators like Datadog/ELK). `print()` just dumps text to stdout with no context, making production debugging nearly impossible."
+}

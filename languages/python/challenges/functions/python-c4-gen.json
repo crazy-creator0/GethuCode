@@ -1,0 +1,85 @@
+{
+  "id": "python-c4-gen",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "generators",
+    "yield",
+    "lazy-evaluation"
+  ],
+  "title": "Generator Pipeline",
+  "whyMatters": "Generators process data one item at a time \u2014 no intermediate lists, no memory blowup. Every file parser, log stream, and data feed uses this pattern.",
+  "prompt": "Write a generator function `every_nth(items, n)` that yields every nth item from `items` (starting from index 0). For `n=1`, yield everything. For `n=2`, yield items at indices 0, 2, 4, etc. Use `yield` and `enumerate`. Stop when items are exhausted.",
+  "functionSignature": "def every_nth(items, n: int):",
+  "starterCode": "def every_nth(items, n: int):\n    # Yield every nth item starting from index 0\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          10,
+          20,
+          30,
+          40,
+          50
+        ],
+        2
+      ],
+      "expected": [
+        10,
+        30,
+        50
+      ],
+      "description": "every 2nd item"
+    },
+    {
+      "input": [
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        3
+      ],
+      "expected": [
+        1,
+        4
+      ],
+      "description": "every 3rd item"
+    },
+    {
+      "input": [
+        [
+          1,
+          2,
+          3
+        ],
+        1
+      ],
+      "expected": [
+        1,
+        2,
+        3
+      ],
+      "description": "every item (n=1)"
+    },
+    {
+      "input": [
+        [],
+        5
+      ],
+      "expected": [],
+      "description": "empty input"
+    }
+  ],
+  "solutionCode": "def every_nth(items, n: int):\n    for i, item in enumerate(items):\n        if i % n == 0:\n            yield item",
+  "hints": [
+    "Use enumerate(items) to get (index, value) pairs",
+    "Yield the item when index % n == 0",
+    "Generators use yield instead of return"
+  ],
+  "explanation": "`enumerate(items)` gives (index, value) tuples. When `i % n == 0`, yield the item. This creates a lazy filter that processes items one at a time \u2014 no list is ever built. Chaining generators like this is how production data pipelines handle gigabytes of data."
+}

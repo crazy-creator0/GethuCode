@@ -1,0 +1,18 @@
+{
+  "id": "java-22-injection-guard",
+  "track": "java",
+  "type": "code",
+  "title": "Injection Guard**",
+  "concepts": [
+    "basics"
+  ],
+  "prompt": "Fix a vulnerable query method that concatenates user input directly into SQL.",
+  "setup": "public class Main {\n    public static void main(String[] args) {\n        // Your code here\n    }\n}",
+  "solution": "public class Main {\n    public static void main(String[] args) {\n        // Your code here\n    }\n}",
+  "tests": [
+    {
+      "test": "expect(result.stdout).toContain('// BAD — SQL injection vulnerability:\nString query = \"SELECT * FROM users WHERE name = \\'\" + name + \"\\'\";\n\n// GOOD — parameterized:\nPreparedStatement stmt = conn.prepareStatement(\"SELECT * FROM users WHERE name = ?\");\nstmt.setString(1, name);')",
+      "message": "Output must match expected"
+    }
+  ]
+}

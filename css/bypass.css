@@ -1,0 +1,12 @@
+/* ===== BYPASS BAR (dev only, remove before launch) ===== */
+.bypass-bar{
+  display:flex; align-items:center; gap:8px; padding:5px 16px;
+  background:#2d1b1b; border-bottom:2px solid #ff4444;
+  font-family:var(--mono); font-size:12px;
+}
+.bypass-btn{
+  background:#3a2525; color:#ff8888; border:1px solid #ff4444;
+  padding:3px 10px; border-radius:4px; cursor:pointer; font-family:var(--mono); font-size:11px;
+}
+.bypass-btn:hover{ background:#4a3535; color:#ffaaaa; }
+.bypass-btn:focus-visible{ outline:2px solid #ff8888; outline-offset:2px; }

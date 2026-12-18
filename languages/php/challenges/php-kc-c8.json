@@ -1,0 +1,29 @@
+{
+  "id": "php-kc-c8",
+  "track": "php",
+  "type": "mcq",
+  "title": "Knowledge Check (Chapter 8)",
+  "concepts": [
+    "knowledge-check"
+  ],
+  "prompt": "How do you loop through an associative array?",
+  "options": [
+    {
+      "text": "foreach ($arr as $key => $value)",
+      "correct": true
+    },
+    {
+      "text": "for ($arr as $key:$value)",
+      "correct": false
+    },
+    {
+      "text": "while ($arr)",
+      "correct": false
+    },
+    {
+      "text": "loop ($arr)",
+      "correct": false
+    }
+  ],
+  "explanation": "The foreach construct provides an easy way to iterate over arrays and objects."
+}

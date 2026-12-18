@@ -1,0 +1,25 @@
+{
+  "id": "python-univ-poly-02",
+  "track": "polyglot",
+  "lang": "python",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": ["polyglot", "python", "higher-order-functions"],
+  "title": "Map Filter Reduce",
+  "prompt": "Write a function `process_numbers(nums, operation)` that takes a list of ints and an operation string ('double', 'evens', 'sum_squares'). Use Python's built-in `map`, `filter`, and `sum` (no explicit loops). For 'double': return list of each number * 2. For 'evens': return list of even numbers. For 'sum_squares': return the sum of each number squared.",
+  "functionSignature": "def process_numbers(nums: list[int], operation: str) -> int | list[int]:",
+  "starterCode": "def process_numbers(nums: list[int], operation: str) -> int | list[int]:\n    # Use map/filter/sum — no explicit for loops\n    pass",
+  "testCases": [
+    {"input": [[1,2,3,4], "double"], "expected": [2,4,6,8], "description": "map double"},
+    {"input": [[1,2,3,4], "evens"], "expected": [2,4], "description": "filter evens"},
+    {"input": [[1,2,3], "sum_squares"], "expected": 14, "description": "sum of squares (1+4+9=14)"},
+    {"input": [[], "double"], "expected": [], "description": "empty list"}
+  ],
+  "solutionCode": "def process_numbers(nums: list[int], operation: str) -> int | list[int]:\n    if operation == 'double':\n        return list(map(lambda x: x * 2, nums))\n    elif operation == 'evens':\n        return list(filter(lambda x: x % 2 == 0, nums))\n    elif operation == 'sum_squares':\n        return sum(map(lambda x: x * x, nums))\n    return []",
+  "hints": [
+    "map(function, iterable) transforms each element",
+    "filter(predicate, iterable) keeps elements where predicate returns True",
+    "Convert map/filter to list with list() since they return iterators in Python 3"
+  ],
+  "explanation": "map, filter, and reduce (sum) are the three pillars of functional programming, existing in Python, JS, Java, Kotlin, Rust, and most modern languages."
+}

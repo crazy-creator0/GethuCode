@@ -1,0 +1,34 @@
+{
+  "id": "python-kc-c11",
+  "track": "python-pt3",
+  "type": "mcq",
+  "difficulty": "medium",
+  "concepts": [
+    "pytest",
+    "testing",
+    "fixtures",
+    "parametrize"
+  ],
+  "title": "Chapter 11 Knowledge Check \u2014 Testing with Pytest",
+  "whyMatters": "Automated testing guarantees that your code changes don't break existing functionality. Pytest's fixtures make setting up test state clean and reusable.",
+  "prompt": "In Pytest, what is the primary purpose of a `fixture`?",
+  "options": [
+    {
+      "text": "To provide a fixed baseline or setup state (like a database connection or sample data) that tests can request as an argument",
+      "correct": true
+    },
+    {
+      "text": "To automatically assert that a function's return value matches a hardcoded snapshot",
+      "correct": false
+    },
+    {
+      "text": "To run a test case multiple times with different inputs",
+      "correct": false
+    },
+    {
+      "text": "To skip a test if a certain condition is not met",
+      "correct": false
+    }
+  ],
+  "explanation": "A Pytest fixture provides a reliable baseline for tests. You define a fixture with `@pytest.fixture` (e.g., returning a mock user or database session), and then any test function that needs it simply declares it as an argument. Pytest automatically injects the fixture's return value. Running tests with different inputs is done by `@pytest.mark.parametrize`."
+}

@@ -1,0 +1,29 @@
+{
+  "id": "php-kc-c3",
+  "track": "php",
+  "type": "mcq",
+  "title": "Knowledge Check (Chapter 3)",
+  "concepts": [
+    "knowledge-check"
+  ],
+  "prompt": "What is the difference between == and ===?",
+  "options": [
+    {
+      "text": "=== checks value and type, == only checks value",
+      "correct": true
+    },
+    {
+      "text": "They are exactly the same",
+      "correct": false
+    },
+    {
+      "text": "== is for strings, === is for numbers",
+      "correct": false
+    },
+    {
+      "text": "=== assigns a value",
+      "correct": false
+    }
+  ],
+  "explanation": "=== is the identical operator, meaning it returns true if the variables are equal AND of the same type."
+}

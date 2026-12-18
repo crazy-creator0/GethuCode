@@ -1,0 +1,18 @@
+{
+  "id": "php-06-function-composer",
+  "track": "php",
+  "type": "code",
+  "title": "Function Composer**",
+  "concepts": [
+    "basics"
+  ],
+  "prompt": "Write two functions — one that capitalizes and adds `!`, one that wraps in a decorative line. Chain them.",
+  "setup": "<?php\n// Your code here\n?>",
+  "solution": "<?php\n// Your code here\n?>",
+  "tests": [
+    {
+      "test": "expect(result.stdout).toContain('<?php\nfunction double(int $n): int {\n    return $n * 2;\n}')",
+      "message": "Output must match expected"
+    }
+  ]
+}

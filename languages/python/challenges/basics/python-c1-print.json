@@ -1,0 +1,45 @@
+{
+  "id": "python-c1-print",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "variables",
+    "f-strings",
+    "return"
+  ],
+  "title": "First Light",
+  "whyMatters": "Every program communicates something. Mastering print, return, and f-strings is how you make Python talk.",
+  "prompt": "Write a function `greet(name)` that takes a name and returns the string `\"Hello, {name}! Welcome to the Python Lab.\"` using an f-string.",
+  "functionSignature": "def greet(name: str) -> str:",
+  "starterCode": "def greet(name: str) -> str:\n    # Return an f-string greeting\n    pass",
+  "testCases": [
+    {
+      "input": [
+        "Python"
+      ],
+      "expected": "Hello, Python! Welcome to the Python Lab.",
+      "description": "greets Python"
+    },
+    {
+      "input": [
+        "Alice"
+      ],
+      "expected": "Hello, Alice! Welcome to the Python Lab.",
+      "description": "greets Alice"
+    },
+    {
+      "input": [
+        ""
+      ],
+      "expected": "Hello, ! Welcome to the Python Lab.",
+      "description": "handles empty name"
+    }
+  ],
+  "solutionCode": "def greet(name: str) -> str:\n    return f\"Hello, {name}! Welcome to the Python Lab.\"",
+  "hints": [
+    "Use an f-string: f\"...{variable}...\"",
+    "The function should return the string, not print it"
+  ],
+  "explanation": "f-strings let you embed expressions inside curly braces. return sends the value back to the caller. Together they transform data into a message."
+}

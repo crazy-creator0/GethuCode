@@ -1,0 +1,47 @@
+{
+  "id": "python-c1-functions",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "functions",
+    "function-chaining",
+    "composition"
+  ],
+  "title": "Function Composer",
+  "whyMatters": "Function composition is how real systems are built. Each function does one thing; chained together they do something neither could alone. This is Unix philosophy, FP, and production Python.",
+  "prompt": "Write a function `compose(word)` that uses at least 2 helper functions (defined inside or outside) and chains them. Helper 1 (`emphasize`): takes a string, strips it, converts to title case, and adds '!' at the end. Helper 2 (`decorate`): takes a string, wraps it with `'~~~ '` prefix and `' ~~~'` suffix, then centers the entire result in a field of 40 characters using `'~'` as fill. `compose(word)` should call `decorate(emphasize(word))` and return the result.",
+  "functionSignature": "def compose(word: str) -> str:",
+  "starterCode": "def compose(word: str) -> str:\n    # Define helper functions and chain them\n    def emphasize(s: str) -> str:\n        pass\n    def decorate(s: str) -> str:\n        pass\n    return decorate(emphasize(word))",
+  "testCases": [
+    {
+      "input": [
+        "python"
+      ],
+      "expected": "~~~~~~~~~~~~~~~ ~~~ Python! ~~~~~~~~~~~~~~~~~~",
+      "description": "composes python"
+    },
+    {
+      "input": [
+        "hello world"
+      ],
+      "expected": "~~~~~~~~~~~~ ~~~ Hello World! ~~~~~~~~~~~~~~~",
+      "description": "composes two words"
+    },
+    {
+      "input": [
+        "a"
+      ],
+      "expected": "~~~~~~~~~~~~~~~~ ~~~ A! ~~~~~~~~~~~~~~~~~~~",
+      "description": "composes single letter"
+    }
+  ],
+  "solutionCode": "def compose(word: str) -> str:\n    def emphasize(s: str) -> str:\n        return s.strip().title() + '!'\n    def decorate(s: str) -> str:\n        return ('~~~ ' + s + ' ~~~').center(40, '~')\n    return decorate(emphasize(word))",
+  "hints": [
+    "emphasize should strip, title-case, then append '!'",
+    "decorate should prepend '~~~ ', append ' ~~~', then center with fill '~' to width 40",
+    "Chain them: decorate(emphasize(word)) \u2014 emphasize runs first, its result feeds into decorate",
+    "Test the edge: title() capitalizes the first letter of every word"
+  ],
+  "explanation": "`emphasize` normalizes and energizes the input. `decorate` frames it visually. Chained: `decorate(emphasize(word))` means `emphasize` runs first, its return value becomes the argument to `decorate`. This is function composition \u2014 the foundation of modular code."
+}

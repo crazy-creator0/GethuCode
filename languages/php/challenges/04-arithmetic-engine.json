@@ -1,0 +1,18 @@
+{
+  "id": "php-04-arithmetic-engine",
+  "track": "php",
+  "type": "code",
+  "title": "Arithmetic Engine**",
+  "concepts": [
+    "basics"
+  ],
+  "prompt": "Write an expression using at least 4 different operators that produces exactly `7`.",
+  "setup": "<?php\n// Your code here\n?>",
+  "solution": "<?php\n// Your code here\n?>",
+  "tests": [
+    {
+      "test": "expect(result.stdout).toContain('<?php\n$result = (5 + 3) * 2 ** 3 % 6;\n//         (8)   * 8       % 6\n//         64 % 6\n//         4')",
+      "message": "Output must match expected"
+    }
+  ]
+}

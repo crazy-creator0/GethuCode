@@ -1,0 +1,1 @@
+{"id":"go","label":"Go","color":"var(--lang-go)","lessonChapters":8,"challengeCount":6,"concepts":["go","goroutines","interfaces","error-handling","concurrency","http"]}

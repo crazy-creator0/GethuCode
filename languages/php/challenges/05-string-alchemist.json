@@ -1,0 +1,18 @@
+{
+  "id": "php-05-string-alchemist",
+  "track": "php",
+  "type": "code",
+  "title": "String Alchemist**",
+  "concepts": [
+    "basics"
+  ],
+  "prompt": "Take `\"  php is fun  \"` and nest at least 3 functions to produce `\"PHP_IS_FUN\"`.",
+  "setup": "<?php\n// Your code here\n?>",
+  "solution": "<?php\n// Your code here\n?>",
+  "tests": [
+    {
+      "test": "expect(result.stdout).toContain('<?php\n\"Ph\" . \"p\";           // \"Php\"\nstr_repeat(\"Ha\", 3);   // \"HaHaHa\"\nstrlen(\"PHP\");         // 3')",
+      "message": "Output must match expected"
+    }
+  ]
+}

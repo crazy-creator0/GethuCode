@@ -1,0 +1,18 @@
+{
+  "id": "php-22-injection-guard",
+  "track": "php",
+  "type": "code",
+  "title": "Injection Guard**",
+  "concepts": [
+    "basics"
+  ],
+  "prompt": "Fix a vulnerable query function that concatenates user input directly into SQL.",
+  "setup": "<?php\n// Your code here\n?>",
+  "solution": "<?php\n// Your code here\n?>",
+  "tests": [
+    {
+      "test": "expect(result.stdout).toContain('<?php\n// BAD — SQL injection vulnerability:\n$query = \"SELECT * FROM users WHERE name = \\'{$name}\\'\";\n\n// GOOD — parameterized:\n$stmt = $pdo->prepare(\"SELECT * FROM users WHERE name = ?\");\n$stmt->execute([$name]);')",
+      "message": "Output must match expected"
+    }
+  ]
+}

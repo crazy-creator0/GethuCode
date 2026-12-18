@@ -1,0 +1,23 @@
+{
+  "id": "python-univ-devops-01",
+  "track": "devops",
+  "lang": "python",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": ["devops", "docker", "config"],
+  "title": "Dockerfile Generator",
+  "prompt": "Write a function `generate_dockerfile(base_image, app_dir, entrypoint)` that returns a Dockerfile as a string. It should: use the given base_image, set WORKDIR to /app, COPY app_dir to /app, RUN pip install -r requirements.txt, and set CMD to the entrypoint. Each instruction on its own line.",
+  "functionSignature": "def generate_dockerfile(base_image: str, app_dir: str, entrypoint: str) -> str:",
+  "starterCode": "def generate_dockerfile(base_image: str, app_dir: str, entrypoint: str) -> str:\n    # Return a Dockerfile string\n    pass",
+  "testCases": [
+    {"input": ["python:3.12-slim", ".", "python app.py"], "expected": "FROM python:3.12-slim\nWORKDIR /app\nCOPY . /app\nRUN pip install -r requirements.txt\nCMD python app.py", "description": "standard Python Dockerfile"},
+    {"input": ["node:20-alpine", "./src", "node server.js"], "expected": "FROM node:20-alpine\nWORKDIR /app\nCOPY ./src /app\nRUN pip install -r requirements.txt\nCMD node server.js", "description": "Node image but same pattern"}
+  ],
+  "solutionCode": "def generate_dockerfile(base_image: str, app_dir: str, entrypoint: str) -> str:\n    lines = [\n        f'FROM {base_image}',\n        'WORKDIR /app',\n        f'COPY {app_dir} /app',\n        'RUN pip install -r requirements.txt',\n        f'CMD {entrypoint}'\n    ]\n    return '\\n'.join(lines)",
+  "hints": [
+    "Each Dockerfile instruction goes on its own line separated by \\n",
+    "Use f-strings to interpolate the parameters",
+    "The order matters: FROM → WORKDIR → COPY → RUN → CMD"
+  ],
+  "explanation": "A Dockerfile is a declarative recipe: FROM picks the base, WORKDIR sets the working directory, COPY moves files, RUN executes build commands, and CMD defines the runtime entrypoint."
+}

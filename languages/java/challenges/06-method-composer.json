@@ -1,0 +1,18 @@
+{
+  "id": "java-06-method-composer",
+  "track": "java",
+  "type": "code",
+  "title": "Method Composer**",
+  "concepts": [
+    "basics"
+  ],
+  "prompt": "Write two methods — one that capitalizes and adds `!`, one that wraps in a decorative line. Chain them.",
+  "setup": "public class Main {\n    public static void main(String[] args) {\n        // Your code here\n    }\n}",
+  "solution": "public class Main {\n    public static void main(String[] args) {\n        // Your code here\n    }\n}",
+  "tests": [
+    {
+      "test": "expect(result.stdout).toContain('static int doubleIt(int n) {\n    return n * 2;\n}')",
+      "message": "Output must match expected"
+    }
+  ]
+}

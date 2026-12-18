@@ -1,0 +1,18 @@
+{
+  "id": "java-16-file-explorer",
+  "track": "java",
+  "type": "code",
+  "title": "File Explorer**",
+  "concepts": [
+    "basics"
+  ],
+  "prompt": "Write a method that takes a directory path, lists all `.txt` files, and returns their sizes.",
+  "setup": "public class Main {\n    public static void main(String[] args) {\n        // Your code here\n    }\n}",
+  "solution": "public class Main {\n    public static void main(String[] args) {\n        // Your code here\n    }\n}",
+  "tests": [
+    {
+      "test": "expect(result.stdout).toContain('Path dataDir = Path.of(\"data\");\nFiles.createDirectories(dataDir);\nPath file = dataDir.resolve(\"notes.txt\");\nFiles.writeString(file, \"Hello from Java Lab\");\nString content = Files.readString(file);')",
+      "message": "Output must match expected"
+    }
+  ]
+}

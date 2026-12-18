@@ -1,0 +1,23 @@
+{
+  "id": "python-univ-test-01",
+  "track": "testing",
+  "lang": "python",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": ["testing", "pytest", "assertions"],
+  "title": "Pytest Basics",
+  "prompt": "Write a test function `test_calculate_discount()` using pytest-style assertions. The function under test `calculate_discount(price, percent)` returns `price * (1 - percent/100)`. Test three cases: 10% off 100 = 90, 50% off 200 = 100, 0% off 50 = 50. Use `assert` with `approx` for floating point.",
+  "functionSignature": "def test_calculate_discount() -> None:",
+  "starterCode": "from pytest import approx\n\ndef calculate_discount(price: float, percent: float) -> float:\n    return price * (1 - percent / 100)\n\ndef test_calculate_discount() -> None:\n    # Write three assert statements\n    pass",
+  "testCases": [
+    {"input": [], "expected": "pass", "description": "all three assertions pass"},
+    {"input": [], "expected": "pass", "description": "edge cases handled correctly"}
+  ],
+  "solutionCode": "from pytest import approx\n\ndef calculate_discount(price: float, percent: float) -> float:\n    return price * (1 - percent / 100)\n\ndef test_calculate_discount() -> None:\n    assert calculate_discount(100, 10) == approx(90.0)\n    assert calculate_discount(200, 50) == approx(100.0)\n    assert calculate_discount(50, 0) == approx(50.0)",
+  "hints": [
+    "pytest uses plain assert statements, not self.assertEqual()",
+    "Use approx() for floating point comparisons to avoid precision issues",
+    "Import approx from pytest"
+  ],
+  "explanation": "Pytest uses Python's built-in `assert` with helpful failure messages. `approx()` handles floating-point precision so 0.1 + 0.2 ≈ 0.3."
+}

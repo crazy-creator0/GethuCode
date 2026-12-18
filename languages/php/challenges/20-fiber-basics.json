@@ -1,0 +1,18 @@
+{
+  "id": "php-20-fiber-basics",
+  "track": "php",
+  "type": "code",
+  "title": "Fiber Basics**",
+  "concepts": [
+    "basics"
+  ],
+  "prompt": "Write 3 fibers that each suspend with a different message; resume them in a different order than they were started.",
+  "setup": "<?php\n// Your code here\n?>",
+  "solution": "<?php\n// Your code here\n?>",
+  "tests": [
+    {
+      "test": "expect(result.stdout).toContain('<?php\n$fiber = new Fiber(function (): void {\n    echo \"start\\n\";\n    $value = Fiber::suspend(\\'paused\\');\n    echo \"resumed with {$value}\\n\";\n});\n\n$result = $fiber->start(); // \"start\", returns \\'paused\\'\n$fiber->resume(\\'hello\\');    // \"resumed with hello\"')",
+      "message": "Output must match expected"
+    }
+  ]
+}

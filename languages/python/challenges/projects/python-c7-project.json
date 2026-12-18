@@ -1,0 +1,53 @@
+{
+  "id": "python-c7-project",
+  "track": "python-pt2",
+  "type": "code",
+  "difficulty": "hard+",
+  "concepts": [
+    "protocol",
+    "typeddict",
+    "typevar",
+    "generics",
+    "literal",
+    "structural-typing"
+  ],
+  "title": "Type Safe Engine",
+  "whyMatters": "Protocol (structural typing) + TypedDict (dict schema) + TypeVar (generics) = the triangle of professional Python typing. This is how modern web frameworks, ORMs, and data libraries design their public APIs.",
+  "prompt": "Build a typed configuration engine:\n1. `TypedDict Config` with keys: `style` (Literal 'minimal' | 'detailed' | 'full'), `width` (int, default 80), `height` (int, default 24)\n2. `Protocol Renderable` with method `render(self) -> str`\n3. Generic function `render_all(artifacts: list[T]) -> list[str]` where T is bounded to Renderable (use TypeVar with bound)\n4. Class `TextArt` with `__init__(self, text: str, config: Config)` that implements Renderable \u2014 its render() returns the text centered in a box based on config width/height.\n\nThe test creates a TextArt with a config and calls render_all with it.",
+  "functionSignature": "from typing import Protocol, TypedDict, Literal, TypeVar\n\nclass Config(TypedDict): ...\nclass Renderable(Protocol): ...\nT = TypeVar('T', bound=Renderable)\ndef render_all(artifacts: list[T]) -> list[str]: ...\nclass TextArt: ...",
+  "starterCode": "from typing import Protocol, TypedDict, Literal, TypeVar\n\nclass Config(TypedDict):\n    pass\n\nclass Renderable(Protocol):\n    pass\n\nT = TypeVar('T', bound=Renderable)\n\ndef render_all(artifacts: list[T]) -> list[str]:\n    pass\n\nclass TextArt:\n    pass",
+  "testCases": [
+    {
+      "input": [
+        "Hello",
+        "minimal",
+        20,
+        5
+      ],
+      "expected": [
+        "\u2554\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2557\n\u2551       Hello       \u2551\n\u255a\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u255d"
+      ],
+      "description": "minimal style"
+    },
+    {
+      "input": [
+        "Hi",
+        "full",
+        14,
+        5
+      ],
+      "expected": [
+        "\u2554\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2557\n\u2551            \u2551\n\u2551     Hi     \u2551\n\u2551            \u2551\n\u255a\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u255d"
+      ],
+      "description": "full style with vertical padding"
+    }
+  ],
+  "solutionCode": "from typing import Protocol, TypedDict, Literal, TypeVar\n\nclass Config(TypedDict):\n    style: Literal['minimal', 'detailed', 'full']\n    width: int\n    height: int\n\nclass Renderable(Protocol):\n    def render(self) -> str: ...\n\nT = TypeVar('T', bound=Renderable)\n\ndef render_all(artifacts: list[T]) -> list[str]:\n    return [a.render() for a in artifacts]\n\nclass TextArt:\n    def __init__(self, text: str, config: Config):\n        self.text = text\n        self.config = config\n    \n    def render(self) -> str:\n        w = self.config.get('width', 80)\n        h = self.config.get('height', 24)\n        style = self.config.get('style', 'minimal')\n        inner = self.text.center(w - 2)\n        if style == 'minimal':\n            top = '\u2554' + '\u2550' * (w - 2) + '\u2557'\n            mid = '\u2551' + inner + '\u2551'\n            bot = '\u255a' + '\u2550' * (w - 2) + '\u255d'\n            return f\"{top}\\n{mid}\\n{bot}\"\n        elif style == 'full':\n            top = '\u2554' + '\u2550' * (w - 2) + '\u2557'\n            empty = '\u2551' + ' ' * (w - 2) + '\u2551'\n            mid = '\u2551' + inner + '\u2551'\n            padding = (h - 3) // 2\n            lines = [top] + [empty] * padding + [mid] + [empty] * (h - 3 - padding) + ['\u255a' + '\u2550' * (w - 2) + '\u255d']\n            return '\\n'.join(lines)\n        return ''",
+  "hints": [
+    "TypedDict requires all keys by default \u2014 use total=False for optional keys",
+    "Protocol requires only the methods listed \u2014 any object with render() satisfies it",
+    "TypeVar with bound=Renderable constrains T to subtypes of Renderable",
+    "TextArt doesn't need to inherit from Renderable \u2014 it just needs a render() method"
+  ],
+  "explanation": "`TypedDict` defines a dict schema with typed keys. `Protocol` enables structural subtyping (duck typing at the type level) \u2014 any object with a `render()` method satisfies `Renderable`, no inheritance needed. `TypeVar('T', bound=Renderable)` creates a generic that constrains to Renderable types. This is the typing foundation used by modern Python libraries."
+}

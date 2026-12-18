@@ -1,0 +1,34 @@
+{
+  "id": "python-kc-c8",
+  "track": "python-pt2",
+  "type": "mcq",
+  "difficulty": "medium",
+  "concepts": [
+    "error-handling",
+    "try-except",
+    "custom-exceptions",
+    "exception-chaining"
+  ],
+  "title": "Chapter 8 Knowledge Check \u2014 Error Handling & Exceptions",
+  "whyMatters": "Catching the right exceptions (not `Exception` blanket catches) and raising meaningful errors is what separates robust production code from fragile scripts.",
+  "prompt": "What is the difference between `raise ValueError(\"bad\")` and `raise ValueError(\"bad\") from original_error`?",
+  "options": [
+    {
+      "text": "The `from` form sets the `__cause__` attribute, explicitly chaining the new exception to the original one so both appear in the traceback",
+      "correct": true
+    },
+    {
+      "text": "They are identical \u2014 `from` is just optional documentation syntax with no runtime effect",
+      "correct": false
+    },
+    {
+      "text": "`from` re-raises the original exception instead of the new one",
+      "correct": false
+    },
+    {
+      "text": "`from` suppresses the original traceback entirely",
+      "correct": false
+    }
+  ],
+  "explanation": "Exception chaining (`raise X from Y`) explicitly sets `X.__cause__ = Y`, signalling that the new exception was *caused by* the original. Python displays both in the traceback with 'The above exception was the direct cause of the following exception'. Without `from`, Python still chains implicitly via `__context__` if a new exception is raised inside an `except` block, but `from` makes the causality explicit and intentional."
+}

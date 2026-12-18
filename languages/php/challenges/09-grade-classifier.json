@@ -1,0 +1,18 @@
+{
+  "id": "php-09-grade-classifier",
+  "track": "php",
+  "type": "code",
+  "title": "Grade Classifier**",
+  "concepts": [
+    "basics"
+  ],
+  "prompt": "Write code that takes a number and returns `\"positive\"`, `\"negative\"`, or `\"zero\"`.",
+  "setup": "<?php\n// Your code here\n?>",
+  "solution": "<?php\n// Your code here\n?>",
+  "tests": [
+    {
+      "test": "expect(result.stdout).toContain('<?php\n$score = 85;\nif ($score >= 90) {\n    $grade = \"A\";\n} elseif ($score >= 80) {\n    $grade = \"B\";\n} else {\n    $grade = \"C\";\n}')",
+      "message": "Output must match expected"
+    }
+  ]
+}

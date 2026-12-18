@@ -1,0 +1,60 @@
+{
+  "id": "python-c1-types",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "types",
+    "type-conversion",
+    "type-introspection"
+  ],
+  "title": "Type Lab",
+  "whyMatters": "Knowing types and converting between them prevents entire categories of bugs. Every production Python debugger starts with `type()`.",
+  "prompt": "Write a function `type_report(value)` that returns the string `\"Value: {value} | Type: {type_name}\"` where `type_name` is the short type name (like \"int\", \"str\", \"float\", \"bool\") obtained via `type(value).__name__`.",
+  "functionSignature": "def type_report(value) -> str:",
+  "starterCode": "def type_report(value) -> str:\n    # Return f\"Value: {value} | Type: {type(value).__name__}\"\n    pass",
+  "testCases": [
+    {
+      "input": [
+        42
+      ],
+      "expected": "Value: 42 | Type: int",
+      "description": "reports int"
+    },
+    {
+      "input": [
+        "hello"
+      ],
+      "expected": "Value: hello | Type: str",
+      "description": "reports str"
+    },
+    {
+      "input": [
+        3.14
+      ],
+      "expected": "Value: 3.14 | Type: float",
+      "description": "reports float"
+    },
+    {
+      "input": [
+        true
+      ],
+      "expected": "Value: True | Type: bool",
+      "description": "reports bool"
+    },
+    {
+      "input": [
+        null
+      ],
+      "expected": "Value: None | Type: NoneType",
+      "description": "reports NoneType"
+    }
+  ],
+  "solutionCode": "def type_report(value) -> str:\n    return f\"Value: {value} | Type: {type(value).__name__}\"",
+  "hints": [
+    "type(value) returns a class object like <class 'int'>",
+    "type(value).__name__ gives just the name as a string: 'int'",
+    "Use an f-string to build the result"
+  ],
+  "explanation": "`type(x).__name__` strips the `<class>` wrapper and gives you a clean type name. This pattern is used everywhere in debugging and serialization."
+}

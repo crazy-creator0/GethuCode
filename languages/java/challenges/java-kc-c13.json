@@ -1,0 +1,29 @@
+{
+  "id": "java-kc-c13",
+  "track": "java",
+  "type": "mcq",
+  "title": "Knowledge Check (Chapter 13)",
+  "concepts": [
+    "knowledge-check"
+  ],
+  "prompt": "Which Stream operation reduces the stream to a single value?",
+  "options": [
+    {
+      "text": ".reduce()",
+      "correct": true
+    },
+    {
+      "text": ".map()",
+      "correct": false
+    },
+    {
+      "text": ".filter()",
+      "correct": false
+    },
+    {
+      "text": ".collect()",
+      "correct": false
+    }
+  ],
+  "explanation": "The .reduce() operation applies a binary operator to combine elements into a single result."
+}

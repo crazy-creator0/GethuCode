@@ -1,0 +1,29 @@
+{
+  "id": "java-kc-c10",
+  "track": "java",
+  "type": "mcq",
+  "title": "Knowledge Check (Chapter 10)",
+  "concepts": [
+    "knowledge-check"
+  ],
+  "prompt": "Which collection type guarantees uniqueness?",
+  "options": [
+    {
+      "text": "Set",
+      "correct": true
+    },
+    {
+      "text": "List",
+      "correct": false
+    },
+    {
+      "text": "Array",
+      "correct": false
+    },
+    {
+      "text": "Map",
+      "correct": false
+    }
+  ],
+  "explanation": "A Set is a collection that contains no duplicate elements."
+}

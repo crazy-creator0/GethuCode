@@ -1,0 +1,29 @@
+{
+  "id": "java-kc-c6",
+  "track": "java",
+  "type": "mcq",
+  "title": "Knowledge Check (Chapter 6)",
+  "concepts": [
+    "knowledge-check"
+  ],
+  "prompt": "What is the return type of a method that returns nothing?",
+  "options": [
+    {
+      "text": "void",
+      "correct": true
+    },
+    {
+      "text": "null",
+      "correct": false
+    },
+    {
+      "text": "empty",
+      "correct": false
+    },
+    {
+      "text": "None",
+      "correct": false
+    }
+  ],
+  "explanation": "The 'void' keyword indicates that a method does not return a value."
+}

@@ -1,0 +1,18 @@
+{
+  "id": "php-16-file-explorer",
+  "track": "php",
+  "type": "code",
+  "title": "File Explorer**",
+  "concepts": [
+    "basics"
+  ],
+  "prompt": "Write a function that takes a directory path, lists all `.txt` files with `glob()`, and returns their sizes.",
+  "setup": "<?php\n// Your code here\n?>",
+  "solution": "<?php\n// Your code here\n?>",
+  "tests": [
+    {
+      "test": "expect(result.stdout).toContain('<?php\n$dataDir = __DIR__ . \\'/data\\';\nif (!is_dir($dataDir)) {\n    mkdir($dataDir);\n}\n$file = $dataDir . \\'/notes.txt\\';\nfile_put_contents($file, \"Hello from PHP Lab\");\n$content = file_get_contents($file);')",
+      "message": "Output must match expected"
+    }
+  ]
+}

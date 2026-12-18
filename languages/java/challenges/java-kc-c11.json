@@ -1,0 +1,29 @@
+{
+  "id": "java-kc-c11",
+  "track": "java",
+  "type": "mcq",
+  "title": "Knowledge Check (Chapter 11)",
+  "concepts": [
+    "knowledge-check"
+  ],
+  "prompt": "What is a Java Record?",
+  "options": [
+    {
+      "text": "A transparent carrier for immutable data",
+      "correct": true
+    },
+    {
+      "text": "A database connection object",
+      "correct": false
+    },
+    {
+      "text": "A type of exception",
+      "correct": false
+    },
+    {
+      "text": "A file I/O class",
+      "correct": false
+    }
+  ],
+  "explanation": "Records provide a compact syntax for declaring classes which are transparent carriers for immutable data."
+}

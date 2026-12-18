@@ -1,0 +1,34 @@
+{
+  "id": "python-kc-c3",
+  "track": "python-pt1",
+  "type": "mcq",
+  "difficulty": "easy",
+  "concepts": [
+    "lists",
+    "dicts",
+    "sets",
+    "data-structures"
+  ],
+  "title": "Chapter 3 Knowledge Check \u2014 Lists, Dicts & Sets",
+  "whyMatters": "Python's built-in data structures are its most used feature \u2014 choosing the right one determines both correctness and performance.",
+  "prompt": "Which of the following best describes the key difference between a `list` and a `set` in Python?",
+  "options": [
+    {
+      "text": "A set stores unique elements with no guaranteed order; a list allows duplicates and preserves insertion order",
+      "correct": true
+    },
+    {
+      "text": "A set is faster to index by position than a list",
+      "correct": false
+    },
+    {
+      "text": "A list can only hold strings; a set can hold any type",
+      "correct": false
+    },
+    {
+      "text": "There is no practical difference \u2014 both allow O(1) membership testing",
+      "correct": false
+    }
+  ],
+  "explanation": "A `set` is an unordered collection of unique elements \u2014 adding a duplicate is silently ignored. A `list` is ordered (preserves insertion order) and allows duplicates. Membership testing (`x in s`) is O(1) for a `set` (hash-based) but O(n) for a `list` (linear scan), which is a key performance difference."
+}

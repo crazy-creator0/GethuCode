@@ -1,0 +1,34 @@
+{
+  "id": "python-kc-c14",
+  "track": "python-pt4",
+  "type": "mcq",
+  "difficulty": "medium",
+  "concepts": [
+    "security",
+    "sql-injection",
+    "cors",
+    "secrets"
+  ],
+  "title": "Chapter 14 Knowledge Check \u2014 Security & Best Practices",
+  "whyMatters": "Security must be baked in, not bolted on. Mismanaging secrets or misconfiguring CORS are common vulnerabilities that expose user data.",
+  "prompt": "Which of the following is the standard, secure way to handle API keys and database passwords in a Python application?",
+  "options": [
+    {
+      "text": "Load them from environment variables (e.g., using `os.environ` or a `.env` file) so they are injected at runtime and never committed to version control",
+      "correct": true
+    },
+    {
+      "text": "Store them in a `config.py` file and add it to version control so all developers have access",
+      "correct": false
+    },
+    {
+      "text": "Hardcode them directly into the database connection string if the repository is private",
+      "correct": false
+    },
+    {
+      "text": "Encrypt them using a custom cipher and store the ciphertext in the source code",
+      "correct": false
+    }
+  ],
+  "explanation": "Secrets like API keys, database passwords, and JWT signing keys should never be committed to source control (even private repos). The industry standard (12-Factor App methodology) is to provide secrets via Environment Variables. Tools like `python-dotenv` allow local development with a `.env` file (which is added to `.gitignore`), while production environments inject the variables securely."
+}

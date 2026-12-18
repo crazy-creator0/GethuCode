@@ -1,0 +1,23 @@
+GethuCode learning content
+Copyright 2026 Dhileep (crazy-creator0, Crazy Creators)
+
+The learning content in this repository is licensed under the
+Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International
+License (CC BY-NC-SA 4.0):
+https://creativecommons.org/licenses/by-nc-sa/4.0/
+Full legal text: https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode
+
+"Learning content" means:
+  - everything under lessons/
+  - everything under languages/ (lessons, challenge JSON files, meta files,
+    and the Python animation page)
+  - the built-in challenges in js/data/challenges.js and js/data/capstone.js
+
+You may share and adapt this content for non-commercial purposes, as long as
+you give credit to GethuCode, link to the license, say if you changed it, and
+share your changes under the same license. Commercial use (for example,
+selling courses or subscriptions built on this content) needs written
+permission from the copyright holder.
+
+All other files are source code, licensed under the Apache License 2.0
+(see LICENSE).

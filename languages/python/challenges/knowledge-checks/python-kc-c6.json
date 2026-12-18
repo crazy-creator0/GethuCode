@@ -1,0 +1,34 @@
+{
+  "id": "python-kc-c6",
+  "track": "python-pt2",
+  "type": "mcq",
+  "difficulty": "medium",
+  "concepts": [
+    "classes",
+    "oop",
+    "inheritance",
+    "dunder-methods"
+  ],
+  "title": "Chapter 6 Knowledge Check \u2014 Classes & OOP",
+  "whyMatters": "OOP in Python gives you reusable, composable models. Dunder methods make your objects behave like built-in types.",
+  "prompt": "What does the `__str__` method control in a Python class?",
+  "options": [
+    {
+      "text": "The human-readable string returned by `str(obj)` and `print(obj)`",
+      "correct": true
+    },
+    {
+      "text": "The unique identifier used by dictionaries as a hash key",
+      "correct": false
+    },
+    {
+      "text": "The string used to reconstruct the object with `eval()`",
+      "correct": false
+    },
+    {
+      "text": "The name of the class attribute that holds the object's state",
+      "correct": false
+    }
+  ],
+  "explanation": "`__str__` is called by `str(obj)` and implicitly by `print(obj)` \u2014 it should return a human-readable string. `__repr__` (not `__str__`) is the developer-facing representation intended to be unambiguous and, ideally, eval-able. `__hash__` controls dictionary hashing. Implementing `__str__` makes your objects print meaningfully instead of `<ClassName object at 0x...>`."
+}

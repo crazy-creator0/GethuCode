@@ -1,0 +1,18 @@
+{
+  "id": "php-17-sqlite-studio",
+  "track": "php",
+  "type": "code",
+  "title": "SQLite Studio**",
+  "concepts": [
+    "basics"
+  ],
+  "prompt": "Create a table, insert 3 rows, query them back, format as ASCII table.",
+  "setup": "<?php\n// Your code here\n?>",
+  "solution": "<?php\n// Your code here\n?>",
+  "tests": [
+    {
+      "test": "expect(result.stdout).toContain('<?php\n$pdo = new PDO(\\'sqlite:gallery.db\\');\n$pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);\n\n$pdo->exec(\"CREATE TABLE IF NOT EXISTS canvases (\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\n    title TEXT,\n    content TEXT\n)\");\n\n$stmt = $pdo->prepare(\"INSERT INTO canvases (title, content) VALUES (?, ?)\");\n$stmt->execute([\"My Art\", \"*** PHP ***\"]);')",
+      "message": "Output must match expected"
+    }
+  ]
+}

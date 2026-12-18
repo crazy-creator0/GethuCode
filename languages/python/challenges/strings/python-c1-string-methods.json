@@ -1,0 +1,53 @@
+{
+  "id": "python-c1-string-methods",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "strings",
+    "method-chaining",
+    "string-methods"
+  ],
+  "title": "String Alchemist",
+  "whyMatters": "Method chaining is the Pythonic way to build data pipelines. Production code chains 5-10 transformations daily \u2014 parsing, cleaning, formatting.",
+  "prompt": "Write a function `string_alchemy(s)` that takes a string and returns it transformed by chaining at least 4 string methods. The transformation must: strip whitespace, convert to uppercase, replace all spaces with underscores, and center the result in a field of 30 characters using '=' as the fill character. Chain all methods in one expression.",
+  "functionSignature": "def string_alchemy(s: str) -> str:",
+  "starterCode": "def string_alchemy(s: str) -> str:\n    # Chain at least 4 string methods in one expression\n    pass",
+  "testCases": [
+    {
+      "input": [
+        "  hello world  "
+      ],
+      "expected": "=======HELLO_WORLD========",
+      "description": "transforms standard string"
+    },
+    {
+      "input": [
+        "python"
+      ],
+      "expected": "============PYTHON============",
+      "description": "transforms single word"
+    },
+    {
+      "input": [
+        "  a b c  "
+      ],
+      "expected": "============A_B_C============",
+      "description": "transforms short string with spaces"
+    },
+    {
+      "input": [
+        ""
+      ],
+      "expected": "==============================",
+      "description": "handles empty string"
+    }
+  ],
+  "solutionCode": "def string_alchemy(s: str) -> str:\n    return s.strip().upper().replace(' ', '_').center(30, '=')",
+  "hints": [
+    "Chain: .strip() first, then .upper(), then .replace(), then .center()",
+    ".center(30, '=') pads left and right with = to make the total length 30",
+    "The chain reads left to right: each method transforms the result of the previous one"
+  ],
+  "explanation": "Method chaining works because each string method returns a new string. `s.strip()` returns \"hello world\", `.upper()` makes it \"HELLO WORLD\", `.replace(' ', '_')` gives \"HELLO_WORLD\", then `.center(30, '=')` pads to 30 chars."
+}

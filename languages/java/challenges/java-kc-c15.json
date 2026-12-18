@@ -1,0 +1,29 @@
+{
+  "id": "java-kc-c15",
+  "track": "java",
+  "type": "mcq",
+  "title": "Knowledge Check (Chapter 15)",
+  "concepts": [
+    "knowledge-check"
+  ],
+  "prompt": "What is the scope of a lambda expression's captured variables?",
+  "options": [
+    {
+      "text": "Effectively final",
+      "correct": true
+    },
+    {
+      "text": "Mutable",
+      "correct": false
+    },
+    {
+      "text": "Global",
+      "correct": false
+    },
+    {
+      "text": "Private",
+      "correct": false
+    }
+  ],
+  "explanation": "Local variables referenced from a lambda expression must be final or effectively final."
+}

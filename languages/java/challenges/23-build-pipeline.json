@@ -1,0 +1,18 @@
+{
+  "id": "java-23-build-pipeline",
+  "track": "java",
+  "type": "code",
+  "title": "Build Pipeline**",
+  "concepts": [
+    "basics"
+  ],
+  "prompt": "Package the Canvas API into a runnable JAR and start it with `java -jar`.",
+  "setup": "public class Main {\n    public static void main(String[] args) {\n        // Your code here\n    }\n}",
+  "solution": "public class Main {\n    public static void main(String[] args) {\n        // Your code here\n    }\n}",
+  "tests": [
+    {
+      "test": "expect(result.stdout).toContain('mvn clean package        # compile, test, produce target/app.jar\nmvn spring-boot:run       # run directly without packaging\njava -jar target/app.jar  # run the packaged JAR')",
+      "message": "Output must match expected"
+    }
+  ]
+}

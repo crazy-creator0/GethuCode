@@ -1,0 +1,23 @@
+{
+  "id": "python-univ-poly-03",
+  "track": "polyglot",
+  "lang": "python",
+  "type": "code",
+  "difficulty": "hard",
+  "concepts": ["polyglot", "python", "async", "concurrency"],
+  "title": "Async Fetch Pattern",
+  "prompt": "Write an async function `fetch_all(urls, max_concurrent)` that takes a list of URLs and a concurrency limit. Use `asyncio.Semaphore` to limit concurrent fetches. Use `aiohttp.ClientSession` to make GET requests. Return a list of (url, status_code) tuples. Only simulate with `asyncio.sleep(0.1)` and return 200 for all (since we can't actually make HTTP calls in tests).",
+  "functionSignature": "async def fetch_all(urls: list[str], max_concurrent: int) -> list[tuple[str, int]]:",
+  "starterCode": "import asyncio\nimport aiohttp\n\nasync def fetch_all(urls: list[str], max_concurrent: int) -> list[tuple[str, int]]:\n    # Use Semaphore to limit concurrency\n    pass",
+  "testCases": [
+    {"input": [["http://example.com/a","http://example.com/b"], 2], "expected": [["http://example.com/a",200],["http://example.com/b",200]], "description": "fetches two URLs concurrently"},
+    {"input": [["http://example.com/a"], 1], "expected": [["http://example.com/a",200]], "description": "single URL"}
+  ],
+  "solutionCode": "import asyncio\nimport aiohttp\n\nasync def fetch_all(urls: list[str], max_concurrent: int) -> list[tuple[str, int]]:\n    sem = asyncio.Semaphore(max_concurrent)\n    async def fetch_one(url):\n        async with sem:\n            async with aiohttp.ClientSession() as session:\n                async with session.get(url) as resp:\n                    return (url, resp.status)\n    tasks = [fetch_one(url) for url in urls]\n    return await asyncio.gather(*tasks)",
+  "hints": [
+    "asyncio.Semaphore(max_concurrent) limits how many coroutines enter the critical section",
+    "asyncio.gather(*tasks) runs all coroutines concurrently and returns results in order",
+    "The 'async with' context manager handles both the semaphore and the HTTP session"
+  ],
+  "explanation": "async/await with Semaphore is the standard pattern for rate-limited concurrent I/O across Python, JS/Node, Rust, Go, and Kotlin. Semaphore acts as a concurrency throttle."
+}

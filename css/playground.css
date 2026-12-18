@@ -1,0 +1,96 @@
+/* ============ PLAYGROUND (CODE LAB) ============ */
+.playground-wrap {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+.playground-header {
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.playground-title {
+  font-size: 20px;
+  font-weight: 700;
+  margin: 0;
+}
+.playground-subtitle {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin: 4px 0 0;
+}
+.playground-layout {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  gap: 0;
+}
+.playground-editor-pane {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid var(--border);
+  min-width: 0;
+}
+.playground-preview-pane {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.playground-tabs {
+  display: flex;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.playground-tab {
+  padding: 8px 18px;
+  font-size: 12px;
+  font-weight: 600;
+  background: none;
+  border: none;
+  color: var(--text-dim);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: color .15s, border-color .15s;
+}
+.playground-tab:hover { color: var(--text); }
+.playground-tab.active {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+.playground-editor-area {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+}
+.playground-textarea {
+  flex: 1;
+  border: none;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 13px;
+  padding: 14px;
+  resize: none;
+  outline: none;
+  tab-size: 2;
+  line-height: 1.5;
+}
+.playground-preview-header {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 8px 14px;
+  background: var(--surface);
+  color: var(--text-dim);
+  border-bottom: 1px solid var(--border);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  flex-shrink: 0;
+}
+.playground-iframe {
+  flex: 1;
+  border: none;
+  background: #fff;
+  min-height: 0;
+}

@@ -1,0 +1,61 @@
+{
+  "id": "python-c7-annotate",
+  "track": "python-pt2",
+  "type": "code",
+  "difficulty": "easy-medium",
+  "concepts": [
+    "type-hints",
+    "typing",
+    "annotations"
+  ],
+  "title": "Type Annotator",
+  "whyMatters": "Type hints transform Python into a statically-checkable language. mypy catches entire categories of bugs before they reach production.",
+  "prompt": "Add type hints to this function (rewrite it with annotations): take a list of strings and return a dict mapping each string to its length. Write the function as `word_lengths(words: list[str]) -> dict[str, int]`.",
+  "functionSignature": "def word_lengths(words: list[str]) -> dict[str, int]:",
+  "starterCode": "def word_lengths(words):\n    # Add type hints: words is list[str], return is dict[str, int]\n    return {w: len(w) for w in words}",
+  "testCases": [
+    {
+      "input": [
+        [
+          "hello",
+          "world",
+          "!"
+        ]
+      ],
+      "expected": {
+        "hello": 5,
+        "world": 5,
+        "!": 1
+      },
+      "description": "basic lengths"
+    },
+    {
+      "input": [
+        []
+      ],
+      "expected": {},
+      "description": "empty list"
+    },
+    {
+      "input": [
+        [
+          "a",
+          "ab",
+          "abc"
+        ]
+      ],
+      "expected": {
+        "a": 1,
+        "ab": 2,
+        "abc": 3
+      },
+      "description": "increasing lengths"
+    }
+  ],
+  "solutionCode": "def word_lengths(words: list[str]) -> dict[str, int]:\n    return {w: len(w) for w in words}",
+  "hints": [
+    "Import list and dict from typing, or use built-in generics (Python 3.9+)",
+    "Parameter: words is list[str]. Return type: dict[str, int]"
+  ],
+  "explanation": "Type hints document what types a function expects and returns. `list[str]` means a list where every element is a string. `dict[str, int]` means a dict with string keys and integer values. Tools like mypy and pyright statically verify these constraints."
+}

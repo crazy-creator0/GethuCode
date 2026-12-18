@@ -1,0 +1,18 @@
+{
+  "id": "java-27-probe-builder",
+  "track": "java",
+  "type": "code",
+  "title": "Probe Builder**",
+  "concepts": [
+    "basics"
+  ],
+  "prompt": "Add a custom `HealthIndicator` that checks Redis connectivity and contributes to the overall readiness status.",
+  "setup": "public class Main {\n    public static void main(String[] args) {\n        // Your code here\n    }\n}",
+  "solution": "public class Main {\n    public static void main(String[] args) {\n        // Your code here\n    }\n}",
+  "tests": [
+    {
+      "test": "expect(result.stdout).toContain('management:\n  endpoint:\n    health:\n      probes:\n        enabled: true\n  health:\n    readinessstate:\n      enabled: true')",
+      "message": "Output must match expected"
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+import { defineConfig } from 'vite';
+import fs from 'node:fs';
+import path from 'node:path';
+
+/**
+ * Lessons are Markdown files fetched at runtime (see js/data/lessons.js), so Vite
+ * never bundles them. Copy every file lessons.js points to into dist/, otherwise
+ * the production site (GitHub Pages, Docker) shows "Failed to load lesson".
+ */
+function copyLessons() {
+  return {
+    name: 'copy-runtime-files',
+    apply: 'build',
+    closeBundle() {
+      const src = fs.readFileSync(path.resolve('js/data/lessons.js'), 'utf8');
+      const lessonFiles = [...src.matchAll(/path:\s*'([^']+\.md)'/g)].map(m => m[1]);
+      // Other files the app loads at runtime by URL (not via import).
+      const extras = ['sw.js', 'languages/python/lesson/animlab_designs.html'];
+      const files = [...new Set([...lessonFiles, ...extras])];
+      let copied = 0;
+      for (const rel of files) {
+        const from = path.resolve(rel);
+        if (!fs.existsSync(from)) {
+          this.warn('runtime file missing: ' + rel);
+          continue;
+        }
+        const to = path.resolve('dist', rel);
+        fs.mkdirSync(path.dirname(to), { recursive: true });
+        fs.copyFileSync(from, to);
+        copied++;
+      }
+      console.log('[copy-runtime-files] copied ' + copied + ' of ' + files.length + ' runtime files (lessons, sw.js, animlab)');
+    }
+  };
+}
+
+export default defineConfig({
+  base: './',
+  plugins: [copyLessons()],
+  build: {
+    outDir: 'dist',
+    sourcemap: 'hidden',
+    minify: 'esbuild',
+    target: 'es2020',
+    cssCodeSplit: true,
+    chunkSizeWarningLimit: 300,
+    rollupOptions: {
+      input: {
+        main: './index.html',
+        app: './app.html'
+      }
+    }
+  },
+  server: {
+    port: 5173,
+    open: !process.env.CI && !process.env.NO_OPEN,
+    headers: {
+      'X-Content-Type-Options': 'nosniff',
+      'X-Frame-Options': 'DENY',
+      'Referrer-Policy': 'strict-origin-when-cross-origin',
+    },
+  },
+});

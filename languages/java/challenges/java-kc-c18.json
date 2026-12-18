@@ -1,0 +1,29 @@
+{
+  "id": "java-kc-c18",
+  "track": "java",
+  "type": "mcq",
+  "title": "Knowledge Check (Chapter 18)",
+  "concepts": [
+    "knowledge-check"
+  ],
+  "prompt": "Which class is used in modern Java for Path manipulation?",
+  "options": [
+    {
+      "text": "java.nio.file.Path",
+      "correct": true
+    },
+    {
+      "text": "java.io.File",
+      "correct": false
+    },
+    {
+      "text": "java.lang.Path",
+      "correct": false
+    },
+    {
+      "text": "java.util.File",
+      "correct": false
+    }
+  ],
+  "explanation": "java.nio.file.Path is the modern interface for representing file system paths."
+}

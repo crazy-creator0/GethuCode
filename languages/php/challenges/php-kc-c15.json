@@ -1,0 +1,29 @@
+{
+  "id": "php-kc-c15",
+  "track": "php",
+  "type": "mcq",
+  "title": "Knowledge Check (Chapter 15)",
+  "concepts": [
+    "knowledge-check"
+  ],
+  "prompt": "What is Composer in the PHP ecosystem?",
+  "options": [
+    {
+      "text": "A dependency manager",
+      "correct": true
+    },
+    {
+      "text": "A built-in web server",
+      "correct": false
+    },
+    {
+      "text": "A framework",
+      "correct": false
+    },
+    {
+      "text": "An ORM",
+      "correct": false
+    }
+  ],
+  "explanation": "Composer is a tool for dependency management in PHP, similar to npm for Node."
+}

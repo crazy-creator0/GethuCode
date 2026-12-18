@@ -1,0 +1,34 @@
+{
+  "id": "python-kc-c9",
+  "track": "python-pt2",
+  "type": "mcq",
+  "difficulty": "medium",
+  "concepts": [
+    "pathlib",
+    "file-io",
+    "csv",
+    "json"
+  ],
+  "title": "Chapter 9 Knowledge Check \u2014 File I/O & Pathlib",
+  "whyMatters": "Reading and writing files safely and portably is a day-one backend skill. `pathlib` makes path manipulation readable and cross-platform.",
+  "prompt": "Which `pathlib` expression correctly builds the path `./data/output/report.csv` relative to the current working directory?",
+  "options": [
+    {
+      "text": "`Path('data') / 'output' / 'report.csv'`",
+      "correct": true
+    },
+    {
+      "text": "`Path('data') + 'output' + 'report.csv'`",
+      "correct": false
+    },
+    {
+      "text": "`Path.join('data', 'output', 'report.csv')`",
+      "correct": false
+    },
+    {
+      "text": "`Path('data/output').append('report.csv')`",
+      "correct": false
+    }
+  ],
+  "explanation": "`pathlib.Path` overloads the `/` operator for path joining \u2014 it's readable, cross-platform (uses `\\` on Windows automatically), and returns a new `Path` object. The `+` operator is not defined for Path. `os.path.join()` exists but is not a Path method. `Path.join` is not a real method. The `/` pattern is the idiomatic modern Python way to build paths."
+}

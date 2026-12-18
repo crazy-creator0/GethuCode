@@ -1,0 +1,585 @@
+import { LANGUAGES, TRACKS, TIER_LABELS } from '../data/constants.js';
+import { escHtml } from '../utils/dom.js';
+import { trapFocus, releaseFocus } from '../utils/focus.js';
+import { VIEW } from '../engine/view-state.js';
+import { STATE } from '../engine/app-context.js';
+import { saveProgress } from '../engine/state.js';
+import { isChallengePassed, trackStats, isCapstoneUnlocked,
+         trackChallenges, isUnlocked, getNextTracks,
+         scheduleKnowledgeCheck, getKnowledgeCheckStats, isKnowledgeCheckComplete } from '../engine/core.js';
+import { renderCapstone } from './capstone.js';
+import { renderLesson, buildPythonPreview } from './reader.js';
+import { renderChallenge } from './challenge.js';
+import { openCodeLab, isCodeLabComplete } from './codelab.js';
+import { renderApp } from './layout.js';
+
+function langMeta(id){
+  return LANGUAGES.find(l => l.id === id) || LANGUAGES[0];
+}
+
+function renderEmptyState(){
+  const div = document.createElement('div');
+  div.className = 'empty-state';
+  const hasStarted = STATE.progress && Object.keys(STATE.progress).length > 0;
+  
+  if (!hasStarted) {
+    div.innerHTML =
+      '<div class="welcome-hero">' +
+        '<div class="welcome-glyph">&gt;_</div>' +
+        '<h1 class="welcome-title">GethuCode</h1>' +
+        '<p class="welcome-sub">Your journey from zero to full-stack production developer</p>' +
+        '<div class="welcome-path">' +
+          '<span class="welcome-step active">HTML</span><span class="welcome-arrow">→</span>' +
+          '<span class="welcome-step">CSS</span><span class="welcome-arrow">→</span>' +
+          '<span class="welcome-step">JS</span><span class="welcome-arrow">→</span>' +
+          '<span class="welcome-step">TS</span><span class="welcome-arrow">→</span>' +
+          '<span class="welcome-step">React</span>' +
+        '</div>' +
+      '</div>' +
+      '<div class="welcome-sections">' +
+        '<div class="welcome-card">' +
+          '<div class="welcome-card-icon">📖</div>' +
+          '<h2 class="welcome-card-title">Interactive Tutorials</h2>' +
+          '<p>Read, edit live code, and watch it render in real-time. Each chapter has knowledge checks.</p>' +
+        '</div>' +
+        '<div class="welcome-card">' +
+          '<div class="welcome-card-icon">⚡</div>' +
+          '<h2 class="welcome-card-title">Code Challenges</h2>' +
+          '<p>200+ coding challenges, auto-graded in your browser (JavaScript, CSS and real Python). Spot the bug, write the function, pass the test.</p>' +
+        '</div>' +
+        '<div class="welcome-card">' +
+          '<div class="welcome-card-icon">🎯</div>' +
+          '<h2 class="welcome-card-title">Capstone Audit</h2>' +
+          '<p>Find 8 planted vulnerabilities across 4 real-world code files. Graduate only when you find them all.</p>' +
+        '</div>' +
+      '</div>' +
+      '<div class="welcome-first-code">' +
+        '<h2 class="welcome-section-title">Write your <em>first</em> line of HTML</h2>' +
+        '<p>Type in the box below. It renders instantly in the preview.</p>' +
+        '<div class="first-code-layout">' +
+          '<div class="first-code-editor">' +
+            '<div class="first-code-header">index.html</div>' +
+            '<textarea id="firstCodeTextarea" class="first-code-textarea" spellcheck="false">&lt;h1&gt;Hello, World!&lt;/h1&gt;</textarea>' +
+          '</div>' +
+          '<div class="first-code-preview">' +
+            '<div class="first-code-header">Live Preview</div>' +
+            '<iframe class="first-code-output" id="firstCodeOutput" title="Live preview" sandbox="" style="width:100%;border:0;background:#fff;min-height:140px"></iframe>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="welcome-actions">' +
+        '<button class="btn primary welcome-start-btn" id="startJourneyBtn">Start Learning Journey →</button>' +
+      '</div>';
+    setTimeout(function(){
+      const ta = document.getElementById('firstCodeTextarea');
+      const output = document.getElementById('firstCodeOutput');
+      if (ta && output) {
+        // Render the learner's HTML for real (it used to show the raw tags). sandbox="" blocks scripts.
+        const render = function() {
+          output.srcdoc = '<!DOCTYPE html><html><body style="font-family:system-ui,sans-serif;margin:12px;color:#111">' + ta.value + '</body></html>';
+        };
+        render();
+        ta.oninput = render;
+        ta.onkeydown = function(e) {
+          if (e.key === 'Tab') {
+            e.preventDefault();
+            const start = ta.selectionStart, end = ta.selectionEnd;
+            ta.value = ta.value.substring(0, start) + '  ' + ta.value.substring(end);
+            ta.selectionStart = ta.selectionEnd = start + 2;
+            render();
+          }
+        };
+      }
+      const btn = document.getElementById('startJourneyBtn');
+      if(btn) btn.onclick = function(){ 
+        VIEW.lessonId = 'html'; 
+        VIEW.trackId = null; 
+        VIEW.challengeId = null; 
+        renderApp(); 
+      };
+    }, 0);
+    return div;
+  }
+  
+  const next = getNextTracks(STATE);
+  let nextHtml = '';
+  if (next.length > 0){
+    nextHtml = '<div class="sub" style="margin-top:14px;font-weight:600;color:var(--text-muted);">Available to start:</div>';
+    next.forEach(function(t){
+      nextHtml += '<div class="tree-track" style="display:inline-flex;margin:4px;padding:6px 14px;cursor:pointer;" data-track="' + t.id + '" role="button" tabindex="0">' + escHtml(t.name) + '</div>';
+    });
+  }
+  div.innerHTML = '<div class="glyph">&gt;_</div><div>Pick a track from the sidebar to start solving.</div>' + nextHtml;
+  if (next.length > 0){
+    setTimeout(function(){
+      div.querySelectorAll('[data-track]').forEach(function(el){
+        function pickTrack() { VIEW.trackId = el.dataset.track; renderApp(); }
+        el.onclick = pickTrack;
+        el.onkeydown = function(e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pickTrack(); } };
+      });
+    }, 0);
+  }
+  return div;
+}
+
+function renderLockedState(track){
+  const lsDiv = document.createElement('div');
+  lsDiv.className = 'locked-state';
+  const depNames = track.deps.map(function(id){ const t = TRACKS.find(function(x){return x.id===id;}); return t ? t.name : id; }).join(', ');
+  lsDiv.innerHTML = '<div class="glyph">🔒</div><div>' + escHtml(track.name) + ' unlocks after you complete: ' + escHtml(depNames) + '</div>';
+  return lsDiv;
+}
+
+function renderComingSoon(track){
+  const soonDiv = document.createElement('div');
+  soonDiv.className = 'empty-state';
+  soonDiv.innerHTML = '<div class="glyph">…</div><div>' + escHtml(track.name) + ' challenges are being written — check back in a later build pass.</div>';
+  return soonDiv;
+}
+
+function renderConnectivityBanner(track) {
+  const ctx = track.context;
+  if (!ctx) return null;
+
+  const banner = document.createElement('div');
+  banner.className = 'connectivity-banner';
+
+  const tierLabel = TIER_LABELS[track.tier] || ('Tier ' + track.tier);
+
+  banner.innerHTML =
+    '<div class="conn-tier-label">' + escHtml(tierLabel) + '</div>' +
+    '<div class="conn-analogy">' + escHtml(ctx.analogy) + '</div>' +
+    '<div class="conn-grid">' +
+      '<div class="conn-item">' +
+        '<div class="conn-item-head"><span class="conn-icon">🤔</span> Why now?</div>' +
+        '<div class="conn-item-body">' + escHtml(ctx.why) + '</div>' +
+      '</div>' +
+      '<div class="conn-item">' +
+        '<div class="conn-item-head"><span class="conn-icon">🔗</span> How it connects</div>' +
+        '<div class="conn-item-body">' + escHtml(ctx.connects) + '</div>' +
+      '</div>' +
+      '<div class="conn-item">' +
+        '<div class="conn-item-head"><span class="conn-icon">➡️</span> What comes next</div>' +
+        '<div class="conn-item-body">' + escHtml(ctx.leadsTo) + '</div>' +
+      '</div>' +
+      '<div class="conn-item conn-realworld">' +
+        '<div class="conn-item-head"><span class="conn-icon">🌍</span> Real-world use</div>' +
+        '<div class="conn-item-body">' + escHtml(ctx.realWorld) + '</div>' +
+      '</div>' +
+    '</div>';
+
+  return banner;
+}
+
+function renderBackendBridge(track, onContinue) {
+  const overlay = document.createElement('div');
+  overlay.className = 'backend-bridge-overlay';
+
+  overlay.innerHTML =
+    '<div class="backend-bridge-card">' +
+      '<div class="bridge-emoji">🍳</div>' +
+      '<h2 class="bridge-title">Welcome to the Backend</h2>' +
+      '<p class="bridge-subtitle">You\'ve mastered the frontend — the part users <em>see</em>.<br>Now you\'re entering the backend — the part that <em>works</em>.</p>' +
+      '<div class="bridge-model">' +
+        '<div class="bridge-layer bridge-frontend">' +
+          '<span class="bridge-layer-icon">🖥</span>' +
+          '<div><strong>Frontend (you just built this)</strong><br><span class="bridge-layer-desc">React / Vue / Angular — runs in the browser, shows data</span></div>' +
+        '</div>' +
+        '<div class="bridge-arrow">↕ HTTP Requests &amp; Responses</div>' +
+        '<div class="bridge-layer bridge-backend">' +
+          '<span class="bridge-layer-icon">⚙️</span>' +
+          '<div><strong>Backend (you\'re here now)</strong><br><span class="bridge-layer-desc">Node.js / Python / Go — runs on a server, processes logic</span></div>' +
+        '</div>' +
+        '<div class="bridge-arrow">↕ SQL Queries</div>' +
+        '<div class="bridge-layer bridge-db">' +
+          '<span class="bridge-layer-icon">🗄</span>' +
+          '<div><strong>Database (SQL)</strong><br><span class="bridge-layer-desc">PostgreSQL / MySQL — stores data permanently</span></div>' +
+        '</div>' +
+      '</div>' +
+      '<p class="bridge-note">💡 The same JavaScript you already know powers Node.js — you\'re in familiar territory.</p>' +
+      '<button class="btn primary bridge-btn" id="bridgeContinueBtn">I understand — let\'s go ➡</button>' +
+    '</div>';
+
+  trapFocus(overlay);
+
+  const btn = overlay.querySelector('#bridgeContinueBtn');
+  if (btn) btn.onclick = function() {
+    releaseFocus();
+    overlay.remove();
+    if (onContinue) onContinue();
+  };
+
+  return overlay;
+}
+
+var trackCodeLabMap = {
+  'html': 'hamburger-menu',
+  'jscore': 'custom-promise-all'
+};
+
+var codelabNames = {
+  'hamburger-menu': 'Hamburger Menu',
+  'custom-promise-all': 'Custom Promise.all()'
+};
+
+var codelabDescs = {
+  'hamburger-menu': 'Build a responsive hamburger menu with semantic HTML and ARIA accessibility attributes.',
+  'custom-promise-all': 'Implement Promise.all() from scratch to understand async coordination.'
+};
+
+function renderTrackOverview(track, chs) {
+  const div = document.createElement('div');
+  div.className = 'track-overview';
+
+  // ── Backend Bridge: show once when learner first opens a Tier 3 track
+  if (track.tier === 3) {
+    const bridgeKey = '_bridge_seen_' + track.tier;
+    if (!STATE[bridgeKey]) {
+      STATE[bridgeKey] = true;
+      saveProgress(STATE);
+      setTimeout(function() {
+        const bridge = renderBackendBridge(track, function() { /* already dismissed */ });
+        document.body.appendChild(bridge);
+      }, 120);
+    }
+  }
+
+  // ── Connectivity banner
+  const banner = renderConnectivityBanner(track);
+  if (banner) div.appendChild(banner);
+
+  // ── Language-specific badge for universal tracks
+  var langPref = STATE.langPref;
+  var isUniversal = ['polyglot-survey','sql','testing','devops','security'].indexOf(track.id) !== -1;
+  var langNote = '';
+  if (isUniversal && langPref && chs.length > 0 && chs[0].lang) {
+    var lm = langMeta(langPref);
+    langNote = '<span class="ch-lang-badge" style="background:' + lm.color + ';font-size:10px;padding:2px 8px;">' + escHtml(lm.label) + '-specific</span>';
+  }
+
+  // ── Challenge list
+  const listWrap = document.createElement('div');
+  listWrap.className = 'track-challenge-list';
+
+  const listHeader = document.createElement('div');
+  listHeader.className = 'track-challenge-list-header';
+  const st = trackStats(STATE, track.id);
+  listHeader.innerHTML =
+    '<span>📋 Challenges' + langNote + '</span>' +
+    '<span class="track-challenge-progress">' + st.passed + ' / ' + st.total + ' solved</span>';
+  listWrap.appendChild(listHeader);
+
+  const listItems = document.createElement('div');
+  listItems.style.cssText = 'display:flex; flex-direction:column; gap:6px;';
+
+  chs.forEach(function(c, idx) {
+    const passed = isChallengePassed(STATE, c.id);
+    const row = document.createElement('div');
+    row.className = 'tree-track ch-row' + (passed ? ' ch-row-done' : '');
+    row.setAttribute('data-cid', c.id);
+    row.setAttribute('role', 'button');
+    row.setAttribute('tabindex', '0');
+    row.setAttribute('aria-label', c.title + (passed ? ' (passed)' : ''));
+    var langBadge = c.lang && c.lang !== 'javascript' && c.lang !== 'js' ? '<span class="ch-lang-badge" style="background:' + (langMeta(c.lang).color || 'var(--accent-dim)') + '">' + escHtml(c.lang.toUpperCase()) + '</span>' : '';
+    row.innerHTML =
+      '<div style="display:flex;align-items:center;gap:10px;">' +
+        '<span class="ch-num">' + (idx + 1) + '</span>' +
+        '<span style="font-weight:500;">' + escHtml(c.title) + '</span>' +
+        langBadge +
+      '</div>' +
+      '<span class="badge ' + (passed ? 'pass' : '') + '">' + (passed ? '✓ Passed' : c.difficulty || 'medium') + '</span>';
+    listItems.appendChild(row);
+  });
+
+  listWrap.appendChild(listItems);
+  div.appendChild(listWrap);
+
+  // ── Code Lab project (one per track)
+  var codelabId = trackCodeLabMap[track.id];
+  if (codelabId) {
+    var labWrap = document.createElement('div');
+    labWrap.className = 'codelab-track-section';
+    var done = isCodeLabComplete(codelabId);
+    labWrap.innerHTML =
+      '<div class="codelab-track-header">🔧 Code Lab — <strong>' + escHtml(codelabNames[codelabId] || codelabId) + '</strong></div>' +
+      '<div class="codelab-track-desc">' + escHtml(codelabDescs[codelabId] || 'Build a real project step by step') + '</div>' +
+      '<button class="codelab-track-btn" id="startCodelabBtn">' + (done ? '🔄 Review Project' : '▶ Start Project') + '</button>' +
+      (done ? '<span style="color:#4ade80;font-size:11px;margin-left:8px;">✓ Completed</span>' : '');
+    div.appendChild(labWrap);
+  }
+
+  // ── Practice Knowledge Check button ──────────────────────
+  var kcStats = getKnowledgeCheckStats(STATE, track.id);
+  var kcComplete = isKnowledgeCheckComplete(STATE, track.id);
+  var kcSection = document.createElement('div');
+  kcSection.style.cssText = 'margin-top:16px;padding:12px 16px;background:var(--surface2);border-radius:8px;border:1px solid var(--border);';
+  kcSection.innerHTML =
+    '<div style="font-weight:600;margin-bottom:4px;">📚 Knowledge Check</div>' +
+    '<div style="font-size:12px;color:var(--text-dim);">Reinforce your understanding with concept review questions' +
+      (kcStats.total > 0 ? ' (' + kcStats.passed + '/' + kcStats.total + ' passed)' : '') +
+    '</div>' +
+    '<div style="display:flex;gap:8px;align-items:center;margin-top:6px;">' +
+      '<button class="btn primary" id="practiceKcBtn" style="font-size:12px;padding:6px 14px;">' + (kcComplete ? '🔄 Review Questions' : '▶ Practice Knowledge Check') + '</button>' +
+      (kcComplete && kcStats.total > 0 ? '<span style="color:#4ade80;font-size:11px;">✅ Ready for Exam</span>' : '') +
+    '</div>';
+  div.appendChild(kcSection);
+
+  // ── Python Animation Summary ───────────────────────────────
+  if (track.id.startsWith('python-')) {
+    var summarySection = document.createElement('div');
+    summarySection.style.cssText = 'margin-top:16px;padding:12px 16px;background:var(--surface2);border-radius:8px;border:1px solid var(--accent);';
+    summarySection.innerHTML = 
+      '<div style="font-weight:600;margin-bottom:4px;color:var(--accent);">⚗️ Python Animation Summary</div>' +
+      '<div style="font-size:12px;color:var(--text-dim);">Review all chapters with interactive visual animations.</div>' +
+      '<div style="display:flex;gap:8px;align-items:center;margin-top:6px;">' +
+        '<a href="languages/python/lesson/animlab_designs.html" target="_blank" class="btn outline" style="font-size:12px;padding:6px 14px;text-decoration:none;">▶ View Summary</a>' +
+      '</div>';
+    div.appendChild(summarySection);
+  }
+
+  setTimeout(function() {
+    div.querySelectorAll('[data-cid]').forEach(function(el) {
+      function openChallenge() {
+        VIEW.challengeId = el.getAttribute('data-cid');
+        renderApp();
+      }
+      el.onclick = openChallenge;
+      el.onkeydown = function(e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          openChallenge();
+        }
+      };
+    });
+    var codelabBtn = document.getElementById('startCodelabBtn');
+    if (codelabBtn) {
+      codelabBtn.onclick = function() {
+        var id = trackCodeLabMap[track.id];
+        if (id) openCodeLab(id);
+      };
+    }
+    var practiceKcBtn = document.getElementById('practiceKcBtn');
+    if (practiceKcBtn) {
+      practiceKcBtn.onclick = function() {
+        scheduleKnowledgeCheck(STATE, track.id);
+        if (chs.length > 0) {
+          VIEW.challengeId = chs[0].id;
+        }
+        renderApp();
+      };
+    }
+  }, 0);
+
+  return div;
+}
+
+function renderPlayground() {
+  const wrap = document.createElement('div');
+  wrap.className = 'playground-wrap';
+
+  wrap.innerHTML =
+    '<div class="playground-header">' +
+      '<h2 class="playground-title">🔬 Code Lab</h2>' +
+      '<p class="playground-subtitle">Experiment with HTML, CSS, JavaScript, and Python. Results update live.</p>' +
+    '</div>' +
+    '<div class="playground-mode-toggle" style="margin-bottom:16px; display:flex; gap:12px;">' +
+      '<button id="pgModeWeb" class="playground-tab active" style="flex:1">Frontend Web</button>' +
+      '<button id="pgModePy" class="playground-tab" style="flex:1">Python (Visual REPL)</button>' +
+    '</div>' +
+    '<div class="playground-layout">' +
+      '<div class="playground-editor-pane">' +
+        '<div class="playground-tabs" id="pgWebTabs">' +
+          '<button class="playground-tab active" data-tab="html">HTML</button>' +
+          '<button class="playground-tab" data-tab="css">CSS</button>' +
+          '<button class="playground-tab" data-tab="js">JavaScript</button>' +
+        '</div>' +
+        '<div class="playground-tabs" id="pgPyTabs" style="display:none; justify-content:flex-end;">' +
+          '<button id="pgRunPyBtn" style="background:#a6e3a1; color:#11111b; border:none; border-radius:6px; padding:6px 16px; cursor:pointer; font-weight:bold; font-family:sans-serif;">▶ Run Code</button>' +
+        '</div>' +
+        '<div class="playground-editor-area">' +
+          '<textarea id="playgroundHtml" class="playground-textarea" spellcheck="false"><div class="card">\n  <h2>Hello from the Lab</h2>\n  <p>Edit this HTML, CSS, or JS to experiment.</p>\n  <button id="labBtn">Click me</button>\n</div></textarea>' +
+          '<textarea id="playgroundCss" class="playground-textarea" spellcheck="false" style="display:none">.card {\n  padding: 24px;\n  border-radius: 12px;\n  background: linear-gradient(135deg, #667eea, #764ba2);\n  color: white;\n  font-family: sans-serif;\n  max-width: 400px;\n}\nh2 { margin-top: 0; }\nbutton {\n  padding: 8px 20px;\n  border: none;\n  border-radius: 6px;\n  background: rgba(255,255,255,0.2);\n  color: white;\n  cursor: pointer;\n}</textarea>' +
+          '<textarea id="playgroundJs" class="playground-textarea" spellcheck="false" style="display:none">document.getElementById("labBtn").addEventListener("click", function() {\n  alert("You clicked the lab button!");\n});</textarea>' +
+          '<textarea id="playgroundPy" class="playground-textarea" spellcheck="false" style="display:none; font-family:monospace; background:#1e1e2e; color:#cdd6f4;"># Welcome to the Visual REPL!\n\njar = ["🍬", "🍭"]\nprint("Jar has items:", len(jar))\n\njar.append("🍫")\n\nmy_set = set(["🍎", "🍎", "🍌"])\n</textarea>' +
+        '</div>' +
+      '</div>' +
+      '<div class="playground-preview-pane">' +
+        '<div class="playground-preview-header">Live Preview</div>' +
+        '<iframe class="playground-iframe" id="playgroundIframe"></iframe>' +
+      '</div>' +
+    '</div>';
+
+  setTimeout(function() {
+    const htmlTa = document.getElementById('playgroundHtml');
+    const cssTa = document.getElementById('playgroundCss');
+    const jsTa = document.getElementById('playgroundJs');
+    const pyTa = document.getElementById('playgroundPy');
+    const iframe = document.getElementById('playgroundIframe');
+    const btnWeb = document.getElementById('pgModeWeb');
+    const btnPy = document.getElementById('pgModePy');
+    const webTabs = document.getElementById('pgWebTabs');
+    const pyTabs = document.getElementById('pgPyTabs');
+    const runPyBtn = document.getElementById('pgRunPyBtn');
+    
+    let playgroundBlobUrl = null;
+    let mode = 'web'; // 'web' or 'py'
+
+    function renderPlaygroundPreview() {
+      if (mode === 'web') {
+        const html = htmlTa ? htmlTa.value : '';
+        const css = cssTa ? cssTa.value : '';
+        const js = jsTa ? jsTa.value : '';
+        const doc = '<!DOCTYPE html><html><head><style>' + css + '</style></head><body>' + html + '<script>' + js + '<\/script></body></html>';
+        const newUrl = URL.createObjectURL(new Blob([doc], {type: 'text/html'}));
+        iframe.src = newUrl;
+        if (playgroundBlobUrl) URL.revokeObjectURL(playgroundBlobUrl);
+        playgroundBlobUrl = newUrl;
+      } else if (mode === 'py') {
+        const pyCode = pyTa ? pyTa.value : '';
+        // Use the same logic from reader.js
+        const doc = buildPythonPreview(pyCode);
+        // We can use srcdoc for python just like in reader.js
+        iframe.removeAttribute('src'); // clear src if there was a blob url
+        if (playgroundBlobUrl) {
+            URL.revokeObjectURL(playgroundBlobUrl);
+            playgroundBlobUrl = null;
+        }
+        iframe.srcdoc = doc;
+      }
+    }
+
+    const inputs = [htmlTa, cssTa, jsTa];
+    inputs.forEach(function(ta) {
+      if (ta) ta.addEventListener('input', renderPlaygroundPreview);
+    });
+
+    if (runPyBtn) {
+        runPyBtn.addEventListener('click', function() {
+            if (mode === 'py') renderPlaygroundPreview();
+        });
+    }
+
+    // Mode switching
+    btnWeb.onclick = function() {
+      mode = 'web';
+      btnWeb.classList.add('active');
+      btnPy.classList.remove('active');
+      webTabs.style.display = 'flex';
+      pyTabs.style.display = 'none';
+      
+      // show active web tab
+      const activeTab = webTabs.querySelector('.active').dataset.tab;
+      document.getElementById('playgroundHtml').style.display = activeTab==='html'?'':'none';
+      document.getElementById('playgroundCss').style.display = activeTab==='css'?'':'none';
+      document.getElementById('playgroundJs').style.display = activeTab==='js'?'':'none';
+      
+      pyTa.style.display = 'none';
+      renderPlaygroundPreview();
+    };
+
+    btnPy.onclick = function() {
+      mode = 'py';
+      btnPy.classList.add('active');
+      btnWeb.classList.remove('active');
+      webTabs.style.display = 'none';
+      pyTabs.style.display = 'flex';
+      
+      htmlTa.style.display = 'none';
+      cssTa.style.display = 'none';
+      jsTa.style.display = 'none';
+      pyTa.style.display = '';
+      renderPlaygroundPreview();
+    };
+
+    // Tab switching within Web mode
+    webTabs.querySelectorAll('.playground-tab').forEach(function(tab) {
+      tab.onclick = function() {
+        if (mode !== 'web') return;
+        webTabs.querySelectorAll('.playground-tab').forEach(function(t) { t.classList.remove('active'); });
+        tab.classList.add('active');
+        const tabName = tab.dataset.tab;
+        wrap.querySelectorAll('.playground-textarea').forEach(function(ta) {
+          if (ta.id !== 'playgroundPy') {
+             ta.style.display = ta.id === 'playground' + tabName.charAt(0).toUpperCase() + tabName.slice(1) ? '' : 'none';
+          }
+        });
+      };
+    });
+
+    renderPlaygroundPreview();
+  }, 0);
+
+  return wrap;
+}
+
+export function renderPanel(){
+  const panel = document.createElement('div');
+  panel.className = 'panel';
+  panel.id = 'mainPanel';
+  panel.setAttribute('role', 'region');
+  panel.setAttribute('aria-label', 'Main content');
+  const inner = document.createElement('div');
+  inner.className = 'panel-inner';
+
+  if (VIEW.showingPlayground){
+    panel.style.padding = '0';
+    panel.style.overflowY = 'auto';
+    panel.appendChild(renderPlayground());
+    return panel;
+  }
+
+  if (VIEW.lessonId){
+    panel.style.padding = '0';
+    panel.style.overflowY = 'auto';
+    panel.appendChild(renderLesson(VIEW.lessonId));
+    return panel;
+  }
+
+  if (!VIEW.trackId){
+    inner.appendChild(renderEmptyState());
+    panel.appendChild(inner);
+    return panel;
+  }
+
+  if (VIEW.trackId === '__capstone__'){
+    if (!isCapstoneUnlocked(STATE)){
+      inner.appendChild(renderLockedState({ name:'The Capstone', deps:['security'] }));
+    } else {
+      inner.appendChild(renderCapstone());
+    }
+    panel.appendChild(inner);
+    return panel;
+  }
+
+  const track = TRACKS.find(function(t){ return t.id === VIEW.trackId; });
+  if (!isUnlocked(STATE, track.id)){
+    inner.appendChild(renderLockedState(track));
+    panel.appendChild(inner);
+    return panel;
+  }
+
+  const chs = trackChallenges(track.id);
+  if (chs.length === 0){
+    inner.appendChild(renderComingSoon(track));
+    panel.appendChild(inner);
+    return panel;
+  }
+
+  if (!VIEW.challengeId){
+    inner.appendChild(renderTrackOverview(track, chs));
+    panel.appendChild(inner);
+    return panel;
+  }
+  const challenge = chs.find(function(c){ return c.id === VIEW.challengeId; }) || chs[0];
+  if (challenge.type === 'code' || challenge.type === 'css-code') {
+    panel.classList.add('split-mode');
+    panel.style.padding = '0';
+    inner.style.maxWidth = '100%';
+    inner.style.height = '100%';
+    inner.style.display = 'flex';
+    inner.style.flexDirection = 'column';
+  }
+  inner.appendChild(renderChallenge(track, chs, challenge));
+  panel.appendChild(inner);
+  return panel;
+}

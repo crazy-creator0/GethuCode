@@ -1,0 +1,24 @@
+{
+  "id": "python-univ-sec-01",
+  "track": "security",
+  "lang": "python",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": ["security", "sql-injection", "parameterized-queries"],
+  "title": "SQL Injection Shield",
+  "prompt": "Write a function `safe_login(cursor, username, password)` that safely queries a `users` table for matching credentials. Use parameterized queries to prevent SQL injection. Return the user's dict with keys \"id\", \"username\" if found, or None if not found. The table has columns id, username, password_hash.",
+  "functionSignature": "def safe_login(cursor, username: str, password: str) -> dict | None:",
+  "starterCode": "import sqlite3\n\ndef safe_login(cursor, username: str, password: str) -> dict | None:\n    # Use parameterized query to find user\n    pass",
+  "testCases": [
+    {"input": ["cursor:in_memory:users(id,username,password_hash):1,admin,abc123|2,guest,pass", "admin", "abc123"], "expected": {"id":1,"username":"admin"}, "description": "valid login returns user"},
+    {"input": ["cursor:in_memory:users(id,username,password_hash):1,admin,abc123|2,guest,pass", "admin", "wrong"], "expected": null, "description": "wrong password returns None"},
+    {"input": ["cursor:in_memory:users(id,username,password_hash):1,admin,abc123", "admin' OR '1'='1", "anything"], "expected": null, "description": "SQL injection attempt fails"}
+  ],
+  "solutionCode": "import sqlite3\n\ndef safe_login(cursor, username: str, password: str) -> dict | None:\n    cursor.execute('SELECT id, username FROM users WHERE username = ? AND password_hash = ?', (username, password))\n    row = cursor.fetchone()\n    if row:\n        return {'id': row[0], 'username': row[1]}\n    return None",
+  "hints": [
+    "Use ? placeholders in the SQL and pass values as a tuple",
+    "Never concatenate user input directly into SQL strings",
+    "cursor.fetchone() returns None if no matching row"
+  ],
+  "explanation": "Parameterized queries (?) separate SQL code from data. The database driver escapes values safely, so an input like ' OR '1'='1 becomes a literal string, not injected SQL."
+}

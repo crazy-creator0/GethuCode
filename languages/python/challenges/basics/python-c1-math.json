@@ -1,0 +1,49 @@
+{
+  "id": "python-c1-math",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "easy-medium",
+  "concepts": [
+    "arithmetic",
+    "operators",
+    "precedence"
+  ],
+  "title": "Arithmetic Engine",
+  "whyMatters": "Arithmetic chaining builds numerical reasoning. Every game physics engine, data pipeline, and financial calculator relies on composed math operations.",
+  "prompt": "Write a function `math_chain(a, b)` that returns the result of this chained expression: `(a ** 2 + b * 3) // (a - b) % 10`. Do not simplify \u2014 write exactly that expression.",
+  "functionSignature": "def math_chain(a: int, b: int) -> int:",
+  "starterCode": "def math_chain(a: int, b: int) -> int:\n    # Return (a ** 2 + b * 3) // (a - b) % 10\n    pass",
+  "testCases": [
+    {
+      "input": [
+        7,
+        3
+      ],
+      "expected": 6,
+      "description": "math_chain(7, 3)"
+    },
+    {
+      "input": [
+        10,
+        4
+      ],
+      "expected": 0,
+      "description": "math_chain(10, 4)"
+    },
+    {
+      "input": [
+        5,
+        2
+      ],
+      "expected": 7,
+      "description": "math_chain(5, 2)"
+    }
+  ],
+  "solutionCode": "def math_chain(a: int, b: int) -> int:\n    return (a ** 2 + b * 3) // (a - b) % 10",
+  "hints": [
+    "Follow Python's operator precedence: ** first, then * and // and % (left to right), then +",
+    "Use parentheses to match the expression exactly as shown",
+    "Work through it step by step: first a**2, then b*3, add them, floor divide by (a-b), then mod 10"
+  ],
+  "explanation": "Python precedence: `**` \u2192 `* / // %` (left to right) \u2192 `+ -`. Parentheses override. The expression computes `(49 + 9) // 4 % 10 = 58 // 4 % 10 = 14 % 10 = 4` for (7,3)."
+}

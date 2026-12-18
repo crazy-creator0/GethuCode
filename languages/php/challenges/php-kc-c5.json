@@ -1,0 +1,29 @@
+{
+  "id": "php-kc-c5",
+  "track": "php",
+  "type": "mcq",
+  "title": "Knowledge Check (Chapter 5)",
+  "concepts": [
+    "knowledge-check"
+  ],
+  "prompt": "How do you declare an array in modern PHP?",
+  "options": [
+    {
+      "text": "$arr = []",
+      "correct": true
+    },
+    {
+      "text": "$arr = array()",
+      "correct": false
+    },
+    {
+      "text": "$arr = {}",
+      "correct": false
+    },
+    {
+      "text": "$arr = new Array()",
+      "correct": false
+    }
+  ],
+  "explanation": "Since PHP 5.4, the short array syntax [] is the standard and preferred way."
+}

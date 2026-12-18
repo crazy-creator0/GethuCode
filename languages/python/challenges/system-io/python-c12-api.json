@@ -1,0 +1,40 @@
+{
+  "id": "python-c12-api",
+  "track": "python-pt3",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "fastapi",
+    "pydantic",
+    "api",
+    "endpoints",
+    "validation"
+  ],
+  "title": "API Basics",
+  "whyMatters": "FastAPI is the fastest-growing Python web framework. Its automatic OpenAPI docs, Pydantic validation, and async support make it the go-to for modern APIs.",
+  "prompt": "Write a FastAPI app with these endpoints (as functions that can be tested without a server):\n1. `health()` \u2192 returns `{\"status\": \"ok\"}`\n2. `echo(text: str)` \u2192 returns `{\"message\": text, \"length\": len(text)}`\n\nUse FastAPI's `app.get()` decorators. The functions should be importable and callable. Return dicts (FastAPI auto-converts to JSON).",
+  "functionSignature": "from fastapi import FastAPI, Query\n\napp = FastAPI()\n\n@app.get(\"/health\")\ndef health() -> dict: ...\n\n@app.get(\"/echo\")\ndef echo(text: str) -> dict: ...",
+  "starterCode": "from fastapi import FastAPI, Query\n\napp = FastAPI()\n\n@app.get(\"/health\")\ndef health() -> dict:\n    pass\n\n@app.get(\"/echo\")\ndef echo(text: str = Query(...)) -> dict:\n    pass",
+  "testCases": [
+    {
+      "input": [],
+      "expected": {
+        "health": {
+          "status": "ok"
+        },
+        "echo_hello": {
+          "message": "hello",
+          "length": 5
+        }
+      },
+      "description": "health and echo endpoints work"
+    }
+  ],
+  "solutionCode": "from fastapi import FastAPI, Query\n\napp = FastAPI()\n\n@app.get(\"/health\")\ndef health() -> dict:\n    return {\"status\": \"ok\"}\n\n@app.get(\"/echo\")\ndef echo(text: str = Query(...)) -> dict:\n    return {\"message\": text, \"length\": len(text)}",
+  "hints": [
+    "FastAPI route decorators: @app.get(\"/path\") or @app.post(\"/path\")",
+    "Query parameters are automatically parsed from the URL",
+    "Use Query(...) to mark a parameter as required"
+  ],
+  "explanation": "FastAPI uses Python type hints to auto-validate request parameters and generate OpenAPI docs. `@app.get()` registers a route handler. Query parameters are automatically extracted from the URL. Return dicts are serialized to JSON automatically."
+}

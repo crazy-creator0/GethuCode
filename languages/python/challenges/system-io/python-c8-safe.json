@@ -1,0 +1,58 @@
+{
+  "id": "python-c8-safe",
+  "track": "python-pt2",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "error-handling",
+    "try-except",
+    "division",
+    "exceptions"
+  ],
+  "title": "Safe Executor",
+  "whyMatters": "Defensive coding \u2014 handling errors without crashing \u2014 separates production code from prototypes. Every network call, file read, and user input needs this pattern.",
+  "prompt": "Write a function `safe_divide(a, b)` that returns `a / b` if `b != 0`, or returns `None` if division by zero would occur. Use try/except to catch ZeroDivisionError.",
+  "functionSignature": "def safe_divide(a: float, b: float) -> float | None:",
+  "starterCode": "def safe_divide(a: float, b: float) -> float | None:\n    # Return a / b, or None on division by zero\n    pass",
+  "testCases": [
+    {
+      "input": [
+        10,
+        2
+      ],
+      "expected": 5.0,
+      "description": "normal division"
+    },
+    {
+      "input": [
+        10,
+        0
+      ],
+      "expected": null,
+      "description": "division by zero"
+    },
+    {
+      "input": [
+        -6,
+        3
+      ],
+      "expected": -2.0,
+      "description": "negative numbers"
+    },
+    {
+      "input": [
+        7,
+        3
+      ],
+      "expected": 2.3333333333333335,
+      "description": "non-integer result"
+    }
+  ],
+  "solutionCode": "def safe_divide(a: float, b: float) -> float | None:\n    try:\n        return a / b\n    except ZeroDivisionError:\n        return None",
+  "hints": [
+    "Put the division inside a try block",
+    "Catch ZeroDivisionError specifically (not bare except)",
+    "Return None in the except block"
+  ],
+  "explanation": "The try block attempts the division. If `b` is 0, Python raises `ZeroDivisionError`, which is caught by the except block. The function returns `None` instead of crashing. Catching specific exceptions (never bare `except:`) ensures you only handle what you expect."
+}

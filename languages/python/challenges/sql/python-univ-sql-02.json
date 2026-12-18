@@ -1,0 +1,23 @@
+{
+  "id": "python-univ-sql-02",
+  "track": "sql",
+  "lang": "python",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": ["sql", "insert", "transaction"],
+  "title": "Safe Insert",
+  "prompt": "Write a function `insert_user(conn, name, age)` that inserts a user into the `users` table. Use a transaction (commit on success, rollback on error). Return the new user's id (lastrowid) on success, or -1 on failure.",
+  "functionSignature": "def insert_user(conn, name: str, age: int) -> int:",
+  "starterCode": "import sqlite3\n\ndef insert_user(conn, name: str, age: int) -> int:\n    # Insert with transaction handling\n    pass",
+  "testCases": [
+    {"input": ["conn:in_memory:users(name text,age int)", "Dave", 28], "expected": 1, "description": "inserts first user and returns id 1"},
+    {"input": ["conn:in_memory:users(name text,age int)", "", 0], "expected": 1, "description": "inserts empty values edge case"}
+  ],
+  "solutionCode": "import sqlite3\n\ndef insert_user(conn, name: str, age: int) -> int:\n    try:\n        cursor = conn.cursor()\n        cursor.execute('INSERT INTO users (name, age) VALUES (?, ?)', (name, age))\n        conn.commit()\n        return cursor.lastrowid\n    except Exception:\n        conn.rollback()\n        return -1",
+  "hints": [
+    "Use cursor.execute() with parameterized INSERT",
+    "conn.commit() saves the transaction, conn.rollback() undoes it on error",
+    "cursor.lastrowid gives the auto-incremented id of the inserted row"
+  ],
+  "explanation": "Transactions ensure data integrity: commit makes changes permanent, rollback undoes them on error. Always wrap writes in try/except with rollback."
+}

@@ -1,0 +1,74 @@
+{
+  "id": "python-c2-match",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "match-case",
+    "pattern-matching",
+    "structural-patterns"
+  ],
+  "title": "Match Master",
+  "whyMatters": "Structural pattern matching (3.10+) replaces complex if-elif chains with declarative shape matching. It's Python's answer to switch on steroids.",
+  "prompt": "Write a function `parse_command(cmd)` that uses `match`/`case` to handle: `\"on\"` returns `\"ACTIVATED\"`, `\"off\"` returns `\"DEACTIVATED\"`, a string starting with `\"set \"` returns `f\"SET TO {value.upper()}\"` (where value is the part after 'set '), an integer between 1 and 10 returns `f\"NUMBER {n}\"`, any other value returns `\"UNKNOWN\"`.",
+  "functionSignature": "def parse_command(cmd) -> str:",
+  "starterCode": "def parse_command(cmd) -> str:\n    # Use match/case to handle different command shapes\n    pass",
+  "testCases": [
+    {
+      "input": [
+        "on"
+      ],
+      "expected": "ACTIVATED",
+      "description": "on command"
+    },
+    {
+      "input": [
+        "off"
+      ],
+      "expected": "DEACTIVATED",
+      "description": "off command"
+    },
+    {
+      "input": [
+        "set brightness"
+      ],
+      "expected": "SET TO BRIGHTNESS",
+      "description": "set command"
+    },
+    {
+      "input": [
+        "set volume high"
+      ],
+      "expected": "SET TO VOLUME HIGH",
+      "description": "set command with spaces"
+    },
+    {
+      "input": [
+        5
+      ],
+      "expected": "NUMBER 5",
+      "description": "number in range"
+    },
+    {
+      "input": [
+        1
+      ],
+      "expected": "NUMBER 1",
+      "description": "boundary 1"
+    },
+    {
+      "input": [
+        "other"
+      ],
+      "expected": "UNKNOWN",
+      "description": "unknown command"
+    }
+  ],
+  "solutionCode": "def parse_command(cmd) -> str:\n    match cmd:\n        case \"on\":\n            return \"ACTIVATED\"\n        case \"off\":\n            return \"DEACTIVATED\"\n        case str() if cmd.startswith(\"set \"):\n            return f\"SET TO {cmd[4:].upper()}\"\n        case int() as n if 1 <= n <= 10:\n            return f\"NUMBER {n}\"\n        case _:\n            return \"UNKNOWN\"",
+  "hints": [
+    "Use `case str() if cmd.startswith(...)` to match strings with a condition",
+    "Use `case int() as n if 1 <= n <= 10:` for guarded number matching",
+    "The wildcard `case _:` catches everything else"
+  ],
+  "explanation": "match/case destructures and matches by shape. `case str():` matches any string, then the guard (`if`) checks the condition. `case int() as n` captures the integer into variable `n`. The wildcard `_` is the default. This is more readable and safer than if/elif chains for complex branching."
+}

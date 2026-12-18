@@ -1,0 +1,75 @@
+{
+  "id": "python-c3-list",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "lists",
+    "sorting",
+    "slicing"
+  ],
+  "title": "List Crafter",
+  "whyMatters": "List manipulation is the most common data operation in Python. Sorting, filtering, and slicing appear in every data pipeline.",
+  "prompt": "Write a function `even_second(nums)` that takes a list of integers, sorts them in descending order, and returns every second element (index 0, 2, 4, ...) as a new list.",
+  "functionSignature": "def even_second(nums: list) -> list:",
+  "starterCode": "def even_second(nums: list) -> list:\n    # Sort descending, return elements at even indices\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          3,
+          1,
+          4,
+          1,
+          5,
+          9
+        ]
+      ],
+      "expected": [
+        9,
+        4,
+        1
+      ],
+      "description": "standard case"
+    },
+    {
+      "input": [
+        [
+          10,
+          20,
+          30,
+          40
+        ]
+      ],
+      "expected": [
+        40,
+        20
+      ],
+      "description": "four elements"
+    },
+    {
+      "input": [
+        [
+          5
+        ]
+      ],
+      "expected": [
+        5
+      ],
+      "description": "single element"
+    },
+    {
+      "input": [
+        []
+      ],
+      "expected": [],
+      "description": "empty list"
+    }
+  ],
+  "solutionCode": "def even_second(nums: list) -> list:\n    nums.sort(reverse=True)\n    return nums[::2]",
+  "hints": [
+    "Use .sort(reverse=True) to sort descending in place",
+    "Use slicing [::2] to get every second element starting from index 0"
+  ],
+  "explanation": "`.sort(reverse=True)` sorts the list in descending order (modifying it in place). The slice `[::2]` starts at index 0 and takes every 2nd element. Combined: sort then slice. This is a classic two-step data transformation."
+}
