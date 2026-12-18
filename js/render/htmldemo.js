@@ -1,5 +1,5 @@
 /**
- * "Watch it build" demos for the HTML track.
+ * "Watch it build" demos for the HTML and CSS tracks.
  *
  * Each chapter has one small page that builds itself step by step: a line of code is
  * added, the live page beside it updates, and a one-line note says what just happened.
@@ -62,11 +62,84 @@ export const HTML_DEMOS = {
   ] }
 };
 
-/** The demo for an HTML lesson chapter ("Chapter 3 — ..."), or null. */
+/*
+ * CSS demos keep the same page and add one CSS rule per step, so you watch the plain page
+ * turn into a styled one. `page` is the HTML; each step's `add` is CSS.
+ */
+const MENU = '<h1>Kavi Tea Kadai</h1>\n<ul class="menu">\n  <li>Masala tea</li>\n  <li class="special">Ginger tea</li>\n  <li>Filter coffee</li>\n</ul>';
+const NAV = '<header>\n  <strong>Kavi Tea Kadai</strong>\n  <nav><a href="#menu">Menu</a> <a href="#order">Order</a></nav>\n</header>';
+const BOARD = '<div class="board">\n  <div>Masala tea</div><div>Ginger tea</div><div>Lemon tea</div>\n  <div>Filter coffee</div><div>Badam milk</div><div>Medu vada</div>\n</div>';
+
+export const CSS_DEMOS = {
+  1: { title: 'Painting the signboard', page: '<h1>Kavi Tea Kadai</h1>\n<p>Fresh masala tea from 6 AM.</p>', steps: [
+    S('h1 { color: saddlebrown; }', 'Selector h1, property color, value saddlebrown. The heading turns brown.'),
+    S('body { background: cornsilk; }', 'body is the whole page, so the whole background changes.'),
+    S('h1 { text-align: center; }', 'Another rule for h1 adds to the first one: now it is centred too.')
+  ] },
+  2: { title: 'Picking what to style', page: MENU, steps: [
+    S('li { color: #555; }', 'li picks every list item.'),
+    S('.special { background: gold; }', '.special picks only the items with class="special".'),
+    S('.menu li:first-child { font-weight: bold; }', ':first-child picks the first item inside the list.'),
+    S('h1 { color: saddlebrown; }', 'A tag selector for the heading.')
+  ] },
+  3: { title: 'Readable for Mani', page: '<h1>Kavi Tea Kadai</h1>\n<p>Fresh masala tea from 6 AM. Ginger, cardamom and a little love in every glass. Ask for extra strong!</p>', steps: [
+    S('body { font-family: Georgia, serif; }', 'A new font for the whole page. Children inherit it.'),
+    S('body { font-size: 1.25rem; }', 'Bigger text, in rem, so it follows the reader\'s settings.'),
+    S('body { line-height: 1.7; }', 'More space between lines. Much easier to read.'),
+    S('h1 { color: #8b4513; }', 'A hex colour: the same brown as saddlebrown.')
+  ] },
+  4: { title: 'Building a card', page: '<div class="card">\n  <h3>Masala tea</h3>\n  <p>₹12 · ginger and cardamom</p>\n</div>', steps: [
+    S('.card { background: cornsilk; }', 'The content box gets a colour so you can see it.'),
+    S('.card { padding: 16px; }', 'Padding: space inside, between the text and the edge.'),
+    S('.card { border: 3px solid saddlebrown; }', 'Border: the frame around the padding.'),
+    S('.card { border-radius: 14px; }', 'Rounded corners.'),
+    S('.card { max-width: 260px; margin: 0 auto; }', 'max-width + margin auto: narrow and centred.')
+  ] },
+  5: { title: 'Who wins the fight?', page: '<div id="today">\n  <p class="price">Ginger tea ₹10</p>\n</div>', steps: [
+    S('p { color: blue; }', 'Tag rule: 1 point. The price is blue.'),
+    S('.price { color: green; }', 'Class rule: 10 points. Green wins.'),
+    S('#today p { color: black; }', 'Id + tag: 101 points. Black wins, even though .price says green.'),
+    S('#today .price { color: red; }', 'Id + class: 110 points. Red finally wins, with no !important.')
+  ] },
+  6: { title: 'A nav bar with flexbox', page: NAV, steps: [
+    S('header { background: saddlebrown; color: white; padding: 12px; }', 'A coloured header. The items are still stacked.'),
+    S('header { display: flex; }', 'display: flex on the parent: the children line up in a row.'),
+    S('header { justify-content: space-between; }', 'Title pushed left, nav pushed right.'),
+    S('header { align-items: center; }', 'Both lined up in the middle, top to bottom.'),
+    S('nav { display: flex; gap: 12px; }\nnav a { color: white; }', 'The nav is a flex row too, with a gap between links.')
+  ] },
+  7: { title: 'The menu board grid', page: BOARD, steps: [
+    S('.board div { background: cornsilk; padding: 12px; }', 'Six plain boxes, one below the other.'),
+    S('.board { display: grid; }', 'display: grid. Nothing moves yet: one column by default.'),
+    S('.board { grid-template-columns: 1fr 1fr 1fr; }', 'Three equal columns. A 3 × 2 board.'),
+    S('.board { gap: 10px; }', 'Space between the cells.'),
+    S('.board { grid-template-columns: 2fr 1fr 1fr; }', '2fr: the first column takes twice the space.')
+  ] },
+  8: { title: 'Phone first', page: BOARD, steps: [
+    S('.board { display: grid; gap: 10px; }\n.board div { background: cornsilk; padding: 12px; }', 'The phone style: one column.'),
+    S('@media (min-width: 400px) {\n  .board { grid-template-columns: 1fr 1fr; }\n}', 'From 400px wide: two columns (if this preview is that wide).'),
+    S('@media (min-width: 900px) {\n  .board { grid-template-columns: repeat(3, 1fr); }\n}', 'From 900px: three. This small preview is narrower, so it stays at two. A laptop would show three.')
+  ] },
+  9: { title: 'One brand colour', page: '<h1>Kavi Tea Kadai</h1>\n<button>Order now</button>', steps: [
+    S(':root { --brand: saddlebrown; }', 'A variable: one place for the brand colour.'),
+    S('h1 { color: var(--brand); }\nbutton { background: var(--brand); color: white; border: 0; padding: 10px 16px; }', 'Both use var(--brand).'),
+    S(':root { --brand: darkgreen; }', 'Change the variable once: everything follows.'),
+    S('button { transition: background 0.3s; }\nbutton:hover { background: black; }', 'A transition: hover over the button in the lesson preview to see it fade.')
+  ] },
+  10: { title: 'The homepage makeover', page: NAV + '\n' + BOARD, steps: [
+    S(':root { --brand: saddlebrown; }\n* { box-sizing: border-box; }\nbody { font-family: system-ui; margin: 0; }', 'Checklist 1–2: variables and the base.'),
+    S('header { display: flex; justify-content: space-between; padding: 12px; background: var(--brand); color: white; }\nnav a { color: white; margin-left: 8px; }', 'Checklist 3: the flex header.'),
+    S('.board { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 12px; }', 'Checklist 4: the menu grid.'),
+    S('.board div { background: cornsilk; padding: 14px; border-radius: 10px; }', 'Checklist 5: cards. From plain notice to a real website.')
+  ] }
+};
+
+/** The demo for an HTML or CSS lesson chapter ("Chapter 3 — ..."), or null. */
 export function htmlDemoFor(lessonId, chapterTitle) {
-  if (lessonId !== 'html') return null;
+  const set = lessonId === 'html' ? HTML_DEMOS : lessonId === 'css' ? CSS_DEMOS : null;
+  if (!set) return null;
   const m = String(chapterTitle || '').match(/Chapter\s+(\d+)/i);
-  return m ? HTML_DEMOS[Number(m[1])] || null : null;
+  return m ? set[Number(m[1])] || null : null;
 }
 
 function esc(s) {
@@ -87,7 +160,7 @@ export function showHtmlDemo(demo) {
     '<button class="pydemo-close" aria-label="Close">✕</button></div>' +
     '<div class="hd-bar"><button class="hd-prev" aria-label="Previous step">◀</button><button class="hd-play">⏸ Pause</button><button class="hd-next" aria-label="Next step">▶</button><span class="hd-count"></span></div>' +
     '<div class="hd-say" aria-live="polite"></div>' +
-    '<div class="hd-grid"><div class="hd-pane"><div class="hd-label">Your code</div><pre class="hd-code"></pre></div>' +
+    '<div class="hd-grid"><div class="hd-pane"><div class="hd-label">' + (demo.page ? 'Your CSS' : 'Your code') + '</div><pre class="hd-code"></pre></div>' +
     '<div class="hd-pane"><div class="hd-label">The page</div><iframe class="hd-frame" sandbox="" title="Page preview"></iframe></div></div>' +
     '</div>';
   document.body.appendChild(overlay);
@@ -101,8 +174,11 @@ export function showHtmlDemo(demo) {
       st.add.split('\n').forEach(function (l) { lines.push('<span class="' + (k === i ? 'hd-new' : '') + '">' + esc(l) + '</span>'); });
     });
     $('.hd-code').innerHTML = lines.join('\n');
-    const html = demo.steps.slice(0, i + 1).map(function (st) { return st.add; }).join('\n');
-    $('.hd-frame').srcdoc = '<!DOCTYPE html><html><head><meta charset="utf-8"><style>' + PAGE_CSS + '</style></head><body>' + html + '</body></html>';
+    const added = demo.steps.slice(0, i + 1).map(function (st) { return st.add; }).join('\n');
+    // CSS demos: the steps are CSS laid over a fixed page. HTML demos: the steps are the page.
+    const css = demo.page ? PAGE_CSS + '\n' + added : PAGE_CSS;
+    const html = demo.page || added;
+    $('.hd-frame').srcdoc = '<!DOCTYPE html><html><head><meta charset="utf-8"><style>' + css + '</style></head><body>' + html + '</body></html>';
     $('.hd-say').innerHTML = '<b>Step ' + (i + 1) + ':</b> ' + esc(demo.steps[i].say);
     $('.hd-count').textContent = (i + 1) + ' of ' + N;
     const fresh = $('.hd-code .hd-new');

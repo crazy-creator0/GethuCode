@@ -4008,7 +4008,7 @@ function renderChapterPage(chapter, chapters, lesson, nextLesson, goToChapter) {
   let isPyLesson = !!(lesson && lesson.id && lesson.id.startsWith('python'));
   let pyDemo = isPyLesson ? pyDemoFor(lesson.id, chapter.title) : null;
   // HTML lessons: a small page that builds itself line by line next to its live preview.
-  let isHtmlLesson = !!(lesson && lesson.id === 'html');
+  let isHtmlLesson = !!(lesson && (lesson.id === 'html' || lesson.id === 'css'));
   let htmlDemo = isHtmlLesson ? htmlDemoFor(lesson.id, chapter.title) : null;
   let newDemo = isPyLesson || isHtmlLesson;
   let openDemo = function () {

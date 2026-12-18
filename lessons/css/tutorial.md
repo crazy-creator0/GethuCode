@@ -1,1470 +1,713 @@
 # CSS Fundamentals & Layout
 
-> **HTML is the skeleton. CSS is everything else.** Colors, fonts, layouts, animations, responsiveness — all CSS. In 60 minutes, you'll go from plain text to stunning, professional-grade layouts.
+## Chapter 1 — What CSS Does
 
----
+> [!story] "It looks like a government notice"
+> Kavi's homepage works. Everything is there: the menu, the prices, the order form. But Kavi's niece Divya opens it on her phone and laughs: "Chithappa, it looks like a government notice. Black text, white paper, nothing else."
+> HTML decided **what** is on the page. Now CSS decides **how it looks**: colours, fonts, spacing, and where each box sits.
 
-## Chapter 1 — How CSS Works
+> [!analogy] Paint and furniture
+> HTML is the shop building: walls, counter, shelves. CSS is the paint, the signboard colours and where the furniture goes. You can repaint the whole shop without moving a single wall.
 
-CSS (Cascading Style Sheets) tells browsers *how to present* HTML. CSS lives in three places:
+**What you will learn in this chapter:**
 
-### Where to Write CSS
+| Kavi's kadai | CSS idea | Lab |
+|---|---|---|
+| "Paint the signboard brown" | a CSS rule | 1.1 |
+| Where the paint instructions live | `<style>` and `.css` files | 1.2 |
+
+### Lab 1.1 — Your First Rule
+
+A CSS rule says **who** to style and **how**:
+
+```text
+h1 { color: brown; }
+│     │      │
+│     │      └─ value: what to set it to
+│     └─ property: what to change
+└─ selector: who to style
+```
+
+Change `brown` to `green` or `darkblue` and watch the page:
 
 ```html
-<!-- 1. External stylesheet (BEST — separate concerns) -->
-<link rel="stylesheet" href="style.css">
-
-<!-- 2. Internal style block (OK for single-page demos) -->
 <style>
-  body { background: #0a0c10; }
+  h1 { color: brown; }
+  body { background: cornsilk; }
 </style>
-
-<!-- 3. Inline styles (AVOID — no separation, hard to maintain) -->
-<p style="color: red; font-size: 18px;">Only as last resort</p>
+<h1>Kavi Tea Kadai</h1>
+<p>Fresh masala tea from 6 AM.</p>
 ```
 
-> **Golden Rule:** Always use external stylesheets in real projects. Mixing HTML and CSS is a maintenance nightmare. Every developer who sees inline styles weeps a little.
-
-### The Anatomy of a CSS Rule
-
-```css
-/* selector  { property: value; } */
-   h1        { color:    #5FA8FF; }
-/*                               ^--- semicolons are required! */
-
-p {
-  color: #8A93A3;       /* text color */
-  font-size: 16px;      /* size */
-  line-height: 1.6;     /* space between lines — no units = multiplier */
-  margin-bottom: 12px;  /* space after paragraph */
-}
-```
-
-### The Cascade — Why CSS is "Cascading"
-
-When multiple rules target the same element, CSS resolves conflicts using three factors **in order**:
-
-| Priority | Factor | Example |
-|----------|--------|---------|
-| 1st | **Origin** | Author styles beat browser defaults |
-| 2nd | **Specificity** | `#id` beats `.class` beats `tag` |
-| 3rd | **Source order** | Later rules beat earlier rules |
-
----
-
-## Chapter 2 — Selectors (The Most Important Skill)
-
-Selecting the right element is half the battle. Master these and you can style anything.
-
-### Basic Selectors
-
-```css
-/* Type — targets all elements of that type */
-p { color: gray; }
-h1 { font-size: 2rem; }
-
-/* Class — reusable, the #1 selector in real projects */
-.card { background: white; border-radius: 8px; }
-.btn-primary { background: blue; color: white; }
-
-/* ID — unique per page, high specificity (use sparingly!) */
-#hero { min-height: 100vh; }
-
-/* Universal — targets EVERYTHING (use carefully!) */
-* { box-sizing: border-box; }
-```
-
-### Combinators
-
-```css
-/* Descendant: .parent .child — any depth inside parent */
-.nav a { text-decoration: none; }
-
-/* Child: .parent > .child — DIRECT children only */
-.menu > li { display: inline-block; }
-
-/* Adjacent sibling: a + b — b immediately after a */
-h2 + p { margin-top: 0; }
-
-/* General sibling: a ~ b — all b's after a */
-h2 ~ p { color: gray; }
-```
-
-### Pseudo-classes (Powerful!)
-
-```css
-/* State-based */
-a:hover   { color: blue; }
-a:visited { color: purple; }
-button:focus { outline: 2px solid blue; }  /* accessibility! */
-input:disabled { opacity: 0.5; }
-
-/* Structural */
-li:first-child    { font-weight: bold; }
-li:last-child     { margin-bottom: 0; }
-li:nth-child(2)   { color: red; }
-li:nth-child(odd) { background: #f5f5f5; }
-
-/* Negation */
-button:not(.secondary) { background: blue; }
-
-/* Form states */
-input:valid   { border-color: green; }
-input:invalid { border-color: red; }
-input:focus   { box-shadow: 0 0 0 3px rgba(0,120,255,0.3); }
-```
-
-### Pseudo-elements
-
-```css
-/* ::before and ::after insert content — no HTML changes needed! */
-.card::before {
-  content: "🔥";
-  position: absolute;
-  top: 10px; right: 10px;
-}
-
-/* Styling first line / first letter */
-p::first-line   { font-variant: small-caps; }
-p::first-letter { font-size: 2em; float: left; }
-
-```
-
----
-
-## Chapter 3 — Specificity & The Box Model
-
-### Specificity — The Points System
-
-| Selector | Points |
-|----------|--------|
-| `!important` | 🚨 Overrides everything (avoid!) |
-| `style=""` inline | 1000 |
-| `#id` | 100 |
-| `.class`, `:pseudo-class`, `[attr]` | 10 |
-| `tag`, `::pseudo-element` | 1 |
-
-```css
-/* Specificity: 0-0-1 (1 tag) */
-p { color: gray; }
-
-/* Specificity: 0-1-0 (1 class) — WINS over tag */
-.highlight { color: yellow; }
-
-/* Specificity: 0-1-1 (1 class + 1 tag) — WINS over class alone */
-p.highlight { color: orange; }
-
-/* Specificity: 1-0-0 (1 ID) — WINS over everything below */
-#main { color: red; }
-```
-
-> **Best Practice:** Keep specificity low. Using only classes (`.btn`, `.card`) makes styles predictable and easy to override. Fighting specificity wars with IDs is a sign of architectural problems.
-
-### The Box Model — Every Element is a Rectangle
-
-```css
-.box {
-  /* Content area */
-  width: 300px;
-  height: 200px;
-  
-  /* Padding: space INSIDE the border */
-  padding: 20px;            /* all sides */
-  padding: 10px 20px;       /* top/bottom  left/right */
-  padding: 5px 10px 15px 20px; /* top right bottom left (clockwise) */
-  
-  /* Border */
-  border: 2px solid #333;
-  border-radius: 8px;       /* rounded corners */
-  
-  /* Margin: space OUTSIDE the border */
-  margin: 20px auto;        /* top/bottom auto centers horizontally */
-}
-```
-
-### `box-sizing: border-box` — The Fix Everyone Needs
-
-```css
-/* The default (content-box) adds padding + border ON TOP of width */
-/* So a 300px box with 20px padding renders as 340px wide! */
-
-/* Fix: make width INCLUDE padding and border */
-*, *::before, *::after {
-  box-sizing: border-box;  /* Put this in EVERY project */
-}
-
-/* Now a 300px box is always 300px total width, period. */
-```
-
----
-
-## Chapter 4 — Colors, Typography, and Values
-
-### Color Systems
-
-```css
-/* Named colors (limited, avoid except for quick demos) */
-color: red;
-background: transparent;
-
-/* Hexadecimal (most common) */
-color: #FF6B6B;      /* RGB shorthand */
-color: #F00;         /* Short hex = #FF0000 */
-color: #FF6B6B80;    /* With alpha (last 2 digits = 50% opacity) */
-
-/* RGB and RGBA */
-color: rgb(255, 107, 107);
-color: rgba(255, 107, 107, 0.5);  /* 50% transparent */
-
-/* HSL — most intuitive for design! */
-color: hsl(0, 100%, 71%);         /* hue deg, saturation%, lightness% */
-color: hsla(0, 100%, 71%, 0.8);   /* with alpha */
-
-/* Modern: color() and oklch() for wider gamuts */
-
-/* CSS Variables (custom properties) — use these! */
-:root {
-  --primary: #5FA8FF;
-  --danger:  #FF6B6B;
-  --bg:      #0A0C10;
-}
-.btn { background: var(--primary); }
-.error { color: var(--danger); }
-```
-
-### Typography
-
-```css
-/* Font stack — fall back gracefully if first font unavailable */
-body {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 
-               'Segoe UI', Roboto, sans-serif;
-}
-
-/* Sizing — prefer rem (relative to root) for accessibility */
-body      { font-size: 16px; }  /* 1rem = 16px */
-h1        { font-size: 2.5rem; }   /* 40px */
-small     { font-size: 0.875rem; } /* 14px */
-.caption  { font-size: clamp(12px, 1.5vw, 14px); } /* responsive! */
-
-/* Font properties */
-p {
-  font-weight: 400;       /* 100 thin → 900 black */
-  font-style: italic;
-  line-height: 1.6;       /* 1.5-1.8 for body text — no units! */
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-  text-align: center;     /* left | right | center | justify */
-  text-decoration: none;
-  word-spacing: 2px;
-}
-
-/* Truncate overflow text */
-.truncate {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-/* Multi-line clamp (max 3 lines then ...) */
-.excerpt {
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-/* Google Fonts */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
-```
-
----
-
-## Chapter 5 — Flexbox (The Layout Revolution)
-
-Flexbox is a one-dimensional layout system. It controls either rows OR columns at a time.
-
-```css
-/* Container */
-.flex-container {
-  display: flex;
-  
-  /* Direction */
-  flex-direction: row;            /* row | row-reverse | column | column-reverse */
-  
-  /* Wrapping */
-  flex-wrap: wrap;                /* nowrap | wrap | wrap-reverse */
-  
-  /* Alignment on MAIN axis (horizontal if row) */
-  justify-content: space-between; /* flex-start | flex-end | center | space-around | space-evenly */
-  
-  /* Alignment on CROSS axis (vertical if row) */
-  align-items: center;            /* flex-start | flex-end | center | stretch | baseline */
-  
-  /* When wrapped: alignment of multiple lines */
-  align-content: flex-start;
-  
-  /* Shorthand for direction + wrap */
-  flex-flow: row wrap;
-  
-  /* Gap between items (modern, replaces margin hacks) */
-  gap: 16px;
-  gap: 12px 20px; /* row-gap column-gap */
-}
-
-/* Children */
-.flex-item {
-  /* Grow: how much to expand relative to siblings */
-  flex-grow: 1;    /* 0 = don't grow (default), 1 = grow equally */
-  
-  /* Shrink: how much to compress */
-  flex-shrink: 0;  /* 0 = don't shrink */
-  
-  /* Basis: initial size before growing/shrinking */
-  flex-basis: 200px;
-  
-  /* Shorthand: grow shrink basis */
-  flex: 1 1 200px;
-  flex: 1;         /* shorthand for flex: 1 1 0 (equal sizing) */
-  flex: none;      /* shorthand for flex: 0 0 auto (natural size) */
-  
-  /* Override container alignment for THIS item */
-  align-self: flex-end;
-  
-  /* Ordering (visual, not DOM) */
-  order: -1; /* negative = move before others */
-}
-```
-
-### Flexbox Patterns You'll Use Daily
-
-```css
-/* CENTER ANYTHING */
-.center {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-
-/* NAVIGATION BAR */
-.navbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 24px;
-  height: 60px;
-}
-
-/* CARD GRID (equal-width cards) */
-.card-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 20px;
-}
-.card { flex: 1 1 280px; } /* min 280px, grow equally */
-
-/* SIDEBAR LAYOUT */
-.page {
-  display: flex;
-  min-height: 100vh;
-}
-.sidebar { flex: 0 0 280px; } /* fixed 280px */
-.content { flex: 1; }          /* takes remaining space */
-
-/* PUSH TO EDGE (common pattern) */
-.toolbar {
-  display: flex;
-  align-items: center;
-}
-.toolbar-title { flex: 1; }    /* push everything after to the right */
-.toolbar-btn   { /* stays right */ }
-```
-
----
-
-## Chapter 6 — Checkpoint Quiz
-
-Before we tackle CSS Grid, let's test your Flexbox knowledge.
-
-1. **What is the default `flex-direction`?**
-   - column
-   - row
-   - inline
-   - block
-
-2. **Which property aligns items along the MAIN axis?**
-   - align-items
-   - align-content
-   - justify-content
-   - flex-align
-
-3. **What does `flex: 1` do?**
-   - Gives the item a width of 1px
-   - Allows the item to grow and shrink equally to fill space
-   - Forces the item to the first position
-   - Makes the item flex-direction: column
-
-4. **How do you make flex items wrap to a new line?**
-   - flex-wrap: wrap
-   - overflow: wrap
-   - white-space: normal
-   - flex-flow: column
-
-*(Answers: 1: row, 2: justify-content, 3: Allows the item to grow and shrink equally, 4: flex-wrap: wrap)*
-
----
-
-## Chapter 7 — CSS Grid (The Most Powerful Layout)
-
-Grid is two-dimensional: rows AND columns simultaneously.
-
-```css
-/* Container */
-.grid {
-  display: grid;
-  
-  /* Define columns */
-  grid-template-columns: 200px 1fr 2fr;     /* fixed, flexible, double-flexible */
-  grid-template-columns: repeat(3, 1fr);    /* 3 equal columns */
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); /* responsive! */
-  
-  /* Define rows */
-  grid-template-rows: auto 1fr auto;         /* header | content | footer */
-  
-  /* Gap */
-  gap: 20px;
-  column-gap: 24px;
-  row-gap: 16px;
-  
-  /* Named areas (CSS magic!) */
-  grid-template-areas:
-    "header header header"
-    "sidebar main main"
-    "footer footer footer";
-}
-
-/* Place items by name */
-header  { grid-area: header; }
-.sidebar { grid-area: sidebar; }
-main    { grid-area: main; }
-footer  { grid-area: footer; }
-
-/* Place items by line number */
-.item {
-  grid-column: 1 / 3;   /* start at line 1, end at line 3 (spans 2 columns) */
-  grid-row:    2 / 4;   /* start at line 2, end at line 4 */
-}
-.span-all {
-  grid-column: 1 / -1;  /* span from first to last line */
-}
-```
-
-### Grid Alignment
-
-```css
-/* Align ALL items in their cells */
-.grid {
-  justify-items: center;  /* horizontal within cell */
-  align-items: center;    /* vertical within cell */
-}
-
-/* Align the GRID ITSELF in its container */
-.grid {
-  justify-content: center;  /* if grid is smaller than container */
-  align-content: start;
-}
-
-/* Align ONE item within its cell */
-.item {
-  justify-self: end;
-  align-self: start;
-}
-```
-
----
-
-## Chapter 8 — Positioning and Z-Index
-
-```css
-.box {
-  /* Static: normal flow (default) */
-  position: static;
-
-  /* Relative: offset from normal position, still in flow */
-  position: relative;
-  top: 10px;   /* move down 10px */
-  left: -5px;  /* move left 5px */
-  
-  /* Absolute: taken OUT of flow, positioned relative to nearest non-static ancestor */
-  position: absolute;
-  top: 0; right: 0;      /* top-right corner of parent */
-  
-  /* Fixed: taken out of flow, positioned relative to VIEWPORT */
-  position: fixed;
-  bottom: 20px; right: 20px;  /* sticky bottom-right button */
-  
-  /* Sticky: relative UNTIL it hits a threshold, then fixed */
-  position: sticky;
-  top: 0;   /* sticks to top when scrolled past */
-}
-
-/* Z-index: stacking order (higher = in front) */
-/* ONLY works on positioned elements! (not static) */
-.modal    { position: fixed; z-index: 1000; }
-.dropdown { position: absolute; z-index: 100; }
-.content  { position: relative; z-index: 1; }
-```
-
-### The Stacking Context — Why z-index Sometimes Breaks
-
-Imagine you have a table with sheets of paper on it. You can stack them and use z-index to say which paper goes on top. Easy.
-
-Now imagine you put some sheets **inside a folder**. The folder creates its own private stack. No matter how high a z-index a sheet inside the folder has, it can never appear *above* a sheet that's outside the folder on the table. The folder is a **stacking context** — a self-contained z-index bubble.
-
-```css
-/* These CSS properties create a NEW stacking context (a new "folder"): */
-/* transform (any value except none) */
-/* opacity < 1 */
-/* filter (any value except none) */
-/* will-change */
-/* position: fixed or sticky */
-
-/* THE BUG — modal trapped inside a transformed parent: */
-.site-header {
-  position: fixed;
-  top: 0;
-  transform: translateZ(0); /* ← creates a stacking context! */
-  z-index: 10;
-}
-
-.modal {
-  position: fixed;
-  z-index: 9999; /* ← this is compared INSIDE .site-header's context */
-  /* The modal is a CHILD of .site-header, so its z-index is irrelevant */
-  /* Result: modal appears BEHIND the header even with z-index: 9999! */
-}
-
-/* THE FIX: move the modal OUT of the transformed parent */
-/* In HTML: put <div class="modal"> directly inside <body>, not inside <header> */
-/* OR remove the transform from .site-header if it isn't needed */
-```
-
-> **Real-world:** This is one of the most Googled CSS bugs. You'll definitely hit it. Now you know exactly why it happens and how to fix it.
-
----
-
-## Chapter 9 — Responsive Design & Media Queries
-
-### Mobile-First Approach
-
-```css
-/* MOBILE styles (base — no media query) */
-.container {
-  width: 100%;
-  padding: 0 16px;
-}
-
-.nav-links { display: none; } /* hidden on mobile */
-
-/* TABLET — screens ≥ 768px */
-@media (min-width: 768px) {
-  .container { max-width: 768px; margin: 0 auto; }
-  .card-grid { grid-template-columns: repeat(2, 1fr); }
-}
-
-/* DESKTOP — screens ≥ 1024px */
-@media (min-width: 1024px) {
-  .container { max-width: 1280px; }
-  .nav-links { display: flex; }         /* show on desktop */
-  .card-grid { grid-template-columns: repeat(3, 1fr); }
-}
-
-/* WIDE — screens ≥ 1440px */
-@media (min-width: 1440px) {
-  .hero-title { font-size: 4rem; }
-}
-```
-
-### Modern Responsive Techniques
-
-```css
-/* Fluid typography — no breakpoints needed! */
-h1 { font-size: clamp(1.5rem, 4vw, 3rem); }
-/*
-  clamp(minimum, preferred, maximum)
-  │         │           └─ Never bigger than 3rem (48px on 16px base)
-  │         └──────── Usually this — scales with viewport width
-  └─────────────── Never smaller than 1.5rem (24px)
-
-  Practical example:
-  Your heading needs 24px on a 375px phone and 48px on a 1200px desktop.
-  Without clamp: write 3 media queries.
-  With clamp: font-size: clamp(1.5rem, 4vw, 3rem) — one line, done.
-*/
-
-/* Fluid spacing */
-.section { padding: clamp(40px, 8vw, 120px) 0; }
-
-/* Fluid container */
-.container {
-  width: min(100% - 32px, 1280px);  /* max 1280px, shrinks with padding */
-  margin-inline: auto;               /* center horizontally */
-}
-
-```
-
----
-
-
-### User Preferences (Media Queries)
-
-```css
-/* Respect user preferences for reduced motion */
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.001ms !important;
-    transition-duration: 0.001ms !important;
-  }
-}
-```
-
----
-
-## Chapter 10 — Animations and Transitions
-
-### Transitions (Smooth State Changes)
-
-```css
-/* Property | Duration | Timing | Delay */
-.btn {
-  background: blue;
-  transform: scale(1);
-  transition: background 0.3s ease, transform 0.15s ease;
-}
-.btn:hover {
-  background: darkblue;
-  transform: scale(1.05);
-}
-
-/* Transition everything (can be expensive for performance) */
-.card { transition: all 0.3s ease; }
-
-/* Timing functions */
-.smooth  { transition-timing-function: ease; }
-.linear  { transition-timing-function: linear; }
-.snappy  { transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
-.bounce  { transition-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1); }
-```
-
-### Keyframe Animations
-
-```css
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(16px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes pulse {
-  0%, 100% { transform: scale(1); }
-  50%       { transform: scale(1.05); }
-}
-
-@keyframes spin {
-  to { transform: rotate(360deg); }
-}
-
-/* Apply animations */
-.modal {
-  animation: fadeIn 0.3s ease forwards;
-}
-.loading {
-  animation: spin 0.8s linear infinite;
-}
-.badge {
-  animation: pulse 2s ease-in-out infinite;
-}
-
-/* Animation properties */
-.el {
-  animation-name: fadeIn;
-  animation-duration: 0.5s;
-  animation-timing-function: ease;
-  animation-delay: 0.1s;
-  animation-iteration-count: 1;  /* or infinite */
-  animation-direction: normal;   /* or reverse | alternate */
-  animation-fill-mode: forwards; /* hold final state */
-  animation-play-state: paused;  /* or running */
-  
-  /* Shorthand */
-  animation: fadeIn 0.5s ease 0.1s 1 normal forwards;
-}
-
-```
-
----
-
-## Chapter 11 — Variables, Functions, and Modern CSS
-
-### CSS Custom Properties (Variables)
-
-```css
-:root {
-  /* Colors */
-  --color-primary:  hsl(210, 100%, 68%);
-  --color-success:  hsl(160, 60%, 52%);
-  --color-danger:   hsl(0,   75%, 65%);
-  --color-bg:       hsl(220, 15%, 7%);
-  --color-surface:  hsl(220, 15%, 12%);
-  --color-text:     hsl(220, 20%, 90%);
-  --color-muted:    hsl(220, 10%, 55%);
-
-  /* Spacing scale */
-  --space-1: 4px;
-  --space-2: 8px;
-  --space-3: 16px;
-  --space-4: 24px;
-  --space-5: 40px;
-
-  /* Typography */
-  --font-sans: 'Inter', system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono', Consolas, monospace;
-  --text-sm: 0.875rem;
-  --text-base: 1rem;
-  --text-lg: 1.125rem;
-  --text-xl: 1.25rem;
-
-  /* Borders & Shadows */
-  --radius-sm: 4px;
-  --radius:    8px;
-  --radius-lg: 12px;
-  --shadow:    0 4px 20px rgba(0,0,0,0.3);
-  --shadow-lg: 0 12px 40px rgba(0,0,0,0.5);
-}
-
-/* Theme switching */
-[data-theme="light"] {
-  --color-bg:      hsl(0, 0%, 98%);
-  --color-surface: hsl(0, 0%, 100%);
-  --color-text:    hsl(220, 15%, 10%);
-}
-```
-
-### Useful CSS Functions
-
-```css
-/* Math */
-.element {
-  width: calc(100% - 40px);
-  font-size: min(5vw, 48px);
-  padding: max(20px, 4vw);
-  height: clamp(200px, 50vh, 600px);
-}
-
-/* Logical properties (for RTL languages) */
-.card {
-  margin-inline: auto;    /* margin-left + margin-right */
-  padding-block: 24px;    /* padding-top + padding-bottom */
-  border-inline-start: 3px solid blue; /* left in LTR, right in RTL */
-}
-
-/* Nesting (native, no preprocessor!) */
-/*
-  ⚠️ Browser support: Chrome 112+, Firefox 117+, Safari 16.5+ (2023 onwards)
-  Check caniuse.com/css-nesting before using in production.
-  For older browser support, use Sass or PostCSS instead.
-*/
-.card {
-  background: white;
-  
-  & h2 { color: var(--color-primary); }      /* .card h2 */
-  &:hover { box-shadow: var(--shadow); }     /* .card:hover */
-  
-  @media (min-width: 768px) {                /* responsive */
-    flex-direction: row;
-  }
-}
-```
-
----
-
-## Chapter 12 — Dark Mode (`prefers-color-scheme`)
-
-Dark mode is no longer optional — it's expected. CSS makes it incredibly easy by tying into the user's operating system preferences.
-
-### The Media Query
-
-```css
-/* Default (Light Mode) */
-:root {
-  --bg-color: #ffffff;
-  --text-color: #111111;
-  --border-color: #dddddd;
-}
-
-/* Override for users who prefer Dark Mode */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg-color: #111111;
-    --text-color: #eeeeee;
-    --border-color: #333333;
-  }
-}
-
-body {
-  background-color: var(--bg-color);
-  color: var(--text-color);
-}
-```
-
-### The Toggle Pattern (Real World)
-
-Users often want to override the OS preference. The standard pattern is to use a `data-theme` attribute on the `<html>` or `<body>` tag, toggled via JavaScript.
-
-```css
-/* 1. Base variables */
-:root {
-  --bg-color: #ffffff;
-  --text-color: #111111;
-}
-
-/* 2. OS preference */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg-color: #111111;
-    --text-color: #eeeeee;
-  }
-}
-
-/* 3. Explicit overrides (win over OS) */
-[data-theme="light"] {
-  --bg-color: #ffffff !important;
-  --text-color: #111111 !important;
-}
-
-[data-theme="dark"] {
-  --bg-color: #111111 !important;
-  --text-color: #eeeeee !important;
-}
-```
-
----
-
-## Chapter 13 — Container Queries (`@container`)
-
-This is the biggest revolution in CSS since Flexbox. Media queries (`@media`) look at the **browser window size**. Container queries (`@container`) look at the **parent container's size**.
-
-This allows components to be truly reusable — a card can style itself differently depending on whether it's in a wide main content area or a narrow sidebar.
-
-### 1. Define the Container
-
-First, you must declare that an element is a "container" whose width should be tracked.
-
-```css
-.sidebar, .main-content {
-  container-type: inline-size;
-  /* Optional: give it a name */
-  container-name: layout-zone;
-}
-```
-
-### 2. Query the Container
-
-```css
-/* Base style for the card (mobile/narrow first) */
-.product-card {
-  display: flex;
-  flex-direction: column;
-}
-
-/* If the card is inside a container wider than 400px... */
-@container (min-width: 400px) {
-  .product-card {
-    flex-direction: row; /* go side-by-side! */
-  }
-}
-
-/* You can even query specific containers by name */
-@container layout-zone (min-width: 600px) { ... }
-```
-
-> **Why this matters:** You can drag and drop `.product-card` anywhere in your app, and it will adapt its layout based on the space it's given, completely ignoring the overall viewport size.
-
----
-
-## Chapter 14 — The `:has()` Selector (Parent Selector)
-
-For 20 years, CSS could only select downwards (children). If you hovered a child, you couldn't change the parent. Now, with `:has()`, you can!
-
-### Basic Usage
-
-```css
-/* Select an <a> tag ONLY IF it contains an <img> */
-a:has(img) {
-  border: none;
-  display: block;
-}
-
-/* Select a <figure> ONLY IF it has a <figcaption> inside */
-figure:has(figcaption) {
-  background: #f4f4f4;
-}
-```
-
-### State-Based Parent Styling (No JS Required!)
-
-```css
-/* 1. Style the form based on a checkbox */
-/* If the 'terms' checkbox is NOT checked, dim the submit button */
-form:has(#terms:not(:checked)) .submit-btn {
-  opacity: 0.5;
-  pointer-events: none;
-}
-
-/* 2. Highlight sibling cards */
-/* When hovering any card, blur the OTHER cards in the grid */
-.card-grid:has(.card:hover) .card:not(:hover) {
-  filter: blur(2px);
-  opacity: 0.7;
-}
-
-/* 3. Empty state handling */
-/* If a list has no <li> items, show a different background */
-ul:not(:has(li)) {
-  display: none;
-}
-```
-
----
-
-## Chapter 15 — CSS Architecture (BEM Methodology)
-
-When you work on a team, naming CSS classes becomes a nightmare. "What does `.active` apply to? Is `.title` used anywhere else?"
-
-BEM (**B**lock, **E**lement, **M**odifier) is the industry-standard naming convention that solves this.
-
-### The Rules
-
-1. **Block**: A standalone component (`.card`, `.btn`, `.nav`)
-2. **Element**: A child of the block (`__` double underscore)
-3. **Modifier**: A different version/state (`--` double dash)
-
-### Example: A Button
+One rule can set many properties. Each one ends with a `;`:
 
 ```html
-<!-- Regular Button -->
-<button class="btn">
-  <span class="btn__icon"></span>
-  <span class="btn__text">Click me</span>
-</button>
-
-<!-- Primary, Large Button (Modifiers) -->
-<button class="btn btn--primary btn--large">
-  ...
-</button>
+<style>
+  h1 {
+    color: white;
+    background: saddlebrown;
+    padding: 12px;
+    text-align: center;
+  }
+</style>
+<h1>Kavi Tea Kadai</h1>
 ```
 
-```css
-.btn { /* Block */ }
-.btn__icon { /* Element */ }
-.btn__text { /* Element */ }
-.btn--primary { /* Modifier */ }
-.btn--large { /* Modifier */ }
-```
+> [!mistake]
+> Forgetting the `;` between properties. `color: white background: brown;` is read as one broken line, so **both** are ignored. If a style "does nothing", check the semicolons first.
 
-### Why BEM is Powerful
-
-It creates a flat CSS structure with minimal specificity wars. You never do `.card .title`. You do `.card__title`.
-
-```css
-/* ❌ BAD: High specificity, easily broken */
-.sidebar ul li a.active { color: red; }
-
-/* ✅ GOOD (BEM): Flat, predictable, reusable */
-.sidebar__link--active { color: red; }
-```
+> [!ivlothaan]
+> `selector { property: value; }`. That's the whole grammar of CSS. Everything else is learning which properties exist.
 
 ---
 
-## Chapter 16 — Mini Project Part 1: Simple Profile Card
+### Lab 1.2 — Where CSS Lives
 
-Before doing the complex dark card, let's style a simple profile card.
+There are three places to write CSS:
 
-```css
-/* Basic CSS applied to an HTML card */
-.simple-card {
-  border: 1px solid #ddd;
-  padding: 16px;
-  border-radius: 8px;
-  text-align: center;
-  max-width: 250px;
-  margin: 20px auto;
-}
-.simple-card img {
-  width: 80px;
-  border-radius: 50%;
-}
-.simple-card h2 {
-  margin: 10px 0 5px;
-}
-```
+| Where | Looks like | Use it? |
+|---|---|---|
+| A `<style>` block in the page | `<style> h1 { color: brown; } </style>` | Good for one page and for learning |
+| A separate file | `<link rel="stylesheet" href="style.css">` in the `<head>` | ✓ Real websites: one file styles every page |
+| Inline on one tag | `<h1 style="color: brown">` | Avoid: hard to find, hard to change |
+
+> [!analogy]
+> A separate `style.css` file is like Kavi's paint plan pinned on the wall: every branch of the shop follows the same plan. Inline styles are like writing "paint this brown" on one single brick.
+
+In these lessons you write CSS in a `<style>` block, so you can see the HTML and the CSS together.
+
+**→ Challenge: Paint the Signboard**
 
 ---
 
-## Chapter 17 — Mini Project Part 2: Premium Dark Mode Card
+## Chapter 2 — Selectors: Picking What to Style
 
-Now, let's build a premium card component using everything you've learned:
+> [!story]
+> Divya wants **today's special** to stand out in yellow. But there are five menu items, and `li { ... }` paints all of them. How do you point at just one?
+
+**What you will learn in this chapter:**
+
+| Kavi's kadai | CSS idea | Lab |
+|---|---|---|
+| "All items" vs "this item" | tag, `.class`, `#id` | 2.1 |
+| "Only the items in the menu" | descendant selectors | 2.2 |
+| "Change colour when touched" | `:hover` | 2.3 |
+
+### Lab 2.1 — Tag, Class and Id
 
 ```html
-<!DOCTYPE html>
-<html lang="en" data-theme="dark">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Premium Dark Card</title>
-  <style>
-    :root {
-      --bg: #0A0C10;
-      --surface: #141922;
-      --border: #1E2530;
-      --text: #E7EAF0;
-      --muted: #8A93A3;
-      --accent: #5FA8FF;
-      --pass: #35D999;
-      --radius: 12px;
-      --shadow: 0 12px 40px rgba(0,0,0,0.5);
-    }
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      background: var(--bg);
-      color: var(--text);
-      font-family: 'Inter', system-ui, sans-serif;
-      display: grid;
-      place-items: center;
-      min-height: 100vh;
-      padding: 20px;
-    }
-
-    /* ===== CARD ===== */
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 28px;
-      max-width: 380px;
-      width: 100%;
-      box-shadow: var(--shadow);
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
-    }
-    .card:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 20px 60px rgba(0,0,0,0.6), 0 0 0 1px var(--accent) / 20%;
-    }
-
-    /* ===== CARD HEADER ===== */
-    .card-header {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 20px;
-      padding-bottom: 16px;
-      border-bottom: 1px solid var(--border);
-    }
-    .avatar {
-      width: 52px; height: 52px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, var(--accent), var(--pass));
-      display: grid; place-items: center;
-      font-size: 22px;
-      flex-shrink: 0;
-    }
-    .card-header-info h2 { font-size: 16px; font-weight: 600; }
-    .card-header-info p  { font-size: 13px; color: var(--muted); margin-top: 2px; }
-
-    /* ===== STATS GRID ===== */
-    .stats { 
-      display: grid; 
-      grid-template-columns: repeat(3, 1fr); 
-      gap: 1px;
-      background: var(--border);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      overflow: hidden;
-      margin-bottom: 20px;
-    }
-    .stat {
-      background: var(--surface);
-      padding: 14px 10px;
-      text-align: center;
-    }
-    .stat-value { font-size: 20px; font-weight: 700; color: var(--accent); }
-    .stat-label { font-size: 11px; color: var(--muted); margin-top: 2px; }
-
-    /* ===== TAGS ===== */
-    .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 20px; }
-    .tag {
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 11px;
-      border: 1px solid var(--border);
-      color: var(--muted);
-      transition: border-color 0.15s, color 0.15s;
-    }
-    .tag:hover { border-color: var(--accent); color: var(--accent); cursor: pointer; }
-
-    /* ===== BUTTON ===== */
-    .btn-primary {
-      width: 100%;
-      padding: 12px;
-      background: var(--accent);
-      color: #08111C;
-      border: none;
-      border-radius: 8px;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-      letter-spacing: 0.03em;
-      transition: filter 0.15s, transform 0.1s;
-    }
-    .btn-primary:hover  { filter: brightness(1.1); }
-    .btn-primary:active { transform: scale(0.98); }
-  </style>
-</head>
-<body>
-  <article class="card">
-    <div class="card-header">
-      <div class="avatar" aria-hidden="true">👩‍💻</div>
-      <div class="card-header-info">
-        <h2>Sarah Chen</h2>
-        <p>Senior Frontend Engineer</p>
-      </div>
-    </div>
-    <div class="stats" role="list" aria-label="GitHub stats">
-      <div class="stat" role="listitem">
-        <div class="stat-value">847</div>
-        <div class="stat-label">Commits</div>
-      </div>
-      <div class="stat" role="listitem">
-        <div class="stat-value">124</div>
-        <div class="stat-label">Repos</div>
-      </div>
-      <div class="stat" role="listitem">
-        <div class="stat-value">2.4k</div>
-        <div class="stat-label">Stars</div>
-      </div>
-    </div>
-    <div class="tags" aria-label="Skills">
-      <span class="tag">React</span>
-      <span class="tag">TypeScript</span>
-      <span class="tag">CSS</span>
-      <span class="tag">Node.js</span>
-      <span class="tag">GraphQL</span>
-    </div>
-    <button class="btn-primary">View Profile</button>
-  </article>
-</body>
-</html>
+<style>
+  li { color: #444; }                 /* every li */
+  .special { background: gold; }      /* anything with class="special" */
+  #title { color: saddlebrown; }      /* only id="title" */
+</style>
+<h2 id="title">Menu</h2>
+<ul>
+  <li>Masala tea</li>
+  <li class="special">Ginger tea (today's special!)</li>
+  <li>Filter coffee</li>
+</ul>
 ```
+
+> [!analogy]
+> - Tag selector `li` = "everyone wearing the shop uniform".
+> - Class `.special` = "everyone with a gold badge". Many people can wear the same badge.
+> - Id `#title` = "the person named Kavi". Only one per page.
+
+> [!tip]
+> Use **classes** for almost all styling. Ids are for links (`href="#menu"`) and JavaScript. One element can have many classes: `class="special hot"`.
+
+### Lab 2.2 — Inside Something: Descendant Selectors
+
+A space between two selectors means "inside". `nav a` = links **inside** the nav only:
+
+```html
+<style>
+  nav a { color: white; background: saddlebrown; padding: 4px 8px; }
+  h1, h2 { font-family: Georgia, serif; }   /* both */
+</style>
+<h1>Kavi Tea Kadai</h1>
+<nav><a href="#menu">Menu</a> <a href="#order">Order</a></nav>
+<h2>Menu</h2>
+<p>Links outside the nav stay normal: <a href="#menu">see menu</a></p>
+```
+
+### Lab 2.3 — `:hover` and Friends
+
+A **pseudo-class** styles an element only in a certain state. Move your mouse over the links:
+
+```html
+<style>
+  a { color: saddlebrown; }
+  a:hover { color: white; background: saddlebrown; }
+  li:first-child { font-weight: bold; }
+</style>
+<ul>
+  <li><a href="#menu">Menu</a></li>
+  <li><a href="#order">Order</a></li>
+</ul>
+```
+
+| Pseudo-class | When it applies |
+|---|---|
+| `:hover` | the mouse is over it |
+| `:focus` | it's selected with the keyboard or tapped |
+| `:first-child` / `:last-child` | it's the first / last inside its parent |
+| `:nth-child(2)` | it's the 2nd inside its parent |
+
+> [!mistake]
+> A space changes everything. `a:hover` = a link being hovered. `a :hover` (with a space) = anything hovered **inside** a link. Write it with no space.
+
+> [!ivlothaan]
+> `li` = all of them. `.special` = the ones with that badge. `nav a` = the ones inside nav. `a:hover` = when the mouse is on it. Four patterns cover 90% of real CSS.
+
+**→ Challenge: Today's Special**
+
+**→ Challenge: Hover the Links**
 
 ---
 
-## Chapter 18 — Cascade Layers (`@layer`)
+## Chapter 3 — Colours, Fonts and Sizes
 
-One of the hardest parts of CSS is managing **specificity** — making sure your utility classes override your component classes, and your component classes override your reset styles.
+> [!story]
+> Mani, a regular customer, is 70. He says the text is too small and the lines are squashed together. Divya fixes it in three lines.
 
-`@layer` solves this permanently by letting you explicitly define the priority order of your CSS, regardless of specificity or file load order!
+**What you will learn in this chapter:**
 
-### The Old Problem
-```css
-/* In library.css */
-.card .title.is-active { color: blue; } /* Specificity: 0,3,0 */
+| Kavi's kadai | CSS idea | Lab |
+|---|---|---|
+| The exact brown of the signboard | colour names, hex, rgb | 3.1 |
+| Text Mani can read | font, size, line height | 3.2 |
+| Sizes that grow with the reader | `px`, `rem`, `%` | 3.3 |
 
-/* In your style.css */
-.card-title { color: red; } /* Specificity: 0,1,0 */
+### Lab 3.1 — Colours
 
-/* You want your style to win, but the library has higher specificity.
-   You are forced to use !important or write ugly selectors to beat it. */
+```html
+<style>
+  .a { background: saddlebrown; }        /* a name */
+  .b { background: #8b4513; }            /* hex */
+  .c { background: rgb(139, 69, 19); }   /* rgb */
+  .d { background: rgb(139 69 19 / 50%); } /* half see-through */
+  div { color: white; padding: 8px; margin: 4px 0; }
+</style>
+<div class="a">name</div>
+<div class="b">hex</div>
+<div class="c">rgb</div>
+<div class="d">rgb with 50% opacity</div>
 ```
 
-### The `@layer` Solution
+All four are the same brown. Designers usually give you **hex** codes like `#8b4513`.
 
-```css
-/* 1. Define the layer order (lowest priority to highest) */
-@layer reset, framework, components, utilities;
+> [!mistake]
+> Light grey text on white looks "clean" but many people can't read it. Keep strong contrast: dark text on light, or light text on dark.
 
-/* 2. Put styles into layers */
-@layer framework {
-  /* Even with crazy specificity, this is in a lower-priority layer */
-  #main .card .title.is-active { color: blue; }
-}
+### Lab 3.2 — Readable Text
 
-@layer components {
-  /* This ALWAYS wins over the framework layer, even with lower specificity! */
-  .card-title { color: red; }
-}
-
-@layer utilities {
-  /* This ALWAYS wins over components */
-  .text-green { color: green; }
-}
+```html
+<style>
+  body {
+    font-family: system-ui, Arial, sans-serif;
+    font-size: 18px;
+    line-height: 1.6;
+    color: #222;
+  }
+  h1 { font-weight: 800; letter-spacing: 1px; }
+</style>
+<h1>Kavi Tea Kadai</h1>
+<p>Fresh masala tea from 6 AM. Ginger, cardamom and a little love in every glass. Ask for extra strong if you need to wake up!</p>
 ```
+
+`font-family` lists fonts in order: the first one the device has wins. `line-height: 1.6` = the space for each line is 1.6 × the font size.
+
+> [!tip]
+> Set the font once on `body`. Children **inherit** text styles (font, colour, line height) from their parent, so every `p`, `li` and `a` gets it for free.
+
+### Lab 3.3 — Units: `px`, `rem`, `%`
+
+| Unit | Means | Good for |
+|---|---|---|
+| `px` | fixed screen pixels | borders, small details |
+| `rem` | × the reader's base font size (usually 16px) | font sizes, spacing |
+| `%` | a share of the parent | widths |
+
+```html
+<style>
+  h1 { font-size: 2.5rem; }   /* 2.5 × 16px = 40px */
+  p  { font-size: 1.125rem; }
+  .bar { width: 60%; background: gold; padding: 0.5rem; }
+</style>
+<h1>Kavi Tea Kadai</h1>
+<p>Text in rem respects the reader's settings.</p>
+<div class="bar">60% of the width</div>
+```
+
+> [!ivlothaan]
+> Colour = a name or hex code. Readable text = good font, 16–18px, line height about 1.5, strong contrast. Sizes in `rem` so Mani can zoom. Done.
+
+**→ Challenge: Readable for Mani**
 
 ---
 
-## Chapter 19 — Scroll Snap
+## Chapter 4 — The Box Model
 
-Want to build a carousel, a TikTok-style feed, or a presentation deck? You don't need JavaScript for the scrolling logic. CSS `scroll-snap` handles it beautifully.
+> [!story]
+> Divya makes a menu card. She sets `width: 100%`, adds some padding, and the card sticks out past the edge of the phone. "But I said 100%!" Every element is a box, and boxes have layers.
 
-### The Container
-```css
-.carousel {
-  display: flex;
-  overflow-x: auto;
-  
-  /* Enable snapping on the X axis, making it mandatory to snap */
-  scroll-snap-type: x mandatory;
-  
-  /* Smooth scrolling when clicking anchor links */
-  scroll-behavior: smooth;
-}
+**What you will learn in this chapter:**
+
+| Kavi's kadai | CSS idea | Lab |
+|---|---|---|
+| A framed photo on the wall | content, padding, border, margin | 4.1 |
+| Why the card got too wide | `box-sizing: border-box` | 4.2 |
+| Putting the card in the middle | `max-width` + `margin: auto` | 4.3 |
+
+### Lab 4.1 — Four Layers
+
+```text
+┌──────────── margin (space outside) ────────────┐
+│  ┌────────── border (the frame) ───────────┐   │
+│  │  ┌────── padding (space inside) ─────┐  │   │
+│  │  │        content (the text)         │  │   │
+│  │  └───────────────────────────────────┘  │   │
+│  └─────────────────────────────────────────┘   │
+└────────────────────────────────────────────────┘
 ```
 
-### The Children
-```css
-.carousel-slide {
-  flex: 0 0 100%; /* Each slide takes 100% of container width */
-  
-  /* Snap to the center of the container */
-  scroll-snap-align: center;
-  
-  /* Prevent the user from stopping halfway between slides */
-  scroll-snap-stop: always;
-}
+> [!analogy] A framed photo
+> The photo is the **content**. The white mount around it is **padding**. The wooden frame is the **border**. The gap between this frame and the next one on the wall is the **margin**.
+
+Change the numbers and watch each layer:
+
+```html
+<style>
+  .card {
+    background: cornsilk;
+    padding: 20px;                 /* inside the frame */
+    border: 4px solid saddlebrown; /* the frame: width, style, colour */
+    margin: 16px;                  /* outside the frame */
+    border-radius: 12px;           /* rounded corners */
+  }
+</style>
+<div class="card">Masala tea · ₹12</div>
+<div class="card">Filter coffee · ₹15</div>
 ```
+
+> [!tip]
+> `padding: 10px 20px` = 10px top and bottom, 20px left and right. `padding: 5px 10px 15px 20px` = top, right, bottom, left (clockwise, like a clock from 12).
+
+### Lab 4.2 — The `border-box` Fix
+
+By default, `width` is the width of the **content only**. Padding and border are added on top. So `width: 100%` + `padding: 20px` = wider than 100%:
+
+```html
+<style>
+  div { width: 100%; padding: 20px; border: 4px solid saddlebrown; margin-bottom: 8px; }
+  .fixed { box-sizing: border-box; background: honeydew; }
+  .broken { background: mistyrose; }
+</style>
+<div class="broken">content-box (default): sticks out on the right</div>
+<div class="fixed">border-box: exactly 100%</div>
+```
+
+Almost every real website starts with this line, so `width` means the whole box:
+
+```css
+*, *::before, *::after { box-sizing: border-box; }
+```
+
+### Lab 4.3 — Centre a Box
+
+```html
+<style>
+  * { box-sizing: border-box; }
+  .card {
+    max-width: 320px;   /* never wider than this... */
+    margin: 0 auto;     /* ...and equal space left and right = centred */
+    padding: 16px;
+    background: cornsilk;
+    border-radius: 12px;
+  }
+</style>
+<div class="card">I stay in the middle and shrink on small phones.</div>
+```
+
+> [!ivlothaan]
+> Every element is a box: content, padding, border, margin. Add `box-sizing: border-box` everywhere so widths behave. Centre a box with `max-width` + `margin: 0 auto`.
+
+**→ Challenge: The Menu Card**
+
+**→ Challenge: Spot the Bug: Too Wide**
 
 ---
 
-## Chapter 20 — CSS Performance (Expert Optimizations)
+## Chapter 5 — When Styles Fight
 
-For massive pages (like a feed with thousands of DOM nodes) or complex animations, poor CSS can cause your site to lag. Senior developers know how to give the browser hints to optimize rendering.
+> [!story]
+> Divya writes `.price { color: red; }`. The price stays black. She writes it again, lower down. Still black. Somewhere, another rule is winning the fight. CSS has clear rules for who wins.
 
-### 1. `content-visibility: auto`
-This is a magic bullet for long pages. It tells the browser: "Don't bother rendering this element or its children until the user scrolls near it."
+**What you will learn in this chapter:**
 
-```css
-.long-list-item, .footer {
-  /* Skips rendering work when off-screen */
-  content-visibility: auto;
-  
-  /* Provide an estimated height so the scrollbar doesn't jump around */
-  contain-intrinsic-size: 500px;
-}
+| Kavi's kadai | CSS idea | Lab |
+|---|---|---|
+| Two people give different orders | the cascade: later wins | 5.1 |
+| The manager outranks the helper | specificity | 5.2 |
+
+### Lab 5.1 — Later Wins (When Equal)
+
+If two rules are equally specific, the one written **later** wins:
+
+```html
+<style>
+  p { color: blue; }
+  p { color: green; }   /* later: this wins */
+</style>
+<p>What colour am I?</p>
 ```
 
-### 2. `will-change` (Use Sparingly!)
-If you know an element is going to animate soon (e.g., when the user hovers), you can tell the browser to prepare the GPU in advance.
+### Lab 5.2 — Specificity: Who Outranks Whom
 
-```css
-.sidebar {
-  transition: transform 0.3s;
-}
+A more specific selector wins, **no matter where it is written**:
 
-/* Prepare the GPU when the user hovers NEAR the sidebar, 
-   so the actual animation is buttery smooth */
-.sidebar-container:hover .sidebar {
-  will-change: transform;
-}
+| Selector | Rank |
+|---|---|
+| `p`, `li` (tag) | 1 point: helper |
+| `.price` (class), `:hover` | 10 points: supervisor |
+| `#total` (id) | 100 points: manager |
+| `style="..."` on the tag | 1000 points: the owner |
 
-.sidebar.is-open {
-  transform: translateX(0);
-}
+```html
+<style>
+  #today .price { color: black; }  /* id + class = 110 points */
+  .price { color: red; }           /* 10 points: loses */
+  #today .price.sale { color: red; } /* 120 points: wins */
+</style>
+<div id="today">
+  <p class="price">₹12 (stays black)</p>
+  <p class="price sale">₹10 (red, because it is more specific)</p>
+</div>
 ```
-> ⚠️ **Warning:** Never apply `will-change` to everything (`* { will-change: all; }`). It consumes massive amounts of RAM and will crash the browser. Only apply it to specific elements right before they change, and ideally remove it after.
+
+> [!mistake]
+> Using `!important` to "win". `color: red !important;` beats everything, so the next person needs another `!important` to beat yours, and soon the whole file is shouting. Fix the selector instead, or avoid ids in CSS so ranks stay low and simple.
+
+> [!tip]
+> In the browser, right-click → **Inspect**. The Styles panel shows every rule for that element, and the losing ones are crossed out. That's how professionals solve "why isn't my CSS working?".
+
+> [!ivlothaan]
+> Higher rank wins (id > class > tag). Same rank? Later wins. Keep selectors simple (mostly classes), and you rarely fight at all.
+
+**→ Challenge: Spot the Bug: Why Is It Still Black?**
 
 ---
 
-## Chapter 21 — Transforms, Gradients & Visual Effects
+## Chapter 6 — Flexbox: Things in a Row
 
-You've already seen `transform` and gradients used in earlier chapters without a full explanation. Here's the reference you actually need.
+> [!story]
+> The nav links sit stacked on top of each other. Divya wants them in one neat row at the top, with even gaps. One line does it: `display: flex`.
 
-### Transform Functions
+**What you will learn in this chapter:**
 
-`transform` moves, rotates, resizes, or skews an element without affecting the layout of anything around it — which is exactly why it's the backbone of smooth animations.
+| Kavi's kadai | CSS idea | Lab |
+|---|---|---|
+| Glasses in a row on the counter | `display: flex`, `gap` | 6.1 |
+| Spread out or bunched in the middle | `justify-content`, `align-items` | 6.2 |
+| Too many glasses: start a new row | `flex-wrap` | 6.3 |
 
-```css
-.box {
-  transform: translateX(20px);        /* move right 20px */
-  transform: translateY(-10px);       /* move up 10px */
-  transform: translate(20px, -10px);  /* both at once */
+### Lab 6.1 — One Line: `display: flex`
 
-  transform: scale(1.1);              /* 110% size, uniform */
-  transform: scaleX(1.2);             /* stretch horizontally only */
+`display: flex` goes on the **parent**. Its children line up in a row:
 
-  transform: rotate(45deg);           /* rotate clockwise */
-  transform: skew(10deg, 0deg);       /* slant the shape */
-
-  /* Combine multiple functions — applied left to right */
-  transform: translateX(20px) rotate(10deg) scale(1.05);
-
-  /* Always set the pivot point for rotate/scale (default is center) */
-  transform-origin: top left;
-}
-
-/* 3D transforms need a perspective on the parent */
-.scene { perspective: 800px; }
-.card-3d {
-  transform: rotateY(15deg);
-  transform-style: preserve-3d;
-}
+```html
+<style>
+  ul { display: flex; gap: 16px; list-style: none; padding: 0; }
+  li { background: cornsilk; padding: 8px 12px; border-radius: 8px; }
+</style>
+<ul>
+  <li>Menu</li>
+  <li>Prices</li>
+  <li>Order</li>
+</ul>
 ```
 
-> **Why `transform` over `top`/`left`/`width`:** Transform and `opacity` are the only properties the browser can animate on the GPU. Animating `width`, `top`, or `margin` forces the browser to recalculate layout on every frame — much slower and often janky.
+> [!analogy]
+> The parent is the counter. The children are the tea glasses. `display: flex` says "line them up". `gap` is the space between glasses.
 
-### Gradients
+### Lab 6.2 — Spread and Centre
 
-```css
-/* Linear — direction, then color stops */
-.hero {
-  background: linear-gradient(135deg, #5FA8FF, #35D999);
-  background: linear-gradient(to right, red, orange, yellow); /* multi-stop */
-  background: linear-gradient(180deg, transparent, rgba(0,0,0,0.6)); /* fade overlay */
-}
-
-/* Radial — spreads from a center point outward */
-.spotlight {
-  background: radial-gradient(circle at center, #fff, #000);
-}
-
-/* Conic — sweeps around a point like a pie chart (great for loaders) */
-.progress-ring {
-  background: conic-gradient(#5FA8FF 75%, #1E2530 0);
-  border-radius: 50%;
-}
+```html
+<style>
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: saddlebrown;
+    color: white;
+    padding: 12px 16px;
+  }
+  nav { display: flex; gap: 12px; }
+  nav a { color: white; }
+</style>
+<header>
+  <strong>Kavi Tea Kadai</strong>
+  <nav><a href="#menu">Menu</a><a href="#order">Order</a></nav>
+</header>
 ```
 
-### Filters and `backdrop-filter`
+| Property | Moves items... | Try |
+|---|---|---|
+| `justify-content` | along the row (left ↔ right) | `start`, `center`, `end`, `space-between` |
+| `align-items` | across the row (top ↕ bottom) | `start`, `center`, `end` |
 
-`filter` changes how an element itself renders. `backdrop-filter` changes how the content *behind* a transparent element renders — the effect behind frosted-glass UI.
+The famous "centre anything" trick:
 
-```css
-.dimmed   { filter: brightness(0.6); }
-.grayscale { filter: grayscale(100%); }
-.soft-blur { filter: blur(4px); }
-
-/* Frosted glass card — the signature "glassmorphism" look */
-.glass-panel {
-  background: rgba(255, 255, 255, 0.1);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px); /* Safari still needs the prefix */
-  border: 1px solid rgba(255, 255, 255, 0.2);
-}
+```html
+<style>
+  .offer { display: flex; justify-content: center; align-items: center; height: 160px; background: gold; }
+</style>
+<div class="offer"><strong>Buy 2 teas, get a vada free!</strong></div>
 ```
 
-### `clip-path` — Cutting Custom Shapes
+### Lab 6.3 — Wrap to the Next Line
 
-Clips an element to a shape, hiding everything outside it — no images or extra markup needed:
-
-```css
-.circle-avatar { clip-path: circle(50%); }
-
-.ribbon {
-  clip-path: polygon(0 0, 100% 0, 100% 75%, 50% 100%, 0 75%);
-}
+```html
+<style>
+  .menu { display: flex; flex-wrap: wrap; gap: 12px; }
+  .item { flex: 1 1 140px; background: cornsilk; padding: 12px; border-radius: 8px; }
+</style>
+<div class="menu">
+  <div class="item">Masala tea</div><div class="item">Ginger tea</div>
+  <div class="item">Filter coffee</div><div class="item">Medu vada</div>
+</div>
 ```
+
+`flex: 1 1 140px` = "start at 140px, grow to fill space, shrink if needed". Narrow the window: items wrap onto new rows.
+
+> [!ivlothaan]
+> Row of things? `display: flex` on the parent + `gap`. Push apart: `justify-content: space-between`. Centre: `justify-content: center; align-items: center`. That's 80% of all layouts.
+
+**→ Challenge: Nav Bar in One Row**
+
+**→ Challenge: Centre the Offer**
 
 ---
 
-## Chapter 22 — Selectors, Global Values & Details You'll Need Later
+## Chapter 7 — Grid: Rows and Columns
 
-A last batch of tools that don't fit neatly elsewhere but come up constantly in real projects.
+> [!story]
+> The menu has 9 items. Divya wants a neat 3 × 3 board, like the photo frames on the kadai wall, with every box the same size. Flexbox is for one row. **Grid** is for rows *and* columns.
 
-### Attribute Selectors
+**What you will learn in this chapter:**
 
-Target elements based on an HTML attribute instead of a class:
+| Kavi's kadai | CSS idea | Lab |
+|---|---|---|
+| A 3-column menu board | `grid-template-columns`, `fr` | 7.1 |
+| As many columns as fit | `repeat(auto-fit, minmax())` | 7.2 |
 
-```css
-/* Exact match */
-input[type="email"] { border-color: blue; }
+### Lab 7.1 — Columns with `fr`
 
-/* Attribute exists at all, any value */
-[disabled] { opacity: 0.5; }
+`fr` = a fraction of the free space. `1fr 1fr 1fr` = three equal columns:
 
-/* Starts with / ends with / contains */
-a[href^="https://"]  { color: green; }   /* starts with */
-a[href$=".pdf"]      { color: red; }     /* ends with */
-a[href*="example"]   { text-decoration: underline; } /* contains anywhere */
+```html
+<style>
+  .board { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+  .board div { background: cornsilk; padding: 14px; border-radius: 8px; text-align: center; }
+</style>
+<div class="board">
+  <div>Masala tea</div><div>Ginger tea</div><div>Lemon tea</div>
+  <div>Filter coffee</div><div>Badam milk</div><div>Rose milk</div>
+  <div>Medu vada</div><div>Samosa</div><div>Biscuit</div>
+</div>
 ```
 
-### Global Values: `inherit`, `initial`, `unset`, `revert`
+`repeat(3, 1fr)` is the short way to write `1fr 1fr 1fr`. Try `2fr 1fr 1fr` and see the first column grow.
 
-Any CSS property accepts these four special keywords instead of a normal value:
+### Lab 7.2 — As Many Columns as Fit
 
-```css
-.child {
-  color: inherit;   /* copy the computed value from the parent */
-  color: initial;   /* reset to the property's default browser value */
-  color: unset;     /* acts like inherit if the property normally inherits, else like initial */
-  color: revert;    /* roll back to the browser's built-in stylesheet, ignoring your CSS */
-}
+This one line makes a grid that adjusts to any screen, without media queries:
+
+```html
+<style>
+  .board { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
+  .board div { background: honeydew; padding: 14px; border-radius: 8px; }
+</style>
+<div class="board">
+  <div>Tea</div><div>Coffee</div><div>Milk</div><div>Vada</div><div>Samosa</div>
+</div>
 ```
 
-### `aspect-ratio` — Locking Proportions
+> [!tip]
+> Flexbox or grid? **One direction** (a nav bar, a row of buttons) → flexbox. **Rows and columns** (a card board, a page layout) → grid.
 
-Keeps an element's width-to-height ratio fixed as it resizes, without the old padding-percentage hack:
+> [!ivlothaan]
+> `display: grid` + `grid-template-columns: repeat(3, 1fr)` + `gap`. A perfect board in three lines.
 
-```css
-.video-embed {
-  aspect-ratio: 16 / 9;
-  width: 100%;
-}
-.square-thumbnail {
-  aspect-ratio: 1 / 1;
-  object-fit: cover; /* crop the image to fill the box without distorting it */
-}
-```
-
-### `@font-face` — Loading Your Own Fonts
-
-For fonts not on Google Fonts, or for full control/performance, host the font files yourself:
-
-```css
-@font-face {
-  font-family: 'Inter';
-  src: url('/fonts/Inter-Regular.woff2') format('woff2');
-  font-weight: 400;
-  font-display: swap; /* show fallback text immediately, swap in once loaded */
-}
-
-body { font-family: 'Inter', sans-serif; }
-```
-
-### `@media print` — Styling for Printed Pages
-
-```css
-@media print {
-  nav, .sidebar, .btn { display: none; }  /* hide UI chrome */
-  body { color: #000; background: #fff; }
-  a::after { content: " (" attr(href) ")"; } /* show link URLs on paper */
-}
-```
+**→ Challenge: The Menu Board Grid**
 
 ---
 
-## Chapter 23 — What's Next?
+## Chapter 8 — Responsive: Phones First
 
-You've mastered the visual layer of the web. You now know:
+> [!story]
+> Most of Kavi's customers open the site on their phone, standing at the bus stop. A 3-column board on a 360px phone means tiny squashed boxes. The page must **change shape** with the screen.
 
-- ✅ How the cascade and specificity work
-- ✅ Every selector type including pseudo-classes and pseudo-elements
-- ✅ The box model and `box-sizing: border-box`
-- ✅ Flexbox for one-dimensional layouts
-- ✅ CSS Grid for two-dimensional layouts
-- ✅ Positioning and stacking contexts
-- ✅ Responsive design with media queries and `clamp()`
-- ✅ Transitions and keyframe animations
-- ✅ CSS custom properties and design tokens
-- ✅ Transforms, gradients, filters, and clip-path
-- ✅ Attribute selectors, global values, and @font-face
+**What you will learn in this chapter:**
 
-**What's Still Missing?**
+| Kavi's kadai | CSS idea | Lab |
+|---|---|---|
+| Tell the phone the real width | the viewport tag, fluid images | 8.1 |
+| 1 column on phones, 3 on laptops | `@media (min-width: ...)` | 8.2 |
 
-Your pages look beautiful but are static. There's no interactivity, no dynamic data, no logic. That's exactly what **JavaScript** fixes. Move to the JS tutorial to make your pages *come alive*.
+### Lab 8.1 — Two Lines Every Page Needs
+
+Without this tag, phones pretend to be a 980px desktop and zoom out:
+
+```html
+<!-- goes in the <head> -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+```
+
+```css
+/* pictures never stick out of their box */
+img { max-width: 100%; height: auto; }
+```
+
+### Lab 8.2 — Media Queries, Mobile First
+
+Write the **phone** style first. Then add rules that apply only on wider screens:
+
+```html
+<style>
+  .board { display: grid; grid-template-columns: 1fr; gap: 10px; }   /* phones: 1 column */
+  .board div { background: cornsilk; padding: 14px; border-radius: 8px; }
+
+  @media (min-width: 600px) {          /* 600px and wider */
+    .board { grid-template-columns: repeat(3, 1fr); }
+  }
+</style>
+<div class="board">
+  <div>Masala tea</div><div>Filter coffee</div><div>Medu vada</div>
+</div>
+```
+
+This preview is wider than 600px, so you see 3 columns. Make your browser window narrow (or open it on your phone) and it becomes 1 column.
+
+> [!analogy]
+> Mobile first is like packing a small bag first: only the essentials. A bigger screen is a bigger bag, so you **add** things. Packing a suitcase and then squeezing it into a small bag is much harder.
+
+> [!mistake]
+> Forgetting the viewport `<meta>` tag. Your media queries look right but the phone still shows a tiny zoomed-out desktop page.
+
+> [!ivlothaan]
+> Viewport tag in the head. Phone styles first. `@media (min-width: 600px) { ... }` for bigger screens. That's responsive design.
+
+**→ Challenge: Phone First**
+
+---
+
+## Chapter 9 — Polish: Variables and Smooth Changes
+
+> [!story]
+> Kavi decides the brand colour should be dark green, not brown. Divya has written `saddlebrown` in 14 places. With a CSS **variable**, it would be one change.
+
+**What you will learn in this chapter:**
+
+| Kavi's kadai | CSS idea | Lab |
+|---|---|---|
+| One paint tin for the whole shop | custom properties `--brand` | 9.1 |
+| Buttons that respond smoothly | `transition` | 9.2 |
+
+### Lab 9.1 — Variables
+
+Define once on `:root` (the whole page), use anywhere with `var()`:
+
+```html
+<style>
+  :root { --brand: saddlebrown; --soft: cornsilk; }
+  h1 { color: var(--brand); }
+  button { background: var(--brand); color: white; border: 0; padding: 10px 16px; border-radius: 8px; }
+  .card { background: var(--soft); border-left: 6px solid var(--brand); padding: 12px; margin: 12px 0; }
+</style>
+<h1>Kavi Tea Kadai</h1>
+<div class="card">Today: ginger tea</div>
+<button>Order now</button>
+```
+
+Change `--brand` to `darkgreen`. One edit, the whole page follows.
+
+### Lab 9.2 — Transitions
+
+A transition animates the change between two styles, for example normal → hover:
+
+```html
+<style>
+  button {
+    background: saddlebrown; color: white; border: 0; padding: 12px 20px; border-radius: 8px;
+    transition: background 0.3s, transform 0.3s;
+  }
+  button:hover { background: darkgreen; transform: scale(1.05); }
+</style>
+<button>Order now</button>
+```
+
+`transition: background 0.3s` = "when the background changes, take 0.3 seconds".
+
+> [!tip]
+> Keep transitions short (0.15–0.3s). Slow animations feel broken. For bigger animations, see the **CSS Animations & Effects** track.
+
+> [!ivlothaan]
+> `--name: value` on `:root`, then `var(--name)` everywhere. `transition: property time` on the normal state, and the hover change becomes smooth.
+
+**→ Challenge: One Brand Colour**
+
+---
+
+## Chapter 10 — Project: Style Kavi's Homepage
+
+> [!story] The makeover
+> Time to give the plain homepage its makeover. No new properties: everything from Chapters 1–9, put together. Divya's checklist is below.
+
+**What you will learn in this chapter:**
+
+| Kavi's kadai | CSS idea | Lab |
+|---|---|---|
+| Plan the look before you type | a style checklist | 10.1 |
+| Do the makeover | everything from Chapters 1–9 | Project |
+
+### Lab 10.1 — Divya's Style Checklist
+
+```text
+1. Variables   :root { --brand; --soft }       one place for colours
+2. Base        * { box-sizing } body { font, line-height }
+3. Header      flex: title left, nav right
+4. Menu        grid: 1 column on phones, 3 on wide screens
+5. Cards       padding, border-radius, background
+6. Buttons     brand colour + hover transition
+```
+
+> [!tip]
+> This checklist is also a great prompt for an AI tool. And because you know each line, you can check what it gives back: is there a viewport tag? Does it use `!important` everywhere? Is the text readable?
+
+### Final Project — Style Kavi's Homepage
+
+```html
+<style>
+  /* 1. variables  2. base  3. header  4. menu grid  5. cards  6. button */
+</style>
+<header>
+  <h1>Kavi Tea Kadai</h1>
+  <nav><a href="#menu">Menu</a> <a href="#order">Order</a></nav>
+</header>
+<main>
+  <section id="menu" class="menu">
+    <div class="card">Masala tea · ₹12</div>
+    <div class="card">Filter coffee · ₹15</div>
+    <div class="card">Medu vada · ₹10</div>
+  </section>
+  <button>Order now</button>
+</main>
+```
+
+> [!ivlothaan]
+> Variables, box sizing, readable text, a flex header, a responsive grid, cards and a smooth button. That's how real sites are styled, and you know every line. Next stop: JavaScript, to make it move.
+
+**→ Challenge: Kavi's Homepage Makeover**

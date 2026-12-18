@@ -3,14 +3,20 @@ function escHtml(s) {
   return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; });
 }
 
-/** Python chapter names, used as group headings on the track page. */
+/** HTML and CSS chapter names, used as group headings on the track page. */
 export const HTML_CHAPTERS = {
   1: 'What Is HTML?', 2: 'Text', 3: 'Links & Images', 4: 'Tables', 5: 'Page Layout', 6: 'Forms', 7: 'Good Habits', 8: 'Project'
+};
+
+export const CSS_CHAPTERS = {
+  1: 'What CSS Does', 2: 'Selectors', 3: 'Colours, Fonts & Sizes', 4: 'The Box Model', 5: 'When Styles Fight',
+  6: 'Flexbox', 7: 'Grid', 8: 'Responsive', 9: 'Variables & Transitions', 10: 'Project'
 };
 
 /** Chapter title for an exercise group, by track. */
 export function chapterTitle(trackId, n) {
   if (trackId === 'html') return HTML_CHAPTERS[n] || '';
+  if (trackId === 'css') return CSS_CHAPTERS[n] || '';
   return PY_CHAPTERS[n] || '';
 }
 

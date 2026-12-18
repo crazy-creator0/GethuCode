@@ -14,8 +14,25 @@
  *   text / notText        selector, value  (text contains / does not contain, case-insensitive)
  *   attr                  selector, attr, value? (value contained in the attribute)
  *   style                 selector, prop, value  (computed style contains value)
- *   source                value (the raw code contains it, case-insensitive)
+ *   notStyle              selector, prop, value  (computed style is NOT exactly value)
+ *   gridCols              selector, min  (the grid has at least min columns at 1024px wide)
+ *   rule                  selector (text inside a CSS selector, e.g. 'a:hover'), prop?, value?,
+ *                         media? (the rule must sit in an @media whose condition contains it)
+ *   source / notSource    value (the raw code contains / does not contain it, case-insensitive)
  */
+
+/** Every style rule on the page, with the @media condition it sits in ('' at the top level). */
+function allRules(doc) {
+  const out = [];
+  const walk = function (list, media) {
+    Array.prototype.forEach.call(list || [], function (r) {
+      if (r.selectorText) out.push({ sel: r.selectorText.toLowerCase(), style: r.style, media: media });
+      else if (r.cssRules) walk(r.cssRules, r.media ? (media + ' ' + r.media.mediaText).toLowerCase() : media);
+    });
+  };
+  Array.prototype.forEach.call(doc.styleSheets, function (sh) { try { walk(sh.cssRules, ''); } catch (e) { /* cross-origin sheet */ } });
+  return out;
+}
 
 function checkOne(doc, win, src, ck) {
   const all = ck.selector ? Array.prototype.slice.call(doc.querySelectorAll(ck.selector)) : [];
@@ -48,8 +65,37 @@ function checkOne(doc, win, src, ck) {
       const got = String(win.getComputedStyle(el).getPropertyValue(ck.prop)).toLowerCase();
       return got.indexOf(v) !== -1 || ck.selector + ' should have ' + ck.prop + ': ' + ck.value + ' (it is ' + (got || 'not set') + ').';
     }
+    case 'notStyle': {
+      if (!el) return 'Could not find ' + ck.selector + '.';
+      const got = String(win.getComputedStyle(el).getPropertyValue(ck.prop)).trim().toLowerCase();
+      return got !== v || ck.selector + ' still has the default ' + ck.prop + ' (' + got + '). Change it.';
+    }
+    case 'gridCols': {
+      if (!el) return 'Could not find ' + ck.selector + '.';
+      const cs = win.getComputedStyle(el);
+      const cols = cs.display.indexOf('grid') === -1 ? 0 : String(cs.getPropertyValue('grid-template-columns')).trim().split(/\s+/).filter(Boolean).length;
+      return cols >= (ck.min || 1) || ck.selector + ' should be a grid with at least ' + ck.min + ' columns on a wide screen (found ' + cols + ').';
+    }
+    case 'rule': {
+      const want = String(ck.selector || '').toLowerCase();
+      const media = String(ck.media || '').toLowerCase();
+      const ok = allRules(doc).some(function (r) {
+        if (r.sel.indexOf(want) === -1) return false;
+        if (media && r.media.indexOf(media) === -1) return false;
+        if (!ck.prop) return true;
+        // "background" also accepts background-color, the longhand most people type.
+        const props = ck.prop === 'background' ? ['background', 'background-color'] : [ck.prop];
+        return props.some(function (p) {
+          const got = String(r.style.getPropertyValue(p)).toLowerCase();
+          return got !== '' && (!v || got.indexOf(v) !== -1);
+        });
+      });
+      return ok || 'Add a CSS rule for ' + ck.selector + (media ? ' inside @media (' + ck.media + ')' : '') + (ck.prop ? ' that sets ' + ck.prop + (v ? ': ' + ck.value : '') : '') + '.';
+    }
     case 'source':
       return src.toLowerCase().indexOf(v) !== -1 || 'Your code should use ' + ck.value + '.';
+    case 'notSource':
+      return src.toLowerCase().indexOf(v) === -1 || 'Try it without ' + ck.value + '.';
     default:
       return 'Unknown check ' + ck.type;
   }

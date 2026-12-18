@@ -130,3 +130,16 @@ describe('Unlock chain', () => {
     expect(core.isUnlocked({ progress: {} }, 'build-tools')).toBe(false);
   });
 });
+
+describe('Frontend lessons', () => {
+  it('every "→ Challenge:" link in the HTML and CSS lessons opens a real exercise', async () => {
+    const fs = await import('fs');
+    const { FRONTEND_CHALLENGES } = await import('../js/data/frontendChallenges.js');
+    for (const track of ['html', 'css']) {
+      const md = fs.readFileSync('lessons/' + track + '/tutorial.md', 'utf8');
+      const titles = [...md.matchAll(/→ Challenge: (.+?)\*\*/g)].map(m => m[1]);
+      expect(titles.length).toBeGreaterThan(9);
+      for (const t of titles) expect(FRONTEND_CHALLENGES.some(c => c.title === t && c.track === track), t).toBe(true);
+    }
+  });
+});

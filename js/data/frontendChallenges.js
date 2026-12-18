@@ -173,5 +173,212 @@ export const FRONTEND_CHALLENGES = [
     ],
     hints: ['Work zone by zone: header, then main, then footer.', 'Copy patterns from the earlier exercises: the list, the table, the form.'],
     explanation: 'This page uses every idea from the track: zones with meaning, a list, a table with headers, an image with alt, a labelled form and links. It is structured, accessible and ready for CSS.'
+  },
+  // ── CSS Chapter 1 ──
+  {
+    id: 'css-c1-paint', track: 'css', type: 'html-code', difficulty: 'easy', concepts: ['css rule', 'color', 'background'],
+    title: 'Paint the Signboard',
+    whyMatters: 'Every style you will ever write is this one pattern: selector, property, value.',
+    prompt: 'Kavi\'s page is plain black and white. In the `<style>` block:\n- give the `h1` a text **colour** (any colour except black)\n- give the `body` a **background** colour',
+    starterCode: '<style>\n  /* your rules here */\n</style>\n<h1>Kavi Tea Kadai</h1>\n<p>Fresh masala tea from 6 AM.</p>',
+    solutionCode: '<style>\n  h1 { color: saddlebrown; }\n  body { background: cornsilk; }\n</style>\n<h1>Kavi Tea Kadai</h1>\n<p>Fresh masala tea from 6 AM.</p>',
+    testCases: [
+      T('The heading has a colour', [{ type: 'notStyle', selector: 'h1', prop: 'color', value: 'rgb(0, 0, 0)' }]),
+      T('The page has a background colour', [{ type: 'notStyle', selector: 'body', prop: 'background-color', value: 'rgba(0, 0, 0, 0)' }])
+    ],
+    hints: ['A rule looks like `h1 { color: brown; }`.', 'For the page: `body { background: cornsilk; }`.'],
+    explanation: '`h1 { color: ... }` picks every h1 and sets its text colour. `body { background: ... }` paints the whole page.'
+  },
+  // ── CSS Chapter 2 ──
+  {
+    id: 'css-c2-special', track: 'css', type: 'html-code', difficulty: 'easy', concepts: ['class selector'],
+    title: 'Today\'s Special',
+    whyMatters: 'Classes are how you style one thing without touching the rest. You will use them in every project.',
+    prompt: 'Make **only** the ginger tea item stand out:\n- add `class="special"` to the ginger tea `<li>`\n- write a `.special` rule that gives it a **background** colour\n- the other items must stay plain',
+    starterCode: '<style>\n  /* .special rule here */\n</style>\n<ul>\n  <li>Masala tea</li>\n  <li>Ginger tea</li>\n  <li>Filter coffee</li>\n</ul>',
+    solutionCode: '<style>\n  .special { background: gold; font-weight: bold; }\n</style>\n<ul>\n  <li>Masala tea</li>\n  <li class="special">Ginger tea</li>\n  <li>Filter coffee</li>\n</ul>',
+    testCases: [
+      T('The ginger tea item has class="special"', [{ type: 'text', selector: 'li.special', value: 'Ginger tea' }, { type: 'count', selector: '.special', max: 1 }]),
+      T('.special has a background colour', [{ type: 'notStyle', selector: 'li.special', prop: 'background-color', value: 'rgba(0, 0, 0, 0)' }]),
+      T('The other items stay plain', [{ type: 'style', selector: 'li:not(.special)', prop: 'background-color', value: 'rgba(0, 0, 0, 0)' }])
+    ],
+    hints: ['In the HTML: `<li class="special">Ginger tea</li>`.', 'In the CSS, a class starts with a dot: `.special { background: gold; }`.'],
+    explanation: 'A class is a badge you put on the elements you choose. `.special` styles only the elements wearing that badge.'
+  },
+  {
+    id: 'css-c2-hover', track: 'css', type: 'html-code', difficulty: 'easy', concepts: [':hover', 'descendant selector'],
+    title: 'Hover the Links',
+    whyMatters: 'Hover feedback tells people "this is clickable". Every button and link on a real site has it.',
+    prompt: 'Style the links **inside the nav**:\n- `nav a` gets a text colour\n- `nav a:hover` changes the **background** colour when the mouse is on it',
+    starterCode: '<style>\n  /* nav a { ... }  and  nav a:hover { ... } */\n</style>\n<nav>\n  <a href="#menu">Menu</a>\n  <a href="#order">Order</a>\n</nav>',
+    solutionCode: '<style>\n  nav a { color: saddlebrown; padding: 4px 8px; }\n  nav a:hover { background: saddlebrown; color: white; }\n</style>\n<nav>\n  <a href="#menu">Menu</a>\n  <a href="#order">Order</a>\n</nav>',
+    testCases: [
+      T('Links in the nav have a colour', [{ type: 'rule', selector: 'nav a', prop: 'color' }]),
+      T('A nav a:hover rule changes the background', [{ type: 'rule', selector: 'a:hover', prop: 'background' }])
+    ],
+    hints: ['`nav a` (with a space) = links inside nav.', '`nav a:hover { background: saddlebrown; }` (no space before `:hover`).'],
+    explanation: 'A space means "inside". `:hover` applies only while the mouse is over the element, so the background appears on hover.'
+  },
+  // ── CSS Chapter 3 ──
+  {
+    id: 'css-c3-readable', track: 'css', type: 'html-code', difficulty: 'easy', concepts: ['font-family', 'line-height', 'rem'],
+    title: 'Readable for Mani',
+    whyMatters: 'Readable text is the cheapest, biggest improvement you can make to any website.',
+    prompt: 'Make the text easy for Mani to read. On `body`:\n- set a `font-family`\n- set `line-height` (about 1.5)\n- set `font-size` using **rem** (for example `1.125rem`)',
+    starterCode: '<style>\n  body {\n    /* font-family, font-size (rem), line-height */\n  }\n</style>\n<h1>Kavi Tea Kadai</h1>\n<p>Fresh masala tea from 6 AM. Ginger, cardamom and a little love in every glass.</p>',
+    solutionCode: '<style>\n  body {\n    font-family: system-ui, Arial, sans-serif;\n    font-size: 1.125rem;\n    line-height: 1.6;\n    color: #222;\n  }\n</style>\n<h1>Kavi Tea Kadai</h1>\n<p>Fresh masala tea from 6 AM. Ginger, cardamom and a little love in every glass.</p>',
+    testCases: [
+      T('body sets a font-family', [{ type: 'rule', selector: 'body', prop: 'font-family' }]),
+      T('Lines have breathing space', [{ type: 'rule', selector: 'body', prop: 'line-height' }, { type: 'notStyle', selector: 'p', prop: 'line-height', value: 'normal' }]),
+      T('The font size uses rem', [{ type: 'rule', selector: 'body', prop: 'font-size', value: 'rem' }])
+    ],
+    hints: ['`font-family: system-ui, Arial, sans-serif;`', '`line-height: 1.6;` and `font-size: 1.125rem;`'],
+    explanation: 'Set text styles once on body and every paragraph inherits them. rem sizes follow the reader\'s own font setting, so Mani can make them bigger.'
+  },
+  // ── CSS Chapter 4 ──
+  {
+    id: 'css-c4-card', track: 'css', type: 'html-code', difficulty: 'medium', concepts: ['padding', 'border', 'border-radius', 'max-width', 'margin auto'],
+    title: 'The Menu Card',
+    whyMatters: 'Cards are everywhere: products, posts, profiles. They are just the box model used well.',
+    prompt: 'Turn `.card` into a real card:\n- `padding` inside\n- a `border`\n- rounded corners with `border-radius`\n- `max-width: 320px` and centred with `margin: 0 auto`',
+    starterCode: '<style>\n  .card {\n    background: cornsilk;\n  }\n</style>\n<div class="card">\n  <h3>Masala tea</h3>\n  <p>₹12 · ginger, cardamom, love</p>\n</div>',
+    solutionCode: '<style>\n  .card {\n    background: cornsilk;\n    padding: 16px;\n    border: 2px solid saddlebrown;\n    border-radius: 12px;\n    max-width: 320px;\n    margin: 0 auto;\n  }\n</style>\n<div class="card">\n  <h3>Masala tea</h3>\n  <p>₹12 · ginger, cardamom, love</p>\n</div>',
+    testCases: [
+      T('The card has padding', [{ type: 'notStyle', selector: '.card', prop: 'padding-top', value: '0px' }]),
+      T('The card has a border', [{ type: 'notStyle', selector: '.card', prop: 'border-top-width', value: '0px' }, { type: 'notStyle', selector: '.card', prop: 'border-top-style', value: 'none' }]),
+      T('The corners are rounded', [{ type: 'notStyle', selector: '.card', prop: 'border-top-left-radius', value: '0px' }]),
+      T('max-width 320px and centred', [{ type: 'style', selector: '.card', prop: 'max-width', value: '320px' }, { type: 'notStyle', selector: '.card', prop: 'margin-left', value: '0px' }])
+    ],
+    hints: ['`padding: 16px; border: 2px solid saddlebrown; border-radius: 12px;`', '`max-width: 320px; margin: 0 auto;` centres it.'],
+    explanation: 'Padding is the space inside, the border is the frame, border-radius rounds it. max-width + margin auto keeps it narrow and in the middle.'
+  },
+  {
+    id: 'css-c4-bug', track: 'css', type: 'html-code', difficulty: 'medium', concepts: ['box-sizing', 'debugging'],
+    title: 'Spot the Bug: Too Wide',
+    whyMatters: 'This bug appears in almost every beginner (and AI-written) layout. Spotting it fast saves hours.',
+    prompt: 'The banner has `width: 100%` but sticks out past the right edge. **Fix it without removing the padding or border.**',
+    starterCode: '<style>\n  .banner {\n    width: 100%;\n    padding: 20px;\n    border: 4px solid saddlebrown;\n    background: gold;\n  }\n</style>\n<div class="banner">Buy 2 teas, get a vada free!</div>',
+    solutionCode: '<style>\n  * { box-sizing: border-box; }\n  .banner {\n    width: 100%;\n    padding: 20px;\n    border: 4px solid saddlebrown;\n    background: gold;\n  }\n</style>\n<div class="banner">Buy 2 teas, get a vada free!</div>',
+    testCases: [
+      T('The banner keeps its padding and border', [{ type: 'style', selector: '.banner', prop: 'padding-left', value: '20px' }, { type: 'style', selector: '.banner', prop: 'border-left-width', value: '4px' }]),
+      T('Width now includes padding and border', [{ type: 'style', selector: '.banner', prop: 'box-sizing', value: 'border-box' }])
+    ],
+    hints: ['By default, padding and border are added on top of the width.', 'Add `box-sizing: border-box;` (on `.banner`, or on `*` for the whole page).'],
+    explanation: 'With the default content-box, width 100% + 40px padding + 8px border = wider than the screen. border-box makes width include padding and border.'
+  },
+  // ── CSS Chapter 5 ──
+  {
+    id: 'css-c5-bug', track: 'css', type: 'html-code', difficulty: 'medium', concepts: ['specificity', 'cascade', 'debugging'],
+    title: 'Spot the Bug: Why Is It Still Black?',
+    whyMatters: '"Why isn\'t my CSS working?" is the most common CSS question. The answer is almost always specificity.',
+    prompt: 'The sale price should be **red**, but it stays black. Find out which rule is winning and fix it. **Don\'t use `!important`.**',
+    starterCode: '<style>\n  #today p { color: black; }\n  .sale { color: red; }\n</style>\n<div id="today">\n  <p>Masala tea ₹12</p>\n  <p class="sale">Ginger tea ₹10 (sale!)</p>\n</div>',
+    solutionCode: '<style>\n  #today p { color: black; }\n  #today .sale { color: red; }\n</style>\n<div id="today">\n  <p>Masala tea ₹12</p>\n  <p class="sale">Ginger tea ₹10 (sale!)</p>\n</div>',
+    testCases: [
+      T('The sale price is red', [{ type: 'style', selector: 'p.sale', prop: 'color', value: 'rgb(255, 0, 0)' }]),
+      T('The normal price stays black', [{ type: 'style', selector: '#today p:not(.sale)', prop: 'color', value: 'rgb(0, 0, 0)' }]),
+      T('No !important', [{ type: 'notSource', value: '!important' }])
+    ],
+    hints: ['`#today p` has an id (100 points). `.sale` has only a class (10 points).', 'Make the sale rule stronger: `#today .sale { color: red; }`.'],
+    explanation: '`#today p` (id + tag = 101) beats `.sale` (10), even though .sale comes later. `#today .sale` (110) is more specific, so it wins.'
+  },
+  // ── CSS Chapter 6 ──
+  {
+    id: 'css-c6-nav', track: 'css', type: 'html-code', difficulty: 'easy', concepts: ['flexbox', 'gap'],
+    title: 'Nav Bar in One Row',
+    whyMatters: 'Every website has a nav bar, and flexbox is how they are built.',
+    prompt: 'Put the nav links in one row:\n- make the `ul` a flex container\n- add a `gap` between items\n- remove the bullets with `list-style: none`',
+    starterCode: '<style>\n  nav ul {\n    /* flex, gap, no bullets */\n  }\n</style>\n<nav>\n  <ul>\n    <li><a href="#menu">Menu</a></li>\n    <li><a href="#prices">Prices</a></li>\n    <li><a href="#order">Order</a></li>\n  </ul>\n</nav>',
+    solutionCode: '<style>\n  nav ul {\n    display: flex;\n    gap: 16px;\n    list-style: none;\n    padding: 0;\n  }\n</style>\n<nav>\n  <ul>\n    <li><a href="#menu">Menu</a></li>\n    <li><a href="#prices">Prices</a></li>\n    <li><a href="#order">Order</a></li>\n  </ul>\n</nav>',
+    testCases: [
+      T('The list is a flex row', [{ type: 'style', selector: 'nav ul', prop: 'display', value: 'flex' }]),
+      T('There is a gap between links', [{ type: 'notStyle', selector: 'nav ul', prop: 'column-gap', value: 'normal' }]),
+      T('No bullets', [{ type: 'style', selector: 'nav li', prop: 'list-style-type', value: 'none' }])
+    ],
+    hints: ['`display: flex;` goes on the parent (the ul).', '`gap: 16px; list-style: none;`'],
+    explanation: '`display: flex` on the ul lines its li children up in a row. gap spaces them evenly. list-style: none removes the bullets.'
+  },
+  {
+    id: 'css-c6-center', track: 'css', type: 'html-code', difficulty: 'easy', concepts: ['flexbox', 'centering'],
+    title: 'Centre the Offer',
+    whyMatters: 'Centring things used to be a famous CSS headache. With flexbox it is two lines.',
+    prompt: 'Put the offer text in the **exact centre** of the gold box, both left-right and top-bottom, using flexbox.',
+    starterCode: '<style>\n  .offer {\n    height: 160px;\n    background: gold;\n  }\n</style>\n<div class="offer"><strong>Buy 2 teas, get a vada free!</strong></div>',
+    solutionCode: '<style>\n  .offer {\n    height: 160px;\n    background: gold;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n  }\n</style>\n<div class="offer"><strong>Buy 2 teas, get a vada free!</strong></div>',
+    testCases: [
+      T('.offer is a flex container', [{ type: 'style', selector: '.offer', prop: 'display', value: 'flex' }]),
+      T('Centred left-right', [{ type: 'style', selector: '.offer', prop: 'justify-content', value: 'center' }]),
+      T('Centred top-bottom', [{ type: 'style', selector: '.offer', prop: 'align-items', value: 'center' }])
+    ],
+    hints: ['Start with `display: flex;` on .offer.', '`justify-content: center;` (along the row) and `align-items: center;` (across).'],
+    explanation: 'In a flex row, justify-content controls the left-right position and align-items the top-bottom position. Both center = the exact middle.'
+  },
+  // ── CSS Chapter 7 ──
+  {
+    id: 'css-c7-grid', track: 'css', type: 'html-code', difficulty: 'medium', concepts: ['grid', 'fr', 'gap'],
+    title: 'The Menu Board Grid',
+    whyMatters: 'Product pages, photo galleries and dashboards are all grids.',
+    prompt: 'Make `.board` a grid with **3 equal columns** and a `gap` between the boxes.',
+    starterCode: '<style>\n  .board { }\n  .board div { background: cornsilk; padding: 14px; border-radius: 8px; }\n</style>\n<div class="board">\n  <div>Masala tea</div><div>Ginger tea</div><div>Lemon tea</div>\n  <div>Filter coffee</div><div>Badam milk</div><div>Rose milk</div>\n</div>',
+    solutionCode: '<style>\n  .board { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }\n  .board div { background: cornsilk; padding: 14px; border-radius: 8px; }\n</style>\n<div class="board">\n  <div>Masala tea</div><div>Ginger tea</div><div>Lemon tea</div>\n  <div>Filter coffee</div><div>Badam milk</div><div>Rose milk</div>\n</div>',
+    testCases: [
+      T('.board is a grid with 3 columns', [{ type: 'gridCols', selector: '.board', min: 3 }]),
+      T('The columns are equal (fr)', [{ type: 'rule', selector: '.board', prop: 'grid-template-columns', value: 'fr' }]),
+      T('There is a gap', [{ type: 'notStyle', selector: '.board', prop: 'row-gap', value: 'normal' }])
+    ],
+    hints: ['`display: grid;`', '`grid-template-columns: repeat(3, 1fr); gap: 10px;`'],
+    explanation: 'display: grid turns the children into cells. repeat(3, 1fr) makes three equal columns, and gap adds space between rows and columns.'
+  },
+  // ── CSS Chapter 8 ──
+  {
+    id: 'css-c8-phone', track: 'css', type: 'html-code', difficulty: 'medium', concepts: ['media queries', 'mobile first', 'viewport'],
+    title: 'Phone First',
+    whyMatters: 'Most people visit websites on phones. Mobile-first layouts are the professional default.',
+    prompt: 'Make the board responsive, mobile first:\n- by default `.board` is a grid with **1 column**\n- inside `@media (min-width: 600px)` it becomes **3 columns**\n- add the viewport `<meta>` tag at the top',
+    starterCode: '<style>\n  .board { display: grid; gap: 10px; }\n  .board div { background: cornsilk; padding: 14px; }\n  /* add the media query */\n</style>\n<div class="board">\n  <div>Masala tea</div><div>Filter coffee</div><div>Medu vada</div>\n</div>',
+    solutionCode: '<meta name="viewport" content="width=device-width, initial-scale=1">\n<style>\n  .board { display: grid; grid-template-columns: 1fr; gap: 10px; }\n  .board div { background: cornsilk; padding: 14px; }\n  @media (min-width: 600px) {\n    .board { grid-template-columns: repeat(3, 1fr); }\n  }\n</style>\n<div class="board">\n  <div>Masala tea</div><div>Filter coffee</div><div>Medu vada</div>\n</div>',
+    testCases: [
+      T('The viewport meta tag is there', [{ type: 'attr', selector: 'meta[name="viewport"]', attr: 'content', value: 'width=device-width' }]),
+      T('A min-width media query sets the columns', [{ type: 'rule', selector: '.board', media: 'min-width', prop: 'grid-template-columns' }]),
+      T('3 columns on a wide screen', [{ type: 'gridCols', selector: '.board', min: 3 }])
+    ],
+    hints: ['`<meta name="viewport" content="width=device-width, initial-scale=1">`', '`@media (min-width: 600px) { .board { grid-template-columns: repeat(3, 1fr); } }`'],
+    explanation: 'The phone style comes first (1 column). The media query adds 3 columns only on screens 600px or wider. The viewport tag makes phones report their real width.'
+  },
+  // ── CSS Chapter 9 ──
+  {
+    id: 'css-c9-vars', track: 'css', type: 'html-code', difficulty: 'medium', concepts: ['custom properties', 'var()', 'transition'],
+    title: 'One Brand Colour',
+    whyMatters: 'Design systems at every big company are built on CSS variables.',
+    prompt: 'Kavi wants to change brand colours easily:\n- define `--brand` on `:root`\n- use `var(--brand)` for the `h1` colour **and** the `button` background\n- give the button a `transition` so its hover change is smooth',
+    starterCode: '<style>\n  h1 { color: saddlebrown; }\n  button { background: saddlebrown; color: white; border: 0; padding: 10px 16px; }\n  button:hover { background: darkgreen; }\n</style>\n<h1>Kavi Tea Kadai</h1>\n<button>Order now</button>',
+    solutionCode: '<style>\n  :root { --brand: saddlebrown; }\n  h1 { color: var(--brand); }\n  button { background: var(--brand); color: white; border: 0; padding: 10px 16px; transition: background 0.3s; }\n  button:hover { background: darkgreen; }\n</style>\n<h1>Kavi Tea Kadai</h1>\n<button>Order now</button>',
+    testCases: [
+      T('--brand is defined on :root', [{ type: 'rule', selector: ':root', prop: '--brand' }]),
+      T('h1 uses var(--brand)', [{ type: 'rule', selector: 'h1', prop: 'color', value: 'var(--brand)' }]),
+      T('The button uses var(--brand)', [{ type: 'rule', selector: 'button', prop: 'background', value: 'var(--brand)' }]),
+      T('The button has a transition', [{ type: 'notStyle', selector: 'button', prop: 'transition-duration', value: '0s' }])
+    ],
+    hints: ['`:root { --brand: saddlebrown; }`', 'Replace each `saddlebrown` with `var(--brand)`, and add `transition: background 0.3s;` to button.'],
+    explanation: 'The colour now lives in one place. Change --brand and the heading and button follow. The transition animates the hover change.'
+  },
+  // ── CSS Chapter 10 ──
+  {
+    id: 'css-c10-project', track: 'css', type: 'html-code', difficulty: 'hard', concepts: ['variables', 'box-sizing', 'flexbox', 'grid', 'media queries', 'transition'],
+    title: 'Kavi\'s Homepage Makeover',
+    whyMatters: 'A full page styled by hand from a checklist: exactly the skill you need to direct and check AI-written CSS.',
+    prompt: 'Final project! Style the homepage with Divya\'s checklist:\n- `:root` with a `--brand` variable\n- `box-sizing: border-box` on everything, and a `font-family` + `line-height` on body\n- the `header` is a flex row (`justify-content: space-between`)\n- `.menu` is a grid: 1 column by default, **3 columns** inside `@media (min-width: 600px)`\n- `.card` has padding and rounded corners\n- the `button` uses `var(--brand)` and has a `transition`',
+    starterCode: '<style>\n  /* 1. variables  2. base  3. header  4. menu grid  5. cards  6. button */\n</style>\n<header>\n  <h1>Kavi Tea Kadai</h1>\n  <nav><a href="#menu">Menu</a> <a href="#order">Order</a></nav>\n</header>\n<main>\n  <section id="menu" class="menu">\n    <div class="card">Masala tea · ₹12</div>\n    <div class="card">Filter coffee · ₹15</div>\n    <div class="card">Medu vada · ₹10</div>\n  </section>\n  <button>Order now</button>\n</main>',
+    solutionCode: '<style>\n  :root { --brand: saddlebrown; --soft: cornsilk; }\n  * { box-sizing: border-box; }\n  body { font-family: system-ui, sans-serif; line-height: 1.6; margin: 0; }\n  header { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: var(--brand); color: white; }\n  header a { color: white; margin-left: 12px; }\n  main { padding: 16px; }\n  .menu { display: grid; grid-template-columns: 1fr; gap: 12px; }\n  @media (min-width: 600px) { .menu { grid-template-columns: repeat(3, 1fr); } }\n  .card { background: var(--soft); padding: 16px; border-radius: 12px; }\n  button { margin-top: 16px; background: var(--brand); color: white; border: 0; padding: 12px 20px; border-radius: 8px; transition: background 0.3s; }\n  button:hover { background: darkgreen; }\n</style>\n<header>\n  <h1>Kavi Tea Kadai</h1>\n  <nav><a href="#menu">Menu</a> <a href="#order">Order</a></nav>\n</header>\n<main>\n  <section id="menu" class="menu">\n    <div class="card">Masala tea · ₹12</div>\n    <div class="card">Filter coffee · ₹15</div>\n    <div class="card">Medu vada · ₹10</div>\n  </section>\n  <button>Order now</button>\n</main>',
+    testCases: [
+      T('A --brand variable on :root', [{ type: 'rule', selector: ':root', prop: '--brand' }]),
+      T('border-box everywhere, readable body text', [{ type: 'style', selector: '.card', prop: 'box-sizing', value: 'border-box' }, { type: 'rule', selector: 'body', prop: 'font-family' }, { type: 'rule', selector: 'body', prop: 'line-height' }]),
+      T('The header is a flex row, spread out', [{ type: 'style', selector: 'header', prop: 'display', value: 'flex' }, { type: 'style', selector: 'header', prop: 'justify-content', value: 'space-between' }]),
+      T('The menu is a responsive grid', [{ type: 'rule', selector: '.menu', media: 'min-width', prop: 'grid-template-columns' }, { type: 'gridCols', selector: '.menu', min: 3 }]),
+      T('Cards have padding and rounded corners', [{ type: 'notStyle', selector: '.card', prop: 'padding-top', value: '0px' }, { type: 'notStyle', selector: '.card', prop: 'border-top-left-radius', value: '0px' }]),
+      T('The button uses the brand and a transition', [{ type: 'rule', selector: 'button', prop: 'background', value: 'var(--brand)' }, { type: 'notStyle', selector: 'button', prop: 'transition-duration', value: '0s' }])
+    ],
+    hints: ['Go down the checklist one rule at a time and watch the preview.', 'Copy patterns from the earlier exercises: the card, the grid, the media query.'],
+    explanation: 'Variables, border-box, readable text, a flex header, a mobile-first grid, cards and a smooth button: every idea from the CSS track in one page.'
   }
 ];
