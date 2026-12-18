@@ -9,7 +9,7 @@
     "string-methods"
   ],
   "title": "String Alchemist",
-  "whyMatters": "Method chaining is the Pythonic way to build data pipelines. Production code chains 5-10 transformations daily \u2014 parsing, cleaning, formatting.",
+  "whyMatters": "Method chaining is the Pythonic way to build data pipelines. Production code chains 5-10 transformations daily — parsing, cleaning, formatting.",
   "prompt": "Write a function `string_alchemy(s)` that takes a string and returns it transformed by chaining at least 4 string methods. The transformation must: strip whitespace, convert to uppercase, replace all spaces with underscores, and center the result in a field of 30 characters using '=' as the fill character. Chain all methods in one expression.",
   "functionSignature": "def string_alchemy(s: str) -> str:",
   "starterCode": "def string_alchemy(s: str) -> str:\n    # Chain at least 4 string methods in one expression\n    pass",
@@ -18,7 +18,7 @@
       "input": [
         "  hello world  "
       ],
-      "expected": "=======HELLO_WORLD========",
+      "expected": "=========HELLO_WORLD==========",
       "description": "transforms standard string"
     },
     {
@@ -32,7 +32,7 @@
       "input": [
         "  a b c  "
       ],
-      "expected": "============A_B_C============",
+      "expected": "============A_B_C=============",
       "description": "transforms short string with spaces"
     },
     {

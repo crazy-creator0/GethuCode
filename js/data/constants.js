@@ -138,7 +138,7 @@ const ALL_TRACKS = [
     context: {
       analogy: 'The Python workshop floor — every tool you touch here makes something you can see immediately.',
       why: 'Before you write a single API or query a database, you need the language itself. These six chapters cover every construct you will use daily: types, control flow, the four collection types, comprehensions, recursion, and algorithmic thinking.',
-      connects: 'Builds directly on your TypeScript mental model — Python has the same loops, conditions, and functions, just with cleaner syntax and no braces.',
+      connects: 'No experience needed. If you already know JavaScript, Python has the same ideas (loops, conditions, functions) with cleaner syntax and no braces.',
       leadsTo: 'Next: Python Core — advanced functions, OOP, and real I/O. Every line you write here prepares you for those patterns.',
       realWorld: 'Ch 1-4C: the exact skills used in scripting, data cleaning, interview prep, and every Python tutorial on the internet.'
     }
@@ -150,7 +150,7 @@ const ALL_TRACKS = [
       analogy: 'The engine room — closures, classes, types, and tests are the machinery that makes production Python tick.',
       why: 'Foundation gave you the language surface. Core gives you the architecture: functions that carry state (closures/decorators), objects that model your domain (OOP), a type system that catches bugs before runtime, robust error handling, and the testing discipline that separates hobby projects from production code.',
       connects: 'Your TypeScript interfaces become Python Protocols. Your try/catch becomes try/except. Your Jest tests become pytest fixtures.',
-      leadsTo: 'Next: Python Web & APIs — take these skills into FastAPI, async programming, security, and the Django framework.',
+      leadsTo: 'Next, pick your branch (or do both): Data Science with NumPy and Pandas, or Web & APIs with FastAPI and Django.',
       realWorld: 'Ch 5-11: every Python backend service — Django, FastAPI, Celery workers — is built on these exact patterns.'
     }
   },
@@ -161,7 +161,7 @@ const ALL_TRACKS = [
       analogy: 'Two kitchens, one menu: FastAPI is the modern open kitchen (fast, async, auto-documented); Django is the full-service restaurant (batteries included, admin panel free, battle-hardened).',
       why: 'You know the language and its architecture. Now you ship it: REST APIs with FastAPI, concurrent I/O with asyncio, real-time via WebSockets, hardened endpoints with JWT + input validation, Docker-packaged and CI/CD-deployed, then the same product rebuilt on Django so you understand both dominant Python web stacks.',
       connects: 'FastAPI Pydantic models extend Ch 7 type system. Django ORM extends Ch 10 SQLAlchemy patterns. Security chapter extends Ch 8 error handling.',
-      leadsTo: 'Congratulations! By combining your Senior Frontend skills with this complete Python backend, you can officially claim the title of Fullstack Developer (Python/React/Vue). Next: Python Extras for data science.',
+      leadsTo: 'With the web track plus a frontend framework, you can build and ship a full-stack product. Next: Polyglot, to carry these patterns into other languages.',
       realWorld: 'Ch 12-24: Instagram (Django), Netflix (FastAPI microservices), Spotify (async workers), every modern Python SaaS backend.'
     }
   },
@@ -177,11 +177,11 @@ const ALL_TRACKS = [
     }
   },
   {
-    id: 'python-extras', name: 'Python: Extras', branch: 'advanced', tier: 3, deps: ['python-polyglot'],
+    id: 'python-extras', name: 'Python: Data Science', branch: 'advanced', tier: 3, deps: ['python-core'],
     parent: 'python',
     context: {
       analogy: 'The data lab extension — NumPy and Pandas are the workbenches that power the entire PyData ecosystem.',
-      why: 'Not every Python developer needs data science, but understanding NumPy vectorization and Pandas DataFrames makes you dangerous in data pipelines, ML preprocessing, analytics dashboards, and financial reporting. These chapters are an extension — complete them alongside or after the main track.',
+      why: 'NumPy and Pandas are the first tools every data scientist and analyst uses. Right after Python Core you can branch here directly, without the web track.',
       connects: 'Extends Ch 10 SQL knowledge into in-memory analytics. NumPy shapes map to the same dimensional thinking as SQL GROUP BY and pivot tables.',
       leadsTo: 'These skills unlock: scikit-learn, PyTorch, Polars, DuckDB, and every data engineering role in the Python ecosystem.',
       realWorld: 'Ch 25-28: Spotify recommendation engines, Netflix data pipelines, Stripe fraud detection, every ML model preprocessing step.'
@@ -412,7 +412,7 @@ export const TIER_LABELS = {
 };
 
 // Python sub-track IDs — used by sidebar to group them under the Python accordion
-export const PYTHON_SUB_TRACKS = ['python-foundation', 'python-core', 'python-web', 'python-polyglot', 'python-extras', 'python-summarizer'];
+export const PYTHON_SUB_TRACKS = ['python-foundation', 'python-core', 'python-extras', 'python-web', 'python-polyglot', 'python-summarizer'];
 
 // Tracks that appear in the advanced sidebar for any language choice
 export const ADVANCED_COMMON_TRACKS = ['polyglot-survey', 'sql', 'testing', 'devops', 'security'];

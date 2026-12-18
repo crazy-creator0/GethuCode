@@ -8,6 +8,8 @@ import { getAllChallenges } from '../data/challengeLoader.js';
 import { TRACKS } from '../data/constants.js';
 import { isChallengePassed, isUnlocked, isTrackComplete } from '../engine/core.js';
 import { saveProgress } from '../engine/state.js';
+import { tracePython } from '../engine/executor.js';
+import { pyVizDoc, pyVizPlaceholderDoc } from './pyviz.js';
 import { openMetaphorList, openMetaphor, METAPHORS } from './metaphor.js';
 import { trapFocus, releaseFocus } from '../utils/focus.js';
 import { showToast } from '../utils/toast.js';
@@ -2202,7 +2204,8 @@ function onPreviewLoad(previewEl) {
 
 // Renders user's editable code inside the paired <iframe> below each code block.
 // Called on load (for static preview) and on every keystroke (debounced 350ms).
-window.updateTutorialPreview = function (id, lang) {
+window.updateTutorialPreview = function (id, lang, opts) {
+  opts = opts || {};
   let codeEl = document.getElementById(id);
   let previewEl = document.getElementById('preview_' + id);
   if (!codeEl || !previewEl) return; // elements might not exist yet — bail safely
@@ -2321,10 +2324,32 @@ window.updateTutorialPreview = function (id, lang) {
 
     // ── Python previews: simulate Python execution ──
   } else if (lang === 'python') {
-    code = code.replace(/^[ \t]*#.*$/gm, ''); // strip Pill badges before preview
-    let pyDoc = buildPythonPreview(code);
-    onPreviewLoad(previewEl);
-    previewEl.srcdoc = pyDoc;
+    // Real Python (Pyodide) with a step-by-step visualiser. Runs only when the learner
+    // presses Run: loading Python for every block on the page would be far too heavy.
+    if (!opts.run) {
+      previewEl.style.height = '64px';
+      previewEl.srcdoc = pyVizPlaceholderDoc(opts.edited ? '✏️ Code changed. Press <b>▶ Run</b> to run it again.' : null);
+      return;
+    }
+    // Comment pills like "# input: Dhileep" give values to input() calls.
+    let block = codeEl.closest('.live-code-block');
+    let inputs = [];
+    if (block) block.querySelectorAll('.code-comment-pill').forEach(function (p) {
+      let m = p.textContent.match(/^input:\s*(.*)$/i);
+      if (m) inputs.push(m[1]);
+    });
+    previewEl.style.height = '64px';
+    previewEl.srcdoc = pyVizPlaceholderDoc('⏳ Starting Python… (the first run takes a few seconds)');
+    // Earlier Python blocks in this lesson run first, so a block can use names defined above it.
+    let prelude = [];
+    let scope = codeEl.closest('.reader-content, .reader-body, article, main') || document;
+    let all = Array.prototype.slice.call(scope.querySelectorAll('code.lang-python'));
+    for (let k = 0; k < all.length && all[k] !== codeEl; k++) prelude.push(all[k].innerText);
+    tracePython(code, inputs, 15000, prelude.slice(-40)).then(function (result) {
+      let nLines = code.replace(/\n$/, '').split('\n').length;
+      previewEl.style.height = Math.min(720, 300 + Math.min(nLines, 16) * 20) + 'px';
+      previewEl.srcdoc = pyVizDoc(code, result);
+    });
 
     // ── Java previews: simulate Java execution ──
   } else if (lang === 'java') {
@@ -3665,16 +3690,17 @@ function parseMarkdownBlock(md, lessonId, chapterNum) {
         let hasPreview = ['html', 'css', 'js', 'javascript', 'ts', 'typescript', 'jsx',
           'sql', 'vue', 'python', 'java', 'php', 'go', 'rust'].indexOf(lc) !== -1;
 
-        // For Python: extract comment-only lines as pill badges in the header
+        // For Python: "# input: value" lines become pill badges in the header (they feed input()).
+        // Other comments stay in the code, where the learner can read them.
         let commentPills = '';
         if (lc === 'python') {
-          let lines = codeBuf.split('\n');
+          let lines = codeBuf.split(/\r?\n/);
           let codeLines = [];
           let pills = [];
           lines.forEach(function (line) {
-            let cm = line.match(/^[ \t]*#\s*(.*)$/);
+            let cm = line.match(/^[ \t]*#\s*(input:.*)$/i);
             if (cm) {
-              if (cm[1].trim()) pills.push(escHtml(cm[1].trim()));
+              pills.push(escHtml(cm[1].trim()));
             } else {
               codeLines.push(line);
             }
@@ -3780,7 +3806,17 @@ function parseMarkdownBlock(md, lessonId, chapterNum) {
     let bqm = raw.match(/^>\s?(.*)/);
     if (bqm) {
       flush(); closeList();
+      // Story-style callouts: a quote whose first line is [!story], [!analogy], [!ivlothaan], [!mistake], [!tip] or [!try]
+      let cm = !inBQ && bqm[1].match(/^\[!(story|analogy|ivlothaan|mistake|tip|try)\]\s*(.*)$/i);
+      if (cm) {
+        let kind = cm[1].toLowerCase();
+        let label = CALLOUT_LABELS[kind];
+        out.push('<blockquote class="reader-callout callout-' + kind + '"><div class="callout-head">' + label + (cm[2] ? ': ' + parseInline(cm[2]) : '') + '</div>');
+        inBQ = true; i++; continue;
+      }
       if (!inBQ) { out.push('<blockquote class="reader-callout">'); inBQ = true; }
+      let bli = bqm[1].match(/^[-*]\s+(.+)/);
+      if (bli) { out.push('<p class="callout-li">• ' + parseInline(bli[1]) + '</p>'); i++; continue; }
       out.push('<p>' + parseInline(bqm[1]) + '</p>'); i++; continue;
     }
 
@@ -3820,6 +3856,15 @@ function parseMarkdownBlock(md, lessonId, chapterNum) {
   return out.join('\n');
 }
 
+const CALLOUT_LABELS = {
+  story: '📖 Story',
+  analogy: '🧠 Think of it like this',
+  ivlothaan: '✅ Ivlothaan! That\'s all it is',
+  mistake: '⚠️ Common mistake',
+  tip: '💡 Tip',
+  try: '🧪 Try it yourself'
+};
+
 // ==================== INITIALIZE LIVE PREVIEWS IN A CONTAINER ====================
 // Finds all contenteditable code elements and fires their initial preview render.
 // Also binds input/click handlers programmatically (avoids CSP blocking inline handlers).
@@ -3836,6 +3881,11 @@ function initPreviewsIn(container) {
       codeEl.addEventListener('input', function () {
         // For Java alone, do not auto-run on keystroke so the user must click "Run"
         if (lang === 'java') {
+          return;
+        }
+        // Python runs only on ▶ Run; just mark the old result as out of date.
+        if (lang === 'python') {
+          window.updateTutorialPreview(id, lang, { edited: true });
           return;
         }
         window.debouncedPreview(id, lang);
@@ -3876,7 +3926,7 @@ function initPreviewsIn(container) {
       btn.addEventListener('click', function (e) {
         let target = btn.dataset.target;
         let lang = btn.dataset.lang;
-        window.updateTutorialPreview(target, lang);
+        window.updateTutorialPreview(target, lang, { run: true });
       });
     });
   }, 200); // 200ms delay lets iframe element fully mount in DOM before we reference it

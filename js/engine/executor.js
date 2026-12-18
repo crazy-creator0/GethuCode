@@ -388,8 +388,108 @@ var PY_HARNESS = [
   'json.dumps(await _main())'
 ].join('\n');
 
+/** Step tracer for lesson code: records every line run, the variables in each frame, and output so far. */
+var PY_TRACE = [
+  "import sys, json, io, builtins, types, traceback",
+  "_job = json.loads(__wdm_job)",
+  "_MAX = 1500",
+  "_steps = []",
+  "_out = io.StringIO()",
+  "_inputs = []  # filled after the prelude, so earlier blocks cannot eat these answers",
+  "def _short(v, depth=0):",
+  "    try:",
+  "        if v is None or isinstance(v, (bool, int, float)): return {\"t\": type(v).__name__, \"v\": v if not (isinstance(v, float) and v != v) else \"nan\"}",
+  "        if isinstance(v, str): return {\"t\": \"str\", \"v\": v if len(v) <= 200 else v[:200] + \"\u2026\"}",
+  "        if depth >= 2: return {\"t\": type(v).__name__, \"v\": repr(v)[:80]}",
+  "        if isinstance(v, (list, tuple, set, frozenset)):",
+  "            items = list(v)[:20]",
+  "            if isinstance(v, (set, frozenset)):",
+  "                try: items = sorted(items)",
+  "                except Exception: pass",
+  "            return {\"t\": type(v).__name__, \"items\": [_short(x, depth + 1) for x in items], \"more\": max(0, len(v) - 20)}",
+  "        if isinstance(v, dict):",
+  "            ks = list(v.items())[:20]",
+  "            return {\"t\": \"dict\", \"pairs\": [[_short(k, depth + 1), _short(x, depth + 1)] for k, x in ks], \"more\": max(0, len(v) - 20)}",
+  "        if isinstance(v, types.FunctionType): return {\"t\": \"function\", \"v\": v.__name__ + \"()\"}",
+  "        if isinstance(v, type): return {\"t\": \"class\", \"v\": v.__name__}",
+  "        if hasattr(v, \"__dict__\") and not isinstance(v, types.ModuleType):",
+  "            attrs = {k: x for k, x in vars(v).items() if not k.startswith(\"_\")}",
+  "            return {\"t\": type(v).__name__, \"obj\": [[k, _short(x, depth + 1)] for k, x in list(attrs.items())[:12]], \"v\": repr(v)[:80]}",
+  "        return {\"t\": type(v).__name__, \"v\": repr(v)[:120]}",
+  "    except Exception as e:",
+  "        return {\"t\": \"?\", \"v\": \"<unprintable>\"}",
+  "def _vars(f):",
+  "    out = []",
+  "    for k, x in list(f.f_locals.items()):",
+  "        if k.startswith(\"_\") or isinstance(x, types.ModuleType): continue",
+  "        if f.f_code.co_name == \"<module>\" and k in (\"In\", \"Out\", \"input\"): continue",
+  "        if f.f_code.co_name == \"<module>\" and k in _hide: continue",
+  "        out.append([k, _short(x)])",
+  "    return out",
+  "class _Stop(Exception): pass",
+  "def _tracer(frame, event, arg):",
+  "    if frame.f_code.co_filename != \"<lesson>\": return None",
+  "    if event in (\"line\", \"return\", \"exception\"):",
+  "        if len(_steps) >= _MAX: raise _Stop()",
+  "        stack = []",
+  "        f = frame",
+  "        while f is not None and f.f_code.co_filename == \"<lesson>\":",
+  "            stack.append({\"name\": \"main program\" if f.f_code.co_name == \"<module>\" else f.f_code.co_name + \"()\", \"vars\": _vars(f)})",
+  "            f = f.f_back",
+  "        st = {\"line\": frame.f_lineno, \"ev\": event, \"stack\": stack[::-1], \"olen\": len(_out.getvalue())}",
+  "        if event == \"return\" and frame.f_code.co_name != \"<module>\": st[\"ret\"] = _short(arg)",
+  "        _steps.append(st)",
+  "    return _tracer",
+  "def _input(prompt=\"\"):",
+  "    sys.stdout.write(str(prompt))",
+  "    val = _inputs.pop(0) if _inputs else \"\"",
+  "    sys.stdout.write(val + \"\\n\")",
+  "    return val",
+  "_err = None",
+  "_hide = set()",
+  "_g = {\"__name__\": \"__main__\", \"input\": _input}",
+  "_old = sys.stdout",
+  "# Earlier code blocks of the same chapter run first (untraced, output hidden), like a notebook.",
+  "sys.stdout = io.StringIO()",
+  "for _pre in (_job.get(\"prelude\") or []):",
+  "    try:",
+  "        exec(compile(_pre, \"<prelude>\", \"exec\"), _g)",
+  "    except BaseException:",
+  "        pass",
+  "_inputs[:] = list(_job.get(\"inputs\") or [])",
+  "sys.stdout = _out",
+  "try:",
+  "    _code = compile(_job[\"code\"], \"<lesson>\", \"exec\")",
+  "    # Names from earlier blocks stay hidden in the memory panel unless this block uses them.",
+  "    _used = set()",
+  "    _todo = [_code]",
+  "    while _todo:",
+  "        _c = _todo.pop()",
+  "        _used.update(_c.co_names); _used.update(_c.co_varnames)",
+  "        _todo.extend(x for x in _c.co_consts if isinstance(x, types.CodeType))",
+  "    _hide = set(_g) - _used",
+  "    sys.settrace(_tracer)",
+  "    try:",
+  "        exec(_code, _g)",
+  "    finally:",
+  "        sys.settrace(None)",
+  "except _Stop:",
+  "    _err = {\"type\": \"StepLimit\", \"msg\": \"Stopped after \" + str(_MAX) + \" steps (is there an endless loop?)\", \"line\": _steps[-1][\"line\"] if _steps else 0}",
+  "except SyntaxError as e:",
+  "    _err = {\"type\": \"SyntaxError\", \"msg\": str(e.msg), \"line\": e.lineno or 0}",
+  "except BaseException as e:",
+  "    tb = traceback.extract_tb(e.__traceback__)",
+  "    ln = 0",
+  "    for fr in tb:",
+  "        if fr.filename == \"<lesson>\": ln = fr.lineno",
+  "    _err = {\"type\": type(e).__name__, \"msg\": str(e), \"line\": ln}",
+  "finally:",
+  "    sys.stdout = _old",
+  "json.dumps({\"steps\": _steps, \"output\": _out.getvalue(), \"error\": _err})"
+].join('\n');
+
 /** Runs inside the Python runner iframe (serialised with toString). */
-function pythonRunnerMain(BASE, HARNESS) {
+function pythonRunnerMain(BASE, HARNESS, TRACE) {
   var py = null;
   // A sandboxed (opaque-origin) frame throws on storage access, and Pyodide touches it, so give it an in-memory stand-in.
   ['sessionStorage', 'localStorage'].forEach(function (name) {
@@ -412,7 +512,19 @@ function pythonRunnerMain(BASE, HARNESS) {
   });
   window.addEventListener('message', function (e) {
     var d = e.data;
-    if (!d || d.type !== 'runPython' || !py) return;
+    if (!d || !py) return;
+    if (d.type === 'tracePython') {
+      py.globals.set('__wdm_job', JSON.stringify({ code: d.code, inputs: d.inputs || [], prelude: d.prelude || [] }));
+      py.loadPackagesFromImports((d.prelude || []).join('\n') + '\n' + d.code).catch(function () {}).then(function () {
+        return py.runPythonAsync(TRACE);
+      }).then(function (out) {
+        window.parent.postMessage({ type: 'result', id: d.id, data: JSON.parse(out) }, '*');
+      }, function (err) {
+        window.parent.postMessage({ type: 'result', id: d.id, data: { steps: [], output: '', error: { type: 'Error', msg: String(err && err.message ? err.message : err), line: 0 } } }, '*');
+      });
+      return;
+    }
+    if (d.type !== 'runPython') return;
     py.globals.set('__wdm_job', JSON.stringify({ code: d.userCode, name: d.funcName, tests: d.testCases }));
     // Fetch Pyodide packages the code imports (e.g. sqlite3); unknown imports surface as ModuleNotFoundError.
     py.loadPackagesFromImports(d.userCode).catch(function () {}).then(function () {
@@ -427,7 +539,7 @@ function pythonRunnerMain(BASE, HARNESS) {
 
 function makePythonRunnerHtml(base) {
   return '<!DOCTYPE html><html><head><script>"use strict";(' + pythonRunnerMain.toString() + ')(' +
-    JSON.stringify(base) + ',' + JSON.stringify(PY_HARNESS).replace(/</g, '\\u003c') + ');<\/script></head><body></body></html>';
+    JSON.stringify(base) + ',' + JSON.stringify(PY_HARNESS).replace(/</g, '\\u003c') + ',' + JSON.stringify(PY_TRACE).replace(/</g, '\\u003c') + ');<\/script></head><body></body></html>';
 }
 
 /** Loose equality for Python results: ints vs floats and tiny float error are tolerated. */
@@ -481,6 +593,30 @@ function getPyRunner() {
   document.body.appendChild(iframe);
   pyRunner = runner;
   return runner;
+}
+
+/**
+ * Run lesson code step by step. Resolves { steps, output, error } where each step has
+ * the line number, the call stack with variables, and how much output existed then.
+ */
+export function tracePython(code, inputs, timeoutMs, prelude) {
+  timeoutMs = timeoutMs || 15000;
+  var runner = getPyRunner();
+  return runner.ready.then(function () {
+    return new Promise(function (resolve) {
+      var id = ++pyJobId;
+      var timer = setTimeout(function () {
+        delete runner.jobs[id];
+        destroyPyRunner();
+        resolve({ steps: [], output: '', error: { type: 'Timeout', msg: 'The code ran too long (endless loop?)', line: 0 } });
+      }, timeoutMs);
+      runner.jobs[id] = function (data) { clearTimeout(timer); resolve(data); };
+      runner.iframe.contentWindow.postMessage({ type: 'tracePython', id: id, code: code, inputs: inputs || [], prelude: prelude || [] }, '*');
+    });
+  }, function (err) {
+    destroyPyRunner();
+    return { steps: [], output: '', error: { type: 'EngineError', msg: err.message, line: 0 } };
+  });
 }
 
 /** Execute Python challenge code with Pyodide. Returns { ok, results, error }. */

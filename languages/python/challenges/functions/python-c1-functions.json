@@ -18,21 +18,21 @@
       "input": [
         "python"
       ],
-      "expected": "~~~~~~~~~~~~~~~ ~~~ Python! ~~~~~~~~~~~~~~~~~~",
+      "expected": "~~~~~~~~~~~~~~~ Python! ~~~~~~~~~~~~~~~~",
       "description": "composes python"
     },
     {
       "input": [
         "hello world"
       ],
-      "expected": "~~~~~~~~~~~~ ~~~ Hello World! ~~~~~~~~~~~~~~~",
+      "expected": "~~~~~~~~~~~~~ Hello World! ~~~~~~~~~~~~~",
       "description": "composes two words"
     },
     {
       "input": [
         "a"
       ],
-      "expected": "~~~~~~~~~~~~~~~~ ~~~ A! ~~~~~~~~~~~~~~~~~~~",
+      "expected": "~~~~~~~~~~~~~~~~~~ A! ~~~~~~~~~~~~~~~~~~",
       "description": "composes single letter"
     }
   ],
@@ -40,8 +40,8 @@
   "hints": [
     "emphasize should strip, title-case, then append '!'",
     "decorate should prepend '~~~ ', append ' ~~~', then center with fill '~' to width 40",
-    "Chain them: decorate(emphasize(word)) \u2014 emphasize runs first, its result feeds into decorate",
+    "Chain them: decorate(emphasize(word)) — emphasize runs first, its result feeds into decorate",
     "Test the edge: title() capitalizes the first letter of every word"
   ],
-  "explanation": "`emphasize` normalizes and energizes the input. `decorate` frames it visually. Chained: `decorate(emphasize(word))` means `emphasize` runs first, its return value becomes the argument to `decorate`. This is function composition \u2014 the foundation of modular code."
+  "explanation": "`emphasize` normalizes and energizes the input. `decorate` frames it visually. Chained: `decorate(emphasize(word))` means `emphasize` runs first, its return value becomes the argument to `decorate`. This is function composition — the foundation of modular code."
 }

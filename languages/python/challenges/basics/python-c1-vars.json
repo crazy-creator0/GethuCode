@@ -9,10 +9,10 @@
     "f-strings"
   ],
   "title": "Variable Canvas",
-  "whyMatters": "Variable manipulation \u2014 swapping, reassigning, composing \u2014 is the foundation of state management in every program.",
-  "prompt": "Write a function `swap_and_format(a, b)` that swaps the values of `a` and `b` and returns the string `\"{b} <-> {a}\"` (where a and b are the values AFTER swapping). Use tuple unpacking to swap.",
+  "whyMatters": "Variable manipulation — swapping, reassigning, composing — is the foundation of state management in every program.",
+  "prompt": "Write a function `swap_and_format(a, b)` that swaps the values of `a` and `b` using tuple unpacking (`a, b = b, a`), then returns the string `\"{a} <-> {b}\"` built from the values AFTER the swap.\n\nExample: `swap_and_format(\"left\", \"right\")` returns `\"right <-> left\"`.",
   "functionSignature": "def swap_and_format(a: str, b: str) -> str:",
-  "starterCode": "def swap_and_format(a: str, b: str) -> str:\n    # Swap a and b, then return f\"{b} <-> {a}\"\n    pass",
+  "starterCode": "def swap_and_format(a: str, b: str) -> str:\n    # 1. Swap a and b in one line\n    # 2. Return f\"{a} <-> {b}\"\n    pass",
   "testCases": [
     {
       "input": [
@@ -39,11 +39,11 @@
       "description": "handles identical values"
     }
   ],
-  "solutionCode": "def swap_and_format(a: str, b: str) -> str:\n    a, b = b, a\n    return f\"{b} <-> {a}\"",
+  "solutionCode": "def swap_and_format(a: str, b: str) -> str:\n    a, b = b, a\n    return f\"{a} <-> {b}\"",
   "hints": [
     "Tuple unpacking swap: a, b = b, a",
-    "The f-string uses the values AFTER the swap",
-    "Note: after swap, a has b's original value and b has a's original value"
+    "After the swap, a holds what b had, and b holds what a had",
+    "Then just return f\"{a} <-> {b}\""
   ],
   "explanation": "Python's tuple unpacking makes swapping a one-liner: `a, b = b, a`. No temp variable needed. The right side is evaluated first (a tuple), then unpacked left to right."
 }

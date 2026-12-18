@@ -1,0 +1,215 @@
+/**
+ * Python step-through visualiser for lesson code blocks.
+ *
+ * The parent page runs the code once in the shared Pyodide runner (tracePython in
+ * executor.js) and passes the recorded steps here. This module only builds the
+ * HTML for the sandboxed preview iframe: code with the current line highlighted,
+ * the variables in memory, the output so far, and a one-line plain-English story
+ * of what the step did. Learners press ▶ to walk through the program.
+ */
+
+const CSS = [
+  '*{box-sizing:border-box}',
+  'body{margin:0;font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:#11131a;color:#e4e7ef}',
+  '.bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:8px 10px;background:#181b25;border-bottom:1px solid #262a38}',
+  '.bar button{background:#232838;color:#e4e7ef;border:1px solid #33394d;border-radius:6px;padding:4px 10px;font:inherit;cursor:pointer}',
+  '.bar button:hover{border-color:#35d999}',
+  '.bar button.play{background:#35d999;color:#0b0d12;border-color:#35d999;font-weight:700}',
+  '.bar input[type=range]{flex:1;min-width:90px;accent-color:#35d999}',
+  '.count{color:#8a93a3;font-size:12px;white-space:nowrap}',
+  '.story{padding:8px 12px;background:#14261f;border-bottom:1px solid #1f3a2f;color:#b8f5d8;font-family:system-ui,sans-serif;font-size:13.5px;min-height:36px}',
+  '.story b{color:#fff}',
+  '.grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:0}',
+  '@media (max-width:560px){.grid{grid-template-columns:1fr}}',
+  '.pane{padding:8px 0;overflow:auto;max-height:330px}',
+  '.pane+.pane{border-left:1px solid #262a38}',
+  '@media (max-width:560px){.pane+.pane{border-left:0;border-top:1px solid #262a38}}',
+  '.label{font:600 10px/1 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#6f788a;padding:2px 12px 8px}',
+  '.ln{display:flex;white-space:pre;padding:0 10px 0 0;min-height:20px}',
+  '.ln .n{width:34px;text-align:right;color:#4d5568;padding-right:10px;flex:none;user-select:none}',
+  '.ln .a{width:16px;flex:none;color:#35d999}',
+  '.ln.cur{background:rgba(53,217,153,.14)}',
+  '.ln.prev{background:rgba(138,147,163,.07)}',
+  '.ln.err{background:rgba(243,139,168,.16)}',
+  '.frame{margin:0 10px 10px;border:1px solid #2b3144;border-radius:8px;overflow:hidden}',
+  '.frame h4{margin:0;padding:5px 10px;background:#1c2030;font:600 11px/1.4 system-ui,sans-serif;color:#a9b1c3}',
+  '.frame.top h4{color:#35d999}',
+  '.var{display:flex;align-items:flex-start;gap:8px;padding:5px 10px;border-top:1px solid #222738}',
+  '.var.chg{background:rgba(255,209,102,.12);animation:pulse .6s}',
+  '@keyframes pulse{from{background:rgba(255,209,102,.35)}to{background:rgba(255,209,102,.12)}}',
+  '.k{color:#ffd166;font-weight:700;min-width:54px}',
+  '.t{font:10px/1.8 system-ui,sans-serif;color:#7d869a;min-width:34px}',
+  '.v{display:inline-flex;flex-wrap:wrap;gap:4px;align-items:center}',
+  '.pill{padding:1px 9px;border-radius:999px;color:#0b0d12;font-weight:600}',
+  '.p-str{background:#a6e3a1}.p-int,.p-float{background:#89b4fa}.p-bool{background:#fab387}.p-NoneType{background:#6c7086;color:#fff}',
+  '.p-other{background:#cba6f7}',
+  '.box{display:inline-flex;flex-wrap:wrap;gap:3px;padding:3px 5px;border:1px solid #cba6f7;border-radius:6px;background:rgba(203,166,247,.08)}',
+  '.box .i{display:inline-flex;flex-direction:column;align-items:center}',
+  '.box .ix{font-size:9px;color:#6f788a}',
+  '.box.set{border-style:dashed}.box.dict{border-color:#ffd166;background:rgba(255,209,102,.06)}',
+  '.kv{display:inline-flex;gap:3px;align-items:center}',
+  '.ret{margin:0 10px 10px;padding:6px 10px;border-radius:8px;background:#1d2a22;color:#b8f5d8;font-family:system-ui,sans-serif}',
+  '.out{margin:0;padding:8px 12px;white-space:pre-wrap;color:#a6e3a1;min-height:30px;max-height:160px;overflow:auto;border-top:1px solid #262a38}',
+  '.errbox{margin:8px 10px;padding:8px 10px;border-radius:8px;background:rgba(243,139,168,.12);border:1px solid rgba(243,139,168,.4);color:#ffd3dd;font-family:system-ui,sans-serif}',
+  '.errbox b{color:#ff8fab}',
+  '.empty{color:#6f788a;font-style:italic;padding:0 12px}'
+].join('');
+
+/** Friendly one-line explanations for the errors beginners hit most. */
+const ERROR_HELP = {
+  NameError: 'Python does not know this name yet. Check the spelling, or create the variable before you use it.',
+  SyntaxError: 'Python could not read this line. Look for a missing colon, bracket or quote.',
+  IndentationError: 'The spaces at the start of a line are off. Lines inside if/for/def must be indented the same amount.',
+  TypeError: 'Two values of types that do not mix were combined (for example text + number). Convert one with str() or int().',
+  ZeroDivisionError: 'You divided by zero, which has no answer.',
+  IndexError: 'You asked for a position that does not exist. Lists start at 0 and end at len(list) - 1.',
+  KeyError: 'That key is not in the dictionary. Use .get(key) to read it safely.',
+  ValueError: 'The type is right but the value is not usable, like int("abc").',
+  AttributeError: 'This value does not have that method or property. Check its type.',
+  ModuleNotFoundError: 'This package is not available in the browser.',
+  StepLimit: 'The program kept running for a long time, so it was stopped. Check that your loop can end.',
+  Timeout: 'The program took too long, so it was stopped. Check that your loop can end.'
+};
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+
+/** Placeholder shown before the learner presses Run. */
+export function pyVizPlaceholderDoc(message) {
+  return '<!DOCTYPE html><html><head><meta charset="utf-8"><style>' + CSS +
+    '.ph{display:flex;align-items:center;gap:10px;padding:18px 14px;font-family:system-ui,sans-serif;color:#a9b1c3}.ph b{color:#35d999}</style></head><body>' +
+    '<div class="ph">' + (message || '<b>▶ Run</b> to run this code as real Python and watch it step by step.') + '</div></body></html>';
+}
+
+/** Full visualiser document for a finished trace. */
+export function pyVizDoc(code, result) {
+  const data = { code: code, steps: result.steps || [], output: result.output || '', error: result.error || null, help: ERROR_HELP };
+  const json = JSON.stringify(data).replace(/</g, '\\u003c');
+  return '<!DOCTYPE html><html><head><meta charset="utf-8"><style>' + CSS + '</style></head><body>' +
+    '<div class="bar">' +
+    '<button id="first" title="First step">⏮</button><button id="back" title="Previous step">◀</button>' +
+    '<button id="play" class="play" title="Play">▶ Play</button>' +
+    '<button id="next" title="Next step">▶</button><button id="last" title="Last step">⏭</button>' +
+    '<input id="slider" type="range" min="0" value="0" aria-label="Step"><span class="count" id="count"></span></div>' +
+    '<div class="story" id="story"></div>' +
+    '<div class="grid"><div class="pane"><div class="label">Your code</div><div id="code"></div></div>' +
+    '<div class="pane"><div class="label">Memory (variables right now)</div><div id="mem"></div></div></div>' +
+    '<div class="label" style="padding-top:8px">Output so far</div><pre class="out" id="out"></pre><div id="err"></div>' +
+    '<script>(' + vizMain.toString() + ')(' + json + ');<\/script></body></html>';
+}
+
+/** Runs inside the preview iframe. Must not reference anything outside itself. */
+function vizMain(D) {
+  var lines = D.code.replace(/\n$/, '').split('\n');
+  var steps = D.steps;
+  var N = steps.length;
+  var i = N ? N - 1 : 0;
+  var timer = null;
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function txt(v) {
+    if (!v) return '';
+    if (v.items) return (v.t === 'tuple' ? '(' : v.t === 'list' ? '[' : '{') + v.items.map(txt).join(', ') + (v.more ? ', …' : '') + (v.t === 'tuple' ? ')' : v.t === 'list' ? ']' : '}');
+    if (v.pairs) return '{' + v.pairs.map(function (p) { return txt(p[0]) + ': ' + txt(p[1]); }).join(', ') + '}';
+    if (v.t === 'str') return '"' + v.v + '"';
+    if (v.t === 'bool') return v.v ? 'True' : 'False';
+    if (v.t === 'NoneType') return 'None';
+    return String(v.v);
+  }
+  function pill(v) {
+    if (v.items) {
+      return '<span class="box ' + (v.t === 'set' || v.t === 'frozenset' ? 'set' : '') + '">' + v.items.map(function (x, k) {
+        return '<span class="i">' + pill(x) + (v.t === 'list' || v.t === 'tuple' ? '<span class="ix">' + k + '</span>' : '') + '</span>';
+      }).join('') + (v.more ? '<span class="ix">+' + v.more + ' more</span>' : '') + (v.items.length ? '' : '<span class="ix">empty</span>') + '</span>';
+    }
+    if (v.pairs) {
+      return '<span class="box dict">' + v.pairs.map(function (p) { return '<span class="kv">' + pill(p[0]) + ':' + pill(p[1]) + '</span>'; }).join('') + (v.pairs.length ? '' : '<span class="ix">empty</span>') + '</span>';
+    }
+    if (v.obj) {
+      return '<span class="box">' + v.obj.map(function (p) { return '<span class="kv"><span class="t">.' + esc(p[0]) + '</span>' + pill(p[1]) + '</span>'; }).join('') + '</span>';
+    }
+    var cls = ['str', 'int', 'float', 'bool', 'NoneType'].indexOf(v.t) !== -1 ? v.t : 'other';
+    return '<span class="pill p-' + cls + '">' + esc(txt(v)) + '</span>';
+  }
+  function varsOf(step) {
+    var m = {};
+    if (!step) return m;
+    step.stack.forEach(function (f) { f.vars.forEach(function (kv) { m[f.name + '|' + kv[0]] = txt(kv[1]); }); });
+    return m;
+  }
+  function narrate(k) {
+    var s = steps[k];
+    if (!s) return '';
+    var prev = k > 0 ? steps[k - 1] : null;
+    var before = varsOf(prev), now = varsOf(s);
+    var bits = [];
+    var top = s.stack[s.stack.length - 1];
+    var prevTop = prev ? prev.stack[prev.stack.length - 1] : null;
+    if (prev && s.stack.length > prev.stack.length) bits.push('📞 Calling <b>' + esc(top.name) + '</b>');
+    Object.keys(now).forEach(function (key) {
+      var name = key.split('|')[1];
+      if (!(key in before)) { if (now[key].slice(-3) !== '()' || !prev) bits.push('🆕 <b>' + esc(name) + '</b> = ' + esc(now[key])); }
+      else if (before[key] !== now[key]) bits.push('✏️ <b>' + esc(name) + '</b> changed: ' + esc(before[key]) + ' → ' + esc(now[key]));
+    });
+    var printed = D.output.slice(prev ? prev.olen : 0, s.olen).replace(/\n$/, '');
+    if (printed) bits.push('🖨️ printed <b>' + esc(printed.length > 60 ? printed.slice(0, 60) + '…' : printed) + '</b>');
+    if (s.ev === 'return' && s.ret) bits.push('↩️ <b>' + esc(top.name) + '</b> gives back ' + esc(txt(s.ret)));
+    if (prevTop && s.stack.length < prev.stack.length) bits.push('🔙 back in <b>' + esc(top.name) + '</b>');
+    var head = prev ? '<b>Line ' + prev.line + '</b> ran' : '🚀 Program starts';
+    if (prev && !bits.length) bits.push('nothing in memory changed');
+    var next = s.ev === 'line' ? ' &nbsp;➜ next: line ' + s.line : (s.ev === 'return' && s.stack.length === 1 ? ' &nbsp;🏁 program finished' : '');
+    return head + (bits.length ? ': ' + bits.join(' · ') : '') + next;
+  }
+  function render() {
+    var s = steps[i];
+    var prev = i > 0 ? steps[i - 1] : null;
+    $('count').textContent = N ? 'Step ' + (i + 1) + ' of ' + N : 'No steps';
+    $('slider').max = Math.max(0, N - 1); $('slider').value = i;
+    $('story').innerHTML = N ? narrate(i) : (D.error ? 'The code stopped before the first step.' : 'Nothing to step through.');
+    var errLine = D.error && i === N - 1 ? D.error.line : 0;
+    $('code').innerHTML = lines.map(function (l, k) {
+      var n = k + 1;
+      var cls = s && s.line === n ? 'cur' : (prev && prev.line === n ? 'prev' : '');
+      if (errLine === n) cls = 'err';
+      return '<div class="ln ' + cls + '"><span class="n">' + n + '</span><span class="a">' + (s && s.line === n ? '➜' : '') + '</span>' + esc(l) + '</div>';
+    }).join('');
+    var before = varsOf(prev);
+    $('mem').innerHTML = s ? s.stack.map(function (f, fi) {
+      var rows = f.vars.map(function (kv) {
+        var key = f.name + '|' + kv[0];
+        var changed = prev && before[key] !== txt(kv[1]);
+        return '<div class="var' + (changed ? ' chg' : '') + '"><span class="k">' + esc(kv[0]) + '</span><span class="t">' + esc(kv[1].t) + '</span><span class="v">' + pill(kv[1]) + '</span></div>';
+      }).join('');
+      return '<div class="frame' + (fi === s.stack.length - 1 ? ' top' : '') + '"><h4>' + esc(f.name) + '</h4>' + (rows || '<div class="var"><span class="empty">no variables yet</span></div>') + '</div>';
+    }).join('') + (s.ev === 'return' && s.ret ? '<div class="ret">↩️ returns ' + pill(s.ret) + '</div>' : '') : '<div class="empty">Nothing in memory.</div>';
+    $('out').textContent = s ? D.output.slice(0, s.olen) : D.output;
+    if (i === N - 1 || !N) $('out').textContent = D.output;
+    var e = D.error;
+    $('err').innerHTML = e && (i === N - 1 || !N) ? '<div class="errbox"><b>' + esc(e.type) + (e.line ? ' on line ' + e.line : '') + ':</b> ' + esc(e.msg) + (D.help[e.type] ? '<br>💡 ' + esc(D.help[e.type]) : '') + '</div>' : '';
+    var cur = document.querySelector('.ln.cur');
+    if (cur && cur.scrollIntoView) cur.scrollIntoView({ block: 'nearest' });
+  }
+  function go(k) { i = Math.max(0, Math.min(N - 1, k)); render(); }
+  function stop() { if (timer) { clearInterval(timer); timer = null; $('play').textContent = '▶ Play'; } }
+  $('first').onclick = function () { stop(); go(0); };
+  $('back').onclick = function () { stop(); go(i - 1); };
+  $('next').onclick = function () { stop(); go(i + 1); };
+  $('last').onclick = function () { stop(); go(N - 1); };
+  $('slider').oninput = function () { stop(); go(+this.value); };
+  $('play').onclick = function () {
+    if (timer) { stop(); return; }
+    if (i >= N - 1) go(0);
+    $('play').textContent = '⏸ Pause';
+    timer = setInterval(function () { if (i >= N - 1) { stop(); return; } go(i + 1); }, 750);
+  };
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key === 'ArrowRight') { stop(); go(i + 1); }
+    if (ev.key === 'ArrowLeft') { stop(); go(i - 1); }
+  });
+  // Short programs play themselves from line 1, so the learner sees the code run.
+  // Long ones open on the final state; Play replays them.
+  if (N > 1 && N <= 40 && !D.error) { i = 0; render(); $('play').onclick(); } else render();
+}

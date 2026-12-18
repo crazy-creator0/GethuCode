@@ -2,245 +2,340 @@
 
 ## Chapter 1 — First Light
 
-Welcome to the Python Lab. Every tool you learn here produces something you can see, touch, and remix. This isn't a lecture — it's a workshop.
+> [!story] Meet Kavi
+> Kavi runs a small tea kadai near Chennai Central. Every morning Kavi writes the day's menu on a board, keeps sugar and tea powder in labelled jars, follows the same recipe for every cup, and listens to what each customer orders.
+> That is all a program does too. Python just does it very fast. In this chapter we follow Kavi's day, and you will see each Python idea is something you already know from real life.
+
+**What you will learn in this chapter:**
+
+| Kavi's kadai | Python idea | Lab |
+|---|---|---|
+| Writing on the menu board | `print()` | 1.1 |
+| A recipe card | `def` and `return` | 1.1B |
+| Labelled jars | variables | 1.2 |
+| Milk, sugar, money: different stuff | types | 1.3 |
+| Counting the bill | arithmetic | 1.4 |
+| Writing nice signboards | strings | 1.5 |
+| Customer orders | `input()` | 1.7 |
+
+> [!tip] How to use this page
+> Every Python box has a **▶ Run** button. Press it and watch your code run **one line at a time**: which line is running, what is in memory, and what got printed. Change the code and run it again. Breaking things is how you learn.
 
 ---
 
 ### Lab 1.1 — First Signal: `print()`
 
-Your first tool is `print()`. It sends text to the output window — your window into what Python is doing.
+> [!story]
+> Morning. Kavi opens the shop and writes on the board: "Hello, Python Lab!" Everyone who walks by can read it.
+
+`print()` is Python's board. Whatever you put inside the brackets shows up in the output.
 
 ```python
 print("Hello, Python Lab!")
 ```
 
-`print()` can take multiple arguments and customize how they connect:
+> [!analogy]
+> `print` = the board. The text in quotes `"..."` = the chalk writing. The brackets `( )` = "here is what to write".
+
+You can write many things on one line. `sep` is what goes **between** them, and `end` is what goes **after** the last one:
 
 ```python
-print("Hello", "Python", "Lab", sep=" | ")
-# Hello | Python | Lab
-
-print("Loading", end="...")
-print("Done")
-# Loading...Done
+print("Tea", "Coffee", "Milk", sep=" | ")
+print("Boiling", end="...")
+print("Ready!")
 ```
 
-**Mini-Lab:** Print a row of 5 symbols using `sep` and `end` to create a pattern.
+> [!ivlothaan]
+> `print(a, b, c)` shows a, b and c. `sep=` changes the gap. `end=` changes what comes at the end (normally a new line). That's the whole tool.
 
+> [!mistake]
+> `Print("hi")` fails. Python cares about capital letters: it is `print`, all small.
+
+**Mini-Lab:** Print `# > # > #` using `print("#", "#", "#", sep=" > ")`.
+
+---
+
+### Lab 1.1B — Your First Recipe Card: `def` and `return`
+
+> [!story]
+> Kavi does not want to explain the tea recipe again and again to every new helper. So Kavi writes it once on a card: "Give me a name, I give back a greeting." Anyone can use the card.
+
+In Python, the recipe card is a **function**. You write it once with `def`, and `return` hands back the result. Every challenge in this course asks you to fill in a recipe card like this:
+
+```python
+def greet(name):
+    return f"Vanakkam, {name}!"
+
+message = greet("Dhileep")
+print(message)
 ```
-# > # > #
-```
+
+Press ▶ Run and watch: Python first **remembers** the card (line 1), skips the inside, then jumps into it only when line 4 **uses** it.
+
+> [!analogy]
+> - `def greet(name):` = the card's title, and `name` is the empty slot on it.
+> - `return ...` = the cup you hand back.
+> - `greet("Dhileep")` = actually making one cup, with "Dhileep" in the slot.
+> - `f"... {name} ..."` = an **f-string**: anything inside `{ }` is filled in with its value.
+
+> [!ivlothaan]
+> `def` = write the card. `return` = give back the result. Calling `greet("X")` = use the card. You will learn more about functions in Lab 1.6, but this is enough for now.
+
+> [!mistake]
+> `print` inside a function only shows text. The challenges check what you **`return`**. If you print instead of return, the checker gets nothing (`None`).
 
 **→ Challenge: First Light**
 
 ---
 
-### Lab 1.2 — Variables: Your Lab Notebook
+### Lab 1.2 — Variables: Labelled Jars
 
-Variables store values so you can reuse and transform them.
+> [!story]
+> Kavi has jars on the shelf with labels: "sugar", "tea", "price". When the recipe says "add sugar", Kavi does not search. Kavi just picks the jar with that label.
 
-```python
-name = "Python"
-age = 30
-version = 3.12
-```
-
-Python uses `snake_case` for variable names. A variable holds whatever you assign — no type declaration needed.
+A variable is a label on a value. `=` means "put this in the jar with this label".
 
 ```python
-message = "hello"
-message = message.upper()  # now "HELLO"
+item = "Masala Tea"
+price = 15
+stock = 40
+print(item, price, stock)
 ```
 
-Swap two variables in one line:
+You can empty a jar and put something new in it. The label stays, the value changes:
 
 ```python
-a, b = b, a
+price = 15
+price = price + 5
+print("New price:", price)
 ```
 
-**Mini-Lab:** Declare 3 variables (string, number, float) and print them in an f-string.
+> [!analogy]
+> `price = price + 5` looks wrong in maths, but in Python read it right to left: "take what is in `price`, add 5, and put the answer back in the `price` jar".
 
+**Swap two jars in one line.** Python lets you swap without a third jar:
+
+```python
+morning = "Tea"
+evening = "Coffee"
+morning, evening = evening, morning
+print(morning, evening)
 ```
-Language: Python | Age: 30 | Version: 3.12
-```
+
+> [!ivlothaan]
+> `name = value` puts a value in a labelled jar. Using the name later gives you the value back. `a, b = b, a` swaps. That's variables.
+
+> [!mistake]
+> Using a jar before you fill it gives `NameError`. Python reads top to bottom, so set the variable first, use it after.
+
+**Mini-Lab:** Make 3 variables (a word, a whole number, a decimal) and print them in one f-string, like `Language: Python | Age: 30 | Version: 3.12`.
 
 **→ Challenge: Variable Canvas**
 
 ---
 
-### Lab 1.3 — Types: The Material Palette
+### Lab 1.3 — Types: Different Kinds of Stuff
 
-Every value in Python has a type. `type()` reveals what you're working with.
+> [!story]
+> In Kavi's shop, milk is measured in litres, cups are counted, and names are written. You cannot add "Ravi" to 2 litres. Python also knows what **kind** of thing each value is.
 
-| Type | Example | `type()` says |
+| Type | Example | Think of it as |
 |------|---------|---------------|
-| `int` | `42` | `<class 'int'>` |
-| `float` | `3.14` | `<class 'float'>` |
-| `str` | `"hello"` | `<class 'str'>` |
-| `bool` | `True` | `<class 'bool'>` |
-| `NoneType` | `None` | `<class 'NoneType'>` |
+| `int` | `42` | counting things (cups) |
+| `float` | `3.5` | measuring things (litres) |
+| `str` | `"Ravi"` | text (names, words) |
+| `bool` | `True` | yes / no (shop open?) |
+| `NoneType` | `None` | an empty jar |
 
-Convert between types:
+`type()` tells you the kind:
 
 ```python
-str(42)    # "42"
-int("42")  # 42
-float(3)   # 3.0
-bool(1)    # True
+cups = 42
+milk = 3.5
+customer = "Ravi"
+is_open = True
+print(type(cups).__name__, type(milk).__name__, type(customer).__name__, type(is_open).__name__)
 ```
 
-**Mini-Lab:** Create 5 variables of different types, then print the type name of each without the `<class>` wrapper — use `type(x).__name__`.
+You can convert one kind into another:
+
+```python
+print(str(42) + " cups")
+print(int("42") + 1)
+print(float(3))
+print(bool(0), bool(1))
+```
+
+> [!mistake]
+> `"42" + 1` gives `TypeError`: text plus a number. Convert first: `int("42") + 1`.
+
+> [!ivlothaan]
+> Every value has a type. `type(x).__name__` tells you which. `int()`, `float()`, `str()`, `bool()` convert between them.
 
 **→ Challenge: Type Lab**
 
-### Lab 1.3B — Immutability: Change vs Replace
+### Lab 1.3B — Change vs Replace
 
-Some types are immutable — once created, their value cannot change. You can only replace them with a new object.
-
-```python
-name = "Python"
-name.upper()        # "PYTHON" — but name is still "Python"!
-name = name.upper() # reassign to change it
-```
-
-`int`, `float`, `str`, `bool`, `tuple` are immutable. `list`, `dict`, `set` are mutable:
+> [!analogy]
+> A **string is a printed menu card**: you cannot change a printed letter, you print a new card. A **list is a whiteboard**: you can rub out and add things, and everyone looking at it sees the change.
 
 ```python
-x = 5
-y = x      # y points to the same 5
-x = 10     # x now points to a new 10; y is still 5
-
-items = [1, 2]
-copy = items
-items.append(3)   # both items and copy see [1, 2, 3] — same list mutated!
+name = "kavi"
+name.upper()
+print(name)
+name = name.upper()
+print(name)
 ```
 
-Use `id()` to see object identity — same id means same object:
+Line 2 made a new card `"KAVI"` but threw it away. Line 4 keeps it by putting it back in the `name` jar.
 
 ```python
-a = "hello"
-b = a.upper().lower()  # new string
-print(id(a) == id(b))  # False
+board = ["tea"]
+same_board = board
+board.append("coffee")
+print(same_board)
 ```
 
-**Mini-Lab:** Show that integers are immutable by creating two variables that start equal, reassigning one, and verifying the other is unchanged. Then show lists are mutable by doing the same operation and seeing both change.
+`same_board` is not a copy. It is a second label on the **same** whiteboard, so it sees "coffee" too. Run it and look at the memory panel.
 
-**→ Challenge: Immutability Lab**
+> [!ivlothaan]
+> `int`, `float`, `str`, `bool`, `tuple` never change; you make a new one. `list`, `dict`, `set` can change in place, and every label on them sees the change.
 
 ---
 
-### Lab 1.4 — Arithmetic: The Transformation Engine
+### Lab 1.4 — Arithmetic: Counting the Bill
 
-Python's arithmetic operators turn numbers into new numbers.
+> [!story]
+> 3 teas at ₹15 and 2 vadas at ₹10. Kavi does the bill in the head. Python does it like this:
+
+```python
+tea = 3 * 15
+vada = 2 * 10
+bill = tea + vada
+print("Total:", bill)
+```
 
 | Op | Meaning | Example |
 |----|---------|---------|
-| `+` | add | `5 + 3` → `8` |
-| `-` | subtract | `5 - 3` → `2` |
-| `*` | multiply | `5 * 3` → `15` |
-| `/` | float divide | `5 / 2` → `2.5` |
-| `//` | floor divide | `5 // 2` → `2` |
-| `%` | modulo | `5 % 2` → `1` |
+| `+` `-` `*` | add, subtract, multiply | `5 * 3` → `15` |
+| `/` | divide (always gives a decimal) | `5 / 2` → `2.5` |
+| `//` | divide, drop the decimal | `5 // 2` → `2` |
+| `%` | remainder | `5 % 2` → `1` |
 | `**` | power | `5 ** 2` → `25` |
 
-Precedence follows math rules — `**` before `*` before `+`. Use `()` to control order.
+`//` and `%` are a pair. 65 rupees in ₹20 notes:
+
+```python
+money = 65
+notes = money // 20
+change = money % 20
+print(notes, "notes of 20, and", change, "rupees left")
+```
+
+> [!tip] Order of work
+> Like school maths: `**` first, then `* / // %`, then `+ -`. Use `( )` when in doubt.
 
 ```python
 result = (5 + 3) * 2 ** 3 // 4 % 6
-#         (8) * 8 // 4 % 6
-#         64 // 4 % 6
-#         16 % 6
-#         4
+print(result)
 ```
 
-**Mini-Lab:** Write an expression using at least 4 different operators that produces exactly `7`.
+> [!ivlothaan]
+> Seven symbols, and two you may not know: `//` (how many full times) and `%` (what is left over). That's the whole calculator.
+
+**Mini-Lab:** Write an expression with at least 4 different operators that gives exactly `7`.
 
 **→ Challenge: Arithmetic Engine**
 
 ---
 
-### Lab 1.5 — Strings: Your Creative Medium
+### Lab 1.5 — Strings: Writing Signboards
 
-Strings are the most versatile material in the lab. You can combine, repeat, and transform them.
+> [!story]
+> A customer wrote the order badly: `"  masala tea  "`. Kavi cleans it up before writing it on the board.
 
-**Combine and repeat:**
-
-```python
-"Py" + "thon"       # "Python"
-"Ha" * 3            # "HaHaHa"
-len("Python")       # 6
-```
-
-**Built-in methods transform strings:**
+Strings have **methods**: small tools you call with a dot.
 
 ```python
-"  hello world  ".strip()       # "hello world"
-"hello".upper()                 # "HELLO"
-"HELLO".lower()                 # "hello"
-"a,b,c".replace(",", " | ")    # "a | b | c"
-"hello".count("l")              # 2
-"hi".center(11, "=")           # "====hi====="
+order = "  masala tea  "
+print(order.strip())
+print(order.strip().upper())
+print(order.strip().title())
+print(order.count("a"))
 ```
 
-**Chain them — the real power:**
+Each method gives back a **new** string, so you can chain them, one after another:
 
 ```python
-result = "  messy input  ".strip().upper().replace(" ", "_")
-# "MESSY_INPUT"
+board = "  masala tea  ".strip().upper().replace(" ", "_")
+print(board)
 ```
 
-Each method returns a new string; the next method works on that result.
+> [!analogy]
+> Chaining is like a tea filter line: the order goes in, `.strip()` cleans it, `.upper()` makes it big, `.replace()` swaps the spaces. Each step works on what the step before gave it.
 
-**f-strings embed variables directly:**
+Other handy ones:
 
 ```python
-name = "Python"
-version = 3.12
-f"Welcome to {name} v{version}"
-# "Welcome to Python v3.12"
+print("Py" + "thon")
+print("Ha" * 3)
+print(len("Python"))
+print("tea".center(11, "="))
 ```
 
-**Mini-Lab:** Take `"  python is fun  "` and chain at least 3 methods to produce `"PYTHON_IS_FUN"`.
+**f-strings** put values inside text:
+
+```python
+item = "Tea"
+price = 15
+print(f"{item} costs ₹{price}")
+```
+
+> [!ivlothaan]
+> Dot + method name: `.strip()`, `.upper()`, `.lower()`, `.title()`, `.replace(a, b)`, `.center(n, ch)`. Chain them left to right. Put values in text with `f"{name}"`.
+
+**Mini-Lab:** Turn `"  python is fun  "` into `"PYTHON_IS_FUN"` with 3 chained methods.
 
 **→ Challenge: String Alchemist**
 
 ### Lab 1.5B — String Algorithms: Pattern Play
 
-Real programming often means spotting patterns in text. Here are classic string algorithms:
+> [!story]
+> Kavi's nephew likes word games. Here are four classic ones. Run each and watch how the text changes line by line.
 
-**Palindrome** — reads same forward and backward:
+**Palindrome**: same forwards and backwards. `[::-1]` reverses a string.
 
 ```python
-def is_palindrome(word: str) -> bool:
+def is_palindrome(word):
     cleaned = word.lower().replace(" ", "")
     return cleaned == cleaned[::-1]
 
-print(is_palindrome("racecar"))   # True
-print(is_palindrome("A man a plan a canal panama"))  # True
+print(is_palindrome("Malayalam"))
+print(is_palindrome("tea"))
 ```
 
-**Anagram** — same letters, different order:
+**Anagram**: same letters, different order.
 
 ```python
-def is_anagram(a: str, b: str) -> bool:
+def is_anagram(a, b):
     return sorted(a.lower()) == sorted(b.lower())
 
-print(is_anagram("listen", "silent"))  # True
+print(is_anagram("listen", "silent"))
 ```
 
-**Reverse words** in a sentence:
+**Reverse the words** in a sentence:
 
 ```python
-def reverse_words(sentence: str) -> str:
+def reverse_words(sentence):
     return " ".join(sentence.split()[::-1])
 
-print(reverse_words("Python is fun"))  # "fun is Python"
+print(reverse_words("Python is fun"))
 ```
 
-**Caesar cipher** — shift letters by a fixed amount:
+**Caesar cipher**: move each letter forward by a fixed number.
 
 ```python
-def caesar_cipher(text: str, shift: int) -> str:
+def caesar_cipher(text, shift):
     result = []
     for ch in text:
         if ch.isalpha():
@@ -250,31 +345,20 @@ def caesar_cipher(text: str, shift: int) -> str:
             result.append(ch)
     return "".join(result)
 
-print(caesar_cipher("Hello", 3))  # "Khoor"
+print(caesar_cipher("Hello", 3))
 ```
 
-**Mini-Lab:** Write a function `email_domain(email)` that extracts the domain from an email address using string methods only (no regex). Then write `mask_email(email)` that keeps only the first and last character of the local part: `j***n@example.com`.
+> [!tip]
+> The cipher uses a loop and `if`, which come in Chapter 2. For now, press ▶ Run and step through it slowly. You will see `ch` change one letter at a time.
 
-**→ Challenge: String Algorithms**
+**Mini-Lab:** Write `email_domain(email)` that returns the part after `@` (hint: `.split("@")`).
 
 ---
 
 ### Lab 1.6 — Functions: Your Own Tools
 
-A function packages a reusable transformation. `def` defines it, `return` sends back the result.
-
-```python
-def double(n):
-    return n * 2
-```
-
-Call it like any built-in:
-
-```python
-double(5)  # 10
-```
-
-**Functions call other functions — this is function chaining:**
+> [!story]
+> Kavi now has two cards: one makes the order loud (`shout`), one puts it in a frame (`frame`). Kavi uses one card's output as the next card's input.
 
 ```python
 def shout(text):
@@ -283,14 +367,16 @@ def shout(text):
 def frame(text):
     return f"*** {text} ***"
 
-# Chain them:
 result = frame(shout("python"))
-# "*** PYTHON! ***"
+print(result)
 ```
 
-Each function does one thing. Combined, they produce something neither could alone.
+Run it. Watch Python go **into** `shout` first (the inner call), come back with `"PYTHON!"`, then go into `frame`.
 
-**Parameters and returns are the glue:**
+> [!analogy]
+> `frame(shout("python"))` works from the inside out, like opening nested boxes: the innermost bracket runs first.
+
+Functions can take more than one slot:
 
 ```python
 def add_prefix(word, prefix):
@@ -299,72 +385,78 @@ def add_prefix(word, prefix):
 def repeat(word, times):
     return (word + " ") * times
 
-# Chain:
-repeat(add_prefix("cat", "super-"), 3)
-# "super-cat super-cat super-cat "
+print(repeat(add_prefix("cat", "super-"), 3))
 ```
 
-**Mini-Lab:** Write two functions — one that capitalizes and adds `!`, one that wraps in a decorative line. Chain them.
+> [!ivlothaan]
+> A function is a name for some steps. Slots in, `return` out. Use one function's output as another's input and you can build anything from small pieces.
+
+**Mini-Lab:** Write one function that capitalises and adds `!`, and one that wraps text in `~~~`. Chain them.
 
 **→ Challenge: Function Composer**
 
 ---
 
-### Lab 1.7 — Input: The Conversation Starts
+### Lab 1.7 — Input: Taking the Order
 
-`input()` reads text from the user. It always returns a string.
+> [!story]
+> A customer walks up. Kavi asks "Name?" and waits for the answer. `input()` is Python asking and waiting.
 
 ```python
+# input: Ravi
 name = input("Enter your name: ")
-print(f"Hello, {name}!")
+print(f"Vanakkam, {name}!")
 ```
 
-Convert input to work with numbers:
+> [!tip]
+> On this page, the `# input: Ravi` line is a **fake customer**: when the code asks, Python gets "Ravi". Change it to your own name and run again.
+
+`input()` **always** gives text, even if the customer types a number. Convert it before doing maths:
 
 ```python
-age = int(input("How old are you? "))
-print(f"Next year you'll be {age + 1}")
+# input: 3
+cups = int(input("How many teas? "))
+print(f"Bill: ₹{cups * 15}")
 ```
 
-**Mini-Lab:** Ask for a word and a number, then print the word repeated that many times inside a frame.
+> [!mistake]
+> Without `int(...)`, `"3" * 15` repeats the text 15 times instead of multiplying. Try removing `int` and see.
 
-```
-Word: Python
-Count: 3
+> [!ivlothaan]
+> `input("question")` asks and gives back text. Wrap it in `int()` or `float()` when you need a number.
 
-*** Python Python Python ***
-```
-
-**→ Challenge: ASCII Canvas Builder**
+**Mini-Lab:** Ask for a word and a number, then print the word that many times inside `*** ... ***`.
 
 ---
 
 ### Synthesis Project — ASCII Canvas Builder
 
-Combine everything: variables, types, string methods, functions, chaining, and input. Build a function that transforms a word into a multi-line ASCII art display.
+> [!story]
+> Kavi wants a proper name board for the shop. You will build a function that draws one for any word.
+
+```text
+╔════════════╗
+║ ★ PYTHON ★ ║
+╚════════════╝
+```
+
+Here is the plan, one small step at a time. Run it and watch each variable fill up in memory:
 
 ```python
-def ascii_canvas(word: str) -> str:
+word = "  python "
+middle = f" ★ {word.strip().upper()} ★ "
+width = len(middle)
+top = "╔" + "═" * width + "╗"
+bottom = "╚" + "═" * width + "╝"
+print(top)
+print("║" + middle + "║")
+print(bottom)
 ```
 
-**Requirements (hard+):**
-- Declare at least 4 variables
-- Chain at least 3 string methods on the word (e.g., `.strip().upper().center(...)`)
-- Build and chain at least 2 helper functions of your own
-- Produce a multi-line string with a decorative border, a transformed and centered word, and a visual pattern above/below
-- The result must change meaningfully based on the input word
+Your job in the challenge: put this inside `def ascii_canvas(word):`, use at least 2 helper functions, **return** the three lines joined with `"\n"` instead of printing them, and return `""` for an empty word.
 
-**Example output for `"Python"`:**
-
-```
-╔════════════════════╗
-║  ★ PYTHON ★       ║
-║  PYTHON PYTHON     ║
-║  ★ PYTHON ★       ║
-╚════════════════════╝
-```
-
-Your canvas can look different — be creative. The tests check the structure, not the exact art style.
+> [!ivlothaan]
+> Look at what you used: variables, string methods, `len`, `*` on strings, f-strings and functions. That is all of Chapter 1, and you just drew a signboard with it.
 
 **→ Challenge: ASCII Canvas Builder**
 
