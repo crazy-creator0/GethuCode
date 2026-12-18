@@ -10,10 +10,10 @@ export const HTML_CHAPTERS = {
 };
 
 export const CSS_CHAPTERS = {
-  1: 'What CSS Does', 2: 'Selectors', 3: 'Colours, Fonts & Text', 4: 'The Box Model', 5: 'When Styles Fight',
-  6: 'Flexbox', 7: 'Grid', 8: 'Positioning & Layers', 9: 'Responsive', 10: 'Backgrounds, Shadows & Images',
-  11: 'Variables & Animation', 12: 'Modern CSS & Support',
-  13: 'Accessible CSS', 14: 'Architecture', 15: 'Rendering & Debugging', 16: 'Projects'
+  1: 'CSS Fundamentals', 2: 'Cascade & Specificity', 3: 'Selectors & Pseudo-classes', 4: 'Colours, Typography & Units', 5: 'Box Model & Normal Flow',
+  6: 'Flexbox', 7: 'CSS Grid', 8: 'Positioning & Stacking', 9: 'Responsive Design', 10: 'Backgrounds, Borders & Media',
+  11: 'Custom Properties & Design Tokens', 12: 'Animations & Transitions', 13: 'Modern CSS Features', 14: 'CSS Accessibility', 15: 'CSS Architecture',
+  16: 'Rendering & Performance', 17: 'Debugging & Compatibility', 18: 'Testing & Validation', 19: 'Independent Projects', 20: 'Final Capstone & Assessment'
 };
 
 export const JS_CHAPTERS = {

@@ -40,7 +40,7 @@ export const CSS_MORE = [
   },
   // ---------- Chapter 2 ----------
   {
-    id: 'css-kc-c2-child', track: 'css', type: 'mcq', difficulty: 'medium', concepts: ['combinators', 'selectors'],
+    id: 'css-kc-c3-child', track: 'css', type: 'mcq', difficulty: 'medium', concepts: ['combinators', 'selectors'],
     title: 'Predict: Which Items Turn Red?',
     whyMatters: 'The difference between a space and > decides what your rule touches. Getting it wrong styles far too much or too little.',
     prompt: 'Which list items get a red border?',
@@ -55,7 +55,7 @@ export const CSS_MORE = [
     explanation: '.menu > li only matches li elements whose parent is .menu: Tea and Coffee. With a space (.menu li), all four would match. Note: if the rule set color instead, the inner items would LOOK red too, because color inherits.'
   },
   {
-    id: 'css-c2-zebra', track: 'css', type: 'html-code', difficulty: 'easy', concepts: ['nth-child', 'pseudo-classes', 'selectors'],
+    id: 'css-c3-zebra', track: 'css', type: 'html-code', difficulty: 'easy', concepts: ['nth-child', 'pseudo-classes', 'selectors'],
     title: 'Zebra Price List',
     whyMatters: 'Striped rows make long lists and tables easy to scan. One selector does it, with no extra classes in the HTML.',
     prompt: 'Without adding classes to the HTML:\n- give every **even** `li` a background colour (zebra stripes)\n- make the **last** `li` bold',
@@ -73,7 +73,7 @@ export const CSS_MORE = [
   },
   // ---------- Chapter 3 ----------
   {
-    id: 'css-c3-fluid', track: 'css', type: 'html-code', difficulty: 'medium', concepts: ['clamp', 'rem', 'units', 'readability'],
+    id: 'css-c4-fluid', track: 'css', type: 'html-code', difficulty: 'medium', concepts: ['clamp', 'rem', 'units', 'readability'],
     title: 'A Title That Grows',
     whyMatters: 'Fluid type looks right on every screen with one line, and rem sizes respect readers who set bigger text.',
     prompt: '- give the `h1` a **fluid** size with `clamp()` (for example `clamp(1.75rem, 5vw, 3rem)`)\n- give `p` a font size in **rem** (at least `1rem`)\n- give `p` a unitless `line-height` of 1.4 or more',
@@ -89,7 +89,7 @@ export const CSS_MORE = [
     explanation: 'clamp(min, ideal, max) lets the heading follow the screen width but never get too small or too big. rem sizes grow when the reader increases their font size; px mostly does not.'
   },
   {
-    id: 'css-kc-c3-rem', track: 'css', type: 'mcq', difficulty: 'medium', concepts: ['rem', 'em', 'units'],
+    id: 'css-kc-c4-rem', track: 'css', type: 'mcq', difficulty: 'medium', concepts: ['rem', 'em', 'units'],
     title: 'Predict: How Big Is 1.5rem?',
     whyMatters: 'rem vs em confusion causes text that is mysteriously huge or tiny inside nested components.',
     prompt: 'The page uses the default root size. What is the font size of the <p>?',
@@ -105,7 +105,7 @@ export const CSS_MORE = [
   },
   // ---------- Chapter 4 ----------
   {
-    id: 'css-c4-inline', track: 'css', type: 'html-code', difficulty: 'easy', concepts: ['display', 'inline-block', 'box model'],
+    id: 'css-c5-inline', track: 'css', type: 'html-code', difficulty: 'easy', concepts: ['display', 'inline-block', 'box model'],
     title: 'Badges in a Line',
     whyMatters: 'Tags, chips and badges are everywhere. They need to sit in a line like words but have padding like boxes.',
     prompt: 'The `.tag` spans ignore their vertical padding and overlap. Make each tag:\n- `display: inline-block`\n- with padding (top and bottom too)\n- rounded with `border-radius`',
@@ -120,7 +120,7 @@ export const CSS_MORE = [
     explanation: 'inline-block keeps the tags in the line like words, but lets padding, width and margin work like a box, so the line makes room for them.'
   },
   {
-    id: 'css-kc-c4-collapse', track: 'css', type: 'mcq', difficulty: 'medium', concepts: ['margin collapse', 'box model'],
+    id: 'css-kc-c5-collapse', track: 'css', type: 'mcq', difficulty: 'medium', concepts: ['margin collapse', 'box model'],
     title: 'Predict: The Gap Between Two Boxes',
     whyMatters: 'Margin collapse is the classic "my spacing is wrong and I don\'t know why" mystery.',
     prompt: 'How much space is between the two boxes?',
@@ -136,7 +136,7 @@ export const CSS_MORE = [
   },
   // ---------- Chapter 5 ----------
   {
-    id: 'css-kc-c5-rank', track: 'css', type: 'mcq', difficulty: 'medium', concepts: ['specificity', 'cascade'],
+    id: 'css-kc-c2-rank', track: 'css', type: 'mcq', difficulty: 'medium', concepts: ['specificity', 'cascade'],
     title: 'Predict: Which Rule Wins?',
     whyMatters: 'Specificity is counted in columns, not points. This is exactly where people (and AI tools) get it wrong.',
     prompt: 'What colour is "Ginger tea"?',
@@ -151,7 +151,7 @@ export const CSS_MORE = [
     explanation: '#menu li is (1,0,1). .menu .item.hot is (0,3,0). Columns are compared left to right, and 1 id > 0 ids, so blue wins. Order only matters when specificity is equal.'
   },
   {
-    id: 'css-kc-c5-review', track: 'css', type: 'spot', difficulty: 'medium', concepts: ['specificity', 'important', 'review'],
+    id: 'css-kc-c2-review', track: 'css', type: 'spot', difficulty: 'medium', concepts: ['specificity', 'important', 'review'],
     title: 'Review: The !important Pile',
     whyMatters: 'Reviewing CSS means finding the root cause, not the loudest symptom. One heavy selector can force a whole file into !important.',
     prompt: 'A teammate\'s button colours are a mess of !important. Click the line that **started** the fight: the root cause.',
@@ -330,7 +330,7 @@ export const CSS_MORE = [
   },
   // ---------- Chapter 11 ----------
   {
-    id: 'css-c11-anim', track: 'css', type: 'html-code', difficulty: 'hard', concepts: ['keyframes', 'animation', 'reduced motion', 'accessibility'],
+    id: 'css-c12-anim', track: 'css', type: 'html-code', difficulty: 'hard', concepts: ['keyframes', 'animation', 'reduced motion', 'accessibility'],
     title: 'Pulse the Offer',
     whyMatters: 'Animation draws attention, but it must switch off for people who get dizzy. Shipping both is the professional standard.',
     prompt: '- write a `@keyframes` animation (for example a gentle `scale` pulse)\n- run it on `.offer` (infinite is fine)\n- inside `@media (prefers-reduced-motion: reduce)`, turn the animation **off** for `.offer`',
@@ -345,7 +345,7 @@ export const CSS_MORE = [
     explanation: '@keyframes describes the steps, animation runs them. The reduced-motion query respects a setting people turn on when motion makes them unwell.'
   },
   {
-    id: 'css-kc-c11-snap', track: 'css', type: 'mcq', difficulty: 'medium', concepts: ['transition', 'hover'],
+    id: 'css-kc-c12-snap', track: 'css', type: 'mcq', difficulty: 'medium', concepts: ['transition', 'hover'],
     title: 'Predict: The Snapping Button',
     whyMatters: 'Where you put transition decides whether hovers feel smooth or glitchy.',
     prompt: 'What happens when the mouse moves onto the button, then away?',
@@ -361,7 +361,7 @@ export const CSS_MORE = [
   },
   // ---------- Chapter 12 ----------
   {
-    id: 'css-c16-focus', track: 'css', type: 'html-code', difficulty: 'medium', concepts: ['focus-visible', 'accessibility', 'outline'],
+    id: 'css-c19-focus', track: 'css', type: 'html-code', difficulty: 'medium', concepts: ['focus-visible', 'accessibility', 'outline'],
     title: 'Bring Back the Focus Ring',
     whyMatters: 'Removing focus outlines is one of the most common accessibility failures, and AI-written CSS does it often.',
     prompt: 'Someone removed every focus outline, so keyboard users are lost. Fix it:\n- delete the `outline: none` rule\n- add a clear `:focus-visible` style with an `outline` (for example `3px solid darkorange`)',
@@ -375,7 +375,7 @@ export const CSS_MORE = [
     explanation: ':focus-visible shows the ring for keyboard users without showing it on every mouse click, which is usually why people removed it in the first place.'
   },
   {
-    id: 'css-kc-c16-review', track: 'css', type: 'spot', difficulty: 'medium', concepts: ['review', 'responsive', 'ai review'],
+    id: 'css-kc-c19-review', track: 'css', type: 'spot', difficulty: 'medium', concepts: ['review', 'responsive', 'ai review'],
     title: 'Review: The AI-Written Stylesheet',
     whyMatters: 'AI tools test on one screen. Spotting the line that breaks phones is exactly the judgement employers pay for.',
     prompt: 'An AI tool wrote this CSS. On phones the whole page scrolls sideways. Click the line that causes it.',
@@ -385,7 +385,7 @@ export const CSS_MORE = [
     explanation: 'width: 1200px forces the page to 1200px on a 360px phone. Use max-width: 1200px (or width: min(100%, 1200px)) so it can shrink.'
   },
   {
-    id: 'css-c16-card', track: 'css', type: 'html-code', difficulty: 'hard', level: 'mastery', concepts: ['variables', 'flexbox', 'position', 'box-shadow', 'focus-visible', 'accessibility'],
+    id: 'css-c19-card', track: 'css', type: 'html-code', difficulty: 'hard', level: 'mastery', concepts: ['variables', 'flexbox', 'position', 'box-shadow', 'focus-visible', 'accessibility'],
     title: 'Project: Café Price Card',
     whyMatters: 'A brief, not a step list: you decide the CSS. This is how real tickets look.',
     prompt: 'Brief from Kavi: "A price card for our new filter coffee."\n- tokens: a `--brand` variable on `:root`, used by the button\n- `.card`: padding, rounded corners, soft shadow, `max-width` and centred, `position: relative`\n- `.row`: name left, price right (flex + `space-between`)\n- `.badge`: in the card\'s top-right corner (absolute)\n- `button`: a visible `:focus-visible` style\n- no `!important`',
@@ -404,7 +404,7 @@ export const CSS_MORE = [
     explanation: 'Tokens keep colours in one place, the card uses the box model and decoration, the row is a one-line flex layout, the badge is relative/absolute, and the focus style keeps it usable by keyboard.'
   },
   {
-    id: 'css-c16-capstone', track: 'css', type: 'html-code', difficulty: 'hard', level: 'mastery', concepts: ['variables', 'flexbox', 'grid', 'sticky', 'object-fit', 'media queries', 'reduced motion', 'focus-visible', 'accessibility', 'responsive'],
+    id: 'css-c20-capstone', track: 'css', type: 'html-code', difficulty: 'hard', level: 'mastery', concepts: ['variables', 'flexbox', 'grid', 'sticky', 'object-fit', 'media queries', 'reduced motion', 'focus-visible', 'accessibility', 'responsive'],
     title: 'Capstone: Kavi\'s Responsive Menu Page',
     whyMatters: 'Everything in one real page, checked like a code review: layout, responsive, accessible, and clean.',
     prompt: 'Style Kavi\'s menu page from this brief:\n- **tokens**: `:root` with `--brand` (and any others you like); `box-sizing: border-box` on everything\n- **text**: body font in a fallback list, `line-height` 1.4+\n- **header**: sticky at the top, a flex row with `space-between`\n- **menu**: a grid using `repeat(auto-fit, minmax(...))`\n- **photos**: square with `aspect-ratio` and `object-fit: cover`\n- **button**: uses `var(--brand)`, has a `transition`, and a `:focus-visible` outline\n- **motion**: the `.offer` pulse stops inside `@media (prefers-reduced-motion: reduce)`\n- **clean**: no `!important`',

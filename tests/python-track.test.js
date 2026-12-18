@@ -166,7 +166,12 @@ describe('CSS track', () => {
     const css = FRONTEND_CHALLENGES.filter(c => c.track === 'css');
     const per = {};
     css.forEach(c => { const n = Number(c.id.match(/^css-(?:kc-)?c(\d+)-/)[1]); per[n] = (per[n] || 0) + 1; });
-    for (let n = 1; n <= 16; n++) expect(per[n]).toBeGreaterThanOrEqual(2);
+    for (let n = 1; n <= 20; n++) expect(per[n]).toBeGreaterThanOrEqual(n === 20 ? 7 : 5);
+    expect(css.length).toBeGreaterThanOrEqual(120);
+    // quiz answers must not always be option A
+    const { optionOrder } = await import('../js/utils/options.js');
+    const firstShown = css.filter(c => c.type === 'mcq').map(c => c.options[optionOrder(c)[0]].correct);
+    expect(firstShown.filter(Boolean).length).toBeLessThan(firstShown.length / 2);
     expect(new Set(css.map(c => c.id)).size).toBe(css.length);
     const cfg = masteryConfig('css');
     expect(css.some(c => c.id === cfg.capstone)).toBe(true);
@@ -174,7 +179,8 @@ describe('CSS track', () => {
     expect(all.skills.length).toBe(9);
     expect(all.mastered).toBe(true);
     expect(trackMastery(css, id => id !== cfg.capstone, cfg.capstone, 'css').mastered).toBe(false);
-    expect(trackMastery(css, id => id !== 'css-c16-portfolio', cfg.capstone, 'css').mastered).toBe(false);
+    expect(trackMastery(css, id => id !== 'css-c19-portfolio', cfg.capstone, 'css').mastered).toBe(false);
+    expect(trackMastery(css, id => id !== 'css-c20-pricing', cfg.capstone, 'css').mastered).toBe(false);
     expect(all.skills.reduce((a, s) => a + s.weight, 0)).toBe(100);
   });
 });

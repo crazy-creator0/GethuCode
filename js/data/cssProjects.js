@@ -22,7 +22,7 @@ const SPEC = 'Design spec (no code given, build it your way):\n```\n┌───
 
 export const CSS_PROJECTS = [
   {
-    id: 'css-c16-portfolio', track: 'css', type: 'html-code', difficulty: 'hard', level: 'mastery', concepts: ['semantic structure', 'typography', 'flexbox', 'responsive', 'navigation', 'focus-visible'],
+    id: 'css-c19-portfolio', track: 'css', type: 'html-code', difficulty: 'hard', level: 'mastery', concepts: ['semantic structure', 'typography', 'flexbox', 'responsive', 'navigation', 'focus-visible'],
     title: 'Project: Personal Portfolio',
     whyMatters: 'Your own portfolio is the first thing employers open. Build it from scratch: HTML and CSS, your decisions.',
     prompt: 'Brief: a one-page portfolio for yourself. Write the HTML **and** CSS.\n- `header` with your name (`h1`) and a `nav` of at least 3 links in **one row** on a laptop\n- `main` with at least 2 `section`s (about, projects...)\n- a `footer`\n- readable text (contrast 4.5:1), visible keyboard focus on links\n- no sideways scroll on a 360px phone',
@@ -39,7 +39,7 @@ export const CSS_PROJECTS = [
     explanation: 'A semantic skeleton plus a flex header, a readable centred column, a focus style and a wrap-friendly nav is a complete, professional portfolio base.'
   },
   {
-    id: 'css-c16-catalogue', track: 'css', type: 'html-code', difficulty: 'hard', level: 'mastery', concepts: ['grid', 'responsive', 'object-fit', 'aspect-ratio', 'focus-visible', 'layout'],
+    id: 'css-c19-catalogue', track: 'css', type: 'html-code', difficulty: 'hard', level: 'mastery', concepts: ['grid', 'responsive', 'object-fit', 'aspect-ratio', 'focus-visible', 'layout'],
     title: 'Project: Product Catalogue',
     whyMatters: 'Product grids are the heart of every shop. Getting them right on every screen is daily e-commerce work.',
     prompt: 'Brief: style the menu catalogue.\n- 3 or more columns on a laptop, at most 2 on a 360px phone, no sideways scroll\n- every photo the same shape, not squashed\n- all "Add to cart" buttons line up across a row\n- a visible keyboard focus on buttons',
@@ -56,7 +56,7 @@ export const CSS_PROJECTS = [
     explanation: 'auto-fit + minmax gives responsive columns without breakpoints, aspect-ratio + object-fit tames real photos, and a column flex with margin-top: auto aligns the buttons whatever the title length.'
   },
   {
-    id: 'css-c16-dashboard', track: 'css', type: 'html-code', difficulty: 'hard', level: 'mastery', concepts: ['grid', 'variables', 'tokens', 'responsive', 'accessible tables', 'overflow', 'layout'],
+    id: 'css-c19-dashboard', track: 'css', type: 'html-code', difficulty: 'hard', level: 'mastery', concepts: ['grid', 'variables', 'tokens', 'responsive', 'accessible tables', 'overflow', 'layout'],
     title: 'Project: Sales Dashboard',
     whyMatters: 'Dashboards mix cards, tables and dense data. They are the classic test of layout and overflow skills.',
     prompt: 'Brief: style Kavi\'s sales dashboard.\n- design tokens: at least one custom property on `:root`, used by the CSS\n- the 4 KPI cards: 4 in a row on a laptop, 2 or fewer per row on a 360px phone\n- the wide table must not make the **page** scroll sideways on a phone: let it scroll inside `.table-wrap`\n- KPI values readable (contrast 4.5:1)',
@@ -74,7 +74,7 @@ export const CSS_PROJECTS = [
     explanation: 'Tokens keep the dashboard consistent, the KPI grid adapts to the screen, and wide data scrolls inside its own box so the page never scrolls sideways (WCAG reflow allows that for data tables).'
   },
   {
-    id: 'css-c16-register', track: 'css', type: 'html-code', difficulty: 'hard', level: 'mastery', concepts: ['forms', 'accessibility', 'focus-visible', 'validation', 'responsive', 'touch targets'],
+    id: 'css-c19-register', track: 'css', type: 'html-code', difficulty: 'hard', level: 'mastery', concepts: ['forms', 'accessibility', 'focus-visible', 'validation', 'responsive', 'touch targets'],
     title: 'Project: Registration Form',
     whyMatters: 'Forms are where users give up. Clear labels, focus, error states and big targets decide whether people finish.',
     prompt: 'Brief: style the Tea Club sign-up form.\n- first and last name side by side on a laptop, stacked on a 360px phone\n- every input shows a visible focus ring, and is at least 44px tall\n- invalid fields get a visible style (use `:invalid` or `:user-invalid`)\n- the error text is readable (4.5:1) and the submit button is at least 44 × 44px\n- no sideways scroll on a phone',
@@ -92,7 +92,7 @@ export const CSS_PROJECTS = [
     explanation: 'Stacked fields on phones, clear focus, real error colours with text, and 44px targets make the form usable for everyone. Remember: browser validation styles help users, but the server must still check the data.'
   },
   {
-    id: 'css-c16-news', track: 'css', type: 'html-code', difficulty: 'hard', level: 'mastery', concepts: ['grid', 'typography', 'responsive', 'images', 'readability', 'layout'],
+    id: 'css-c19-news', track: 'css', type: 'html-code', difficulty: 'hard', level: 'mastery', concepts: ['grid', 'typography', 'responsive', 'images', 'readability', 'layout'],
     title: 'Project: Responsive News Article',
     whyMatters: 'Reading layouts are about comfort: line length, rhythm and images that behave on every screen.',
     prompt: 'Brief: style the news page.\n- laptop: the story and the "Most read" aside **side by side**; phone (360px): aside **below** the story\n- story paragraphs limited to a comfortable line length (a `max-width` in `ch` or `rem`)\n- a fluid headline with `clamp()`\n- the photo never overflows; no sideways scroll on a phone',
@@ -109,7 +109,7 @@ export const CSS_PROJECTS = [
     explanation: 'Content decides the layout: one column until there is room for a sidebar, lines around 60-70 characters, a fluid headline and fluid images.'
   },
   {
-    id: 'css-c16-library', track: 'css', type: 'html-code', difficulty: 'hard', level: 'mastery', concepts: ['architecture', 'variables', 'tokens', 'BEM', 'themes', 'contrast', 'accessibility'],
+    id: 'css-c19-library', track: 'css', type: 'html-code', difficulty: 'hard', level: 'mastery', concepts: ['architecture', 'variables', 'tokens', 'BEM', 'themes', 'contrast', 'accessibility'],
     title: 'Project: Themeable Component Library',
     whyMatters: 'Design systems power every big product. Tokens + components + themes is how teams keep hundreds of screens consistent.',
     prompt: 'Brief: build a tiny component library with a light and a dark theme.\n- define colour **tokens** on `:root` and use them (`var(--...)`) in the components\n- `.theme-dark` only **redefines the tokens**; the component rules stay the same\n- `.btn`, `.btn--primary`, `.btn--ghost`, `.card`, `.alert--warning` styled with single classes (no ids, no `!important`)\n- text passes 4.5:1 contrast in **both** themes; buttons show keyboard focus',
@@ -126,7 +126,7 @@ export const CSS_PROJECTS = [
     explanation: 'Because components only read tokens, a theme is just a new set of token values. Check contrast in every theme: dark mode needs lighter brand colours, not the same ones.'
   },
   {
-    id: 'css-c16-broken', track: 'css', type: 'html-code', difficulty: 'hard', level: 'mastery', concepts: ['debugging', 'refactoring', 'accessibility', 'specificity', 'responsive', 'review'],
+    id: 'css-c19-broken', track: 'css', type: 'html-code', difficulty: 'hard', level: 'mastery', concepts: ['debugging', 'refactoring', 'accessibility', 'specificity', 'responsive', 'review'],
     title: 'Project: Broken Website Rescue',
     whyMatters: 'Most real jobs start with someone else\'s broken code. Finding root causes, not patching symptoms, is the skill.',
     prompt: 'Brief: this page "works on the developer\'s laptop". Fix it properly. There are problems in the HTML **and** the CSS: invalid HTML, cascade fights, duplicated CSS, a broken layout on phones, overflowing images and accessibility failures. Read the reviewer check and the test messages, investigate each in DevTools, then fix the cause.',
@@ -143,7 +143,7 @@ export const CSS_PROJECTS = [
     explanation: 'Each fix removes a root cause: max-width instead of width, a fluid image, HTML order instead of row-reverse, readable link colour, a focus style, one class instead of an id fight with !important, one merged .card rule, unique ids and real alt text.'
   },
   {
-    id: 'css-c16-design', track: 'css', type: 'html-code', difficulty: 'hard', level: 'mastery', concepts: ['layout', 'flexbox', 'grid', 'responsive', 'semantic structure', 'architecture'],
+    id: 'css-c19-design', track: 'css', type: 'html-code', difficulty: 'hard', level: 'mastery', concepts: ['layout', 'flexbox', 'grid', 'responsive', 'semantic structure', 'architecture'],
     title: 'Project: Design to Code',
     whyMatters: 'Turning a design into code without step-by-step instructions is what front-end developers do every day.',
     prompt: SPEC + '\n\nAlso: works on a 360px phone (no sideways scroll), and the button shows keyboard focus.',

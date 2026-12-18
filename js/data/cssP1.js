@@ -6,7 +6,7 @@ const T = (description, checks) => ({ input: [], expected: true, description, ch
 
 export const CSS_P1 = [
   {
-    id: 'css-c4-flowroot', track: 'css', type: 'html-code', difficulty: 'medium', concepts: ['block formatting context', 'flow-root', 'float', 'box model'],
+    id: 'css-c5-flowroot', track: 'css', type: 'html-code', difficulty: 'medium', concepts: ['block formatting context', 'flow-root', 'float', 'box model'],
     title: 'Contain the Floating Photo',
     whyMatters: 'A parent that does not wrap its floated child is a classic bug in articles, cards and old layouts.',
     prompt: 'The photo hangs out below the card because it floats. Make the `.card` grow to contain it. (Hint: one `display` value was made exactly for this.)',
@@ -20,7 +20,7 @@ export const CSS_P1 = [
     explanation: 'display: flow-root makes the card a new block formatting context, and a BFC always contains its floats. overflow: auto works too, but can clip shadows and focus rings.'
   },
   {
-    id: 'css-kc-c5-layer', track: 'css', type: 'mcq', difficulty: 'hard', concepts: ['cascade layers', 'cascade', 'specificity'],
+    id: 'css-kc-c2-layer', track: 'css', type: 'mcq', difficulty: 'hard', concepts: ['cascade layers', 'cascade', 'specificity'],
     title: 'Predict: Layer or Specificity?',
     whyMatters: 'Layers are checked before specificity. Teams adopting @layer get surprised by exactly this.',
     prompt: 'What colour is the link?',
@@ -35,7 +35,7 @@ export const CSS_P1 = [
     explanation: 'Unlayered normal declarations act like a final layer above all named layers, so a.link (0,1,1) beats #menu a (1,0,1) here. Specificity only decides inside the same layer. (For !important it flips: layered important beats unlayered important.)'
   },
   {
-    id: 'css-kc-c5-is', track: 'css', type: 'mcq', difficulty: 'hard', concepts: ['specificity', ':is()', 'cascade'],
+    id: 'css-kc-c3-is', track: 'css', type: 'mcq', difficulty: 'hard', concepts: ['specificity', ':is()', 'cascade'],
     title: 'Predict: The Specificity of :is()',
     whyMatters: ':is() quietly carries the weight of its heaviest argument, which surprises people reviewing modern CSS.',
     prompt: 'The list has class "menu" and no id. What colour is the item?',
@@ -153,7 +153,7 @@ export const CSS_P1 = [
     explanation: 'Rules inside @media print only apply on paper and in "Save as PDF", so the screen version is untouched.'
   },
   {
-    id: 'css-kc-c11-redo', track: 'css', type: 'mcq', difficulty: 'medium', concepts: ['performance', 'rendering', 'layout', 'paint'],
+    id: 'css-kc-c12-redo', track: 'css', type: 'mcq', difficulty: 'medium', concepts: ['performance', 'rendering', 'layout', 'paint'],
     title: 'Predict: What Does the Browser Redo?',
     whyMatters: 'Knowing the pipeline tells you why some animations stutter, and what to measure.',
     prompt: 'A card animates its width from 200px to 260px on hover. Which stages does the browser have to redo each frame?',
@@ -168,7 +168,7 @@ export const CSS_P1 = [
     explanation: 'Width affects layout, so every frame runs layout, then paint, then composite. A transform: scale() might be cheaper because it can often skip layout and paint, but measure it in DevTools Performance before deciding.'
   },
   {
-    id: 'css-kc-c12-fallback', track: 'css', type: 'mcq', difficulty: 'medium', concepts: ['compatibility', 'fallback', 'cascade'],
+    id: 'css-kc-c13-fallback', track: 'css', type: 'mcq', difficulty: 'medium', concepts: ['compatibility', 'fallback', 'cascade'],
     title: 'Predict: The Fallback Line',
     whyMatters: 'The cascade itself is the simplest fallback system. Professionals use it every time they adopt a new feature.',
     prompt: 'An old browser that doesn\'t understand oklch() shows this button. What background does it get?',
@@ -183,7 +183,7 @@ export const CSS_P1 = [
     explanation: 'Invalid declarations are dropped one by one, so the old browser keeps #8b4513 and a new browser overrides it with oklch(). Put the safe value first, the modern one second.'
   },
   {
-    id: 'css-c12-supports', track: 'css', type: 'html-code', difficulty: 'medium', concepts: ['@supports', 'compatibility', 'progressive enhancement', 'fallback'],
+    id: 'css-c13-supports', track: 'css', type: 'html-code', difficulty: 'medium', concepts: ['@supports', 'compatibility', 'progressive enhancement', 'fallback'],
     title: 'Safe Upgrade with @supports',
     whyMatters: 'Using new CSS safely, with a working fallback, is what separates a professional from a copy-paster.',
     prompt: 'Upgrade the page without breaking old browsers:\n- in `.btn`, add a plain colour `background` **before** the `color-mix()` line\n- by default `.cards` is a wrapping **flex** row\n- inside `@supports (display: grid)`, make `.cards` a 3-column grid',
@@ -198,7 +198,7 @@ export const CSS_P1 = [
     explanation: 'The cascade gives the colour fallback for free. @supports adds the grid only where it works; everyone else keeps the flex row, which is still a good layout.'
   },
   {
-    id: 'css-c13-targets', track: 'css', type: 'html-code', difficulty: 'easy', concepts: ['accessibility', 'touch targets', 'focus-visible'],
+    id: 'css-c14-targets', track: 'css', type: 'html-code', difficulty: 'easy', concepts: ['accessibility', 'touch targets', 'focus-visible'],
     title: 'Bigger Tap Targets',
     whyMatters: 'Tiny buttons are hard for thumbs, older hands and tremors. WCAG 2.2 sets a minimum; 44px is comfortable.',
     prompt: 'The size chips are tiny. Make every `.chip` at least **44 × 44px** (without making the text huge), and keep a visible keyboard focus ring.',
@@ -213,7 +213,7 @@ export const CSS_P1 = [
     explanation: 'min-width / min-height make a comfortable target while the text stays the same size. The focus ring is what keyboard users follow.'
   },
   {
-    id: 'css-c13-rescue', track: 'css', type: 'html-code', difficulty: 'hard', level: 'mastery', concepts: ['accessibility', 'contrast', 'focus-visible', 'reduced motion', 'touch targets', 'responsive', 'debugging'],
+    id: 'css-c14-rescue', track: 'css', type: 'html-code', difficulty: 'hard', level: 'mastery', concepts: ['accessibility', 'contrast', 'focus-visible', 'reduced motion', 'touch targets', 'responsive', 'debugging'],
     title: 'Accessibility Rescue: Kavi\'s Old Page',
     whyMatters: 'Fixing someone else\'s inaccessible page is real work you will be paid for. Every fix here is a WCAG failure seen on real sites.',
     prompt: 'This page looks fine but fails many people. Find and fix the CSS problems:\n- the grey note text is too faint (needs 4.5:1)\n- focus outlines are removed\n- the nav is shown in reverse order (screen order ≠ Tab order)\n- the close button is a tiny target (needs 24 × 24px or more)\n- the banner animates forever, even for reduced motion\n- the page scrolls sideways on a 360px phone',
@@ -231,7 +231,7 @@ export const CSS_P1 = [
     explanation: 'Each fix maps to a WCAG rule: 1.4.3 contrast, 2.4.7 focus visible, 1.3.2 meaningful sequence, 2.5.8 target size, 2.3.3 animation from interactions (and user comfort), 1.4.10 reflow. The automated checks catch these, but a manual Tab-through and zoom test is still needed.'
   },
   {
-    id: 'css-c14-refactor', track: 'css', type: 'html-code', difficulty: 'hard', concepts: ['refactoring', 'specificity', 'important', 'architecture', 'BEM'],
+    id: 'css-c15-refactor', track: 'css', type: 'html-code', difficulty: 'hard', concepts: ['refactoring', 'specificity', 'important', 'architecture', 'BEM'],
     title: 'Refactor: Remove the !important Flags',
     whyMatters: 'Cleaning up legacy CSS without changing how the page looks is one of the most valuable skills on a real team.',
     prompt: 'Rewrite this CSS so the page looks **exactly the same** but:\n- no `!important`\n- no ids in the CSS (`#page`)\nThe buttons must stay: normal = saddlebrown, `.btn--sale` = crimson.',
@@ -247,7 +247,7 @@ export const CSS_P1 = [
     explanation: 'Removing the id drops every selector to one class, so normal order decides: .btn--sale comes later and wins. No !important needed. This is the core move of most legacy refactors.'
   },
   {
-    id: 'css-kc-c14-bem', track: 'css', type: 'mcq', difficulty: 'easy', concepts: ['BEM', 'naming', 'architecture'],
+    id: 'css-kc-c15-bem', track: 'css', type: 'mcq', difficulty: 'easy', concepts: ['BEM', 'naming', 'architecture'],
     title: 'Review: Which Class Name Fits BEM?',
     whyMatters: 'Consistent naming lets a team find and change styles without fear.',
     prompt: 'In BEM, what is the class for the price element inside the card block, in its "sale" variant?',
@@ -261,7 +261,7 @@ export const CSS_P1 = [
     explanation: 'BEM is block__element--modifier: card__price--sale. Usually it is used together with the base class: class="card__price card__price--sale".'
   },
   {
-    id: 'css-c15-cls', track: 'css', type: 'html-code', difficulty: 'medium', concepts: ['performance', 'layout shift', 'aspect-ratio', 'images'],
+    id: 'css-c16-cls', track: 'css', type: 'html-code', difficulty: 'medium', concepts: ['performance', 'layout shift', 'aspect-ratio', 'images'],
     title: 'Stop the Jumping Menu',
     whyMatters: 'Layout shift makes people tap the wrong thing and hurts search ranking (Core Web Vitals CLS).',
     prompt: 'When the photos load, the menu text jumps down. Reserve the space for each image **before** it loads: give the images `width`/`height` attributes or a CSS `aspect-ratio` (4 / 3).',
@@ -274,7 +274,7 @@ export const CSS_P1 = [
     explanation: 'With a known aspect ratio the browser reserves the right height immediately, so nothing moves when the image arrives. width/height attributes give the same ratio automatically.'
   },
   {
-    id: 'css-kc-c15-cheap', track: 'css', type: 'mcq', difficulty: 'medium', concepts: ['performance', 'rendering', 'compositing'],
+    id: 'css-kc-c16-cheap', track: 'css', type: 'mcq', difficulty: 'medium', concepts: ['performance', 'rendering', 'compositing'],
     title: 'Predict: Which Change Is Cheapest?',
     whyMatters: 'Choosing what to animate is a performance decision. The honest answer includes "usually" and "measure".',
     prompt: 'You want a card to slide 20px to the right on hover. Which change is usually the cheapest for the browser?',

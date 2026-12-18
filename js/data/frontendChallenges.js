@@ -9,6 +9,7 @@ const T = (description, checks) => ({ input: [], expected: true, description, ch
 import { CSS_MORE } from './cssMore.js';
 import { CSS_P1 } from './cssP1.js';
 import { CSS_PROJECTS } from './cssProjects.js';
+import { CSS_P3 } from './cssP3.js';
 
 export const FRONTEND_CHALLENGES = [
   {
@@ -736,7 +737,7 @@ export const FRONTEND_CHALLENGES = [
   },
   // ── CSS Chapter 2 ──
   {
-    id: 'css-c2-special', track: 'css', type: 'html-code', difficulty: 'easy', concepts: ['class selector'],
+    id: 'css-c3-special', track: 'css', type: 'html-code', difficulty: 'easy', concepts: ['class selector'],
     title: 'Today\'s Special',
     whyMatters: 'Classes are how you style one thing without touching the rest. You will use them in every project.',
     prompt: 'Make **only** the ginger tea item stand out:\n- add `class="special"` to the ginger tea `<li>`\n- write a `.special` rule that gives it a **background** colour\n- the other items must stay plain',
@@ -751,7 +752,7 @@ export const FRONTEND_CHALLENGES = [
     explanation: 'A class is a badge you put on the elements you choose. `.special` styles only the elements wearing that badge.'
   },
   {
-    id: 'css-c2-hover', track: 'css', type: 'html-code', difficulty: 'easy', concepts: [':hover', 'descendant selector'],
+    id: 'css-c3-hover', track: 'css', type: 'html-code', difficulty: 'easy', concepts: [':hover', 'descendant selector'],
     title: 'Hover the Links',
     whyMatters: 'Hover feedback tells people "this is clickable". Every button and link on a real site has it.',
     prompt: 'Style the links **inside the nav**:\n- `nav a` gets a text colour\n- `nav a:hover` changes the **background** colour when the mouse is on it',
@@ -766,7 +767,7 @@ export const FRONTEND_CHALLENGES = [
   },
   // ── CSS Chapter 3 ──
   {
-    id: 'css-c3-readable', track: 'css', type: 'html-code', difficulty: 'easy', concepts: ['font-family', 'line-height', 'rem'],
+    id: 'css-c4-readable', track: 'css', type: 'html-code', difficulty: 'easy', concepts: ['font-family', 'line-height', 'rem'],
     title: 'Readable for Mani',
     whyMatters: 'Readable text is the cheapest, biggest improvement you can make to any website.',
     prompt: 'Make the text easy for Mani to read. On `body`:\n- set a `font-family`\n- set `line-height` (about 1.5)\n- set `font-size` using **rem** (for example `1.125rem`)',
@@ -782,7 +783,7 @@ export const FRONTEND_CHALLENGES = [
   },
   // ── CSS Chapter 4 ──
   {
-    id: 'css-c4-card', track: 'css', type: 'html-code', difficulty: 'medium', concepts: ['padding', 'border', 'border-radius', 'max-width', 'margin auto'],
+    id: 'css-c5-card', track: 'css', type: 'html-code', difficulty: 'medium', concepts: ['padding', 'border', 'border-radius', 'max-width', 'margin auto'],
     title: 'The Menu Card',
     whyMatters: 'Cards are everywhere: products, posts, profiles. They are just the box model used well.',
     prompt: 'Turn `.card` into a real card:\n- `padding` inside\n- a `border`\n- rounded corners with `border-radius`\n- `max-width: 320px` and centred with `margin: 0 auto`',
@@ -798,7 +799,7 @@ export const FRONTEND_CHALLENGES = [
     explanation: 'Padding is the space inside, the border is the frame, border-radius rounds it. max-width + margin auto keeps it narrow and in the middle.'
   },
   {
-    id: 'css-c4-bug', track: 'css', type: 'html-code', difficulty: 'medium', concepts: ['box-sizing', 'debugging'],
+    id: 'css-c5-toowide', track: 'css', type: 'html-code', difficulty: 'medium', concepts: ['box-sizing', 'debugging'],
     title: 'Spot the Bug: Too Wide',
     whyMatters: 'This bug appears in almost every beginner (and AI-written) layout. Spotting it fast saves hours.',
     prompt: 'The banner has `width: 100%` but sticks out past the right edge. **Fix it without removing the padding or border.**',
@@ -813,7 +814,7 @@ export const FRONTEND_CHALLENGES = [
   },
   // ── CSS Chapter 5 ──
   {
-    id: 'css-c5-bug', track: 'css', type: 'html-code', difficulty: 'medium', concepts: ['specificity', 'cascade', 'debugging'],
+    id: 'css-c2-bug', track: 'css', type: 'html-code', difficulty: 'medium', concepts: ['specificity', 'cascade', 'debugging'],
     title: 'Spot the Bug: Why Is It Still Black?',
     whyMatters: '"Why isn\'t my CSS working?" is the most common CSS question. The answer is almost always specificity.',
     prompt: 'The sale price should be **red**, but it stays black. Find out which rule is winning and fix it. **Don\'t use `!important`.**',
@@ -910,7 +911,7 @@ export const FRONTEND_CHALLENGES = [
   },
   // ── CSS Chapter 10 ──
   {
-    id: 'css-c16-project', track: 'css', type: 'html-code', difficulty: 'hard', concepts: ['variables', 'box-sizing', 'flexbox', 'grid', 'media queries', 'transition'],
+    id: 'css-c19-project', track: 'css', type: 'html-code', difficulty: 'hard', concepts: ['variables', 'box-sizing', 'flexbox', 'grid', 'media queries', 'transition'],
     title: 'Kavi\'s Homepage Makeover',
     whyMatters: 'A full page styled by hand from a checklist: exactly the skill you need to direct and check AI-written CSS.',
     prompt: 'Final project! Style the homepage with Divya\'s checklist:\n- `:root` with a `--brand` variable\n- `box-sizing: border-box` on everything, and a `font-family` + `line-height` on body\n- the `header` is a flex row (`justify-content: space-between`)\n- `.menu` is a grid: 1 column by default, **3 columns** inside `@media (min-width: 600px)`\n- `.card` has padding and rounded corners\n- the `button` uses `var(--brand)` and has a `transition`',
@@ -1182,7 +1183,7 @@ export const FRONTEND_CHALLENGES = [
 // Keep CSS exercises in chapter order (stable), so the track page and "next" follow the lessons.
 (function () {
   const chOf = c => Number((c.id.match(/^css-(?:kc-)?c(\d+)-/) || [])[1] || 99);
-  const css = FRONTEND_CHALLENGES.filter(c => c.track === 'css').concat(CSS_MORE, CSS_P1, CSS_PROJECTS)
+  const css = FRONTEND_CHALLENGES.filter(c => c.track === 'css').concat(CSS_MORE, CSS_P1, CSS_PROJECTS, CSS_P3)
     .map((c, i) => ({ c, i })).sort((a, b) => chOf(a.c) - chOf(b.c) || a.i - b.i).map(x => x.c);
   const first = FRONTEND_CHALLENGES.findIndex(c => c.track === 'css');
   const rest = FRONTEND_CHALLENGES.filter(c => c.track !== 'css');

@@ -244,17 +244,17 @@ function cssIssues(doc, src) {
   const add = function (what, why, lab) { out.push({ what: what, why: why, lab: 'CSS ' + lab }); };
   const css = Array.prototype.map.call(doc.querySelectorAll('style'), function (st) { return st.textContent; }).join('\n') +
     Array.prototype.map.call(doc.querySelectorAll('[style]'), function (el) { return el.getAttribute('style'); }).join(';');
-  if (/!\s*important/i.test(css)) add('The CSS uses !important.', 'It wins every fight, so the next change needs another !important. Fix the selector instead.', 'Lab 5.3');
+  if (/!\s*important/i.test(css)) add('The CSS uses !important.', 'It wins every fight, so the next change needs another !important. Fix the selector instead.', 'Lab 2.3');
   const rules = allRules(doc);
   const killsOutline = rules.some(function (r) {
     const o = String(r.style.getPropertyValue('outline-style') || r.style.getPropertyValue('outline')).toLowerCase();
     return /focus|^\*$|(^|[\s,])(a|button|input)($|[\s,:])/.test(r.sel) && /none|^0/.test(o.trim()) && !/focus-visible/.test(r.sel);
   });
   const hasRing = rules.some(function (r) { return /focus/.test(r.sel) && (r.style.getPropertyValue('outline-style') || r.style.getPropertyValue('outline') || r.style.getPropertyValue('box-shadow')) && !/none|^0/.test(String(r.style.getPropertyValue('outline-style') || r.style.getPropertyValue('outline')).trim()); });
-  if (killsOutline && !hasRing) add('Focus outlines are removed (outline: none) with no :focus-visible style.', 'Keyboard users can no longer see where they are on the page.', 'Lab 2.3');
+  if (killsOutline && !hasRing) add('Focus outlines are removed (outline: none) with no :focus-visible style.', 'Keyboard users can no longer see where they are on the page.', 'Lab 3.3');
   const vp = doc.querySelector('meta[name="viewport"]');
   if (vp && /user-scalable\s*=\s*(no|0)|maximum-scale\s*=\s*1(\.0)?\b/i.test(vp.getAttribute('content') || '')) add('The viewport tag blocks zooming.', 'People with low vision need to pinch-zoom. Remove user-scalable=no and maximum-scale=1.', 'Lab 9.1');
-  if (/@keyframes/i.test(css) && !/prefers-reduced-motion/i.test(css)) add('There is an animation but no prefers-reduced-motion query.', 'Motion makes some people dizzy or sick. Turn big animations off for reduced motion.', 'Lab 11.4');
+  if (/@keyframes/i.test(css) && !/prefers-reduced-motion/i.test(css)) add('There is an animation but no prefers-reduced-motion query.', 'Motion makes some people dizzy or sick. Turn big animations off for reduced motion.', 'Lab 12.3');
   return out;
 }
 

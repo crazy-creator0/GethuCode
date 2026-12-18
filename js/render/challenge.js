@@ -1,3 +1,4 @@
+import { optionOrder } from '../utils/options.js';
 import { domPageDoc } from '../engine/htmlgrader.js';
 import { esc, renderApp } from './layout.js';
 import { e, escHtml } from '../utils/dom.js';
@@ -58,7 +59,8 @@ function renderKnowledgeCheck() {
     '<div class="prompt-text">' + esc(item.prompt) + '</div>';
   const optsDiv = document.createElement('div');
   optsDiv.className = 'test-q-opts';
-  item.options.forEach(function (opt, oi) {
+  optionOrder({ id: item.challengeId, options: item.options }).forEach(function (oi, pos) {
+    const opt = item.options[oi];
     if (STATE.knowledgeCheckDone[item.challengeId]) {
       const lbl = document.createElement('div');
       lbl.className = opt.correct ? 'correct-answer' : '';
@@ -66,7 +68,7 @@ function renderKnowledgeCheck() {
       optsDiv.appendChild(lbl);
     } else {
       const btn = document.createElement('button');
-      btn.innerHTML = '<span class="opt-key">' + String.fromCharCode(65 + oi) + '</span><span>' + esc(opt.text) + '</span>';
+      btn.innerHTML = '<span class="opt-key">' + String.fromCharCode(65 + pos) + '</span><span>' + esc(opt.text) + '</span>';
       btn.onclick = function () {
         STATE.testAnswers[item.challengeId] = oi;
         if (opt.correct) {
@@ -866,6 +868,10 @@ export function hintSteps(challenge, result) {
 function hintLadder(challenge, result) {
   const box = document.createElement('div');
   box.className = 'hint-ladder';
+  if (challenge.assessment) {
+    box.innerHTML = '<p class="hint-steps">🎓 Final assessment: no hints or solutions here. Go back to the chapter, re-read its "ivlothaan" box, practise its exercises, then try again.</p>';
+    return box;
+  }
   const steps = hintSteps(challenge, result);
   const shown = STATE.hintsShown && STATE.hintsShown[challenge.id] || 0;
   const list = document.createElement('ol');
@@ -925,7 +931,8 @@ function renderStandardChallenge(card, challenge, isCompleted, isShowingSolution
   if (challenge.options && challenge.type !== 'spot') {
     const optsDiv = document.createElement('div');
     optsDiv.className = 'options-list';
-    challenge.options.forEach(function (opt, oi) {
+    optionOrder(challenge).forEach(function (oi, pos) {
+      const opt = challenge.options[oi];
       const btn = document.createElement('button');
       btn.className = 'opt-btn';
       if (isCompleted || isShowingSolution) {
@@ -937,7 +944,7 @@ function renderStandardChallenge(card, challenge, isCompleted, isShowingSolution
           submitChallenge(challenge);
         };
       }
-      btn.innerHTML = '<span class="opt-key">' + String.fromCharCode(65 + oi) + '</span><span>' + esc(opt.text) + '</span>';
+      btn.innerHTML = '<span class="opt-key">' + String.fromCharCode(65 + pos) + '</span><span>' + esc(opt.text) + '</span>';
       optsDiv.appendChild(btn);
     });
     card.appendChild(optsDiv);
@@ -952,7 +959,7 @@ function renderStandardChallenge(card, challenge, isCompleted, isShowingSolution
   }
 
   if (STATE.testFailedQs[challenge.id] && !isCompleted) {
-    if (challenge.explanation) {
+    if (challenge.explanation && !challenge.assessment) {
       const expl = document.createElement('div');
       expl.className = 'why-matters';
       expl.style.marginTop = '12px';
@@ -971,7 +978,7 @@ function renderStandardChallenge(card, challenge, isCompleted, isShowingSolution
     };
     card.appendChild(retryBtn);
 
-    if (challenge.solutionCode) {
+    if (challenge.solutionCode && !challenge.assessment) {
       const showBtn = document.createElement('button');
       showBtn.className = 'btn';
       showBtn.style.marginTop = '8px';

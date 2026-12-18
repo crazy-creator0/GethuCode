@@ -76,26 +76,26 @@ export const CSS_DEMOS = {
     S('body { background: cornsilk; }', 'body is the whole page, so the whole background changes.'),
     S('h1 { text-align: center; }', 'Another rule for h1 adds to the first one: now it is centred too.')
   ] },
-  2: { title: 'Picking what to style', page: MENU, steps: [
+  3: { title: 'Picking what to style', page: MENU, steps: [
     S('li { color: #555; }', 'li picks every list item.'),
     S('.special { background: gold; }', '.special picks only the items with class="special".'),
     S('.menu li:first-child { font-weight: bold; }', ':first-child picks the first item inside the list.'),
     S('h1 { color: saddlebrown; }', 'A tag selector for the heading.')
   ] },
-  3: { title: 'Readable for Mani', page: '<h1>Kavi Tea Kadai</h1>\n<p>Fresh masala tea from 6 AM. Ginger, cardamom and a little love in every glass. Ask for extra strong!</p>', steps: [
+  4: { title: 'Readable for Mani', page: '<h1>Kavi Tea Kadai</h1>\n<p>Fresh masala tea from 6 AM. Ginger, cardamom and a little love in every glass. Ask for extra strong!</p>', steps: [
     S('body { font-family: Georgia, serif; }', 'A new font for the whole page. Children inherit it.'),
     S('body { font-size: 1.25rem; }', 'Bigger text, in rem, so it follows the reader\'s settings.'),
     S('body { line-height: 1.7; }', 'More space between lines. Much easier to read.'),
     S('h1 { color: #8b4513; }', 'A hex colour: the same brown as saddlebrown.')
   ] },
-  4: { title: 'Building a card', page: '<div class="card">\n  <h3>Masala tea</h3>\n  <p>₹12 · ginger and cardamom</p>\n</div>', steps: [
+  5: { title: 'Building a card', page: '<div class="card">\n  <h3>Masala tea</h3>\n  <p>₹12 · ginger and cardamom</p>\n</div>', steps: [
     S('.card { background: cornsilk; }', 'The content box gets a colour so you can see it.'),
     S('.card { padding: 16px; }', 'Padding: space inside, between the text and the edge.'),
     S('.card { border: 3px solid saddlebrown; }', 'Border: the frame around the padding.'),
     S('.card { border-radius: 14px; }', 'Rounded corners.'),
     S('.card { max-width: 260px; margin: 0 auto; }', 'max-width + margin auto: narrow and centred.')
   ] },
-  5: { title: 'Who wins the fight?', page: '<div id="today">\n  <p class="price">Ginger tea ₹10</p>\n</div>', steps: [
+  2: { title: 'Who wins the fight?', page: '<div id="today">\n  <p class="price">Ginger tea ₹10</p>\n</div>', steps: [
     S('p { color: blue; }', 'Tag rule (0,0,1). The price is blue.'),
     S('.price { color: green; }', 'Class rule (0,1,0) beats a tag. Green wins.'),
     S('#today p { color: black; }', 'Id + tag (1,0,1). One id beats any number of classes: black wins.'),
@@ -138,7 +138,7 @@ export const CSS_DEMOS = {
     S(':root { --brand: darkgreen; }', 'Change the variable once: everything follows.'),
     S('button { transition: background 0.3s; }\nbutton:hover { background: black; }', 'A transition: hover over the button in the lesson preview to see it fade.')
   ] },
-  16: { title: 'The homepage makeover', page: NAV + '\n' + BOARD, steps: [
+  19: { title: 'The homepage makeover', page: NAV + '\n' + BOARD, steps: [
     S(':root { --brand: saddlebrown; }\n* { box-sizing: border-box; }\nbody { font-family: system-ui; margin: 0; }', 'Checklist 1–2: variables and the base.'),
     S('header { display: flex; justify-content: space-between; padding: 12px; background: var(--brand); color: white; }\nnav a { color: white; margin-left: 8px; }', 'Checklist 3: the flex header.'),
     S('.board { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 12px; }', 'Checklist 4: the menu grid.'),
