@@ -4,7 +4,8 @@ import { STATE, LAST_RESULT } from '../engine/app-context.js';
 import { VIEW } from '../engine/view-state.js';
 import { LESSONS, TUTORIAL_CACHE } from '../data/lessons.js';
 import { CHALLENGES } from '../data/challenges.js';
-import { getAllChallenges } from '../data/challengeLoader.js';
+import { getAllChallenges, resolveTrackId } from '../data/challengeLoader.js';
+import { exerciseCardHtml } from './exercise.js';
 import { TRACKS } from '../data/constants.js';
 import { isChallengePassed, isUnlocked, isTrackComplete } from '../engine/core.js';
 import { saveProgress } from '../engine/state.js';
@@ -4047,6 +4048,16 @@ function renderChapterPage(chapter, chapters, lesson, nextLesson, goToChapter) {
       }
     });
   }
+  // Challenge links become exercise cards: the question in one line, click to open it.
+  if (lesson) {
+    contentDiv.querySelectorAll('.challenge-link:not(.animlab-link)').forEach(function (a) {
+      var c = findLessonChallenge(getAllChallenges(), a.getAttribute('data-title') || '', lesson.id);
+      if (!c) return;
+      a.classList.add('ex-card', 'ex-inline');
+      if (isChallengePassed(STATE, c.id)) a.classList.add('ex-card-done');
+      a.innerHTML = exerciseCardHtml(c, 'Exercise', isChallengePassed(STATE, c.id));
+    });
+  }
   // Bind challenge link clicks — navigate to matching challenge
   contentDiv.querySelectorAll('.challenge-link').forEach(function (a) {
     a.onclick = function (e) {
@@ -4059,9 +4070,7 @@ function renderChapterPage(chapter, chapters, lesson, nextLesson, goToChapter) {
       // Search getAllChallenges from loader for a match
       if (lessonTrack) {
         var all = (typeof getAllChallenges !== 'undefined' ? getAllChallenges : function () { return []; })();
-        var match = all.find(function (c) {
-          return c.title === title && (c.track === lessonTrack || c.id.startsWith(lessonTrack + '-'));
-        });
+        var match = findLessonChallenge(all, title, lessonTrack);
         if (match) challengeId = match.id;
       }
       if (challengeId) {
@@ -4209,6 +4218,14 @@ function renderChapterPage(chapter, chapters, lesson, nextLesson, goToChapter) {
 
   wrap.appendChild(navRow);
   return wrap;
+}
+
+/** The challenge a lesson's "→ Challenge: Title" line points to (lesson ids map to legacy track ids). */
+function findLessonChallenge(all, title, lessonTrack) {
+  var legacy = resolveTrackId(lessonTrack);
+  return all.find(function (c) {
+    return c.title === title && (c.track === lessonTrack || c.track === legacy || c.id.startsWith(lessonTrack + '-'));
+  }) || null;
 }
 
 // ==================== RENDER LESSON (MAIN ENTRY POINT) ====================

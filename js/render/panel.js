@@ -10,6 +10,7 @@ import { isChallengePassed, trackStats, isCapstoneUnlocked,
 import { renderCapstone } from './capstone.js';
 import { renderLesson, buildPythonPreview } from './reader.js';
 import { renderChallenge } from './challenge.js';
+import { PY_CHAPTERS, chapterOf, exerciseCardHtml } from './exercise.js';
 import { openCodeLab, isCodeLabComplete } from './codelab.js';
 import { renderApp } from './layout.js';
 
@@ -341,7 +342,43 @@ function renderTrackOverview(track, chs) {
   const listItems = document.createElement('div');
   listItems.style.cssText = 'display:flex; flex-direction:column; gap:6px;';
 
-  chs.forEach(function(c, idx) {
+  // Python tracks: exercises grouped by chapter, one question card each (like W3Schools exercises).
+  const grouped = track.parent === 'python' && chs.length > 0 && chs.every(function(c){ return chapterOf(c) !== null; });
+  if (grouped) {
+    listItems.className = 'ex-groups';
+    listItems.style.cssText = '';
+    const groups = [];
+    chs.forEach(function(c){
+      const n = chapterOf(c);
+      let g = groups.find(function(x){ return x.n === n; });
+      if (!g) { g = { n: n, items: [] }; groups.push(g); }
+      g.items.push(c);
+    });
+    let num = 0;
+    groups.forEach(function(g){
+      const done = g.items.filter(function(c){ return isChallengePassed(STATE, c.id); }).length;
+      const sec = document.createElement('section');
+      sec.className = 'ex-group';
+      sec.innerHTML = '<h3 class="ex-group-head"><span>Chapter ' + g.n + (PY_CHAPTERS[g.n] ? ' · ' + escHtml(PY_CHAPTERS[g.n]) : '') + '</span>' +
+        '<span class="ex-group-count">' + done + ' of ' + g.items.length + ' done</span></h3>';
+      const grid = document.createElement('div');
+      grid.className = 'ex-grid';
+      g.items.forEach(function(c){
+        num++;
+        const passed = isChallengePassed(STATE, c.id);
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'ex-card' + (passed ? ' ex-card-done' : '');
+        card.setAttribute('data-cid', c.id);
+        card.innerHTML = exerciseCardHtml(c, 'Exercise ' + num, passed);
+        grid.appendChild(card);
+      });
+      sec.appendChild(grid);
+      listItems.appendChild(sec);
+    });
+  }
+
+  if (!grouped) chs.forEach(function(c, idx) {
     const passed = isChallengePassed(STATE, c.id);
     const row = document.createElement('div');
     row.className = 'tree-track ch-row' + (passed ? ' ch-row-done' : '');

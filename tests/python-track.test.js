@@ -41,3 +41,14 @@ describe('Python step visualiser', () => {
     expect(pyVizPlaceholderDoc()).toContain('Run');
   });
 });
+
+import { chapterOf, questionLine } from '../js/render/exercise.js';
+describe('Exercise cards', () => {
+  it('finds the chapter and keeps the question to one sentence', () => {
+    expect(chapterOf({ id: 'python-c12-project' })).toBe(12);
+    expect(chapterOf({ id: 'python-kc-c3' })).toBe(3);
+    expect(chapterOf({ id: 'js-cw-01' })).toBe(null);
+    expect(questionLine({ prompt: 'Write `greet(name)` that returns "Hello, {name}! Welcome." using an f-string. More text here.' }))
+      .toBe('Write greet(name) that returns "Hello, {name}! Welcome." using an f-string.');
+  });
+});
