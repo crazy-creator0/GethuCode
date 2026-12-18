@@ -93,6 +93,13 @@ export function renderApp(){
     const layout = document.createElement('div');
     layout.className = 'main-layout';
     layout.appendChild(renderSafe(renderSidebar, 'Failed to render sidebar'));
+    // The sidebar is a drawer behind the ☰ button; a click on the dim backdrop closes it.
+    if (VIEW.mobileNavOpen) {
+      const backdrop = document.createElement('div');
+      backdrop.className = 'nav-backdrop';
+      backdrop.onclick = function () { VIEW.mobileNavOpen = false; renderApp(); };
+      layout.appendChild(backdrop);
+    }
     layout.appendChild(renderSafe(renderPanel, 'Failed to render content'));
     fragment.appendChild(layout);
 

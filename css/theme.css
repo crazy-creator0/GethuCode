@@ -317,3 +317,12 @@ h1, h2, h3, .hero-title, .chapter-title, .lesson-main-title, .challenge-title { 
 .chapter-content-inner .challenge-link.ex-card { align-items: stretch; }
 .chapter-content-inner .challenge-link.ex-card .ex-top { justify-content: flex-start; gap: 10px; }
 .chapter-content-inner .challenge-link.ex-card .ex-q { font-weight: 400; }
+
+/* ---------- Sidebar lives in a ☰ drawer on every screen size ---------- */
+.mobile-nav-toggle { display: inline-flex !important; align-items: center; justify-content: center; width: 44px; height: 44px; margin-right: 8px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 20px; }
+.mobile-nav-toggle:hover { background: var(--surface-hover); }
+.sidebar { position: fixed !important; left: 0; top: 61px; bottom: 0; width: 320px !important; max-width: 86vw; z-index: 60; transform: translateX(-105%); transition: transform .25s ease; box-shadow: none; }
+.sidebar.open { transform: translateX(0); box-shadow: 0 16px 48px rgba(16, 24, 40, .22); }
+.nav-backdrop { position: fixed; inset: 61px 0 0 0; z-index: 55; background: rgba(16, 20, 26, .35); }
+@media (prefers-reduced-motion: reduce) { .sidebar { transition: none; } }
+@media (max-width: 760px) { .topbar-solved { display: none; } .mobile-nav-toggle { margin-right: 4px; } }

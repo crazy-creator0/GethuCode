@@ -108,9 +108,10 @@ export function renderLangPicker(isFirstLaunch){
       STATE.langPickerSeen = true;
       saveProgress(STATE);
       VIEW.showingLangSettings = false;
+      VIEW.mobileNavOpen = false;
       if (!isFirstLaunch) {
         var langName = (LANGUAGES.find(function(l){ return l.id === selected; }) || {}).label || selected;
-        showToast('Language set to ' + langName + '. Click a track in the sidebar to start.');
+        showToast('Language set to ' + langName + (selected === 'python' ? '. Press Continue to start.' : '. Open the ☰ menu to pick a track.'));
       }
       renderApp();
     };

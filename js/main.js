@@ -71,7 +71,7 @@ document.addEventListener('keydown', function(e){
       renderApp();
       break;
     case 'Escape':
-      VIEW.mobileNavOpen = false;
+      if (VIEW.mobileNavOpen) { VIEW.mobileNavOpen = false; renderApp(); }
       if (VIEW.showingLangSettings){
         VIEW.showingLangSettings = false;
         renderApp();

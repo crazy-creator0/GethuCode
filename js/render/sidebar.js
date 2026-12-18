@@ -31,6 +31,7 @@ function renderBypassBar() {
 function renderSidebar() {
   const sb = document.createElement('div');
   sb.className = 'sidebar' + (VIEW.mobileNavOpen ? ' open' : '');
+  sb.id = 'sidebarNav';
   sb.setAttribute('role', 'navigation');
   sb.setAttribute('aria-label', 'Track navigation');
 
