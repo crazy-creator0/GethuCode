@@ -96,7 +96,7 @@ h1, h2, h3, .hero-title, .chapter-title, .lesson-main-title, .challenge-title { 
 .ring-label, .ring-frac { font-size: 13px; }
 
 /* ---------- Lesson page ---------- */
-.lesson-hud { background: color-mix(in srgb, var(--bg-raised) 92%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border); }
+.lesson-hud { background: var(--bg-raised); border-bottom: 1px solid var(--border); }
 .hud-back-btn { min-height: 40px; padding: 0 16px; border-radius: 12px; font-family: var(--sans); font-size: 14px; font-weight: 600; }
 .hud-lesson-name { font-family: var(--sans); font-size: 15px; color: var(--text-dim); }
 
@@ -356,3 +356,43 @@ h1, h2, h3, .hero-title, .chapter-title, .lesson-main-title, .challenge-title { 
 
 /* Screen-reader-only text (the live region for toasts was showing on the page) */
 .sr-only { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* ── Lab stepper: one lab at a time instead of a long page ── */
+.lab-steps { position: sticky; top: 0; z-index: 5; display: flex; gap: 8px; overflow-x: auto; padding: 12px 2px; margin: 0 0 6px; background: var(--bg); scrollbar-width: thin; }
+.lab-pill { flex: none; border: 1.5px solid var(--border); background: var(--surface); color: var(--text); border-radius: 999px; padding: 8px 14px; font: 600 14px/1 var(--sans); cursor: pointer; transition: background .15s, border-color .15s, color .15s; }
+.lab-pill:hover { border-color: var(--run, #12B886); }
+.lab-pill.seen { background: #E7F7EF; border-color: #9ADBBE; color: #0B6B4A; }
+.lab-pill.seen::before { content: '✓ '; }
+.lab-pill.active { background: #0B6B4A; border-color: #0B6B4A; color: #fff; box-shadow: 0 4px 12px rgba(11,107,74,.25); }
+[data-theme="dark"] .lab-pill.seen { background: #12291F; border-color: #2B5C45; color: #8EE3BB; }
+.lab-count { font-size: 14px; color: var(--text-dim); margin: 0 0 18px; }
+.lab-count b { color: var(--text); }
+.lab-panel { animation: labIn .25s ease; }
+.lab-panel[hidden] { display: none !important; }
+@keyframes labIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.lab-panel > .section-heading { margin-top: 4px; font-size: 28px; line-height: 1.25; }
+.lab-foot { display: flex; align-items: stretch; gap: 12px; margin: 34px 0 8px; padding-top: 22px; border-top: 1px dashed var(--border); }
+.lab-back { border: 1.5px solid var(--border); background: var(--surface); color: var(--text); border-radius: 14px; padding: 0 18px; font: 600 15px var(--sans); cursor: pointer; }
+.lab-next { flex: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; border: 0; border-radius: 14px; padding: 14px 20px; background: #0B6B4A; color: #fff; cursor: pointer; text-align: left; box-shadow: 0 6px 18px rgba(11,107,74,.25); transition: transform .12s; }
+.lab-next:hover { transform: translateY(-1px); }
+.lab-next .ln-small { font: 600 12px/1 var(--sans); letter-spacing: .06em; text-transform: uppercase; opacity: .8; }
+.lab-next .ln-title { font: 700 18px/1.3 var(--display, var(--sans)); }
+.lab-done { flex: 1; padding: 14px 18px; border-radius: 14px; background: #E7F7EF; color: #0B6B4A; font-weight: 600; }
+[data-theme="dark"] .lab-done { background: #12291F; color: #8EE3BB; }
+
+/* "What you will learn" as tiles */
+.learn-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; margin: 14px 0 22px; }
+.learn-tile { position: relative; display: flex; flex-direction: column; gap: 8px; text-align: left; border: 1.5px solid var(--border); background: var(--surface); color: var(--text); border-radius: 16px; padding: 16px 16px 14px; cursor: pointer; font: 15px/1.4 var(--sans); transition: border-color .15s, transform .12s, box-shadow .15s; }
+.learn-tile:hover { border-color: #12B886; transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0,0,0,.08); }
+.learn-tile .lt-num { position: absolute; top: 12px; right: 12px; font: 700 12px/1 var(--mono); color: #0B6B4A; background: #E7F7EF; padding: 5px 8px; border-radius: 999px; }
+[data-theme="dark"] .learn-tile .lt-num { background: #12291F; color: #8EE3BB; }
+.learn-tile .lt-life { font-weight: 600; padding-right: 44px; }
+.learn-tile .lt-py { font-size: 14px; color: var(--text-dim); }
+@media (max-width: 640px) {
+  .lab-steps { padding: 10px 0; }
+  .lab-pill { padding: 7px 12px; font-size: 13px; }
+  .lab-panel > .section-heading { font-size: 23px; }
+  .learn-tiles { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .learn-tile { padding: 12px; font-size: 14px; }
+  .lab-next .ln-title { font-size: 16px; }
+}

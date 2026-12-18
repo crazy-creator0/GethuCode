@@ -100,3 +100,20 @@ describe('Exercise chapters', () => {
     expect(PY_CHAPTERS[28]).toBe('Pandas Advanced');
   });
 });
+
+describe('Lesson lab stepper', () => {
+  it('labels lab headings as short pills', async () => {
+    const { labLabel } = await import('../js/render/labsteps.js');
+    expect(labLabel('Lab 2.3 — for Loops: Serving the Queue')).toEqual({ pill: '2.3', title: 'for Loops: Serving the Queue' });
+    expect(labLabel('Lab 4B.1 — The Two Rules of Recursion').pill).toBe('4B.1');
+    expect(labLabel('Synthesis Project — Pattern Forge').pill).toBe('🛠 Project');
+    expect(labLabel('Final Project — Kavi\'s Billing App').pill).toBe('🏁 Final');
+    expect(labLabel('Spot the Bug').pill).toBe('🐞 Bug');
+  });
+
+  it('puts Data Science right after Core in the lesson order', async () => {
+    const { LESSONS } = await import('../js/data/lessons.js');
+    const ids = LESSONS.map(l => l.id).filter(id => id.startsWith('python-'));
+    expect(ids.slice(0, 4)).toEqual(['python-foundation', 'python-core', 'python-extras', 'python-web']);
+  });
+});

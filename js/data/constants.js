@@ -155,6 +155,17 @@ const ALL_TRACKS = [
     }
   },
   {
+    id: 'python-extras', name: 'Python: Data Science', branch: 'advanced', tier: 3, deps: ['python-foundation'],
+    parent: 'python',
+    context: {
+      analogy: 'The data lab extension — NumPy and Pandas are the workbenches that power the entire PyData ecosystem.',
+      why: 'NumPy and Pandas are the first tools every data scientist and analyst uses. Right after Python Foundations you can start here: lists, dicts and loops are all you need.',
+      connects: 'Extends Ch 10 SQL knowledge into in-memory analytics. NumPy shapes map to the same dimensional thinking as SQL GROUP BY and pivot tables.',
+      leadsTo: 'These skills unlock: scikit-learn, PyTorch, Polars, DuckDB, and every data engineering role in the Python ecosystem.',
+      realWorld: 'Ch 25-28: Spotify recommendation engines, Netflix data pipelines, Stripe fraud detection, every ML model preprocessing step.'
+    }
+  },
+  {
     id: 'python-web', name: 'Python: Web & APIs', branch: 'advanced', tier: 3, deps: ['python-core'],
     parent: 'python',
     context: {
@@ -174,17 +185,6 @@ const ALL_TRACKS = [
       connects: 'Translates all concepts from chapters 1-14 into 4 other languages.',
       leadsTo: 'Ability to jump into any backend language and be productive in a week.',
       realWorld: 'Microservice architectures where teams use different languages for different services.'
-    }
-  },
-  {
-    id: 'python-extras', name: 'Python: Data Science', branch: 'advanced', tier: 3, deps: ['python-foundation'],
-    parent: 'python',
-    context: {
-      analogy: 'The data lab extension — NumPy and Pandas are the workbenches that power the entire PyData ecosystem.',
-      why: 'NumPy and Pandas are the first tools every data scientist and analyst uses. Right after Python Foundations you can start here: lists, dicts and loops are all you need.',
-      connects: 'Extends Ch 10 SQL knowledge into in-memory analytics. NumPy shapes map to the same dimensional thinking as SQL GROUP BY and pivot tables.',
-      leadsTo: 'These skills unlock: scikit-learn, PyTorch, Polars, DuckDB, and every data engineering role in the Python ecosystem.',
-      realWorld: 'Ch 25-28: Spotify recommendation engines, Netflix data pipelines, Stripe fraud detection, every ML model preprocessing step.'
     }
   },
   {

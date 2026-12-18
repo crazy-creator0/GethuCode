@@ -12,6 +12,7 @@ import { saveProgress } from '../engine/state.js';
 import { tracePython } from '../engine/executor.js';
 import { pyVizDoc, pyVizPlaceholderDoc } from './pyviz.js';
 import { pyDemoFor, showPythonDemo } from './pydemo.js';
+import { buildLabStepper } from './labsteps.js';
 import { openMetaphorList, openMetaphor, METAPHORS } from './metaphor.js';
 import { trapFocus, releaseFocus } from '../utils/focus.js';
 import { showToast } from '../utils/toast.js';
@@ -4088,6 +4089,8 @@ function renderChapterPage(chapter, chapters, lesson, nextLesson, goToChapter) {
       }
     };
   });
+  // Python lessons: one lab at a time instead of one long page.
+  if (isPyLesson) buildLabStepper(contentDiv, chapter);
   wrap.appendChild(contentDiv);
 
   // ── Key Takeaways section from markdown convention ────────
