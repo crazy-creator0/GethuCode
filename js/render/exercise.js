@@ -17,8 +17,11 @@ export const CSS_CHAPTERS = {
 };
 
 export const JS_CHAPTERS = {
-  1: 'Hello, JavaScript', 2: 'Decisions', 3: 'Functions', 4: 'Arrays & Loops', 5: 'Objects',
-  6: 'The DOM', 7: 'Events', 8: 'Async & Fetch', 9: 'Errors & Saving', 10: 'Project'
+  1: 'Hello, JavaScript', 2: 'Values & Types', 3: 'Operators & Decisions', 4: 'Loops', 5: 'Functions',
+  6: 'Arrays', 7: 'Objects, Maps & Sets', 8: 'Strings, Numbers & Dates', 9: 'The DOM', 10: 'Events & Forms',
+  11: 'Asynchronous JS', 12: 'Fetch & APIs', 13: 'Errors & Debugging', 14: 'Browser APIs & Storage',
+  15: 'Modules & Classes', 16: 'DSA for Frontend', 17: 'Patterns & Clean Code', 18: 'Performance & Memory',
+  19: 'Testing JavaScript', 20: 'Projects & Final Assessment'
 };
 
 /** Chapter title for an exercise group, by track. */

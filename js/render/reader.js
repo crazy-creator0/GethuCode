@@ -2209,6 +2209,32 @@ function onPreviewLoad(previewEl) {
 
 // Renders user's editable code inside the paired <iframe> below each code block.
 // Called on load (for static preview) and on every keystroke (debounced 350ms).
+// Shared runtime for lesson JS previews: a readable console (Map/Set/Error/objects),
+// console.error/warn/table/time/assert, unhandled promise rejections, and an in-memory
+// localStorage/sessionStorage (the sandboxed frame has no real storage and would throw).
+// getBox is JS source for a function that returns the element logs go into.
+function gcPreviewRuntime(getBox) {
+  return '(function(){' +
+    'function mem(){var d={};return{getItem:function(k){k=String(k);return Object.prototype.hasOwnProperty.call(d,k)?d[k]:null},setItem:function(k,v){d[String(k)]=String(v)},removeItem:function(k){delete d[String(k)]},clear:function(){d={}},key:function(i){return Object.keys(d)[i]||null},get length(){return Object.keys(d).length}}}' +
+    '["localStorage","sessionStorage"].forEach(function(n){try{window[n].getItem("x")}catch(e){try{Object.defineProperty(window,n,{value:mem(),configurable:true})}catch(e2){}}});' +
+    'var box=' + getBox + ';' +
+    'function fmt(a,depth){depth=depth||0;if(typeof a==="string")return depth?JSON.stringify(a):a;if(a===undefined)return"undefined";if(a===null)return"null";if(typeof a==="function")return"ƒ "+(a.name||"anonymous")+"()";if(typeof a==="symbol"||typeof a==="bigint")return String(a)+(typeof a==="bigint"?"n":"");if(typeof a!=="object")return String(a);if(depth>3)return"…";' +
+    'if(a instanceof Error)return a.name+": "+a.message;if(a instanceof Date)return isNaN(a)?"Invalid Date":a.toString();if(a instanceof RegExp)return String(a);' +
+    'if(a instanceof Map)return"Map("+a.size+") {"+Array.from(a).map(function(e){return fmt(e[0],depth+1)+" => "+fmt(e[1],depth+1)}).join(", ")+"}";' +
+    'if(a instanceof Set)return"Set("+a.size+") {"+Array.from(a).map(function(v){return fmt(v,depth+1)}).join(", ")+"}";' +
+    'if(typeof Element!=="undefined"&&a instanceof Element)return"<"+a.tagName.toLowerCase()+(a.id?"#"+a.id:"")+">";' +
+    'if(Array.isArray(a))return"["+a.map(function(v){return fmt(v,depth+1)}).join(", ")+"]";' +
+    'if(typeof a.then==="function")return"Promise {…}";' +
+    'try{var ks=Object.keys(a);var nm=a.constructor&&a.constructor!==Object&&a.constructor.name?a.constructor.name+" ":"";return nm+"{ "+ks.map(function(k){return k+": "+fmt(a[k],depth+1)}).join(", ")+(ks.length?" }":"}")}catch(e){return String(a)}}' +
+    'function put(cls,args){var b=box();if(!b)return;var d=document.createElement("div");d.className=cls;if(cls!=="log")d.style.color=cls==="err"?"#f38ba8":"#f9e2af";d.textContent=(cls==="log"?"> ":cls==="warn"?"⚠ ":"✖ ")+Array.prototype.map.call(args,function(a){return fmt(a)}).join(" ");b.appendChild(d);b.scrollTop=b.scrollHeight}' +
+    'console.log=console.info=console.debug=function(){put("log",arguments)};console.warn=function(){put("warn",arguments)};console.error=function(){put("err",arguments)};' +
+    'console.table=function(t){put("log",[t])};console.dir=function(o){put("log",[o])};var tm={};console.time=function(l){tm[l||"default"]=performance.now()};console.timeEnd=function(l){l=l||"default";put("log",[l+": "+(performance.now()-(tm[l]||performance.now())).toFixed(2)+" ms"])};' +
+    'var cn={};console.count=function(l){l=l||"default";cn[l]=(cn[l]||0)+1;put("log",[l+": "+cn[l]])};console.assert=function(c){if(!c)put("err",["Assertion failed:"].concat(Array.prototype.slice.call(arguments,1)))};console.group=console.groupEnd=function(){};' +
+    'window.onerror=function(msg,src,line){put("err",["Error"+(line?" (line "+line+")":"")+": "+String(msg).replace(/^Uncaught /,"")]);return true};' +
+    'window.addEventListener("unhandledrejection",function(e){var r=e.reason;put("err",["Uncaught (in promise) "+(r&&r.message?(r.name||"Error")+": "+r.message:fmt(r))]);e.preventDefault()});' +
+    '})();';
+}
+
 window.updateTutorialPreview = function (id, lang, opts) {
   opts = opts || {};
   let codeEl = document.getElementById(id);
@@ -2227,6 +2253,12 @@ window.updateTutorialPreview = function (id, lang, opts) {
     let baseCss = 'html{background:#fff}body{margin:12px 16px;font-family:system-ui,sans-serif;color:#1a1a1a;line-height:1.5}img{max-width:100%;height:auto}label{display:block;margin:10px 0 3px}label:has(input[type=radio]),label:has(input[type=checkbox]){display:inline-block;margin-right:14px}input,select,textarea,button{font:inherit}fieldset{margin:10px 0;border:1px solid #ccc;border-radius:8px}';
     let fitJs = '<script>(function(){var s=0;function f(){var h=document.documentElement.scrollHeight;if(Math.abs(h-s)>2){s=h;parent.postMessage({gcVizHeight:h},"*")}}addEventListener("load",f);setTimeout(f,60);setTimeout(f,400);try{new ResizeObserver(f).observe(document.body)}catch(e){}})()<\/script>';
     let htmlDoc = code.indexOf('<html') !== -1 ? code : '<!DOCTYPE html><html><head><meta charset="utf-8"><base href="' + location.href.replace(/[^/]*$/, '') + '"><style>' + baseCss + tableStyles + '</style></head><body>' + code + fitJs + '</body></html>';
+    if (/<script/i.test(code)) {
+      // Pages with JavaScript get the same console + storage runtime; logs show in a box under the page.
+      let logBox = '(function(){var el;return function(){if(el)return el;if(!document.body)return null;el=document.createElement("div");el.id="gc-console";el.style.cssText="margin-top:14px;background:#1e1e2e;color:#cdd6f4;font:13px/1.5 monospace;padding:8px 10px;border-radius:8px;white-space:pre-wrap;max-height:200px;overflow:auto";document.body.appendChild(el);return el}})()';
+      let rt = '<script>' + gcPreviewRuntime(logBox) + '<\/script>';
+      htmlDoc = htmlDoc.indexOf('<head>') !== -1 ? htmlDoc.replace('<head>', '<head>' + rt) : rt + htmlDoc;
+    }
     previewEl.classList.add('is-page');
     previewEl.srcdoc = htmlDoc;
 
@@ -2285,25 +2317,7 @@ window.updateTutorialPreview = function (id, lang, opts) {
       '(function(){var d=document.getElementById("divider-handle"),c=document.getElementById("console-layer"),dr=!1;d.addEventListener("pointerdown",function(e){dr=!0;d.setPointerCapture(e.pointerId);d.classList.add("dragging");e.preventDefault()});d.addEventListener("pointermove",function(e){if(!dr)return;var h=window.innerHeight-e.clientY-d.offsetHeight;h<60?h=60:h>window.innerHeight*.7&&(h=window.innerHeight*.7);c.style.height=h+"px"});d.addEventListener("pointerup",function(){dr=!1;d.classList.remove("dragging")})})();',
       // Intercept console.log so output appears in the iframe div
       'var __out = document.getElementById("console-layer");',
-      'console.log = function() {',
-      '  let d = document.createElement("div");',
-      '  d.className = "log";',
-      '  d.textContent = "> " + Array.from(arguments).map(function(a){',
-      '    try { return typeof a === "object" ? JSON.stringify(a,null,2) : String(a); }',
-      '    catch(e) { return String(a); }',
-      '  }).join(" ");',
-      '  __out.appendChild(d);',
-      '  __out.scrollTop = __out.scrollHeight;',
-      '};',
-      // Global error handler catches uncaught runtime errors
-      'window.onerror = function(msg, src, line) {',
-      '  let d = document.createElement("div");',
-      '  d.className = "err";',
-      '  d.textContent = "✖ Error (line " + line + "): " + msg;',
-      '  __out.appendChild(d);',
-      '  __out.scrollTop = __out.scrollHeight;',
-      '  return true;',
-      '};',
+      gcPreviewRuntime('function(){return document.getElementById("console-layer")}'),
       // Wrap user code in try/catch so compile errors show nicely
       'try {',
       code,

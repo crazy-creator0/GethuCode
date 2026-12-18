@@ -184,3 +184,33 @@ describe('CSS track', () => {
     expect(all.skills.reduce((a, s) => a + s.weight, 0)).toBe(100);
   });
 });
+
+describe('JavaScript track', () => {
+  it('has 20 chapters with 5+ exercises, linked lessons, projects and a mastery score', async () => {
+    const fs = await import('fs');
+    const { trackMastery, masteryConfig } = await import('../js/render/mastery.js');
+    const { FRONTEND_CHALLENGES } = await import('../js/data/frontendChallenges.js');
+    const js = FRONTEND_CHALLENGES.filter(c => c.track === 'jscore');
+    const per = {};
+    js.forEach(c => { const n = Number(c.id.match(/^js-(?:kc-)?c(\d+)-/)[1]); per[n] = (per[n] || 0) + 1; });
+    for (let n = 1; n <= 20; n++) expect(per[n]).toBeGreaterThanOrEqual(n === 20 ? 10 : 5);
+    expect(js.length).toBeGreaterThanOrEqual(120);
+    expect(new Set(js.map(c => c.id)).size).toBe(js.length);
+    const { optionOrder } = await import('../js/utils/options.js');
+    const firstShown = js.filter(c => c.type === 'mcq').map(c => c.options[optionOrder(c)[0]].correct);
+    expect(firstShown.filter(Boolean).length).toBeLessThan(firstShown.length / 2);
+    // every exercise is linked from the lesson by its exact title
+    const md = fs.readFileSync('lessons/javascript/tutorial.md', 'utf8');
+    expect((md.match(/^## Chapter \d+/gm) || []).length).toBe(20);
+    const links = new Set([...md.matchAll(/\*\*→ Challenge: (.+?)\*\*/g)].map(m => m[1].trim()));
+    js.forEach(c => expect(links.has(c.title), c.id).toBe(true));
+    const cfg = masteryConfig('jscore');
+    expect(js.some(c => c.id === cfg.capstone)).toBe(true);
+    const all = trackMastery(js, () => true, cfg.capstone, 'jscore');
+    expect(all.skills.length).toBe(8);
+    expect(all.mastered).toBe(true);
+    expect(all.skills.reduce((a, s) => a + s.weight, 0)).toBe(100);
+    expect(trackMastery(js, id => id !== cfg.capstone, cfg.capstone, 'jscore').mastered).toBe(false);
+    expect(trackMastery(js, id => id !== 'js-c20-page', cfg.capstone, 'jscore').mastered).toBe(false);
+  });
+});

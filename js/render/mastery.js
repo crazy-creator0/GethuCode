@@ -1,5 +1,5 @@
 /**
- * Skill-weighted mastery score for a track (HTML and CSS). Completion alone is not mastery:
+ * Skill-weighted mastery score for a track (HTML, CSS and JavaScript). Completion alone is not mastery:
  * each exercise counts towards the skills it trains, and the weights follow the curriculum
  * plan (practical 25, conceptual 15, debugging 15, semantics 15, accessibility 15,
  * standards 10, readability 5). Mastery = 85% overall AND the capstone passed.
@@ -26,7 +26,20 @@ const CSS_SKILLS = [
   { key: 'performance', name: 'Performance awareness', weight: 5, test: c => /performance|rendering|layout shift|compositing|content-visibility|containment|core web vitals|render-blocking/i.test(cssConcepts(c)) },
   { key: 'readable', name: 'Code readability', weight: 5, test: c => c.type === 'html-code' }
 ];
-const SKILL_SETS = { html: { skills: HTML_SKILLS, label: 'HTML', capstone: 'html-c12-capstone' }, css: { skills: CSS_SKILLS, label: 'CSS', capstone: 'css-c20-capstone', projects: true } };
+const jsCh = c => Number((/^js-(?:kc-)?c(\d+)-/.exec(c.id) || [])[1] || 0);
+const jsConcepts = c => (c.concepts || []).join(' ') + ' ' + c.id;
+// JavaScript weights (Dec 2026): language and the page first, then async, debugging, DSA.
+const JS_SKILLS = [
+  { key: 'conceptual', name: 'Conceptual understanding', weight: 15, test: c => c.type === 'mcq' },
+  { key: 'core', name: 'Core language', weight: 20, test: c => c.type === 'code' && ((jsCh(c) >= 2 && jsCh(c) <= 8) || jsCh(c) === 15) },
+  { key: 'dom', name: 'DOM & events', weight: 15, test: c => c.type === 'dom-code' },
+  { key: 'async', name: 'Async & APIs', weight: 15, test: c => jsCh(c) === 11 || jsCh(c) === 12 || /async|await|promise|fetch/i.test(jsConcepts(c)) },
+  { key: 'debugging', name: 'Debugging', weight: 15, test: c => c.type === 'spot' || jsCh(c) === 13 || /-bug|-fix|debugging|try\/catch/i.test(jsConcepts(c)) },
+  { key: 'dsa', name: 'Problem solving & DSA', weight: 10, test: c => jsCh(c) === 16 || /big-o|algorithm|binary search|stack|queue|tree|two pointers|sliding window/i.test(jsConcepts(c)) },
+  { key: 'clean', name: 'Clean code & patterns', weight: 5, test: c => jsCh(c) === 17 || jsCh(c) === 18 },
+  { key: 'testing', name: 'Testing', weight: 5, test: c => jsCh(c) === 19 }
+];
+const SKILL_SETS = { html: { skills: HTML_SKILLS, label: 'HTML', capstone: 'html-c12-capstone' }, css: { skills: CSS_SKILLS, label: 'CSS', capstone: 'css-c20-capstone', projects: true }, jscore: { skills: JS_SKILLS, label: 'JavaScript', capstone: 'js-c20-project', projects: true } };
 
 /** The mastery setup for a track, or null if the track has no mastery score yet. */
 export function masteryConfig(trackId) { return SKILL_SETS[trackId] || null; }
@@ -42,7 +55,7 @@ export function trackMastery(chs, isPassed, capstoneId, trackId) {
   const wsum = skills.reduce(function (a, s) { return a + s.weight; }, 0) || 1;
   const overall = Math.round(skills.reduce(function (a, s) { return a + s.weight * s.pct; }, 0) / wsum);
   const capstone = (!capstoneId || isPassed(capstoneId)) && (!cfg.projects || chs.filter(function (c) { return c.level === 'mastery'; }).every(function (c) { return isPassed(c.id); }));
-  return { skills: skills, overall: overall, capstone: capstone, mastered: overall >= MASTERY_TARGET && capstone, label: cfg.label };
+  return { skills: skills, overall: overall, capstone: capstone, mastered: overall >= MASTERY_TARGET && capstone, label: cfg.label, projects: !!cfg.projects };
 }
 
 function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -53,11 +66,11 @@ export function masteryCardHtml(m) {
   return '<div class="mastery-card' + (m.mastered ? ' is-mastered' : '') + '">' +
     '<div class="mastery-head"><div><div class="mastery-label">Mastery score</div>' +
     '<div class="mastery-score">' + m.overall + '%<span> / ' + MASTERY_TARGET + '% needed</span></div></div>' +
-    '<div class="mastery-badge">' + (m.mastered ? '🏆 ' + esc(m.label || 'Track') + ' mastered' : m.capstone ? (m.label === 'CSS' ? 'Projects + capstone passed ✓' : 'Capstone passed ✓') : (m.label === 'CSS' ? 'Projects + capstone not done yet' : 'Capstone not done yet')) + '</div></div>' +
+    '<div class="mastery-badge">' + (m.mastered ? '🏆 ' + esc(m.label || 'Track') + ' mastered' : m.capstone ? (m.projects ? 'Projects + capstone passed ✓' : 'Capstone passed ✓') : (m.projects ? 'Projects + capstone not done yet' : 'Capstone not done yet')) + '</div></div>' +
     '<div class="mastery-bars">' + m.skills.map(function (s) {
       return '<div class="mastery-row"><span class="mastery-name">' + esc(s.name) + ' <small>(' + s.weight + '%)</small></span>' +
         '<span class="mastery-bar"><i style="width:' + s.pct + '%"></i></span><span class="mastery-pct">' + s.done + '/' + s.total + '</span></div>';
     }).join('') + '</div>' +
-    (m.mastered ? '' : '<p class="mastery-tip">Next: practise <b>' + esc(weakest.name.toLowerCase()) + '</b>. Mastery needs ' + MASTERY_TARGET + '% across all skills <b>and</b> ' + (m.label === 'CSS' ? 'every project, the capstone and the final assessment' : 'the capstone') + ', not just finished lessons.</p>') +
+    (m.mastered ? '' : '<p class="mastery-tip">Next: practise <b>' + esc(weakest.name.toLowerCase()) + '</b>. Mastery needs ' + MASTERY_TARGET + '% across all skills <b>and</b> ' + (m.projects ? 'every project, the capstone and the final assessment' : 'the capstone') + ', not just finished lessons.</p>') +
     '</div>';
 }

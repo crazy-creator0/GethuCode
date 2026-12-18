@@ -10,6 +10,8 @@ import { CSS_MORE } from './cssMore.js';
 import { CSS_P1 } from './cssP1.js';
 import { CSS_PROJECTS } from './cssProjects.js';
 import { CSS_P3 } from './cssP3.js';
+import { JS_P1 } from './jsP1.js';
+import { JS_P2 } from './jsP2.js';
 
 export const FRONTEND_CHALLENGES = [
   {
@@ -931,7 +933,7 @@ export const FRONTEND_CHALLENGES = [
   },
   // ── JavaScript Chapter 1 ──
   {
-    id: 'js-c1-greet', track: 'jscore', type: 'code', difficulty: 'easy', concepts: ['strings', 'template literals', 'return'],
+    id: 'js-c2-greet', track: 'jscore', type: 'code', difficulty: 'easy', concepts: ['strings', 'template literals', 'return'],
     title: 'Vanakkam, Customer',
     whyMatters: 'Building text from values is the first thing every app does: greetings, labels, messages.',
     prompt: 'Finish `greet(name)` so it **returns** a greeting like `Vanakkam, Mani!`. Use a template literal with backticks.',
@@ -946,7 +948,7 @@ export const FRONTEND_CHALLENGES = [
     explanation: 'A template literal (backticks) drops the value of `name` into the text at `${name}`. `return` hands the finished text back to whoever called the function.'
   },
   {
-    id: 'js-c1-bill', track: 'jscore', type: 'code', difficulty: 'easy', concepts: ['numbers', 'const', 'arithmetic'],
+    id: 'js-c2-bill', track: 'jscore', type: 'code', difficulty: 'easy', concepts: ['numbers', 'const', 'arithmetic'],
     title: 'Kavi\'s First Bill',
     whyMatters: 'Prices, totals and taxes: simple maths on variables is in every shop, bank and game.',
     prompt: 'A glass of tea costs `price` rupees. Return the bill for `glasses` glasses **plus a ₹5 parcel charge** if `parcel` is `true`.',
@@ -963,7 +965,7 @@ export const FRONTEND_CHALLENGES = [
   },
   // ── JavaScript Chapter 2 ──
   {
-    id: 'js-c2-open', track: 'jscore', type: 'code', difficulty: 'easy', concepts: ['if', 'comparison', '&&'],
+    id: 'js-c3-open', track: 'jscore', type: 'code', difficulty: 'easy', concepts: ['if', 'comparison', '&&'],
     title: 'Is the Kadai Open?',
     whyMatters: 'Every app makes decisions: is the user logged in, is the shop open, is the cart empty.',
     prompt: 'The kadai opens at 6 and closes at 22 (10 PM). Return `"Open"` if `hour` is from 6 up to (not including) 22, else `"Closed"`.',
@@ -997,7 +999,7 @@ export const FRONTEND_CHALLENGES = [
   },
   // ── JavaScript Chapter 3 ──
   {
-    id: 'js-c3-discount', track: 'jscore', type: 'code', difficulty: 'easy', concepts: ['functions', 'default parameters', 'arrow functions'],
+    id: 'js-c5-discount', track: 'jscore', type: 'code', difficulty: 'easy', concepts: ['functions', 'default parameters', 'arrow functions'],
     title: 'Morning Discount',
     whyMatters: 'Small, reusable functions with sensible defaults are how clean code is built.',
     prompt: 'Write an **arrow function** `discounted` that takes a `price` and a `percent` (default `10`) and returns the price after the discount, rounded to a whole rupee with `Math.round`.',
@@ -1014,7 +1016,7 @@ export const FRONTEND_CHALLENGES = [
   },
   // ── JavaScript Chapter 4 ──
   {
-    id: 'js-c4-cheap', track: 'jscore', type: 'code', difficulty: 'easy', concepts: ['arrays', 'filter', 'map'],
+    id: 'js-c6-cheap', track: 'jscore', type: 'code', difficulty: 'easy', concepts: ['arrays', 'filter', 'map'],
     title: 'Under ₹15',
     whyMatters: 'filter and map are how every list on every website is prepared: search results, carts, feeds.',
     prompt: 'Given a menu (an array of `{ name, price }`), return the **names** of items that cost **₹15 or less**, in the same order.',
@@ -1047,7 +1049,7 @@ export const FRONTEND_CHALLENGES = [
   },
   // ── JavaScript Chapter 5 ──
   {
-    id: 'js-c5-order', track: 'jscore', type: 'code', difficulty: 'medium', concepts: ['objects', 'destructuring', 'template literals'],
+    id: 'js-c7-order', track: 'jscore', type: 'code', difficulty: 'medium', concepts: ['objects', 'destructuring', 'template literals'],
     title: 'Order Slip',
     whyMatters: 'Apps pass data around as objects. Pulling values out and formatting them is daily work.',
     prompt: 'An order looks like `{ item: "Masala tea", qty: 2, price: 12 }`. Return the slip text `2 × Masala tea = ₹24`. Use destructuring to pull out the values.',
@@ -1063,7 +1065,7 @@ export const FRONTEND_CHALLENGES = [
   },
   // ── JavaScript Chapter 6 ──
   {
-    id: 'js-c6-special', track: 'jscore', type: 'dom-code', difficulty: 'easy', concepts: ['querySelector', 'textContent', 'classList'],
+    id: 'js-c9-special', track: 'jscore', type: 'dom-code', difficulty: 'easy', concepts: ['querySelector', 'textContent', 'classList'],
     title: 'Change Today\'s Special',
     whyMatters: 'Changing the page from JavaScript is what makes websites interactive. Every framework does exactly this underneath.',
     prompt: 'The page has `<h2 id="special">Loading...</h2>`. With JavaScript:\n- set its text to `Ginger tea`\n- add the class `hot` to it',
@@ -1078,7 +1080,7 @@ export const FRONTEND_CHALLENGES = [
     explanation: 'querySelector finds the element. textContent replaces its text. classList.add adds a class, so the CSS for `.hot` applies.'
   },
   {
-    id: 'js-c6-list', track: 'jscore', type: 'dom-code', difficulty: 'medium', concepts: ['createElement', 'append', 'loops'],
+    id: 'js-c9-list', track: 'jscore', type: 'dom-code', difficulty: 'medium', concepts: ['createElement', 'append', 'loops'],
     title: 'Build the Menu from Data',
     whyMatters: 'Real pages are built from data (from a server or a database). This is that, in five lines.',
     prompt: 'The menu is in an array. For **each** item, create an `<li>` with the item\'s name and add it to `<ul id="menu">`.',
@@ -1095,7 +1097,7 @@ export const FRONTEND_CHALLENGES = [
   },
   // ── JavaScript Chapter 7 ──
   {
-    id: 'js-c7-counter', track: 'jscore', type: 'dom-code', difficulty: 'easy', concepts: ['addEventListener', 'click', 'state'],
+    id: 'js-c10-counter', track: 'jscore', type: 'dom-code', difficulty: 'easy', concepts: ['addEventListener', 'click', 'state'],
     title: 'Tea Counter',
     whyMatters: 'Click → update a value → show it. That loop is how every like button, cart and game works.',
     prompt: 'Each click on **+1 tea** must add one to the count shown in `<span id="count">`.',
@@ -1111,7 +1113,7 @@ export const FRONTEND_CHALLENGES = [
     explanation: 'addEventListener runs your function on every click. The function updates the variable, then writes it to the page.'
   },
   {
-    id: 'js-c7-form', track: 'jscore', type: 'dom-code', difficulty: 'medium', concepts: ['submit', 'preventDefault', 'input value'],
+    id: 'js-c10-form', track: 'jscore', type: 'dom-code', difficulty: 'medium', concepts: ['submit', 'preventDefault', 'input value'],
     title: 'Take the Order',
     whyMatters: 'Forms are how users talk to apps. Handling submit without reloading is the core of every web app.',
     prompt: 'When the form is submitted:\n- stop the page from reloading (`preventDefault`)\n- add an `<li>` with the typed name to `<ul id="orders">`\n- clear the input',
@@ -1128,7 +1130,7 @@ export const FRONTEND_CHALLENGES = [
   },
   // ── JavaScript Chapter 8 ──
   {
-    id: 'js-c8-menu', track: 'jscore', type: 'code', difficulty: 'medium', concepts: ['async/await', 'promises', 'try/catch'],
+    id: 'js-c11-menu', track: 'jscore', type: 'code', difficulty: 'medium', concepts: ['async/await', 'promises', 'try/catch'],
     title: 'Load the Menu',
     whyMatters: 'Every app waits for data from a server. async/await with error handling is how it is done well.',
     prompt: '`countItems` gets a function `getMenu` that returns a **Promise** of an array of item names (like `fetch` would). Use `await` to get the array and return how many items there are. If `getMenu` fails, return `0` instead of crashing.',
@@ -1145,7 +1147,7 @@ export const FRONTEND_CHALLENGES = [
   },
   // ── JavaScript Chapter 9 ──
   {
-    id: 'js-c9-cart', track: 'jscore', type: 'code', difficulty: 'medium', concepts: ['JSON.parse', 'try/catch', 'defensive code'],
+    id: 'js-c13-cart', track: 'jscore', type: 'code', difficulty: 'medium', concepts: ['JSON.parse', 'try/catch', 'defensive code'],
     title: 'Spot the Bug: The Broken Cart',
     whyMatters: 'Saved data can be missing or broken. Code that trusts it blindly crashes for real users.',
     prompt: 'Kavi\'s app saves the cart as JSON text. `readCart(text)` crashes when the text is broken or missing. Fix it: return the parsed array, or an **empty array** if the text is `null` or not valid JSON.',
@@ -1162,7 +1164,7 @@ export const FRONTEND_CHALLENGES = [
   },
   // ── JavaScript Chapter 10 ──
   {
-    id: 'js-c10-project', track: 'jscore', type: 'dom-code', difficulty: 'hard', concepts: ['events', 'DOM', 'arrays', 'objects', 'state'],
+    id: 'js-c20-project', track: 'jscore', type: 'dom-code', difficulty: 'hard', level: 'mastery', concepts: ['events', 'DOM', 'arrays', 'objects', 'state'],
     title: 'Kavi\'s Order App',
     whyMatters: 'A tiny real app: data, events and the page kept in sync. This is the pattern React and every framework automate.',
     prompt: 'Final project! Each menu button has `data-name` and `data-price`. When a button is clicked:\n- add an `<li>` with the item name to `<ul id="cart">`\n- update `<span id="total">` with the new total in rupees (just the number)\n\nThe **Clear** button empties the cart and sets the total back to `0`.',
@@ -1189,4 +1191,15 @@ export const FRONTEND_CHALLENGES = [
   const rest = FRONTEND_CHALLENGES.filter(c => c.track !== 'css');
   FRONTEND_CHALLENGES.length = 0;
   FRONTEND_CHALLENGES.push(...rest.slice(0, first), ...css, ...rest.slice(first));
+})();
+
+// Keep JavaScript exercises in chapter order too (old + new sets).
+(function () {
+  const chOf = c => Number((c.id.match(/^js-(?:kc-)?c(\d+)-/) || [])[1] || 99);
+  const js = FRONTEND_CHALLENGES.filter(c => c.track === 'jscore').concat(JS_P1, JS_P2)
+    .map((c, i) => ({ c, i })).sort((a, b) => chOf(a.c) - chOf(b.c) || a.i - b.i).map(x => x.c);
+  const first = FRONTEND_CHALLENGES.findIndex(c => c.track === 'jscore');
+  const rest = FRONTEND_CHALLENGES.filter(c => c.track !== 'jscore');
+  FRONTEND_CHALLENGES.length = 0;
+  FRONTEND_CHALLENGES.push(...rest.slice(0, first), ...js, ...rest.slice(first));
 })();

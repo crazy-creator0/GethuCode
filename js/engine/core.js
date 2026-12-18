@@ -48,7 +48,7 @@ function getTrackChallengesCached(trackId) {
     result = getLanguageChallenges(trackId);
     if (trackId === 'jscore') {
       // The chapter exercises of the JavaScript lessons (js-c<N>-*) come first, then the older JSON set.
-      var lessonSet = CHALLENGES.filter(function (c) { return c.track === 'jscore' && /^js-c\d/.test(c.id); });
+      var lessonSet = CHALLENGES.filter(function (c) { return c.track === 'jscore' && /^js-(?:kc-)?c\d/.test(c.id); });
       var ids = new Set(lessonSet.map(function (c) { return c.id; }));
       result = lessonSet.concat(result.filter(function (c) { return !ids.has(c.id); }));
     }

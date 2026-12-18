@@ -1,7 +1,7 @@
 import { executeHTML, executeDOM } from './htmlgrader.js';
 /** Extract the function name from a `function foo(...)` signature string. Defaults to 'solution'. */
 export function extractFuncName(signature){
-  var match = signature.match(/function\s+(\w+)/) || signature.match(/^\s*(?:const|let|var)\s+(\w+)\s*=/);
+  var match = signature.match(/function\s+(\w+)/) || signature.match(/^\s*class\s+(\w+)/) || signature.match(/^\s*(?:const|let|var)\s+(\w+)\s*=/);
   return match ? match[1] : 'solution';
 }
 
