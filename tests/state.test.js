@@ -22,7 +22,7 @@ describe('defaultState()', () => {
     expect(state.unlockedTiers).toEqual({ 1: true });
     expect(state.progress).toEqual({});
     expect(state.bookmarks).toEqual([]);
-    expect(state.theme).toBe('dark');
+    expect(state.theme).toBe('light');
   });
 });
 
@@ -45,7 +45,7 @@ describe('loadProgress()', () => {
   it('returns default state when no stored data', () => {
     const state = loadProgress();
     expect(state.version).toBe(4);
-    expect(state.theme).toBe('dark');
+    expect(state.theme).toBe('light');
   });
 
   it('merges stored data with defaults', () => {

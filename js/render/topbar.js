@@ -16,7 +16,7 @@ export function renderTopbar(){
 
   const left = document.createElement('div');
   left.className = 'topbar-left';
-  left.innerHTML = '<button class="mobile-nav-toggle" id="mobileNavBtn" aria-label="Toggle navigation menu">☰</button><span class="topbar-title"><span class="dim">~/</span><span class="accent">gethucode</span><span class="dim">.sh</span><span class="cursor-blink"></span></span>';
+  left.innerHTML = '<button class="mobile-nav-toggle" id="mobileNavBtn" aria-label="Toggle navigation menu">☰</button><span class="topbar-title"><span class="dim">~/</span><span class="accent">GethuCode</span><span class="dim">.sh</span><span class="cursor-blink"></span></span>';
   bar.appendChild(left);
 
   const right = document.createElement('div');

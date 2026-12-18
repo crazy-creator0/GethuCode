@@ -39,7 +39,7 @@ export function defaultState(){
     capstone: { submitted:false, selected:[] },
     bookmarks: [],
     notes: {},
-    theme: 'dark',
+    theme: 'light',
     createdAt: Date.now()
   };
 }

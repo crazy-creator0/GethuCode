@@ -1,4 +1,4 @@
-import { LANGUAGES, TRACKS, TIER_LABELS } from '../data/constants.js';
+import { LANGUAGES, TRACKS, TIER_LABELS, PYTHON_SUB_TRACKS } from '../data/constants.js';
 import { escHtml } from '../utils/dom.js';
 import { trapFocus, releaseFocus } from '../utils/focus.js';
 import { VIEW } from '../engine/view-state.js';
@@ -15,6 +15,75 @@ import { renderApp } from './layout.js';
 
 function langMeta(id){
   return LANGUAGES.find(l => l.id === id) || LANGUAGES[0];
+}
+
+// Short, plain descriptions for the learning map (the track data has longer ones).
+const PY_MAP_TEXT = {
+  'python-foundation': 'print, variables, strings, loops, lists. Told as one story: Kavi\'s tea kadai.',
+  'python-core': 'Files, errors, classes, testing. Code that real teams write.',
+  'python-extras': 'NumPy and Pandas: turn messy tables into answers.',
+  'python-web': 'Build a backend that other apps can talk to.',
+  'python-polyglot': 'See the same ideas in other languages.'
+};
+
+/** Python home: one Continue button and the learning map. */
+function renderPythonHome(){
+  const div = document.createElement('div');
+  div.className = 'gc-home';
+  const ids = PYTHON_SUB_TRACKS.filter(function(id){ return PY_MAP_TEXT[id] && TRACKS.some(function(t){ return t.id === id; }); });
+  let current = null;
+  const rows = ids.map(function(id, i){
+    const t = TRACKS.find(function(x){ return x.id === id; });
+    const st = trackStats(STATE, id);
+    const open = isUnlocked(STATE, id);
+    const done = st.total > 0 && st.passed === st.total;
+    let state = done ? 'done' : (open ? 'open' : 'locked');
+    if (!current && !done && open) { current = t; state = 'now'; }
+    const name = t.name.replace(/^Python:\s*/, '');
+    const tag = state === 'now' ? 'You are here' : state === 'done' ? 'Done' : state === 'open' ? 'Open' : 'Locked';
+    const mark = state === 'done' ? '✓' : String(i + 1);
+    return '<li class="gc-stage gc-' + state + '">' +
+      '<span class="gc-dot" aria-hidden="true">' + mark + '</span>' +
+      '<div class="gc-stage-card">' +
+        '<div class="gc-stage-main">' +
+          '<div class="gc-stage-top"><span class="gc-stage-name">' + escHtml(name) + '</span><span class="gc-tag">' + tag + '</span></div>' +
+          '<div class="gc-stage-desc">' + escHtml(PY_MAP_TEXT[id]) + '</div>' +
+        '</div>' +
+        '<div class="gc-stage-side">' +
+          (st.total ? '<span class="gc-count">' + st.passed + ' of ' + st.total + ' challenges</span>' : '') +
+          (state === 'locked' ? '' :
+            '<button class="gc-btn gc-btn-ghost" data-lesson="' + id + '">Read</button>' +
+            (st.total ? '<button class="gc-btn gc-btn-ghost" data-track="' + id + '">Challenges</button>' : '')) +
+        '</div>' +
+      '</div></li>';
+  }).join('');
+  const cur = current || TRACKS.find(function(x){ return x.id === ids[0]; });
+  const cs = trackStats(STATE, cur.id);
+  div.innerHTML =
+    '<section class="gc-hero">' +
+      '<div class="gc-hero-main">' +
+        '<div class="gc-kicker">Vanakkam! Pick up where you left off</div>' +
+        '<h1 class="gc-hero-title">' + escHtml(cur.name.replace(/^Python:\s*/, 'Python ')) + '</h1>' +
+        '<div class="gc-hero-sub">' + cs.passed + ' of ' + cs.total + ' challenges done · read a little, run the code, then try a challenge</div>' +
+        '<div class="gc-bar"><div style="width:' + cs.pct + '%"></div></div>' +
+        '<button class="gc-btn gc-btn-run" data-lesson="' + cur.id + '">Continue →</button>' +
+      '</div>' +
+      '<div class="gc-hero-side">' +
+        '<div class="gc-stat"><b>' + Object.keys(STATE.progress || {}).length + '</b><span>challenges tried</span></div>' +
+        '<div class="gc-tipcard"><b>How it works</b><span>Each lesson tells a short story, every code box has a ▶ Run button that shows your code running line by line, and each lab ends with a challenge.</span></div>' +
+      '</div>' +
+    '</section>' +
+    '<section class="gc-map" aria-label="Your Python map">' +
+      '<h2 class="gc-h2">Your Python map <span>From your first print() to working 2x faster with AI</span></h2>' +
+      '<ol class="gc-stages">' + rows +
+        '<li class="gc-stage gc-locked"><span class="gc-dot" aria-hidden="true">★</span><div class="gc-stage-card"><div class="gc-stage-main"><div class="gc-stage-top"><span class="gc-stage-name">Work 2x with AI</span><span class="gc-tag">Final stage</span></div><div class="gc-stage-desc">Use AI as a helper you can judge, check and fix. The skill AI cannot replace.</div></div></div></li>' +
+      '</ol>' +
+    '</section>';
+  setTimeout(function(){
+    div.querySelectorAll('[data-lesson]').forEach(function(b){ b.onclick = function(){ VIEW.lessonId = b.dataset.lesson; VIEW.trackId = null; VIEW.challengeId = null; renderApp(); }; });
+    div.querySelectorAll('[data-track]').forEach(function(b){ b.onclick = function(){ VIEW.trackId = b.dataset.track; VIEW.lessonId = null; VIEW.challengeId = null; renderApp(); }; });
+  }, 0);
+  return div;
 }
 
 function renderEmptyState(){
@@ -232,7 +301,7 @@ function renderTrackOverview(track, chs) {
   div.className = 'track-overview';
 
   // ── Backend Bridge: show once when learner first opens a Tier 3 track
-  if (track.tier === 3) {
+  if (track.tier === 3 && track.parent !== 'python') {
     const bridgeKey = '_bridge_seen_' + track.tier;
     if (!STATE[bridgeKey]) {
       STATE[bridgeKey] = true;
@@ -536,7 +605,7 @@ export function renderPanel(){
   }
 
   if (!VIEW.trackId){
-    inner.appendChild(renderEmptyState());
+    inner.appendChild(STATE.langPref === 'python' ? renderPythonHome() : renderEmptyState());
     panel.appendChild(inner);
     return panel;
   }

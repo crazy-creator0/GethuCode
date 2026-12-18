@@ -6,7 +6,8 @@ import { VIEW } from '../engine/view-state.js';
 import { BYPASS } from '../engine/bypass.js';
 import { CHALLENGES } from '../data/challenges.js';
 import { getAllChallenges } from '../data/challengeLoader.js';
-import { executeChallenge } from '../engine/executor.js';
+import { executeChallenge, isPythonChallenge, extractPythonFuncName, tracePython } from '../engine/executor.js';
+import { pyVizDoc, pyVizPlaceholderDoc } from './pyviz.js';
 import {
   isChallengePassed, isBookmarked, toggleBookmark, recordAttempt,
   getRetryCount, incrementRetry, resetRetries, checkAchievements,
@@ -142,7 +143,7 @@ export function renderChallenge(track, chs, challenge) {
 
     const prompt = document.createElement('div');
     prompt.className = 'prompt-text';
-    prompt.textContent = challenge.prompt;
+    prompt.innerHTML = formatPrompt(challenge.prompt);
     leftPane.appendChild(prompt);
 
     splitLayout.appendChild(leftPane);
@@ -186,7 +187,36 @@ export function renderChallenge(track, chs, challenge) {
   return wrap;
 }
 
+/** Prompt text with `code`, ```blocks``` and line breaks shown properly (everything escaped first). */
+function formatPrompt(text) {
+  var parts = String(text || '').split('```');
+  return parts.map(function (part, i) {
+    if (i % 2 === 1) return '<pre class="prompt-pre">' + esc(part.replace(/^[a-z]*\n/, '').replace(/\n$/, '')) + '</pre>';
+    return esc(part).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\n/g, '<br>');
+  }).join('');
+}
+
+/** JSON test input -> Python literal, for the "watch it run" example call. */
+function toPyLiteral(v) {
+  if (v === null || v === undefined) return 'None';
+  if (v === true) return 'True';
+  if (v === false) return 'False';
+  if (typeof v === 'number' || typeof v === 'string') return JSON.stringify(v);
+  if (Array.isArray(v)) return '[' + v.map(toPyLiteral).join(', ') + ']';
+  if (typeof v === 'object') return '{' + Object.keys(v).map(function (k) { return JSON.stringify(k) + ': ' + toPyLiteral(v[k]); }).join(', ') + '}';
+  return 'None';
+}
+
+/** The learner's code plus one example call, so the visualiser shows their function at work. */
+function pythonWatchCode(challenge, code) {
+  var t = (challenge.testCases || [])[0];
+  var fn = extractPythonFuncName(challenge.functionSignature || code);
+  if (!t || !fn || fn === 'solution' || !Array.isArray(t.input)) return code;
+  return code.replace(/\s+$/, '') + '\n\n# Try it with the first example:\nprint(' + fn + '(' + t.input.map(toPyLiteral).join(', ') + '))\n';
+}
+
 function inferChallengeLang(challenge) {
+  if (isPythonChallenge(challenge)) return 'python';
   if (challenge.lang) return challenge.lang;
   if (challenge.type === 'css-code') return 'CSS';
   var trackToLang = { python: 'python', java: 'java', go: 'go', rust: 'rust', php: 'php', ruby: 'ruby', csharp: 'csharp', kotlin: 'kotlin', swift: 'swift', html: 'html', css: 'css', jscore: 'javascript', node: 'javascript', react: 'jsx', vue: 'vue', angular: 'typescript', ts: 'typescript', tsreview: 'typescript', polyglot: 'javascript', sql: 'sql', testing: 'javascript' };
@@ -202,7 +232,7 @@ function renderCodeEditorSplit(splitLayout, challenge, isCompleted, leftPane) {
 
   const hdr = document.createElement('div');
   hdr.className = 'split-header';
-  hdr.innerHTML = 'Editor <span style="float:right; color:var(--accent);">' + esc(lang) + '</span>';
+  hdr.innerHTML = 'Your code <span class="split-lang">' + esc(lang === 'python' ? 'Python' : lang) + '</span>';
   middlePane.appendChild(hdr);
 
   const edWrap = document.createElement('div');
@@ -233,8 +263,26 @@ function renderCodeEditorSplit(splitLayout, challenge, isCompleted, leftPane) {
 
   const previewHdr = document.createElement('div');
   previewHdr.className = 'split-header';
-  previewHdr.innerHTML = 'Live Preview';
+  previewHdr.innerHTML = lang === 'python' ? 'Watch it run' : 'Live Preview';
   rightPane.appendChild(previewHdr);
+  if (lang === 'python') {
+    const watchBtn = document.createElement('button');
+    watchBtn.className = 'btn primary watch-run-btn';
+    watchBtn.textContent = '▶ Watch my code run';
+    watchBtn.onclick = function () {
+      const fr = document.getElementById('previewIframe_' + challenge.id);
+      if (!fr) return;
+      const full = pythonWatchCode(challenge, document.getElementById(editorId).value);
+      fr.style.height = '64px';
+      fr.srcdoc = pyVizPlaceholderDoc('⏳ Starting Python… (the first run takes a few seconds)');
+      watchBtn.disabled = true;
+      tracePython(full, [], 15000, []).then(function (result) {
+        fr.style.height = '100%';
+        fr.srcdoc = pyVizDoc(full, result);
+      }).finally(function () { watchBtn.disabled = false; });
+    };
+    rightPane.appendChild(watchBtn);
+  }
 
   const iframe = document.createElement('iframe');
   iframe.className = 'live-preview-iframe';
@@ -607,8 +655,10 @@ function updateLivePreview(challengeId, code) {
     return;
   }
 
-  if (lang === 'python') {
-    setContent(buildPythonPreviewDoc(code));
+  if (lang === 'python' || (challenge && isPythonChallenge(challenge))) {
+    // Real Python runs only on request (the "Watch my code run" button), not on every key press.
+    iframe.style.height = '120px';
+    iframe.srcdoc = pyVizPlaceholderDoc('Press <b>▶ Watch my code run</b> to see your function run line by line with the first example.');
     return;
   }
 

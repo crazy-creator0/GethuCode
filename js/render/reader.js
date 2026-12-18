@@ -4216,7 +4216,7 @@ function renderChapterPage(chapter, chapters, lesson, nextLesson, goToChapter) {
 // Uses a CLOSURE over `goToChapter` so chapter navigation swaps only the content area
 // without rebuilding the hero or HUD — smooth and fast.
 export function renderLesson(lessonId) {
-  import('../../css/reader.css');
+  // reader.css now loads with the main stylesheet (css/style.css), before the theme.
   // lesson XP is persisted in state now
 
   // Reset to chapter 0 whenever the lesson itself changes

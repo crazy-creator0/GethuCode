@@ -31,6 +31,24 @@ function ensureLoaded() {
       loadedChallenges.push(data);
     }
   });
+  // Python challenges follow the lesson order: chapter number, then the lab's topic order.
+  // Only those items are reordered, inside the slots they already occupy.
+  const TOPIC_ORDER = ['print', 'vars', 'types', 'math', 'string', 'functions', 'input'];
+  const key = function (c) {
+    const m = /^python-(?:kc-)?c(\d+)(?:-(.*))?$/.exec(c.id);
+    if (!m) return null;
+    const rest = m[2] || '';
+    let t = TOPIC_ORDER.findIndex(function (w) { return rest.indexOf(w) === 0; });
+    if (t === -1) t = 50;
+    if (rest.indexOf('project') === 0) t = 90;
+    if (c.id.indexOf('python-kc-') === 0) t = 95;
+    return Number(m[1]) * 1000 + t;
+  };
+  const slots = [];
+  const items = [];
+  loadedChallenges.forEach(function (c, i) { const k = key(c); if (k !== null) { slots.push(i); items.push({ c: c, k: k, i: i }); } });
+  items.sort(function (a, b) { return a.k - b.k || a.i - b.i; });
+  slots.forEach(function (slot, j) { loadedChallenges[slot] = items[j].c; });
 }
 
 export function getLanguageChallenges(langId) {

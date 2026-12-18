@@ -80,7 +80,9 @@ export function renderApp(){
 
     document.querySelectorAll('.overlay').forEach(function(el){ el.remove(); });
 
-    document.documentElement.setAttribute('data-theme', STATE.theme || 'dark');
+    // New look (Dec 2026) is bright by default; move everyone to it once, then respect their toggle.
+    if (!STATE._uiV2) { STATE._uiV2 = true; STATE.theme = 'light'; }
+    document.documentElement.setAttribute('data-theme', STATE.theme || 'light');
 
     const fragment = document.createElement('div');
 
