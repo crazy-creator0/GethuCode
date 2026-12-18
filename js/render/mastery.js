@@ -1,0 +1,45 @@
+/**
+ * Skill-weighted mastery score for a track (HTML first). Completion alone is not mastery:
+ * each exercise counts towards the skills it trains, and the weights follow the curriculum
+ * plan (practical 25, conceptual 15, debugging 15, semantics 15, accessibility 15,
+ * standards 10, readability 5). Mastery = 85% overall AND the capstone passed.
+ */
+const SKILLS = [
+  { key: 'practical', name: 'Practical implementation', weight: 25, test: c => c.type === 'html-code' && !/-bug|refactor|validate|a11y/.test(c.id) },
+  { key: 'conceptual', name: 'Conceptual understanding', weight: 15, test: c => c.type === 'mcq' },
+  { key: 'debugging', name: 'Debugging & review', weight: 15, test: c => c.type === 'spot' || c.type === 'fix' || /-bug|review|refactor|validate|a11y/.test(c.id) },
+  { key: 'semantic', name: 'Semantic HTML', weight: 15, test: c => /semantic|article|landmark|heading|section|outline|zones|nesting|content model/i.test((c.concepts || []).join(' ')) },
+  { key: 'a11y', name: 'Accessibility', weight: 15, test: c => /access|aria|label|alt|a11y|accessible/i.test((c.concepts || []).join(' ') + ' ' + c.id) },
+  { key: 'standards', name: 'Standards & best practice', weight: 10, test: c => /seo|meta|canonical|json-ld|defer|async|lazy|validation|performance|robots|open graph|parsing|dialog|template|security|boolean|obsolete/i.test((c.concepts || []).join(' ')) },
+  { key: 'readable', name: 'Clean, readable code', weight: 5, test: c => c.type === 'html-code' }
+];
+export const MASTERY_TARGET = 85;
+
+export function trackMastery(chs, isPassed, capstoneId) {
+  const skills = SKILLS.map(function (sk) {
+    const items = chs.filter(sk.test);
+    const done = items.filter(function (c) { return isPassed(c.id); }).length;
+    return { key: sk.key, name: sk.name, weight: sk.weight, done: done, total: items.length, pct: items.length ? Math.round(100 * done / items.length) : 0 };
+  }).filter(function (s) { return s.total > 0; });
+  const wsum = skills.reduce(function (a, s) { return a + s.weight; }, 0) || 1;
+  const overall = Math.round(skills.reduce(function (a, s) { return a + s.weight * s.pct; }, 0) / wsum);
+  const capstone = !capstoneId || isPassed(capstoneId);
+  return { skills: skills, overall: overall, capstone: capstone, mastered: overall >= MASTERY_TARGET && capstone };
+}
+
+function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+/** The mastery card shown on the track page. */
+export function masteryCardHtml(m) {
+  const weakest = m.skills.slice().sort(function (a, b) { return a.pct - b.pct; })[0];
+  return '<div class="mastery-card' + (m.mastered ? ' is-mastered' : '') + '">' +
+    '<div class="mastery-head"><div><div class="mastery-label">Mastery score</div>' +
+    '<div class="mastery-score">' + m.overall + '%<span> / ' + MASTERY_TARGET + '% needed</span></div></div>' +
+    '<div class="mastery-badge">' + (m.mastered ? '🏆 HTML mastered' : m.capstone ? 'Capstone passed ✓' : 'Capstone not done yet') + '</div></div>' +
+    '<div class="mastery-bars">' + m.skills.map(function (s) {
+      return '<div class="mastery-row"><span class="mastery-name">' + esc(s.name) + ' <small>(' + s.weight + '%)</small></span>' +
+        '<span class="mastery-bar"><i style="width:' + s.pct + '%"></i></span><span class="mastery-pct">' + s.done + '/' + s.total + '</span></div>';
+    }).join('') + '</div>' +
+    (m.mastered ? '' : '<p class="mastery-tip">Next: practise <b>' + esc(weakest.name.toLowerCase()) + '</b>. Mastery needs ' + MASTERY_TARGET + '% across all skills <b>and</b> the capstone, not just finished lessons.</p>') +
+    '</div>';
+}

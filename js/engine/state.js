@@ -83,6 +83,17 @@ const MIGRATIONS = [
   [4, migrateV3toV4],
 ];
 
+/** Exercises that moved to another chapter keep their progress under the new id. */
+const RENAMED_EXERCISES = { 'html-c7-share': 'html-c8-share', 'html-c8-project': 'html-c12-project', 'html-kc-c8-review': 'html-kc-c12-review' };
+function renameExercises(state) {
+  if (!state.progress) return;
+  Object.keys(RENAMED_EXERCISES).forEach(function (from) {
+    const to = RENAMED_EXERCISES[from];
+    if (state.progress[from] && !state.progress[to]) state.progress[to] = state.progress[from];
+    delete state.progress[from];
+  });
+}
+
 /** Load persisted progress from localStorage, running chained migrations. Falls back to default state. */
 export function loadProgress(){
   if (HAS_LOCAL_STORAGE){
@@ -98,6 +109,7 @@ export function loadProgress(){
         }
       }
       if (state.version !== 4) return defaultState();
+      renameExercises(state);
       return state;
     }catch(e){
       return defaultState();

@@ -1137,7 +1137,6 @@ A good error message says **what's wrong and how to fix it**: "Enter 10 digits, 
 | accessibility basics | make pages work for blind and keyboard users | 7.1 |
 | ARIA, only when needed | label things HTML can't | 7.2 |
 | `details`, `dialog`, `data-*` | use built-in widgets | 7.3 |
-| meta tags and Open Graph | look good in Google and WhatsApp | 7.4 |
 
 ### Lab 7.1 — Mani's Checklist
 
@@ -1278,36 +1277,10 @@ ARIA attributes add information for screen readers. **The first rule of ARIA: do
 
 ---
 
-### Lab 7.4 — Google and Link Previews
-
-When someone shares your link on WhatsApp, the preview card (title, description, picture) comes from tags in the `<head>`:
-
-```html
-<head>
-  <title>Kavi Tea Kadai, Chennai Central</title>
-  <meta name="description" content="Fresh masala tea and vada near Chennai Central. Open 6 AM to 10 PM.">
-  <meta property="og:title" content="Kavi Tea Kadai">
-  <meta property="og:description" content="The best ginger tea at Chennai Central.">
-  <meta property="og:image" content="https://example.com/kadai.jpg">
-  <link rel="icon" href="favicon.svg">
-  <link rel="stylesheet" href="style.css">
-</head>
-```
-
-| Tag | Shows up as |
-|---|---|
-| `<title>` | the tab name and the blue link in Google |
-| `meta name="description"` | the grey text under your link in Google |
-| `og:title`, `og:description`, `og:image` | the preview card on WhatsApp, LinkedIn, X |
-| `link rel="icon"` | the small icon on the browser tab |
-| `link rel="stylesheet"` | connects your CSS file (next track!) |
-
 > [!ivlothaan]
-> Right tag for the job, `alt` on images, labels on inputs, headings in order, real buttons. ARIA only for icon buttons and live messages. A few meta tags so Google and WhatsApp show you nicely. That's a professional page.
+> Right tag for the job, `alt` on images, labels on inputs, headings in order, real buttons. ARIA only when HTML can't do it. Test with the keyboard and a screen reader. That's a page everyone can use.
 
 **→ Challenge: Fix the Page for Mani**
-
-**→ Challenge: Share Card**
 
 **→ Challenge: Predict: What Does Mani Hear?**
 
@@ -1315,20 +1288,496 @@ When someone shares your link on WhatsApp, the preview card (title, description,
 
 ---
 
-## Chapter 8 — Project: Kavi's Kadai Homepage
+## Chapter 8 — SEO and Metadata: Being Found
 
-> [!story] Opening day
-> Time to build the real homepage. No new tags: everything from Chapters 1–7, put together.
+> [!story] "Tea near Chennai Central"
+> A tourist steps out of the station and searches "tea near Chennai Central". Kavi's kadai is 50 metres away, but his page doesn't show up. Search engines, WhatsApp and maps read the **head** of your page and its structure. This chapter makes sure they understand it.
 
 **What you will learn in this chapter:**
 
 | HTML idea | You'll be able to | Lab |
 |---|---|---|
-| plan before you type | turn an idea into a page structure | 8.1 |
-| check your own page | find mistakes like a reviewer | 8.2 |
-| build it | write a complete page from a plan | Project |
+| title, description, viewport | control how you appear in Google | 8.1 |
+| Open Graph, favicon, manifest | look good when shared and when installed | 8.2 |
+| canonical and robots | tell search engines which pages count | 8.3 |
+| JSON-LD structured data | give Google facts: hours, address, rating | 8.4 |
 
-### Lab 8.1 — Plan Before You Type
+### Lab 8.1 — The Search Result
+
+A Google result is built from your `<head>`:
+
+```text
+Kavi Tea Kadai – Masala Tea at Chennai Central        ← <title>
+https://kavi.in                                         ← the URL
+Fresh ginger tea and vada, 50 m from Chennai Central    ← <meta name="description">
+station. Open 6 AM–10 PM, every day.
+```
+
+```html
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kavi Tea Kadai – Masala Tea at Chennai Central</title>
+  <meta name="description" content="Fresh ginger tea and vada, 50 m from Chennai Central station. Open 6 AM–10 PM, every day.">
+</head>
+```
+
+| Tag | Good practice |
+|---|---|
+| `<title>` | unique per page, about 50–60 characters, most important words first |
+| `meta description` | about 150 characters, a real sentence that makes people click |
+| `meta viewport` | always: Google ranks mobile-friendly pages higher |
+| `<html lang>` | helps search engines show the page to the right language users |
+
+> [!mistake]
+> The same `<title>` on every page ("Home"). Google can't tell your pages apart, and bookmarks all say "Home". Every page gets its own title.
+
+---
+
+### Lab 8.2 — Sharing and Installing
+
+```html
+<head>
+  <meta property="og:title" content="Kavi Tea Kadai">
+  <meta property="og:description" content="The best ginger tea at Chennai Central.">
+  <meta property="og:image" content="https://kavi.in/share.jpg">
+  <meta property="og:url" content="https://kavi.in/">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icon-180.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <meta name="theme-color" content="#0b6e4f">
+</head>
+```
+
+| Tag | Shows up as |
+|---|---|
+| `og:title`, `og:description`, `og:image` | the preview card on WhatsApp, LinkedIn, Facebook |
+| `og:image` | use a full `https://` URL, about 1200×630 pixels |
+| `link rel="icon"` | the small icon on the browser tab |
+| `apple-touch-icon` | the icon when saved to an iPhone home screen |
+| `link rel="manifest"` | a small JSON file with the app name and icons, so the site can be installed |
+| `theme-color` | colours the phone's browser bar |
+
+---
+
+### Lab 8.3 — Canonical and Robots
+
+The same page often has several URLs (`kavi.in/menu`, `kavi.in/menu?ref=whatsapp`, `www.kavi.in/menu`). Tell search engines which one is the real one:
+
+```html
+<link rel="canonical" href="https://kavi.in/menu">
+```
+
+Keep pages **out** of search results (a thank-you page, a test page):
+
+```html
+<meta name="robots" content="noindex, nofollow">
+```
+
+| `robots` value | Means |
+|---|---|
+| `index, follow` | the default: list this page, follow its links |
+| `noindex` | don't show this page in search results |
+| `nofollow` | don't follow the links on it |
+
+> [!mistake]
+> Copying a test page's `noindex` into the live site. The whole site quietly disappears from Google. Check the `robots` tag before every launch.
+
+---
+
+### Lab 8.4 — Structured Data (JSON-LD)
+
+Structured data gives Google **facts** in a format it can't misread. It's a `<script>` block with JSON (no JavaScript runs):
+
+```html
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "CafeOrCoffeeShop",
+  "name": "Kavi Tea Kadai",
+  "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "12, Wall Tax Road",
+    "addressLocality": "Chennai",
+    "postalCode": "600003"
+  },
+  "telephone": "+91-98000-00000",
+  "openingHours": "Mo-Su 06:00-22:00",
+  "priceRange": "₹"
+}
+</script>
+```
+
+| `@type` (from schema.org) | Use it for | Google can show |
+|---|---|---|
+| `LocalBusiness`, `Restaurant`, `CafeOrCoffeeShop` | shops | hours, address, map pin |
+| `Product` | things you sell | price, stock, star ratings |
+| `Article` / `NewsArticle` | posts | headline, date, author |
+| `FAQPage` | FAQs | questions expanding in results |
+| `Event` | events | date and venue |
+
+> [!tip]
+> Test it with Google's **Rich Results Test**. And remember: the facts in JSON-LD must match what's visible on the page.
+
+**Semantic structure is SEO too.** One clear `<h1>`, headings in order, `<main>`, `<article>`, `<time>`, real link text and `alt` text all help search engines understand the page. Good HTML is the cheapest SEO there is.
+
+> [!ivlothaan]
+> A unique title and description, a viewport, Open Graph for sharing, a canonical URL, careful `robots`, and JSON-LD facts. Plus clean semantic HTML. That's what gets a small kadai found.
+
+**→ Challenge: Share Card**
+
+**→ Challenge: Search-Ready Head**
+
+**→ Challenge: Predict: The Vanishing Site**
+
+---
+
+## Chapter 9 — Loading Fast: HTML Performance
+
+> [!story] The slow bus-stop page
+> At the bus stop, on slow 4G, Kavi's page shows a white screen for 4 seconds. Half the customers give up. Most of that delay is decided by the order and attributes of tags in your HTML.
+
+**What you will learn in this chapter:**
+
+| HTML idea | You'll be able to | Lab |
+|---|---|---|
+| render-blocking resources | know what makes the white screen | 9.1 |
+| `defer`, `async`, `type="module"` | load scripts without blocking | 9.2 |
+| `preconnect`, `preload`, `prefetch` | give the browser a head start | 9.3 |
+| images and lean markup | cut the biggest downloads | 9.4 |
+
+### Lab 9.1 — What Blocks the Page
+
+The browser reads your HTML top to bottom. Some tags make it **stop and wait**:
+
+```text
+<head>
+  <link rel="stylesheet" href="style.css">   ⏸ waits: no paint until the CSS arrives
+  <script src="app.js"></script>              ⏸ waits: download + run before reading further
+</head>
+<body> ... </body>                            ← nothing shows until both are done
+```
+
+| Resource | Blocks? | Why |
+|---|---|---|
+| CSS in the head | blocks **painting** | the browser doesn't want to show an unstyled page |
+| a plain `<script>` | blocks **reading** the HTML | the script might change the page |
+| images | no | they fill in as they arrive |
+
+### Lab 9.2 — Scripts That Don't Block
+
+```html
+<script src="analytics.js" async></script>
+<script src="app.js" defer></script>
+<script src="main.js" type="module"></script>
+```
+
+```text
+plain    HTML ██░░░░░░██████       ░ = waiting for the script
+         JS     ↓↓↓▶▶                (download ↓ then run ▶)
+async    HTML ████████░░████       runs as soon as it arrives, may interrupt
+         JS     ↓↓↓▶▶
+defer    HTML ██████████████       runs after the HTML is fully read, in order
+         JS     ↓↓↓          ▶▶
+```
+
+| Attribute | Runs | Order kept? | Use it for |
+|---|---|---|---|
+| (none) | immediately, blocking | yes | almost never in the head |
+| `defer` | after the HTML is parsed | **yes** | your app's scripts |
+| `async` | as soon as downloaded | **no** | independent scripts: analytics, ads |
+| `type="module"` | like `defer` by default | yes | modern JavaScript with `import` |
+
+> [!tip]
+> Default choice: put scripts in the `<head>` with `defer`. They download early but never block.
+
+### Lab 9.3 — Give the Browser a Head Start
+
+```html
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/hero.webp" as="image">
+<link rel="prefetch" href="/order.html">
+```
+
+| Hint | Means | Use for |
+|---|---|---|
+| `preconnect` | "open a connection to this server now" | font and API servers you'll need soon |
+| `preload` | "download this now, it's needed on **this** page" | the main font, the big top image |
+| `prefetch` | "download this when idle, for the **next** page" | the page people usually visit next |
+
+> [!mistake]
+> Preloading everything. Each preload competes with the rest, so the important things get **slower**. Preload one or two critical files only.
+
+### Lab 9.4 — Images and Lean Markup
+
+| Technique | HTML | Saves |
+|---|---|---|
+| lazy loading below the fold | `loading="lazy"` | images nobody scrolled to |
+| **not** lazy for the top image | (leave it off) + `fetchpriority="high"` | the first impression loads first |
+| reserve space | `width` + `height` | the page jumping (layout shift) |
+| smaller formats and sizes | `<picture>`, `srcset` | most of the page weight |
+| async image decoding | `decoding="async"` | a smoother first paint |
+| fewer elements | no `div` inside `div` inside `div` | memory and render time |
+
+```html
+<img src="hero.webp" alt="Kavi pouring tea" width="1200" height="600" fetchpriority="high">
+<img src="vada.webp" alt="Crispy medu vada" width="400" height="300" loading="lazy" decoding="async">
+```
+
+> [!tip]
+> Measure it: Chrome DevTools → **Lighthouse** → Performance. It names the exact tags slowing you down.
+
+> [!ivlothaan]
+> CSS in the head, scripts with `defer` (or `async` for independent ones), a preconnect or preload for what's critical, lazy images below the fold with width and height. That's most of HTML performance.
+
+**→ Challenge: Make It Load Fast**
+
+**→ Challenge: Predict: Which Script Runs First?**
+
+---
+
+## Chapter 10 — How Browsers Read HTML, and Debugging
+
+> [!story] "But my code is correct!"
+> Divya's menu looks broken, and her code "looks right". The browser didn't complain; it silently repaired her HTML into something else. Professionals don't guess: they look at what the browser built.
+
+**What you will learn in this chapter:**
+
+| HTML idea | You'll be able to | Lab |
+|---|---|---|
+| parsing and the DOM tree | picture what the browser builds | 10.1 |
+| error recovery | predict how broken HTML gets "fixed" | 10.2 |
+| DevTools and the validator | find any HTML problem | 10.3 |
+| cross-browser and progressive enhancement | build pages that work everywhere | 10.4 |
+
+### Lab 10.1 — From Text to a Tree
+
+```html
+<body>
+  <h1>Kavi Tea Kadai</h1>
+  <ul>
+    <li>Tea</li>
+    <li>Vada</li>
+  </ul>
+</body>
+```
+
+The browser turns that text into a **tree** of objects, the **DOM** (Document Object Model):
+
+```text
+document
+└── html
+    ├── head
+    └── body
+        ├── h1  "Kavi Tea Kadai"
+        └── ul
+            ├── li  "Tea"
+            └── li  "Vada"
+```
+
+```text
+HTML text → tokens → DOM tree ─┐
+CSS text  →           CSSOM  ──┴→ render tree → layout → paint → pixels
+```
+
+CSS styles the tree, and JavaScript reads and changes the tree, never your text file.
+
+### Lab 10.2 — How Browsers "Fix" Your Mistakes
+
+HTML never shows an error. It follows fixed repair rules, the same in every modern browser:
+
+| You wrote | The browser builds |
+|---|---|
+| no `<html>`, `<head>`, `<body>` | adds them for you |
+| `<p>One<p>Two` | two separate paragraphs (closes the first) |
+| `<p><div>x</div></p>` | `<p></p>` + `<div>` + another empty `<p></p>` |
+| `<b><i>text</b></i>` | re-nests them so tags don't cross |
+| `<table><div>x</div><tr>…</tr></table>` | moves the `<div>` **above** the table |
+| an unclosed `<h1>` | everything after it becomes part of the heading |
+
+```html
+<table>
+  <div>I was written inside the table</div>
+  <tr><td>Tea</td><td>₹12</td></tr>
+</table>
+```
+
+The text appears **above** the table, because a `<div>` isn't allowed there.
+
+### Lab 10.3 — Your Debugging Tools
+
+| Tool | How | Shows |
+|---|---|---|
+| **View Source** | Ctrl+U | the file as written |
+| **Inspect / Elements** | F12, or right-click → Inspect | the live DOM, after repairs and JavaScript |
+| **Console** | F12 → Console | errors, like a missing image file (404) |
+| **Accessibility tree** | Elements → Accessibility pane | the names and roles screen readers get |
+| **Lighthouse** | F12 → Lighthouse | accessibility, SEO and performance problems |
+| **W3C validator** | validator.w3.org/nu | every broken rule, with line numbers |
+
+A debugging routine that works for any "my HTML looks wrong":
+
+```text
+1. Inspect the element: is it where you expected in the tree?
+2. Compare with View Source: did the browser move or close something?
+3. Run the validator on the page: fix the FIRST error, re-check (one mistake causes many errors)
+4. Check the Console for 404s (wrong file paths)
+```
+
+### Lab 10.4 — Works Everywhere
+
+**Progressive enhancement**: build the basic version in plain HTML so it works everywhere, then add CSS and JavaScript as improvements on top.
+
+```html
+<!-- Works with no JavaScript at all: a real form and a real link -->
+<form action="/search" method="get">
+  <label for="s">Search the menu</label>
+  <input id="s" name="q" type="search">
+  <button>Search</button>
+</form>
+<a href="menu.pdf">Download the menu</a>
+```
+
+| Situation | What still works with good HTML |
+|---|---|
+| JavaScript fails to load (slow network, blocker) | links, forms, `details`, `dialog` without JS |
+| an old browser | unknown input types fall back to text boxes |
+| a new feature | check support on **caniuse.com** before relying on it |
+
+> [!ivlothaan]
+> The browser turns your text into a DOM tree and silently repairs mistakes. When the page looks wrong, inspect the tree, compare with the source, run the validator, read the console. Build the plain HTML version first, then enhance it.
+
+**→ Challenge: Fix the Validator Errors**
+
+**→ Challenge: Predict: Where Does the Div Go?**
+
+**→ Challenge: Review: View Source vs Inspect**
+
+---
+
+## Chapter 11 — Modern HTML: Dialogs, Templates and Components
+
+> [!story] Reusable pieces
+> Kavi's site now has 30 menu cards that all look the same, a "Confirm order?" pop-up, and an "Offers" pop-over. Modern HTML has built-in elements for all three. Some need a little JavaScript, which you'll write properly in the JS track. Here you learn what they are and when to use them.
+
+**What you will learn in this chapter:**
+
+| HTML idea | You'll be able to | Lab |
+|---|---|---|
+| `<dialog>` and `popover` | build pop-ups with almost no code | 11.1 |
+| `<template>` | keep reusable HTML ready for JavaScript | 11.2 |
+| custom elements, shadow DOM, `<slot>` | understand Web Components | 11.3 |
+
+### Lab 11.1 — Dialog and Popover
+
+```html
+<button type="button" popovertarget="offers">Offers</button>
+<div id="offers" popover>
+  <p>Buy 2 teas, get a vada free!</p>
+</div>
+
+<button type="button" onclick="document.getElementById('confirm').showModal()">Place order</button>
+<dialog id="confirm">
+  <form method="dialog">
+    <p>Confirm 2 masala teas for ₹24?</p>
+    <button value="no">Cancel</button>
+    <button value="yes">Confirm</button>
+  </form>
+</dialog>
+```
+
+| | `popover` | `<dialog>` with `showModal()` |
+|---|---|---|
+| needs JavaScript | **no** (`popovertarget`) | one line to open |
+| blocks the rest of the page | no | **yes** (modal) |
+| closes with Esc | yes | yes |
+| focus handled for you | yes | yes, and it's trapped inside |
+| use for | menus, tips, small offers | confirmations, forms that need an answer |
+
+`<form method="dialog">` closes the dialog when a button is pressed, no script needed.
+
+### Lab 11.2 — `<template>`: HTML Waiting to Be Used
+
+Content inside `<template>` is **not shown** and doesn't load images or run. JavaScript copies it when needed:
+
+```html
+<template id="card">
+  <article class="card">
+    <h3></h3>
+    <p class="price"></p>
+  </article>
+</template>
+<div id="menu"></div>
+
+<script>
+  const items = [["Masala tea", "₹12"], ["Filter coffee", "₹15"]];
+  for (const [name, price] of items) {
+    const copy = document.getElementById("card").content.cloneNode(true);
+    copy.querySelector("h3").textContent = name;
+    copy.querySelector(".price").textContent = price;
+    document.getElementById("menu").append(copy);
+  }
+</script>
+```
+
+### Lab 11.3 — Web Components (Introduction)
+
+You can create **your own HTML elements**. A custom element name **must contain a hyphen**:
+
+```html
+<tea-card name="Masala tea" price="12"></tea-card>
+<tea-card name="Filter coffee" price="15"></tea-card>
+
+<script>
+  customElements.define("tea-card", class extends HTMLElement {
+    connectedCallback() {
+      const root = this.attachShadow({ mode: "open" });
+      root.innerHTML = `
+        <style>div { border: 1px solid #ccc; border-radius: 8px; padding: 8px; margin: 6px 0; }</style>
+        <div><strong>${this.getAttribute("name")}</strong> ₹${this.getAttribute("price")} <slot></slot></div>`;
+    }
+  });
+</script>
+```
+
+| Piece | What it is |
+|---|---|
+| custom element | your own tag, like `<tea-card>` (hyphen required) |
+| shadow DOM | a private inside: its CSS can't leak out, page CSS can't leak in |
+| `<slot>` | a hole where the element's children appear |
+| `data-*` attributes | the simpler option when you only need to store data on normal elements |
+
+> [!tip]
+> You'll build components properly in the JavaScript and React tracks. React components are the same idea, done differently.
+
+> [!ivlothaan]
+> `popover` for simple pop-ups with no JS, `<dialog>` for modal questions, `<template>` for HTML that JavaScript stamps out, and custom elements (with a hyphen) for your own reusable tags.
+
+**→ Challenge: Confirm Order Dialog**
+
+**→ Challenge: Review: The Custom Element Name**
+
+---
+
+## Chapter 12 — Projects: Build From a Brief
+
+> [!story] Opening day
+> Time to build the real homepage, and then pages for other people. No new tags: everything from Chapters 1–11, put together. The first project is guided; the others are briefs, like real work.
+
+**What you will learn in this chapter:**
+
+| HTML idea | You'll be able to | Lab |
+|---|---|---|
+| plan before you type | turn an idea into a page structure | 12.1 |
+| check your own page | find mistakes like a reviewer | 12.2 |
+| the guided homepage | build Kavi's page from the plan | 12.3 |
+| build from briefs | portfolio, signup form, news page, report, rescue, capstone | 12.4 |
+
+### Lab 12.1 — Plan Before You Type
 
 Professionals sketch the page as boxes before writing a single tag:
 
@@ -1348,7 +1797,7 @@ Professionals sketch the page as boxes before writing a single tag:
 > [!tip]
 > This plan is also exactly what you'd give an AI tool. If you can plan it, you can check what the AI gives back, and fix it when it's wrong.
 
-### Lab 8.2 — Check Your Own Page
+### Lab 12.2 — Check Your Own Page
 
 Before you call a page done, go through this list. It's the same list a senior developer uses in a code review:
 
@@ -1361,8 +1810,10 @@ Before you call a page done, go through this list. It's the same list a senior d
 | links say where they go | read only the links |
 | the right zone tags | header, nav, main, footer |
 | it validates | paste it into validator.w3.org |
+| head is complete | description, Open Graph, canonical (Chapter 8) |
+| it loads fast | `defer` scripts, lazy images with width and height (Chapter 9) |
 
-### Final Project — Kavi's Kadai Homepage
+### Lab 12.3 — Guided Project: Kavi's Kadai Homepage
 
 Build the page from the plan:
 - a `<header>` with the `<h1>` and a `<nav>` that links to `#menu` and `#order`
@@ -1388,9 +1839,37 @@ Build the page from the plan:
 </footer>
 ```
 
-> [!ivlothaan]
-> Header, nav, main, sections, lists, a table, an image, a form and a footer. That's a complete, real, accessible web page, and you wrote every line. Next stop: CSS, to make it beautiful.
-
 **→ Challenge: Kavi's Kadai Homepage**
+
+### Lab 12.4 — Build From a Brief
+
+Real work arrives as a **brief**, not as steps. From here the projects only say **what** the page needs; you choose every tag. The reviewer check is your senior developer.
+
+| Project | Level | Focus |
+|---|---|---|
+| Personal Portfolio | 3 | semantic structure and navigation |
+| Registration Form | 3 | forms, validation, accessibility |
+| News Article Page | 3 | semantics, metadata and SEO |
+| Sales Report Table | 3 | accessible data tables |
+| Accessibility Rescue | 4 | fixing a deliberately broken page |
+| Capstone: Mani's Library | 4 | a full page from a client's words, no guidance |
+
+> [!tip]
+> Work like a professional: plan the boxes (12.1), build zone by zone, run the tests, read the reviewer's feedback, fix one thing at a time, and use MDN (developer.mozilla.org) whenever you're unsure. Looking things up is part of the job, not cheating.
+
+> [!ivlothaan]
+> If you can turn a client's brief into a valid, accessible, findable, fast page, and explain why you chose each tag, you know HTML. Next stop: CSS, to make it beautiful.
+
+**→ Challenge: Project: Personal Portfolio**
+
+**→ Challenge: Project: Registration Form**
+
+**→ Challenge: Project: News Article Page**
+
+**→ Challenge: Project: Sales Report Table**
+
+**→ Challenge: Project: Accessibility Rescue**
+
+**→ Challenge: Capstone: Mani's Library Website**
 
 **→ Challenge: Review: The AI-Written Page**

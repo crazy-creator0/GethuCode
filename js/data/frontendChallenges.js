@@ -259,7 +259,7 @@ export const FRONTEND_CHALLENGES = [
     explanation: 'Each fix uses the right tag or attribute: `lang` for the voice, `alt` for the image, a connected `label`, a real `<button>` that works with a keyboard, and link text that makes sense on its own.'
   },
   {
-    id: 'html-c7-share', track: 'html', type: 'html-code', difficulty: 'easy', concepts: ['meta description', 'Open Graph', 'favicon'],
+    id: 'html-c8-share', track: 'html', type: 'html-code', difficulty: 'easy', concepts: ['meta description', 'Open Graph', 'favicon'],
     title: 'Share Card',
     whyMatters: 'When your link is shared on WhatsApp or found on Google, these few lines decide whether people click.',
     prompt: 'Make Kavi\'s link look good when shared. In the `<head>` add:\n- a `meta` description\n- `og:title` and `og:description` meta tags\n- a favicon `link` with `rel="icon"`',
@@ -274,7 +274,137 @@ export const FRONTEND_CHALLENGES = [
     explanation: 'Google shows the description under your link. WhatsApp, LinkedIn and others build their preview card from the og: tags. The icon shows on the browser tab.'
   },
   {
-    id: 'html-c8-project', track: 'html', type: 'html-code', difficulty: 'hard', concepts: ['semantic HTML', 'lists', 'tables', 'forms', 'links', 'images'],
+    id: 'html-c8-seo', track: 'html', type: 'html-code', difficulty: 'medium', concepts: ['title', 'canonical', 'JSON-LD', 'SEO'],
+    title: 'Search-Ready Head',
+    whyMatters: 'These tags decide whether a small business shows up when someone nearby searches.',
+    prompt: 'Make Kavi\'s page ready for Google. In the `<head>`:\n- a viewport meta tag and a `<title>` that contains `Chennai`\n- a `meta` description\n- a canonical link to `https://kavi.in/`\n- a JSON-LD `<script type="application/ld+json">` whose `@type` is a business type (for example `CafeOrCoffeeShop`) and that has a `"name"`',
+    starterCode: '<!DOCTYPE html>\n<html lang="en">\n<head>\n  <meta charset="UTF-8">\n  <title>Home</title>\n</head>\n<body>\n  <h1>Kavi Tea Kadai</h1>\n  <p>Masala tea near Chennai Central.</p>\n</body>\n</html>',
+    solutionCode: '<!DOCTYPE html>\n<html lang="en">\n<head>\n  <meta charset="UTF-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1">\n  <title>Kavi Tea Kadai – Masala Tea at Chennai Central</title>\n  <meta name="description" content="Fresh ginger tea 50 m from Chennai Central. Open 6 AM to 10 PM.">\n  <link rel="canonical" href="https://kavi.in/">\n  <script type="application/ld+json">\n  {\n    "@context": "https://schema.org",\n    "@type": "CafeOrCoffeeShop",\n    "name": "Kavi Tea Kadai",\n    "telephone": "+91-98000-00000"\n  }\n  </script>\n</head>\n<body>\n  <h1>Kavi Tea Kadai</h1>\n  <p>Masala tea near Chennai Central.</p>\n</body>\n</html>',
+    testCases: [
+      T('Viewport and a descriptive title', [{ type: 'exists', selector: 'meta[name="viewport"]' }, { type: 'text', selector: 'title', value: 'Chennai' }]),
+      T('A description for the search result', [{ type: 'attr', selector: 'meta[name="description"]', attr: 'content' }]),
+      T('A canonical URL', [{ type: 'attr', selector: 'link[rel="canonical"]', attr: 'href', value: 'https://kavi.in/' }]),
+      T('JSON-LD with a business type and a name', [{ type: 'exists', selector: 'script[type="application/ld+json"]' }, { type: 'text', selector: 'script[type="application/ld+json"]', value: '"@type"' }, { type: 'text', selector: 'script[type="application/ld+json"]', value: '"name"' }])
+    ],
+    hints: ['`<link rel="canonical" href="https://kavi.in/">`', 'JSON-LD: `<script type="application/ld+json">{ "@context": "https://schema.org", "@type": "CafeOrCoffeeShop", "name": "..." }</script>`'],
+    explanation: 'The title and description form the search result, canonical says which URL is the real one, and JSON-LD gives Google facts it can show (name, phone, hours).'
+  },
+  {
+    id: 'html-kc-c8-robots', track: 'html', type: 'mcq', difficulty: 'medium', concepts: ['robots', 'noindex'],
+    title: 'Predict: The Vanishing Site',
+    whyMatters: 'One forgotten tag can remove a business from Google. Knowing it saves a launch.',
+    prompt: 'Kavi\'s live homepage has this in its head. A month later, what happens in Google?',
+    code: ['<meta name="robots" content="noindex">'],
+    options: [
+      { text: 'The page drops out of search results', correct: true },
+      { text: 'Nothing: robots tags are only for test servers', correct: false },
+      { text: 'The page ranks higher because it is private', correct: false },
+      { text: 'Google shows the page without a description', correct: false }
+    ],
+    hints: ['noindex = "don\'t list me".'],
+    explanation: 'noindex tells search engines not to show the page. It is meant for thank-you pages and test sites; left on a live page, the page disappears from search.'
+  },
+  {
+    id: 'html-c9-fast', track: 'html', type: 'html-code', difficulty: 'medium', concepts: ['defer', 'async', 'preconnect', 'lazy loading'],
+    title: 'Make It Load Fast',
+    whyMatters: 'On slow phone networks, these attributes are the difference between a page that shows and a page people leave.',
+    prompt: 'Speed up the page without removing anything:\n- `app.js` must not block: use `defer`\n- `analytics.js` is independent: use `async`\n- add a `preconnect` to `https://fonts.gstatic.com`\n- the **top** photo stays eager (no lazy), the **lower** photo gets `loading="lazy"`\n- both images keep a `width` and `height`',
+    starterCode: '<!DOCTYPE html>\n<html lang="en">\n<head>\n  <meta charset="UTF-8">\n  <title>Kavi Tea Kadai</title>\n  <script src="app.js"></script>\n  <script src="analytics.js"></script>\n</head>\n<body>\n  <h1>Kavi Tea Kadai</h1>\n  <img src="hero.webp" alt="Kavi pouring tea">\n  <p>Scroll down for snacks...</p>\n  <img src="vada.webp" alt="Crispy medu vada">\n</body>\n</html>',
+    solutionCode: '<!DOCTYPE html>\n<html lang="en">\n<head>\n  <meta charset="UTF-8">\n  <title>Kavi Tea Kadai</title>\n  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n  <script src="app.js" defer></script>\n  <script src="analytics.js" async></script>\n</head>\n<body>\n  <h1>Kavi Tea Kadai</h1>\n  <img src="hero.webp" alt="Kavi pouring tea" width="1200" height="600" fetchpriority="high">\n  <p>Scroll down for snacks...</p>\n  <img src="vada.webp" alt="Crispy medu vada" width="400" height="300" loading="lazy">\n</body>\n</html>',
+    testCases: [
+      T('app.js is deferred', [{ type: 'exists', selector: 'script[src="app.js"][defer]' }]),
+      T('analytics.js is async', [{ type: 'exists', selector: 'script[src="analytics.js"][async]' }]),
+      T('A preconnect to the font server', [{ type: 'attr', selector: 'link[rel="preconnect"]', attr: 'href', value: 'fonts.gstatic.com' }]),
+      T('The top photo loads right away, the lower one lazily', [{ type: 'missing', selector: 'img[src="hero.webp"][loading="lazy"]' }, { type: 'exists', selector: 'img[src="vada.webp"][loading="lazy"]' }]),
+      T('Both images reserve their space', [{ type: 'count', selector: 'img[width][height]', min: 2 }])
+    ],
+    hints: ['`<script src="app.js" defer></script>`', 'Lazy-loading the top image makes it slower: only the lower one gets `loading="lazy"`.'],
+    explanation: 'defer and async stop scripts from blocking the page. preconnect starts the font server connection early. Lazy-load only what is below the fold, and width/height prevent the page from jumping.'
+  },
+  {
+    id: 'html-kc-c9-order', track: 'html', type: 'mcq', difficulty: 'hard', concepts: ['defer', 'async', 'script order'],
+    title: 'Predict: Which Script Runs First?',
+    whyMatters: '"Works on my machine, breaks on slow networks" is often a script-order bug.',
+    prompt: '`menu.js` uses a function from `lib.js`. Which head makes it work every time?',
+    options: [
+      { text: '<script src="lib.js" defer></script> then <script src="menu.js" defer></script>', correct: true },
+      { text: '<script src="lib.js" async></script> then <script src="menu.js" async></script>', correct: false },
+      { text: '<script src="menu.js" defer></script> then <script src="lib.js" defer></script>', correct: false },
+      { text: 'Any of these: scripts always run in the order written', correct: false }
+    ],
+    hints: ['async scripts run whenever they finish downloading.', 'defer keeps the written order.'],
+    explanation: 'defer scripts run in the order they appear, after the HTML is parsed. async scripts run as soon as they arrive, so a small menu.js could run before lib.js on some networks.'
+  },
+  {
+    id: 'html-c10-validate', track: 'html', type: 'html-code', difficulty: 'hard', concepts: ['validation', 'debugging', 'nesting'],
+    title: 'Fix the Validator Errors',
+    whyMatters: 'Reading validator and reviewer feedback, then fixing the first real problem, is how professionals debug HTML.',
+    prompt: 'This page has five problems a validator and a reviewer would report. Run the tests: the **Reviewer check** lists them with the reason and the lab to read. Fix them all while keeping the content:\n- the menu must be a proper list of 3 items\n- the photo needs a description\n- ids must be unique\n- the heading levels must not skip',
+    starterCode: '<h1>Kavi Tea Kadai</h1>\n<h3 id="menu">Menu</h3>\n<ul>\n  <p>Masala tea</p>\n  <li>Filter coffee</li>\n</ul>\n<li>Medu vada</li>\n<img src="kadai.jpg">\n<h2 id="menu">Visit us</h2>\n<p>Chennai Central</p>',
+    solutionCode: '<h1>Kavi Tea Kadai</h1>\n<h2 id="menu">Menu</h2>\n<ul>\n  <li>Masala tea</li>\n  <li>Filter coffee</li>\n  <li>Medu vada</li>\n</ul>\n<img src="kadai.jpg" alt="The kadai counter">\n<h2 id="visit">Visit us</h2>\n<p>Chennai Central</p>',
+    testCases: [
+      T('The menu is one list of 3 items', [{ type: 'count', selector: 'ul > li', min: 3 }, { type: 'text', selector: 'ul > li', value: 'Medu vada' }]),
+      T('The content is all still there', [{ type: 'text', selector: 'body', value: 'Masala tea' }, { type: 'text', selector: 'body', value: 'Visit us' }, { type: 'exists', selector: 'img[src="kadai.jpg"]' }])
+    ],
+    hints: ['Start with the Reviewer check: it lists each problem and why.', 'Fix one problem, run the tests again. That\'s the professional loop.'],
+    explanation: 'A list holds only li elements, every li needs a list, images need alt, ids must be unique and headings go h1 → h2 without skipping. The validator and the reviewer check catch all five.'
+  },
+  {
+    id: 'html-kc-c10-div', track: 'html', type: 'mcq', difficulty: 'hard', concepts: ['parsing', 'error recovery', 'tables'],
+    title: 'Predict: Where Does the Div Go?',
+    whyMatters: 'Knowing the browser\'s repair rules lets you explain "impossible" layout bugs in seconds.',
+    prompt: 'Where does the browser put the text "Today\'s prices"?',
+    code: ['<table>', '  <div>Today\'s prices</div>', '  <tr><td>Tea</td><td>₹12</td></tr>', '</table>'],
+    options: [
+      { text: 'Above the table: a div is not allowed inside a table, so it is moved out', correct: true },
+      { text: 'In the first row of the table', correct: false },
+      { text: 'It is deleted', correct: false },
+      { text: 'Below the table', correct: false }
+    ],
+    hints: ['Tables only accept table parts (caption, thead, tr...) directly.'],
+    explanation: 'The parser "foster-parents" misplaced content in front of the table. Use a <caption> for a table title instead.'
+  },
+  {
+    id: 'html-kc-c10-review', track: 'html', type: 'mcq', difficulty: 'medium', concepts: ['DevTools', 'DOM', 'View Source'],
+    title: 'Review: View Source vs Inspect',
+    whyMatters: 'Choosing the right tool is half of debugging.',
+    prompt: 'A menu built by JavaScript doesn\'t show the vada. You want to see the HTML **as it exists right now** in the page. Which tool?',
+    options: [
+      { text: 'Inspect / Elements panel (F12): it shows the live DOM', correct: true },
+      { text: 'View Source (Ctrl+U): it shows the file from the server', correct: false },
+      { text: 'The W3C validator', correct: false },
+      { text: 'Re-download the HTML file', correct: false }
+    ],
+    hints: ['JavaScript changes the DOM, not the original file.'],
+    explanation: 'View Source shows the original file, before JavaScript ran. The Elements panel shows the live DOM, including everything scripts added or changed.'
+  },
+  {
+    id: 'html-c11-dialog', track: 'html', type: 'html-code', difficulty: 'medium', concepts: ['dialog', 'popover', 'template'],
+    title: 'Confirm Order Dialog',
+    whyMatters: 'Pop-ups built from native elements get keyboard support, Esc to close and focus handling for free.',
+    prompt: 'Add Kavi\'s pop-ups with native HTML:\n- a `<button>` that opens a `popover` with the id `offers` (use `popovertarget`)\n- a `<dialog id="confirm">` containing a `<form method="dialog">` with **Cancel** and **Confirm** buttons\n- a `<template id="card">` holding an `<article>` with an `<h3>`',
+    starterCode: '<h1>Kavi Tea Kadai</h1>\n<!-- offers popover -->\n\n<!-- confirm dialog -->\n\n<!-- card template -->\n',
+    solutionCode: '<h1>Kavi Tea Kadai</h1>\n<button type="button" popovertarget="offers">Offers</button>\n<div id="offers" popover>Buy 2 teas, get a vada free!</div>\n\n<dialog id="confirm">\n  <form method="dialog">\n    <p>Confirm your order?</p>\n    <button value="no">Cancel</button>\n    <button value="yes">Confirm</button>\n  </form>\n</dialog>\n\n<template id="card">\n  <article>\n    <h3></h3>\n  </article>\n</template>',
+    testCases: [
+      T('A button opens the offers popover', [{ type: 'exists', selector: 'button[popovertarget="offers"]' }, { type: 'exists', selector: '#offers[popover]' }]),
+      T('A confirm dialog with a dialog form', [{ type: 'exists', selector: 'dialog#confirm form[method="dialog"]' }, { type: 'count', selector: 'dialog#confirm button', min: 2 }, { type: 'text', selector: 'dialog#confirm', value: 'Confirm' }]),
+      T('A card template with an article and heading', [{ type: 'exists', selector: 'template#card' }, { type: 'source', value: '<h3' }])
+    ],
+    hints: ['`<button popovertarget="offers">` + `<div id="offers" popover>`', '`<dialog id="confirm"><form method="dialog"> ... </form></dialog>`'],
+    explanation: 'popovertarget opens the popover with no script. form method="dialog" closes the dialog when a button is pressed. template content stays hidden until JavaScript copies it.'
+  },
+  {
+    id: 'html-kc-c11-review', track: 'html', type: 'spot', difficulty: 'medium', concepts: ['custom elements'],
+    title: 'Review: The Custom Element Name',
+    whyMatters: 'Custom element rules are strict. Spotting the error saves a confusing "it just doesn\'t work".',
+    prompt: 'A teammate\'s component never appears. Click the line with the problem.',
+    code: ['<menu-list>', '  <teacard name="Masala tea"></teacard>', '</menu-list>', '<script>', '  customElements.define("teacard", class extends HTMLElement {});', '</script>'],
+    answerLine: 4,
+    hints: ['Custom element names have one required character.'],
+    explanation: 'Custom element names must contain a hyphen, so define("teacard") throws an error. Use "tea-card" (and <tea-card> in the HTML).'
+  },
+  {
+    id: 'html-c12-project', track: 'html', type: 'html-code', difficulty: 'hard', concepts: ['semantic HTML', 'lists', 'tables', 'forms', 'links', 'images'],
     title: 'Kavi\'s Kadai Homepage',
     whyMatters: 'A full page built by hand from a plan: the same thing you will later ask AI to do, and need to check.',
     prompt: 'Final project! Build Kavi\'s homepage:\n- `<header>` with the `<h1>` and a `<nav>` linking to `#menu` and `#order`\n- `<main>` with `<section id="menu">` (a list of 3+ items) and `<section id="order">` (a form with a labelled name input and a submit button)\n- a price `<table>` with `<th>` header cells\n- an image with real `alt` text\n- a `<footer>` with a `tel:` link',
@@ -290,6 +420,115 @@ export const FRONTEND_CHALLENGES = [
     ],
     hints: ['Work zone by zone: header, then main, then footer.', 'Copy patterns from the earlier exercises: the list, the table, the form.'],
     explanation: 'This page uses every idea from the track: zones with meaning, a list, a table with headers, an image with alt, a labelled form and links. It is structured, accessible and ready for CSS.'
+  },
+  {
+    id: 'html-c12-portfolio', track: 'html', type: 'html-code', difficulty: 'hard', concepts: ['semantic structure', 'navigation'], level: 'mastery',
+    title: 'Project: Personal Portfolio',
+    whyMatters: 'Your own portfolio is the first thing employers open. Build it from a spec, the way real tasks arrive.',
+    prompt: '**Spec.** A one-page portfolio for Divya:\n- header with her name as the page title and a nav linking to `#about`, `#projects` and `#contact`\n- an about section with a photo (described) and a short paragraph\n- a projects section with at least 2 projects, each one standing on its own with a title and a link\n- a contact section with an email link\n- a footer\n\nNo more hints: decide the tags yourself. The reviewer check will tell you if something isn\'t clean.',
+    starterCode: '<!-- Divya\'s portfolio -->\n',
+    solutionCode: '<header>\n  <h1>Divya R</h1>\n  <nav><ul><li><a href="#about">About</a></li><li><a href="#projects">Projects</a></li><li><a href="#contact">Contact</a></li></ul></nav>\n</header>\n<main>\n  <section id="about">\n    <h2>About</h2>\n    <img src="divya.jpg" alt="Divya smiling at her desk" width="200" height="200">\n    <p>I design and build small business websites.</p>\n  </section>\n  <section id="projects">\n    <h2>Projects</h2>\n    <article><h3>Kavi Tea Kadai</h3><p><a href="https://kavi.in">Visit the site</a></p></article>\n    <article><h3>Mani\'s Library</h3><p><a href="https://example.com">See the code</a></p></article>\n  </section>\n  <section id="contact">\n    <h2>Contact</h2>\n    <p><a href="mailto:divya@example.com">Email Divya</a></p>\n  </section>\n</main>\n<footer><p><small>&copy; 2026 Divya R</small></p></footer>',
+    testCases: [
+      T('Header with an h1 and a nav to the three sections', [{ type: 'exists', selector: 'header h1' }, { type: 'exists', selector: 'nav a[href="#about"]' }, { type: 'exists', selector: 'nav a[href="#projects"]' }, { type: 'exists', selector: 'nav a[href="#contact"]' }]),
+      T('The three sections exist inside main', [{ type: 'exists', selector: 'main #about' }, { type: 'exists', selector: 'main #projects' }, { type: 'exists', selector: 'main #contact' }]),
+      T('About has a described photo and text', [{ type: 'exists', selector: '#about img[alt]:not([alt=""])' }, { type: 'exists', selector: '#about p' }]),
+      T('2+ projects that stand on their own, each with a heading and link', [{ type: 'count', selector: '#projects article', min: 2 }, { type: 'count', selector: '#projects article :is(h2,h3,h4)', min: 2 }, { type: 'count', selector: '#projects article a[href]', min: 2 }]),
+      T('An email link and a footer', [{ type: 'exists', selector: '#contact a[href^="mailto:"]' }, { type: 'exists', selector: 'footer' }])
+    ],
+    hints: ['Sketch the boxes first (Lab 12.1), then write the zones.', 'Projects that make sense on their own are articles.'],
+    explanation: 'A portfolio is landmarks + sections with headings + articles for each project + real links. Clean structure is exactly what reviewers and recruiters notice.'
+  },
+  {
+    id: 'html-c12-register', track: 'html', type: 'html-code', difficulty: 'hard', concepts: ['forms', 'validation', 'accessibility'], level: 'mastery',
+    title: 'Project: Registration Form',
+    whyMatters: 'Signup forms are where accessibility and validation matter most, and where bugs cost real users.',
+    prompt: '**Spec.** A signup form for Kavi\'s loyalty card that posts to `/register`:\n- full name (required), email (required, a real email field), mobile (10 digits, phone keypad), date of birth\n- a password field that browsers recognise as a **new** password, at least 8 characters\n- a group of radio buttons "Favourite drink" (tea / coffee) with a group title\n- an "I agree to the terms" checkbox that must be ticked\n- a submit button\n\nEvery field must be labelled and sent with a name.',
+    starterCode: '<!-- Loyalty card signup -->\n',
+    solutionCode: '<form action="/register" method="post">\n  <label for="fn">Full name</label>\n  <input id="fn" name="name" required autocomplete="name">\n  <label for="em">Email</label>\n  <input id="em" name="email" type="email" required autocomplete="email">\n  <label for="mo">Mobile</label>\n  <input id="mo" name="mobile" type="tel" pattern="[0-9]{10}" inputmode="numeric" autocomplete="tel">\n  <label for="dob">Date of birth</label>\n  <input id="dob" name="dob" type="date">\n  <label for="pw">Password</label>\n  <input id="pw" name="password" type="password" minlength="8" required autocomplete="new-password">\n  <fieldset>\n    <legend>Favourite drink</legend>\n    <label><input type="radio" name="drink" value="tea"> Tea</label>\n    <label><input type="radio" name="drink" value="coffee"> Coffee</label>\n  </fieldset>\n  <label><input type="checkbox" name="terms" required> I agree to the terms</label>\n  <button type="submit">Register</button>\n</form>',
+    testCases: [
+      T('Posts to /register', [{ type: 'exists', selector: 'form[action="/register"][method="post" i]' }]),
+      T('Name and email are required, email is an email field', [{ type: 'exists', selector: 'input[type="email"][required]' }, { type: 'count', selector: 'input[required]', min: 3 }]),
+      T('Mobile: 10 digits with a phone keypad', [{ type: 'exists', selector: 'input[pattern*="10"]:is([type="tel"],[inputmode="numeric"],[inputmode="tel"])' }]),
+      T('A date of birth picker', [{ type: 'exists', selector: 'input[type="date"]' }]),
+      T('A new password, 8+ characters', [{ type: 'exists', selector: 'input[type="password"][autocomplete="new-password"][minlength="8"]' }]),
+      T('Drink choice is a titled radio group', [{ type: 'exists', selector: 'fieldset legend' }, { type: 'count', selector: 'fieldset input[type="radio"][name]', min: 2 }]),
+      T('Terms must be ticked, and every input has a name', [{ type: 'exists', selector: 'input[type="checkbox"][required]' }, { type: 'missing', selector: 'input:not([name]):not([type="submit"])' }])
+    ],
+    hints: ['Re-read Chapter 6: types, inputmode, autocomplete, fieldset.', 'The reviewer check catches any field without a label.'],
+    explanation: 'The right type and autocomplete values make the form fast on phones, required/pattern/minlength catch mistakes early, and labels plus a fieldset make it usable for everyone. The server still checks everything again.'
+  },
+  {
+    id: 'html-c12-news', track: 'html', type: 'html-code', difficulty: 'hard', concepts: ['article', 'metadata', 'SEO', 'time'], level: 'mastery',
+    title: 'Project: News Article Page',
+    whyMatters: 'News and blog pages live or die by search and sharing. This combines semantics with metadata.',
+    prompt: '**Spec.** A full page for the article "Chennai\'s best tea stalls":\n- a complete skeleton with language, charset, viewport and a title\n- a meta description and Open Graph title and image\n- JSON-LD with `"@type": "NewsArticle"` and a `"headline"`\n- the article itself: heading, author, a machine-readable publish date, at least 2 paragraphs, and a captioned photo\n- a related-links box beside the article',
+    starterCode: '<!DOCTYPE html>\n',
+    solutionCode: '<!DOCTYPE html>\n<html lang="en">\n<head>\n  <meta charset="UTF-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1">\n  <title>Chennai\'s best tea stalls – City Food News</title>\n  <meta name="description" content="Five tea stalls every Chennai visitor should try.">\n  <meta property="og:title" content="Chennai\'s best tea stalls">\n  <meta property="og:image" content="https://example.com/tea.jpg">\n  <script type="application/ld+json">{"@context":"https://schema.org","@type":"NewsArticle","headline":"Chennai\'s best tea stalls","datePublished":"2026-12-18"}</script>\n</head>\n<body>\n  <main>\n    <article>\n      <h1>Chennai\'s best tea stalls</h1>\n      <p>By <a href="/authors/divya">Divya</a> · <time datetime="2026-12-18">18 Dec 2026</time></p>\n      <figure>\n        <img src="tea.jpg" alt="A glass of masala tea on a steel counter" width="800" height="500">\n        <figcaption>Kavi\'s masala tea.</figcaption>\n      </figure>\n      <p>Chennai runs on tea and filter coffee.</p>\n      <p>Kavi Tea Kadai tops our list for its ginger tea.</p>\n    </article>\n    <aside>\n      <h2>Related</h2>\n      <ul><li><a href="/coffee">Best filter coffee</a></li></ul>\n    </aside>\n  </main>\n</body>\n</html>',
+    testCases: [
+      T('Complete skeleton', [{ type: 'attr', selector: 'html', attr: 'lang' }, { type: 'exists', selector: 'meta[charset]' }, { type: 'exists', selector: 'meta[name="viewport"]' }, { type: 'exists', selector: 'title' }]),
+      T('Description and Open Graph', [{ type: 'exists', selector: 'meta[name="description"][content]' }, { type: 'exists', selector: 'meta[property="og:title"]' }, { type: 'exists', selector: 'meta[property="og:image"]' }]),
+      T('NewsArticle structured data with a headline', [{ type: 'text', selector: 'script[type="application/ld+json"]', value: 'NewsArticle' }, { type: 'text', selector: 'script[type="application/ld+json"]', value: '"headline"' }]),
+      T('An article with heading, date and 2+ paragraphs', [{ type: 'exists', selector: 'article :is(h1,h2)' }, { type: 'exists', selector: 'article time[datetime]' }, { type: 'count', selector: 'article p', min: 2 }]),
+      T('A captioned photo', [{ type: 'exists', selector: 'article figure img[alt]' }, { type: 'exists', selector: 'article figure figcaption' }]),
+      T('A related box beside the article', [{ type: 'exists', selector: 'aside a[href]' }, { type: 'missing', selector: 'article aside' }])
+    ],
+    hints: ['Head first (Chapter 8), then the article (Chapters 2, 3, 5).'],
+    explanation: 'The head gets the page found and shared, JSON-LD tells Google it is news, and the article/time/figure/aside structure tells everyone what each part is.'
+  },
+  {
+    id: 'html-c12-report', track: 'html', type: 'html-code', difficulty: 'hard', concepts: ['tables', 'accessibility', 'data'], level: 'mastery',
+    title: 'Project: Sales Report Table',
+    whyMatters: 'Dashboards and reports are tables. Accessible, well-structured data tables are a real job skill.',
+    prompt: '**Spec.** Kavi\'s weekly sales report as one accessible table:\n- a caption\n- a header row: Day, Tea, Coffee, Snacks, Total (column headers)\n- 3+ data rows where the day is a **row** header\n- a summary row "Week total" in a table footer\n- no presentational attributes (style it with CSS if you like)',
+    starterCode: '<!-- Weekly sales report -->\n',
+    solutionCode: '<style>th, td { border: 1px solid #999; padding: 4px 8px; }</style>\n<table>\n  <caption>Kavi Tea Kadai – sales, week 51 (₹)</caption>\n  <thead>\n    <tr><th scope="col">Day</th><th scope="col">Tea</th><th scope="col">Coffee</th><th scope="col">Snacks</th><th scope="col">Total</th></tr>\n  </thead>\n  <tbody>\n    <tr><th scope="row">Mon</th><td>1200</td><td>800</td><td>600</td><td>2600</td></tr>\n    <tr><th scope="row">Tue</th><td>1100</td><td>900</td><td>500</td><td>2500</td></tr>\n    <tr><th scope="row">Wed</th><td>1300</td><td>700</td><td>650</td><td>2650</td></tr>\n  </tbody>\n  <tfoot>\n    <tr><th scope="row">Week total</th><td>3600</td><td>2400</td><td>1750</td><td>7750</td></tr>\n  </tfoot>\n</table>',
+    testCases: [
+      T('A caption', [{ type: 'exists', selector: 'table > caption' }]),
+      T('Five column headers', [{ type: 'count', selector: 'thead th[scope="col"]', min: 5 }]),
+      T('3+ rows with the day as a row header', [{ type: 'count', selector: 'tbody tr', min: 3 }, { type: 'count', selector: 'tbody th[scope="row"]', min: 3 }]),
+      T('A week total in the footer', [{ type: 'text', selector: 'tfoot', value: 'Week total' }])
+    ],
+    hints: ['Chapter 4.2 has every piece.'],
+    explanation: 'caption, thead/tbody/tfoot and scope on both column and row headers let a screen reader say "Wed, Coffee, 700". Borders come from CSS, not HTML.'
+  },
+  {
+    id: 'html-c12-a11y', track: 'html', type: 'html-code', difficulty: 'hard', concepts: ['accessibility', 'refactoring', 'debugging'], level: 'mastery',
+    title: 'Project: Accessibility Rescue',
+    whyMatters: 'Fixing an inaccessible site is a common real task, and the one where AI-written code most often fails.',
+    prompt: '**Spec.** This page has at least 8 accessibility problems. Fix them all without removing content. The reviewer check and these tests guide you, but find the problems yourself first.',
+    starterCode: '<html>\n<body>\n<div class="title">Kavi Tea Kadai</div>\n<img src="kadai.jpg">\n<h3>Order</h3>\n<p>Name</p>\n<input id="n">\n<input id="n" placeholder="Phone">\n<div onclick="send()">Send order</div>\n<a href="/menu">Click here</a>\n<button><img src="cart.svg"></button>\n</body>\n</html>',
+    solutionCode: '<html lang="en">\n<body>\n<header><h1>Kavi Tea Kadai</h1></header>\n<main>\n<img src="kadai.jpg" alt="The kadai counter">\n<h2>Order</h2>\n<form>\n<label for="n">Name</label>\n<input id="n" name="name">\n<label for="ph">Phone</label>\n<input id="ph" name="phone" type="tel" placeholder="9800000000">\n<button type="submit">Send order</button>\n</form>\n<a href="/menu">See the full menu</a>\n<button type="button" aria-label="View cart"><img src="cart.svg" alt=""></button>\n</main>\n</body>\n</html>',
+    testCases: [
+      T('The page language is set', [{ type: 'attr', selector: 'html', attr: 'lang' }]),
+      T('A real h1 page title in the header', [{ type: 'text', selector: 'h1', value: 'Kavi Tea Kadai' }]),
+      T('Content is in a main landmark', [{ type: 'exists', selector: 'main' }]),
+      T('Send order is a real button', [{ type: 'text', selector: 'button', value: 'Send order' }, { type: 'missing', selector: '[onclick]' }]),
+      T('The link says where it goes', [{ type: 'notText', selector: 'a', value: 'click here' }]),
+      T('The cart button has a name', [{ type: 'exists', selector: 'button[aria-label], button:has(img[alt]:not([alt=""]))' }])
+    ],
+    hints: ['Use Mani\'s checklist (Lab 7.1) top to bottom.', 'The reviewer check also finds the duplicate id, the missing alt and the unlabelled fields.'],
+    explanation: 'lang, a real h1, landmarks, alt text, connected labels, unique ids, a real button, meaningful link text and a named icon button: the whole checklist, applied to real broken code.'
+  },
+  {
+    id: 'html-c12-capstone', track: 'html', type: 'html-code', difficulty: 'hard', concepts: ['everything'], level: 'mastery',
+    title: 'Capstone: Mani\'s Library Website',
+    whyMatters: 'The final test: a complete page from a client\'s brief, with no step-by-step guidance. This is what a real HTML task looks like.',
+    prompt: '**Client brief from Mani:** "I\'m opening a small community library near the kadai. I need one page with: the library name and a menu to the sections; opening hours in a table (Mon–Sun); a list of 3 new books, each with cover picture, title, author and a short note; a short welcome video with subtitles; a membership form (name, phone, email, preferred language from a list) that sends to /join; an FAQ that opens and closes; and our address and phone at the bottom. It must work with my screen reader, show nicely when shared on WhatsApp, and load fast on phones."\n\nYou decide every tag. Passing all tests **and** the reviewer check completes the HTML track.',
+    starterCode: '<!DOCTYPE html>\n',
+    solutionCode: '<!DOCTYPE html>\n<html lang="en">\n<head>\n  <meta charset="UTF-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1">\n  <title>Mani\'s Community Library, Chennai Central</title>\n  <meta name="description" content="A free community library near Chennai Central.">\n  <meta property="og:title" content="Mani\'s Community Library">\n  <meta property="og:image" content="https://example.com/library.jpg">\n</head>\n<body>\n<header>\n  <h1>Mani\'s Community Library</h1>\n  <nav><ul><li><a href="#hours">Hours</a></li><li><a href="#books">New books</a></li><li><a href="#join">Join</a></li><li><a href="#faq">FAQ</a></li></ul></nav>\n</header>\n<main>\n  <section id="hours">\n    <h2>Opening hours</h2>\n    <table>\n      <caption>Opening hours</caption>\n      <thead><tr><th scope="col">Day</th><th scope="col">Hours</th></tr></thead>\n      <tbody>\n        <tr><th scope="row">Mon–Fri</th><td>9 AM – 7 PM</td></tr>\n        <tr><th scope="row">Sat–Sun</th><td>10 AM – 2 PM</td></tr>\n      </tbody>\n    </table>\n  </section>\n  <section id="books">\n    <h2>New books</h2>\n    <article><img src="b1.jpg" alt="Cover of Ponniyin Selvan" width="120" height="180" loading="lazy"><h3>Ponniyin Selvan</h3><p>Kalki · A historical epic.</p></article>\n    <article><img src="b2.jpg" alt="Cover of Wings of Fire" width="120" height="180" loading="lazy"><h3>Wings of Fire</h3><p>A. P. J. Abdul Kalam · An autobiography.</p></article>\n    <article><img src="b3.jpg" alt="Cover of Sapiens" width="120" height="180" loading="lazy"><h3>Sapiens</h3><p>Yuval Noah Harari · A short history of humankind.</p></article>\n  </section>\n  <section>\n    <h2>Welcome</h2>\n    <video controls width="320" preload="metadata"><source src="welcome.mp4" type="video/mp4"><track kind="captions" src="welcome.en.vtt" srclang="en" label="English" default></video>\n  </section>\n  <section id="join">\n    <h2>Become a member</h2>\n    <form action="/join" method="post">\n      <label for="jn">Name</label><input id="jn" name="name" required autocomplete="name">\n      <label for="jp">Phone</label><input id="jp" name="phone" type="tel" autocomplete="tel">\n      <label for="je">Email</label><input id="je" name="email" type="email" autocomplete="email">\n      <label for="jl">Preferred language</label><select id="jl" name="language"><option>Tamil</option><option>English</option></select>\n      <button type="submit">Join</button>\n    </form>\n  </section>\n  <section id="faq">\n    <h2>FAQ</h2>\n    <details><summary>Is membership free?</summary><p>Yes.</p></details>\n  </section>\n</main>\n<footer>\n  <address>Near Chennai Central · <a href="tel:+919800000001">+91 98000 00001</a></address>\n</footer>\n</body>\n</html>',
+    testCases: [
+      T('A complete, shareable head', [{ type: 'attr', selector: 'html', attr: 'lang' }, { type: 'exists', selector: 'meta[name="viewport"]' }, { type: 'exists', selector: 'meta[name="description"]' }, { type: 'exists', selector: 'meta[property^="og:"]' }]),
+      T('Header with the name and a nav to the sections', [{ type: 'exists', selector: 'header h1' }, { type: 'count', selector: 'nav a[href^="#"]', min: 3 }]),
+      T('Opening hours as an accessible table', [{ type: 'exists', selector: 'table caption' }, { type: 'exists', selector: 'table th[scope]' }]),
+      T('3 new books, each a described cover, title and note', [{ type: 'count', selector: 'article', min: 3 }, { type: 'count', selector: 'article img[alt]:not([alt=""])', min: 3 }, { type: 'count', selector: 'article :is(h2,h3,h4)', min: 3 }]),
+      T('A video with subtitles', [{ type: 'exists', selector: 'video[controls] track[kind="captions"], video[controls] track[kind="subtitles"]' }]),
+      T('A membership form to /join with the four fields', [{ type: 'exists', selector: 'form[action="/join"]' }, { type: 'exists', selector: 'form input[type="tel"]' }, { type: 'exists', selector: 'form input[type="email"]' }, { type: 'exists', selector: 'form select' }]),
+      T('An FAQ that opens and closes', [{ type: 'exists', selector: 'details > summary' }]),
+      T('Address and phone in the footer', [{ type: 'exists', selector: 'footer a[href^="tel:"]' }]),
+      T('Loads fast: images reserve their space', [{ type: 'missing', selector: 'img:not([width])' }])
+    ],
+    hints: ['Plan the boxes first. Then go chapter by chapter: head (8), zones (5), table (4), books (3), video (3), form (6), FAQ (7).'],
+    explanation: 'Every chapter in one page: a findable head, landmarks, an accessible table, articles with described images, captioned video, a labelled form, a native FAQ and contact details. You can now take an HTML brief from a real client.'
   },
   // ── HTML knowledge checks: predict the output / review the code (one pair per chapter) ──
   {
@@ -467,7 +706,7 @@ export const FRONTEND_CHALLENGES = [
     explanation: 'The div only looks like a button. It can\'t be focused with Tab or pressed with Enter/Space unless you add all of that yourself. Use <button type="button">Place order</button>.'
   },
   {
-    id: 'html-kc-c8-review', track: 'html', type: 'spot', difficulty: 'hard', concepts: ['code review', 'skeleton'],
+    id: 'html-kc-c12-review', track: 'html', type: 'spot', difficulty: 'hard', concepts: ['code review', 'skeleton'],
     title: 'Review: The AI-Written Page',
     whyMatters: 'AI tools write HTML that looks fine but misses basics. Checking the skeleton is the first review step.',
     prompt: 'An AI tool generated this page. It looks fine on a laptop but tiny on phones, and Tamil text shows as garbage. Click the line where the fix belongs.',

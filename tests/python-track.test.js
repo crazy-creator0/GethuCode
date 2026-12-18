@@ -143,3 +143,18 @@ describe('Frontend lessons', () => {
     }
   });
 });
+
+describe('HTML mastery score', () => {
+  it('needs the skills AND the capstone', async () => {
+    const { trackMastery } = await import('../js/render/mastery.js');
+    const { FRONTEND_CHALLENGES } = await import('../js/data/frontendChallenges.js');
+    const html = FRONTEND_CHALLENGES.filter(c => c.track === 'html');
+    expect(trackMastery(html, () => false, 'html-c12-capstone').overall).toBe(0);
+    const all = trackMastery(html, () => true, 'html-c12-capstone');
+    expect(all.overall).toBe(100);
+    expect(all.mastered).toBe(true);
+    const noCap = trackMastery(html, id => id !== 'html-c12-capstone', 'html-c12-capstone');
+    expect(noCap.mastered).toBe(false);
+    expect(all.skills.length).toBe(7);
+  });
+});

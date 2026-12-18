@@ -54,7 +54,7 @@ export const HTML_DEMOS = {
     S('<label for="email">Email</label>\n<input id="email">', '✓ A connected label. Click it and the cursor jumps to the box.'),
     S('<details>\n  <summary>Do you deliver?</summary>\n  <p>Yes, within 1 km.</p>\n</details>', 'details + summary: an open/close box with no JavaScript. (Click it in a real page.)')
   ] },
-  8: { title: 'The homepage, from plan to page', steps: [
+  12: { title: 'The homepage, from plan to page', steps: [
     S('<header>\n  <h1>Kavi Tea Kadai</h1>\n  <nav><a href="#menu">Menu</a> | <a href="#order">Order</a></nav>\n</header>', 'Plan step 1: the header with the title and menu.'),
     S('<main>\n  <section id="menu">\n    <h2>Menu</h2>\n    <ul><li>Masala tea</li><li>Filter coffee</li><li>Vada</li></ul>\n  </section>', 'Plan step 2: the menu section with a list.'),
     S('  <section id="order">\n    <h2>Order</h2>\n    <form><label for="n">Name</label> <input id="n"> <button>Order</button></form>\n  </section>\n</main>', 'Plan step 3: the order section with a form.'),

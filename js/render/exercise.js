@@ -5,7 +5,8 @@ function escHtml(s) {
 
 /** HTML and CSS chapter names, used as group headings on the track page. */
 export const HTML_CHAPTERS = {
-  1: 'What Is HTML?', 2: 'Text', 3: 'Links & Images', 4: 'Tables', 5: 'Page Layout', 6: 'Forms', 7: 'Good Habits', 8: 'Project'
+  1: 'What Is HTML?', 2: 'Text', 3: 'Links, Images & Media', 4: 'Tables', 5: 'Semantic Layout', 6: 'Forms', 7: 'Accessibility', 8: 'SEO & Metadata',
+  9: 'Performance', 10: 'Browsers & Debugging', 11: 'Modern HTML', 12: 'Projects'
 };
 
 export const CSS_CHAPTERS = {

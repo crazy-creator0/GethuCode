@@ -11,6 +11,7 @@ import { renderCapstone } from './capstone.js';
 import { renderLesson, buildPythonPreview } from './reader.js';
 import { renderChallenge } from './challenge.js';
 import { chapterTitle, chapterOf, exerciseCardHtml } from './exercise.js';
+import { trackMastery, masteryCardHtml } from './mastery.js';
 import { openCodeLab, isCodeLabComplete } from './codelab.js';
 import { renderApp } from './layout.js';
 
@@ -325,6 +326,13 @@ function renderTrackOverview(track, chs) {
   if (isUniversal && langPref && chs.length > 0 && chs[0].lang) {
     var lm = langMeta(langPref);
     langNote = '<span class="ch-lang-badge" style="background:' + lm.color + ';font-size:10px;padding:2px 8px;">' + escHtml(lm.label) + '-specific</span>';
+  }
+
+  // ── Mastery score (HTML): skill-weighted, needs the capstone too
+  if (track.id === 'html') {
+    const mWrap = document.createElement('div');
+    mWrap.innerHTML = masteryCardHtml(trackMastery(chs, function (id) { return !!(STATE.progress[id] && STATE.progress[id].pass); }, 'html-c12-capstone'));
+    div.appendChild(mWrap.firstChild);
   }
 
   // ── Challenge list
