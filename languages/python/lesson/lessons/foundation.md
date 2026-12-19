@@ -60,7 +60,7 @@ print("Ready!")
 > [!story]
 > Kavi does not want to explain the tea recipe again and again to every new helper. So Kavi writes it once on a card: "Give me a name, I give back a greeting." Anyone can use the card.
 
-In Python, the recipe card is a **function**. You write it once with `def`, and `return` hands back the result. Every challenge in this course asks you to fill in a recipe card like this:
+In Python, the recipe card is a **function**. You write it once with `def`, and `return` hands back the result. Many coding challenges ask you to fill in a recipe card like this:
 
 ```python
 def greet(name):
@@ -93,7 +93,7 @@ Press ▶ Run and watch: Python first **remembers** the card (line 1), skips the
 > [!story]
 > Kavi has jars on the shelf with labels: "sugar", "tea", "price". When the recipe says "add sugar", Kavi does not search. Kavi just picks the jar with that label.
 
-A variable is a label on a value. `=` means "put this in the jar with this label".
+A variable is a name referring to an object. `=` binds or rebinds that name; it does not copy the object.
 
 ```python
 item = "Masala Tea"
@@ -1590,11 +1590,86 @@ print(binary_search(prices, 7))
 > Binary search only works on a **sorted** list. On an unsorted list it gives wrong answers without any error.
 
 > [!ivlothaan]
-> Sorted list + "look in the middle, throw away half" = found in a few steps, even in a million items. You have now finished **Python Foundations**: values, decisions, loops, collections, generators, recursion and algorithms. Next stop: Core.
+> Sorted list + "look in the middle, throw away half" = found in a few steps, even in a million items. You now know the foundations of searching. Next, practise choosing efficient algorithms.
 
 **Mini-Lab:** Change `binary_search` to count how many guesses it took, and try it on `list(range(1000))`.
 
 **→ Challenge: Binary Search**
+
+---
+
+### Lab 4C.4 — Count work before optimizing
+
+Imagine checking whether an order number appears twice. A nested loop compares pairs; for n items it may do roughly n² comparisons. A set remembers previous values, so a single scan usually suffices.
+
+| Pattern | Time | Extra space |
+|---|---|---|
+| Compare every pair | O(n²) | O(1) |
+| Scan with a set | Average O(n) | O(n) |
+| Binary search in an already sorted list | O(log n) | O(1) for an iterative search |
+
+Big O describes growth as input size increases, not an exact stopwatch time. Hash-based lookups are average constant time, not a worst-case guarantee.
+
+```python
+def has_duplicate(items):
+    seen = set()
+    for item in items:
+        if item in seen:
+            return True
+        seen.add(item)
+    return False
+
+print(has_duplicate([1, 2, 3, 2]))  # True
+print(has_duplicate([]))           # False
+```
+
+Predict what happens for one item, two equal items, and an empty list before running it.
+
+**→ Challenge: Duplicate Order Detector**
+
+### Lab 4C.5 — Remember the complement
+
+To find two prices adding to a target, calculate the missing price before looking it up. A dictionary can remember each price's earlier index.
+
+```python
+def two_sum(items, target):
+    seen = {}
+    for j, value in enumerate(items):
+        missing = target - value
+        if missing in seen:
+            return [seen[missing], j]
+        if value not in seen:
+            seen[value] = j
+    return []
+
+print(two_sum([2, 7, 11, 15], 9))  # [0, 1]
+print(two_sum([3], 6))             # []
+```
+
+Check before storing so one item cannot be used twice. Retaining the first index gives a deterministic result when values repeat.
+
+**→ Challenge: Two Order Total**
+
+### Lab 4C.6 — Sliding window
+
+Kavi wants the busiest three consecutive hours. Instead of summing every group again, subtract the hour leaving the window and add the new hour.
+
+```python
+def max_window_total(values, k):
+    # Precondition: 1 <= k <= len(values)
+    total = sum(values[:k])
+    best = total
+    for i in range(k, len(values)):
+        total += values[i] - values[i-k]
+        best = max(best, total)
+    return best
+
+print(max_window_total([2, 1, 5, 1, 3, 2], 3))  # 9
+```
+
+Initialize best from the first window, not zero: all values may be negative. Time is O(n); the initial slice uses O(k) temporary space.
+
+**→ Challenge: Busiest Sales Window**
 
 ---
 
