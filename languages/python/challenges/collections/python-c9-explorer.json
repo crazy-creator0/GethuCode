@@ -22,14 +22,34 @@
         "notes: 27B",
         "todo: 12B"
       ],
-      "description": "simple directory"
+      "description": "simple directory",
+      "directoryFixture": {
+        "notes.txt": "aaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "todo.txt": "bbbbbbbbbbbb",
+        "ignored.csv": "skip"
+      }
     },
     {
       "input": [
         "test_data/empty"
       ],
       "expected": [],
-      "description": "empty directory"
+      "description": "empty directory",
+      "directoryFixture": {}
+    },
+    {
+      "input": [
+        "test_data/unicode"
+      ],
+      "directoryFixture": {
+        "z.txt": "é",
+        "a.txt": ""
+      },
+      "expected": [
+        "a: 0B",
+        "z: 2B"
+      ],
+      "description": "Sorted names and UTF-8 byte sizes"
     }
   ],
   "solutionCode": "from pathlib import Path\n\ndef explore(directory: str) -> list:\n    path = Path(directory)\n    files = []\n    for f in sorted(path.glob(\"*.txt\")):\n        name = f.stem\n        size = f.stat().st_size\n        files.append(f\"{name}: {size}B\")\n    return files",
