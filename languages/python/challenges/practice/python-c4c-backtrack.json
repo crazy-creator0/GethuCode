@@ -1,0 +1,52 @@
+{
+  "id": "python-c4c-backtrack",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "backtracking"
+  ],
+  "title": "Menu Combinations",
+  "whyMatters": "Practise selecting an algorithm for a clearly specified problem.",
+  "prompt": "Return all length-n strings of A and B in lexicographic order. Assume 0 <= n <= 6.",
+  "functionSignature": "def combinations(n):",
+  "starterCode": "def combinations(n):\n    pass",
+  "solutionCode": "def combinations(n):\n    result = []\n    def visit(path):\n        if len(path) == n:\n            result.append(path)\n            return\n        for ch in 'AB':\n            visit(path + ch)\n    visit('')\n    return result",
+  "testCases": [
+    {
+      "input": [
+        2
+      ],
+      "expected": [
+        "AA",
+        "AB",
+        "BA",
+        "BB"
+      ],
+      "description": "Case 1"
+    },
+    {
+      "input": [
+        0
+      ],
+      "expected": [
+        ""
+      ],
+      "description": "Case 2"
+    },
+    {
+      "input": [
+        1
+      ],
+      "expected": [
+        "A",
+        "B"
+      ],
+      "description": "Case 3"
+    }
+  ],
+  "hints": [
+    "Choose a character, recurse, then try the other choice."
+  ],
+  "explanation": "Choose a character, recurse, then try the other choice."
+}
