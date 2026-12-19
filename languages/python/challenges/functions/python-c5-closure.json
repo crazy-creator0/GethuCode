@@ -11,7 +11,7 @@
   ],
   "title": "Closure Counter",
   "whyMatters": "Closures are how functions carry state without classes. React hooks, Redux, and many Python decorators use this exact pattern.",
-  "prompt": "Write a function `make_counter(start=0)` that returns a closure \u2014 a function that each time it's called, increments and returns the current count starting from `start`. The returned function takes no arguments.",
+  "prompt": "Write a function `make_counter(start=0)` that returns a closure — a function that each time it's called, increments and returns the current count starting from `start`. The returned function takes no arguments.",
   "functionSignature": "def make_counter(start: int = 0):",
   "starterCode": "def make_counter(start: int = 0):\n    # Return a closure that increments and returns count\n    pass",
   "testCases": [
@@ -24,7 +24,12 @@
         2,
         3
       ],
-      "description": "counter from 0: 1,2,3"
+      "description": "counter from 0: 1,2,3",
+      "callResult": [
+        [],
+        [],
+        []
+      ]
     },
     {
       "input": [
@@ -36,7 +41,13 @@
         13,
         14
       ],
-      "description": "counter from 10: 11,12,13,14"
+      "description": "counter from 10: 11,12,13,14",
+      "callResult": [
+        [],
+        [],
+        [],
+        []
+      ]
     },
     {
       "input": [
@@ -46,7 +57,11 @@
         -2,
         -1
       ],
-      "description": "counter from -3: -2,-1"
+      "description": "counter from -3: -2,-1",
+      "callResult": [
+        [],
+        []
+      ]
     }
   ],
   "solutionCode": "def make_counter(start: int = 0):\n    count = start\n    def counter():\n        nonlocal count\n        count += 1\n        return count\n    return counter",
