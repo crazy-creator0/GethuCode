@@ -1420,6 +1420,74 @@ report = df.pivot_table(
 
 ---
 
+### Lab 28.4 — Window calculations and data quality
+
+A grouped rolling calculation must be ordered by time within each group. Validate dates and quantities before calculating totals.
+
+```python
+import pandas as pd
+sales = pd.DataFrame({
+    "shop": ["A", "A", "B", "A"],
+    "date": ["2026-01-02", "2026-01-01", "2026-01-01", "2026-01-03"],
+    "amount": [20, 10, 50, 30]
+})
+sales["date"] = pd.to_datetime(sales["date"], errors="raise")
+sales = sales.sort_values(["shop", "date"]).reset_index(drop=True)
+sales["rolling_total"] = sales.groupby("shop")["amount"].transform(
+    lambda s: s.rolling(2, min_periods=1).sum()
+)
+print(sales["rolling_total"].tolist())  # [10.0, 30.0, 50.0, 50.0]
+```
+
+This is a two-record window, not a two-calendar-day window. Duplicate dates need a tie-breaker or aggregation before time-based analysis.
+
+**Mini-Lab:** Add a second shop with three records and verify that no rolling total includes another shop.
+
+### Lab 28.5 — Reproducible Excel reporting (local Python)
+
+This exercise uses local Python with pandas, openpyxl and matplotlib installed. Browser execution may not support Excel export or opening generated files.
+
+```python
+import pandas as pd
+import matplotlib.pyplot as plt
+
+orders = pd.DataFrame({
+    "shop": ["A", "B", "A", "B"],
+    "amount": ["100", "bad", "250", "150"]
+})
+orders["amount"] = pd.to_numeric(orders["amount"], errors="coerce")
+rejected = orders[orders["amount"].isna()].copy()
+clean = orders.dropna(subset=["amount"]).copy()
+summary = clean.groupby("shop", as_index=False)["amount"].sum()
+assert len(clean) + len(rejected) == len(orders)
+assert summary["amount"].sum() == clean["amount"].sum()
+
+with pd.ExcelWriter("sales_report.xlsx", engine="openpyxl") as writer:
+    clean.to_excel(writer, sheet_name="Clean", index=False)
+    rejected.to_excel(writer, sheet_name="Rejected", index=False)
+    summary.to_excel(writer, sheet_name="Summary", index=False)
+
+ax = summary.plot.bar(x="shop", y="amount", legend=False)
+ax.set_ylabel("Sales amount")
+ax.figure.tight_layout()
+ax.figure.savefig("sales_chart.png")
+plt.close(ax.figure)
+```
+
+Expected summary: A = 350, B = 150; one rejected row. Run in a dedicated output directory. Preserve the original data and never silently replace invalid amounts with zero.
+
+### Lab 28.6 — Independent analytics capstone
+
+Build a report from two CSV files: orders (order_id, customer_id, date, amount) and customers (customer_id, region). Use synthetic data only.
+
+1. Validate unique order IDs, customer IDs, dates and numeric amounts; record rejected rows.
+2. Left-join valid orders to customers with validate="many_to_one"; explicitly flag unmatched customers.
+3. Calculate monthly revenue and revenue by region, retaining an explicit Unknown group.
+4. Reconcile totals against the cleaned orders and export a summary, rejection log and labelled chart.
+5. Test duplicate customer keys, missing regions, invalid amounts and empty input.
+
+**Assessment (20 points):** cleaning and rejection log (5), correct join and reconciliation (5), accurate aggregation (4), readable report (3), reproducible execution and edge-case tests (3). Use any correct implementation. Excel and chart export are local activities.
+
 ### Key Takeaways — Chapters 25–28
 
 - **Think in shapes and axes, not loops.** Every NumPy/pandas performance win in this unit came from replacing an explicit `for` loop with an operation that already knows how to walk the whole array.
