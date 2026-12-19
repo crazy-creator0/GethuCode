@@ -988,7 +988,7 @@ def test_canvas_invariant(word):
     assert len(lines[0]) == len(lines[1]) == len(lines[2])
 ```
 
-**→ Challenge: Test the Canvas**
+**Local project (Test the Canvas):** Save your Chapter 1 `ascii_canvas` implementation in `python_c1_project.py` and your tests in `test_canvas.py`. In a virtual environment, install `pytest` and `hypothesis` with `python -m pip install pytest hypothesis`, then run `python -m pytest -q`. Include empty input, ordinary words and the documented input domain. Deliberately break the renderer and confirm at least one test fails; restore it and rerun. Browser grading is not available for this project yet.
 
 ---
 # Ch 12 · Web APIs with FastAPI
@@ -1026,7 +1026,7 @@ def get_canvas(canvas_id: int):
 Run it with:
 
 ```bash
-pip install fastapi uvicorn --break-system-packages
+python -m pip install fastapi uvicorn
 uvicorn main:app --reload
 ```
 
