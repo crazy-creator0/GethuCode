@@ -4,10 +4,13 @@ import { isPlayableChallenge, DISABLED_CHALLENGES } from '../js/data/challengeHe
 import { TRACKS, LANGUAGES, COMING_SOON } from '../js/data/constants.js';
 
 describe('Python grading helpers', () => {
-  it('uses the last top-level def as the entry point', () => {
+  it('uses the last top-level def or a class constructor as the entry point', () => {
     expect(extractPythonFuncName('def greet(name: str) -> str:')).toBe('greet');
     expect(extractPythonFuncName('import asyncio\n\nasync def one(x): ...\nasync def run_all(xs): ...')).toBe('run_all');
-    expect(extractPythonFuncName('class Book:')).toBe('solution');
+    expect(extractPythonFuncName('class Book:')).toBe('Book');
+    expect(extractPythonFuncName('class Book:\n    def is_long(self): ...'.replace(/\n/g, '\n'))).toBe('Book');
+    expect(extractPythonFuncName('class Book:\n    def is_long(self): ...\ndef build_book(): ...'.replace(/\n/g, '\n'))).toBe('build_book');
+    expect(extractPythonFuncName('import math')).toBe('solution');
   });
 
   it('detects Python challenges by signature or track', () => {

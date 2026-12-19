@@ -151,7 +151,7 @@ const ALL_TRACKS = [
       why: 'Foundation gave you the language surface. Core gives you the architecture: functions that carry state (closures/decorators), objects that model your domain (OOP), a type system that catches bugs before runtime, robust error handling, and the testing discipline that separates hobby projects from production code.',
       connects: 'Your TypeScript interfaces become Python Protocols. Your try/catch becomes try/except. Your Jest tests become pytest fixtures.',
       leadsTo: 'Next, pick your branch (or do both): Data Science with NumPy and Pandas, or Web & APIs with FastAPI and Django.',
-      realWorld: 'Ch 5-11: every Python backend service — Django, FastAPI, Celery workers — is built on these exact patterns.'
+      realWorld: 'Ch 5-12: every Python backend service — Django, FastAPI, Celery workers — is built on these exact patterns.'
     }
   },
   {
@@ -173,7 +173,7 @@ const ALL_TRACKS = [
       why: 'You know the language and its architecture. Now you ship it: REST APIs with FastAPI, concurrent I/O with asyncio, real-time via WebSockets, hardened endpoints with JWT + input validation, Docker-packaged and CI/CD-deployed, then the same product rebuilt on Django so you understand both dominant Python web stacks.',
       connects: 'FastAPI Pydantic models extend Ch 7 type system. Django ORM extends Ch 10 SQLAlchemy patterns. Security chapter extends Ch 8 error handling.',
       leadsTo: 'With the web track plus a frontend framework, you can build and ship a full-stack product. Next: Polyglot, to carry these patterns into other languages.',
-      realWorld: 'Ch 12-24: Instagram (Django), Netflix (FastAPI microservices), Spotify (async workers), every modern Python SaaS backend.'
+      realWorld: 'Ch 13-24: Instagram (Django), Netflix (FastAPI microservices), Spotify (async workers), every modern Python SaaS backend.'
     }
   },
   {

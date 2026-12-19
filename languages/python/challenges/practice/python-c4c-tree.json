@@ -1,0 +1,69 @@
+{
+  "id": "python-c4c-tree",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "trees"
+  ],
+  "title": "Tree Preorder",
+  "whyMatters": "Practise selecting an algorithm for a clearly specified problem.",
+  "prompt": "A tree is None or [value, left, right]. Return values in root-left-right order.",
+  "functionSignature": "def preorder(tree):",
+  "starterCode": "def preorder(tree):\n    pass",
+  "solutionCode": "def preorder(tree):\n    if tree is None:\n        return []\n    return [tree[0]] + preorder(tree[1]) + preorder(tree[2])",
+  "testCases": [
+    {
+      "input": [
+        [
+          1,
+          [
+            2,
+            null,
+            null
+          ],
+          [
+            3,
+            null,
+            null
+          ]
+        ]
+      ],
+      "expected": [
+        1,
+        2,
+        3
+      ],
+      "description": "Case 1"
+    },
+    {
+      "input": [
+        null
+      ],
+      "expected": [],
+      "description": "Case 2"
+    },
+    {
+      "input": [
+        [
+          4,
+          null,
+          [
+            5,
+            null,
+            null
+          ]
+        ]
+      ],
+      "expected": [
+        4,
+        5
+      ],
+      "description": "Case 3"
+    }
+  ],
+  "hints": [
+    "Visit the root, then recursively visit its left and right subtrees."
+  ],
+  "explanation": "Visit the root, then recursively visit its left and right subtrees."
+}

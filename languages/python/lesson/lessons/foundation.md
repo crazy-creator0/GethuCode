@@ -60,7 +60,7 @@ print("Ready!")
 > [!story]
 > Kavi does not want to explain the tea recipe again and again to every new helper. So Kavi writes it once on a card: "Give me a name, I give back a greeting." Anyone can use the card.
 
-In Python, the recipe card is a **function**. You write it once with `def`, and `return` hands back the result. Every challenge in this course asks you to fill in a recipe card like this:
+In Python, the recipe card is a **function**. You write it once with `def`, and `return` hands back the result. Many coding challenges ask you to fill in a recipe card like this:
 
 ```python
 def greet(name):
@@ -93,7 +93,7 @@ Press ▶ Run and watch: Python first **remembers** the card (line 1), skips the
 > [!story]
 > Kavi has jars on the shelf with labels: "sugar", "tea", "price". When the recipe says "add sugar", Kavi does not search. Kavi just picks the jar with that label.
 
-A variable is a label on a value. `=` means "put this in the jar with this label".
+A variable is a name referring to an object. `=` binds or rebinds that name; it does not copy the object.
 
 ```python
 item = "Masala Tea"
@@ -1590,11 +1590,232 @@ print(binary_search(prices, 7))
 > Binary search only works on a **sorted** list. On an unsorted list it gives wrong answers without any error.
 
 > [!ivlothaan]
-> Sorted list + "look in the middle, throw away half" = found in a few steps, even in a million items. You have now finished **Python Foundations**: values, decisions, loops, collections, generators, recursion and algorithms. Next stop: Core.
+> Sorted list + "look in the middle, throw away half" = found in a few steps, even in a million items. You now know the foundations of searching. Next, practise choosing efficient algorithms.
 
 **Mini-Lab:** Change `binary_search` to count how many guesses it took, and try it on `list(range(1000))`.
 
 **→ Challenge: Binary Search**
+
+---
+
+### Lab 4C.4 — Count work before optimizing
+
+Imagine checking whether an order number appears twice. A nested loop compares pairs; for n items it may do roughly n² comparisons. A set remembers previous values, so a single scan usually suffices.
+
+| Pattern | Time | Extra space |
+|---|---|---|
+| Compare every pair | O(n²) | O(1) |
+| Scan with a set | Average O(n) | O(n) |
+| Binary search in an already sorted list | O(log n) | O(1) for an iterative search |
+
+Big O describes growth as input size increases, not an exact stopwatch time. Hash-based lookups are average constant time, not a worst-case guarantee.
+
+```python
+def has_duplicate(items):
+    seen = set()
+    for item in items:
+        if item in seen:
+            return True
+        seen.add(item)
+    return False
+
+print(has_duplicate([1, 2, 3, 2]))  # True
+print(has_duplicate([]))           # False
+```
+
+Predict what happens for one item, two equal items, and an empty list before running it.
+
+**→ Challenge: Duplicate Order Detector**
+
+### Lab 4C.5 — Remember the complement
+
+To find two prices adding to a target, calculate the missing price before looking it up. A dictionary can remember each price's earlier index.
+
+```python
+def two_sum(items, target):
+    seen = {}
+    for j, value in enumerate(items):
+        missing = target - value
+        if missing in seen:
+            return [seen[missing], j]
+        if value not in seen:
+            seen[value] = j
+    return []
+
+print(two_sum([2, 7, 11, 15], 9))  # [0, 1]
+print(two_sum([3], 6))             # []
+```
+
+Check before storing so one item cannot be used twice. Retaining the first index gives a deterministic result when values repeat.
+
+**→ Challenge: Two Order Total**
+
+### Lab 4C.6 — Sliding window
+
+Kavi wants the busiest three consecutive hours. Instead of summing every group again, subtract the hour leaving the window and add the new hour.
+
+```python
+def max_window_total(values, k):
+    # Precondition: 1 <= k <= len(values)
+    total = sum(values[:k])
+    best = total
+    for i in range(k, len(values)):
+        total += values[i] - values[i-k]
+        best = max(best, total)
+    return best
+
+print(max_window_total([2, 1, 5, 1, 3, 2], 3))  # 9
+```
+
+Initialize best from the first window, not zero: all values may be negative. Time is O(n); the initial slice uses O(k) temporary space.
+
+**→ Challenge: Busiest Sales Window**
+
+### Lab 4C.7 — Two pointers
+
+A sorted list lets us eliminate candidates from either end. If the sum is too small, move the left pointer; if too large, move the right pointer. Stop when they meet so one item is never reused.
+
+```python
+def sorted_pair(items, target):
+    left, right = 0, len(items) - 1
+    while left < right:
+        total = items[left] + items[right]
+        if total == target:
+            return True
+        if total < target:
+            left += 1
+        else:
+            right -= 1
+    return False
+
+print(sorted_pair([1, 3, 5, 8], 8))  # True
+```
+
+The scan takes O(n) time and O(1) extra space. Sorting beforehand would add its own cost.
+
+**→ Challenge: Sorted Pair Finder**
+
+### Lab 4C.8 — Prefix sums
+
+To answer many range-total queries, store cumulative totals starting at zero. For a range [left, right), subtract the prefix at left from the prefix at right.
+
+```python
+values = [2, 4, 6]
+prefix = [0]
+for value in values:
+    prefix.append(prefix[-1] + value)
+print(prefix)            # [0, 2, 6, 12]
+print(prefix[3] - prefix[1])  # 10
+```
+
+Building the prefix costs O(n) time and space; each valid query costs O(1). Equal endpoints describe an empty range.
+
+**→ Challenge: Sales Range Totals**
+
+### Lab 4C.9 — Heaps
+
+A min-heap keeps its smallest item at index zero. Unlike a sorted list, the remaining items are only partially ordered. Python's heapq module provides efficient insertion and removal.
+
+```python
+import heapq
+orders = [5, 2, 1, 2]
+heapq.heapify(orders)
+print(heapq.heappop(orders))  # 1
+print(heapq.nsmallest(2, orders))  # [2, 2]
+```
+
+Heap construction is O(n); individual push and pop operations are O(log n). For a small k, selecting k smallest items with a bounded heap avoids sorting everything.
+
+**→ Challenge: Smallest Orders**
+
+### Lab 4C.10 — Trees
+
+A binary tree has a value and up to two children. Here we represent each node as [value, left, right]; None means no child. Preorder visits root, left, then right.
+
+```python
+def preorder(tree):
+    if tree is None:
+        return []
+    return [tree[0]] + preorder(tree[1]) + preorder(tree[2])
+
+print(preorder([1, [2, None, None], [3, None, None]]))
+# [1, 2, 3]
+```
+
+Inorder visits left-root-right; postorder visits left-right-root. Each visits every node. This simple implementation copies intermediate lists; a shared output list avoids those copies.
+
+**→ Challenge: Tree Preorder**
+
+### Lab 4C.11 — Graphs: BFS and DFS
+
+A graph is a set of nodes connected by edges. An adjacency dictionary lists each node's neighbors. Breadth-first search (BFS) visits nodes in layers using a queue. Mark a node seen when enqueuing it to avoid duplicates and cycles.
+
+```python
+from collections import deque
+
+def reachable(graph, start):
+    queue = deque([start])
+    seen = {start}
+    result = []
+    while queue:
+        node = queue.popleft()
+        result.append(node)
+        for nxt in graph.get(node, []):
+            if nxt not in seen:
+                seen.add(nxt)
+                queue.append(nxt)
+    return result
+
+print(reachable({"a": ["b", "c"], "b": ["a", "d"]}, "a"))
+# ['a', 'b', 'c', 'd']
+```
+
+Depth-first search (DFS) instead explores one path before returning, using a stack or recursion. Both visit reachable nodes and edges in O(V + E) time with adjacency lists.
+
+**→ Challenge: Reachable Shops**
+
+### Lab 4C.12 — Backtracking
+
+Explore choices one at a time. A base case records a complete answer; after returning, the loop tries the next choice. Strings are immutable, so each recursive call has its own path.
+
+```python
+def combinations(n):
+    result = []
+    def visit(path):
+        if len(path) == n:
+            result.append(path)
+            return
+        for ch in "AB":
+            visit(path + ch)
+    visit("")
+    return result
+
+print(combinations(2))  # ['AA', 'AB', 'BA', 'BB']
+```
+
+There are 2**n answers, so this is not a linear-time algorithm. With mutable paths, remember to undo each choice before trying another.
+
+**→ Challenge: Menu Combinations**
+
+### Lab 4C.13 — Dynamic programming
+
+Dynamic programming reuses answers to overlapping subproblems. To climb n stairs with steps of size one or two, the last move comes from n-1 or n-2. Start with one way to climb zero stairs and one way to climb one stair.
+
+```python
+def stair_count(n):
+    a, b = 1, 1
+    for _ in range(n):
+        a, b = b, a + b
+    return a
+
+print(stair_count(5))  # 8
+```
+
+This takes O(n) iterations and keeps two counters instead of recomputing the same recursive calls. Predict the answers for zero, one, and two stairs first.
+
+**→ Challenge: Stair Count**
+
+
 
 ---
 

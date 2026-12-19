@@ -12,7 +12,7 @@
   ],
   "title": "Robust Pipeline",
   "whyMatters": "Production pipelines must handle partial failures without losing data. ExceptionGroup (3.11+) collects all errors for batch processing. This pattern is used in ETL pipelines, message queues, and data validation systems.",
-  "prompt": "Build a batch processing pipeline:\n1. Define `class DataError(Exception)` as base, `class ParseError(DataError)`, `class ValidationError(DataError)`\n2. Function `process_one(item)` that:\n   - If item is empty string, raises `ParseError(\"Empty item\")`\n   - If item length > 10, raises `ValidationError(f\"Item too long: {item}\")`\n   - Otherwise returns `item.upper()`\n3. Function `process_batch(items)` that processes all items, collects errors, and:\n   - If any errors occurred, logs each error message (using a provided `log` function) and raises `ExceptionGroup(\"Batch processing failed\", errors)`\n   - Otherwise returns the list of results\n4. Function `safe_process(items)` that calls `process_batch` and returns either the results or an empty list if an ExceptionGroup was raised.",
+  "prompt": "Build a batch processing pipeline:\n1. Define `class DataError(Exception)` as base, `class ParseError(DataError)`, `class ValidationError(DataError)`\n2. Function `process_one(item)` that:\n   - If item is empty string, raises `ParseError(\"Empty item\")`\n   - If item length > 10, raises `ValidationError(f\"Item too long: {item}\")`\n   - Otherwise returns `item.upper()`\n3. Function `process_batch(items)` that processes all items, collects errors, and:\n   - If any errors occurred, logs each error message using `logging.warning` and raises `ExceptionGroup(\"Batch processing failed\", errors)`\n   - Otherwise returns the list of results\n4. Function `safe_process(items)` that calls `process_batch` and returns either the results or an empty list if an ExceptionGroup was raised.",
   "functionSignature": "class DataError(Exception): ...\nclass ParseError(DataError): ...\nclass ValidationError(DataError): ...\n\ndef process_one(item: str) -> str: ...\ndef process_batch(items: list[str]) -> list[str]: ...\ndef safe_process(items: list[str]) -> list[str]: ...",
   "starterCode": "class DataError(Exception):\n    pass\n\nclass ParseError(DataError):\n    pass\n\nclass ValidationError(DataError):\n    pass\n\ndef process_one(item: str) -> str:\n    pass\n\ndef process_batch(items: list[str]) -> list[str]:\n    pass\n\ndef safe_process(items: list[str]) -> list[str]:\n    pass",
   "testCases": [
@@ -38,11 +38,8 @@
           "ok"
         ]
       ],
-      "expected": [
-        "HI",
-        "OK"
-      ],
-      "description": "mixed with errors"
+      "expected": [],
+      "description": "Mixed batch fails atomically"
     },
     {
       "input": [
@@ -60,6 +57,17 @@
       ],
       "expected": [],
       "description": "empty batch"
+    },
+    {
+      "input": [
+        [
+          "1234567890"
+        ]
+      ],
+      "expected": [
+        "1234567890"
+      ],
+      "description": "Maximum accepted length"
     }
   ],
   "solutionCode": "class DataError(Exception):\n    pass\n\nclass ParseError(DataError):\n    pass\n\nclass ValidationError(DataError):\n    pass\n\ndef process_one(item: str) -> str:\n    if item == \"\":\n        raise ParseError(\"Empty item\")\n    if len(item) > 10:\n        raise ValidationError(f\"Item too long: {item}\")\n    return item.upper()\n\ndef process_batch(items: list[str]) -> list[str]:\n    results = []\n    errors = []\n    for item in items:\n        try:\n            results.append(process_one(item))\n        except (ParseError, ValidationError) as e:\n            import logging\n            logging.warning(f\"Processing failed: {e}\")\n            errors.append(e)\n    if errors:\n        raise ExceptionGroup(\"Batch processing failed\", errors)\n    return results\n\ndef safe_process(items: list[str]) -> list[str]:\n    try:\n        return process_batch(items)\n    except ExceptionGroup:\n        return []",
@@ -69,5 +77,5 @@
     "ExceptionGroup is raised at the end if any errors occurred",
     "safe_process wraps process_batch and returns [] on ExceptionGroup"
   ],
-  "explanation": "Custom exceptions create a hierarchy: `DataError` \u2192 `ParseError` and `ValidationError`. `process_one` raises specific errors for different failure modes. `process_batch` collects partial results and partial errors \u2014 only raising `ExceptionGroup` at the end with all errors. This is the batch processing pattern: never fail on the first error, collect everything, report all failures at once."
+  "explanation": "Custom exceptions create a hierarchy: `DataError` → `ParseError` and `ValidationError`. `process_one` raises specific errors for different failure modes. `process_batch` collects partial results and partial errors — only raising `ExceptionGroup` at the end with all errors. This is the batch processing pattern: never fail on the first error, collect everything, report all failures at once."
 }

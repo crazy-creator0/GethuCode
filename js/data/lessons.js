@@ -24,9 +24,9 @@ export const LESSONS = [
   { id: 'foundation-exam', name: 'Senior-Level Capstone & Exam', desc: 'Prove Senior-Level Mastery with a Capstone Project', path: 'lessons/foundation-exam/tutorial.md' },
   // Python sub-tracks — each points to a focused split file
   { id: 'python-foundation', name: 'Python: Foundations', desc: 'First Light through Sorting & Algorithms (Ch 1–4C)', path: 'languages/python/lesson/lessons/foundation.md' },
-  { id: 'python-core', name: 'Python: Core', desc: 'Advanced Functions, OOP, Types, I/O, SQL & Testing (Ch 5–11)', path: 'languages/python/lesson/lessons/core.md' },
+  { id: 'python-core', name: 'Python: Core', desc: 'Advanced Functions, OOP, Types, I/O, SQL, Testing & FastAPI (Ch 5–12)', path: 'languages/python/lesson/lessons/core.md' },
   { id: 'python-extras', name: 'Python: Data Science', desc: 'NumPy & Pandas for data analysis (Ch 25–28)', path: 'languages/python/lesson/lessons/extras.md' },
-  { id: 'python-web', name: 'Python: Web & APIs', desc: 'FastAPI, Async, Security, DevOps, Fullstack & Django (Ch 12–24)', path: 'languages/python/lesson/lessons/web-apis.md' },
+  { id: 'python-web', name: 'Python: Web & APIs', desc: 'Async, Security, DevOps, Fullstack & Django (Ch 13–24)', path: 'languages/python/lesson/lessons/web-apis.md' },
   { id: 'python-polyglot', name: 'Python: Polyglot Patterns', desc: 'Same backend patterns in Python, JS, Java, Go and Rust (Ch 1–14)', path: 'languages/python/lesson/tutorial-polyglot.md' },
   { id: 'python-summarizer', name: 'Python: Animlab Summarizer', desc: 'Visual overview of Python track animations', path: 'languages/python/lesson/lessons/summarizer.md' },
 

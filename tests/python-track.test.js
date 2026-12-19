@@ -253,3 +253,47 @@ describe('TypeScript track', () => {
     });
   }, 60000);
 });
+
+
+describe('Python mastery challenge fixtures', () => {
+  const load = (path) => JSON.parse(fs.readFileSync('languages/python/challenges/' + path, 'utf8').replace(/^\uFEFF/, ''));
+  it('uses explicit callable-result calls for closure tests', () => {
+    const c = load('functions/python-c5-closure.json');
+    expect(c.testCases.every(t => t.callResult.length === t.expected.length && t.callResult.every(args => Array.isArray(args)))).toBe(true);
+  });
+  it('targets the decorated function', () => {
+    const c = load('functions/python-c5-decorator.json');
+    expect(c.functionSignature).toMatch(/^def square\(/);
+  });
+  it('includes isolated CSV fixtures and expected JSON content', () => {
+    const c = load('strings/python-c9-convert.json');
+    expect(c.testCases.length).toBeGreaterThanOrEqual(3);
+    c.testCases.forEach(t => {
+      expect(typeof t.csvFixture).toBe('string');
+      expect(t.expected.count).toBe(t.expected.rows.length);
+    });
+  });
+  it('links each new algorithm challenge exactly once in Foundations', () => {
+    const md = fs.readFileSync('languages/python/lesson/lessons/foundation.md', 'utf8');
+    for (const id of ['duplicate', 'twosum', 'window', 'pointers', 'prefix', 'heap', 'tree', 'graph', 'backtrack', 'dp']) {
+      const c = load('practice/python-c4c-' + id + '.json');
+      expect(c.track).toBe('python-pt1');
+      expect(c.testCases.length).toBeGreaterThanOrEqual(3);
+      expect(DISABLED_CHALLENGES.has(c.id)).toBe(false);
+      expect(md.split('**→ Challenge: ' + c.title + '**').length - 1).toBe(1);
+    }
+  });
+});
+
+describe('Python challenge inventory', () => {
+  it('preserves unique IDs and unambiguous titles within each track', () => {
+    const dir = 'languages/python/challenges/';
+    const all = fs.readdirSync(dir, { recursive: true }).filter(f => f.endsWith('.json'))
+      .map(f => JSON.parse(fs.readFileSync(dir + f, 'utf8').replace(/^\uFEFF/, '')));
+    expect(new Set(all.map(c => c.id)).size).toBe(all.length);
+    for (const trackId of ['python-pt1', 'python-pt2', 'python-pt3', 'python-pt4']) {
+      const list = all.filter(c => c.track === trackId && !DISABLED_CHALLENGES.has(c.id));
+      expect(new Set(list.map(c => c.title)).size, trackId).toBe(list.length);
+    }
+  });
+});

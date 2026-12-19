@@ -78,16 +78,26 @@ async def main():
 
 ### Animlab: Async Canvas Renderer
 
-Render multiple canvases concurrently using asyncio. TaskGroup for structured concurrency, Semaphore for rate limiting, to_thread for CPU-bound rendering, timeouts for slow operations.
+Render multiple canvases concurrently using asyncio. TaskGroup manages task lifetimes; Semaphore limits simultaneous work (not requests per second). The browser challenge uses cooperative async work. In local Python, `asyncio.to_thread` can offload blocking I/O; it does not generally speed up CPU-bound Python code.
 
 ```python
-async def render_gallery(words: list[str]) -> list[str]:
+import asyncio
+
+async def render_one(word, sem):
+    async with sem:
+        await asyncio.sleep(0)
+        return {"word": word, "canvas": f"[{word.upper()}]"}
+
+async def render_gallery(words: list[str]) -> list[dict]:
     sem = asyncio.Semaphore(3)
     async with asyncio.TaskGroup() as tg:
         tasks = [tg.create_task(render_one(word, sem)) for word in words]
+    return [task.result() for task in tasks]
 ```
 
 **→ Challenge: Async Canvas Renderer**
+
+While browser grading is pending, practise locally with Python 3.11 or newer: call `asyncio.run(render_gallery(["Hi", "Code"]))` and check that results retain input order. Also test an empty list and repeated words. For the challenge version, validate that the concurrency limit is positive.
 
 ---
 

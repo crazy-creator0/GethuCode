@@ -12,9 +12,9 @@
   ],
   "title": "Async Canvas Renderer",
   "whyMatters": "Production async patterns: structured concurrency with TaskGroup (3.11+), rate limiting with Semaphore, CPU-bound offloading with to_thread. This is the architecture used by web scrapers, API gateways, and real-time data processors.",
-  "prompt": "Build an async canvas renderer:\n1. `async render_one(word, semaphore)` \u2014 acquires semaphore, calls `render_canvas(word)` (sync function, simulate with `await asyncio.sleep(0.05)` then returns ASCII canvas), releases semaphore\n2. `async render_gallery(words, max_concurrent=3)` \u2014 uses `asyncio.TaskGroup` to render all words concurrently, limited by semaphore. Returns list of dicts `[{\"word\": word, \"canvas\": canvas}]` in input order.\n3. `render_canvas(word)` \u2014 sync function that builds a simple ASCII box (or just returns `f\"[{word.upper()}]\"` if you don't have ascii_canvas imported).\n\nUse `asyncio.to_thread` for the sync `render_canvas` call to avoid blocking the event loop.",
-  "functionSignature": "import asyncio\n\nasync def render_one(word: str, semaphore: asyncio.Semaphore) -> dict: ...\nasync def render_gallery(words: list[str], max_concurrent: int = 3) -> list[dict]: ...\ndef render_canvas(word: str) -> str: ...",
-  "starterCode": "import asyncio\n\nasync def render_one(word: str, semaphore: asyncio.Semaphore) -> dict:\n    pass\n\nasync def render_gallery(words: list[str], max_concurrent: int = 3) -> list[dict]:\n    pass\n\ndef render_canvas(word: str) -> str:\n    return f\"[{word.upper()}]\"",
+  "prompt": "Build an async canvas renderer using asyncio.TaskGroup and Semaphore. render_canvas(word) returns '[' + word.upper() + ']'. async render_one(word, semaphore) acquires the semaphore, awaits asyncio.sleep(0) to simulate nonblocking work and returns a dict with word and canvas. async render_gallery(words, max_concurrent=3) returns these dictionaries in input order; reject max_concurrent < 1 with ValueError. Browser Python does not support native thread pools; thread offloading is a separate local Python exercise.",
+  "functionSignature": "async def render_gallery(words: list[str], max_concurrent: int = 3) -> list[dict]:",
+  "starterCode": "import asyncio\n\ndef render_canvas(word):\n    return f'[{word.upper()}]'\n\nasync def render_one(word, semaphore):\n    pass\n\nasync def render_gallery(words, max_concurrent=3):\n    pass",
   "testCases": [
     {
       "input": [
@@ -26,9 +26,18 @@
         2
       ],
       "expected": [
-        "{\"word\": \"Hi\", \"canvas\": \"[HI]\"}",
-        "{\"word\": \"Python\", \"canvas\": \"[PYTHON]\"}",
-        "{\"word\": \"Code\", \"canvas\": \"[CODE]\"}"
+        {
+          "word": "Hi",
+          "canvas": "[HI]"
+        },
+        {
+          "word": "Python",
+          "canvas": "[PYTHON]"
+        },
+        {
+          "word": "Code",
+          "canvas": "[CODE]"
+        }
       ],
       "description": "3 words with concurrency 2"
     },
@@ -40,18 +49,54 @@
         1
       ],
       "expected": [
-        "{\"word\": \"One\", \"canvas\": \"[ONE]\"}"
+        {
+          "word": "One",
+          "canvas": "[ONE]"
+        }
       ],
       "description": "single word"
+    },
+    {
+      "input": [
+        [],
+        3
+      ],
+      "expected": [],
+      "description": "Empty gallery"
+    },
+    {
+      "input": [
+        [
+          "a",
+          "a",
+          "b"
+        ],
+        1
+      ],
+      "expected": [
+        {
+          "word": "a",
+          "canvas": "[A]"
+        },
+        {
+          "word": "a",
+          "canvas": "[A]"
+        },
+        {
+          "word": "b",
+          "canvas": "[B]"
+        }
+      ],
+      "description": "Preserve repeated words and input order"
     }
   ],
-  "solutionCode": "import asyncio\n\ndef render_canvas(word: str) -> str:\n    w = word.strip().upper()\n    width = len(w) + 6\n    top = \"\\u2554\" + \"=\" * (width - 2) + \"\\u2557\"\n    mid = \"\\u2551  \" + w + \"  \\u2551\"\n    bot = \"\\u255a\" + \"=\" * (width - 2) + \"\\u255d\"\n    return f\"{top}\\n{mid}\\n{bot}\"\n\nasync def render_one(word: str, semaphore: asyncio.Semaphore) -> dict:\n    async with semaphore:\n        canvas = await asyncio.to_thread(render_canvas, word)\n        return {\"word\": word, \"canvas\": canvas}\n\nasync def render_gallery(words: list[str], max_concurrent: int = 3) -> list[dict]:\n    semaphore = asyncio.Semaphore(max_concurrent)\n    results = []\n    async with asyncio.TaskGroup() as tg:\n        tasks = [tg.create_task(render_one(word, semaphore)) for word in words]\n    for t in tasks:\n        results.append(t.result())\n    return results",
+  "solutionCode": "import asyncio\n\ndef render_canvas(word: str) -> str:\n    return f'[{word.upper()}]'\n\nasync def render_one(word, semaphore):\n    async with semaphore:\n        await asyncio.sleep(0)\n        return {'word': word, 'canvas': render_canvas(word)}\n\nasync def render_gallery(words, max_concurrent=3):\n    if max_concurrent < 1:\n        raise ValueError('max_concurrent must be positive')\n    semaphore = asyncio.Semaphore(max_concurrent)\n    async with asyncio.TaskGroup() as tg:\n        tasks = [tg.create_task(render_one(word, semaphore)) for word in words]\n    return [task.result() for task in tasks]",
   "hints": [
     "asyncio.Semaphore(max_concurrent) limits how many tasks run at once",
     "async with semaphore: acquires and releases automatically",
-    "asyncio.to_thread runs a sync function in a thread pool \u2014 non-blocking",
+    "Use await asyncio.sleep(0) to simulate cooperative work without requiring threads.",
     "TaskGroup ensures all tasks complete (or cancels on first exception)",
     "Collect results from tasks: [t.result() for t in tasks] preserves order"
   ],
-  "explanation": "`asyncio.Semaphore` limits concurrency \u2014 only `max_concurrent` tasks hold the semaphore at once. `asyncio.to_thread` offloads CPU-bound work to a thread pool, preventing event loop blocking. `TaskGroup` provides structured concurrency: all tasks are tracked, and if one fails, the group cancels the rest. Results are collected from completed tasks in order. This is the production pattern for rate-limited concurrent processing."
+  "explanation": "TaskGroup manages concurrent tasks; Semaphore limits active work. Task results are read in input order. For local Python, asyncio.to_thread can offload blocking I/O; this browser exercise uses cooperative async work instead."
 }

@@ -1,0 +1,56 @@
+{
+  "id": "python-c4c-dp",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "dynamic programming"
+  ],
+  "title": "Stair Count",
+  "whyMatters": "Practise selecting an algorithm for a clearly specified problem.",
+  "prompt": "Return the number of ways to climb n steps using steps of size 1 or 2. Assume n >= 0; there is one way to climb zero steps.",
+  "functionSignature": "def stair_count(n):",
+  "starterCode": "def stair_count(n):\n    pass",
+  "solutionCode": "def stair_count(n):\n    a, b = 1, 1\n    for _ in range(n):\n        a, b = b, a+b\n    return a",
+  "testCases": [
+    {
+      "input": [
+        0
+      ],
+      "expected": 1,
+      "description": "Case 1"
+    },
+    {
+      "input": [
+        1
+      ],
+      "expected": 1,
+      "description": "Case 2"
+    },
+    {
+      "input": [
+        2
+      ],
+      "expected": 2,
+      "description": "Case 3"
+    },
+    {
+      "input": [
+        5
+      ],
+      "expected": 8,
+      "description": "Case 4"
+    },
+    {
+      "input": [
+        10
+      ],
+      "expected": 89,
+      "description": "Case 5"
+    }
+  ],
+  "hints": [
+    "The final move comes from n-1 or n-2; reuse the two previous answers."
+  ],
+  "explanation": "The final move comes from n-1 or n-2; reuse the two previous answers."
+}
