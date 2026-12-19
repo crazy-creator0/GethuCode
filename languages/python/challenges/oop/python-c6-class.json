@@ -12,7 +12,7 @@
   ],
   "title": "Class Architect",
   "whyMatters": "Classes are the blueprint for every object in Python. Understanding __init__, self, and __str__ is the foundation of all OOP.",
-  "prompt": "Define a class `Book` with:\n- `__init__(self, title, author, pages)` \u2014 stores all three\n- `__str__(self)` \u2014 returns `f\"'{title}' by {author} ({pages} pages)\"`\n- `is_long(self)` \u2014 returns True if pages > 300\n\nThe test creates a Book instance and calls these methods.",
+  "prompt": "Define a class `Book` with:\n- `__init__(self, title, author, pages)` — stores all three\n- `__str__(self)` — returns `f\"'{title}' by {author} ({pages} pages)\"`\n- `is_long(self)` — returns True if pages > 300\n\nThe test creates a Book instance and calls these methods.",
   "functionSignature": "class Book:",
   "starterCode": "class Book:\n    def __init__(self, title: str, author: str, pages: int):\n        pass\n    \n    def __str__(self) -> str:\n        pass\n    \n    def is_long(self) -> bool:\n        pass",
   "testCases": [
@@ -26,7 +26,8 @@
         "'The Hobbit' by Tolkien (310 pages)",
         true
       ],
-      "description": "long book"
+      "description": "long book",
+      "bookMethods": true
     },
     {
       "input": [
@@ -38,14 +39,28 @@
         "'Python 101' by Guide (150 pages)",
         false
       ],
-      "description": "short book"
+      "description": "short book",
+      "bookMethods": true
+    },
+    {
+      "input": [
+        "Boundary",
+        "Author",
+        300
+      ],
+      "expected": [
+        "'Boundary' by Author (300 pages)",
+        false
+      ],
+      "description": "300 pages is not long",
+      "bookMethods": true
     }
   ],
   "solutionCode": "class Book:\n    def __init__(self, title: str, author: str, pages: int):\n        self.title = title\n        self.author = author\n        self.pages = pages\n    \n    def __str__(self) -> str:\n        return f\"'{self.title}' by {self.author} ({self.pages} pages)\"\n    \n    def is_long(self) -> bool:\n        return self.pages > 300",
   "hints": [
-    "__init__ receives self first, then the parameters \u2014 store them as self.xxx",
+    "__init__ receives self first, then the parameters — store them as self.xxx",
     "__str__ must return a string (used by print() and str())",
     "is_long uses self.pages to access the stored value"
   ],
-  "explanation": "`self` is the instance reference \u2014 every method receives it first. `__init__` initializes the instance. `__str__` provides a human-readable string representation. Instance methods access instance data via `self`."
+  "explanation": "`self` is the instance reference — every method receives it first. `__init__` initializes the instance. `__str__` provides a human-readable string representation. Instance methods access instance data via `self`."
 }
