@@ -1671,6 +1671,152 @@ Initialize best from the first window, not zero: all values may be negative. Tim
 
 **→ Challenge: Busiest Sales Window**
 
+### Lab 4C.7 — Two pointers
+
+A sorted list lets us eliminate candidates from either end. If the sum is too small, move the left pointer; if too large, move the right pointer. Stop when they meet so one item is never reused.
+
+```python
+def sorted_pair(items, target):
+    left, right = 0, len(items) - 1
+    while left < right:
+        total = items[left] + items[right]
+        if total == target:
+            return True
+        if total < target:
+            left += 1
+        else:
+            right -= 1
+    return False
+
+print(sorted_pair([1, 3, 5, 8], 8))  # True
+```
+
+The scan takes O(n) time and O(1) extra space. Sorting beforehand would add its own cost.
+
+**→ Challenge: Sorted Pair Finder**
+
+### Lab 4C.8 — Prefix sums
+
+To answer many range-total queries, store cumulative totals starting at zero. For a range [left, right), subtract the prefix at left from the prefix at right.
+
+```python
+values = [2, 4, 6]
+prefix = [0]
+for value in values:
+    prefix.append(prefix[-1] + value)
+print(prefix)            # [0, 2, 6, 12]
+print(prefix[3] - prefix[1])  # 10
+```
+
+Building the prefix costs O(n) time and space; each valid query costs O(1). Equal endpoints describe an empty range.
+
+**→ Challenge: Sales Range Totals**
+
+### Lab 4C.9 — Heaps
+
+A min-heap keeps its smallest item at index zero. Unlike a sorted list, the remaining items are only partially ordered. Python's heapq module provides efficient insertion and removal.
+
+```python
+import heapq
+orders = [5, 2, 1, 2]
+heapq.heapify(orders)
+print(heapq.heappop(orders))  # 1
+print(heapq.nsmallest(2, orders))  # [2, 2]
+```
+
+Heap construction is O(n); individual push and pop operations are O(log n). For a small k, selecting k smallest items with a bounded heap avoids sorting everything.
+
+**→ Challenge: Smallest Orders**
+
+### Lab 4C.10 — Trees
+
+A binary tree has a value and up to two children. Here we represent each node as [value, left, right]; None means no child. Preorder visits root, left, then right.
+
+```python
+def preorder(tree):
+    if tree is None:
+        return []
+    return [tree[0]] + preorder(tree[1]) + preorder(tree[2])
+
+print(preorder([1, [2, None, None], [3, None, None]]))
+# [1, 2, 3]
+```
+
+Inorder visits left-root-right; postorder visits left-right-root. Each visits every node. This simple implementation copies intermediate lists; a shared output list avoids those copies.
+
+**→ Challenge: Tree Preorder**
+
+### Lab 4C.11 — Graphs: BFS and DFS
+
+A graph is a set of nodes connected by edges. An adjacency dictionary lists each node's neighbors. Breadth-first search (BFS) visits nodes in layers using a queue. Mark a node seen when enqueuing it to avoid duplicates and cycles.
+
+```python
+from collections import deque
+
+def reachable(graph, start):
+    queue = deque([start])
+    seen = {start}
+    result = []
+    while queue:
+        node = queue.popleft()
+        result.append(node)
+        for nxt in graph.get(node, []):
+            if nxt not in seen:
+                seen.add(nxt)
+                queue.append(nxt)
+    return result
+
+print(reachable({"a": ["b", "c"], "b": ["a", "d"]}, "a"))
+# ['a', 'b', 'c', 'd']
+```
+
+Depth-first search (DFS) instead explores one path before returning, using a stack or recursion. Both visit reachable nodes and edges in O(V + E) time with adjacency lists.
+
+**→ Challenge: Reachable Shops**
+
+### Lab 4C.12 — Backtracking
+
+Explore choices one at a time. A base case records a complete answer; after returning, the loop tries the next choice. Strings are immutable, so each recursive call has its own path.
+
+```python
+def combinations(n):
+    result = []
+    def visit(path):
+        if len(path) == n:
+            result.append(path)
+            return
+        for ch in "AB":
+            visit(path + ch)
+    visit("")
+    return result
+
+print(combinations(2))  # ['AA', 'AB', 'BA', 'BB']
+```
+
+There are 2**n answers, so this is not a linear-time algorithm. With mutable paths, remember to undo each choice before trying another.
+
+**→ Challenge: Menu Combinations**
+
+### Lab 4C.13 — Dynamic programming
+
+Dynamic programming reuses answers to overlapping subproblems. To climb n stairs with steps of size one or two, the last move comes from n-1 or n-2. Start with one way to climb zero stairs and one way to climb one stair.
+
+```python
+def stair_count(n):
+    a, b = 1, 1
+    for _ in range(n):
+        a, b = b, a + b
+    return a
+
+print(stair_count(5))  # 8
+```
+
+This takes O(n) iterations and keeps two counters instead of recomputing the same recursive calls. Predict the answers for zero, one, and two stairs first.
+
+**→ Challenge: Stair Count**
+
+
+
 ---
 
 ### Spot the Bug
