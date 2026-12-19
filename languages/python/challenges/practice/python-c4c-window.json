@@ -1,0 +1,72 @@
+{
+  "id": "python-c4c-window",
+  "title": "Busiest Sales Window",
+  "concepts": [
+    "sliding window",
+    "complexity"
+  ],
+  "prompt": "Write max_window_total(values, k). Return the largest sum of exactly k consecutive integers. Assume 1 <= k <= len(values).",
+  "functionSignature": "def max_window_total(values, k):",
+  "starterCode": "def max_window_total(values, k):\n    pass",
+  "solutionCode": "def max_window_total(values, k):\n    total = sum(values[:k])\n    best = total\n    for i in range(k, len(values)):\n        total += values[i] - values[i-k]\n        best = max(best, total)\n    return best",
+  "testCases": [
+    {
+      "input": [
+        [
+          2,
+          1,
+          5,
+          1,
+          3,
+          2
+        ],
+        3
+      ],
+      "expected": 9,
+      "description": "middle window"
+    },
+    {
+      "input": [
+        [
+          -5,
+          -2,
+          -8
+        ],
+        2
+      ],
+      "expected": -7,
+      "description": "negative values"
+    },
+    {
+      "input": [
+        [
+          4
+        ],
+        1
+      ],
+      "expected": 4,
+      "description": "single item"
+    },
+    {
+      "input": [
+        [
+          1,
+          2,
+          3
+        ],
+        3
+      ],
+      "expected": 6,
+      "description": "whole list"
+    }
+  ],
+  "hints": [
+    "Compute the first window once.",
+    "Subtract the outgoing value and add the incoming value."
+  ],
+  "explanation": "Updating each window in constant time gives O(n) time. The initial slice uses O(k) temporary space; a loop can avoid that allocation.",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "medium",
+  "whyMatters": "Practice selecting a data structure or algorithm for a real problem."
+}
