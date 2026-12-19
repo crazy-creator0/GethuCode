@@ -1,0 +1,67 @@
+{
+  "id": "python-c4c-graph",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "breadth first search"
+  ],
+  "title": "Reachable Shops",
+  "whyMatters": "Practise selecting an algorithm for a clearly specified problem.",
+  "prompt": "Given a dictionary mapping each node to its neighbors, return reachable nodes in BFS order from start. Follow neighbors in the given order; absent nodes have no neighbors.",
+  "functionSignature": "def reachable(graph, start):",
+  "starterCode": "def reachable(graph, start):\n    pass",
+  "solutionCode": "def reachable(graph, start):\n    from collections import deque\n    queue = deque([start])\n    seen = {start}\n    result = []\n    while queue:\n        node = queue.popleft()\n        result.append(node)\n        for nxt in graph.get(node, []):\n            if nxt not in seen:\n                seen.add(nxt)\n                queue.append(nxt)\n    return result",
+  "testCases": [
+    {
+      "input": [
+        {
+          "a": [
+            "b",
+            "c"
+          ],
+          "b": [
+            "a",
+            "d"
+          ]
+        },
+        "a"
+      ],
+      "expected": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "description": "Case 1"
+    },
+    {
+      "input": [
+        {},
+        "x"
+      ],
+      "expected": [
+        "x"
+      ],
+      "description": "Case 2"
+    },
+    {
+      "input": [
+        {
+          "a": [
+            "a"
+          ]
+        },
+        "a"
+      ],
+      "expected": [
+        "a"
+      ],
+      "description": "Case 3"
+    }
+  ],
+  "hints": [
+    "Use a queue and mark each node visited when enqueuing it."
+  ],
+  "explanation": "Use a queue and mark each node visited when enqueuing it."
+}
