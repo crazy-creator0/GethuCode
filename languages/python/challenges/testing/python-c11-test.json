@@ -11,28 +11,22 @@
   ],
   "title": "Test Basics",
   "whyMatters": "Tests are not optional. A codebase without tests is legacy code waiting to happen. pytest is the gold standard for Python testing.",
-  "prompt": "Write a function `test_analyze()` containing test functions using `assert` for `analyze_scores(scores)` which returns a dict with `{\"min\": min, \"max\": max, \"avg\": avg, \"count\": count}`. Write at least 3 test cases:\n- Empty list returns None\n- Single value list\n- Multiple values (check all 4 keys)\n\nUse `def test_*()` naming. Each test should `assert` the expected result.",
+  "prompt": "Write at least three standalone test functions using `assert` for `analyze_scores(scores)` which returns a dict with `{\"min\": min, \"max\": max, \"avg\": avg, \"count\": count}`. Write at least 3 test cases:\n- Empty list returns None\n- Single value list\n- Multiple values (check all 4 keys)\n\nUse `def test_*()` naming. Each test should `assert` the expected result.",
   "functionSignature": "def analyze_scores(scores: list) -> dict | None:\n    if not scores:\n        return None\n    return {\"min\": min(scores), \"max\": max(scores), \"avg\": sum(scores) / len(scores), \"count\": len(scores)}",
   "starterCode": "def analyze_scores(scores: list) -> dict | None:\n    if not scores:\n        return None\n    return {\n        \"min\": min(scores),\n        \"max\": max(scores),\n        \"avg\": sum(scores) / len(scores),\n        \"count\": len(scores)\n    }\n\ndef test_empty():\n    pass\n\ndef test_single():\n    pass\n\ndef test_multiple():\n    pass",
   "testCases": [
     {
-      "input": [
-        [
-          5,
-          10,
-          15,
-          20
-        ]
-      ],
-      "expected": 1,
-      "description": "tests pass indicator (1 = tests exist and pass)"
+      "input": [],
+      "expected": true,
+      "learnerTests": 3,
+      "description": "At least three test functions execute without assertion failures"
     }
   ],
   "solutionCode": "def analyze_scores(scores: list) -> dict | None:\n    if not scores:\n        return None\n    return {\n        \"min\": min(scores),\n        \"max\": max(scores),\n        \"avg\": sum(scores) / len(scores),\n        \"count\": len(scores)\n    }\n\ndef test_empty():\n    assert analyze_scores([]) is None\n\ndef test_single():\n    result = analyze_scores([42])\n    assert result[\"min\"] == 42\n    assert result[\"max\"] == 42\n    assert result[\"avg\"] == 42.0\n    assert result[\"count\"] == 1\n\ndef test_multiple():\n    result = analyze_scores([10, 20, 30])\n    assert result[\"min\"] == 10\n    assert result[\"max\"] == 30\n    assert result[\"avg\"] == 20.0\n    assert result[\"count\"] == 3",
   "hints": [
     "Name test functions with test_ prefix so pytest discovers them",
-    "Use assert for each check \u2014 pytest shows detailed diff on failure",
+    "Use assert for each check — pytest shows detailed diff on failure",
     "Test each key in the result dict separately for clear failure messages"
   ],
-  "explanation": "pytest discovers functions named `test_*()`. Each `assert` checks a condition \u2014 on failure, pytest shows the actual vs expected value. Testing each key separately (not one big assert) gives clearer failure messages. This pattern scales to thousands of tests."
+  "explanation": "pytest discovers functions named `test_*()`. Each `assert` checks a condition — on failure, pytest shows the actual vs expected value. Testing each key separately (not one big assert) gives clearer failure messages. This pattern scales to thousands of tests."
 }
