@@ -1171,6 +1171,12 @@ Each request travels down this table until it matches a path + method pair. Path
 
 ---
 
+### Independent local project — Canvas API
+
+Build a separate FastAPI application in `canvas_api.py`. Use a virtual environment and install `fastapi uvicorn httpx pytest` with `python -m pip install`. Implement POST (201), list and detail GET (200), missing-resource GET (404), and DELETE (204 with an empty body). Accept words of length 1–50 and only box, star or line styles. IDs must not be reused after deletion.
+
+Write integration tests in `test_canvas_api.py` using TestClient. Test invalid styles and empty words (422), the default style, each rendering style, ID uniqueness, deletion and lookup after deletion. Reset the in-memory store between tests. Run `python -m pytest -q` locally and retain the actual report. Browser auto-grading is not available for this project.
+
 ## 12.3 Testing with TestClient
 <!-- STATUS: DONE -->
 
@@ -1274,7 +1280,7 @@ REST gives each resource its own URL and fixed shape. GraphQL flips that: one en
 FastAPI doesn't include GraphQL natively — add it with `strawberry-graphql`, which uses the same type-hint style as Pydantic:
 
 ```bash
-pip install strawberry-graphql --break-system-packages
+python -m pip install strawberry-graphql
 ```
 
 ```python
@@ -1378,7 +1384,7 @@ def test_graphql_canvas_query():
 <!-- STATUS: DONE -->
 - [x] API Basics — covered by 12.1
 - [x] API Validator — covered by 12.2
-- [x] Canvas API — covered by 12.1/12.2 (in-memory; wire in Ch 10's SQLAlchemy layer for real persistence)
+- Canvas API — independent local integration project above; browser grading pending (in-memory; wire in Ch 10's SQLAlchemy layer for real persistence)
 - [x] API Test Suite — covered by 12.3
 - [x] GraphQL Bridge — covered by 12.4
 
