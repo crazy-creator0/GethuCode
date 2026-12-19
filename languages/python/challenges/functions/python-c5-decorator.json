@@ -11,7 +11,7 @@
   "title": "Decorator Chain",
   "whyMatters": "Decorators are Python's most powerful metaprogramming feature. Flask routes, pytest fixtures, and @cache all use them. Stacking decorators composes behavior.",
   "prompt": "Write a decorator `@repeat(times)` that repeats the decorated function's return value `times` times and returns a list of results. Use `@functools.wraps`. Then decorate a function `square(n)` that returns n*n. The test calls the decorated `square`.",
-  "functionSignature": "def repeat(times: int):",
+  "functionSignature": "def square(n: int):",
   "starterCode": "import functools\n\ndef repeat(times: int):\n    # Return a decorator that repeats the function call\n    pass\n\n@repeat(3)\ndef square(n: int) -> int:\n    \"\"\"Returns n squared\"\"\"\n    return n * n",
   "testCases": [
     {
@@ -50,7 +50,7 @@
   ],
   "solutionCode": "import functools\n\ndef repeat(times: int):\n    def decorator(func):\n        @functools.wraps(func)\n        def wrapper(*args, **kwargs):\n            results = []\n            for _ in range(times):\n                results.append(func(*args, **kwargs))\n            return results\n        return wrapper\n    return decorator\n\n@repeat(3)\ndef square(n: int) -> int:\n    \"\"\"Returns n squared\"\"\"\n    return n * n",
   "hints": [
-    "repeat(times) is a parametrized decorator \u2014 it returns the actual decorator",
+    "repeat(times) is a parametrized decorator — it returns the actual decorator",
     "The inner decorator takes func and returns wrapper",
     "wrapper calls func(*args, **kwargs) 'times' times and collects results",
     "@functools.wraps(func) preserves the original function's name and docstring"
