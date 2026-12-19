@@ -1,0 +1,93 @@
+{
+  "id": "python-c4c-twosum",
+  "title": "Two Order Total",
+  "concepts": [
+    "dicts",
+    "hash maps"
+  ],
+  "prompt": "Write two_sum(items, target). Return the indices [i, j] with i < j of the first pair found when scanning j from left to right, choosing the earliest matching i. Return [] when no pair exists. Do not reuse an index.",
+  "functionSignature": "def two_sum(items, target):",
+  "starterCode": "def two_sum(items, target):\n    pass",
+  "solutionCode": "def two_sum(items, target):\n    seen = {}\n    for j, value in enumerate(items):\n        other = target - value\n        if other in seen:\n            return [seen[other], j]\n        if value not in seen:\n            seen[value] = j\n    return []",
+  "testCases": [
+    {
+      "input": [
+        [
+          2,
+          7,
+          11,
+          15
+        ],
+        9
+      ],
+      "expected": [
+        0,
+        1
+      ],
+      "description": "standard pair"
+    },
+    {
+      "input": [
+        [
+          3,
+          3
+        ],
+        6
+      ],
+      "expected": [
+        0,
+        1
+      ],
+      "description": "equal values"
+    },
+    {
+      "input": [
+        [
+          3
+        ],
+        6
+      ],
+      "expected": [],
+      "description": "no index reuse"
+    },
+    {
+      "input": [
+        [
+          1,
+          1,
+          4
+        ],
+        5
+      ],
+      "expected": [
+        0,
+        2
+      ],
+      "description": "earliest matching index"
+    },
+    {
+      "input": [
+        [
+          -2,
+          5,
+          1
+        ],
+        3
+      ],
+      "expected": [
+        0,
+        1
+      ],
+      "description": "negative value"
+    }
+  ],
+  "hints": [
+    "For each value calculate target minus value.",
+    "Store the first index of each previously visited value."
+  ],
+  "explanation": "A dictionary remembers earlier indices. Checking before storing prevents reusing the current index.",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "medium",
+  "whyMatters": "Practice selecting a data structure or algorithm for a real problem."
+}
