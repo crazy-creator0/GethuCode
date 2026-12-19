@@ -44,10 +44,10 @@ jobs:
               contentType: 'text/html', body: '<!doctype html><html><body></body></html>'
             }));
             await page.goto(origin + '/__python_test__');
-            const grade = code => page.evaluate(async ({ challenge, code }) => {
+            const grade = (code, target = challenge) => page.evaluate(async ({ challenge, code }) => {
               const { executeChallenge } = await import('/js/engine/executor.js');
               return executeChallenge(challenge, code);
-            }, { challenge, code });
+            }, { challenge: target, code });
             const correct = await grade(challenge.solutionCode);
             assert.equal(correct.ok, true, JSON.stringify(correct));
             assert.equal(correct.results.length, challenge.testCases.length);
@@ -62,6 +62,21 @@ jobs:
               assert(result.results.some(test => !test.pass));
             }
             console.log('Closure Counter: official solution passed; starter and stateless implementation rejected.');
+            const decorator = JSON.parse(readFileSync('languages/python/challenges/functions/python-c5-decorator.json', 'utf8'));
+            const positive = await grade(decorator.solutionCode, decorator);
+            assert.equal(positive.ok, true, JSON.stringify(positive));
+            assert.equal(positive.results.length, decorator.testCases.length);
+            assert(positive.results.every(result => result.pass && !result.error));
+            for (const code of [
+              decorator.starterCode,
+              'def square(n):\n    return n*n'
+            ]) {
+              const negative = await grade(code, decorator);
+              assert.equal(negative.ok, false, JSON.stringify(negative));
+              assert.equal(negative.results.length, decorator.testCases.length);
+              assert(negative.results.some(test => !test.pass));
+            }
+            console.log('Decorator Chain: official solution passed; starter and undecorated function rejected.');
           } finally {
             await browser.close();
           }
