@@ -1,0 +1,63 @@
+{
+  "id": "python-c4c-duplicate",
+  "title": "Duplicate Order Detector",
+  "concepts": [
+    "sets",
+    "complexity"
+  ],
+  "prompt": "Write has_duplicate(items). Return True if any integer occurs twice, otherwise False. Do not change the input.",
+  "functionSignature": "def has_duplicate(items):",
+  "starterCode": "def has_duplicate(items):\n    pass",
+  "solutionCode": "def has_duplicate(items):\n    seen = set()\n    for item in items:\n        if item in seen:\n            return True\n        seen.add(item)\n    return False",
+  "testCases": [
+    {
+      "input": [
+        [
+          1,
+          2,
+          3,
+          2
+        ]
+      ],
+      "expected": true,
+      "description": "duplicate"
+    },
+    {
+      "input": [
+        [
+          1,
+          2,
+          3
+        ]
+      ],
+      "expected": false,
+      "description": "unique"
+    },
+    {
+      "input": [
+        []
+      ],
+      "expected": false,
+      "description": "empty"
+    },
+    {
+      "input": [
+        [
+          0,
+          0
+        ]
+      ],
+      "expected": true,
+      "description": "zero duplicate"
+    }
+  ],
+  "hints": [
+    "Keep a set of values already visited.",
+    "Check membership before adding the current value."
+  ],
+  "explanation": "Set membership is average O(1), making the scan average O(n) with O(n) extra space.",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "medium",
+  "whyMatters": "Practice selecting a data structure or algorithm for a real problem."
+}
