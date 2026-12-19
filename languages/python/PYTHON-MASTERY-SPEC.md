@@ -1,8 +1,5 @@
 # Python mastery enhancement — specification and TODO
 
-## Scope and invariants
-Python only. Preserve existing lesson content, challenge IDs, progress keys, track IDs, unlock conditions and licenses unless a documented migration is required. Do not modify unrelated tracks. No additional author-credit boilerplate. Use additive changes and small reviewable commits. Main is not modified by this branch.
-
 ## Baseline findings
 - Foundations: chapters 1–4C; Core includes chapters 5–12; Web starts with a chapter 12 recap and chapter 13, although roadmap descriptions currently label Core 5–11 and Web 12–24.
 - Data Science chapters 25–28 are intentionally an independent branch after Foundations; do not force backend completion or renumber IDs.
@@ -26,15 +23,18 @@ Python only. Preserve existing lesson content, challenge IDs, progress keys, tra
 - [x] Define scope and acceptance criteria.
 - [x] Inspect roadmap, lesson headings and challenge health list.
 - [ ] Capture baseline test results and inventory every Python challenge and lesson link.
-- [ ] Correct roadmap chapter descriptions and verified prerequisite defects without changing unlock behavior unnecessarily.
+- [x] Correct roadmap chapter descriptions.
+- [ ] Complete prerequisite audit.
 - [ ] Add link/ID/track regression checks; repair missing or ambiguous references.
 - [ ] Repair disabled challenges in small batches with positive and negative grader tests.
-- [ ] Add algorithmic problem-solving lessons and challenges.
-- [ ] Add advanced core lessons and challenges after checking existing coverage.
-- [ ] Add analytics lessons, projects and browser/local compatibility notes.
+- [x] Add ten algorithmic problem-solving lessons and challenges.
+- [ ] Verify new exercises in the browser.
+- [x] Add reference semantics and profiling lessons.
+- [ ] Complete advanced core practice audit.
+- [x] Add rolling calculations, local Excel reporting and analytics capstone.
 - [ ] Add mastery assessments and verify progress compatibility.
 - [ ] Run full regression and browser smoke tests; document results and remaining limitations.
 - [ ] Open review PR; merge only after maintainer approval.
 
-## Next implementation slice
-Start with the verified chapter 12 ownership mismatch and a Python challenge inventory. Preserve existing data-science unlock behavior. Do not remove the challenge denylist wholesale. Subsequent changes depend on the baseline and real grader results.
+## Verification status
+CI run 23 passed lint, unit tests and build for commit d622eed9. Later curriculum additions require fresh validation. Closure, decorator and CSV conversion fixes remain disabled pending browser verification. Other disabled challenges and the full lesson-link inventory remain open.
