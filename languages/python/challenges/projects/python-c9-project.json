@@ -13,42 +13,82 @@
     "file-analysis"
   ],
   "title": "File Explorer",
-  "whyMatters": "This is a real CLI tool that explores, parses, and reports on directory contents. Same architecture as tools like `tree`, `ncdu`, and `dust` \u2014 but built by you in pure Python.",
-  "prompt": "Write a function `analyze_directory(root_dir)` that:\n1. Walks the directory tree using `pathlib.Path.rglob('*')`\n2. Categorizes files by extension (e.g., .txt \u2192 'text', .py \u2192 'python', .json \u2192 'json', .csv \u2192 'csv', others \u2192 'other')\n3. Counts files in each category and total size in bytes\n4. Returns a dict with: `{\"total_files\": int, \"total_size\": int, \"categories\": {\"text\": {\"count\": int, \"size\": int}, ...}}`\n5. If `root_dir` contains a `report.json`, it should also parse and include its contents as JSON.\n\nSort categories alphabetically.",
+  "whyMatters": "This is a real CLI tool that explores, parses, and reports on directory contents. Same architecture as tools like `tree`, `ncdu`, and `dust` — but built by you in pure Python.",
+  "prompt": "Write a function `analyze_directory(root_dir)` that:\n1. Walks the directory tree using `pathlib.Path.rglob('*')`\n2. Categorizes files by extension (e.g., .txt → 'text', .py → 'python', .json → 'json', .csv → 'csv',  .md → 'markdown', .html → 'html', others → 'other')\n3. Counts files in each category and total size in bytes\n4. Returns a dict with: `{\"total_files\": int, \"total_size\": int, \"categories\": {\"text\": {\"count\": int, \"size\": int}, ...}}`\n5. If `root_dir` contains a `report.json`, it should also parse and include its contents under `report_data`.\n\nSort categories alphabetically.",
   "functionSignature": "def analyze_directory(root_dir: str) -> dict:",
   "starterCode": "from pathlib import Path\nimport re\n\ndef categorize(ext: str) -> str:\n    pass\n\ndef analyze_directory(root_dir: str) -> dict:\n    pass",
   "testCases": [
     {
       "input": [
-        "test_data/mixed"
+        "mixed"
       ],
+      "directoryFixture": {
+        "a.txt": "abc",
+        "b.txt": "é",
+        "data.csv": "x\n1\n",
+        "data.json": "{}"
+      },
       "expected": {
         "total_files": 4,
-        "total_size": 112,
+        "total_size": 11,
         "categories": {
           "csv": {
             "count": 1,
-            "size": 45
+            "size": 4
           },
           "json": {
             "count": 1,
-            "size": 28
+            "size": 2
           },
           "text": {
             "count": 2,
-            "size": 39
+            "size": 5
           }
         }
       },
-      "description": "mixed directory analysis"
+      "description": "Mixed files and UTF-8 sizes"
+    },
+    {
+      "input": [
+        "empty"
+      ],
+      "directoryFixture": {},
+      "expected": {
+        "total_files": 0,
+        "total_size": 0,
+        "categories": {}
+      },
+      "description": "Empty directory"
+    },
+    {
+      "input": [
+        "report"
+      ],
+      "directoryFixture": {
+        "report.json": "{\"ok\":true}"
+      },
+      "expected": {
+        "total_files": 1,
+        "total_size": 11,
+        "categories": {
+          "json": {
+            "count": 1,
+            "size": 11
+          }
+        },
+        "report_data": {
+          "ok": true
+        }
+      },
+      "description": "Read report contents"
     }
   ],
   "solutionCode": "from pathlib import Path\nimport json\n\ndef categorize(ext: str) -> str:\n    mapping = {\n        '.txt': 'text', '.py': 'python', '.json': 'json',\n        '.csv': 'csv', '.md': 'markdown', '.html': 'html',\n    }\n    return mapping.get(ext.lower(), 'other')\n\ndef analyze_directory(root_dir: str) -> dict:\n    root = Path(root_dir)\n    categories = {}\n    total_files = 0\n    total_size = 0\n    \n    for f in root.rglob('*'):\n        if not f.is_file():\n            continue\n        total_files += 1\n        size = f.stat().st_size\n        total_size += size\n        cat = categorize(f.suffix)\n        if cat not in categories:\n            categories[cat] = {'count': 0, 'size': 0}\n        categories[cat]['count'] += 1\n        categories[cat]['size'] += size\n    \n    result = {\n        'total_files': total_files,\n        'total_size': total_size,\n        'categories': dict(sorted(categories.items()))\n    }\n    \n    report_file = root / 'report.json'\n    if report_file.exists():\n        with open(report_file) as f:\n            result['report_data'] = json.load(f)\n    \n    return result",
   "hints": [
     "Use root.rglob('*') to recursively get all files and directories",
     "Check f.is_file() to skip directories",
-    "f.suffix gives the file extension \u2014 map it to a category name",
+    "f.suffix gives the file extension — map it to a category name",
     "Use dict(sorted(categories.items())) for alphabetical sorting"
   ],
-  "explanation": "`rglob('*')` recursively walks the entire directory tree. Each file's extension is mapped to a category via a dict lookup (O(1) per file). File count and size are accumulated per category. If `report.json` exists, it's parsed and included. This is the same pattern used by CLI analysis tools \u2014 walking, categorizing, aggregating, reporting."
+  "explanation": "`rglob('*')` recursively walks the entire directory tree. Each file's extension is mapped to a category via a dict lookup (O(1) per file). File count and size are accumulated per category. If `report.json` exists, it's parsed and included. This is the same pattern used by CLI analysis tools — walking, categorizing, aggregating, reporting."
 }
