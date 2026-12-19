@@ -9,7 +9,8 @@ export function extractFuncName(signature){
 export function extractPythonFuncName(signature){
   var re = /^(?:async\s+)?def\s+(\w+)/gm, m, last = null;
   while ((m = re.exec(signature || '')) !== null) last = m[1];
-  return last || 'solution';
+  var cls = /^class\s+(\w+)/m.exec(signature || '');
+  return last || (cls ? cls[1] : 'solution');
 }
 
 /** True when a challenge is written in Python (graded with Pyodide, not the JS runner). */
@@ -382,7 +383,14 @@ var PY_HARNESS = [
   '    for i, tc in enumerate(_job["tests"]):',
   '        try:',
   '            with contextlib.redirect_stdout(io.StringIO()):',
-  '                if "csvFixture" in tc:',
+  '                if "directoryFixture" in tc:',
+  '                    import tempfile, pathlib',
+  '                    with tempfile.TemporaryDirectory() as tmp:',
+  '                        for name, content in tc["directoryFixture"].items():',
+  '                            (pathlib.Path(tmp) / name).write_bytes(content.encode("utf-8"))',
+  '                        v = fn(tmp)',
+  '                        if inspect.isawaitable(v): v = await v',
+  '                elif "csvFixture" in tc:',
   '                    import tempfile, pathlib',
   '                    with tempfile.TemporaryDirectory() as tmp:',
   '                        source = pathlib.Path(tmp) / "input.csv"',
@@ -394,6 +402,8 @@ var PY_HARNESS = [
   '                else:',
   '                    v = fn(*tc.get("input", []))',
   '                    if inspect.isawaitable(v): v = await v',
+  '                if "bookMethods" in tc:',
+  '                    v = [str(v), v.is_long()]',
   '                if "callResult" in tc:',
   '                    if not callable(v): raise TypeError("Expected a callable result")',
   '                    calls = []',
