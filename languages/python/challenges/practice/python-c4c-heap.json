@@ -1,0 +1,63 @@
+{
+  "id": "python-c4c-heap",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "heaps"
+  ],
+  "title": "Smallest Orders",
+  "whyMatters": "Practise selecting an algorithm for a clearly specified problem.",
+  "prompt": "Return the k smallest integers in ascending order, including duplicates. Assume 0 <= k <= len(items).",
+  "functionSignature": "def smallest_orders(items, k):",
+  "starterCode": "def smallest_orders(items, k):\n    pass",
+  "solutionCode": "def smallest_orders(items, k):\n    import heapq\n    return heapq.nsmallest(k, items)",
+  "testCases": [
+    {
+      "input": [
+        [
+          5,
+          2,
+          1,
+          2
+        ],
+        3
+      ],
+      "expected": [
+        1,
+        2,
+        2
+      ],
+      "description": "Case 1"
+    },
+    {
+      "input": [
+        [
+          1
+        ],
+        0
+      ],
+      "expected": [],
+      "description": "Case 2"
+    },
+    {
+      "input": [
+        [
+          -2,
+          4,
+          -5
+        ],
+        2
+      ],
+      "expected": [
+        -5,
+        -2
+      ],
+      "description": "Case 3"
+    }
+  ],
+  "hints": [
+    "Use heapq.nsmallest. A heap keeps its smallest element available without sorting the entire input."
+  ],
+  "explanation": "Use heapq.nsmallest. A heap keeps its smallest element available without sorting the entire input."
+}
