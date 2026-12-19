@@ -310,6 +310,39 @@ class Config:
 
 **→ Challenge: Dataclass Designer**
 
+### Lab 6.4 — References, shallow copies and deep copies
+
+Assignment binds another name to the same object; it does not copy it. A shallow copy creates a new outer container but shares nested objects.
+
+```python
+from copy import deepcopy
+original = [{"qty": 2}]
+alias = original
+shallow = original.copy()
+independent = deepcopy(original)
+shallow[0]["qty"] = 5
+print(alias[0]["qty"])        # 5
+print(independent[0]["qty"])  # 2
+```
+
+Use an explicit copy when changing a nested object must not affect its source. Deep copies have a cost and are not appropriate for every resource.
+
+**Mini-Lab:** Write a function that returns an independent copy of a nested order list. Modify the result and assert that the input is unchanged.
+
+### Lab 6.5 — Measure before optimizing
+
+Use timeit to repeat a small operation and cProfile to identify expensive calls in a larger local program.
+
+```python
+from timeit import timeit
+values = list(range(1000))
+lookup = set(values)
+print(timeit(lambda: 999 in values, number=1000))
+print(timeit(lambda: 999 in lookup, number=1000))
+```
+
+These measurements exclude construction of the set; include that cost when comparing one-off searches. Timings vary by machine. For a local script, run `python -m cProfile -s cumulative report.py` in the terminal. First check correctness, then measure, optimize, and measure again.
+
 ### Animlab: Character Builder
 
 Build a class hierarchy of game characters. Base class `Character` with properties for health/alive status, dunders for comparison, dataclass for stats. Subclasses `Warrior`, `Mage`, `Archer` each with unique attack styles. Render stats as ASCII art.
