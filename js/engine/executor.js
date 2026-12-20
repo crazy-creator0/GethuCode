@@ -363,7 +363,24 @@ var PY_HARNESS = [
   '_job = json.loads(__wdm_job)',
   canvasHarness,
   deploymentHarness,
-  `def _query_users(fn, tc):
+  `def _insert_user(fn, tc):
+    import sqlite3
+    with contextlib.closing(sqlite3.connect(":memory:")) as db:
+        db.execute("CREATE TABLE users(id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, age INTEGER NOT NULL CHECK(age >= 0))")
+        rows = tc["insertRows"].copy()
+        db.executemany("INSERT INTO users(name, age) VALUES (?, ?)", rows)
+        db.commit()
+        events = []
+        db.set_trace_callback(lambda sql: events.append(sql.strip().upper()))
+        value = fn(db, *tc["input"])
+        operation = "ROLLBACK" if tc["expected"] == -1 else "COMMIT"
+        if db.in_transaction or operation not in events:
+            raise AssertionError("Finish the transaction with " + operation)
+        if operation == "COMMIT": rows.append(tc["input"])
+        if [list(row) for row in db.execute("SELECT name, age FROM users ORDER BY id")] != rows:
+            raise AssertionError("Check the rows left in users")
+        return value
+def _query_users(fn, tc):
     import sqlite3
     class QueryCursor(sqlite3.Cursor):
         bound = False
@@ -631,7 +648,9 @@ def _sqlite_studio(ns, fn, args, search=False):
   '    for i, tc in enumerate(_job["tests"]):',
   '        try:',
   '            with contextlib.redirect_stdout(io.StringIO()):',
-  '                if "userRows" in tc:',
+  '                if "insertRows" in tc:',
+  '                    v = _insert_user(fn, tc)',
+  '                elif "userRows" in tc:',
   '                    v = _query_users(fn, tc)',
   '                elif tc.get("deployment"):',
   '                    v = _deployment(ns, tc["deployment"])',
@@ -951,7 +970,7 @@ function pythonRunnerMain(BASE, HARNESS, TRACE) {
     if (kind && !loaded.has(kind)) {
       loaded.set(kind, loadExtras(kind).catch(err => { loaded.delete(kind); throw err; }));
     }
-    const imports = d.testCases.some(test => test.userRows) ? 'import sqlite3\n' + d.userCode : d.userCode;
+    const imports = d.testCases.some(test => test.userRows || test.insertRows) ? 'import sqlite3\n' + d.userCode : d.userCode;
     const packages = kind ? loaded.get(kind) : py.loadPackagesFromImports(imports).catch(function () {});
     packages.then(function () {
       return py.runPythonAsync(HARNESS);
