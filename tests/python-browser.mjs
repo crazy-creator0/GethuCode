@@ -173,6 +173,15 @@ export async function verifyProjects(grade) {
     code => 'from __future__ import annotations\n' + code,
     code => 'from typing import List, Dict\n' + code.replace('list[', 'List[').replace('dict[', 'Dict[')
   ]);
+  await verify('system-io/python-c8-safe', code => ({
+    'swallows unrelated errors': code.replace('except ZeroDivisionError:', 'except Exception:'),
+    'checks zero without catching division errors': 'def safe_divide(a, b):\n    return a / b if b else None',
+    'returns zero on error': code.replace('return None', 'return 0'),
+    'floor division': code.replace('a / b', 'a // b'),
+    'discards zero results': code.replace('return a / b', 'return a / b or None')
+  }), [
+    code => code.replace('return a / b', 'value = a / b') + '\n    else:\n        return value'
+  ]);
   await verify('projects/python-c8-project', code => ({
     'wrong boundary': code.replace('> 10', '>= 10'),
     'missing warnings': code.replace('logging.warning', 'logging.info'),

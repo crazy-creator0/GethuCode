@@ -502,17 +502,20 @@ Concepts in this chapter: `try`/`except`/`else`/`finally`, `raise`/`raise from`,
 Handle errors where they happen, let others propagate:
 
 ```python
-try:
-    result = risky_operation()
-except ValueError as e:
-    result = default_value()
-else:
-    log.info("Operation succeeded")
-finally:
-    cleanup()
+for text in ["42", "unknown", "0"]:
+    try:
+        count = int(text)
+    except ValueError:
+        print("Enter a whole number")
+    else:
+        print("Recorded", count)
+    finally:
+        print("Finished this entry")
 ```
 
-**Mini-Lab:** Write a safe division function that returns `None` on division by zero instead of crashing.
+The `else` branch runs for both 42 and 0. The `finally` block runs for every entry. Try adding `None` to the list. Python raises a `TypeError`, which the `ValueError` handler lets through.
+
+**Mini-Lab:** Catch `ZeroDivisionError` when dividing. Compare `0 / 2` with `2 / 0`. The first has a valid result of zero. Only the second should return `None`.
 
 **→ Challenge: Safe Executor**
 
