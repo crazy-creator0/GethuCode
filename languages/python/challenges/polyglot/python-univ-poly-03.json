@@ -1,23 +1,112 @@
 {
   "id": "python-univ-poly-03",
-  "track": "polyglot",
+  "track": "polyglot-survey",
   "lang": "python",
   "type": "code",
   "difficulty": "hard",
-  "concepts": ["polyglot", "python", "async", "concurrency"],
-  "title": "Async Fetch Pattern",
-  "prompt": "Write an async function `fetch_all(urls, max_concurrent)` that takes a list of URLs and a concurrency limit. Use `asyncio.Semaphore` to limit concurrent fetches. Use `aiohttp.ClientSession` to make GET requests. Return a list of (url, status_code) tuples. Only simulate with `asyncio.sleep(0.1)` and return 200 for all (since we can't actually make HTTP calls in tests).",
-  "functionSignature": "async def fetch_all(urls: list[str], max_concurrent: int) -> list[tuple[str, int]]:",
-  "starterCode": "import asyncio\nimport aiohttp\n\nasync def fetch_all(urls: list[str], max_concurrent: int) -> list[tuple[str, int]]:\n    # Use Semaphore to limit concurrency\n    pass",
-  "testCases": [
-    {"input": [["http://example.com/a","http://example.com/b"], 2], "expected": [["http://example.com/a",200],["http://example.com/b",200]], "description": "fetches two URLs concurrently"},
-    {"input": [["http://example.com/a"], 1], "expected": [["http://example.com/a",200]], "description": "single URL"}
+  "concepts": [
+    "polyglot",
+    "python",
+    "async",
+    "concurrency"
   ],
-  "solutionCode": "import asyncio\nimport aiohttp\n\nasync def fetch_all(urls: list[str], max_concurrent: int) -> list[tuple[str, int]]:\n    sem = asyncio.Semaphore(max_concurrent)\n    async def fetch_one(url):\n        async with sem:\n            async with aiohttp.ClientSession() as session:\n                async with session.get(url) as resp:\n                    return (url, resp.status)\n    tasks = [fetch_one(url) for url in urls]\n    return await asyncio.gather(*tasks)",
+  "title": "Async Fetch Pattern",
+  "prompt": "Write async fetch_all(urls, max_concurrent). Simulate each request with await asyncio.sleep(0) inside a shared asyncio.Semaphore. Run up to max_concurrent tasks together, returning a list of (url, 200) tuples in input order. Preserve duplicate URLs. Raise ValueError for limits below 1. No network requests or external packages are needed.",
+  "functionSignature": "async def fetch_all(urls: list[str], max_concurrent: int) -> list[tuple[str, int]]:",
+  "starterCode": "import asyncio\n\nasync def fetch_all(urls: list[str], max_concurrent: int) -> list[tuple[str, int]]:\n    # Use Semaphore to limit concurrency\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          "http://example.com/a",
+          "http://example.com/b"
+        ],
+        2
+      ],
+      "expected": [
+        [
+          "http://example.com/a",
+          200
+        ],
+        [
+          "http://example.com/b",
+          200
+        ]
+      ],
+      "description": "fetches two URLs concurrently",
+      "simulatedFetch": true
+    },
+    {
+      "input": [
+        [
+          "http://example.com/a"
+        ],
+        1
+      ],
+      "expected": [
+        [
+          "http://example.com/a",
+          200
+        ]
+      ],
+      "description": "single URL",
+      "simulatedFetch": true
+    },
+    {
+      "input": [
+        [
+          "/b",
+          "/a",
+          "/b",
+          "/c"
+        ],
+        2
+      ],
+      "expected": [
+        [
+          "/b",
+          200
+        ],
+        [
+          "/a",
+          200
+        ],
+        [
+          "/b",
+          200
+        ],
+        [
+          "/c",
+          200
+        ]
+      ],
+      "description": "Bounded concurrency, duplicates and input order",
+      "simulatedFetch": true
+    },
+    {
+      "input": [
+        [],
+        1
+      ],
+      "expected": [],
+      "description": "No URLs",
+      "simulatedFetch": true
+    },
+    {
+      "input": [
+        [],
+        0
+      ],
+      "expected": "ValueError",
+      "description": "Invalid concurrency limit",
+      "simulatedFetch": true
+    }
+  ],
+  "solutionCode": "import asyncio\n\nasync def fetch_all(urls: list[str], max_concurrent: int) -> list[tuple[str, int]]:\n    if max_concurrent < 1:\n        raise ValueError(\"Use a positive concurrency limit\")\n    sem = asyncio.Semaphore(max_concurrent)\n    async def fetch_one(url):\n        async with sem:\n            await asyncio.sleep(0)\n            return (url, 200)\n    return await asyncio.gather(*(fetch_one(url) for url in urls))",
   "hints": [
     "asyncio.Semaphore(max_concurrent) limits how many coroutines enter the critical section",
     "asyncio.gather(*tasks) runs all coroutines concurrently and returns results in order",
-    "The 'async with' context manager handles both the semaphore and the HTTP session"
+    "Yield inside the semaphore with await asyncio.sleep(0)."
   ],
-  "explanation": "async/await with Semaphore is the standard pattern for rate-limited concurrent I/O across Python, JS/Node, Rust, Go, and Kotlin. Semaphore acts as a concurrency throttle."
+  "explanation": "A shared semaphore limits how many requests can be in progress together. asyncio.gather returns results in task order, even if some tasks finish earlier."
 }

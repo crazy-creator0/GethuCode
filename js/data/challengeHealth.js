@@ -13,7 +13,6 @@ export const DISABLED_CHALLENGES = new Set([
   // official solution fails its own tests
   'python-univ-devops-02',
   'python-univ-devops-03',
-  'python-univ-poly-03',
   'python-univ-sec-01',
   'python-univ-sec-02',
   'python-univ-sql-01',

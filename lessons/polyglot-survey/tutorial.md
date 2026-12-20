@@ -327,6 +327,10 @@ async def fetch_all(urls: list[str], max_concurrent: int) -> list[tuple[str, int
     return await asyncio.gather(*tasks)
 ```
 
+Try the same concurrency pattern offline by replacing each request with `await asyncio.sleep(0)`. Keep the semaphore around that await.
+
+**→ Challenge: Async Fetch Pattern**
+
 | Language | Semaphore | Await | Gather |
 |----------|-----------|-------|--------|
 | Python | `asyncio.Semaphore(n)` | `async with sem` | `asyncio.gather(*tasks)` |
