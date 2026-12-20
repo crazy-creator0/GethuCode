@@ -38,10 +38,32 @@ log("Score: %d, Level: %s", 95, "Pro")
 `lambda` creates anonymous single-expression functions:
 
 ```python
-sorted(items, key=lambda x: x[1])
+items = [("tea", 3), ("bun", 1)]
+print(sorted(items, key=lambda x: x[1]))  # [('bun', 1), ('tea', 3)]
 ```
 
-**Mini-Lab:** Write a function `flexible_printer` that takes any number of positional and keyword arguments and formats them into a string.
+**Mini-Lab:** Write `formatter(sep, *items)`. Predict what `formatter("|", "tea", "", "bun")` returns. The empty item keeps its place, so the result is `"tea||bun"`.
+
+#### Packing arguments and consuming iterators
+
+In the function definition, `*items` collects arguments. At the call site, `*source` does the reverse. It consumes an iterable to supply positional arguments. A list can produce a fresh iterator each time. An iterator remembers where it stopped.
+
+```python
+def pack(*items):
+    return items
+
+orders = ["tea", "bun", "lime"]
+source = iter(orders)
+assert iter(source) is source
+print(next(source))               # tea
+print(pack(*source))              # ('bun', 'lime')
+print(next(source, "finished"))   # finished
+print(pack(*orders))              # ('tea', 'bun', 'lime')
+```
+
+Without the default, `next(source)` raises `StopIteration` once the iterator runs out. A `for` loop handles that signal for you. Use a loop when processing a large stream one item at a time. Unpacking with `*` consumes the entire stream before the call.
+
+**Try it:** Create a second iterator from `orders`. Read one item from each iterator in turn. The new iterator starts at `"tea"`, while the exhausted one stays exhausted.
 
 **→ Challenge: Flex Args**
 
