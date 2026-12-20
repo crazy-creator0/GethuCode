@@ -15,7 +15,6 @@ export const DISABLED_CHALLENGES = new Set([
   'python-univ-devops-03',
   'python-univ-sec-01',
   'python-univ-sec-02',
-  'python-univ-test-01',
   'python-univ-test-02',
   'python-univ-test-03',
 ]);

@@ -136,4 +136,10 @@ export async function verifyProjects(grade) {
     'combines names': code.replace('GROUP BY c.id', 'GROUP BY c.name'),
     'reversed ties': code.replace('c.id ASC', 'c.id DESC')
   }));
+  await verify('testing/python-univ-test-01', code => ({
+    'missing zero case': code.replace('assert calculate_discount(50, 0) == approx(50.0)', 'pass'),
+    'strict equality': code.replace('approx(90.0)', '90.0'),
+    'wrong expectation': code.replace('approx(100.0)', 'approx(99.0)'),
+    'constant assertion': code.replace('calculate_discount(200, 50)', '100')
+  }));
 }
