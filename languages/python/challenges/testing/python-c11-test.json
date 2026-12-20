@@ -6,12 +6,11 @@
   "concepts": [
     "pytest",
     "testing",
-    "parametrize",
     "assertions"
   ],
   "title": "Test Basics",
-  "whyMatters": "Tests are not optional. A codebase without tests is legacy code waiting to happen. pytest is the gold standard for Python testing.",
-  "prompt": "Write at least three standalone test functions using `assert` for `analyze_scores(scores)` which returns a dict with `{\"min\": min, \"max\": max, \"avg\": avg, \"count\": count}`. Write at least 3 test cases:\n- Empty list returns None\n- Single value list\n- Multiple values (check all 4 keys)\n\nUse `def test_*()` naming. Each test should `assert` the expected result.",
+  "whyMatters": "Tests are useful when they catch mistakes. Here you check whether your tests would notice a wrong average, a missing score or an incorrect empty result.",
+  "prompt": "Keep the supplied analyze_scores function. Write at least three distinct, standalone `test_*()` functions with no arguments. Use an assert in each one. Test these cases:\n- An empty list returns None.\n- A single score returns that score for min, max and avg, with count 1.\n- Multiple scores return the correct min, max, arithmetic mean and count.\n\nThe grader runs your tests with the supplied function, then changes one result at a time. Your assertions must catch each change. No pytest import is needed.",
   "functionSignature": "def analyze_scores(scores: list) -> dict | None:\n    if not scores:\n        return None\n    return {\"min\": min(scores), \"max\": max(scores), \"avg\": sum(scores) / len(scores), \"count\": len(scores)}",
   "starterCode": "def analyze_scores(scores: list) -> dict | None:\n    if not scores:\n        return None\n    return {\n        \"min\": min(scores),\n        \"max\": max(scores),\n        \"avg\": sum(scores) / len(scores),\n        \"count\": len(scores)\n    }\n\ndef test_empty():\n    pass\n\ndef test_single():\n    pass\n\ndef test_multiple():\n    pass",
   "testCases": [
@@ -19,7 +18,22 @@
       "input": [],
       "expected": true,
       "learnerTests": 3,
-      "description": "At least three test functions execute without assertion failures"
+      "scoreGroup": "empty",
+      "description": "Check that empty input returns None"
+    },
+    {
+      "input": [],
+      "expected": true,
+      "learnerTests": 3,
+      "scoreGroup": "single",
+      "description": "Check all four fields for one score"
+    },
+    {
+      "input": [],
+      "expected": true,
+      "learnerTests": 3,
+      "scoreGroup": "multiple",
+      "description": "Check all four fields for multiple scores"
     }
   ],
   "solutionCode": "def analyze_scores(scores: list) -> dict | None:\n    if not scores:\n        return None\n    return {\n        \"min\": min(scores),\n        \"max\": max(scores),\n        \"avg\": sum(scores) / len(scores),\n        \"count\": len(scores)\n    }\n\ndef test_empty():\n    assert analyze_scores([]) is None\n\ndef test_single():\n    result = analyze_scores([42])\n    assert result[\"min\"] == 42\n    assert result[\"max\"] == 42\n    assert result[\"avg\"] == 42.0\n    assert result[\"count\"] == 1\n\ndef test_multiple():\n    result = analyze_scores([10, 20, 30])\n    assert result[\"min\"] == 10\n    assert result[\"max\"] == 30\n    assert result[\"avg\"] == 20.0\n    assert result[\"count\"] == 3",

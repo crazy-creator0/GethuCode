@@ -359,6 +359,35 @@ var PY_RUN_TIMEOUT_MS = 8000;
 var PY_HARNESS = [
   'import json, inspect, io, contextlib, itertools',
   '_job = json.loads(__wdm_job)',
+  `def _score_tests(ns, fn, tc):
+    import ast
+    functions = [node for node in ast.parse(_job["code"]).body
+                 if isinstance(node, ast.FunctionDef) and node.name.startswith("test_")]
+    tests = {ns[node.name] for node in functions if any(isinstance(n, ast.Assert) for n in ast.walk(node))}
+    if len(tests) < tc["learnerTests"]:
+        raise AssertionError("Write three distinct test functions with assertions")
+    for test in tests:
+        test()
+    group = tc["scoreGroup"]
+    for field in (["empty"] if group == "empty" else ["min", "max", "avg", "count"]):
+        def changed(scores):
+            value = fn(scores)
+            kind = "empty" if not scores else "single" if len(scores) == 1 else "multiple"
+            if kind != group: return value
+            if not scores: return {}
+            return {**value, field: value[field] + 1}
+        ns["analyze_scores"] = changed
+        try:
+            for test in tests:
+                try:
+                    test()
+                except AssertionError:
+                    break
+            else:
+                raise AssertionError(f"Your tests missed an incorrect {field} result for {group} input")
+        finally:
+            ns["analyze_scores"] = fn
+    return True`,
   `def _sqlite_studio(ns, fn, args):
     import sqlite3
     original = sqlite3.connect
@@ -501,10 +530,7 @@ var PY_HARNESS = [
   '                elif tc.get("pipelineCase"):',
   '                    v = _pipeline(ns, tc["input"][0], tc["expected"])',
   '                elif "learnerTests" in tc:',
-  '                    tests = [test for name, test in ns.items() if name.startswith("test_") and callable(test)]',
-  '                    if len(tests) < tc["learnerTests"]: raise AssertionError("Write at least three test functions")',
-  '                    for test in tests: test()',
-  '                    v = len(tests) >= tc["learnerTests"]',
+  '                    v = _score_tests(ns, fn, tc)',
   '                elif "characterCase" in tc:',
   '                    from dataclasses import is_dataclass',
   '                    name, kind, strength, speed, intelligence, damage = tc["input"]',
