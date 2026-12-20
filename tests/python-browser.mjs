@@ -29,4 +29,11 @@ export async function verifyProjects(grade) {
     'partial results': code.replace('return []', 'return ["OK"]'),
     'wrapper only': 'def safe_process(items):\n    return [i.upper() for i in items] if all(0 < len(i) <= 10 for i in items) else []'
   }));
+  await verify('strings/python-c9-convert', code => ({
+    'count only': code.replace('json.dump(rows, f, indent=2)', 'pass'),
+    'header included': code.replace('return len(rows)', 'return len(rows) + 1'),
+    'wrong contents': code.replace('json.dump(rows,', 'json.dump([],'),
+    'compact output': code.replace(', indent=2', ''),
+    'wrong row order': code.replace('list(reader)', 'list(reader)[::-1]')
+  }));
 }
