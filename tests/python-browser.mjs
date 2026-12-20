@@ -142,4 +142,10 @@ export async function verifyProjects(grade) {
     'wrong expectation': code.replace('approx(100.0)', 'approx(99.0)'),
     'constant assertion': code.replace('calculate_discount(200, 50)', '100')
   }));
+  await verify('testing/python-univ-test-02', code => ({
+    'no URL assertion': code.replace("assert url == 'https://api.example.com/users/1'", 'pass'),
+    'no response assertion': code.replace(/assert result == .+/, 'pass'),
+    'no mock': code.replace("monkeypatch.setattr(requests, 'get', mock_get)", 'pass'),
+    'only checks name': code.replace(/assert result == .+/, "assert result['name'] == 'Alice'")
+  }));
 }
