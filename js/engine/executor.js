@@ -361,6 +361,46 @@ var PY_HARNESS = [
   'import json, inspect, io, contextlib, itertools',
   '_job = json.loads(__wdm_job)',
   canvasHarness,
+  `async def _gallery(ns, fn, args):
+    import asyncio, types
+    words, limit = args[0], args[1] if len(args) > 1 else 3
+    if limit < 1:
+        try: await fn(*args)
+        except ValueError: return "ValueError"
+        raise AssertionError("Reject a nonpositive limit with ValueError")
+    active = peak = started = 0
+    class ObservedSemaphore(asyncio.Semaphore):
+        async def acquire(self):
+            nonlocal active, peak
+            ok = await super().acquire()
+            active += 1
+            peak = max(active, peak)
+            return ok
+        def release(self):
+            nonlocal active
+            active -= 1
+            return super().release()
+    class ObservedGroup(asyncio.TaskGroup):
+        def create_task(self, *args, **kwargs):
+            nonlocal started
+            started += 1
+            return super().create_task(*args, **kwargs)
+    proxy = types.SimpleNamespace(**vars(asyncio))
+    proxy.Semaphore, proxy.TaskGroup = ObservedSemaphore, ObservedGroup
+    originals = {}
+    for name, obj in list(ns.items()):
+        for target, replacement in [(asyncio, proxy), (asyncio.Semaphore, ObservedSemaphore), (asyncio.TaskGroup, ObservedGroup)]:
+            if obj is target:
+                originals[name] = obj
+                ns[name] = replacement
+    try:
+        result = await fn(*args)
+        if started != len(words): raise AssertionError("Create one TaskGroup task per word")
+        if active or peak != min(limit, len(words)):
+            raise AssertionError("Share the semaphore and yield while holding it")
+        return result
+    finally:
+        ns.update(originals)`,
   `async def _api_scenario(code, requests):
     from fastapi import FastAPI
     from pydantic import BaseModel
@@ -533,7 +573,9 @@ var PY_HARNESS = [
   '    for i, tc in enumerate(_job["tests"]):',
   '        try:',
   '            with contextlib.redirect_stdout(io.StringIO()):',
-  '                if tc.get("apiScenario"):',
+  '                if tc.get("asyncGallery"):',
+  '                    v = await _gallery(ns, fn, tc["input"])',
+  '                elif tc.get("apiScenario"):',
   '                    v = await _api_scenario(_job["code"], tc["input"])',
   '                elif tc.get("apiRoute"):',
   '                    from fastapi import FastAPI',

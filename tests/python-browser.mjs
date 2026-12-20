@@ -91,4 +91,11 @@ export async function verifyProjects(grade) {
     'delete body': code.replace('return Response(status_code=204)', 'return Response(content="deleted", status_code=204)'),
     'wrong style': code.replace('* {word_up} *', '| {word_up} |')
   }));
+  await verify('projects/python-c13-project', code => ({
+    'ignores limit': code.replace('Semaphore(max_concurrent)', 'Semaphore(3)'),
+    'no yield': code.replace('await asyncio.sleep(0)', 'pass'),
+    'missing validation': code.replace('if max_concurrent < 1:', 'if False:'),
+    'reversed results': code.replace('for task in tasks]', 'for task in reversed(tasks)]'),
+    'no task group': code.replace('tasks = [tg.create_task(render_one(word, semaphore)) for word in words]', 'return await asyncio.gather(*(render_one(word, semaphore) for word in words))')
+  }));
 }
