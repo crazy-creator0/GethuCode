@@ -94,6 +94,16 @@ function renameExercises(state) {
   });
 }
 
+export function upgradeProgress(parsed) {
+  let state = parsed;
+  for (const [to, migrate] of MIGRATIONS) {
+    if ((state.version || 0) < to) state = migrate(state);
+  }
+  if (state.version !== 4) return defaultState();
+  renameExercises(state);
+  return { ...defaultState(), ...state };
+}
+
 /** Load persisted progress from localStorage, running chained migrations. Falls back to default state. */
 export function loadProgress(){
   if (HAS_LOCAL_STORAGE){
@@ -102,15 +112,7 @@ export function loadProgress(){
       if (!raw) return defaultState();
       const parsed = JSON.parse(raw);
       if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) return defaultState();
-      let state = parsed;
-      for (const [to, fn] of MIGRATIONS) {
-        if ((state.version || 0) < to) {
-          state = fn(state);
-        }
-      }
-      if (state.version !== 4) return defaultState();
-      renameExercises(state);
-      return state;
+      return upgradeProgress(parsed);
     }catch(e){
       return defaultState();
     }
@@ -130,6 +132,17 @@ export function pruneHistory(state){
   return state;
 }
 
+// Restore only if the entire backup fits. A failed write leaves the current save intact.
+export function restoreProgress(current, backup) {
+  const next = upgradeProgress(backup);
+  const raw = JSON.stringify(next);
+  if (!HAS_LOCAL_STORAGE || new Blob([raw]).size > HARD_CAP_BYTES) return false;
+  localStorage.setItem(STORAGE_KEY, raw);
+  for (const key of Object.keys(current)) delete current[key];
+  Object.assign(current, next);
+  return true;
+}
+
 /** Serialize and save state to localStorage with size-limit handling. Returns true on success. */
 export function saveProgress(state){
   const serialized = JSON.stringify(state);
@@ -139,7 +152,7 @@ export function saveProgress(state){
     pruneHistory(state);
     const rePruned = JSON.stringify(state);
     if (new Blob([rePruned]).size > HARD_CAP_BYTES){
-      showToast('Progress trimmed to stay under the storage safety limit.');
+      showToast('Progress is too large to save. Export a backup before closing this tab.');
       return false;
     }
   }

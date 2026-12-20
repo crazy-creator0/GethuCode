@@ -63,6 +63,24 @@ describe('Python roadmap order', () => {
 });
 
 describe('Python mastery', () => {
+  it('counts shared labs once, separates weekly attempts and revisits only accessible failures', async () => {
+    const { languageStats, pythonActivity } = await import('../js/engine/core.js');
+    const week = 604800000;
+    const now = week * 4;
+    const progress = {
+      'python-c1-print': { pass: true, attempts: 2, history: [{ ts: now - week, ok: false }, { ts: now, ok: true }] },
+      'python-c1-vars': { pass: false, attempts: 2, history: [{ ts: now - week * 2, ok: false }, { ts: now - 10, ok: false }] },
+      'python-c5-flex': { pass: false, attempts: 6 },
+      'python-univ-poly-01': { pass: true },
+      'html-01': { pass: true, history: [{ ts: now, ok: true }] }
+    };
+    const state = { progress, langPref: 'python' };
+    expect(languageStats(state, 'python')).toMatchObject({ total: 121, passed: 2 });
+    const stats = pythonActivity(state, now);
+    expect(stats.tried).toBe(4);
+    expect(stats.periods).toEqual([{ attempts: 2, passed: 1 }, { attempts: 1, passed: 0 }]);
+    expect(stats.review.map(c => c.id)).toEqual(['python-c1-vars']);
+  });
   it.each(PYTHON_SUB_TRACKS.filter(id => id !== 'python-summarizer'))('%s has one complete rubric and a required project', async id => {
     const { trackChallenges } = await import('../js/engine/core.js');
     const { masteryConfig, trackMastery } = await import('../js/render/mastery.js');
