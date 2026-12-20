@@ -45,10 +45,21 @@ jobs:
               body: '<!doctype html><html><head>' + readFileSync('app.html', 'utf8').match(/<meta http-equiv="Content-Security-Policy"[^>]+>/i)[0] + '</head><body></body></html>'
             }));
             await page.goto(origin + '/__python_test__');
-            const grade = (code, target = challenge) => page.evaluate(async ({ challenge, code }) => {
+            const execute = (code, target) => page.evaluate(async ({ challenge, code }) => {
               const { executeChallenge } = await import('/js/engine/executor.js');
               return executeChallenge(challenge, code);
             }, { challenge: target, code });
+            const coverage = new Map();
+            async function grade(code, target = challenge) {
+              const result = await execute(code, target);
+              if (target.track === 'python-pt2' && !result.error) {
+                const seen = coverage.get(target.id) || new Set();
+                if (code === target.solutionCode && result.ok) seen.add('solution');
+                if (!result.ok) seen.add(code === target.starterCode ? 'starter' : 'incorrect');
+                coverage.set(target.id, seen);
+              }
+              return result;
+            }
             const correct = await grade(challenge.solutionCode);
             assert.equal(correct.ok, true, JSON.stringify(correct));
             assert.equal(correct.results.length, challenge.testCases.length);
@@ -145,6 +156,15 @@ jobs:
             const { verifyProjects, verifyPythonLessons } = await import('./tests/python-browser.mjs');
             await verifyProjects(grade);
             await verifyPythonLessons(page);
+            const coreIds = await page.evaluate(async () => {
+              const { trackChallenges } = await import('/js/engine/core.js');
+              return trackChallenges('python-core').filter(c => c.type === 'code').map(c => c.id);
+            });
+            assert(coreIds.length > 0, 'No Python Core exercises loaded');
+            for (const id of coreIds) {
+              assert.deepEqual(coverage.get(id), new Set(['solution', 'starter', 'incorrect']), id);
+            }
+            console.log(coreIds.length, 'Core exercises verified with positive and negative submissions');
           } finally {
             await browser.close();
           }
