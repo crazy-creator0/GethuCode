@@ -36,4 +36,11 @@ export async function verifyProjects(grade) {
     'compact output': code.replace(', indent=2', ''),
     'wrong row order': code.replace('list(reader)', 'list(reader)[::-1]')
   }));
+  await verify('collections/python-c9-explorer', code => ({
+    'recursive search': code.replace('path.glob', 'path.rglob'),
+    'counts directories': code.replace('if not f.is_file():', 'if False:'),
+    'character count': code.replace('f.stat().st_size', 'len(f.read_text())'),
+    'filename order': code.replace(', key=lambda item: item.stem', ''),
+    'includes other extensions': code.replace('*.txt', '*')
+  }));
 }
