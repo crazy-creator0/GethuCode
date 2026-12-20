@@ -130,4 +130,10 @@ export async function verifyProjects(grade) {
     'fixed ID': code.replace('cursor.lastrowid', '1'),
     'wrong data': code.replace('(name, age))', '(name, 10))')
   }));
+  await verify('sql/python-univ-sql-03', code => ({
+    'drops customers': code.replace('LEFT JOIN', 'INNER JOIN'),
+    'counts missing orders': code.replace('COUNT(o.id)', 'COUNT(*)'),
+    'combines names': code.replace('GROUP BY c.id', 'GROUP BY c.name'),
+    'reversed ties': code.replace('c.id ASC', 'c.id DESC')
+  }));
 }

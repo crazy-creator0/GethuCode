@@ -648,7 +648,15 @@ def _sqlite_studio(ns, fn, args, search=False):
   '    for i, tc in enumerate(_job["tests"]):',
   '        try:',
   '            with contextlib.redirect_stdout(io.StringIO()):',
-  '                if "insertRows" in tc:',
+  '                if "reportTables" in tc:',
+  '                    import sqlite3',
+  '                    with contextlib.closing(sqlite3.connect(":memory:")) as db:',
+  '                        db.execute("CREATE TABLE customers(id INTEGER PRIMARY KEY, name TEXT)")',
+  '                        db.execute("CREATE TABLE orders(id INTEGER PRIMARY KEY, customer_id INTEGER, amount REAL)")',
+  '                        db.executemany("INSERT INTO customers VALUES (?, ?)", tc["reportTables"]["customers"])',
+  '                        db.executemany("INSERT INTO orders VALUES (?, ?, ?)", tc["reportTables"]["orders"])',
+  '                        v = fn(db.cursor())',
+  '                elif "insertRows" in tc:',
   '                    v = _insert_user(fn, tc)',
   '                elif "userRows" in tc:',
   '                    v = _query_users(fn, tc)',
@@ -970,7 +978,7 @@ function pythonRunnerMain(BASE, HARNESS, TRACE) {
     if (kind && !loaded.has(kind)) {
       loaded.set(kind, loadExtras(kind).catch(err => { loaded.delete(kind); throw err; }));
     }
-    const imports = d.testCases.some(test => test.userRows || test.insertRows) ? 'import sqlite3\n' + d.userCode : d.userCode;
+    const imports = d.testCases.some(test => test.userRows || test.insertRows || test.reportTables) ? 'import sqlite3\n' + d.userCode : d.userCode;
     const packages = kind ? loaded.get(kind) : py.loadPackagesFromImports(imports).catch(function () {});
     packages.then(function () {
       return py.runPythonAsync(HARNESS);
