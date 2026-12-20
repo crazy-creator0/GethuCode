@@ -4,20 +4,112 @@
   "lang": "python",
   "type": "code",
   "difficulty": "hard",
-  "concepts": ["security", "jwt", "authentication", "tokens"],
+  "concepts": [
+    "security",
+    "jwt",
+    "authentication",
+    "tokens"
+  ],
   "title": "Token Validator",
-  "prompt": "Write a function `validate_token(token, secret)` that validates a JWT-like token. For this exercise, tokens are HMAC-SHA256 signed JSON payloads encoded as `base64url(payload).base64url(signature)`. The payload is a JSON object with keys \"user_id\", \"role\", and \"exp\" (Unix timestamp). Return the decoded payload dict if valid and not expired, or None if invalid/expired. Use `hmac.new(secret.encode(), payload_bytes, 'sha256').digest()` for signing. Don't use external JWT libraries.",
+  "prompt": "Implement `validate_token(token, secret)` for a two-part classroom format (not JWT). Each part is unpadded base64url. The first encodes a UTF-8 JSON object, the second is the HMAC-SHA256 digest of those exact JSON bytes with the UTF-8 secret. Verify it using `hmac.compare_digest`. Require user_id, role and a numeric exp strictly after the current Unix time (booleans are invalid). Return the complete object, including extra fields. Return None for invalid input. Use the standard library.",
   "functionSignature": "def validate_token(token: str, secret: str) -> dict | None:",
   "starterCode": "import hmac\nimport json\nimport time\nfrom base64 import urlsafe_b64decode, urlsafe_b64encode\n\ndef validate_token(token: str, secret: str) -> dict | None:\n    # Decode and validate HMAC-signed token\n    pass",
   "testCases": [
-    {"input": ["eyJ1c2VyX2lkIjoxLCJyb2xlIjoiYWRtaW4iLCJleHAiOjk5OTk5OTk5OTl9.abc", "secret"], "expected": null, "description": "invalid signature returns None"},
-    {"input": ["token_with_wrong_format", "secret"], "expected": null, "description": "malformed token returns None"}
+    {
+      "input": [
+        "eyJ1c2VyX2lkIjo3LCJyb2xlIjoicmVhZGVyIiwiZXhwIjo0MTAyNDQ0ODAwfQ.qzR8Qwn095yL_7ZX07bFbX5pIqEHq29_s3abHPGU5eo",
+        "classroom-example"
+      ],
+      "expected": {
+        "user_id": 7,
+        "role": "reader",
+        "exp": 4102444800
+      },
+      "description": "Valid classroom token"
+    },
+    {
+      "input": [
+        "eyJyb2xlIjoiZWRpdG9yIiwidXNlcl9pZCI6MTIsImV4cCI6NDEwMjQ0NDgwMCwiZGlzcGxheSI6IuCupOCuruCuv-CutOCvjSJ9.624B1eD7TvNFRoYpMnXPw5cH9i_NHBOU03cpqUkig3s",
+        "classroom-example"
+      ],
+      "expected": {
+        "role": "editor",
+        "user_id": 12,
+        "exp": 4102444800,
+        "display": "தமிழ்"
+      },
+      "description": "Preserve extra fields and Unicode"
+    },
+    {
+      "input": [
+        "eyJ1c2VyX2lkIjo3LCJyb2xlIjoicmVhZGVyIiwiZXhwIjo0MTAyNDQ0ODAwfQ.qzR8Qwn095yL_7ZX07bFbX5pIqEHq29_s3abHPGU5eo",
+        "other-example"
+      ],
+      "expected": null,
+      "description": "Different classroom key"
+    },
+    {
+      "input": [
+        "eyJ1c2VyX2lkIjo3LCJyb2xlIjoicmVhZGVyIiwiZXhwIjoxfQ.jaOT401xGz5h17NB3jbJov1MCNzrSd0TsOZsNLscy5s",
+        "classroom-example"
+      ],
+      "expected": null,
+      "description": "Expired timestamp"
+    },
+    {
+      "input": [
+        "eyJ1c2VyX2lkIjo3LCJleHAiOjQxMDI0NDQ4MDB9.Rok6mCrhIO94MNAAzNzg4HWKMO3WkqIQTc3d7SkXPkw",
+        "classroom-example"
+      ],
+      "expected": null,
+      "description": "Missing role"
+    },
+    {
+      "input": [
+        "eyJyb2xlIjoicmVhZGVyIiwiZXhwIjo0MTAyNDQ0ODAwfQ.NHuqC3c-dfdugqx5rRFObU4zoC01Ee-SXYTffwXy9EA",
+        "classroom-example"
+      ],
+      "expected": null,
+      "description": "Missing user ID"
+    },
+    {
+      "input": [
+        "eyJ1c2VyX2lkIjo3LCJyb2xlIjoicmVhZGVyIiwiZXhwIjoiNDEwMjQ0NDgwMCJ9.iNIzwuAP-WKKBuG-AIKEu8Rkhi8JkTQwX2UDXizKS1w",
+        "classroom-example"
+      ],
+      "expected": null,
+      "description": "Non-numeric expiration"
+    },
+    {
+      "input": [
+        "W10.uVBNmkYr4175U9gUDB_DYgnpDAcvT8hoExP0rxAua78",
+        "classroom-example"
+      ],
+      "expected": null,
+      "description": "Expected a JSON object"
+    },
+    {
+      "input": [
+        "eyJ1c2VyX2lkIjoxLCJyb2xlIjoiYWRtaW4iLCJleHAiOjk5OTk5OTk5OTl9.abc",
+        "secret"
+      ],
+      "expected": null,
+      "description": "invalid signature returns None"
+    },
+    {
+      "input": [
+        "token_with_wrong_format",
+        "secret"
+      ],
+      "expected": null,
+      "description": "malformed token returns None"
+    }
   ],
-  "solutionCode": "import hmac\nimport json\nimport time\nfrom base64 import urlsafe_b64decode, urlsafe_b64encode\n\ndef validate_token(token: str, secret: str) -> dict | None:\n    try:\n        parts = token.split('.')\n        if len(parts) != 2:\n            return None\n        payload_b64, sig_b64 = parts\n        payload_bytes = urlsafe_b64decode(payload_b64 + '==')\n        payload = json.loads(payload_bytes)\n        expected_sig = hmac.new(secret.encode(), payload_bytes, 'sha256').digest()\n        actual_sig = urlsafe_b64decode(sig_b64 + '==')\n        if not hmac.compare_digest(expected_sig, actual_sig):\n            return None\n        if payload.get('exp', 0) < time.time():\n            return None\n        return payload\n    except Exception:\n        return None",
+  "solutionCode": "import base64\nimport binascii\nimport hmac\nimport json\nimport math\nimport re\nimport time\n\ndef decode_part(part):\n    if not re.fullmatch(r\"[A-Za-z0-9_-]+\", part):\n        raise ValueError(\"Invalid base64url\")\n    return base64.urlsafe_b64decode(part + \"=\" * (-len(part) % 4))\n\ndef validate_token(token: str, secret: str) -> dict | None:\n    try:\n        first, second = token.split(\".\")\n        raw = decode_part(first)\n        expected = hmac.digest(secret.encode(), raw, \"sha256\")\n        if not hmac.compare_digest(expected, decode_part(second)):\n            return None\n        payload = json.loads(raw.decode(\"utf-8\"))\n        if not isinstance(payload, dict) or not {\"user_id\", \"role\", \"exp\"} <= payload.keys():\n            return None\n        expires = payload[\"exp\"]\n        if type(expires) not in (int, float) or not math.isfinite(expires) or expires <= time.time():\n            return None\n        return payload\n    except (ValueError, binascii.Error, OverflowError):\n        return None",
   "hints": [
-    "Split token by '.' to get payload and signature parts",
-    "Use hmac.compare_digest() for constant-time comparison (timing attack protection)",
-    "Decode base64url with padding ('==' appended), then json.loads the payload"
+    "Split into exactly two parts. Restore padding to a multiple of four before decoding.",
+    "Compare the two digests as bytes with hmac.compare_digest.",
+    "Check the payload shape and expiration before returning it."
   ],
-  "explanation": "JWT validation prevents forged tokens. HMAC-SHA256 ensures integrity, exp prevents replay, and constant-time comparison (compare_digest) prevents timing side-channel attacks."
+  "explanation": "This exercise uses a custom two-part format. Check the original bytes before parsing the JSON, then check the required fields and expiration. A valid signature alone does not establish freshness."
 }
