@@ -25,7 +25,7 @@
 - [x] Inspect roadmap, lesson headings and challenge health list.
 - [x] Capture baseline test results and inventory every Python challenge and lesson link. The baseline at 62f7275 passed 172 tests.
 - [x] Correct roadmap chapter descriptions.
-- [ ] Complete prerequisite audit.
+- [x] Audit Python track prerequisites and lesson order. Foundations opens Core and Data Science independently. Core opens Web, SQL and Testing. Web opens Polyglot, Testing opens DevOps, and the shared Security labs require the survey, SQL and DevOps on the Python route. Existing frontend routes remain available. The 104 linked exercises follow the Markdown sequence. The visual summary is a standalone reference.
 - [x] Add link/ID/track regression checks and repair missing or ambiguous references.
 - [x] Repair the 29 disabled Python challenges with positive and negative grader tests.
 - [x] Add ten algorithmic problem-solving lessons and challenges.

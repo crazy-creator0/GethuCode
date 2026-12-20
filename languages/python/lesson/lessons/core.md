@@ -1041,7 +1041,7 @@ The browser provides the Chapter 1 renderer as `python_c1_project.ascii_canvas`.
 ---
 **→ Challenge: Chapter 11 Knowledge Check — Testing with Pytest**
 
-# Ch 12 · Web APIs with FastAPI
+## Chapter 12 — Web APIs with FastAPI
 <!-- STATUS: DONE -->
 
 **Unit 4 — Web & Async**
@@ -1049,10 +1049,10 @@ Prerequisites: Ch 6 (Classes & Dataclasses), Ch 7 (Type System), Ch 8 (Error Han
 
 ---
 
-## 12.1 First Endpoint
+### 12.1 First Endpoint
 <!-- STATUS: DONE -->
 
-### Lesson
+#### Lesson
 
 FastAPI is a Python web framework built on two ideas you already know: **type hints** (Ch 7) and **dataclasses/Pydantic models** (Ch 6). You declare what a request/response looks like using normal Python types, and FastAPI handles validation, docs, and serialization for you.
 
@@ -1098,7 +1098,7 @@ Anything not in the `{}` path becomes a query parameter automatically. Give it a
 
 **→ Challenge: API Basics**
 
-### Exercise 12.1 — Canvas Gallery Health & Listing
+#### Exercise 12.1 — Canvas Gallery Health & Listing
 
 Build a FastAPI app with:
 1. `GET /health` → returns `{"status": "ok"}`
@@ -1131,10 +1131,10 @@ def list_canvases(limit: int = 10, sort: str = "newest"):
 
 ---
 
-## 12.2 Dependencies & Validation
+### 12.2 Dependencies & Validation
 <!-- STATUS: DONE -->
 
-### Lesson
+#### Lesson
 
 **Request bodies** use Pydantic models — this is where the Ch 6/Ch 7 connection really pays off:
 
@@ -1172,7 +1172,7 @@ def read_me(user: dict = Depends(get_current_user)):
 
 `Depends(get_current_user)` tells FastAPI: "before running this route, call `get_current_user`, and inject its return value as the `user` argument." The same dependency can be reused across dozens of routes — write the auth check once.
 
-### Exercise 12.2 — Validated Canvas Creation + Auth Dependency
+#### Exercise 12.2 — Validated Canvas Creation + Auth Dependency
 
 1. Create a `CanvasCreate` Pydantic model with `title` (1–80 chars), `width`/`height` (1–500), `style` (default `"abstract"`).
 2. Create a `POST /canvases` route that accepts this model and returns `{"created": True, "canvas": ...}`.
@@ -1207,7 +1207,7 @@ def create_canvas(canvas: CanvasCreate, _auth: bool = Depends(require_api_key)):
 
 ---
 
-## Animlab: Canvas API Service
+### Animlab: Canvas API Service
 <!-- STATUS: DONE -->
 
 Picture the route table lighting up as requests land:
@@ -1223,22 +1223,22 @@ Each request travels down this table until it matches a path + method pair. Path
 
 ---
 
-### Canvas API
+#### Canvas API
 
 Use async handlers for the browser exercise. The grader sends requests directly to the app and starts each scenario with an empty store.
 
 **→ Challenge: Canvas API**
 
-#### Independent local extension
+##### Independent local extension
 
 Build a separate FastAPI application in `canvas_api.py`. Use a virtual environment and install `fastapi uvicorn httpx pytest` with `python -m pip install`. Implement POST (201), list and detail GET (200), missing-resource GET (404), and DELETE (204 with an empty body). Accept words of length 1–50 and only box, star or line styles. IDs must not be reused after deletion.
 
 Write integration tests in `test_canvas_api.py` using TestClient. Test invalid styles and empty words (422), the default style, each rendering style, ID uniqueness, deletion and lookup after deletion. Reset the in-memory store between tests. Run `python -m pytest -q` locally and retain the actual report.
 
-## 12.3 Testing with TestClient
+### 12.3 Testing with TestClient
 <!-- STATUS: DONE -->
 
-### Lesson
+#### Lesson
 
 FastAPI ships with a built-in test client (`fastapi.testclient.TestClient`) built on `httpx`, so you can test your API without running a live server. It behaves like `requests` but talks directly to your ASGI app in-process.
 
@@ -1277,7 +1277,7 @@ app.dependency_overrides.clear()
 
 This swaps `require_api_key` for a fake only during tests — production code is untouched.
 
-### Exercise 12.3 — Full Test Suite for the Canvas Gallery API
+#### Exercise 12.3 — Full Test Suite for the Canvas Gallery API
 
 Write `test_main.py` covering: health check, valid/invalid canvas id, GET list defaults vs custom params, POST without auth (401), POST with bad body (422), POST success (200), and one test using `dependency_overrides`.
 
@@ -1328,10 +1328,10 @@ def test_create_with_override():
 
 ---
 
-## 12.4 GraphQL
+### 12.4 GraphQL
 <!-- STATUS: DONE -->
 
-### Lesson
+#### Lesson
 
 REST gives each resource its own URL and fixed shape. GraphQL flips that: one endpoint (`/graphql`), and the client specifies exactly which fields it wants back — avoiding over-fetching and under-fetching.
 
@@ -1390,7 +1390,7 @@ A client POSTs to `/graphql`:
 
 **When to use which:** REST is simpler to cache, log, and rate-limit per route — the right default (and what Ch 14–18 assume). GraphQL earns its complexity when many different clients want different slices of the same data.
 
-### Exercise 12.4 — GraphQL Bridge for the Canvas Gallery
+#### Exercise 12.4 — GraphQL Bridge for the Canvas Gallery
 
 Define a Strawberry `Canvas` type mirroring `CanvasCreate`, add `canvas(id)` and `canvases()` query fields, mount at `/graphql`, and write a `TestClient` test asserting the response contains only requested fields.
 
@@ -1438,7 +1438,7 @@ def test_graphql_canvas_query():
 
 ---
 
-## Challenges
+### Challenges
 
 **→ Challenge: Chapter 12 Knowledge Check — APIs with FastAPI**
 

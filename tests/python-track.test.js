@@ -7,11 +7,51 @@ import { pyVizDoc, pyVizPlaceholderDoc } from '../js/render/pyviz.js';
 const track = id => TRACKS.find(t => t.id === id);
 
 describe('Python roadmap order', () => {
-  it('goes Foundations, Core, then Data Science or Web', () => {
+  it('opens Data Science independently of Core', () => {
     expect(PYTHON_SUB_TRACKS.slice(0, 4)).toEqual(['python-foundation', 'python-core', 'python-extras', 'python-web']);
     expect(track('python-extras').deps).toEqual(['python-foundation']);
     expect(track('python-extras').name).toBe('Python: Data Science');
   });
+
+  it('offers valid next lessons and reaches the shared labs without a frontend exam', async () => {
+    const { isUnlocked, nextPythonTracks, trackChallenges } = await import('../js/engine/core.js');
+    const { STATE } = await import('../js/engine/app-context.js');
+    const original = STATE.langPref;
+    try {
+      STATE.langPref = 'python';
+      const state = { langPref: 'python', progress: {} };
+      const next = from => nextPythonTracks(state, from).map(t => t.id);
+      const pass = id => {
+        const exercises = trackChallenges(id);
+        expect(exercises.length, id).toBeGreaterThan(0);
+        exercises.forEach(c => { state.progress[c.id] = { pass: true }; });
+      };
+      expect(next()).toEqual(['python-foundation']);
+      expect(next('python-foundation')).toEqual([]);
+      pass('python-foundation');
+      expect(next('python-foundation')).toEqual(['python-core', 'python-extras']);
+      expect(next('python-extras')).toEqual(['python-core']);
+      state.progress[trackChallenges('python-extras')[0].id] = { pass: false };
+      expect(next()[0]).toBe('python-extras');
+      expect(isUnlocked(state, 'sql')).toBe(false);
+      pass('python-core');
+      expect(next('python-core')[0]).toBe('python-web');
+      expect(isUnlocked({ ...state, langPref: 'js' }, 'sql')).toBe(false);
+      expect(isUnlocked(state, 'polyglot-survey')).toBe(false);
+      pass('python-web');
+      expect(next('python-web')[0]).toBe('python-polyglot');
+      expect(isUnlocked(state, 'polyglot-survey')).toBe(true);
+      pass('python-polyglot');
+      pass('python-extras');
+      expect(next()).toEqual([]);
+      for (const id of ['sql', 'testing', 'devops', 'security']) {
+        expect(isUnlocked(state, id), id).toBe(true);
+        pass(id);
+      }
+    } finally {
+      STATE.langPref = original;
+    }
+  }, 30000);
 
   it('keeps data science and backend polyglot content in separate files', () => {
     const extras = fs.readFileSync('languages/python/lesson/lessons/extras.md', 'utf8');
@@ -73,7 +113,7 @@ describe('Python chapter demos', () => {
       if (id === 'python-foundation') expect(md).not.toMatch(/### Animlab/);
       const expected = trackChallenges(id).map(c => c.title);
       expect(new Set(expected).size, id).toBe(expected.length);
-      expect([...md.matchAll(/\*\*→ Challenge: (.+?)\*\*/g)].map(m => m[1]).sort(), id).toEqual(expected.sort());
+      expect([...md.matchAll(/\*\*→ Challenge: (.+?)\*\*/g)].map(m => m[1]), id).toEqual(expected);
     }
   });
 });

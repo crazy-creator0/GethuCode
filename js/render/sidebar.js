@@ -171,7 +171,7 @@ function renderSidebar() {
       row.className = 'tree-track' + (VIEW.trackId === track.id ? ' active' : '') + (isLocked ? ' locked' : '');
       row.innerHTML =
         '<div class="track-name-wrap"><span class="track-name">' + escHtml(track.name) + '</span>' + (isLocked ? '' : '<div class="track-bar"><div class="track-bar-fill" style="width:' + st.pct + '%"></div></div>') + '</div>' +
-        '<span class="track-count">' + (isLocked ? '🔒' : (st.total ? st.passed + '/' + st.total : 'soon')) + '</span>';
+        '<span class="track-count">' + (isLocked ? '🔒' : (track.isGroup ? 'Tracks' : st.total ? st.passed + '/' + st.total : 'soon')) + '</span>';
 
       row.setAttribute('role', 'button');
       row.setAttribute('tabindex', isLocked ? '-1' : '0');
@@ -201,23 +201,25 @@ function renderSidebar() {
           if (!subTrack) return;
           var subLocked = !isUnlocked(STATE, subId);
           var subSt = trackStats(STATE, subId);
-          var subRow = document.createElement('div');
-          subRow.className = 'tree-track py-sub-track' + (VIEW.trackId === subId ? ' active' : '') + (subLocked ? ' locked' : '');
-          subRow.innerHTML =
-            '<div class="track-name-wrap"><span class="track-name py-sub-name">' + escHtml(subTrack.name.replace('Python: ', '')) + '</span>' +
-            (subLocked ? '' : '<div class="track-bar"><div class="track-bar-fill" style="width:' + subSt.pct + '%"></div></div>') + '</div>' +
-            '<span class="track-count">' + (subLocked ? '🔒' : (subSt.total ? subSt.passed + '/' + subSt.total : 'soon')) + '</span>';
-          subRow.setAttribute('role', 'button');
-          subRow.setAttribute('tabindex', subLocked ? '-1' : '0');
-          subRow.setAttribute('aria-label', subTrack.name + (subLocked ? ' (locked)' : ' (' + subSt.passed + '/' + subSt.total + ')'));
-          if (!subLocked) {
-            (function (sid, sr) {
-              function openSub() { VIEW.trackId = sid; VIEW.challengeId = null; VIEW.lessonId = null; VIEW.chapterIdx = null; VIEW.mobileNavOpen = false; renderApp(); }
-              sr.onclick = openSub;
-              sr.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openSub(); } };
-            })(subId, subRow);
+          if (subSt.total) {
+            var subRow = document.createElement('div');
+            subRow.className = 'tree-track py-sub-track' + (VIEW.trackId === subId ? ' active' : '') + (subLocked ? ' locked' : '');
+            subRow.innerHTML =
+              '<div class="track-name-wrap"><span class="track-name py-sub-name">' + escHtml(subTrack.name.replace('Python: ', '')) + '</span>' +
+              (subLocked ? '' : '<div class="track-bar"><div class="track-bar-fill" style="width:' + subSt.pct + '%"></div></div>') + '</div>' +
+              '<span class="track-count">' + (subLocked ? '🔒' : (subSt.passed + '/' + subSt.total)) + '</span>';
+            subRow.setAttribute('role', 'button');
+            subRow.setAttribute('tabindex', subLocked ? '-1' : '0');
+            subRow.setAttribute('aria-label', subTrack.name + (subLocked ? ' (locked)' : ' (' + subSt.passed + '/' + subSt.total + ')'));
+            if (!subLocked) {
+              (function (sid, sr) {
+                function openSub() { VIEW.trackId = sid; VIEW.challengeId = null; VIEW.lessonId = null; VIEW.chapterIdx = null; VIEW.mobileNavOpen = false; renderApp(); }
+                sr.onclick = openSub;
+                sr.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openSub(); } };
+              })(subId, subRow);
+            }
+            pyGroupWrap.appendChild(subRow);
           }
-          pyGroupWrap.appendChild(subRow);
 
           // Lesson read row for this sub-track
           var subLesson = LESSONS.find(function (l) { return l.id === subId; });
@@ -229,7 +231,7 @@ function renderSidebar() {
             subLRow.setAttribute('tabindex', '0');
             subLRow.setAttribute('aria-label', 'Read: ' + subLesson.name);
             (function (sl) {
-              function openSubLesson() { VIEW.lessonId = sl.id; VIEW.trackId = null; VIEW.challengeId = null; VIEW.mobileNavOpen = false; renderApp(); }
+              function openSubLesson() { VIEW.lessonId = sl.id; VIEW.chapterIdx = null; VIEW.trackId = null; VIEW.challengeId = null; VIEW.mobileNavOpen = false; renderApp(); }
               subLRow.onclick = openSubLesson;
               subLRow.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openSubLesson(); } };
             })(subLesson);

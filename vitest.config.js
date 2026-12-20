@@ -1,6 +1,8 @@
+import { pythonLessonOrder } from './pythonLessonOrder.js';
 import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
+  plugins: [pythonLessonOrder()],
   test: {
     include: ['tests/**/*.test.js'],
     environment: 'node',

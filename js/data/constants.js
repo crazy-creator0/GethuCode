@@ -128,7 +128,7 @@ const ALL_TRACKS = [
       analogy: 'Python is a Swiss Army knife — versatile, elegant, and everywhere.',
       why: 'Python powers Django, Flask, FastAPI, data pipelines, ML.',
       connects: 'Your TypeScript types map directly to Python type hints.',
-      leadsTo: 'Start with Foundations, then progress through Core, Web & APIs, and optional Extras.',
+      leadsTo: 'Foundations opens Core and Data Science. Follow Core for Web & APIs, then Polyglot.',
       realWorld: 'Python: Instagram, Spotify, Dropbox, Stripe, Pinterest'
     }
   },
@@ -139,7 +139,7 @@ const ALL_TRACKS = [
       analogy: 'The Python workshop floor — every tool you touch here makes something you can see immediately.',
       why: 'Before you write a single API or query a database, you need the language itself. These six chapters cover every construct you will use daily: types, control flow, the four collection types, comprehensions, recursion, and algorithmic thinking.',
       connects: 'No experience needed. If you already know JavaScript, Python has the same ideas (loops, conditions, functions) with cleaner syntax and no braces.',
-      leadsTo: 'Next: Python Core — advanced functions, OOP, and real I/O. Every line you write here prepares you for those patterns.',
+      leadsTo: 'Choose Core for advanced functions and classes, Data Science for NumPy and pandas, or both.',
       realWorld: 'Ch 1-4C: the exact skills used in scripting, data cleaning, interview prep, and every Python tutorial on the internet.'
     }
   },
@@ -150,7 +150,7 @@ const ALL_TRACKS = [
       analogy: 'The engine room — closures, classes, types, and tests are the machinery that makes production Python tick.',
       why: 'Foundation gave you the language surface. Core gives you the architecture: functions that carry state (closures/decorators), objects that model your domain (OOP), a type system that catches bugs before runtime, robust error handling, and the testing discipline that separates hobby projects from production code.',
       connects: 'Your TypeScript interfaces become Python Protocols. Your try/catch becomes try/except. Your Jest tests become pytest fixtures.',
-      leadsTo: 'Next, pick your branch (or do both): Data Science with NumPy and Pandas, or Web & APIs with FastAPI and Django.',
+      leadsTo: 'Continue to Web & APIs, or try the SQL and Testing exercises.',
       realWorld: 'Ch 5-12: every Python backend service — Django, FastAPI, Celery workers — is built on these exact patterns.'
     }
   },
@@ -160,7 +160,7 @@ const ALL_TRACKS = [
     context: {
       analogy: 'The data lab extension — NumPy and Pandas are the workbenches that power the entire PyData ecosystem.',
       why: 'NumPy and Pandas are the first tools every data scientist and analyst uses. Right after Python Foundations you can start here: lists, dicts and loops are all you need.',
-      connects: 'Extends Ch 10 SQL knowledge into in-memory analytics. NumPy shapes map to the same dimensional thinking as SQL GROUP BY and pivot tables.',
+      connects: 'Build arrays and tables from lists and dictionaries. No prior SQL experience is needed.',
       leadsTo: 'These skills unlock: scikit-learn, PyTorch, Polars, DuckDB, and every data engineering role in the Python ecosystem.',
       realWorld: 'Ch 25-28: Spotify recommendation engines, Netflix data pipelines, Stripe fraud detection, every ML model preprocessing step.'
     }

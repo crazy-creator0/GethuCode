@@ -1446,13 +1446,13 @@ Prerequisites: Ch 6 (OOP), Ch 10 (SQL & ORM concepts), Ch 12 (FastAPI, for compa
 
 ---
 
-# Ch 21 · Django Fundamentals
+## Chapter 21 — Django Fundamentals
 <!-- STATUS: DONE -->
 
-## 21.1 Project & App Structure
+### 21.1 Project & App Structure
 <!-- STATUS: DONE -->
 
-### Lesson
+#### Lesson
 
 Django separates a **project** (site-wide config) from **apps** (self-contained features). One project can contain many apps.
 
@@ -1491,7 +1491,7 @@ INSTALLED_APPS = [
 ]
 ```
 
-### Exercise 21.1 — Scaffold the Canvas Gallery Project
+#### Exercise 21.1 — Scaffold the Canvas Gallery Project
 
 Create a Django project named `canvasgallery` with one app `canvases`. Register the app in `INSTALLED_APPS`. Run `python manage.py runserver` and confirm the default welcome page loads.
 
@@ -1523,10 +1523,10 @@ python manage.py runserver
 
 ---
 
-## 21.2 URLs & Views
+### 21.2 URLs & Views
 <!-- STATUS: DONE -->
 
-### Lesson
+#### Lesson
 
 Django views come in two flavors. **Function-based views (FBVs)** are the direct FastAPI equivalent:
 
@@ -1580,7 +1580,7 @@ urlpatterns = [
 
 Compare to FastAPI's `@app.get("/canvases/{canvas_id}")`: Django's `<int:canvas_id>` in the path converter does the same type conversion job as FastAPI's type hint.
 
-### Exercise 21.2 — Health & Canvas Routes
+#### Exercise 21.2 — Health & Canvas Routes
 
 Build `health_check` (returns `{"status": "ok"}`) and `get_canvas` (returns `{"id": canvas_id}`, 404 if `< 1`) as FBVs, wired through `canvases/urls.py` included into the project root.
 
@@ -1618,10 +1618,10 @@ urlpatterns = [path("", include("canvases.urls"))]
 
 ---
 
-## 21.3 Templates
+### 21.3 Templates
 <!-- STATUS: DONE -->
 
-### Lesson
+#### Lesson
 
 Django's template engine renders server-side HTML — no separate frontend build step needed for simple apps.
 
@@ -1646,7 +1646,7 @@ def gallery_page(request):
 
 `{% %}` tags handle logic (loops, conditionals); `{{ }}` interpolates values. Templates auto-escape HTML by default — a key XSS defense (Ch 14) you get for free.
 
-### Exercise 21.3 — Django Canvas Skeleton
+#### Exercise 21.3 — Django Canvas Skeleton
 
 Add a `gallery_page` view rendering a hard-coded list of 3 canvases in a template, looping with `{% for %}` and showing "No canvases yet" if the list is empty (`{% empty %}`).
 
@@ -1674,7 +1674,7 @@ def gallery_page(request):
 ```
 </details>
 
-### Challenges — Ch 21
+#### Challenges — Ch 21
 <!-- STATUS: DONE -->
 - [x] Project Scaffold — 21.1
 - [x] URL Router — 21.2
@@ -1683,13 +1683,13 @@ def gallery_page(request):
 
 ---
 
-# Ch 22 · Django Models & the ORM vs SQLAlchemy
+## Chapter 22 — Django Models & the ORM vs SQLAlchemy
 <!-- STATUS: DONE -->
 
-## 22.1 Models & Migrations
+### 22.1 Models & Migrations
 <!-- STATUS: DONE -->
 
-### Lesson
+#### Lesson
 
 Django models are declarative, like SQLAlchemy models from Ch 10 — but migrations are generated automatically from model changes, no separate Alembic step needed.
 
@@ -1715,7 +1715,7 @@ python manage.py migrate          # applies it to the database
 
 **vs. SQLAlchemy (Ch 10):** SQLAlchemy separates model definition from migration generation (Alembic autogenerate diffs against the DB). Django bakes both into one workflow — faster to iterate, less explicit about what SQL actually runs. Trade-off: SQLAlchemy gives finer control over complex schema changes; Django's migrations are simpler for the 90% case.
 
-### Exercise 22.1 — Canvas Model & Migration
+#### Exercise 22.1 — Canvas Model & Migration
 
 Define a `Canvas` model matching the fields above. Run `makemigrations` and `migrate`. Confirm the table exists via `python manage.py dbshell` or `python manage.py shell` + `Canvas.objects.create(...)`.
 
@@ -1743,10 +1743,10 @@ python manage.py shell
 
 ---
 
-## 22.2 QuerySets & Relationships
+### 22.2 QuerySets & Relationships
 <!-- STATUS: DONE -->
 
-### Lesson
+#### Lesson
 
 QuerySets are Django's ORM query builder — lazy, chainable, close cousin of SQLAlchemy's `select()`:
 
@@ -1775,7 +1775,7 @@ artist.canvases.all()          # reverse relation via related_name
 Canvas.objects.select_related("artist")   # avoids N+1 (see Ch 24.2)
 ```
 
-### Exercise 22.2 — Artist/Canvas Relationship
+#### Exercise 22.2 — Artist/Canvas Relationship
 
 Add an `Artist` model with `name`. Add a `ForeignKey` from `Canvas` to `Artist`. Write a QuerySet that returns all canvases by artists named "Alice", ordered by newest first.
 
@@ -1800,10 +1800,10 @@ Canvas.objects.filter(artist__name="Alice").order_by("-created_at")
 
 ---
 
-## 22.3 Django Admin
+### 22.3 Django Admin
 <!-- STATUS: DONE -->
 
-### Lesson
+#### Lesson
 
 Register a model and get a full CRUD UI for free — no view, template, or serializer code:
 
@@ -1829,7 +1829,7 @@ python manage.py runserver
 
 This is one of Django's biggest wins over FastAPI: internal tools and quick data fixes need zero custom code.
 
-### Exercise 22.3 — Admin Console for Canvas Gallery
+#### Exercise 22.3 — Admin Console for Canvas Gallery
 
 Register `Canvas` and `Artist` in admin. Customize `CanvasAdmin` with `list_display` showing title, artist, style; add `list_filter` on style and `search_fields` on title. Create a superuser and confirm you can create/edit canvases through `/admin/`.
 
@@ -1850,7 +1850,7 @@ admin.site.register(Artist)
 ```
 </details>
 
-### Challenges — Ch 22
+#### Challenges — Ch 22
 <!-- STATUS: DONE -->
 - [x] Model Migration — 22.1
 - [x] QuerySet Explorer — 22.2
@@ -1859,13 +1859,13 @@ admin.site.register(Artist)
 
 ---
 
-# Ch 23 · Django REST Framework
+## Chapter 23 — Django REST Framework
 <!-- STATUS: DONE -->
 
-## 23.1 Serializers vs Pydantic
+### 23.1 Serializers vs Pydantic
 <!-- STATUS: DONE -->
 
-### Lesson
+#### Lesson
 
 DRF's `Serializer` does what a Pydantic model does in FastAPI (Ch 12.2): validate input, shape output.
 
@@ -1891,7 +1891,7 @@ class CanvasSerializer(serializers.ModelSerializer):
 
 `ModelSerializer` auto-generates fields from the model (like `CanvasCreate` mirroring your DB model in Ch 10/12). Custom `validate_<field>` methods are the DRF equivalent of Pydantic's `Field(gt=0, le=500)`.
 
-### Exercise 23.1 — Canvas Serializer
+#### Exercise 23.1 — Canvas Serializer
 
 Build a `CanvasSerializer` with fields matching the model, plus a `validate_title` that rejects empty/whitespace-only titles.
 
@@ -1913,10 +1913,10 @@ class CanvasSerializer(serializers.ModelSerializer):
 
 ---
 
-## 23.2 ViewSets & Routers
+### 23.2 ViewSets & Routers
 <!-- STATUS: DONE -->
 
-### Lesson
+#### Lesson
 
 A `ModelViewSet` gives you full CRUD (list, retrieve, create, update, delete) from one class — the DRF equivalent of writing all five FastAPI routes by hand:
 
@@ -1946,7 +1946,7 @@ urlpatterns = [
 
 This auto-generates: `GET/POST /api/canvases/`, `GET/PUT/PATCH/DELETE /api/canvases/{id}/` — the exact route table you hand-wrote in Ch 12.1, generated from two classes.
 
-### Exercise 23.2 — Full CRUD ViewSet
+#### Exercise 23.2 — Full CRUD ViewSet
 
 Wire `CanvasViewSet` through a `DefaultRouter` at `/api/`. Confirm via `curl` or the browsable API that GET, POST, PUT, DELETE all work on `/api/canvases/`.
 
@@ -1971,10 +1971,10 @@ curl http://localhost:8000/api/canvases/
 
 ---
 
-## 23.3 Authentication & Permissions
+### 23.3 Authentication & Permissions
 <!-- STATUS: DONE -->
 
-### Lesson
+#### Lesson
 
 DRF permission classes are the ViewSet-level equivalent of FastAPI's `Depends(require_api_key)` from Ch 12.2:
 
@@ -2003,7 +2003,7 @@ python manage.py drf_create_token <username>
 curl -H "Authorization: Token abc123..." -X POST http://localhost:8000/api/canvases/ ...
 ```
 
-### Exercise 23.3 — Locked-Down Canvas API
+#### Exercise 23.3 — Locked-Down Canvas API
 
 Add `IsAuthenticatedOrReadOnly` to `CanvasViewSet`. Enable `TokenAuthentication`. Confirm GET works without a token, but POST returns 401 without one and 201 with a valid token.
 
@@ -2027,7 +2027,7 @@ class CanvasViewSet(viewsets.ModelViewSet):
 ```
 </details>
 
-### Challenges — Ch 23
+#### Challenges — Ch 23
 <!-- STATUS: DONE -->
 - [x] Serializer Lab — 23.1
 - [x] ViewSet Router — 23.2
@@ -2036,13 +2036,13 @@ class CanvasViewSet(viewsets.ModelViewSet):
 
 ---
 
-# Ch 24 · Django Advanced
+## Chapter 24 — Django Advanced
 <!-- STATUS: DONE -->
 
-## 24.1 Middleware & Signals
+### 24.1 Middleware & Signals
 <!-- STATUS: DONE -->
 
-### Lesson
+#### Lesson
 
 **Middleware** wraps every request/response — the Django equivalent of a FastAPI middleware or a chained `Depends()` applied globally:
 
@@ -2083,7 +2083,7 @@ def log_canvas_created(sender, instance, created, **kwargs):
         print(f"New canvas created: {instance.title}")
 ```
 
-### Exercise 24.1 — Timing Middleware + Creation Signal
+#### Exercise 24.1 — Timing Middleware + Creation Signal
 
 Build `TimingMiddleware` that adds an `X-Response-Time` header. Build a `post_save` signal on `Canvas` that logs `"Canvas created: {title}"` only on creation (not updates).
 
@@ -2102,10 +2102,10 @@ class CanvasesConfig(AppConfig):
 
 ---
 
-## 24.2 Async Views & ORM Performance
+### 24.2 Async Views & ORM Performance
 <!-- STATUS: DONE -->
 
-### Lesson
+#### Lesson
 
 Django supports `async def` views since 4.1, mirroring Ch 13's async patterns:
 
@@ -2128,7 +2128,7 @@ for canvas in Canvas.objects.select_related("artist"):
 
 `select_related` (for ForeignKey/OneToOne — SQL JOIN) and `prefetch_related` (for ManyToMany/reverse FK — separate batched query) are Django's answer to the same N+1 problem SQLAlchemy solves with `joinedload`/`selectinload` (Ch 10).
 
-### Exercise 24.2 — Fix the N+1
+#### Exercise 24.2 — Fix the N+1
 
 Given `Canvas.objects.all()` looped with `.artist.name` access inside, rewrite it using `select_related` to collapse it to one query. Verify with `django.db.connection.queries` (in DEBUG mode) that the query count drops.
 
@@ -2150,10 +2150,10 @@ print(len(connection.queries))  # should be 1, not 1 + N
 
 ---
 
-## 24.3 Testing Django vs pytest
+### 24.3 Testing Django vs pytest
 <!-- STATUS: DONE -->
 
-### Lesson
+#### Lesson
 
 Django ships `django.test.TestCase` (built on `unittest`), but `pytest-django` lets you use the pytest style from Ch 11:
 
@@ -2181,7 +2181,7 @@ def test_canvas_api_create(client):
 
 `@pytest.mark.django_db` gives each test a clean, rolled-back transaction — same isolation guarantee as Ch 11's fixtures, without writing them yourself.
 
-### Exercise 24.3 — Django Test Suite
+#### Exercise 24.3 — Django Test Suite
 
 Write pytest-django tests for: creating a `Canvas` directly via the ORM, retrieving it via `Canvas.objects.get`, and hitting the `/api/canvases/` endpoint from Ch 23.2 with the Django test `client`.
 
@@ -2208,7 +2208,7 @@ def test_api_list(client):
 
 ---
 
-## Animlab: Decision Matrix — FastAPI vs Django
+### Animlab: Decision Matrix — FastAPI vs Django
 <!-- STATUS: DONE -->
 
 | | FastAPI | Django |
@@ -2223,7 +2223,7 @@ def test_api_list(client):
 
 **Rule of thumb:** choose FastAPI when you're building a lean API or need max async performance; choose Django when you want auth, admin, and an ORM working together immediately with minimal setup — especially for internal tools or content-driven apps.
 
-### Challenges — Ch 24
+#### Challenges — Ch 24
 <!-- STATUS: DONE -->
 - [x] Middleware & Signals — 24.1
 - [x] Async & N+1 Fix — 24.2
@@ -2232,7 +2232,7 @@ def test_api_list(client):
 
 ---
 
-## Unit 6 Summary
+### Unit 6 Summary
 
 You now have a full Django "Canvas Gallery" app with: project/app structure, FBV routes, templates (Ch 21); models, migrations, relationships, and a working admin console (Ch 22); a DRF `ModelViewSet` with token auth (Ch 23); and middleware, signals, N+1-safe QuerySets, and a pytest-django test suite (Ch 24) — the same product you built in FastAPI across Ch 12, 15–18, now on the other major Python web stack.
 
