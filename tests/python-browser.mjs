@@ -105,4 +105,11 @@ export async function verifyProjects(grade) {
     'filename ignored': code.replace('bool(filename)', 'True'),
     'wrong search parameter': code.replace('(name,)', '("Widget",)')
   }));
+  await verify('projects/python-c15-project', code => ({
+    'wrong port': code.replace('port: int = 8000', 'port: int = 5000'),
+    'wrong level': code.replace('"level": "ERROR"', '"level": "WARNING"'),
+    'missing runner': code.replace('FROM python:3.12-slim AS runner', ''),
+    'missing audit': code.replace('run: pip-audit', 'run: pytest'),
+    'wrong call count': code.replace('number=100', 'number=1')
+  }));
 }

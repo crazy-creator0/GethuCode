@@ -312,6 +312,7 @@ describe('Python mastery challenge fixtures', () => {
     'projects/python-c12-project.json',
     'projects/python-c13-project.json',
     'projects/python-c14-project.json',
+    'projects/python-c15-project.json',
   ])('keeps %s playable after browser verification', path => {
     const c = load(path);
     expect(isPlayableChallenge(c)).toBe(true);

@@ -1,5 +1,6 @@
 import { executeHTML, executeDOM } from './htmlgrader.js';
 import { canvasHarness } from './canvasHarness.js';
+import { deploymentHarness } from './deploymentHarness.js';
 /** Extract the function name from a `function foo(...)` signature string. Defaults to 'solution'. */
 export function extractFuncName(signature){
   var match = signature.match(/function\s+([\w$]+)/) || signature.match(/^\s*class\s+(\w+)/) || signature.match(/^\s*(?:const|let|var)\s+(\w+)\s*=/);
@@ -361,6 +362,7 @@ var PY_HARNESS = [
   'import json, inspect, io, contextlib, itertools',
   '_job = json.loads(__wdm_job)',
   canvasHarness,
+  deploymentHarness,
   `async def _gallery(ns, fn, args):
     import asyncio, types
     words, limit = args[0], args[1] if len(args) > 1 else 3
@@ -614,7 +616,9 @@ def _sqlite_studio(ns, fn, args, search=False):
   '    for i, tc in enumerate(_job["tests"]):',
   '        try:',
   '            with contextlib.redirect_stdout(io.StringIO()):',
-  '                if tc.get("configCase"):',
+  '                if tc.get("deployment"):',
+  '                    v = _deployment(ns, tc["deployment"])',
+  '                elif tc.get("configCase"):',
   '                    v = _secure_gallery(ns, fn, tc)',
   '                elif tc.get("asyncGallery"):',
   '                    v = await _gallery(ns, fn, tc["input"])',
@@ -866,8 +870,12 @@ var PY_TRACE = [
 function pythonRunnerMain(BASE, HARNESS, TRACE) {
   const loaded = new Map();
   async function loadExtras(kind) {
-    await py.loadPackage(kind === 'api' ? ['pydantic', 'idna', 'ssl'] : ['pytest', 'packaging']);
-    const wheels = kind === 'api' ? [
+    const dependencies = { api: ['pydantic', 'idna', 'ssl'], canvas: ['pytest', 'packaging'], deployment: ['pydantic', 'pyyaml'] };
+    await py.loadPackage(dependencies[kind]);
+    const wheels = kind === 'deployment' ? [
+      ['e8/4f/aad03d5f711717d94d7de9684cb542343b392df1ad6889118636674fc983/pydantic_settings-2.3.4-py3-none-any.whl', 'Ea2LrLaKBF8A5Phix6cYyKnsdmqo/Uwy45oFlLIHtTo='],
+      ['6a/3e/b68c118422ec867fa7ab88444e1274aa40681c606d59ac27de5a5588f082/python_dotenv-1.0.1-py3-none-any.whl', '97Y+9Q8baQ3d9VDQNJe2bWCTk7QLVk7Q1nSQmmjr8Wo=']
+    ] : kind === 'api' ? [
       ['53/50/b1222562c6d270fea83e9c9075b8e8600b8479150a18e4516a6138b980d1/fastapi-0.115.14-py3-none-any.whl', 'bAyL+UIL1Y9WXlhQNtlxhyRytPfT9sc7aY4Qz/3vs8o='],
       ['8b/0c/9d30a4ebeb6db2b25a841afbb80f6ef9a854fc3b41be131d249a977b4959/starlette-0.46.2-py3-none-any.whl', 'WVYzzon4/6caAVyu00pbLcHAzbPw8fvR5pM5zyq+7DU='],
       ['a1/ee/48ca1a7c89ffec8b6a0c5d02b89c305671d5ffd8d3c94acf8b8c408575bb/anyio-4.9.0-py3-none-any.whl', 'n3bVQcrW42r3vrYul4h287QePgTywfvwiEYEwKnE2Tw='],
@@ -920,7 +928,9 @@ function pythonRunnerMain(BASE, HARNESS, TRACE) {
     if (d.type !== 'runPython') return;
     py.globals.set('__wdm_job', JSON.stringify({ code: d.userCode, name: d.funcName, tests: d.testCases }));
     // Fetch Pyodide packages the code imports (e.g. sqlite3); unknown imports surface as ModuleNotFoundError.
-    const kind = d.testCases.some(test => test.canvasTest) ? 'canvas' : d.testCases.some(test => test.apiRoute || test.apiScenario) ? 'api' : null;
+    const kind = d.testCases.some(test => test.deployment) ? 'deployment'
+      : d.testCases.some(test => test.canvasTest) ? 'canvas'
+      : d.testCases.some(test => test.apiRoute || test.apiScenario) ? 'api' : null;
     if (kind && !loaded.has(kind)) {
       loaded.set(kind, loadExtras(kind).catch(err => { loaded.delete(kind); throw err; }));
     }
@@ -1060,7 +1070,7 @@ export function executeChallenge(challenge, userCode){
   if (challenge.type === 'code' && isPythonChallenge(challenge)) {
     // Python may use `import`; the sandboxed iframe is the security boundary.
     return executePython(userCode, challenge.testCases, extractPythonFuncName(challenge.functionSignature),
-      challenge.testCases.some(test => test.canvasTest || test.apiRoute || test.apiScenario) ? 60000 : PY_RUN_TIMEOUT_MS);
+      challenge.testCases.some(test => test.deployment || test.canvasTest || test.apiRoute || test.apiScenario) ? 60000 : PY_RUN_TIMEOUT_MS);
   }
   if (challenge.type === 'html-code') {
     // A real page, checked in a script-free sandbox (see htmlgrader.js).
