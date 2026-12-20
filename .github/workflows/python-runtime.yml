@@ -122,6 +122,25 @@ jobs:
               const index = project.testCases.findIndex(test => test.input[1] === kind);
               assert.equal(result.results[index].pass, false, JSON.stringify(result));
             }
+            const typed = JSON.parse(readFileSync('languages/python/challenges/projects/python-c7-project.json', 'utf8'));
+            const reference = typed.solutionCode;
+            const rendered = await grade(reference, typed);
+            assert.equal(rendered.ok, true, JSON.stringify(rendered));
+            assert.equal(rendered.results.length, typed.testCases.length);
+            assert(rendered.results.every(test => test.pass && !test.error));
+            for (const code of [
+              typed.starterCode,
+              reference.replace('bound=Renderable', 'bound=object'),
+              reference.replace('for a in artifacts', 'for a in artifacts[:1]'),
+              reference.replace('.center(', '.ljust('),
+              reference.replace('height\', 24', 'height\', 3'),
+              reference.replace('h - 3 - padding', 'padding')
+            ]) {
+              const result = await grade(code, typed);
+              assert.equal(result.ok, false, JSON.stringify(result));
+              assert.equal(result.results.length, typed.testCases.length);
+              assert(result.results.some(test => !test.pass));
+            }
           } finally {
             await browser.close();
           }
