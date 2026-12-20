@@ -363,6 +363,30 @@ var PY_HARNESS = [
   '_job = json.loads(__wdm_job)',
   canvasHarness,
   deploymentHarness,
+  `def _mock_test(ns, test, field):
+    import pytest, requests
+    def blocked(*args, **kwargs):
+        raise RuntimeError("Replace requests.get with monkeypatch before calling get_user")
+    def run(broken):
+        calls = []
+        with pytest.MonkeyPatch.context() as patch:
+            patch.setattr(requests, "get", blocked)
+            def get_user(user_id):
+                if requests.get is blocked: return blocked()
+                calls.append(user_id)
+                base = "https://other.example.com" if broken and field == "url" else "https://api.example.com"
+                data = requests.get(f"{base}/users/{user_id}").json()
+                if not isinstance(data, dict) or not {"id", "name"} <= data.keys():
+                    raise TypeError("Mock a JSON object with id and name")
+                if broken and field != "url": return {**data, field: None}
+                return data
+            patch.setitem(ns, "get_user", get_user)
+            test(patch)
+            if not calls: raise RuntimeError("Call get_user inside the test")
+    run(False)
+    try: run(True)
+    except AssertionError: return True
+    raise AssertionError("Your test missed a wrong " + field)`,
   `def _discount_test(ns, test, target):
     original = ns["calculate_discount"]
     test()
@@ -665,7 +689,9 @@ def _sqlite_studio(ns, fn, args, search=False):
   '    for i, tc in enumerate(_job["tests"]):',
   '        try:',
   '            with contextlib.redirect_stdout(io.StringIO()):',
-  '                if "discountCase" in tc:',
+  '                if "mockCase" in tc:',
+  '                    v = _mock_test(ns, fn, tc["mockCase"])',
+  '                elif "discountCase" in tc:',
   '                    v = _discount_test(ns, fn, tc["discountCase"])',
   '                elif "reportTables" in tc:',
   '                    import sqlite3',
@@ -998,7 +1024,8 @@ function pythonRunnerMain(BASE, HARNESS, TRACE) {
       loaded.set(kind, loadExtras(kind).catch(err => { loaded.delete(kind); throw err; }));
     }
     const imports = d.testCases.some(test => test.userRows || test.insertRows || test.reportTables) ? 'import sqlite3\n' + d.userCode : d.userCode;
-    const packages = kind ? loaded.get(kind) : d.testCases.some(test => test.discountCase)
+    const packages = kind ? loaded.get(kind) : d.testCases.some(test => test.mockCase)
+      ? py.loadPackage(['pytest', 'packaging', 'requests']) : d.testCases.some(test => test.discountCase)
       ? py.loadPackage(['pytest', 'packaging']) : py.loadPackagesFromImports(imports).catch(function () {});
     packages.then(function () {
       return py.runPythonAsync(HARNESS);
@@ -1135,7 +1162,7 @@ export function executeChallenge(challenge, userCode){
   if (challenge.type === 'code' && isPythonChallenge(challenge)) {
     // Python may use `import`; the sandboxed iframe is the security boundary.
     return executePython(userCode, challenge.testCases, extractPythonFuncName(challenge.functionSignature),
-      challenge.testCases.some(test => test.discountCase || test.deployment || test.canvasTest || test.apiRoute || test.apiScenario) ? 60000 : PY_RUN_TIMEOUT_MS);
+      challenge.testCases.some(test => test.mockCase || test.discountCase || test.deployment || test.canvasTest || test.apiRoute || test.apiScenario) ? 60000 : PY_RUN_TIMEOUT_MS);
   }
   if (challenge.type === 'html-code') {
     // A real page, checked in a script-free sandbox (see htmlgrader.js).

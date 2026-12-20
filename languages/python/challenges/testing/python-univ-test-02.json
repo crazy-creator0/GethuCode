@@ -4,16 +4,37 @@
   "lang": "python",
   "type": "code",
   "difficulty": "hard",
-  "concepts": ["testing", "pytest", "fixtures", "mocking"],
+  "concepts": [
+    "testing",
+    "pytest",
+    "fixtures",
+    "mocking"
+  ],
   "title": "Mock an API Call",
-  "prompt": "Write a test `test_get_user(monkeypatch)` that mocks `requests.get`. The function under test `get_user(user_id)` calls `requests.get(f'https://api.example.com/users/{user_id}')` and returns `response.json()`. Use monkeypatch to replace requests.get with a mock that returns a JSON with keys \"id\" and \"name\". Assert the returned dict matches your mock.",
+  "prompt": "Write a test `test_get_user(monkeypatch)` that mocks `requests.get`. The function under test `get_user(user_id)` calls `requests.get(f'https://api.example.com/users/{user_id}')` and returns `response.json()`. Use monkeypatch to replace requests.get with a mock that returns a JSON with keys \"id\" and \"name\". Assert the returned dict matches your mock. Keep get_user unchanged. Your mock must assert the full URL for your chosen user ID. Check both the returned ID and name. The grader supplies pytest's monkeypatch and runs your test against incorrect URLs and responses without network access.",
   "functionSignature": "def test_get_user(monkeypatch) -> None:",
   "starterCode": "import requests\n\ndef get_user(user_id: int) -> dict:\n    resp = requests.get(f'https://api.example.com/users/{user_id}')\n    return resp.json()\n\ndef test_get_user(monkeypatch) -> None:\n    # Mock requests.get and test get_user\n    pass",
   "testCases": [
-    {"input": [], "expected": "pass", "description": "mock returns correct dict"},
-    {"input": [], "expected": "pass", "description": "url is constructed correctly"}
+    {
+      "input": [],
+      "expected": true,
+      "mockCase": "url",
+      "description": "Reject an incorrect url"
+    },
+    {
+      "input": [],
+      "expected": true,
+      "mockCase": "id",
+      "description": "Reject an incorrect id"
+    },
+    {
+      "input": [],
+      "expected": true,
+      "mockCase": "name",
+      "description": "Reject an incorrect name"
+    }
   ],
-  "solutionCode": "import requests\n\ndef get_user(user_id: int) -> dict:\n    resp = requests.get(f'https://api.example.com/users/{user_id}')\n    return resp.json()\n\ndef test_get_user(monkeypatch) -> None:\n    class MockResponse:\n        @staticmethod\n        def json():\n            return {'id': 1, 'name': 'Alice'}\n\n    def mock_get(url):\n        assert 'users/1' in url\n        return MockResponse()\n\n    monkeypatch.setattr(requests, 'get', mock_get)\n    result = get_user(1)\n    assert result == {'id': 1, 'name': 'Alice'}",
+  "solutionCode": "import requests\n\ndef get_user(user_id: int) -> dict:\n    resp = requests.get(f'https://api.example.com/users/{user_id}')\n    return resp.json()\n\ndef test_get_user(monkeypatch) -> None:\n    class MockResponse:\n        @staticmethod\n        def json():\n            return {'id': 1, 'name': 'Alice'}\n\n    def mock_get(url):\n        assert url == 'https://api.example.com/users/1'\n        return MockResponse()\n\n    monkeypatch.setattr(requests, 'get', mock_get)\n    result = get_user(1)\n    assert result == {'id': 1, 'name': 'Alice'}",
   "hints": [
     "monkeypatch.setattr(module, 'name', replacement) replaces any attribute",
     "Create a mock class with a .json() method that returns your test data",
