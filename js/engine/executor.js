@@ -363,6 +363,23 @@ var PY_HARNESS = [
   '_job = json.loads(__wdm_job)',
   canvasHarness,
   deploymentHarness,
+  `def _repeat_case(ns, fn, n):
+    original = getattr(fn, "__wrapped__", None)
+    if not callable(original) or fn.__name__ != "square" or original(n) != n * n:
+        raise AssertionError("Decorate square with @repeat(3) and preserve its metadata")
+    for times in (0, 1, 2, 4):
+        calls = []
+        def counter(value):
+            """Report a different result on every invocation."""
+            calls.append(value)
+            return len(calls)
+        repeated = ns["repeat"](times)(counter)
+        if (getattr(repeated, "__wrapped__", None) is not counter or
+                repeated.__name__ != counter.__name__ or repeated.__doc__ != counter.__doc__):
+            raise AssertionError("Use functools.wraps on the wrapper")
+        if repeated(n) != list(range(1, times + 1)) or calls != [n] * times:
+            raise AssertionError("Call the function once per repetition and collect each result in order")
+    return fn(n)`,
   `def _decorator_studio(ns, fn, word):
     def sample(word):
         """A different function to check that decorators use its result."""
@@ -749,7 +766,9 @@ def _sqlite_studio(ns, fn, args, search=False):
   '                if tc.get("variableItems"):',
   '                    if not any(p.kind == inspect.Parameter.VAR_POSITIONAL for p in inspect.signature(fn).parameters.values()):',
   '                        raise TypeError("Use a starred parameter for the positional items")',
-  '                if tc.get("divisionErrors"):',
+  '                if tc.get("repeatDecorator"):',
+  '                    v = _repeat_case(ns, fn, *tc["input"])',
+  '                elif tc.get("divisionErrors"):',
   '                    # Exercise the exception path even when the divisor looks nonzero.',
   '                    class Dividend(float):',
   '                        def __truediv__(self, divisor): raise error',
