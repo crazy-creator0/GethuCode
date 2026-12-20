@@ -161,6 +161,18 @@ export async function verifyProjects(grade) {
   }), [
     code => code.replace('import functools', 'from functools import wraps').replaceAll('functools.wraps', 'wraps')
   ]);
+  await verify('functions/python-c7-annotate', code => ({
+    'missing input type': code.replace(': list[str]', ''),
+    'missing result type': code.replace(' -> dict[str, int]', ''),
+    'incorrect item type': code.replace('list[str]', 'list[int]'),
+    'reversed mapping': code.replace('dict[str, int]', 'dict[int, str]'),
+    'unparameterized types': code.replace('list[str]', 'list').replace('dict[str, int]', 'dict'),
+    'returns booleans': code.replace('len(w)', 'True'),
+    'drops empty strings': code.replace('in words}', 'in words if w}')
+  }), [
+    code => 'from __future__ import annotations\n' + code,
+    code => 'from typing import List, Dict\n' + code.replace('list[', 'List[').replace('dict[', 'Dict[')
+  ]);
   await verify('projects/python-c8-project', code => ({
     'wrong boundary': code.replace('> 10', '>= 10'),
     'missing warnings': code.replace('logging.warning', 'logging.info'),
