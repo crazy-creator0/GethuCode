@@ -88,8 +88,10 @@ async def render_one(word, sem):
         await asyncio.sleep(0)
         return {"word": word, "canvas": f"[{word.upper()}]"}
 
-async def render_gallery(words: list[str]) -> list[dict]:
-    sem = asyncio.Semaphore(3)
+async def render_gallery(words: list[str], max_concurrent: int = 3) -> list[dict]:
+    if max_concurrent < 1:
+        raise ValueError("max_concurrent must be positive")
+    sem = asyncio.Semaphore(max_concurrent)
     async with asyncio.TaskGroup() as tg:
         tasks = [tg.create_task(render_one(word, sem)) for word in words]
     return [task.result() for task in tasks]
@@ -97,7 +99,7 @@ async def render_gallery(words: list[str]) -> list[dict]:
 
 **→ Challenge: Async Canvas Renderer**
 
-While browser grading is pending, practise locally with Python 3.11 or newer: call `asyncio.run(render_gallery(["Hi", "Code"]))` and check that results retain input order. Also test an empty list and repeated words. For the challenge version, validate that the concurrency limit is positive.
+Try repeated words and an empty list. Compare limits of 1 and 3. The results should stay in input order even when several tasks run together. A limit of 0 should raise `ValueError`.
 
 ---
 

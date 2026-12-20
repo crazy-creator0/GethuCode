@@ -7,12 +7,11 @@
     "asyncio",
     "taskgroup",
     "semaphore",
-    "concurrent",
-    "rate-limiting"
+    "concurrent"
   ],
   "title": "Async Canvas Renderer",
-  "whyMatters": "Production async patterns: structured concurrency with TaskGroup (3.11+), rate limiting with Semaphore, CPU-bound offloading with to_thread. This is the architecture used by web scrapers, API gateways, and real-time data processors.",
-  "prompt": "Build an async canvas renderer using asyncio.TaskGroup and Semaphore. render_canvas(word) returns '[' + word.upper() + ']'. async render_one(word, semaphore) acquires the semaphore, awaits asyncio.sleep(0) to simulate nonblocking work and returns a dict with word and canvas. async render_gallery(words, max_concurrent=3) returns these dictionaries in input order; reject max_concurrent < 1 with ValueError. Browser Python does not support native thread pools; thread offloading is a separate local Python exercise.",
+  "whyMatters": "TaskGroup keeps related tasks together. A shared semaphore limits simultaneous work, and reading results in input order makes the output predictable.",
+  "prompt": "Build an async canvas renderer using asyncio.TaskGroup and Semaphore. render_canvas(word) returns '[' + word.upper() + ']'. async render_one(word, semaphore) acquires the semaphore, awaits asyncio.sleep(0) to simulate nonblocking work and returns a dict with word and canvas. async render_gallery(words, max_concurrent=3) returns these dictionaries in input order; reject max_concurrent < 1 with ValueError. Browser Python does not support native thread pools; thread offloading is a separate local Python exercise. Use one task per word and a shared semaphore. Allow up to the requested number of workers to overlap. The grader observes semaphore use during the cooperative sleep.",
   "functionSignature": "async def render_gallery(words: list[str], max_concurrent: int = 3) -> list[dict]:",
   "starterCode": "import asyncio\n\ndef render_canvas(word):\n    return f'[{word.upper()}]'\n\nasync def render_one(word, semaphore):\n    pass\n\nasync def render_gallery(words, max_concurrent=3):\n    pass",
   "testCases": [
@@ -39,7 +38,8 @@
           "canvas": "[CODE]"
         }
       ],
-      "description": "3 words with concurrency 2"
+      "description": "3 words with concurrency 2",
+      "asyncGallery": true
     },
     {
       "input": [
@@ -54,7 +54,8 @@
           "canvas": "[ONE]"
         }
       ],
-      "description": "single word"
+      "description": "single word",
+      "asyncGallery": true
     },
     {
       "input": [
@@ -62,7 +63,8 @@
         3
       ],
       "expected": [],
-      "description": "Empty gallery"
+      "description": "Empty gallery",
+      "asyncGallery": true
     },
     {
       "input": [
@@ -87,7 +89,56 @@
           "canvas": "[B]"
         }
       ],
-      "description": "Preserve repeated words and input order"
+      "description": "Preserve repeated words and input order",
+      "asyncGallery": true
+    },
+    {
+      "input": [
+        [
+          "B",
+          "c",
+          "A",
+          "B"
+        ]
+      ],
+      "expected": [
+        {
+          "word": "B",
+          "canvas": "[B]"
+        },
+        {
+          "word": "c",
+          "canvas": "[C]"
+        },
+        {
+          "word": "A",
+          "canvas": "[A]"
+        },
+        {
+          "word": "B",
+          "canvas": "[B]"
+        }
+      ],
+      "description": "Default concurrency of three",
+      "asyncGallery": true
+    },
+    {
+      "input": [
+        [],
+        0
+      ],
+      "expected": "ValueError",
+      "description": "Reject limit 0 even on empty input",
+      "asyncGallery": true
+    },
+    {
+      "input": [
+        [],
+        -1
+      ],
+      "expected": "ValueError",
+      "description": "Reject limit -1 even on empty input",
+      "asyncGallery": true
     }
   ],
   "solutionCode": "import asyncio\n\ndef render_canvas(word: str) -> str:\n    return f'[{word.upper()}]'\n\nasync def render_one(word, semaphore):\n    async with semaphore:\n        await asyncio.sleep(0)\n        return {'word': word, 'canvas': render_canvas(word)}\n\nasync def render_gallery(words, max_concurrent=3):\n    if max_concurrent < 1:\n        raise ValueError('max_concurrent must be positive')\n    semaphore = asyncio.Semaphore(max_concurrent)\n    async with asyncio.TaskGroup() as tg:\n        tasks = [tg.create_task(render_one(word, semaphore)) for word in words]\n    return [task.result() for task in tasks]",
