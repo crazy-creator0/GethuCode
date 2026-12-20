@@ -182,6 +182,15 @@ export async function verifyProjects(grade) {
   }), [
     () => 'def formatter(separator, *parts):\n    return separator.join(list(parts))'
   ]);
+  await verify('functions/python-c5-decorator', code => ({
+    'no decorator': 'def square(n):\n    return n*n',
+    'returns a precomputed list': 'def square(n):\n    return [n*n]*3',
+    'ignores the repetition count': code.replace('range(times)', 'range(3)'),
+    'calls only once': code.replace('results = []', 'return [func(*args, **kwargs)] * times'),
+    'loses metadata': code.replace('        @functools.wraps(func)\n', '')
+  }), [
+    code => code.replace(/results = \[\][\s\S]*?return results/, 'return [func(*args, **kwargs) for _ in range(times)]')
+  ]);
   await verify('projects/python-c5-project', code => ({
     'missing wraps': code.replaceAll('    @functools.wraps(func)\n', ''),
     'one missing metadata link': code.replace('    @functools.wraps(func)\n', ''),

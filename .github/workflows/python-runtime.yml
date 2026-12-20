@@ -74,21 +74,6 @@ jobs:
               assert(result.results.some(test => !test.pass));
             }
             console.log('Closure Counter: official solution passed; starter and stateless implementation rejected.');
-            const decorator = JSON.parse(readFileSync('languages/python/challenges/functions/python-c5-decorator.json', 'utf8'));
-            const positive = await grade(decorator.solutionCode, decorator);
-            assert.equal(positive.ok, true, JSON.stringify(positive));
-            assert.equal(positive.results.length, decorator.testCases.length);
-            assert(positive.results.every(result => result.pass && !result.error));
-            for (const code of [
-              decorator.starterCode,
-              'def square(n):\n    return n*n'
-            ]) {
-              const negative = await grade(code, decorator);
-              assert.equal(negative.ok, false, JSON.stringify(negative));
-              assert.equal(negative.results.length, decorator.testCases.length);
-              assert(negative.results.some(test => !test.pass));
-            }
-            console.log('Decorator Chain: official solution passed; starter and undecorated function rejected.');
             const book = JSON.parse(readFileSync('languages/python/challenges/oop/python-c6-class.json', 'utf8'));
             const solution = book.solutionCode;
             const books = await grade(solution, book);

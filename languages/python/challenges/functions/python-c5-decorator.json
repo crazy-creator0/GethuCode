@@ -10,9 +10,9 @@
   ],
   "title": "Decorator Chain",
   "whyMatters": "Decorators are Python's most powerful metaprogramming feature. Flask routes, pytest fixtures, and @cache all use them. Stacking decorators composes behavior.",
-  "prompt": "Write a decorator `@repeat(times)` that repeats the decorated function's return value `times` times and returns a list of results. Use `@functools.wraps`. Then decorate a function `square(n)` that returns n*n. The test calls the decorated `square`.",
+  "prompt": "Write `@repeat(times)` for a nonnegative integer. Call the wrapped function once for each repetition and collect the individual results in a list, in order. Zero repetitions should make no calls and return []. Use `@functools.wraps` to preserve metadata. Apply `@repeat(3)` to `square(n)`, which returns n * n before decoration.",
   "functionSignature": "def square(n: int):",
-  "starterCode": "import functools\n\ndef repeat(times: int):\n    # Return a decorator that repeats the function call\n    pass\n\n@repeat(3)\ndef square(n: int) -> int:\n    \"\"\"Returns n squared\"\"\"\n    return n * n",
+  "starterCode": "import functools\n\ndef repeat(times: int):\n    def decorator(func):\n        @functools.wraps(func)\n        def wrapper(*args, **kwargs):\n            # TODO: call func for each repetition and collect the results\n            return []\n        return wrapper\n    return decorator\n\n@repeat(3)\ndef square(n: int) -> int:\n    \"\"\"Returns n squared\"\"\"\n    return n * n",
   "testCases": [
     {
       "input": [
@@ -23,7 +23,8 @@
         25,
         25
       ],
-      "description": "repeat square(5) 3 times"
+      "description": "repeat square(5) 3 times",
+      "repeatDecorator": true
     },
     {
       "input": [
@@ -34,7 +35,8 @@
         9,
         9
       ],
-      "description": "repeat square(3) 3 times"
+      "description": "repeat square(3) 3 times",
+      "repeatDecorator": true
     },
     {
       "input": [
@@ -45,7 +47,20 @@
         100,
         100
       ],
-      "description": "repeat square(10) 3 times"
+      "description": "repeat square(10) 3 times",
+      "repeatDecorator": true
+    },
+    {
+      "input": [
+        -2
+      ],
+      "expected": [
+        4,
+        4,
+        4
+      ],
+      "description": "negative input and reusable decorator",
+      "repeatDecorator": true
     }
   ],
   "solutionCode": "import functools\n\ndef repeat(times: int):\n    def decorator(func):\n        @functools.wraps(func)\n        def wrapper(*args, **kwargs):\n            results = []\n            for _ in range(times):\n                results.append(func(*args, **kwargs))\n            return results\n        return wrapper\n    return decorator\n\n@repeat(3)\ndef square(n: int) -> int:\n    \"\"\"Returns n squared\"\"\"\n    return n * n",
