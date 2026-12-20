@@ -13,9 +13,9 @@
   ],
   "title": "Type Safe Engine",
   "whyMatters": "Protocol (structural typing) + TypedDict (dict schema) + TypeVar (generics) = the triangle of professional Python typing. This is how modern web frameworks, ORMs, and data libraries design their public APIs.",
-  "prompt": "Build a typed configuration engine:\n1. `TypedDict Config` with keys: `style` (Literal 'minimal' | 'detailed' | 'full'), `width` (int, default 80), `height` (int, default 24)\n2. `Protocol Renderable` with method `render(self) -> str`\n3. Generic function `render_all(artifacts: list[T]) -> list[str]` where T is bounded to Renderable (use TypeVar with bound)\n4. Class `TextArt` with `__init__(self, text: str, config: Config)` that implements Renderable — its render() returns the text centered in a box based on config width/height.\n\nThe test creates a TextArt with a config and calls render_all with it.\nMinimal and detailed styles use three lines; detailed uses a single-line border (┌─┐, │, └─┘). Full uses double-line borders and the configured height. Assume width fits the text and height is at least 3.",
-  "functionSignature": "from typing import Protocol, TypedDict, Literal, TypeVar\n\nclass Config(TypedDict): ...\nclass Renderable(Protocol): ...\nT = TypeVar('T', bound=Renderable)\ndef render_all(artifacts: list[T]) -> list[str]: ...\nclass TextArt: ...",
-  "starterCode": "from typing import Protocol, TypedDict, Literal, TypeVar\n\nclass Config(TypedDict):\n    pass\n\nclass Renderable(Protocol):\n    pass\n\nT = TypeVar('T', bound=Renderable)\n\ndef render_all(artifacts: list[T]) -> list[str]:\n    pass\n\nclass TextArt:\n    pass",
+  "prompt": "Build a typed configuration engine:\n1. `TypedDict Config` with keys: `style` (Literal 'minimal' | 'detailed' | 'full'), `width` (int, default 80), `height` (int, default 24)\n2. `Protocol Renderable` with method `render(self) -> str`\n3. Generic function `render_all(artifacts: list[T]) -> list[str]` where T is bounded to Renderable (use TypeVar with bound)\n4. Class `TextArt` with `__init__(self, text: str, config: Config)` that implements Renderable — its render() returns the text centered in a box based on config width/height.\n\nUse `NotRequired[int]` for width and height. Apply their defaults when omitted. `render_all` must return each object's `render()` result in order, including for empty lists and objects of other classes.\n\nWidth includes the borders. Center text with `text.center(width - 2)`. Minimal and full use double borders (╔═╗, ║, ╚═╝). Detailed uses single borders (┌─┐, │, └─┘). Minimal and detailed always have three lines. Full uses the configured height, with any extra blank line below the text. Join lines with newline characters without a trailing newline. Assume the text fits and height is at least 3.",
+  "functionSignature": "from typing import Protocol, TypedDict, Literal, TypeVar, NotRequired\n\nclass Config(TypedDict): ...\nclass Renderable(Protocol): ...\nT = TypeVar('T', bound=Renderable)\ndef render_all(artifacts: list[T]) -> list[str]: ...\nclass TextArt: ...",
+  "starterCode": "from typing import Protocol, TypedDict, Literal, TypeVar, NotRequired\n\nclass Config(TypedDict):\n    pass\n\nclass Renderable(Protocol):\n    pass\n\nT = TypeVar('T', bound=Renderable)\n\ndef render_all(artifacts: list[T]) -> list[str]:\n    pass\n\nclass TextArt:\n    pass",
   "testCases": [
     {
       "input": [
@@ -25,7 +25,7 @@
         5
       ],
       "expected": [
-        "╔══════════════════╗\n║       Hello       ║\n╚══════════════════╝"
+        "╔══════════════════╗\n║      Hello       ║\n╚══════════════════╝"
       ],
       "description": "minimal style",
       "textArtCase": true
@@ -55,11 +55,24 @@
       ],
       "description": "Detailed style",
       "textArtCase": true
+    },
+    {
+      "input": [
+        "Hi",
+        "full",
+        4,
+        4
+      ],
+      "expected": [
+        "╔══╗\n║Hi║\n║  ║\n╚══╝"
+      ],
+      "description": "Even height and exact text width",
+      "textArtCase": true
     }
   ],
-  "solutionCode": "from typing import Protocol, TypedDict, Literal, TypeVar\n\nclass Config(TypedDict):\n    style: Literal['minimal', 'detailed', 'full']\n    width: int\n    height: int\n\nclass Renderable(Protocol):\n    def render(self) -> str: ...\n\nT = TypeVar('T', bound=Renderable)\n\ndef render_all(artifacts: list[T]) -> list[str]:\n    return [a.render() for a in artifacts]\n\nclass TextArt:\n    def __init__(self, text: str, config: Config):\n        self.text = text\n        self.config = config\n    \n    def render(self) -> str:\n        w = self.config.get('width', 80)\n        h = self.config.get('height', 24)\n        style = self.config.get('style', 'minimal')\n        inner = self.text.center(w - 2)\n        if style == 'minimal':\n            top = '╔' + '═' * (w - 2) + '╗'\n            mid = '║' + inner + '║'\n            bot = '╚' + '═' * (w - 2) + '╝'\n            return f\"{top}\\n{mid}\\n{bot}\"\n        elif style == 'detailed':\n            return '┌' + '─' * (w - 2) + '┐\\n│' + inner + '│\\n└' + '─' * (w - 2) + '┘'\n        elif style == 'full':\n            top = '╔' + '═' * (w - 2) + '╗'\n            empty = '║' + ' ' * (w - 2) + '║'\n            mid = '║' + inner + '║'\n            padding = (h - 3) // 2\n            lines = [top] + [empty] * padding + [mid] + [empty] * (h - 3 - padding) + ['╚' + '═' * (w - 2) + '╝']\n            return '\\n'.join(lines)\n        return ''",
+  "solutionCode": "from typing import Protocol, TypedDict, Literal, TypeVar, NotRequired\n\nclass Config(TypedDict):\n    style: Literal['minimal', 'detailed', 'full']\n    width: NotRequired[int]\n    height: NotRequired[int]\n\nclass Renderable(Protocol):\n    def render(self) -> str: ...\n\nT = TypeVar('T', bound=Renderable)\n\ndef render_all(artifacts: list[T]) -> list[str]:\n    return [a.render() for a in artifacts]\n\nclass TextArt:\n    def __init__(self, text: str, config: Config):\n        self.text = text\n        self.config = config\n    \n    def render(self) -> str:\n        w = self.config.get('width', 80)\n        h = self.config.get('height', 24)\n        style = self.config.get('style', 'minimal')\n        inner = self.text.center(w - 2)\n        if style == 'minimal':\n            top = '╔' + '═' * (w - 2) + '╗'\n            mid = '║' + inner + '║'\n            bot = '╚' + '═' * (w - 2) + '╝'\n            return f\"{top}\\n{mid}\\n{bot}\"\n        elif style == 'detailed':\n            return '┌' + '─' * (w - 2) + '┐\\n│' + inner + '│\\n└' + '─' * (w - 2) + '┘'\n        elif style == 'full':\n            top = '╔' + '═' * (w - 2) + '╗'\n            empty = '║' + ' ' * (w - 2) + '║'\n            mid = '║' + inner + '║'\n            padding = (h - 3) // 2\n            lines = [top] + [empty] * padding + [mid] + [empty] * (h - 3 - padding) + ['╚' + '═' * (w - 2) + '╝']\n            return '\\n'.join(lines)\n        return ''",
   "hints": [
-    "TypedDict requires all keys by default — use total=False for optional keys",
+    "Use NotRequired[int] for optional dimensions and dict.get to supply defaults.",
     "Protocol requires only the methods listed — any object with render() satisfies it",
     "TypeVar with bound=Renderable constrains T to subtypes of Renderable",
     "TextArt doesn't need to inherit from Renderable — it just needs a render() method"
