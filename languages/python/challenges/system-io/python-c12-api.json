@@ -11,23 +11,51 @@
     "validation"
   ],
   "title": "API Basics",
-  "whyMatters": "FastAPI is the fastest-growing Python web framework. Its automatic OpenAPI docs, Pydantic validation, and async support make it the go-to for modern APIs.",
-  "prompt": "Write a FastAPI app with these endpoints (as functions that can be tested without a server):\n1. `health()` \u2192 returns `{\"status\": \"ok\"}`\n2. `echo(text: str)` \u2192 returns `{\"message\": text, \"length\": len(text)}`\n\nUse FastAPI's `app.get()` decorators. The functions should be importable and callable. Return dicts (FastAPI auto-converts to JSON).",
+  "whyMatters": "Route decorators tell FastAPI which function handles each request. Type hints let FastAPI validate the query parameters before calling that function.",
+  "prompt": "Write a FastAPI app with these endpoints (as functions that can be tested without a server):\n1. `health()` → returns `{\"status\": \"ok\"}`\n2. `echo(text: str)` → returns `{\"message\": text, \"length\": len(text)}`\n\nUse FastAPI's `app.get()` decorators. The functions should be importable and callable. Return dicts (FastAPI auto-converts to JSON).\n\nUse an app named `app`. Register GET /health and GET /echo. Require the string query parameter `text` and preserve it exactly, including empty strings, whitespace and Unicode. The grader inspects the routes and calls their handlers directly.",
   "functionSignature": "from fastapi import FastAPI, Query\n\napp = FastAPI()\n\n@app.get(\"/health\")\ndef health() -> dict: ...\n\n@app.get(\"/echo\")\ndef echo(text: str) -> dict: ...",
   "starterCode": "from fastapi import FastAPI, Query\n\napp = FastAPI()\n\n@app.get(\"/health\")\ndef health() -> dict:\n    pass\n\n@app.get(\"/echo\")\ndef echo(text: str = Query(...)) -> dict:\n    pass",
   "testCases": [
     {
       "input": [],
       "expected": {
-        "health": {
-          "status": "ok"
-        },
-        "echo_hello": {
-          "message": "hello",
-          "length": 5
-        }
+        "status": "ok"
       },
-      "description": "health and echo endpoints work"
+      "description": "GET /health",
+      "apiRoute": "/health"
+    },
+    {
+      "input": [
+        "hello"
+      ],
+      "expected": {
+        "message": "hello",
+        "length": 5
+      },
+      "description": "GET /echo with \"hello\"",
+      "apiRoute": "/echo"
+    },
+    {
+      "input": [
+        ""
+      ],
+      "expected": {
+        "message": "",
+        "length": 0
+      },
+      "description": "GET /echo with \"\"",
+      "apiRoute": "/echo"
+    },
+    {
+      "input": [
+        "  வணக்கம் 🌏  "
+      ],
+      "expected": {
+        "message": "  வணக்கம் 🌏  ",
+        "length": 13
+      },
+      "description": "GET /echo with \"  வணக்கம் 🌏  \"",
+      "apiRoute": "/echo"
     }
   ],
   "solutionCode": "from fastapi import FastAPI, Query\n\napp = FastAPI()\n\n@app.get(\"/health\")\ndef health() -> dict:\n    return {\"status\": \"ok\"}\n\n@app.get(\"/echo\")\ndef echo(text: str = Query(...)) -> dict:\n    return {\"message\": text, \"length\": len(text)}",

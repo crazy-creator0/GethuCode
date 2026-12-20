@@ -1039,6 +1039,8 @@ def list_canvases(limit: int = 10, style: str | None = None):
 
 Anything not in the `{}` path becomes a query parameter automatically. Give it a default value (`limit: int = 10`) to make it optional.
 
+**→ Challenge: API Basics**
+
 ### Exercise 12.1 — Canvas Gallery Health & Listing
 
 Build a FastAPI app with:
@@ -1375,7 +1377,7 @@ def test_graphql_canvas_query():
 
 ## Challenges
 <!-- STATUS: DONE -->
-- [x] API Basics — covered by 12.1
+- [x] API Basics — GET routes and required query parameters
 - [x] API Validator — covered by 12.2
 - Canvas API — independent local integration project above; browser grading pending (in-memory; wire in Ch 10's SQLAlchemy layer for real persistence)
 - [x] API Test Suite — covered by 12.3
