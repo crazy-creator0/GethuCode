@@ -4,16 +4,166 @@
   "lang": "python",
   "type": "code",
   "difficulty": "hard",
-  "concepts": ["sql", "join", "aggregation"],
+  "concepts": [
+    "sql",
+    "join",
+    "aggregation"
+  ],
   "title": "Report Generator",
-  "prompt": "Write a function `order_report(cursor)` that joins `orders` and `customers` tables and returns a list of dicts with keys \"customer_name\", \"total_orders\", and \"total_spent\". Group by customer_id. Customers without orders should have 0/0. Return sorted by total_spent descending.",
+  "prompt": "Write a function `order_report(cursor)` that joins `orders` and `customers` tables and returns a list of dicts with keys \"customer_name\", \"total_orders\", and \"total_spent\". Group by customer_id. Customers without orders should have 0/0. Return sorted by total_spent descending. The supplied SQLite cursor has tables customers(id INTEGER PRIMARY KEY, name TEXT) and orders(id INTEGER PRIMARY KEY, customer_id INTEGER, amount REAL). Break ties by ascending customer ID. Different customers may share a name.",
   "functionSignature": "def order_report(cursor) -> list[dict]:",
   "starterCode": "import sqlite3\n\ndef order_report(cursor) -> list[dict]:\n    # Join orders+customers, aggregate, return sorted report\n    pass",
   "testCases": [
-    {"input": ["cursor:in_memory:customers(id,name):1,Alice|2,Bob|3,Carol;orders(id,customer_id,amount):1,1,100|2,1,50|3,2,200"], "expected": [{"customer_name":"Bob","total_orders":1,"total_spent":200},{"customer_name":"Alice","total_orders":2,"total_spent":150},{"customer_name":"Carol","total_orders":0,"total_spent":0}], "description": "full report with join and aggregation"},
-    {"input": ["cursor:in_memory:customers(id,name):1,Alice;orders(id,customer_id,amount):1,1,75"], "expected": [{"customer_name":"Alice","total_orders":1,"total_spent":75}], "description": "single customer single order"}
+    {
+      "input": [],
+      "reportTables": {
+        "customers": [
+          [
+            1,
+            "Alice"
+          ],
+          [
+            2,
+            "Bob"
+          ],
+          [
+            3,
+            "Carol"
+          ]
+        ],
+        "orders": [
+          [
+            1,
+            1,
+            100
+          ],
+          [
+            2,
+            1,
+            50
+          ],
+          [
+            3,
+            2,
+            200
+          ]
+        ]
+      },
+      "description": "Include customers without orders",
+      "expected": [
+        {
+          "customer_name": "Bob",
+          "total_orders": 1,
+          "total_spent": 200
+        },
+        {
+          "customer_name": "Alice",
+          "total_orders": 2,
+          "total_spent": 150
+        },
+        {
+          "customer_name": "Carol",
+          "total_orders": 0,
+          "total_spent": 0
+        }
+      ]
+    },
+    {
+      "input": [],
+      "reportTables": {
+        "customers": [
+          [
+            1,
+            "Alice"
+          ]
+        ],
+        "orders": [
+          [
+            1,
+            1,
+            75
+          ]
+        ]
+      },
+      "description": "One customer",
+      "expected": [
+        {
+          "customer_name": "Alice",
+          "total_orders": 1,
+          "total_spent": 75
+        }
+      ]
+    },
+    {
+      "input": [],
+      "reportTables": {
+        "customers": [
+          [
+            2,
+            "Zoe"
+          ],
+          [
+            5,
+            "Amy"
+          ],
+          [
+            6,
+            "Zoe"
+          ]
+        ],
+        "orders": [
+          [
+            1,
+            2,
+            10.5
+          ],
+          [
+            2,
+            5,
+            9.5
+          ],
+          [
+            3,
+            5,
+            1
+          ],
+          [
+            4,
+            6,
+            0
+          ]
+        ]
+      },
+      "description": "Tied spending, repeated names and zero-value orders",
+      "expected": [
+        {
+          "customer_name": "Zoe",
+          "total_orders": 1,
+          "total_spent": 10.5
+        },
+        {
+          "customer_name": "Amy",
+          "total_orders": 2,
+          "total_spent": 10.5
+        },
+        {
+          "customer_name": "Zoe",
+          "total_orders": 1,
+          "total_spent": 0
+        }
+      ]
+    },
+    {
+      "input": [],
+      "reportTables": {
+        "customers": [],
+        "orders": []
+      },
+      "description": "Empty database",
+      "expected": []
+    }
   ],
-  "solutionCode": "import sqlite3\n\ndef order_report(cursor) -> list[dict]:\n    cursor.execute('''\n        SELECT c.name, COUNT(o.id), COALESCE(SUM(o.amount), 0)\n        FROM customers c\n        LEFT JOIN orders o ON c.id = o.customer_id\n        GROUP BY c.id\n        ORDER BY COALESCE(SUM(o.amount), 0) DESC\n    ''')\n    return [{'customer_name': r[0], 'total_orders': r[1], 'total_spent': r[2]} for r in cursor.fetchall()]",
+  "solutionCode": "import sqlite3\n\ndef order_report(cursor) -> list[dict]:\n    cursor.execute('''\n        SELECT c.name, COUNT(o.id), COALESCE(SUM(o.amount), 0)\n        FROM customers c\n        LEFT JOIN orders o ON c.id = o.customer_id\n        GROUP BY c.id\n        ORDER BY COALESCE(SUM(o.amount), 0) DESC, c.id ASC\n    ''')\n    return [{'customer_name': r[0], 'total_orders': r[1], 'total_spent': r[2]} for r in cursor.fetchall()]",
   "hints": [
     "Use LEFT JOIN to include customers with no orders",
     "COUNT(o.id) gives 0 for no orders, SUM(o.amount) is NULL — use COALESCE to default to 0",
