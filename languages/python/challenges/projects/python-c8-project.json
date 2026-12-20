@@ -5,14 +5,13 @@
   "difficulty": "hard+",
   "concepts": [
     "custom-exceptions",
-    "exception-chaining",
     "exception-group",
     "logging",
     "error-handling"
   ],
   "title": "Robust Pipeline",
   "whyMatters": "Production pipelines must handle partial failures without losing data. ExceptionGroup (3.11+) collects all errors for batch processing. This pattern is used in ETL pipelines, message queues, and data validation systems.",
-  "prompt": "Build a batch processing pipeline:\n1. Define `class DataError(Exception)` as base, `class ParseError(DataError)`, `class ValidationError(DataError)`\n2. Function `process_one(item)` that:\n   - If item is empty string, raises `ParseError(\"Empty item\")`\n   - If item length > 10, raises `ValidationError(f\"Item too long: {item}\")`\n   - Otherwise returns `item.upper()`\n3. Function `process_batch(items)` that processes all items, collects errors, and:\n   - If any errors occurred, logs each error message using `logging.warning` and raises `ExceptionGroup(\"Batch processing failed\", errors)`\n   - Otherwise returns the list of results\n4. Function `safe_process(items)` that calls `process_batch` and returns either the results or an empty list if an ExceptionGroup was raised.",
+  "prompt": "Build a batch processing pipeline:\n1. Define `class DataError(Exception)` as base, `class ParseError(DataError)`, `class ValidationError(DataError)`\n2. Function `process_one(item)` that:\n   - If item is empty string, raises `ParseError(\"Empty item\")`\n   - If item length > 10, raises `ValidationError(f\"Item too long: {item}\")`\n   - Otherwise returns `item.upper()`\n3. Function `process_batch(items)` that processes all items, collects errors, and:\n   - If any errors occurred, logs each error message using `logging.warning` and raises `ExceptionGroup(\"Batch processing failed\", errors)`\n   - Otherwise returns the list of results\n4. Function `safe_process(items)` that calls `process_batch` and returns either the results or an empty list if an ExceptionGroup was raised.\n\nUse Python 3.11 or later. Keep errors in input order and log one warning containing each error message in that order, including duplicates. A failed batch returns no partial results through safe_process.",
   "functionSignature": "class DataError(Exception): ...\nclass ParseError(DataError): ...\nclass ValidationError(DataError): ...\n\ndef process_one(item: str) -> str: ...\ndef process_batch(items: list[str]) -> list[str]: ...\ndef safe_process(items: list[str]) -> list[str]: ...",
   "starterCode": "class DataError(Exception):\n    pass\n\nclass ParseError(DataError):\n    pass\n\nclass ValidationError(DataError):\n    pass\n\ndef process_one(item: str) -> str:\n    pass\n\ndef process_batch(items: list[str]) -> list[str]:\n    pass\n\ndef safe_process(items: list[str]) -> list[str]:\n    pass",
   "testCases": [
@@ -27,7 +26,8 @@
         "HELLO",
         "WORLD"
       ],
-      "description": "all valid items"
+      "description": "all valid items",
+      "pipelineCase": true
     },
     {
       "input": [
@@ -39,7 +39,8 @@
         ]
       ],
       "expected": [],
-      "description": "Mixed batch fails atomically"
+      "description": "Mixed batch fails atomically",
+      "pipelineCase": true
     },
     {
       "input": [
@@ -49,14 +50,16 @@
         ]
       ],
       "expected": [],
-      "description": "all errors"
+      "description": "all errors",
+      "pipelineCase": true
     },
     {
       "input": [
         []
       ],
       "expected": [],
-      "description": "empty batch"
+      "description": "empty batch",
+      "pipelineCase": true
     },
     {
       "input": [
@@ -67,7 +70,18 @@
       "expected": [
         "1234567890"
       ],
-      "description": "Maximum accepted length"
+      "description": "Maximum accepted length",
+      "pipelineCase": true
+    },
+    {
+      "input": [
+        [
+          "abcdefghijk"
+        ]
+      ],
+      "expected": [],
+      "description": "An eleven-character item alone rejects the batch",
+      "pipelineCase": true
     }
   ],
   "solutionCode": "class DataError(Exception):\n    pass\n\nclass ParseError(DataError):\n    pass\n\nclass ValidationError(DataError):\n    pass\n\ndef process_one(item: str) -> str:\n    if item == \"\":\n        raise ParseError(\"Empty item\")\n    if len(item) > 10:\n        raise ValidationError(f\"Item too long: {item}\")\n    return item.upper()\n\ndef process_batch(items: list[str]) -> list[str]:\n    results = []\n    errors = []\n    for item in items:\n        try:\n            results.append(process_one(item))\n        except (ParseError, ValidationError) as e:\n            import logging\n            logging.warning(f\"Processing failed: {e}\")\n            errors.append(e)\n    if errors:\n        raise ExceptionGroup(\"Batch processing failed\", errors)\n    return results\n\ndef safe_process(items: list[str]) -> list[str]:\n    try:\n        return process_batch(items)\n    except ExceptionGroup:\n        return []",

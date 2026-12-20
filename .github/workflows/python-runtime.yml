@@ -141,6 +141,8 @@ jobs:
               assert.equal(result.results.length, typed.testCases.length);
               assert(result.results.some(test => !test.pass));
             }
+            const { verifyProjects } = await import('./tests/python-browser.mjs');
+            await verifyProjects(grade);
           } finally {
             await browser.close();
           }
