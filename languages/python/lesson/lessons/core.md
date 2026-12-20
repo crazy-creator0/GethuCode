@@ -401,13 +401,28 @@ Concepts in this chapter: type hints, `Optional`, `Union` (`|`), `TypeVar`, `Gen
 Type hints document intent and enable static checking (mypy/pyright):
 
 ```python
-def total(items: list[float]) -> float:
-    return sum(items)
+from typing import get_type_hints
 
-def find(name: str, default: str | None = None) -> str | None: ...
+def total(items: list[float]) -> float:
+    return sum(items, 0.0)
+
+print(total([2.0, 3.5]))                  # 5.5
+print(get_type_hints(total)["items"])    # list[float]
+print(get_type_hints(total)["return"])   # <class 'float'>
 ```
 
-**Mini-Lab:** Add type hints to an existing function that takes a list of strings and returns a dict of lengths.
+Type hints describe the contract of a function. Removing them leaves the sum unchanged, but a checker loses the information about which values belong in the list. Try removing the return annotation and printing the entire `get_type_hints(total)` dictionary instead.
+
+A lookup can return a name or no result. In Python 3.10+, express both possibilities with `str | None`, equivalent to `Optional[str]`.
+
+```python
+def find(names: dict[int, str], key: int) -> str | None:
+    return names.get(key)
+
+print(find({1: "Kavi"}, 2))  # None
+```
+
+**Mini-Lab:** The starter already computes word lengths. Add the input and return annotations, then check that an empty string maps to zero.
 
 **→ Challenge: Type Annotator**
 

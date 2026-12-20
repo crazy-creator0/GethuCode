@@ -27,14 +27,16 @@
         "world": 5,
         "!": 1
       },
-      "description": "basic lengths"
+      "description": "basic lengths",
+      "wordLengths": true
     },
     {
       "input": [
         []
       ],
       "expected": {},
-      "description": "empty list"
+      "description": "empty list",
+      "wordLengths": true
     },
     {
       "input": [
@@ -49,12 +51,30 @@
         "ab": 2,
         "abc": 3
       },
-      "description": "increasing lengths"
+      "description": "increasing lengths",
+      "wordLengths": true
+    },
+    {
+      "input": [
+        [
+          "",
+          "café",
+          "🙂",
+          "café"
+        ]
+      ],
+      "expected": {
+        "": 0,
+        "café": 4,
+        "🙂": 1
+      },
+      "description": "empty strings, Unicode and repeated words",
+      "wordLengths": true
     }
   ],
   "solutionCode": "def word_lengths(words: list[str]) -> dict[str, int]:\n    return {w: len(w) for w in words}",
   "hints": [
-    "Import list and dict from typing, or use built-in generics (Python 3.9+)",
+    "Use built-in list and dict in Python 3.9+, or import List and Dict from typing.",
     "Parameter: words is list[str]. Return type: dict[str, int]"
   ],
   "explanation": "Type hints document what types a function expects and returns. `list[str]` means a list where every element is a string. `dict[str, int]` means a dict with string keys and integer values. Tools like mypy and pyright statically verify these constraints."
