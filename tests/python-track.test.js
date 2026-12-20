@@ -301,6 +301,7 @@ describe('Python mastery challenge fixtures', () => {
   });
   it.each([
     'projects/python-c8-project.json',
+    'strings/python-c9-convert.json',
   ])('keeps %s playable after browser verification', path => {
     const c = load(path);
     expect(isPlayableChallenge(c)).toBe(true);
