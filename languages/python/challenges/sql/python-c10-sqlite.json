@@ -11,9 +11,9 @@
   ],
   "title": "SQLite Studio",
   "whyMatters": "SQLite is everywhere — mobile apps, browsers, embedded systems. It's the most deployed database engine in the world. Every developer needs basic SQLite fluency.",
-  "prompt": "Write a function `setup_database()` that:\n1. Connects to `\":memory:\"` (in-memory database)\n2. Creates a table `products` with columns: `id INTEGER PRIMARY KEY`, `name TEXT NOT NULL`, `price REAL`\n3. Inserts these rows using parameterized queries: (\"Widget\", 9.99), (\"Gadget\", 24.99), (\"Doohickey\", 4.99)\n4. Queries and returns all products with price > 5.0, ordered by price descending, as a list of dicts: `[{\"id\": 2, \"name\": \"Gadget\", \"price\": 24.99}, ...]`",
-  "functionSignature": "def setup_database() -> list:",
-  "starterCode": "import sqlite3\n\ndef setup_database() -> list:\n    pass",
+  "prompt": "Implement `setup_database(products=None, min_price=5.0)` using sqlite3.\n\n1. Open a fresh `:memory:` database. Create `products` with `id INTEGER PRIMARY KEY`, `name TEXT NOT NULL`, and `price REAL`.\n2. Each input row contains a name and a price. When products is None, use Widget (9.99), Gadget (24.99), and Doohickey (4.99) in that order. An empty list means no rows.\n3. Insert rows in order with SQL parameters. IDs start at 1. Use placeholders for both product values and for the price cutoff.\n4. Use SQL to select rows with price strictly greater than min_price. Order by price descending, then id ascending for ties.\n5. Return a list of dictionaries with keys id, name and price. Close the connection when finished.",
+  "functionSignature": "def setup_database(products=None, min_price=5.0) -> list:",
+  "starterCode": "import sqlite3\n\ndef setup_database(products=None, min_price=5.0) -> list:\n    pass",
   "testCases": [
     {
       "input": [],
@@ -29,14 +29,83 @@
           "price": 9.99
         }
       ],
-      "description": "products > $5 ordered by price desc"
+      "description": "products > $5 ordered by price desc",
+      "sqliteStudio": true
+    },
+    {
+      "input": [
+        [],
+        0
+      ],
+      "expected": [],
+      "description": "Empty input has no default products",
+      "sqliteStudio": true
+    },
+    {
+      "input": [
+        [
+          [
+            "At limit",
+            8
+          ],
+          [
+            "Chef's knife",
+            12
+          ],
+          [
+            "Tea",
+            10
+          ],
+          [
+            "Bowl",
+            12
+          ]
+        ],
+        8
+      ],
+      "expected": [
+        {
+          "id": 2,
+          "name": "Chef's knife",
+          "price": 12
+        },
+        {
+          "id": 4,
+          "name": "Bowl",
+          "price": 12
+        },
+        {
+          "id": 3,
+          "name": "Tea",
+          "price": 10
+        }
+      ],
+      "description": "Strict cutoff, quoted name and stable ties",
+      "sqliteStudio": true
+    },
+    {
+      "input": [
+        [
+          [
+            "Small",
+            2
+          ],
+          [
+            "Mini",
+            1
+          ]
+        ]
+      ],
+      "expected": [],
+      "description": "All prices below the default cutoff",
+      "sqliteStudio": true
     }
   ],
-  "solutionCode": "import sqlite3\n\ndef setup_database() -> list:\n    conn = sqlite3.connect(\":memory:\")\n    conn.row_factory = sqlite3.Row\n    conn.execute(\"CREATE TABLE products (id INTEGER PRIMARY KEY, name TEXT NOT NULL, price REAL)\")\n    conn.execute(\"INSERT INTO products (name, price) VALUES (?, ?)\", (\"Widget\", 9.99))\n    conn.execute(\"INSERT INTO products (name, price) VALUES (?, ?)\", (\"Gadget\", 24.99))\n    conn.execute(\"INSERT INTO products (name, price) VALUES (?, ?)\", (\"Doohickey\", 4.99))\n    conn.commit()\n    cursor = conn.execute(\"SELECT * FROM products WHERE price > ? ORDER BY price DESC\", (5.0,))\n    rows = cursor.fetchall()\n    return [dict(row) for row in rows]",
+  "solutionCode": "import sqlite3\n\ndef setup_database(products=None, min_price=5.0) -> list:\n    if products is None:\n        products = [(\"Widget\", 9.99), (\"Gadget\", 24.99), (\"Doohickey\", 4.99)]\n    conn = sqlite3.connect(\":memory:\")\n    try:\n        conn.row_factory = sqlite3.Row\n        conn.execute(\"CREATE TABLE products (id INTEGER PRIMARY KEY, name TEXT NOT NULL, price REAL)\")\n        conn.executemany(\"INSERT INTO products (name, price) VALUES (?, ?)\", products)\n        conn.commit()\n        rows = conn.execute(\n            \"SELECT id, name, price FROM products WHERE price > ? ORDER BY price DESC, id ASC\",\n            (min_price,)\n        )\n        return [dict(row) for row in rows]\n    finally:\n        conn.close()",
   "hints": [
     "Use conn.row_factory = sqlite3.Row so rows can be converted to dicts",
     "Use ? placeholders for ALL user values — never f-string formatting",
-    "conn.commit() saves the inserts",
+    "Use executemany with a sequence of pairs. A finally block can close the connection after fetching the rows.",
     "dict(row) converts a sqlite3.Row to a regular dict"
   ],
   "explanation": "Parameterized queries with `?` placeholders prevent SQL injection. `sqlite3.Row` as row_factory enables dict-like access to columns. `dict(row)` converts to a regular dict for easy serialization. This is the foundation pattern for all database interaction in Python."
