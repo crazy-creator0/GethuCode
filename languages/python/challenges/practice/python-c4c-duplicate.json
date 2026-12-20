@@ -5,7 +5,7 @@
     "sets",
     "complexity"
   ],
-  "prompt": "Write has_duplicate(items). Return True if any integer occurs twice, otherwise False. Do not change the input.",
+  "prompt": "Write has_duplicate(items). Return True if any integer occurs at least twice, otherwise False. Do not change the input.",
   "functionSignature": "def has_duplicate(items):",
   "starterCode": "def has_duplicate(items):\n    pass",
   "solutionCode": "def has_duplicate(items):\n    seen = set()\n    for item in items:\n        if item in seen:\n            return True\n        seen.add(item)\n    return False",
@@ -20,7 +20,8 @@
         ]
       ],
       "expected": true,
-      "description": "duplicate"
+      "description": "duplicate",
+      "preserveInput": true
     },
     {
       "input": [
@@ -31,14 +32,16 @@
         ]
       ],
       "expected": false,
-      "description": "unique"
+      "description": "unique",
+      "preserveInput": true
     },
     {
       "input": [
         []
       ],
       "expected": false,
-      "description": "empty"
+      "description": "empty",
+      "preserveInput": true
     },
     {
       "input": [
@@ -48,7 +51,45 @@
         ]
       ],
       "expected": true,
-      "description": "zero duplicate"
+      "description": "zero duplicate",
+      "preserveInput": true
+    },
+    {
+      "input": [
+        [
+          -3,
+          5,
+          -3,
+          8,
+          -3
+        ]
+      ],
+      "expected": true,
+      "description": "three occurrences of a negative number",
+      "preserveInput": true
+    },
+    {
+      "input": [
+        [
+          4,
+          -1,
+          0,
+          2
+        ]
+      ],
+      "expected": false,
+      "description": "unsorted unique values must keep their order",
+      "preserveInput": true
+    },
+    {
+      "input": [
+        [
+          7
+        ]
+      ],
+      "expected": false,
+      "description": "one item cannot repeat",
+      "preserveInput": true
     }
   ],
   "hints": [
@@ -59,5 +100,5 @@
   "track": "python-pt1",
   "type": "code",
   "difficulty": "medium",
-  "whyMatters": "Practice selecting a data structure or algorithm for a real problem."
+  "whyMatters": "A duplicate check should leave orders in their original sequence so later reports can use the same list."
 }

@@ -87,13 +87,15 @@ async function verifyCanvasExamples(grade) {
 }
 
 export async function verifyProjects(grade) {
-  async function verify(path, mutations) {
+  async function verify(path, mutations, alternatives = []) {
     const challenge = JSON.parse(readFileSync('languages/python/challenges/' + path + '.json', 'utf8'));
     const { solutionCode, starterCode, testCases, title } = challenge;
-    const result = await grade(solutionCode, challenge);
-    assert.equal(result.ok, true, title + ' ' + JSON.stringify(result));
-    assert.equal(result.results.length, testCases.length);
-    assert(result.results.every(test => test.pass && !test.error));
+    for (const code of [solutionCode, ...alternatives]) {
+      const result = await grade(code, challenge);
+      assert.equal(result.ok, true, title + ' ' + JSON.stringify(result));
+      assert.equal(result.results.length, testCases.length);
+      assert(result.results.every(test => test.pass && !test.error));
+    }
     for (const [label, code] of [['starter', starterCode], ...Object.entries(mutations(solutionCode))]) {
       assert.notEqual(code, solutionCode, title + ' unchanged mutation ' + label);
       const negative = await grade(code, challenge);
@@ -105,6 +107,14 @@ export async function verifyProjects(grade) {
     console.log(title + ' passed browser grading');
   }
 
+  await verify('practice/python-c4c-duplicate', code => ({
+    'sorts the caller’s list': code.replace('seen = set()', 'items.sort()\n    seen = set()'),
+    'checks adjacent values only': 'def has_duplicate(items):\n    return any(a == b for a, b in zip(items, items[1:]))',
+    'forgets zero': code.replace('seen.add(item)', 'if item: seen.add(item)'),
+    'counts exactly two': 'def has_duplicate(items):\n    return any(items.count(x) == 2 for x in items)'
+  }), [
+    'def has_duplicate(items):\n    ordered = sorted(items)\n    return any(a == b for a, b in zip(ordered, ordered[1:]))'
+  ]);
   await verify('projects/python-c8-project', code => ({
     'wrong boundary': code.replace('> 10', '>= 10'),
     'missing warnings': code.replace('logging.warning', 'logging.info'),
