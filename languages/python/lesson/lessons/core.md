@@ -2,6 +2,8 @@
 
 ## Chapter 5 — Functions: Advanced Techniques
 
+**How to practise** — Open an exercise card to run a graded submission. Local practice uses your own Python environment and does not change your score. For local work, use Python 3.11 or newer and create a virtual environment with `python -m venv .venv`. Activate it before installing packages. Use scratch files and test databases throughout.
+
 Concepts in this chapter: closures, `lambda`, `*args`/`**kwargs`, decorators, `@functools.wraps`, parametrized decorators, `@cache`, `functools.partial`
 
 ### Lab 5.1 — Closures: Functions Remember
@@ -80,7 +82,9 @@ def save_and_display(canvas: str, path: str) -> None:
 
 **Mini-Lab:** Identify 3 impure functions in the canvas codebase (or write them), then refactor them into pure functions + a thin impure wrapper.
 
-**→ Challenge: Pure Functions**
+**Local practice — Pure Functions**
+
+Write a function that returns a discounted copy of a price list. Call it twice with [100, 40] and 10 percent. Both calls should return [90, 36]. Check that the original list is unchanged and that the function prints nothing.
 
 ### Lab 5.3 — Decorators: Wrapping Power
 
@@ -134,6 +138,8 @@ Each decorator wraps the output differently — one adds a border, one repeats i
 **→ Challenge: Decorator Studio**
 
 ---
+
+**→ Challenge: Chapter 5 Knowledge Check — Decorators & Closures**
 
 ## Chapter 6 — OOP: Classes & Objects
 
@@ -254,7 +260,9 @@ Favor composition over inheritance: a `Car` has an `Engine`, not `Car(Engine)`.
 
 **Mini-Lab:** Design a `MediaPlayer` class hierarchy: abstract base with `play()` and `stop()`, concrete subclasses `AudioPlayer` and `VideoPlayer`, composition with a `VolumeControl` class. Each subclass must implement the abstract methods.
 
-**→ Challenge: OOP Principles**
+**Local practice — OOP Principles**
+
+Put one AudioPlayer and one VideoPlayer in a list. Call play and stop on each without checking its class. Verify the audio and video actions differ and that constructing the abstract parent raises TypeError.
 
 ### Lab 6.2 — Properties & Dunders
 
@@ -278,7 +286,9 @@ class Circle:
 
 **Mini-Lab:** Extend `Circle` with `__lt__`, `__add__`, and a `@property` for circumference.
 
-**→ Challenge: Dunder Builder**
+**Local practice — Dunder Builder**
+
+For circles of radius 2 and 3, assert that the smaller circle sorts first. Define addition to combine radii. The new radius should be 5 and both originals should remain unchanged. Use `math.isclose` to check that the new circumference is 10π.
 
 ### Lab 6.3 — Inheritance & Dataclasses
 
@@ -308,7 +318,9 @@ class Config:
 
 **Mini-Lab:** Use `@dataclass` to define an `Inventory` with items (list), capacity (int), and a method to check if full.
 
-**→ Challenge: Dataclass Designer**
+**Local practice — Dataclass Designer**
+
+Make two inventories with capacity 2. Add two items to the first. It should report full while the second stays empty. If both change, check the list field’s default factory.
 
 ### Lab 6.4 — References, shallow copies and deep copies
 
@@ -362,6 +374,8 @@ class Stats: ...
 
 ---
 
+**→ Challenge: Chapter 6 Knowledge Check — Classes & OOP**
+
 ## Chapter 7 — Type System
 
 Concepts in this chapter: type hints, `Optional`, `Union` (`|`), `TypeVar`, `Generic`, `Protocol`, `TypedDict`, `Literal`, `Final`, `Self`
@@ -402,7 +416,9 @@ def display(art: Drawable) -> None:
 
 **Mini-Lab:** Define a `Comparable` Protocol and write a generic `max_item` function.
 
-**→ Challenge: Protocol Craft**
+**Local practice — Protocol Craft**
+
+Test max_item on [4, 9, 2] and on objects that compare by score. The results should be 9 and the original highest-scoring object. Add a type check using mypy with a class that lacks the comparison method and confirm mypy flags it.
 
 ### Lab 7.3 — TypedDict & Advanced Patterns
 
@@ -423,7 +439,9 @@ class Canvas:
 
 **Mini-Lab:** Define a TypedDict for a player profile with name, level, and skills list.
 
-**→ Challenge: Typed Config**
+**Local practice — Typed Config**
+
+Save a valid player profile and a second one with a string instead of an integer level in profiles.py. Run `python -m mypy profiles.py`. Only the second definition should produce an error. Fix the type and repeat.
 
 ### Animlab: Type Safe Engine
 
@@ -441,6 +459,8 @@ class Config(TypedDict):
 **→ Challenge: Type Safe Engine**
 
 ---
+
+**→ Challenge: Chapter 7 Knowledge Check — Type Hints & Typing**
 
 ## Chapter 8 — Error Handling & Logging
 
@@ -479,7 +499,9 @@ raise InvalidDimension("width must be positive") from cause
 
 **Mini-Lab:** Create an exception hierarchy for a data validation system: `ValidationError` → `TypeError`, `RangeError`, `FormatError`.
 
-**→ Challenge: Exception Hierarchy**
+**Local practice — Exception Hierarchy**
+
+Parse a quantity from text. For "abc", raise FormatError from the original ValueError. For "-1", raise RangeError. Verify that a single handler for ValidationError catches both and that the format error retains its cause.
 
 ### Lab 8.3 — Logging & Correlation
 
@@ -497,7 +519,9 @@ logger.info("Processing canvas", extra={"req_id": request_id.get()})
 
 **Mini-Lab:** Configure a logger with a custom formatter that includes timestamp, level, and message. Log 3 events.
 
-**→ Challenge: Log Builder**
+**Local practice — Log Builder**
+
+Send INFO, WARNING and ERROR messages to an in-memory stream. Check that each line includes the timestamp, level and message. Raise the handler threshold to WARNING and verify only the final two messages appear.
 
 ### Animlab: Robust Pipeline
 
@@ -520,6 +544,8 @@ def process_batch(items: list) -> list:
 **→ Challenge: Robust Pipeline**
 
 ---
+
+**→ Challenge: Chapter 8 Knowledge Check — Error Handling & Exceptions**
 
 ## Chapter 9 — I/O, Files & CLI
 
@@ -585,7 +611,9 @@ args = parser.parse_args()
 
 **Mini-Lab:** Build a CLI tool that takes a file path and optional `--uppercase` flag, reads the file, and prints its content (optionally uppercased).
 
-**→ Challenge: CLI Builder**
+**Local practice — CLI Builder**
+
+Save a file containing "Tea" and run your script with and without `--uppercase`. Expect "TEA" and "Tea" respectively. A missing path should give a helpful error and a nonzero exit code.
 
 ### Animlab: Directory Analyzer
 
@@ -599,6 +627,8 @@ def analyze_directory(root_dir: str) -> dict:
 **→ Challenge: Directory Analyzer**
 
 ---
+
+**→ Challenge: Chapter 9 Knowledge Check — File I/O & Pathlib**
 
 ## Chapter 10 — SQL & Databases
 
@@ -647,7 +677,9 @@ with Session(engine) as session:
 
 **Mini-Lab:** Define a `User` model with name and email, write a query that finds users by email domain.
 
-**→ Challenge: ORM Designer**
+**Local practice — ORM Designer**
+
+Use SQLAlchemy with in-memory SQLite. Insert users with addresses ana@example.org, jo@example.org and dev@other.test. Search for the domain example.org. Expect exactly Ana and Jo, then an empty result for missing.test.
 
 ### Lab 10.3 — Transactions: All or Nothing
 
@@ -688,7 +720,9 @@ def transfer_canvas(session: Session, canvas_id: int, new_owner_id: int) -> None
 
 **Mini-Lab:** Write `import_canvases(items)` that inserts a list of `(title, content)` pairs inside one transaction. Deliberately pass a bad row (e.g. `None` for title) partway through the list and confirm the earlier rows are rolled back, not partially saved.
 
-**→ Challenge: Transaction Guard**
+**Local practice — Transaction Guard**
+
+Create a scratch SQLite table with a unique title. Import two canvases with the same title in one transaction. Check that neither row remains after the error. Retry with distinct titles and verify both were committed.
 
 ### Lab 10.3B — SQLAlchemy Core: Below the ORM
 
@@ -729,7 +763,9 @@ with engine.connect() as conn:
 
 **Mini-Lab:** Rewrite `search_gallery(keyword)` using Core's `select()` and `.where(canvases.c.title.contains(keyword))` instead of the ORM's `session.query()`. Compare the two versions.
 
-**→ Challenge: Core Query Builder**
+**Local practice — Core Query Builder**
+
+Run the ORM and Core versions against a temporary SQLite gallery containing "Sunset", "Sunrise" and "Rain". Search for "Sun". Both queries should return the same two IDs. Compare the actual IDs, not only the counts.
 
 ### Animlab: Canvas Gallery DB
 
@@ -773,7 +809,9 @@ The generated migration script lives in `alembic/versions/` and can be committed
 
 **Mini-Lab:** Initialize Alembic for the gallery database, add a `color` column to the Canvas model, generate a migration, and run `upgrade head`.
 
-**→ Challenge: Migration Manager**
+**Local practice — Migration Manager**
+
+In a disposable SQLite database, insert a canvas before applying the color migration. Upgrade, inspect the columns, then downgrade and inspect again. The column should appear and disappear while the original canvas remains.
 
 ### Lab 10.5 — NoSQL with MongoDB
 
@@ -820,9 +858,13 @@ collection.create_index([("tags", 1)])
 
 **Mini-Lab:** Store a list of canvas objects in MongoDB, each with title, content, and tags. Write a query to find canvases by tag, and another to update a canvas title by ID.
 
-**→ Challenge: NoSQL Gallery**
+**Local practice — NoSQL Gallery**
+
+In a local MongoDB test collection, insert two documents tagged "sky" and a third tagged "sea". Query the sky tag and compare the two returned IDs with the inserted IDs. Query a missing tag and expect no matches.
 
 ---
+
+**→ Challenge: Chapter 10 Knowledge Check — Databases & SQLAlchemy**
 
 ## Chapter 11 — Testing
 
@@ -830,13 +872,15 @@ Concepts in this chapter: pytest, fixtures, parametrize, monkeypatch, mock, cove
 
 ### Lab 11.1 — pytest Basics
 
-Pytest discovers and runs `test_*` functions:
+Save your Chapter 1 renderer in `python_c1_project.py`. For local testing install the chapter tools with `python -m pip install pytest hypothesis pytest-cov`. Pytest discovers functions whose names start with `test_`.
 
 ```python
 # test_canvas.py
+from python_c1_project import ascii_canvas
+
 def test_canvas_creates_box():
     result = ascii_canvas("Hi")
-    assert "Hi" in result
+    assert "HI" in result
     assert result.startswith("╔")
     assert result.endswith("╝")
 ```
@@ -859,18 +903,23 @@ def sample_canvas():
     return ascii_canvas("Test")
 
 @pytest.mark.parametrize("word,expected_len", [
-    ("A", 11), ("Hello", 15), ("", 0)
+    ("A", 9), ("Hello", 13), ("", 0)
 ])
 def test_canvas_width(word, expected_len):
     result = ascii_canvas(word)
     if word:
         lines = result.split("\n")
-        assert len(lines[0]) == expected_len
+        assert len(lines) == 3
+        assert all(len(line) == expected_len for line in lines)
+    else:
+        assert result == ""
 ```
 
-**Mini-Lab:** Write a parametrized test for `math_chain` with 5 cases.
+**Mini-Lab:** Extend the canvas width test to five cases. Use the fixture in a separate test to verify the middle line contains "TEST".
 
-**→ Challenge: Fixture Forge**
+**Local practice — Fixture Forge**
+
+Add " Hi " and "ABCD". The renderer trims surrounding spaces before it builds the border, so the expected widths are 10 and 12. Run `python -m pytest -v` and check that all five examples appear separately.
 
 ### Lab 11.2B — `monkeypatch`: pytest's Built-in Patcher
 
@@ -907,7 +956,9 @@ def test_render_uses_current_time(monkeypatch):
 
 **Mini-Lab:** Use `monkeypatch.setenv` to test that the canvas API reads its database URL from an environment variable, and `monkeypatch.setattr` to freeze a "created_at" timestamp function so a test isn't flaky.
 
-**→ Challenge: Patch Bench**
+**Local practice — Patch Bench**
+
+Set DATABASE_URL to a fictional SQLite URL with monkeypatch. Check that the loader reads it. In a separate test remove the variable and check the documented fallback. Run the tests in both orders to confirm isolation.
 
 ### Lab 11.3 — Mocks & Property Tests
 
@@ -932,7 +983,9 @@ def test_canvas_always_has_border(word):
 
 **Mini-Lab:** Mock a database connection and test that a function handles DB errors gracefully.
 
-**→ Challenge: Mock Test**
+**Local practice — Mock Test**
+
+Replace the database read with a mock that raises a connection error. Assert that the caller returns the documented fallback and that the mock was called once. Restore a successful mock and check that real data is returned.
 
 ### Lab 11.3B — Measuring Test Coverage
 
@@ -964,7 +1017,9 @@ Coverage percentage is a floor, not a goal — 100% coverage with weak assertion
 
 **Mini-Lab:** Run coverage on the canvas test suite, find the lowest-covered file, add tests until it's above 90%, then wire `--cov-fail-under=80` into a local pre-commit-style check.
 
-**→ Challenge: Coverage Report**
+**Local practice — Coverage Report**
+
+In the local test project, run `python -m pytest --cov=app --cov-report=term-missing`. Choose one uncovered branch, write a failing regression test, fix it and rerun. Record which lines changed and confirm the module clears the 90 percent target.
 
 ### Animlab: Test the Canvas
 
@@ -984,6 +1039,8 @@ The browser provides the Chapter 1 renderer as `python_c1_project.ascii_canvas`.
 **→ Challenge: Test the Canvas**
 
 ---
+**→ Challenge: Chapter 11 Knowledge Check — Testing with Pytest**
+
 # Ch 12 · Web APIs with FastAPI
 <!-- STATUS: DONE -->
 
@@ -1382,6 +1439,9 @@ def test_graphql_canvas_query():
 ---
 
 ## Challenges
+
+**→ Challenge: Chapter 12 Knowledge Check — APIs with FastAPI**
+
 <!-- STATUS: DONE -->
 - [x] API Basics — GET routes and required query parameters
 - [x] API Validator — covered by 12.2
