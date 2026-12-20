@@ -10,12 +10,12 @@ export async function verifyPythonLessons(page) {
       const template = document.createElement('template');
       const chapters = parseChapters(md, id);
       const counts = { 'python-foundation': 6, 'python-core': 8, 'python-web': 14, 'python-extras': 4, 'python-summarizer': 1 };
-      if (counts[id] && chapters.length !== counts[id]) throw Error(id + ' chapter count ' + chapters.length);
+      if (counts[id] && chapters.length !== counts[id]) throw Error(`${id} chapter count ${chapters.length}`);
       template.innerHTML = chapters.map(c => c.html).join('\n');
       const links = [...template.content.querySelectorAll('.challenge-link')].map(a => a.dataset.title);
       return { links, expected: trackChallenges(id).map(c => c.title) };
     }, { id, md: readFileSync(path, 'utf8') });
-    assert.deepEqual(report.links, report.expected, id + ' rendered links');
+    assert.deepEqual(report.links, report.expected, `${id} rendered links`);
     console.log(id, report.links.length, 'rendered links verified');
   }
 
@@ -36,7 +36,7 @@ export async function verifyPythonLessons(page) {
         if (panel.querySelector('.reader-error, .locked-state')) break;
         await new Promise(resolve => setTimeout(resolve, 30));
       }
-      if (!panel.querySelector('.chapter-done-label')) throw Error(id + ' ' + panel.textContent.slice(-350));
+      if (!panel.querySelector('.chapter-done-label')) throw Error(`${id} ${panel.textContent.slice(-350)}`);
       return [...panel.querySelectorAll('.chapter-nav-btn')].map(b => b.textContent)
         .filter(label => label.startsWith('Next:') || label.includes('Challenges') || label === 'Python map');
     };
@@ -77,7 +77,7 @@ async function verifyCoreExamples(grade) {
   const blocks = [...lesson.matchAll(/```python\r?\n([\s\S]*?)\r?\n```/g)].map(match => match[1]);
   const iterator = blocks.find(code => code.includes('def pack(*items):'));
   assert(iterator, 'Chapter 5 iterator example missing');
-  const packed = await grade(iterator + '\ndef check_pack():\n    return [pack(*source), pack(*orders)]',
+  const packed = await grade(`${iterator}\ndef check_pack():\n    return [pack(*source), pack(*orders)]`,
     { ...renderer, functionSignature: 'def check_pack():',
       testCases: [{ input: [], expected: [[], ['tea', 'bun', 'lime']] }] });
   assert.equal(packed.ok, true, JSON.stringify(packed));
@@ -91,11 +91,11 @@ async function verifyCoreExamples(grade) {
     [profile?.[1], 'return sum(row[1] for key, row in stats.stats.items() if key[2] == "ascii_canvas")', 1000]
   ];
   for (const [snippet, check, expected] of checks) {
-    assert(snippet, 'Missing example for ' + check);
-    const result = await grade(snippet + '\ndef check_lab():\n    ' + check, {
+    assert(snippet, `Missing example for ${check}`);
+    const result = await grade(`${snippet}\ndef check_lab():\n    ${check}`, {
       ...renderer, functionSignature: 'def check_lab():', testCases: [{ input: [], expected }]
     });
-    assert.equal(result.ok, true, check + ' ' + JSON.stringify(result));
+    assert.equal(result.ok, true, `${check} ${JSON.stringify(result)}`);
   }
   const first = blocks.find(code => code.includes('def test_canvas_creates_box('));
   const widths = blocks.find(code => code.includes('def test_canvas_width('));
@@ -110,23 +110,23 @@ async function verifyCoreExamples(grade) {
 
 export async function verifyProjects(grade) {
   async function verify(path, mutations, alternatives = []) {
-    const challenge = JSON.parse(readFileSync('languages/python/challenges/' + path + '.json', 'utf8'));
+    const challenge = JSON.parse(readFileSync(`languages/python/challenges/${path}.json`, 'utf8'));
     const { solutionCode, starterCode, testCases, title } = challenge;
     for (const code of [solutionCode, ...alternatives.map(make => make(solutionCode))]) {
       const result = await grade(code, challenge);
-      assert.equal(result.ok, true, title + ' ' + JSON.stringify(result));
+      assert.equal(result.ok, true, `${title} ${JSON.stringify(result)}`);
       assert.equal(result.results.length, testCases.length);
       assert(result.results.every(test => test.pass && !test.error));
     }
     for (const [label, code] of [['starter', starterCode], ...Object.entries(mutations(solutionCode))]) {
-      assert.notEqual(code, solutionCode, title + ' unchanged mutation ' + label);
+      assert.notEqual(code, solutionCode, `${title} unchanged mutation ${label}`);
       const negative = await grade(code, challenge);
-      assert.equal(negative.ok, false, title + ' accepted ' + label);
+      assert.equal(negative.ok, false, `${title} accepted ${label}`);
       assert.equal(negative.results.length, testCases.length);
       assert(negative.results.some(test => !test.pass));
-      assert(!negative.error, title + ' runtime error ' + JSON.stringify(negative));
+      assert(!negative.error, `${title} runtime error ${JSON.stringify(negative)}`);
     }
-    console.log(title + ' passed browser grading');
+    console.log(`${title} passed browser grading`);
   }
 
   await verify('practice/python-c4c-duplicate', code => ({
@@ -197,7 +197,7 @@ export async function verifyProjects(grade) {
     'formatting alone': 'def base(word):\n    return f"╔═══╗\\n*** {word} ***\\n*** {word} ***\\n╚═══╝"',
     'ignores wrapped result': code.replace('result = func(*args, **kwargs)', 'result = args[0]'),
     'wrong order': code.replace('@double\n@emphasize', '@emphasize\n@double'),
-    'missing decorator after stacking': code + '\ndel frame'
+    'missing decorator after stacking': `${code}\ndel frame`
   }), [
     code => code.replace('import functools', 'from functools import wraps').replaceAll('functools.wraps', 'wraps')
   ]);
@@ -210,8 +210,8 @@ export async function verifyProjects(grade) {
     'returns booleans': code.replace('len(w)', 'True'),
     'drops empty strings': code.replace('in words}', 'in words if w}')
   }), [
-    code => 'from __future__ import annotations\n' + code,
-    code => 'from typing import List, Dict\n' + code.replace('list[', 'List[').replace('dict[', 'Dict[')
+    code => `from __future__ import annotations\n${code}`,
+    code => `from typing import List, Dict\n${code.replace('list[', 'List[').replace('dict[', 'Dict[')}`
   ]);
   await verify('system-io/python-c8-safe', code => ({
     'swallows unrelated errors': code.replace('except ZeroDivisionError:', 'except Exception:'),
@@ -220,7 +220,7 @@ export async function verifyProjects(grade) {
     'floor division': code.replace('a / b', 'a // b'),
     'discards zero results': code.replace('return a / b', 'return a / b or None')
   }), [
-    code => code.replace('return a / b', 'value = a / b') + '\n    else:\n        return value'
+    code => `${code.replace('return a / b', 'value = a / b')}\n    else:\n        return value`
   ]);
   await verify('projects/python-c8-project', code => ({
     'wrong boundary': code.replace('> 10', '>= 10'),
