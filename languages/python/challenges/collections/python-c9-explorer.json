@@ -10,7 +10,7 @@
   ],
   "title": "File Explorer",
   "whyMatters": "pathlib is the modern Python way to handle files. Every CLI tool, build script, and deployment automation uses path operations.",
-  "prompt": "Write a function `explore(directory)` that uses `pathlib.Path` to:\n1. List all `.txt` files in the directory (non-recursive)\n2. For each file, get its name (without extension) and size in bytes\n3. Return a sorted list of `\"{name}: {size}B\"` strings, sorted alphabetically by name.\n\nAssume the directory exists.",
+  "prompt": "Write a function `explore(directory)` that uses `pathlib.Path` to:\n1. List all `.txt` files in the directory (non-recursive)\n2. For each file, get its name (without extension) and size in bytes\n3. Return a sorted list of `\"{name}: {size}B\"` strings, sorted alphabetically by name.\n\nAssume the directory exists. Use a case-sensitive `.txt` match. Ignore directories, even when their names end with `.txt`. Sort by the stem before formatting each result.",
   "functionSignature": "def explore(directory: str) -> list:",
   "starterCode": "from pathlib import Path\n\ndef explore(directory: str) -> list:\n    pass",
   "testCases": [
@@ -50,14 +50,31 @@
         "z: 2B"
       ],
       "description": "Sorted names and UTF-8 byte sizes"
+    },
+    {
+      "input": [
+        "test_data/nested"
+      ],
+      "directoryFixture": {
+        "report.final.txt": "hello",
+        "folder.txt/nested.txt": "ignore",
+        "report.txt": "ab",
+        "sub/hidden.txt": "ignore",
+        "notes.TXT": "ignore"
+      },
+      "expected": [
+        "report: 2B",
+        "report.final: 5B"
+      ],
+      "description": "Only immediate lowercase .txt files, ordered by stem"
     }
   ],
-  "solutionCode": "from pathlib import Path\n\ndef explore(directory: str) -> list:\n    path = Path(directory)\n    files = []\n    for f in sorted(path.glob(\"*.txt\")):\n        name = f.stem\n        size = f.stat().st_size\n        files.append(f\"{name}: {size}B\")\n    return files",
+  "solutionCode": "from pathlib import Path\n\ndef explore(directory: str) -> list:\n    path = Path(directory)\n    files = []\n    for f in sorted(path.glob(\"*.txt\"), key=lambda item: item.stem):\n        if not f.is_file():\n            continue\n        name = f.stem\n        size = f.stat().st_size\n        files.append(f\"{name}: {size}B\")\n    return files",
   "hints": [
     "Use Path(directory).glob('*.txt') to find text files",
     "f.stem gives the filename without extension",
     "f.stat().st_size gives the file size in bytes",
-    "Sort the results with sorted() for alphabetical order"
+    "Filter with is_file() and sort paths using key=lambda item: item.stem."
   ],
-  "explanation": "`Path.glob('*.txt')` finds all files matching the pattern. `f.stem` extracts the name without extension. `f.stat().st_size` gets the file size. `sorted()` ensures consistent alphabetical ordering. This is the standard pattern for directory exploration and file analysis tools."
+  "explanation": "Path.glob('*.txt') matches immediate entries, including directories. Keep only files with is_file(). Sort by stem so report comes before report.final. stat().st_size measures bytes, which can differ from the number of Unicode characters."
 }
