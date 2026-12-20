@@ -18,35 +18,49 @@
         0
       ],
       "expected": 1,
-      "description": "Case 1"
+      "description": "empty climb"
     },
     {
       "input": [
         1
       ],
       "expected": 1,
-      "description": "Case 2"
+      "description": "one step"
     },
     {
       "input": [
         2
       ],
       "expected": 2,
-      "description": "Case 3"
+      "description": "two steps"
     },
     {
       "input": [
         5
       ],
       "expected": 8,
-      "description": "Case 4"
+      "description": "five steps"
     },
     {
       "input": [
         10
       ],
       "expected": 89,
-      "description": "Case 5"
+      "description": "ten steps"
+    },
+    {
+      "input": [
+        3
+      ],
+      "expected": 3,
+      "description": "two different ways to combine a single and a double step"
+    },
+    {
+      "input": [
+        20
+      ],
+      "expected": 10946,
+      "description": "larger staircase"
     }
   ],
   "hints": [

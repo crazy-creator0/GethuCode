@@ -33,7 +33,7 @@
         "c",
         "d"
       ],
-      "description": "Case 1"
+      "description": "cycle and missing leaf"
     },
     {
       "input": [
@@ -43,7 +43,7 @@
       "expected": [
         "x"
       ],
-      "description": "Case 2"
+      "description": "absent starting node"
     },
     {
       "input": [
@@ -57,7 +57,38 @@
       "expected": [
         "a"
       ],
-      "description": "Case 3"
+      "description": "self-loop"
+    },
+    {
+      "input": [
+        {
+          "s": [
+            "z",
+            "b",
+            "z"
+          ],
+          "z": [
+            "end"
+          ],
+          "b": [
+            "end"
+          ],
+          "end": [
+            "s"
+          ],
+          "outside": [
+            "s"
+          ]
+        },
+        "s"
+      ],
+      "expected": [
+        "s",
+        "z",
+        "b",
+        "end"
+      ],
+      "description": "preserve neighbor order and visit shared destinations once"
     }
   ],
   "hints": [

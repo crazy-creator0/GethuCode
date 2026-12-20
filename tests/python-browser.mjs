@@ -115,6 +115,42 @@ export async function verifyProjects(grade) {
   }), [
     'def has_duplicate(items):\n    ordered = sorted(items)\n    return any(a == b for a, b in zip(ordered, ordered[1:]))'
   ]);
+  await verify('practice/python-c4c-twosum', code => ({
+    'overwrites the earliest match': code.replace('if value not in seen:', 'if True:'),
+    'prioritizes i instead of j': 'def two_sum(items, target):\n    return next(([i,j] for i in range(len(items)) for j in range(i+1,len(items)) if items[i]+items[j]==target), [])'
+  }));
+  await verify('practice/python-c4c-window', code => ({
+    'ignores the last window': code.replace('len(values)', 'len(values)-1'),
+    'assumes a nonnegative result': code.replace('best = total', 'best = max(0, total)')
+  }));
+  await verify('practice/python-c4c-pointers', code => ({
+    'reuses a middle index': code.replace('left < right', 'left <= right'),
+    'assumes every longer list contains a pair': 'def sorted_pair(items, target):\n    return len(items) > 1'
+  }));
+  await verify('practice/python-c4c-prefix', code => ({
+    'discards repeated queries': code.replace('in queries]', 'in dict.fromkeys(map(tuple, queries))]'),
+    'includes the right endpoint': code.replace('prefix[r]', 'prefix[min(r+1, len(values))]')
+  }));
+  await verify('practice/python-c4c-heap', code => ({
+    'drops repeated values': code.replace('nsmallest(k, items)', 'nsmallest(k, set(items))'),
+    'leaves a full selection unsorted': code.replace('import heapq', 'if k == len(items): return items\n    import heapq')
+  }));
+  await verify('practice/python-c4c-tree', code => ({
+    'right subtree first': code.replace('preorder(tree[1]) + preorder(tree[2])', 'preorder(tree[2]) + preorder(tree[1])'),
+    'visits by level': 'def preorder(tree):\n    queue, result = [tree], []\n    for node in queue:\n        if node: result.append(node[0]); queue.extend(node[1:])\n    return result'
+  }));
+  await verify('practice/python-c4c-graph', code => ({
+    'uses a stack': code.replace('popleft()', 'pop()'),
+    'sorts neighbors': code.replace('graph.get(node, [])', 'sorted(graph.get(node, []))')
+  }));
+  await verify('practice/python-c4c-backtrack', code => ({
+    'reversed choice order': code.replace("'AB'", "'BA'"),
+    'stops after two choices': code.replace('== n', '== min(n, 2)')
+  }));
+  await verify('practice/python-c4c-dp', code => ({
+    'one extra step': code.replace('range(n)', 'range(n+1)'),
+    'omits the empty climb': code.replace('return a', 'return a if n else 0')
+  }));
   await verify('projects/python-c8-project', code => ({
     'wrong boundary': code.replace('> 10', '>= 10'),
     'missing warnings': code.replace('logging.warning', 'logging.info'),

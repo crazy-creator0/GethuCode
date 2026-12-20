@@ -79,6 +79,42 @@
         1
       ],
       "description": "negative value"
+    },
+    {
+      "input": [
+        [
+          1,
+          2,
+          3,
+          4
+        ],
+        5
+      ],
+      "expected": [
+        1,
+        2
+      ],
+      "description": "earliest ending index wins over earliest starting index"
+    },
+    {
+      "input": [
+        [
+          1,
+          2,
+          4
+        ],
+        12
+      ],
+      "expected": [],
+      "description": "no matching pair"
+    },
+    {
+      "input": [
+        [],
+        0
+      ],
+      "expected": [],
+      "description": "empty input"
     }
   ],
   "hints": [

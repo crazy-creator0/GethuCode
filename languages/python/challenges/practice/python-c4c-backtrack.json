@@ -23,7 +23,7 @@
         "BA",
         "BB"
       ],
-      "description": "Case 1"
+      "description": "two-letter choices"
     },
     {
       "input": [
@@ -32,7 +32,7 @@
       "expected": [
         ""
       ],
-      "description": "Case 2"
+      "description": "one empty string"
     },
     {
       "input": [
@@ -42,7 +42,23 @@
         "A",
         "B"
       ],
-      "description": "Case 3"
+      "description": "single letters"
+    },
+    {
+      "input": [
+        3
+      ],
+      "expected": [
+        "AAA",
+        "AAB",
+        "ABA",
+        "ABB",
+        "BAA",
+        "BAB",
+        "BBA",
+        "BBB"
+      ],
+      "description": "all eight three-letter choices in order"
     }
   ],
   "hints": [

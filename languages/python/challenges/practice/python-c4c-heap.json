@@ -28,7 +28,7 @@
         2,
         2
       ],
-      "description": "Case 1"
+      "description": "keep duplicates"
     },
     {
       "input": [
@@ -38,7 +38,7 @@
         0
       ],
       "expected": [],
-      "description": "Case 2"
+      "description": "request zero items"
     },
     {
       "input": [
@@ -53,7 +53,48 @@
         -5,
         -2
       ],
-      "description": "Case 3"
+      "description": "negative values"
+    },
+    {
+      "input": [
+        [],
+        0
+      ],
+      "expected": [],
+      "description": "empty input"
+    },
+    {
+      "input": [
+        [
+          4,
+          1,
+          0,
+          -2
+        ],
+        4
+      ],
+      "expected": [
+        -2,
+        0,
+        1,
+        4
+      ],
+      "description": "all items in sorted order"
+    },
+    {
+      "input": [
+        [
+          9,
+          3,
+          8,
+          1
+        ],
+        1
+      ],
+      "expected": [
+        1
+      ],
+      "description": "minimum appears last"
     }
   ],
   "hints": [
