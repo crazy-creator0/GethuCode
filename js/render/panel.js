@@ -4,7 +4,7 @@ import { trapFocus, releaseFocus } from '../utils/focus.js';
 import { VIEW } from '../engine/view-state.js';
 import { STATE } from '../engine/app-context.js';
 import { saveProgress } from '../engine/state.js';
-import { isChallengePassed, trackStats, isCapstoneUnlocked,
+import { isChallengePassed, isTrackCoreComplete, trackStats, isCapstoneUnlocked,
          trackChallenges, isUnlocked, getNextTracks, nextPythonTracks, trackDependencies,
          scheduleKnowledgeCheck, getKnowledgeCheckStats, isKnowledgeCheckComplete } from '../engine/core.js';
 import { renderCapstone } from './capstone.js';
@@ -38,11 +38,12 @@ function renderPythonHome(){
     const t = TRACKS.find(function(x){ return x.id === id; });
     const st = trackStats(STATE, id);
     const open = isUnlocked(STATE, id);
-    const done = st.total > 0 && st.passed === st.total;
+    const done = isTrackCoreComplete(STATE, id);
+    const score = open ? trackMastery(trackChallenges(id), key => isChallengePassed(STATE, key), null, id) : null;
     let state = done ? 'done' : (open ? 'open' : 'locked');
     if (current === t) state = 'now';
     const name = t.name.replace(/^Python:\s*/, '');
-    const tag = state === 'now' ? 'You are here' : state === 'done' ? 'Done' : state === 'open' ? 'Open' : 'Locked';
+    const tag = state === 'now' ? 'You are here' : state === 'done' ? 'Practice complete' : state === 'open' ? 'Open' : 'Locked';
     const mark = state === 'done' ? '✓' : String(i + 1);
     return '<li class="gc-stage gc-' + state + '">' +
       '<span class="gc-dot" aria-hidden="true">' + mark + '</span>' +
@@ -52,6 +53,7 @@ function renderPythonHome(){
           '<div class="gc-stage-desc">' + escHtml(PY_MAP_TEXT[id]) + '</div>' +
         '</div>' +
         '<div class="gc-stage-side">' +
+          (score ? `<span class="gc-count">${score.mastered ? '🏆 Mastered' : 'Mastery'} · ${score.overall}%</span>` : '') +
           (st.total ? '<span class="gc-count">' + st.passed + ' of ' + st.total + ' challenges</span>' : '') +
           (state === 'locked' ? '' :
             '<button class="gc-btn gc-btn-ghost" data-lesson="' + id + '">Read</button>' +
@@ -69,7 +71,7 @@ function renderPythonHome(){
         '<div class="gc-hero-sub">' + cs.passed + ' of ' + cs.total + ' challenges done · read a little, run the code, then try a challenge</div>' +
         '<div class="gc-bar"><div style="width:' + cs.pct + '%"></div></div>' +
         '<button class="gc-btn gc-btn-run" data-lesson="' + current.id + '">Continue →</button>' :
-          '<h1 class="gc-hero-title">Python map complete</h1><div class="gc-hero-sub">Review any chapter below or explore the shared labs in the sidebar.</div>') +
+          '<h1 class="gc-hero-title">Python map complete</h1><div class="gc-hero-sub">All required practice is complete. Open Challenges to review your mastery scores and take the independent assessments.</div>') +
       '</div>' +
       '<div class="gc-hero-side">' +
         '<div class="gc-stat"><b>' + tried + '</b><span>challenges tried</span></div>' +
@@ -331,11 +333,11 @@ function renderTrackOverview(track, chs) {
     langNote = '<span class="ch-lang-badge" style="background:' + lm.color + ';font-size:10px;padding:2px 8px;">' + escHtml(lm.label) + '-specific</span>';
   }
 
-  // ── Mastery score (HTML, CSS): skill-weighted, needs the capstone too
+  // Skill-weighted mastery and the next recommended exercise.
   const mCfg = masteryConfig(track.id);
   if (mCfg) {
     const mWrap = document.createElement('div');
-    mWrap.innerHTML = masteryCardHtml(trackMastery(chs, function (id) { return !!(STATE.progress[id] && STATE.progress[id].pass); }, mCfg.capstone, track.id));
+    mWrap.innerHTML = masteryCardHtml(trackMastery(chs, id => isChallengePassed(STATE, id), mCfg.capstone, track.id));
     div.appendChild(mWrap.firstChild);
   }
 
@@ -362,7 +364,7 @@ function renderTrackOverview(track, chs) {
     listItems.style.cssText = '';
     const groups = [];
     chs.forEach(function(c){
-      const n = chapterOf(c) === null ? 'more' : chapterOf(c);
+      const n = track.parent === 'python' && c.assessment ? 'assessment' : chapterOf(c) ?? 'more';
       let g = groups.find(function(x){ return x.n === n; });
       if (!g) { g = { n: n, items: [] }; groups.push(g); }
       g.items.push(c);
@@ -372,7 +374,14 @@ function renderTrackOverview(track, chs) {
       const done = g.items.filter(function(c){ return isChallengePassed(STATE, c.id); }).length;
       const sec = document.createElement('section');
       sec.className = 'ex-group';
-      sec.innerHTML = '<h3 class="ex-group-head"><span>' + (g.n === 'more' ? 'More practice · real-world quizzes' : 'Chapter ' + g.n + (chapterTitle(track.id, g.n) ? ' · ' + escHtml(chapterTitle(track.id, g.n)) : '')) + '</span>' +
+      let heading;
+      if (g.n === 'assessment') heading = 'Independent assessment';
+      else if (g.n === 'more') heading = track.parent === 'python' ? 'Practice' : 'More practice · real-world quizzes';
+      else {
+        const title = chapterTitle(track.id, g.n);
+        heading = `Chapter ${g.n}${title ? ` · ${title}` : ''}`;
+      }
+      sec.innerHTML = '<h3 class="ex-group-head"><span>' + escHtml(heading) + '</span>' +
         '<span class="ex-group-count">' + done + ' of ' + g.items.length + ' done</span></h3>';
       const grid = document.createElement('div');
       grid.className = 'ex-grid';

@@ -1,0 +1,81 @@
+{
+  "id": "python-c12-mastery",
+  "track": "python-pt2",
+  "language": "python",
+  "lang": "python",
+  "type": "code",
+  "level": "mastery",
+  "assessment": true,
+  "difficulty": "hard",
+  "title": "Repair the Ticket Ledger",
+  "concepts": [
+    "debugging",
+    "validation",
+    "dictionaries"
+  ],
+  "whyMatters": "Find the starter’s bugs. Check invalid rows, duplicates and the order of accepted records.",
+  "prompt": "Independent assessment · Implement `audit_tickets(events)`.\n\nDebug the ticket importer. Each event is [ticket_id, seats]. A valid ID is a nonempty string after stripping surrounding whitespace. IDs are case-sensitive. Seats must be a positive integer, excluding booleans. Keep the first valid event for each stripped ID. Invalid and duplicate events count as rejected. Return a dictionary with seats (total accepted seats), ids (accepted IDs in arrival order) and rejected (count).\n\nLeave the inputs unchanged. Pass every case for mastery credit.\n\nExample\n```python\naudit_tickets([[\" B \",2],[\"A\",3],[\"B\",9]])\n# {\"seats\":5,\"ids\":[\"B\",\"A\"],\"rejected\":1}\n```",
+  "functionSignature": "def audit_tickets(events):",
+  "starterCode": "def audit_tickets(events):\n    accepted = {}\n    for key, seats in events:\n        if key and seats:\n            accepted[key] = seats\n    return {\"seats\": sum(accepted.values()), \"ids\": sorted(accepted), \"rejected\": 0}",
+  "testCases": [
+    {
+      "input": [[[" B ",2],["A",3],["B",9]]],
+      "expected": {
+        "seats": 5,
+        "ids": [
+          "B",
+          "A"
+        ],
+        "rejected": 1
+      },
+      "description": "Whitespace and first valid event",
+      "preserveInput": true
+    },
+    {
+      "input": [[]],
+      "expected": {
+        "seats": 0,
+        "ids": [],
+        "rejected": 0
+      },
+      "description": "Empty stream",
+      "preserveInput": true
+    },
+    {
+      "input": [[["x",0],["x",4],["X",1]]],
+      "expected": {
+        "seats": 5,
+        "ids": [
+          "x",
+          "X"
+        ],
+        "rejected": 1
+      },
+      "description": "Invalid first attempt and case",
+      "preserveInput": true
+    },
+    {
+      "input": [[[null,2],["  ",1],["y",true],["z","3"],[4,3],["r",-1],["s",1.5]]],
+      "expected": {
+        "seats": 0,
+        "ids": [],
+        "rejected": 7
+      },
+      "description": "Reject invalid types and counts",
+      "preserveInput": true
+    },
+    {
+      "input": [[["id",1],["id",1],["id",1]]],
+      "expected": {
+        "seats": 1,
+        "ids": [
+          "id"
+        ],
+        "rejected": 2
+      },
+      "description": "Count every duplicate",
+      "preserveInput": true
+    }
+  ],
+  "solutionCode": "def audit_tickets(events):\n    accepted = {}\n    for key, seats in events:\n        if isinstance(key, str) and key.strip() and type(seats) is int and seats > 0:\n            accepted.setdefault(key.strip(), seats)\n    return {\"seats\": sum(accepted.values()), \"ids\": list(accepted), \"rejected\": len(events) - len(accepted)}"
+}

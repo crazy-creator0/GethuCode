@@ -1877,3 +1877,9 @@ Your job in the challenge: add the revenue, the top item (ties: A to Z) and the 
 > Functions, dicts, a list of dicts, `if`, loops, sorting: one small real program. If you can build this, your Python foundation is solid. 🎉
 
 **→ Challenge: Kavi's Billing App**
+
+### Independent assessment — Restock Planner
+
+Combine repeated orders, include products with no orders, and sort ties consistently. Work from the brief without hints. Pass every case, including edge cases, to earn assessment credit. This project is optional for course progression.
+
+**→ Challenge: Restock Planner**

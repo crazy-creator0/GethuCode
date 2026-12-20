@@ -479,3 +479,9 @@ The logic is the same — only the spelling, and occasionally the philosophy (ex
 | Beginner | 1–4 | Comfortable reading/writing basic Python; recognize the same shapes elsewhere |
 | Intermediate | 5–8 | Can structure a small multi-file Python project with classes and dependencies |
 | Advanced | 9–13 | Can build, test, and deploy a small real backend service in Python — and describe how it'd differ in another language |
+
+### Independent assessment — Service Response Adapter
+
+Translate two response contracts while preserving order and distinguishing empty values from failures. Work from the brief without hints. Pass every case, including edge cases, to earn assessment credit. This project is optional for course progression.
+
+**→ Challenge: Service Response Adapter**

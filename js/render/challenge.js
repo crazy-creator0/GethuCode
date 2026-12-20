@@ -118,7 +118,19 @@ export function renderChallenge(track, chs, challenge) {
       showToast('No knowledge check questions available for this track');
     }
   };
-  crumb.appendChild(kcBtn);
+  if (track.parent === 'python' && challenge.assessment) {
+    const back = document.createElement('button');
+    back.type = 'button';
+    back.className = 'btn outline mastery-back';
+    back.textContent = 'View mastery score';
+    back.onclick = () => {
+      VIEW.challengeId = null;
+      renderApp();
+    };
+    crumb.appendChild(back);
+  } else {
+    crumb.appendChild(kcBtn);
+  }
   wrap.appendChild(crumb);
 
   if (challenge.type === 'code' || challenge.type === 'ts-code' || challenge.type === 'css-code' || challenge.type === 'html-code' || challenge.type === 'dom-code') {
@@ -800,7 +812,8 @@ function handleCodeSubmit(challenge, code) {
       STATE.testPhase[challenge.id] = null;
       incrementRetry(STATE, challenge.id);
       recordAttempt(STATE, challenge.id, false);
-      showToast('✖ Some tests failed. Step-by-step hints are below the results. Retries left: ' + (3 - getRetryCount(STATE, challenge.id)));
+      if (challenge.assessment && isPythonChallenge(challenge)) showToast('Review the failed cases and try again.');
+      else showToast('✖ Some tests failed. Step-by-step hints are below the results. Retries left: ' + (3 - getRetryCount(STATE, challenge.id)));
 
       if (needsKnowledgeCheck(STATE, trackId)) {
         const mcqs = getKnowledgeCheckMcqs(STATE, trackId, 3, challenge.id);
@@ -899,7 +912,9 @@ function hintLadder(challenge, result) {
   const box = document.createElement('div');
   box.className = 'hint-ladder';
   if (challenge.assessment) {
-    box.innerHTML = '<p class="hint-steps">🎓 Final assessment: no hints or solutions here. Go back to the chapter, re-read its "ivlothaan" box, practise its exercises, then try again.</p>';
+    box.innerHTML = isPythonChallenge(challenge)
+      ? '<p class="hint-steps">🎓 Independent assessment. Review the failed cases and revisit the lesson before retrying. Hints and solutions are unavailable.</p>'
+      : '<p class="hint-steps">🎓 Final assessment: no hints or solutions here. Go back to the chapter, re-read its "ivlothaan" box, practise its exercises, then try again.</p>';
     return box;
   }
   const steps = hintSteps(challenge, result);

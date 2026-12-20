@@ -44,6 +44,23 @@ export async function verifyPythonLessons(page) {
       Object.assign(STATE, { langPref: 'python', progress: {} });
       Object.assign(VIEW, { trackId: null, lessonId: 'python-web', showingPlayground: false });
       const locked = !!renderPanel().querySelector('.locked-state');
+      for (const trackId of ['python-foundation', 'python-core', 'python-extras', 'python-web', 'python-polyglot']) {
+        const items = trackChallenges(trackId);
+        const project = items.find(c => c.assessment);
+        for (const c of items.filter(c => !c.assessment)) STATE.progress[c.id] = { pass: true };
+        Object.assign(VIEW, { lessonId: null, trackId, challengeId: null });
+        const overview = renderPanel();
+        if (overview.querySelector('.mastery-next')?.dataset.cid !== project.id ||
+            overview.querySelector('.is-mastered') || !overview.querySelector('.mastery-score')?.textContent.startsWith('85%')) {
+          throw Error(`Missing assessment recommendation for ${trackId}`);
+        }
+        STATE.progress[project.id] = { pass: true };
+        if (!renderPanel().querySelector('.mastery-card.is-mastered')) throw Error(`Missing badge for ${trackId}`);
+        delete STATE.progress[project.id];
+      }
+      VIEW.trackId = null;
+      if (renderPanel().querySelectorAll('.gc-done').length !== 5) throw Error('Old practice progress lost');
+      STATE.progress = {};
       pass('python-foundation');
       const foundation = await footer('python-foundation');
       const data = await footer('python-extras');
@@ -68,6 +85,46 @@ export async function verifyPythonLessons(page) {
     locked: true, foundation: [practice, core, data, map], data: [practice, core, map],
     core: [practice, 'Next: Web & APIs →', data, map], reference: [map], title: 'Python map complete'
   });
+  await verifyAssessmentFlow(page);
+}
+
+// The browser workflow uses a fresh, isolated test origin with the app CSP.
+async function verifyAssessmentFlow(page) {
+  const project = JSON.parse(readFileSync('languages/python/challenges/mastery/python-c4c-mastery.json', 'utf8'));
+  const openTrack = async seed => page.evaluate(async seed => {
+    const { STATE } = await import('/js/engine/app-context.js');
+    const { VIEW } = await import('/js/engine/view-state.js');
+    const { renderApp } = await import('/js/render/layout.js');
+    const { trackChallenges } = await import('/js/engine/core.js');
+    document.body.appendChild(document.createElement('div')).id = 'app';
+    if (seed) {
+      STATE.langPref = 'python';
+      for (const c of trackChallenges('python-foundation')) {
+        if (!c.assessment) STATE.progress[c.id] = { pass: true, attempts: 1 };
+      }
+    }
+    Object.assign(VIEW, { trackId: 'python-foundation', lessonId: null, challengeId: null });
+    renderApp();
+  }, seed);
+  await openTrack(true);
+  const next = page.locator('.mastery-next');
+  assert.equal(await next.getAttribute('data-cid'), project.id);
+  await next.click();
+  const editor = page.locator(`#codeEditor_${project.id}`);
+  const run = page.locator(`#runBtn_${project.id}`);
+  assert.equal(await editor.inputValue(), project.starterCode);
+  await run.click();
+  await page.locator('.test-summary.some-fail').waitFor({ timeout: 90000 });
+  assert.equal(await page.locator('.hint-ladder button, .hint-solution').count(), 0);
+  await editor.fill(project.solutionCode);
+  await run.click();
+  await page.locator('.test-summary.all-pass').waitFor();
+  await page.locator('.mastery-back').click();
+  await page.locator('.mastery-card.is-mastered').waitFor();
+  await page.reload();
+  await openTrack(false);
+  assert.match(await page.locator('.mastery-card.is-mastered .mastery-score').textContent(), /^100%/);
+  console.log('Mastery submission and saved badge verified');
 }
 
 async function verifyCoreExamples(grade) {
@@ -129,6 +186,46 @@ export async function verifyProjects(grade) {
     console.log(`${title} passed browser grading`);
   }
 
+  await verify('mastery/python-c4c-mastery', code => ({
+    'missing reserve': code.replace('reserve - units', '-units'),
+    'alphabetical only': code.replace('(-row[1], row[0])', 'row[0]'),
+    'changes input': code.replace('needed =', 'orders.reverse()\n    needed ='),
+    'includes zero': code.replace('units > 0', 'units >= 0')
+  }), [() => `def restock(stock, orders, reserve):
+    from collections import Counter
+    demand = Counter()
+    for key, count in orders:
+        demand[key] += count
+    result = []
+    for key in set(stock) | set(demand):
+        gap = demand[key] + reserve - stock.get(key, 0)
+        if gap > 0:
+            result.append([key, gap])
+    return sorted(result, key=lambda pair: (-pair[1], pair[0]))`]);
+  await verify('mastery/python-c12-mastery', code => ({
+    'accepts boolean seats': code.replace('type(seats) is int', 'isinstance(seats, int)'),
+    'last record wins': code.replace('accepted.setdefault(key.strip(), seats)', 'accepted[key.strip()] = seats'),
+    'sorts IDs': code.replace('list(accepted)', 'sorted(accepted)'),
+    'invalid ticket consumes ID': code.replace('seats > 0', 'seats >= 0')
+  }));
+  await verify('mastery/python-c28-mastery', code => ({
+    'wrong denominator': code.replace('delayed / n', 'delayed / len(rows)'),
+    'strict threshold': code.replace('n >= minimum', 'n > minimum'),
+    'drops zero delays': code.replace('0 <= late', '0 < late'),
+    'rounds rates': code.replace('100 * delayed / n', 'round(100 * delayed / n)')
+  }));
+  await verify('mastery/python-c24-mastery', code => ({
+    'inclusive cursor': code.replace('i > after', 'i >= after'),
+    'extra page': code.replace('len(matches) > limit', 'len(matches) >= limit'),
+    'boolean cursor': code.replace('type(after) is not int', 'not isinstance(after, int)'),
+    'skips ordering': code.replace('sorted(', 'list(')
+  }));
+  await verify('mastery/python-c14-mastery', code => ({
+    'only accepts 200': code.replace('200 <= row["status"] < 300', 'row["status"] == 200'),
+    'drops falsey payloads': code.replace('payload if success', 'payload if success and payload'),
+    'leaks failed responses': code.replace('payload if success else None', 'payload'),
+    'sorts responses': code.replace('return result', 'return sorted(result)')
+  }));
   await verify('practice/python-c4c-duplicate', code => ({
     'sorts the caller’s list': code.replace('seen = set()', 'items.sort()\n    seen = set()'),
     'checks adjacent values only': 'def has_duplicate(items):\n    return any(a == b for a, b in zip(items, items[1:]))',

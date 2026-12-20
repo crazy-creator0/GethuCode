@@ -2242,6 +2242,12 @@ def test_api_list(client):
 
 You now have a full Django "Canvas Gallery" app with: project/app structure, FBV routes, templates (Ch 21); models, migrations, relationships, and a working admin console (Ch 22); a DRF `ModelViewSet` with token auth (Ch 23); and middleware, signals, N+1-safe QuerySets, and a pytest-django test suite (Ch 24) — the same product you built in FastAPI across Ch 12, 15–18, now on the other major Python web stack.
 
-**Next chapter:** Ch 25 · NumPy Basics — Unit 7 shifts from backend web work into the data science stack.
+Continue to Polyglot or explore Data Science, which is available after Foundations.
 
 ---
+
+### Independent assessment — Gallery Page API
+
+Validate requests, handle gaps in IDs, and distinguish a full final page from a page with more results. Work from the brief without hints. Pass every case, including edge cases, to earn assessment credit. This project is optional for course progression.
+
+**→ Challenge: Gallery Page API**
