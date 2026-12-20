@@ -490,6 +490,8 @@ var PY_HARNESS = [
   '                            target.write_bytes(content.encode("utf-8"))',
   '                        v = fn(tmp)',
   '                        if inspect.isawaitable(v): v = await v',
+  '                        if tc.get("sortedCategories") and list(v["categories"]) != sorted(v["categories"]):',
+  '                            raise AssertionError("Return categories in alphabetical order")',
   '                elif "csvFixture" in tc:',
   '                    import tempfile, pathlib',
   '                    with tempfile.TemporaryDirectory() as tmp:',

@@ -43,4 +43,11 @@ export async function verifyProjects(grade) {
     'filename order': code.replace(', key=lambda item: item.stem', ''),
     'includes other extensions': code.replace('*.txt', '*')
   }));
+  await verify('projects/python-c9-project', code => ({
+    'nonrecursive': code.replace('root.rglob', 'root.glob'),
+    'case sensitive': code.replace('ext.lower()', 'ext'),
+    'ignores report': code.replace('if report_file.is_file():', 'if False:'),
+    'directory as report': code.replace('report_file.is_file()', 'report_file.exists()'),
+    'reverse order': code.replace('sorted(categories.items())', 'sorted(categories.items(), reverse=True)')
+  }));
 }
