@@ -65,4 +65,11 @@ export async function verifyProjects(grade) {
     'wildcard keyword': code.replace('autoescape=True', 'autoescape=False'),
     'wrong default': code.replace('default="digital"', 'default="oil"')
   }));
+  await verify('testing/python-c11-test', code => ({
+    'vacuous assertions': code.replace(/assert [^\n]+/g, 'assert True'),
+    'wrong expectation': code.replace('== 30', '== 31'),
+    'missing average': code.replace('assert result["avg"] == 20.0', 'assert True'),
+    'missing empty check': code.replace('assert analyze_scores([]) is None', 'assert True'),
+    'missing single count': code.replace('assert result["count"] == 1', 'assert True')
+  }));
 }
