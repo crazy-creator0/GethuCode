@@ -1,0 +1,91 @@
+{
+  "id": "python-c4c-mastery",
+  "track": "python-pt1",
+  "language": "python",
+  "lang": "python",
+  "type": "code",
+  "level": "mastery",
+  "assessment": true,
+  "difficulty": "hard",
+  "title": "Restock Planner",
+  "concepts": [
+    "inventory",
+    "aggregation",
+    "sorting"
+  ],
+  "whyMatters": "Combine repeated orders, include products with no orders, and sort ties consistently.",
+  "prompt": "Independent assessment · Implement `restock(stock, orders, reserve)`.\n\nPlan tomorrow’s purchases for a café. stock maps product names to available units. Each order is [name, quantity]. Quantities, stock and reserve are nonnegative integers. Include every product mentioned in either input, with zero stock for unknown products. After filling all orders, buy enough to leave reserve units of each product. Return only positive purchases as [name, units] pairs, largest purchase first, breaking ties by name A to Z.\n\nLeave the inputs unchanged. Pass every case for mastery credit.\n\nExample\n```python\nrestock({\"tea\":4,\"bun\":2}, [[\"tea\",3],[\"tea\",2],[\"lime\",1]], 2)\n# [[\"lime\",3],[\"tea\",3]]\n```",
+  "functionSignature": "def restock(stock, orders, reserve):",
+  "starterCode": "def restock(stock, orders, reserve):\n    pass",
+  "testCases": [
+    {
+      "input": [{"tea":4,"bun":2},[["tea",3],["tea",2],["lime",1]],2],
+      "expected": [
+        [
+          "lime",
+          3
+        ],
+        [
+          "tea",
+          3
+        ]
+      ],
+      "description": "Repeated orders and alphabetical ties",
+      "preserveInput": true
+    },
+    {
+      "input": [{},[],3],
+      "expected": [],
+      "description": "No products",
+      "preserveInput": true
+    },
+    {
+      "input": [{"jam":1,"tea":8},[],3],
+      "expected": [
+        [
+          "jam",
+          2
+        ]
+      ],
+      "description": "Reserve without sales",
+      "preserveInput": true
+    },
+    {
+      "input": [{},[["a",1],["z",4]],0],
+      "expected": [
+        [
+          "z",
+          4
+        ],
+        [
+          "a",
+          1
+        ]
+      ],
+      "description": "Unstocked products",
+      "preserveInput": true
+    },
+    {
+      "input": [{"bun":5},[["bun",5]],0],
+      "expected": [],
+      "description": "Exact supply",
+      "preserveInput": true
+    },
+    {
+      "input": [{"tea":5,"ice":1},[["cake",5],["tea",1]],2],
+      "expected": [
+        [
+          "cake",
+          7
+        ],
+        [
+          "ice",
+          1
+        ]
+      ],
+      "description": "Mixed demand",
+      "preserveInput": true
+    }
+  ],
+  "solutionCode": "def restock(stock, orders, reserve):\n    needed = {name: reserve - units for name, units in stock.items()}\n    for name, units in orders:\n        needed[name] = needed.get(name, reserve) + units\n    purchases = [[name, units] for name, units in needed.items() if units > 0]\n    return sorted(purchases, key=lambda row: (-row[1], row[0]))"
+}

@@ -114,7 +114,7 @@ export function nextPythonTracks(state, fromId) {
     return t.id === 'python-extras' ? 3 : 2;
   };
   return TRACKS.filter(t => t.parent === 'python' && t.id !== fromId &&
-    trackChallenges(t.id).length && isUnlocked(state, t.id) && !isTrackComplete(state, t.id))
+    trackChallenges(t.id).length && isUnlocked(state, t.id) && !isTrackCoreComplete(state, t.id))
     .sort((a, b) => rank(a) - rank(b));
 }
 

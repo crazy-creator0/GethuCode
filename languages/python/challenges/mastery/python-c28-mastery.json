@@ -1,0 +1,81 @@
+{
+  "id": "python-c28-mastery",
+  "track": "python-pt4",
+  "language": "python",
+  "lang": "python",
+  "type": "code",
+  "level": "mastery",
+  "assessment": true,
+  "difficulty": "hard",
+  "title": "Delivery Quality Report",
+  "concepts": [
+    "data cleaning",
+    "grouping",
+    "weighted rates"
+  ],
+  "whyMatters": "Clean invalid rows, combine volumes before calculating rates, and filter at the hub level.",
+  "prompt": "Independent assessment · Implement `delivery_report(rows, minimum)`.\n\nEach row is [hub, sent, late]. Hub names are nonempty strings. Counts are integers or None. Drop rows with missing counts, sent <= 0, or late outside 0 through sent. Combine valid rows by hub and keep hubs with total sent at least minimum. Return [hub, total_sent, late_percent] rows sorted by hub. Calculate late_percent as 100 times total late divided by total sent. Do not round. Use Python or a data library of your choice.\n\nLeave the inputs unchanged. Pass every case for mastery credit.\n\nExample\n```python\ndelivery_report([[\"B\",2,1],[\"A\",3,1],[\"B\",8,0]], 3)\n# [[\"A\",3,33.333333333333336],[\"B\",10,10]]\n```",
+  "functionSignature": "def delivery_report(rows, minimum):",
+  "starterCode": "def delivery_report(rows, minimum):\n    pass",
+  "testCases": [
+    {
+      "input": [[["B",2,1],["A",3,1],["B",8,0]],3],
+      "expected": [
+        [
+          "A",
+          3,
+          33.333333333333336
+        ],
+        [
+          "B",
+          10,
+          10
+        ]
+      ],
+      "description": "Weighted rates and unrounded fractions",
+      "preserveInput": true
+    },
+    {
+      "input": [[],0],
+      "expected": [],
+      "description": "Empty data",
+      "preserveInput": true
+    },
+    {
+      "input": [[["X",null,1],["X",5,null],["X",0,0],["Y",5,6],["Y",2,-1],["Y",-2,0]],0],
+      "expected": [],
+      "description": "Invalid rows",
+      "preserveInput": true
+    },
+    {
+      "input": [[["C",1,0],["C",4,0],["D",4,2]],5],
+      "expected": [
+        [
+          "C",
+          5,
+          0
+        ]
+      ],
+      "description": "Threshold after grouping",
+      "preserveInput": true
+    },
+    {
+      "input": [[["Z",4,4],["A",5,1],["A",3,9]],1],
+      "expected": [
+        [
+          "A",
+          5,
+          20
+        ],
+        [
+          "Z",
+          4,
+          100
+        ]
+      ],
+      "description": "Valid and invalid rows together",
+      "preserveInput": true
+    }
+  ],
+  "solutionCode": "def delivery_report(rows, minimum):\n    totals = {}\n    for hub, sent, late in rows:\n        if sent is None or late is None or sent <= 0 or not 0 <= late <= sent:\n            continue\n        n, delayed = totals.get(hub, (0, 0))\n        totals[hub] = (n + sent, delayed + late)\n    return [[hub, n, 100 * delayed / n] for hub, (n, delayed) in sorted(totals.items()) if n >= minimum]"
+}

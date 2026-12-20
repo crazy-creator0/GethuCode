@@ -1521,3 +1521,8 @@ def test_graphql_canvas_query():
 
 ---
 
+### Independent assessment — Repair the Ticket Ledger
+
+Find the starter’s bugs. Check invalid rows, duplicates and the order of accepted records. Work from the brief without hints. Pass every case, including edge cases, to earn assessment credit. This project is optional for course progression.
+
+**→ Challenge: Repair the Ticket Ledger**

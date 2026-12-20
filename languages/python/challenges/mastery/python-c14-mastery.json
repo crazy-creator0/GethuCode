@@ -1,0 +1,92 @@
+{
+  "id": "python-c14-mastery",
+  "track": "polyglot-survey",
+  "language": "python",
+  "lang": "python",
+  "type": "code",
+  "level": "mastery",
+  "assessment": true,
+  "difficulty": "hard",
+  "title": "Service Response Adapter",
+  "concepts": [
+    "interfaces",
+    "error handling",
+    "normalization"
+  ],
+  "whyMatters": "Translate two response contracts while preserving order and distinguishing empty values from failures.",
+  "prompt": "Independent assessment · Implement `adapt_results(rows)`.\n\nTwo clients return different response shapes. Each row has a string id and either a status integer plus data, or an ok boolean plus value. Normalize both to [id, success, payload]. A status from 200 through 299 or ok equal to True means success. For failures return None as payload. Preserve successful empty and zero values. Return a list in arrival order including duplicate IDs.\n\nLeave the inputs unchanged. Pass every case for mastery credit.\n\nExample\n```python\nadapt_results([{\"id\":\"x\",\"status\":200,\"data\":0},{\"id\":\"x\",\"ok\":False,\"value\":\"bad\"},{\"id\":\"a\",\"ok\":True,\"value\":\"\"}])\n# [[\"x\",True,0],[\"x\",False,None],[\"a\",True,\"\"]]\n```",
+  "functionSignature": "def adapt_results(rows):",
+  "starterCode": "def adapt_results(rows):\n    pass",
+  "testCases": [
+    {
+      "input": [[{"id":"x","status":200,"data":0},{"id":"x","ok":false,"value":"bad"},{"id":"a","ok":true,"value":""}]],
+      "expected": [
+        [
+          "x",
+          true,
+          0
+        ],
+        [
+          "x",
+          false,
+          null
+        ],
+        [
+          "a",
+          true,
+          ""
+        ]
+      ],
+      "description": "Repeated IDs and empty values",
+      "preserveInput": true
+    },
+    {
+      "input": [[]],
+      "expected": [],
+      "description": "No responses",
+      "preserveInput": true
+    },
+    {
+      "input": [[{"id":"p","status":199,"data":1},{"id":"q","status":299,"data":[]},{"id":"r","status":300,"data":2}]],
+      "expected": [
+        [
+          "p",
+          false,
+          null
+        ],
+        [
+          "q",
+          true,
+          []
+        ],
+        [
+          "r",
+          false,
+          null
+        ]
+      ],
+      "description": "Both status boundaries",
+      "preserveInput": true
+    },
+    {
+      "input": [[{"id":"b","ok":true,"value":{"n":1}},{"id":"a","status":503,"data":"offline"}]],
+      "expected": [
+        [
+          "b",
+          true,
+          {
+            "n": 1
+          }
+        ],
+        [
+          "a",
+          false,
+          null
+        ]
+      ],
+      "description": "Structured payload and failure",
+      "preserveInput": true
+    }
+  ],
+  "solutionCode": "def adapt_results(rows):\n    result = []\n    for row in rows:\n        if \"status\" in row:\n            success = 200 <= row[\"status\"] < 300\n            payload = row[\"data\"]\n        else:\n            success = row[\"ok\"]\n            payload = row[\"value\"]\n        result.append([row[\"id\"], success, payload if success else None])\n    return result"
+}

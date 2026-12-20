@@ -62,6 +62,83 @@ describe('Python roadmap order', () => {
   });
 });
 
+describe('Python mastery', () => {
+  it.each(PYTHON_SUB_TRACKS.filter(id => id !== 'python-summarizer'))('%s has one complete rubric and a required project', async id => {
+    const { trackChallenges } = await import('../js/engine/core.js');
+    const { masteryConfig, trackMastery } = await import('../js/render/mastery.js');
+    const cfg = masteryConfig(id);
+    const items = trackChallenges(id);
+    const score = passed => trackMastery(items, passed, cfg.capstone, id);
+    expect(cfg.skills.reduce((n, skill) => n + skill.weight, 0)).toBe(100);
+    for (const item of items) {
+      expect(cfg.skills.filter(skill => skill.test(item)), item.id).toHaveLength(1);
+    }
+    const projects = items.filter(c => c.assessment);
+    expect(projects).toHaveLength(1);
+    expect(projects[0]).toMatchObject({ id: cfg.capstone, type: 'code', level: 'mastery' });
+    expect(projects[0].testCases.every(t => t.preserveInput)).toBe(true);
+    expect(score(() => false)).toMatchObject({ overall: 0, mastered: false });
+    expect(score(key => key === cfg.capstone)).toMatchObject({ overall: 15, mastered: false });
+    expect(score(key => key !== cfg.capstone)).toMatchObject({
+      overall: 85, mastered: false, next: { id: cfg.capstone }
+    });
+    expect(score(() => true)).toMatchObject({ overall: 100, mastered: true, next: null });
+  });
+
+  it('requires evidence in every skill and uses unrounded fractions at the threshold', async () => {
+    const { trackChallenges } = await import('../js/engine/core.js');
+    const { trackMastery } = await import('../js/render/mastery.js');
+    const id = 'python-foundation';
+    const items = trackChallenges(id);
+    const score = missed => trackMastery(items, key => !missed.includes(key), null, id);
+    const bugs = items.filter(c => c.id.endsWith('-bug')).map(c => c.id);
+    const quizzes = items.filter(c => c.type === 'mcq').map(c => c.id);
+    const projects = items.filter(c => c.id.endsWith('-project')).map(c => c.id);
+    expect(score(bugs)).toMatchObject({ overall: 90, mastered: false, next: { id: bugs[0] } });
+    const boundary = [...bugs.slice(0, 3), ...quizzes.slice(0, 2), ...projects.slice(0, 1)];
+    expect(score([...boundary, 'python-c4c-tree'])).toMatchObject({ overall: 85, mastered: true });
+    expect(score(boundary)).toMatchObject({ overall: 87, mastered: true });
+    expect(score([...boundary, projects[1]])).toMatchObject({ overall: 84, mastered: false });
+  });
+
+  it('keeps pre-assessment progress, unlocks, attempts and notes across a save and reload', async () => {
+    const { defaultState, saveProgress, loadProgress, STORAGE_KEY } = await import('../js/engine/state.js');
+    const { trackChallenges, nextPythonTracks, isUnlocked, isChallengePassed } = await import('../js/engine/core.js');
+    const { trackMastery } = await import('../js/render/mastery.js');
+    const original = localStorage.getItem(STORAGE_KEY);
+    try {
+      const old = defaultState();
+      old.langPref = 'python';
+      old.notes = { 'python-c1-vars': 'Review names' };
+      for (const id of PYTHON_SUB_TRACKS) {
+        for (const c of trackChallenges(id).filter(c => !c.assessment)) {
+          old.progress[c.id] = { pass: true, attempts: 2, history: [{ ok: false }, { ok: true }] };
+        }
+      }
+      expect(Object.keys(old.progress)).toHaveLength(104);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(old));
+      const loaded = loadProgress();
+      expect(nextPythonTracks(loaded)).toEqual([]);
+      for (const id of [...PYTHON_SUB_TRACKS, 'sql', 'testing']) expect(isUnlocked(loaded, id), id).toBe(true);
+      const items = trackChallenges('python-core');
+      const project = items.find(c => c.assessment);
+      loaded.skippedChallenges[project.id] = true;
+      loaded.progress[project.id] = { pass: false, attempts: 3 };
+      const score = state => trackMastery(items, key => isChallengePassed(state, key), null, 'python-core');
+      expect(score(loaded).mastered).toBe(false);
+      loaded.progress[project.id].pass = true;
+      saveProgress(loaded);
+      const restored = loadProgress();
+      expect(score(restored).mastered).toBe(true);
+      expect(restored.notes).toEqual(old.notes);
+      expect(restored.progress).toMatchObject(old.progress);
+    } finally {
+      if (original === null) localStorage.removeItem(STORAGE_KEY);
+      else localStorage.setItem(STORAGE_KEY, original);
+    }
+  });
+});
+
 describe('Chapter 1 challenges', () => {
   it('are all playable again', () => {
     ['python-c1-vars', 'python-c1-math', 'python-c1-string-methods', 'python-c1-functions', 'python-c1-project']
@@ -409,9 +486,9 @@ describe('Python mastery challenge fixtures', () => {
     const { trackChallenges, trackStats } = await import('../js/engine/core.js');
     const exercises = trackChallenges('python-polyglot');
     expect(exercises).toEqual(getTrackChallenges('polyglot-survey', 'python'));
-    expect(exercises.map(c => c.id)).toEqual(['python-univ-poly-01', 'python-univ-poly-02', 'python-univ-poly-03']);
+    expect(exercises.map(c => c.id)).toEqual(['python-univ-poly-01', 'python-univ-poly-02', 'python-univ-poly-03', 'python-c14-mastery']);
     const state = { progress: { 'python-univ-poly-02': { pass: true } } };
-    expect(trackStats(state, 'python-polyglot')).toMatchObject({ passed: 1, total: 3 });
+    expect(trackStats(state, 'python-polyglot')).toMatchObject({ passed: 1, total: 4 });
     const lesson = fs.readFileSync('languages/python/lesson/tutorial-polyglot.md', 'utf8');
     expect([...lesson.matchAll(/\*\*→ Challenge: (.+?)\*\*/g)].map(m => m[1])).toEqual(exercises.map(c => c.title));
   });

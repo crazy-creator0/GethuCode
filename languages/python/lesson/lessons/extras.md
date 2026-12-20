@@ -1497,3 +1497,9 @@ Build a report from two CSV files: orders (order_id, customer_id, date, amount) 
 - **Missing data should be handled deliberately**, via explicit `dropna`/`fillna` calls you can point to — not left for downstream code to trip over.
 
 These four chapters are the foundation for the data-analysis and visualization work in the chapters ahead — everything from here on assumes you're comfortable reaching for a vectorized operation before a loop.
+
+### Independent assessment — Delivery Quality Report
+
+Clean invalid rows, combine volumes before calculating rates, and filter at the hub level. Work from the brief without hints. Pass every case, including edge cases, to earn assessment credit. This project is optional for course progression.
+
+**→ Challenge: Delivery Quality Report**

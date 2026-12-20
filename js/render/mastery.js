@@ -1,3 +1,5 @@
+import { pythonMastery, pythonRubrics } from './pythonMastery.js';
+
 /**
  * Skill-weighted mastery score for a track (HTML, CSS, JavaScript and TypeScript). Completion alone is not mastery:
  * each exercise counts towards the skills it trains, and the weights follow the curriculum
@@ -51,7 +53,7 @@ const TS_SKILLS = [
   { key: 'judging', name: 'Judging & debugging types', weight: 15, test: c => c.type === 'spot' || tsCh(c) === 12 || tsCh(c) === 13 },
   { key: 'practice', name: 'Projects', weight: 5, test: c => c.level === 'mastery' }
 ];
-const SKILL_SETS = { html: { skills: HTML_SKILLS, label: 'HTML', capstone: 'html-c12-capstone' }, css: { skills: CSS_SKILLS, label: 'CSS', capstone: 'css-c20-capstone', projects: true }, jscore: { skills: JS_SKILLS, label: 'JavaScript', capstone: 'js-c20-project', projects: true }, ts: { skills: TS_SKILLS, label: 'TypeScript', capstone: 'ts-c14-capstone', projects: true } };
+const SKILL_SETS = { ...pythonRubrics, html: { skills: HTML_SKILLS, label: 'HTML', capstone: 'html-c12-capstone' }, css: { skills: CSS_SKILLS, label: 'CSS', capstone: 'css-c20-capstone', projects: true }, jscore: { skills: JS_SKILLS, label: 'JavaScript', capstone: 'js-c20-project', projects: true }, ts: { skills: TS_SKILLS, label: 'TypeScript', capstone: 'ts-c14-capstone', projects: true } };
 
 /** The mastery setup for a track, or null if the track has no mastery score yet. */
 export function masteryConfig(trackId) { return SKILL_SETS[trackId] || null; }
@@ -59,6 +61,7 @@ export const MASTERY_TARGET = 85;
 
 export function trackMastery(chs, isPassed, capstoneId, trackId) {
   const cfg = SKILL_SETS[trackId || 'html'] || SKILL_SETS.html;
+  if (cfg.python) return pythonMastery(cfg, chs, isPassed, MASTERY_TARGET);
   const skills = cfg.skills.map(function (sk) {
     const items = chs.filter(sk.test);
     const done = items.filter(function (c) { return isPassed(c.id); }).length;
@@ -74,15 +77,20 @@ function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&
 
 /** The mastery card shown on the track page. */
 export function masteryCardHtml(m) {
+  const assessment = m.capstone ? 'Assessment passed ✓' : 'Assessment required';
+  const action = m.next
+    ? `<button type="button" class="btn outline mastery-next" data-cid="${esc(m.next.id)}">${esc(m.focus)} · ${esc(m.next.title)} →</button>`
+    : '';
+  const guidance = `<p class="mastery-tip">Earn ${MASTERY_TARGET}% overall, pass at least half the exercises in each practice skill and pass the independent assessment. You can unlock lessons without taking the assessment.</p>${action}`;
   const weakest = m.skills.slice().sort(function (a, b) { return a.pct - b.pct; })[0];
   return '<div class="mastery-card' + (m.mastered ? ' is-mastered' : '') + '">' +
     '<div class="mastery-head"><div><div class="mastery-label">Mastery score</div>' +
     '<div class="mastery-score">' + m.overall + '%<span> / ' + MASTERY_TARGET + '% needed</span></div></div>' +
-    '<div class="mastery-badge">' + (m.mastered ? '🏆 ' + esc(m.label || 'Track') + ' mastered' : m.capstone ? (m.projects ? 'Projects + capstone passed ✓' : 'Capstone passed ✓') : (m.projects ? 'Projects + capstone not done yet' : 'Capstone not done yet')) + '</div></div>' +
+    '<div class="mastery-badge">' + (m.mastered ? '🏆 ' + esc(m.label || 'Track') + ' mastered' : m.python ? assessment : m.capstone ? (m.projects ? 'Projects + capstone passed ✓' : 'Capstone passed ✓') : (m.projects ? 'Projects + capstone not done yet' : 'Capstone not done yet')) + '</div></div>' +
     '<div class="mastery-bars">' + m.skills.map(function (s) {
       return '<div class="mastery-row"><span class="mastery-name">' + esc(s.name) + ' <small>(' + s.weight + '%)</small></span>' +
         '<span class="mastery-bar"><i style="width:' + s.pct + '%"></i></span><span class="mastery-pct">' + s.done + '/' + s.total + '</span></div>';
     }).join('') + '</div>' +
-    (m.mastered ? '' : '<p class="mastery-tip">Next: practise <b>' + esc(weakest.name.toLowerCase()) + '</b>. Mastery needs ' + MASTERY_TARGET + '% across all skills <b>and</b> ' + (m.projects ? 'every project, the capstone and the final assessment' : 'the capstone') + ', not just finished lessons.</p>') +
+    (m.python ? guidance : m.mastered ? '' : '<p class="mastery-tip">Next: practise <b>' + esc(weakest.name.toLowerCase()) + '</b>. Mastery needs ' + MASTERY_TARGET + '% across all skills <b>and</b> ' + (m.projects ? 'every project, the capstone and the final assessment' : 'the capstone') + ', not just finished lessons.</p>') +
     '</div>';
 }
