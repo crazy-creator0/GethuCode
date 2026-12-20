@@ -363,6 +363,33 @@ var PY_HARNESS = [
   '_job = json.loads(__wdm_job)',
   canvasHarness,
   deploymentHarness,
+  `def _login_case(ns, fn, args):
+    import sqlite3
+    username, password = args
+    accounts = [(1, "river", "record-A"), (2, "O'Neil", "record-B")]
+    calls = []
+    def verify_password(candidate, record):
+        calls.append((candidate, record))
+        return (candidate, record) in [("sample-A", "record-A"), ("sample-B", "record-B")]
+    class LoginCursor(sqlite3.Cursor):
+        used = False
+        def execute(self, sql, params=()):
+            values = list(params.values()) if isinstance(params, dict) else list(params)
+            if values != [username] or password in sql or username in sql:
+                raise AssertionError("Bind just the username separately from SQL")
+            self.used = True
+            return super().execute(sql, params)
+    with contextlib.closing(sqlite3.connect(":memory:")) as db:
+        db.execute("CREATE TABLE users(id INTEGER PRIMARY KEY, username TEXT UNIQUE, password_hash TEXT)")
+        db.executemany("INSERT INTO users VALUES (?, ?, ?)", accounts)
+        db.execute("PRAGMA query_only = ON")
+        cursor = db.cursor(LoginCursor)
+        ns["verify_password"] = verify_password
+        result = fn(cursor, username, password)
+        if not cursor.used: raise AssertionError("Use the supplied cursor")
+        if calls != [(password, record) for _, user, record in accounts if user == username]:
+            raise AssertionError("Verify the submitted password against the matching record")
+        return result`,
   `def _mock_test(ns, test, field):
     import pytest, requests
     def blocked(*args, **kwargs):
@@ -689,7 +716,9 @@ def _sqlite_studio(ns, fn, args, search=False):
   '    for i, tc in enumerate(_job["tests"]):',
   '        try:',
   '            with contextlib.redirect_stdout(io.StringIO()):',
-  '                if "logFields" in tc:',
+  '                if tc.get("loginFixture"):',
+  '                    v = _login_case(ns, fn, tc["input"])',
+  '                elif "logFields" in tc:',
   '                    from datetime import datetime, timezone, timedelta',
   '                    def sorted_object(pairs):',
   '                        keys = [k for k, _ in pairs]',
@@ -1053,7 +1082,7 @@ function pythonRunnerMain(BASE, HARNESS, TRACE) {
     if (kind && !loaded.has(kind)) {
       loaded.set(kind, loadExtras(kind).catch(err => { loaded.delete(kind); throw err; }));
     }
-    const imports = d.testCases.some(test => test.userRows || test.insertRows || test.reportTables) ? 'import sqlite3\n' + d.userCode : d.userCode;
+    const imports = d.testCases.some(test => test.loginFixture || test.userRows || test.insertRows || test.reportTables) ? 'import sqlite3\n' + d.userCode : d.userCode;
     const packages = kind ? loaded.get(kind) : d.testCases.some(test => test.mockCase)
       ? py.loadPackage(['pytest', 'packaging', 'requests']) : d.testCases.some(test => test.discountCase || test.emailTest)
       ? py.loadPackage(['pytest', 'packaging']) : py.loadPackagesFromImports(imports).catch(function () {});
