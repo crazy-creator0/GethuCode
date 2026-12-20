@@ -7,7 +7,7 @@ import { CHALLENGES } from '../data/challenges.js';
 import { getAllChallenges, resolveTrackId } from '../data/challengeLoader.js';
 import { exerciseCardHtml } from './exercise.js';
 import { TRACKS } from '../data/constants.js';
-import { isChallengePassed, isUnlocked, isTrackComplete } from '../engine/core.js';
+import { isChallengePassed, isUnlocked, isTrackComplete, trackChallenges } from '../engine/core.js';
 import { saveProgress } from '../engine/state.js';
 import { tracePython } from '../engine/executor.js';
 import { pyVizDoc, pyVizPlaceholderDoc } from './pyviz.js';
@@ -4287,6 +4287,9 @@ function renderChapterPage(chapter, chapters, lesson, nextLesson, goToChapter) {
 
 /** The challenge a lesson's "→ Challenge: Title" line points to (lesson ids map to legacy track ids). */
 function findLessonChallenge(all, title, lessonTrack) {
+  if (lessonTrack.startsWith('python-')) {
+    return trackChallenges(lessonTrack).find(c => c.title === title) || null;
+  }
   var legacy = resolveTrackId(lessonTrack);
   // Language exercises come from the JSON loader; web-track exercises live in CHALLENGES.
   return all.concat(CHALLENGES).find(function (c) {

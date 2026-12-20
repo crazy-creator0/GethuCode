@@ -50,7 +50,9 @@ def fizzbuzz(n: int) -> list[str]:
 | Go | `for i:=1; i<=n; i++` | `if/else if/else` | `append()` |
 | Rust | `for i in 1..=n` | `if/else if/else` | `vec.push()` |
 
-**→ Challenge: Polyglot FizzBuzz** — rewrite this in one other language from the table.
+**→ Challenge: Polyglot FizzBuzz**
+
+After solving it in Python, compare your loop with one other language from the table.
 **Status: 🔲 Not started**
 
 ---
@@ -88,7 +90,9 @@ evens = [x for x in nums if x % 2 == 0]
 | Java | `stream.map(f)` | `stream.filter(p)` | `stream.reduce(i, f)` |
 | Rust | `.map(\|x\| f(x))` | `.filter(\|x\| p(x))` | `.fold(init, \|a, x\| f(a, x))` |
 
-**→ Challenge: Map Filter Reduce** — process a list of "orders" (dicts) to total revenue for orders over $50.
+**→ Challenge: Map Filter Reduce**
+
+For extra practice, total the orders over $50 in a list of order dictionaries.
 **Status: 🔲 Not started**
 
 ---
@@ -328,6 +332,10 @@ async def fetch_all(urls: list[str], max_concurrent: int) -> list[tuple[str, int
     tasks = [fetch_one(url) for url in urls]
     return await asyncio.gather(*tasks)
 ```
+
+Practise offline with a simulated request that yields control using `await asyncio.sleep(0)`.
+
+**→ Challenge: Async Fetch Pattern**
 
 | Language | Semaphore | Await | Gather |
 |----------|-----------|-------|--------|

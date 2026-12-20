@@ -180,4 +180,12 @@ export async function verifyProjects(grade) {
     'lost attributes handling': code.replace('output.append(f"<{tag}>")', 'output.append(self.get_starttag_text())'),
     'no end tags': code.replace('output.append(f"</{tag}>")', 'pass')
   }));
+  await verify('polyglot/python-univ-poly-01', code => ({
+    'misses combined multiples': code.replace('i % 15 == 0', 'False'),
+    'excludes last number': code.replace('n + 1', 'n')
+  }));
+  await verify('polyglot/python-univ-poly-02', code => ({
+    'keeps odd numbers': code.replace('x % 2 == 0', 'x % 2 == 1'),
+    'adds instead of squaring': code.replace('x * x', 'x + x')
+  }));
 }
