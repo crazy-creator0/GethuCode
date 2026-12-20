@@ -8,7 +8,7 @@ import { showToast } from '../utils/toast.js';
 import { BYPASS, setBypass, saveBypass } from '../engine/bypass.js';
 import { VIEW } from '../engine/view-state.js';
 import { STATE } from '../engine/app-context.js';
-import { saveProgress } from '../engine/state.js';
+import { saveProgress, restoreProgress } from '../engine/state.js';
 import { checkTierUnlocks } from '../engine/core.js';
 import { renderLangPicker } from './langpicker.js';
 import { renderTopbar } from './topbar.js';
@@ -210,11 +210,13 @@ export function renderApp(){
                 showToast('✖ ' + validation.error);
                 return;
               }
-              var allowedKeys = Object.keys(STATE_SCHEMA);
-              allowedKeys.forEach(function(key) {
-                if (imported[key] !== undefined) STATE[key] = imported[key];
-              });
-              saveProgress(STATE);
+              if (!window.confirm('Replace progress on this device with the selected backup? Export your current progress first if you want to keep it.')) return;
+              const backup = Object.fromEntries(Object.entries(imported).filter(([key]) => Object.hasOwn(STATE_SCHEMA, key)));
+              if (!restoreProgress(STATE, backup)) {
+                showToast('Import could not be saved. Your existing progress is unchanged.');
+                return;
+              }
+              Object.assign(VIEW, { trackId: null, lessonId: null, chapterIdx: null, challengeId: null, showingPlayground: false, mobileNavOpen: false });
               showToast('✔ Progress imported!');
               renderApp();
             } catch(err) {

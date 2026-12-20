@@ -4,7 +4,7 @@ import { trapFocus, releaseFocus } from '../utils/focus.js';
 import { VIEW } from '../engine/view-state.js';
 import { STATE } from '../engine/app-context.js';
 import { saveProgress } from '../engine/state.js';
-import { isChallengePassed, isTrackCoreComplete, trackStats, isCapstoneUnlocked,
+import { pythonActivity, isChallengePassed, isTrackCoreComplete, trackStats, isCapstoneUnlocked,
          trackChallenges, isUnlocked, getNextTracks, nextPythonTracks, trackDependencies,
          scheduleKnowledgeCheck, getKnowledgeCheckStats, isKnowledgeCheckComplete } from '../engine/core.js';
 import { renderCapstone } from './capstone.js';
@@ -62,7 +62,17 @@ function renderPythonHome(){
       '</div></li>';
   }).join('');
   const cs = current && trackStats(STATE, current.id);
-  const tried = ids.flatMap(trackChallenges).filter(c => STATE.progress[c.id]).length;
+  const { tried, periods, review } = pythonActivity(STATE);
+  const activity = tried ? `<section class="py-activity" aria-label="Python practice history">
+    <h2>Practice history</h2>
+    <div class="py-weeks">${periods.map(({ attempts, passed }, i) =>
+      `<div><strong>${i ? 'Previous 7 days' : 'Last 7 days'}</strong>
+       <span>${attempts ? `${passed} of ${attempts} attempts passed · ${Math.round(100 * passed / attempts)}%` : 'No recorded attempts'}</span></div>`
+    ).join('')}</div>
+    <small>Counts repeat attempts from saved Python history on this device, including shared labs.</small>
+    ${review.length ? '<h3>Try these again</h3>' : ''}
+    ${review.map(c => `<button class="btn outline" data-review="${escHtml(c.id)}" data-track="${escHtml(c.track)}">${escHtml(c.title)} · ${c.attempts} ${c.attempts === 1 ? 'attempt' : 'attempts'} →</button>`).join('')}
+  </section>` : '';
   div.innerHTML =
     '<section class="gc-hero">' +
       '<div class="gc-hero-main">' +
@@ -78,7 +88,7 @@ function renderPythonHome(){
         '<div class="gc-tipcard"><b>How it works</b><span>Read a chapter, run its examples and try the linked challenges. Local practice is self-checked.</span></div>' +
       '</div>' +
     '</section>' +
-    '<section class="gc-map" aria-label="Your Python map">' +
+    activity + '<section class="gc-map" aria-label="Your Python map">' +
       '<h2 class="gc-h2">Your Python map <span>Foundations opens both Core and Data Science. Core leads to Web &amp; APIs, then Polyglot.</span></h2>' +
       '<ol class="gc-stages">' + rows +
       '</ol>' +
@@ -86,7 +96,7 @@ function renderPythonHome(){
     '</section>';
   setTimeout(function(){
     div.querySelectorAll('[data-lesson]').forEach(function(b){ b.onclick = function(){ VIEW.lessonId = b.dataset.lesson; VIEW.chapterIdx = null; VIEW.trackId = null; VIEW.challengeId = null; renderApp(); }; });
-    div.querySelectorAll('[data-track]').forEach(function(b){ b.onclick = function(){ VIEW.trackId = b.dataset.track; VIEW.lessonId = null; VIEW.challengeId = null; renderApp(); }; });
+    div.querySelectorAll('[data-track]').forEach(function(b){ b.onclick = function(){ VIEW.trackId = b.dataset.track; VIEW.lessonId = null; VIEW.challengeId = b.dataset.review || null; renderApp(); }; });
   }, 0);
   return div;
 }

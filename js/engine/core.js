@@ -147,9 +147,37 @@ export function overallStats(state) {
 
 /** Return language-specific statistics for a backend language. */
 export function languageStats(state, langId) {
-  const chs = CHALLENGES.filter(c => (c.track === 'polyglot-survey' && c.lang === langId) || (langId === 'js' && c.track === 'node'));
+  const chs = langId === 'python' ? getAllChallenges().filter(c => c.id.startsWith('python-'))
+    : CHALLENGES.filter(c => (c.track === 'polyglot-survey' && c.lang === langId) || (langId === 'js' && c.track === 'node'));
   const passed = chs.filter(c => isChallengePassed(state, c.id)).length;
   return { total: chs.length, passed, pct: chs.length ? Math.round(100 * passed / chs.length) : 0 };
+}
+
+// Count each shared Python exercise once. Historical passes without timestamps
+// still count toward course completion but cannot be assigned to a week.
+export function pythonActivity(state, now = Date.now()) {
+  const week = 7 * 86400000;
+  const periods = [{ attempts: 0, passed: 0 }, { attempts: 0, passed: 0 }];
+  const review = [];
+  let tried = 0;
+  for (const c of getAllChallenges()) {
+    if (!c.id.startsWith('python-')) continue;
+    const rec = state.progress[c.id];
+    if (!rec) continue;
+    if (rec.pass || rec.attempts || rec.history?.length) tried++;
+    for (const attempt of Array.isArray(rec.history) ? rec.history : []) {
+      if (!Number.isFinite(attempt?.ts) || typeof attempt.ok !== 'boolean') continue;
+      const period = periods[Math.floor((now - attempt.ts) / week)];
+      if (!period) continue;
+      period.attempts++;
+      if (attempt.ok) period.passed++;
+    }
+    if (rec.pass || !rec.attempts) continue;
+    const track = TRACKS.find(t => t.parent === 'python' && trackChallenges(t.id).some(item => item.id === c.id))?.id || c.track;
+    if (isUnlocked(state, track)) review.push({ track, id: c.id, title: c.title, attempts: rec.attempts, time: rec.lastAttemptAt || 0 });
+  }
+  review.sort((a, b) => b.attempts - a.attempts || b.time - a.time);
+  return { tried, periods, review: review.slice(0, 3) };
 }
 
 /** Grade a challenge response (MCQ or spot-the-bug). Returns boolean. */
@@ -369,7 +397,7 @@ export function getFocusPracticeChallenges(state) {
 
 export function recordAttempt(state, challengeId, ok) {
   const rec = state.progress[challengeId] || { pass: false, attempts: 0, history: [] };
-  rec.attempts += 1;
+  rec.attempts = (rec.attempts || 0) + 1;
   rec.lastAttemptAt = Date.now();
   rec.history = rec.history || [];
   rec.history.push({ ok, ts: Date.now() });
