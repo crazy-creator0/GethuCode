@@ -313,6 +313,7 @@ describe('Python mastery challenge fixtures', () => {
     'projects/python-c13-project.json',
     'projects/python-c14-project.json',
     'projects/python-c15-project.json',
+    'polyglot/python-univ-poly-03.json',
   ])('keeps %s playable after browser verification', path => {
     const c = load(path);
     expect(isPlayableChallenge(c)).toBe(true);
@@ -331,6 +332,10 @@ describe('Python mastery challenge fixtures', () => {
     for (const path of ['collections/python-c9-explorer.json', 'projects/python-c9-project.json']) {
       expect(core.split('**→ Challenge: ' + load(path).title + '**')).toHaveLength(2);
     }
+  });
+  it('routes Async Fetch Pattern through the Python polyglot survey', async () => {
+    const { getTrackChallenges } = await import('../js/data/challengeLoader.js');
+    expect(getTrackChallenges('polyglot-survey', 'python').map(c => c.id)).toContain('python-univ-poly-03');
   });
   it('includes isolated CSV fixtures and expected JSON content', () => {
     const c = load('strings/python-c9-convert.json');

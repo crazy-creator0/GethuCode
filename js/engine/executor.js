@@ -363,7 +363,7 @@ var PY_HARNESS = [
   '_job = json.loads(__wdm_job)',
   canvasHarness,
   deploymentHarness,
-  `async def _gallery(ns, fn, args):
+  `async def _bounded_tasks(ns, fn, args, require_group):
     import asyncio, types
     words, limit = args[0], args[1] if len(args) > 1 else 3
     if limit < 1:
@@ -397,7 +397,7 @@ var PY_HARNESS = [
                 ns[name] = replacement
     try:
         result = await fn(*args)
-        if started != len(words): raise AssertionError("Create one TaskGroup task per word")
+        if require_group and started != len(words): raise AssertionError("Create one TaskGroup task per word")
         if active or peak != min(limit, len(words)):
             raise AssertionError("Share the semaphore and yield while holding it")
         return result
@@ -620,8 +620,8 @@ def _sqlite_studio(ns, fn, args, search=False):
   '                    v = _deployment(ns, tc["deployment"])',
   '                elif tc.get("configCase"):',
   '                    v = _secure_gallery(ns, fn, tc)',
-  '                elif tc.get("asyncGallery"):',
-  '                    v = await _gallery(ns, fn, tc["input"])',
+  '                elif tc.get("asyncGallery") or tc.get("simulatedFetch"):',
+  '                    v = await _bounded_tasks(ns, fn, tc["input"], tc.get("asyncGallery"))',
   '                elif tc.get("apiScenario"):',
   '                    v = await _api_scenario(_job["code"], tc["input"])',
   '                elif tc.get("apiRoute"):',

@@ -112,4 +112,10 @@ export async function verifyProjects(grade) {
     'missing audit': code.replace('run: pip-audit', 'run: pytest'),
     'wrong call count': code.replace('number=100', 'number=1')
   }));
+  await verify('polyglot/python-univ-poly-03', code => ({
+    'unbounded': code.replace('Semaphore(max_concurrent)', 'Semaphore(100)'),
+    'no concurrency': code.replace('await asyncio.sleep(0)', 'pass'),
+    'wrong status': code.replace('url, 200', 'url, 404'),
+    'wrong order': code.replace('for url in urls', 'for url in reversed(urls)')
+  }));
 }
