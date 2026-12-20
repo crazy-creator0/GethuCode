@@ -694,19 +694,25 @@ print(f"concat: {concat_time:.3f}s  join: {join_time:.3f}s")
 import cProfile
 import pstats
 
+def ascii_canvas(word: str) -> str:
+    border = "+" + "-" * (len(word) + 2) + "+"
+    return "\n".join([border, f"| {word} |", border])
+
 def render_gallery(words: list[str]) -> list[str]:
     return [ascii_canvas(w) for w in words]
 
 profiler = cProfile.Profile()
 profiler.enable()
-render_gallery(["Python"] * 1000)
+gallery = render_gallery(["Python"] * 1000)
 profiler.disable()
+assert len(gallery) == 1000
+assert gallery[0] == "+--------+\n| Python |\n+--------+"
 
 stats = pstats.Stats(profiler).sort_stats("cumulative")
 stats.print_stats(10)  # top 10 slowest calls
 ```
 
-Output shows call counts and cumulative time per function, so you can spot a function that's called far more than expected or one dominating total runtime:
+Look for 1,000 calls to `ascii_canvas`. The `tottime` column excludes time in called functions. The `cumtime` column includes them, so adding cumulative times together would count some work twice. Here is an illustrative excerpt. Your timings will vary.
 
 ```text
    ncalls  tottime  percall  cumtime  percall filename:lineno(function)
@@ -716,7 +722,7 @@ Output shows call counts and cumulative time per function, so you can spot a fun
 
 Profile in production sparingly and never on every request — `cProfile` adds real overhead. For ongoing production timing, prefer the lightweight span-based tracing from Chapter 19 instead.
 
-**Mini-Lab:** Use `cProfile` to profile `render_gallery` for 1,000 words, identify the slowest function in the call tree, and use `timeit` to compare two candidate fixes before picking one.
+**Mini-Lab:** Predict how many calls to `ascii_canvas` you would save by caching identical inputs. Compare 1,000 copies of one word with 1,000 distinct words. Clear the cache between workloads.
 
 **Local practice — Profiler**
 

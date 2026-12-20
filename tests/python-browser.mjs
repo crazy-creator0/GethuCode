@@ -81,6 +81,22 @@ async function verifyCoreExamples(grade) {
     { ...renderer, functionSignature: 'def check_pack():',
       testCases: [{ input: [], expected: [[], ['tea', 'bun', 'lime']] }] });
   assert.equal(packed.ok, true, JSON.stringify(packed));
+  const web = readFileSync('languages/python/lesson/lessons/web-apis.md', 'utf8');
+  const profile = [...web.matchAll(/```python\r?\n([\s\S]*?)\r?\n```/g)].find(m => m[1].includes('profiler = cProfile.Profile()'));
+  const checks = [
+    [blocks.find(b => b.includes('class Car:')), 'return Car().drive()', 'Engine running — Wheels spinning'],
+    [blocks.find(b => b.includes('shallow = original.copy()')), 'return [alias is original, shallow is original, alias[0]["qty"], independent[0]["qty"]]', [true, false, 5, 2]],
+    [blocks.find(b => b.includes('def check_copy(')), 'from copy import deepcopy\n    check_copy(deepcopy)\n    try: check_copy(list.copy)\n    except AssertionError: return True', true],
+    [blocks.find(b => b.includes('lookup = set(values)')), 'return 999 in lookup and 999 in values', true],
+    [profile?.[1], 'return sum(row[1] for key, row in stats.stats.items() if key[2] == "ascii_canvas")', 1000]
+  ];
+  for (const [snippet, check, expected] of checks) {
+    assert(snippet, 'Missing example for ' + check);
+    const result = await grade(snippet + '\ndef check_lab():\n    ' + check, {
+      ...renderer, functionSignature: 'def check_lab():', testCases: [{ input: [], expected }]
+    });
+    assert.equal(result.ok, true, check + ' ' + JSON.stringify(result));
+  }
   const first = blocks.find(code => code.includes('def test_canvas_creates_box('));
   const widths = blocks.find(code => code.includes('def test_canvas_width('));
   const code = [renderer.solutionCode, first.replace('from python_c1_project import ascii_canvas', ''), widths,

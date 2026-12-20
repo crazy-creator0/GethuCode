@@ -377,7 +377,21 @@ print(independent[0]["qty"])  # 2
 
 Use an explicit copy when changing a nested object must not affect its source. Deep copies have a cost and are not appropriate for every resource.
 
-**Mini-Lab:** Write a function that returns an independent copy of a nested order list. Modify the result and assert that the input is unchanged.
+**Mini-Lab:** Write `copy_orders(orders)` for a list of dictionaries whose values can include lists. Run these checks after your definition. Change the result first, then change the source. Which check fails for a shallow copy?
+
+```python
+def check_copy(copy_orders):
+    source = [{"qty": 2, "tags": ["tea"]}]
+    result = copy_orders(source)
+    assert result == source
+    result[0]["tags"].append("hot")
+    assert source[0]["tags"] == ["tea"]
+    source[0]["qty"] = 5
+    assert result[0]["qty"] == 2
+    assert copy_orders([]) == []
+```
+
+Call `check_copy(copy_orders)` to test your function. As a comparison, try `check_copy(list.copy)` and `check_copy(deepcopy)` after importing `deepcopy` from `copy`.
 
 ### Lab 6.5 — Measure before optimizing
 
@@ -391,7 +405,7 @@ print(timeit(lambda: 999 in values, number=1000))
 print(timeit(lambda: 999 in lookup, number=1000))
 ```
 
-These measurements exclude construction of the set; include that cost when comparing one-off searches. Timings vary by machine. For a local script, run `python -m cProfile -s cumulative report.py` in the terminal. First check correctness, then measure, optimize, and measure again.
+These measurements exclude construction of the set. For a one-off search, time `lambda: 999 in set(values)` instead. Repeat with 0 and with an absent value. Explain why the list position matters and when you can reuse the set. Timings vary by machine. Chapter 15.4 applies profiling to a full rendering function.
 
 ### Animlab: Character Builder
 

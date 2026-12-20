@@ -31,7 +31,7 @@
 - [x] Add ten algorithmic problem-solving lessons and challenges.
 - [x] Verify all ten new Chapter 4C algorithm exercises in Chrome with Pyodide. The 58 cases cover the official answers, with separate checks for ten starters and 22 incorrect submissions. Duplicate Order Detector also accepts a sorting solution that leaves the input unchanged. These functional tests do not measure asymptotic complexity.
 - [x] Add reference semantics and profiling lessons.
-- [ ] Complete advanced core practice audit.
+- [x] Complete advanced core practice audit. Browser CI checks every active Core coding exercise for an accepted solution, rejected starter and rejected incorrect submission (19 exercises at this audit). Labs 5.2 and 6.1B–6.5 cover iteration, composition, copies and measurement. The browser executes examples from these lessons and verifies the 1,000 calls in Lab 15.4. Concurrency stays in Chapter 13, packaging in 15.3 and environment tooling in Chapter 20. The copy exercise is self-checked and awards no credit.
 - [x] Add rolling calculations, local Excel reporting and analytics capstone.
 - [ ] Add mastery assessments and verify progress compatibility.
 - [ ] Run full regression and browser smoke tests; document results and remaining limitations.
