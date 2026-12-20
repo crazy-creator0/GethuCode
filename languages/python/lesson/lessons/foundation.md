@@ -1629,9 +1629,16 @@ def has_duplicate(items):
 
 print(has_duplicate([1, 2, 3, 2]))  # True
 print(has_duplicate([]))           # False
+
+orders = [8, 3, 5, 3, 3]
+before = orders.copy()
+print(has_duplicate(orders))  # True
+print(orders == before)       # True
 ```
 
-Predict what happens for one item, two equal items, and an empty list before running it.
+At which copy of 3 can you stop scanning? Now try an unsorted list with no repeats. Check that the caller still sees the original order.
+
+Calling `orders.sort()` changes the caller’s list. If you choose a sorting approach, use `sorted(orders)` to make a new list. Compare its O(n log n) worst-case time with the average O(n) set scan.
 
 **→ Challenge: Duplicate Order Detector**
 
