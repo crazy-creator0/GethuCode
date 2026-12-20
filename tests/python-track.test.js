@@ -299,6 +299,21 @@ describe('Python mastery challenge fixtures', () => {
     const core = fs.readFileSync('languages/python/lesson/lessons/core.md', 'utf8');
     expect(core.split('**→ Challenge: ' + c.title + '**')).toHaveLength(2);
   });
+  it.each([
+    'projects/python-c8-project.json',
+  ])('keeps %s playable after browser verification', path => {
+    const c = load(path);
+    expect(isPlayableChallenge(c)).toBe(true);
+    expect(c.testCases.length).toBeGreaterThanOrEqual(3);
+    expect(c.solutionCode).not.toEqual(c.starterCode);
+    expect(fs.readFileSync('tests/python-browser.mjs', 'utf8')).toContain(path.replace(/\.json$/, ''));
+  });
+  it('checks every pipeline case including isolated overflow and repeated failures', () => {
+    const c = load('projects/python-c8-project.json');
+    expect(c.testCases.every(t => t.pipelineCase)).toBe(true);
+    expect(c.testCases.map(t => t.input[0])).toEqual(expect.arrayContaining([['', ''], ['abcdefghijk']]));
+    expect(fs.readFileSync('languages/python/lesson/lessons/core.md', 'utf8')).toContain('**→ Challenge: ' + c.title + '**');
+  });
   it('includes isolated CSV fixtures and expected JSON content', () => {
     const c = load('strings/python-c9-convert.json');
     expect(c.testCases.length).toBeGreaterThanOrEqual(3);

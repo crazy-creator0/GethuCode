@@ -359,6 +359,48 @@ var PY_RUN_TIMEOUT_MS = 8000;
 var PY_HARNESS = [
   'import json, inspect, io, contextlib, itertools',
   '_job = json.loads(__wdm_job)',
+  `def _pipeline(ns, items, expected):
+    import logging
+    base, parse, invalid = ns["DataError"], ns["ParseError"], ns["ValidationError"]
+    if not issubclass(base, Exception) or not all(issubclass(t, base) for t in (parse, invalid)) or len({base, parse, invalid}) != 3:
+        raise TypeError("Define distinct ParseError and ValidationError subclasses of DataError")
+    errors = []
+    for item in items:
+        if item and len(item) <= 10:
+            if ns["process_one"](item) != item.upper():
+                raise AssertionError("process_one must uppercase valid items")
+            continue
+        error = (invalid, f"Item too long: {item}") if item else (parse, "Empty item")
+        errors.append(error)
+        try:
+            ns["process_one"](item)
+        except base as exc:
+            if (type(exc), str(exc)) != error:
+                raise AssertionError("Check the exception type and message for " + repr(item))
+        else:
+            raise AssertionError("process_one should reject " + repr(item))
+    warnings = []
+    class Capture(logging.Handler):
+        def emit(self, record):
+            if record.levelno == logging.WARNING:
+                warnings.append(record.getMessage())
+    capture = Capture()
+    logging.root.addHandler(capture)
+    try:
+        try:
+            result = ns["process_batch"](items.copy())
+        except ExceptionGroup as group:
+            actual = [(type(e), str(e)) for e in group.exceptions]
+            if group.message != "Batch processing failed" or actual != errors:
+                raise AssertionError("Group every failure in input order with the required message")
+        else:
+            if errors or result != expected:
+                raise AssertionError("process_batch must raise for invalid batches and return all valid results otherwise")
+        if len(warnings) != len(errors) or any(msg not in warning for (_, msg), warning in zip(errors, warnings)):
+            raise AssertionError("Log one warning per failure in input order")
+        return ns["safe_process"](items.copy())
+    finally:
+        logging.root.removeHandler(capture)`,
   'def _norm(v):',
   '    if isinstance(v, (list, tuple)): return [_norm(x) for x in v]',
   '    if isinstance(v, (set, frozenset)):',
@@ -383,7 +425,9 @@ var PY_HARNESS = [
   '    for i, tc in enumerate(_job["tests"]):',
   '        try:',
   '            with contextlib.redirect_stdout(io.StringIO()):',
-  '                if "learnerTests" in tc:',
+  '                if tc.get("pipelineCase"):',
+  '                    v = _pipeline(ns, tc["input"][0], tc["expected"])',
+  '                elif "learnerTests" in tc:',
   '                    tests = [test for name, test in ns.items() if name.startswith("test_") and callable(test)]',
   '                    if len(tests) < tc["learnerTests"]: raise AssertionError("Write at least three test functions")',
   '                    for test in tests: test()',
