@@ -479,6 +479,12 @@ export async function verifyProjects(grade) {
     'lost attributes handling': code.replace('output.append(f"<{tag}>")', 'output.append(self.get_starttag_text())'),
     'no end tags': code.replace('output.append(f"</{tag}>")', 'pass')
   }));
+  await verify('security/python-univ-sec-03', code => ({
+    'always rejects': 'def validate_token(token, secret):\n    return None',
+    'ignores expiration': code.replace('expires <= time.time()', 'False'),
+    'missing role check': code.replace('"role", "exp"', '"exp"'),
+    'drops extra fields': code.replace('return payload', 'return {k: payload[k] for k in ("user_id", "role", "exp")}')
+  }));
   await verify('polyglot/python-univ-poly-01', code => ({
     'misses combined multiples': code.replace('i % 15 == 0', 'False'),
     'excludes last number': code.replace('n + 1', 'n')

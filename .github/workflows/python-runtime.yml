@@ -52,10 +52,11 @@ jobs:
             const coverage = new Map();
             async function grade(code, target = challenge) {
               const result = await execute(code, target);
-              if (target.track === 'python-pt2' && !result.error) {
+              if (!result.error && target.id.startsWith('python-')) {
                 const seen = coverage.get(target.id) || new Set();
                 if (code === target.solutionCode && result.ok) seen.add('solution');
-                if (!result.ok) seen.add(code === target.starterCode ? 'starter' : 'incorrect');
+                if (!result.ok && code === target.starterCode) seen.add('starter');
+                else if (!result.ok && target.track === 'python-pt2') seen.add('incorrect');
                 coverage.set(target.id, seen);
               }
               return result;
@@ -140,7 +141,22 @@ jobs:
             }
             const { verifyProjects, verifyPythonLessons } = await import('./tests/python-browser.mjs');
             await verifyProjects(grade);
-            await verifyPythonLessons(page);
+            // Run the remaining official and starter submissions, including NumPy and pandas.
+            const exercises = await page.evaluate(async () => {
+              const { getAllChallenges } = await import('/js/data/challengeLoader.js');
+              return getAllChallenges().filter(c => c.id.startsWith('python-') && c.type === 'code');
+            });
+            for (const c of exercises) {
+              const seen = coverage.get(c.id);
+              for (const [name, code, expected] of [['solution', c.solutionCode, true], ['starter', c.starterCode, false]]) {
+                if (seen?.has(name)) continue;
+                const result = await grade(code, c);
+                assert(!result.error, c.id + ' ' + result.error);
+                assert.equal(result.results.length, c.testCases.length, c.id);
+                assert.equal(result.ok, expected, c.id + ' ' + name + ' ' + JSON.stringify(result));
+              }
+            }
+            console.log(exercises.length, 'Python curriculum solutions and starters checked');
             const coreIds = await page.evaluate(async () => {
               const { trackChallenges } = await import('/js/engine/core.js');
               return trackChallenges('python-core').filter(c => c.type === 'code').map(c => c.id);
@@ -150,6 +166,7 @@ jobs:
               assert.deepEqual(coverage.get(id), new Set(['solution', 'starter', 'incorrect']), id);
             }
             console.log(coreIds.length, 'Core exercises verified with positive and negative submissions');
+            await verifyPythonLessons(page);
           } finally {
             await browser.close();
           }
