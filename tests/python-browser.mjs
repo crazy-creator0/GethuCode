@@ -124,4 +124,10 @@ export async function verifyProjects(grade) {
     'first row only': code.replace('fetchall()', 'fetchall()[:1]'),
     'no cursor': code.replace(/ {4}cursor\.execute[^\n]+/, '    return []')
   }));
+  await verify('sql/python-univ-sql-02', code => ({
+    'no commit': code.replace('conn.commit()', 'pass'),
+    'no rollback': code.replace('conn.rollback()', 'pass'),
+    'fixed ID': code.replace('cursor.lastrowid', '1'),
+    'wrong data': code.replace('(name, age))', '(name, 10))')
+  }));
 }
