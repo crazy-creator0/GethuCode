@@ -77,4 +77,11 @@ export async function verifyProjects(grade) {
     'no corner assertions': code.replace(/assert lines\[.\].startswith[^\n]+/g, 'pass'),
     'weak property': code.replace('assert word.upper() in lines[1]', 'assert True')
   }));
+  await verify('system-io/python-c12-api', code => ({
+    'missing health': code.replace('@app.get("/health")', ''),
+    'wrong method': code.replace('get("/echo")', 'post("/echo")'),
+    'optional text': code.replace('Query(...)', 'Query("")'),
+    'byte count': code.replace('len(text)', 'len(text.encode())'),
+    'hardcoded echo': code.replace('"message": text', '"message": "hello"')
+  }));
 }
