@@ -361,9 +361,16 @@ describe('Python mastery challenge fixtures', () => {
       expect(core.split('**→ Challenge: ' + load(path).title + '**')).toHaveLength(2);
     }
   });
-  it('routes Async Fetch Pattern through the Python polyglot survey', async () => {
+  it('shares the Python survey exercises and progress with the Python Polyglot lesson', async () => {
     const { getTrackChallenges } = await import('../js/data/challengeLoader.js');
-    expect(getTrackChallenges('polyglot-survey', 'python').map(c => c.id)).toContain('python-univ-poly-03');
+    const { trackChallenges, trackStats } = await import('../js/engine/core.js');
+    const exercises = trackChallenges('python-polyglot');
+    expect(exercises).toEqual(getTrackChallenges('polyglot-survey', 'python'));
+    expect(exercises.map(c => c.id)).toEqual(['python-univ-poly-01', 'python-univ-poly-02', 'python-univ-poly-03']);
+    const state = { progress: { 'python-univ-poly-02': { pass: true } } };
+    expect(trackStats(state, 'python-polyglot')).toMatchObject({ passed: 1, total: 3 });
+    const lesson = fs.readFileSync('languages/python/lesson/tutorial-polyglot.md', 'utf8');
+    expect([...lesson.matchAll(/\*\*→ Challenge: (.+?)\*\*/g)].map(m => m[1])).toEqual(exercises.map(c => c.title));
   });
   it('includes isolated CSV fixtures and expected JSON content', () => {
     const c = load('strings/python-c9-convert.json');

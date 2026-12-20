@@ -54,6 +54,7 @@ function ensureLoaded() {
 }
 
 export function getLanguageChallenges(langId) {
+  if (langId === 'python-polyglot') return getTrackChallenges('polyglot-survey', 'python');
   ensureLoaded();
   const resolved = resolveTrackId(langId);
   return loadedChallenges.filter(function (c) {
@@ -72,9 +73,7 @@ export function getChallenge(id) {
 }
 
 export function getChallengeByTrack(trackId) {
-  ensureLoaded();
-  const resolved = resolveTrackId(trackId);
-  return loadedChallenges.filter(function (c) { return c.track === trackId || c.track === resolved; });
+  return getLanguageChallenges(trackId);
 }
 
 // For universal tracks (sql, testing, devops, security, polyglot), return
