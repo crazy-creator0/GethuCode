@@ -276,6 +276,17 @@ describe('Python mastery challenge fixtures', () => {
     const core = fs.readFileSync('languages/python/lesson/lessons/core.md', 'utf8');
     expect(core.split('**→ Challenge: ' + c.title + '**')).toHaveLength(2);
   });
+  it('keeps Character Builder playable with all four roles and three ordering outcomes', () => {
+    const c = load('projects/python-c6-project.json');
+    expect(isPlayableChallenge(c)).toBe(true);
+    expect(c.testCases.every(t => t.characterCase)).toBe(true);
+    expect(new Set(c.testCases.map(t => t.input[1]))).toEqual(new Set(['base', 'warrior', 'mage', 'archer']));
+    const orders = c.testCases.map(({ input: [, , strength, speed, intelligence] }) =>
+      Math.sign(strength + speed + intelligence - 30));
+    expect(new Set(orders)).toEqual(new Set([-1, 0, 1]));
+    const core = fs.readFileSync('languages/python/lesson/lessons/core.md', 'utf8');
+    expect(core.split('**→ Challenge: ' + c.title + '**')).toHaveLength(2);
+  });
   it('includes isolated CSV fixtures and expected JSON content', () => {
     const c = load('strings/python-c9-convert.json');
     expect(c.testCases.length).toBeGreaterThanOrEqual(3);
