@@ -13,17 +13,282 @@
   ],
   "title": "Canvas API",
   "whyMatters": "CRUD APIs power the web. Every social media post, e-commerce product, and SaaS feature follows this same pattern — Create, Read, Update, Delete. Mastering it unlocks full-stack development.",
-  "prompt": "Build a Canvas CRUD API with FastAPI:\n1. Pydantic model `CanvasCreate(word: str, style: str = \"box\")` with validation: word length 1-50, style one of `\"box\"`, `\"star\"`, `\"line\"`\n2. Pydantic model `CanvasResponse(id: int, word: str, style: str, output: str)`\n3. In-memory store: a list of dicts with auto-incrementing id\n4. `POST /canvases` (status 201) — creates a canvas (call ascii_canvas with the word), returns CanvasResponse\n5. `GET /canvases` — returns list of all CanvasResponse\n6. `GET /canvases/{id}` — returns single CanvasResponse or raises 404\n7. `DELETE /canvases/{id}` — deletes and returns 204\n\nStore function `render(word, style)` that generates the ASCII output.\n\nLocal project: use Python 3.11+ in a virtual environment with fastapi, uvicorn, httpx and pytest. Verify requests with FastAPI TestClient; check response bodies, unique IDs after deletion, validation failures and empty 204 responses. Browser grading is unavailable.",
-  "functionSignature": "from fastapi import FastAPI, HTTPException\nfrom pydantic import BaseModel, Field\nfrom enum import Enum\n\nclass StyleEnum(str, Enum): ...\nclass CanvasCreate(BaseModel): ...\nclass CanvasResponse(BaseModel): ...\n\napp = FastAPI()\nstore: list[dict] = []\n\n@app.post(\"/canvases\", status_code=201)\ndef create_canvas(req: CanvasCreate) -> CanvasResponse: ...\n@app.get(\"/canvases\")\ndef list_canvases() -> list[CanvasResponse]: ...\n@app.get(\"/canvases/{id}\")\ndef get_canvas(id: int) -> CanvasResponse: ...\n@app.delete(\"/canvases/{id}\", status_code=204)\ndef delete_canvas(id: int) -> None: ...",
-  "starterCode": "from fastapi import FastAPI, HTTPException\nfrom pydantic import BaseModel, Field\nfrom enum import Enum\n\nclass StyleEnum(str, Enum):\n    box = \"box\"\n    star = \"star\"\n    line = \"line\"\n\nclass CanvasCreate(BaseModel):\n    pass\n\nclass CanvasResponse(BaseModel):\n    pass\n\napp = FastAPI()\nstore = []\nnext_id = 1\n\ndef render(word: str, style: str) -> str:\n    pass\n\n@app.post(\"/canvases\", status_code=201)\ndef create_canvas(req: CanvasCreate) -> CanvasResponse:\n    pass\n\n@app.get(\"/canvases\")\ndef list_canvases() -> list:\n    pass\n\n@app.get(\"/canvases/{id}\")\ndef get_canvas(id: int) -> CanvasResponse:\n    pass\n\n@app.delete(\"/canvases/{id}\", status_code=204)\ndef delete_canvas(id: int) -> None:\n    pass",
-  "testCases": [],
-  "solutionCode": "from fastapi import FastAPI, HTTPException, Response\nfrom pydantic import BaseModel, Field\nfrom enum import Enum\n\nclass StyleEnum(str, Enum):\n    box = \"box\"\n    star = \"star\"\n    line = \"line\"\n\nclass CanvasCreate(BaseModel):\n    word: str = Field(..., min_length=1, max_length=50)\n    style: StyleEnum = StyleEnum.box\n\nclass CanvasResponse(BaseModel):\n    id: int\n    word: str\n    style: str\n    output: str\n\napp = FastAPI()\nstore = []\nnext_id = 1\n\ndef render(word: str, style: str) -> str:\n    word_up = word.upper()\n    if style == \"star\":\n        return f\"* {word_up} *\"\n    if style == \"line\":\n        return f\"| {word_up} |\"\n    border = \"+\" + \"-\" * (len(word_up) + 2) + \"+\"\n    return f\"{border}\\n| {word_up} |\\n{border}\"\n\n@app.post(\"/canvases\", status_code=201)\ndef create_canvas(req: CanvasCreate) -> CanvasResponse:\n    global next_id\n    output = render(req.word, req.style.value)\n    item = {\"id\": next_id, \"word\": req.word, \"style\": req.style.value, \"output\": output}\n    store.append(item)\n    next_id += 1\n    return CanvasResponse(**item)\n\n@app.get(\"/canvases\")\ndef list_canvases() -> list:\n    return [CanvasResponse(**item) for item in store]\n\n@app.get(\"/canvases/{id}\")\ndef get_canvas(id: int) -> CanvasResponse:\n    for item in store:\n        if item[\"id\"] == id:\n            return CanvasResponse(**item)\n    raise HTTPException(status_code=404, detail=\"Canvas not found\")\n\n@app.delete(\"/canvases/{id}\", status_code=204, response_class=Response)\ndef delete_canvas(id: int) -> Response:\n    for i, item in enumerate(store):\n        if item[\"id\"] == id:\n            store.pop(i)\n            return Response(status_code=204)\n    raise HTTPException(status_code=404, detail=\"Canvas not found\")",
+  "prompt": "Build a Canvas create, read and delete API with FastAPI:\n1. Pydantic model `CanvasCreate(word: str, style: str = \"box\")` with validation: word length 1-50, style one of `\"box\"`, `\"star\"`, `\"line\"`\n2. Pydantic model `CanvasResponse(id: int, word: str, style: str, output: str)`\n3. In-memory store: a list of dicts with auto-incrementing id\n4. `POST /canvases` (status 201) — creates a canvas using render, returns CanvasResponse\n5. `GET /canvases` — returns list of all CanvasResponse\n6. `GET /canvases/{id}` — returns single CanvasResponse or raises 404\n7. `DELETE /canvases/{id}` — deletes and returns 204\n\nDefine a function `render(word, style)` that generates the ASCII output.\n\nUse the async route handlers in the starter so requests work in the single-threaded browser. Start IDs at 1 and never reuse a deleted ID. Both lookup and deletion of a missing ID return 404. Invalid requests return 422. Return an empty Response for 204.\n\nPreserve the original word in the response. Uppercase only the rendered text. For \"Hi\", star returns \"* HI *\", line returns \"| HI |\", and box returns:\n```\n+----+\n| HI |\n+----+\n```\nThe grader sends requests to your app in memory. Each scenario starts with an empty store.",
+  "functionSignature": "from fastapi import FastAPI, HTTPException, Response\nfrom pydantic import BaseModel, Field\nfrom enum import Enum\n\nclass StyleEnum(str, Enum): ...\nclass CanvasCreate(BaseModel): ...\nclass CanvasResponse(BaseModel): ...\n\napp = FastAPI()\nstore: list[dict] = []\n\n@app.post(\"/canvases\", status_code=201)\nasync def create_canvas(req: CanvasCreate) -> CanvasResponse: ...\n@app.get(\"/canvases\")\nasync def list_canvases() -> list[CanvasResponse]: ...\n@app.get(\"/canvases/{id}\")\nasync def get_canvas(id: int) -> CanvasResponse: ...\n@app.delete(\"/canvases/{id}\", status_code=204, response_class=Response)\nasync def delete_canvas(id: int) -> Response: ...",
+  "starterCode": "from fastapi import FastAPI, HTTPException, Response\nfrom pydantic import BaseModel, Field\nfrom enum import Enum\n\nclass StyleEnum(str, Enum):\n    box = \"box\"\n    star = \"star\"\n    line = \"line\"\n\nclass CanvasCreate(BaseModel):\n    pass\n\nclass CanvasResponse(BaseModel):\n    pass\n\napp = FastAPI()\nstore = []\nnext_id = 1\n\ndef render(word: str, style: str) -> str:\n    pass\n\n@app.post(\"/canvases\", status_code=201)\nasync def create_canvas(req: CanvasCreate) -> CanvasResponse:\n    pass\n\n@app.get(\"/canvases\")\nasync def list_canvases() -> list[CanvasResponse]:\n    pass\n\n@app.get(\"/canvases/{id}\")\nasync def get_canvas(id: int) -> CanvasResponse:\n    pass\n\n@app.delete(\"/canvases/{id}\", status_code=204, response_class=Response)\nasync def delete_canvas(id: int) -> Response:\n    pass",
+  "testCases": [
+    {
+      "description": "Create, list and get by ID",
+      "input": [
+        [
+          "GET",
+          "/canvases"
+        ],
+        [
+          "POST",
+          "/canvases",
+          {
+            "word": "Hi"
+          }
+        ],
+        [
+          "POST",
+          "/canvases",
+          {
+            "word": "abc",
+            "style": "star"
+          }
+        ],
+        [
+          "GET",
+          "/canvases"
+        ],
+        [
+          "GET",
+          "/canvases/2"
+        ]
+      ],
+      "expected": [
+        [
+          200,
+          []
+        ],
+        [
+          201,
+          {
+            "id": 1,
+            "word": "Hi",
+            "style": "box",
+            "output": "+----+\n| HI |\n+----+"
+          }
+        ],
+        [
+          201,
+          {
+            "id": 2,
+            "word": "abc",
+            "style": "star",
+            "output": "* ABC *"
+          }
+        ],
+        [
+          200,
+          [
+            {
+              "id": 1,
+              "word": "Hi",
+              "style": "box",
+              "output": "+----+\n| HI |\n+----+"
+            },
+            {
+              "id": 2,
+              "word": "abc",
+              "style": "star",
+              "output": "* ABC *"
+            }
+          ]
+        ],
+        [
+          200,
+          {
+            "id": 2,
+            "word": "abc",
+            "style": "star",
+            "output": "* ABC *"
+          }
+        ]
+      ],
+      "apiScenario": true
+    },
+    {
+      "description": "Empty deletion body, missing IDs and fresh IDs",
+      "input": [
+        [
+          "POST",
+          "/canvases",
+          {
+            "word": "Hi"
+          }
+        ],
+        [
+          "POST",
+          "/canvases",
+          {
+            "word": "abc",
+            "style": "star"
+          }
+        ],
+        [
+          "DELETE",
+          "/canvases/2"
+        ],
+        [
+          "GET",
+          "/canvases/2"
+        ],
+        [
+          "DELETE",
+          "/canvases/2"
+        ],
+        [
+          "POST",
+          "/canvases",
+          {
+            "word": "xy",
+            "style": "line"
+          }
+        ],
+        [
+          "GET",
+          "/canvases"
+        ]
+      ],
+      "expected": [
+        [
+          201,
+          {
+            "id": 1,
+            "word": "Hi",
+            "style": "box",
+            "output": "+----+\n| HI |\n+----+"
+          }
+        ],
+        [
+          201,
+          {
+            "id": 2,
+            "word": "abc",
+            "style": "star",
+            "output": "* ABC *"
+          }
+        ],
+        [
+          204,
+          null
+        ],
+        [
+          404
+        ],
+        [
+          404
+        ],
+        [
+          201,
+          {
+            "id": 3,
+            "word": "xy",
+            "style": "line",
+            "output": "| XY |"
+          }
+        ],
+        [
+          200,
+          [
+            {
+              "id": 1,
+              "word": "Hi",
+              "style": "box",
+              "output": "+----+\n| HI |\n+----+"
+            },
+            {
+              "id": 3,
+              "word": "xy",
+              "style": "line",
+              "output": "| XY |"
+            }
+          ]
+        ]
+      ],
+      "apiScenario": true
+    },
+    {
+      "description": "Reject invalid requests without consuming IDs",
+      "input": [
+        [
+          "POST",
+          "/canvases",
+          {}
+        ],
+        [
+          "POST",
+          "/canvases",
+          {
+            "word": ""
+          }
+        ],
+        [
+          "POST",
+          "/canvases",
+          {
+            "word": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+          }
+        ],
+        [
+          "POST",
+          "/canvases",
+          {
+            "word": "ok",
+            "style": "other"
+          }
+        ],
+        [
+          "POST",
+          "/canvases",
+          {
+            "word": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "style": "star"
+          }
+        ],
+        [
+          "POST",
+          "/canvases",
+          {
+            "word": "A",
+            "style": "line"
+          }
+        ]
+      ],
+      "expected": [
+        [
+          422
+        ],
+        [
+          422
+        ],
+        [
+          422
+        ],
+        [
+          422
+        ],
+        [
+          201,
+          {
+            "id": 1,
+            "word": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "style": "star",
+            "output": "* AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA *"
+          }
+        ],
+        [
+          201,
+          {
+            "id": 2,
+            "word": "A",
+            "style": "line",
+            "output": "| A |"
+          }
+        ]
+      ],
+      "apiScenario": true
+    }
+  ],
+  "solutionCode": "from fastapi import FastAPI, HTTPException, Response\nfrom pydantic import BaseModel, Field\nfrom enum import Enum\n\nclass StyleEnum(str, Enum):\n    box = \"box\"\n    star = \"star\"\n    line = \"line\"\n\nclass CanvasCreate(BaseModel):\n    word: str = Field(..., min_length=1, max_length=50)\n    style: StyleEnum = StyleEnum.box\n\nclass CanvasResponse(BaseModel):\n    id: int\n    word: str\n    style: str\n    output: str\n\napp = FastAPI()\nstore = []\nnext_id = 1\n\ndef render(word: str, style: str) -> str:\n    word_up = word.upper()\n    if style == \"star\":\n        return f\"* {word_up} *\"\n    if style == \"line\":\n        return f\"| {word_up} |\"\n    border = \"+\" + \"-\" * (len(word_up) + 2) + \"+\"\n    return f\"{border}\\n| {word_up} |\\n{border}\"\n\n@app.post(\"/canvases\", status_code=201)\nasync def create_canvas(req: CanvasCreate) -> CanvasResponse:\n    global next_id\n    output = render(req.word, req.style.value)\n    item = {\"id\": next_id, \"word\": req.word, \"style\": req.style.value, \"output\": output}\n    store.append(item)\n    next_id += 1\n    return CanvasResponse(**item)\n\n@app.get(\"/canvases\")\nasync def list_canvases() -> list[CanvasResponse]:\n    return [CanvasResponse(**item) for item in store]\n\n@app.get(\"/canvases/{id}\")\nasync def get_canvas(id: int) -> CanvasResponse:\n    for item in store:\n        if item[\"id\"] == id:\n            return CanvasResponse(**item)\n    raise HTTPException(status_code=404, detail=\"Canvas not found\")\n\n@app.delete(\"/canvases/{id}\", status_code=204, response_class=Response)\nasync def delete_canvas(id: int) -> Response:\n    for i, item in enumerate(store):\n        if item[\"id\"] == id:\n            store.pop(i)\n            return Response(status_code=204)\n    raise HTTPException(status_code=404, detail=\"Canvas not found\")",
   "hints": [
     "Pydantic Field() with min_length/max_length validates request data automatically",
     "Enum subclass with str gives both validation and serialization",
     "Path parameters like {id} are automatically parsed to the declared type",
     "HTTPException with status_code triggers proper error responses"
   ],
-  "explanation": "This is a complete CRUD API: POST creates, GET lists, GET by ID reads, DELETE removes. Pydantic models validate input and serialize output. Enum constrains allowed styles. Path parameters extract typed values from URLs. HTTPException returns proper HTTP error codes. This exact pattern serves millions of API requests daily in production FastAPI services. This is a local integration project: verify real HTTP behavior using TestClient, not placeholder pass strings.",
-  "localOnly": true
+  "explanation": "FastAPI validates input against CanvasCreate and serializes CanvasResponse. A separate counter prevents ID reuse after deleting the last canvas. Returning Response(status_code=204) avoids a JSON null body."
 }

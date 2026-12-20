@@ -361,6 +361,29 @@ var PY_HARNESS = [
   'import json, inspect, io, contextlib, itertools',
   '_job = json.loads(__wdm_job)',
   canvasHarness,
+  `async def _api_scenario(code, requests):
+    from fastapi import FastAPI
+    from pydantic import BaseModel
+    scope = {"__name__": "__wdm_solution__"}
+    exec(compile(code, "solution.py", "exec"), scope)
+    app = scope["app"]
+    if not isinstance(app, FastAPI) or not all(issubclass(scope[k], BaseModel) for k in ("CanvasCreate", "CanvasResponse")):
+        raise TypeError("Use FastAPI and the two Pydantic models")
+    results = []
+    for method, path, *payload in requests:
+        messages = []
+        async def receive():
+            return {"type": "http.request", "body": json.dumps(payload[0]).encode() if payload else b"", "more_body": False}
+        async def send(message):
+            messages.append(message)
+        await app({"type": "http", "asgi": {"version": "3.0"}, "http_version": "1.1",
+                   "method": method, "path": path, "scheme": "http", "query_string": b"",
+                   "headers": [(b"content-type", b"application/json"), (b"host", b"testserver")]}, receive, send)
+        status = messages[0]["status"]
+        body = b"".join(m.get("body", b"") for m in messages)
+        if status == 204 and body: raise AssertionError("204 requires an empty body")
+        results.append([status] if status >= 400 else [status, json.loads(body) if body else None])
+    return results`,
   `def _score_tests(ns, fn, tc):
     import ast
     functions = [node for node in ast.parse(_job["code"]).body
@@ -510,7 +533,9 @@ var PY_HARNESS = [
   '    for i, tc in enumerate(_job["tests"]):',
   '        try:',
   '            with contextlib.redirect_stdout(io.StringIO()):',
-  '                if tc.get("apiRoute"):',
+  '                if tc.get("apiScenario"):',
+  '                    v = await _api_scenario(_job["code"], tc["input"])',
+  '                elif tc.get("apiRoute"):',
   '                    from fastapi import FastAPI',
   '                    app = ns["app"]',
   '                    if not isinstance(app, FastAPI): raise TypeError("Create a FastAPI app")',
@@ -810,7 +835,7 @@ function pythonRunnerMain(BASE, HARNESS, TRACE) {
     if (d.type !== 'runPython') return;
     py.globals.set('__wdm_job', JSON.stringify({ code: d.userCode, name: d.funcName, tests: d.testCases }));
     // Fetch Pyodide packages the code imports (e.g. sqlite3); unknown imports surface as ModuleNotFoundError.
-    const kind = d.testCases.some(test => test.canvasTest) ? 'canvas' : d.testCases.some(test => test.apiRoute) ? 'api' : null;
+    const kind = d.testCases.some(test => test.canvasTest) ? 'canvas' : d.testCases.some(test => test.apiRoute || test.apiScenario) ? 'api' : null;
     if (kind && !loaded.has(kind)) {
       loaded.set(kind, loadExtras(kind).catch(err => { loaded.delete(kind); throw err; }));
     }
@@ -950,7 +975,7 @@ export function executeChallenge(challenge, userCode){
   if (challenge.type === 'code' && isPythonChallenge(challenge)) {
     // Python may use `import`; the sandboxed iframe is the security boundary.
     return executePython(userCode, challenge.testCases, extractPythonFuncName(challenge.functionSignature),
-      challenge.testCases.some(test => test.canvasTest || test.apiRoute) ? 60000 : PY_RUN_TIMEOUT_MS);
+      challenge.testCases.some(test => test.canvasTest || test.apiRoute || test.apiScenario) ? 60000 : PY_RUN_TIMEOUT_MS);
   }
   if (challenge.type === 'html-code') {
     // A real page, checked in a script-free sandbox (see htmlgrader.js).

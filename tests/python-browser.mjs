@@ -84,4 +84,11 @@ export async function verifyProjects(grade) {
     'byte count': code.replace('len(text)', 'len(text.encode())'),
     'hardcoded echo': code.replace('"message": text', '"message": "hello"')
   }));
+  await verify('projects/python-c12-project', code => ({
+    'wrong creation status': code.replace('status_code=201', 'status_code=200'),
+    'reused ID': code.replace('"id": next_id', '"id": len(store) + 1'),
+    'accepts empty words': code.replace('min_length=1', 'min_length=0'),
+    'delete body': code.replace('return Response(status_code=204)', 'return Response(content="deleted", status_code=204)'),
+    'wrong style': code.replace('* {word_up} *', '| {word_up} |')
+  }));
 }

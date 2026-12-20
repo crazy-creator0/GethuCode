@@ -1166,11 +1166,17 @@ Each request travels down this table until it matches a path + method pair. Path
 
 ---
 
-### Independent local project — Canvas API
+### Canvas API
+
+Use async handlers for the browser exercise. The grader sends requests directly to the app and starts each scenario with an empty store.
+
+**→ Challenge: Canvas API**
+
+#### Independent local extension
 
 Build a separate FastAPI application in `canvas_api.py`. Use a virtual environment and install `fastapi uvicorn httpx pytest` with `python -m pip install`. Implement POST (201), list and detail GET (200), missing-resource GET (404), and DELETE (204 with an empty body). Accept words of length 1–50 and only box, star or line styles. IDs must not be reused after deletion.
 
-Write integration tests in `test_canvas_api.py` using TestClient. Test invalid styles and empty words (422), the default style, each rendering style, ID uniqueness, deletion and lookup after deletion. Reset the in-memory store between tests. Run `python -m pytest -q` locally and retain the actual report. Browser auto-grading is not available for this project.
+Write integration tests in `test_canvas_api.py` using TestClient. Test invalid styles and empty words (422), the default style, each rendering style, ID uniqueness, deletion and lookup after deletion. Reset the in-memory store between tests. Run `python -m pytest -q` locally and retain the actual report.
 
 ## 12.3 Testing with TestClient
 <!-- STATUS: DONE -->
@@ -1379,7 +1385,7 @@ def test_graphql_canvas_query():
 <!-- STATUS: DONE -->
 - [x] API Basics — GET routes and required query parameters
 - [x] API Validator — covered by 12.2
-- Canvas API — independent local integration project above; browser grading pending (in-memory; wire in Ch 10's SQLAlchemy layer for real persistence)
+- [x] Canvas API — in-memory request scenarios. Extend with Chapter 10's SQLAlchemy layer for persistence.
 - [x] API Test Suite — covered by 12.3
 - [x] GraphQL Bridge — covered by 12.4
 
