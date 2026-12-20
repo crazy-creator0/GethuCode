@@ -11,7 +11,7 @@
   ],
   "title": "Safe Executor",
   "whyMatters": "Defensive coding \u2014 handling errors without crashing \u2014 separates production code from prototypes. Every network call, file read, and user input needs this pattern.",
-  "prompt": "Write a function `safe_divide(a, b)` that returns `a / b` if `b != 0`, or returns `None` if division by zero would occur. Use try/except to catch ZeroDivisionError.",
+  "prompt": "Write a function `safe_divide(a, b)` that returns `a / b` if `b != 0`, or returns `None` if division by zero would occur. Use try/except around the division. Return None when the operation raises ZeroDivisionError. Let unrelated exceptions such as TypeError and OverflowError propagate unchanged.",
   "functionSignature": "def safe_divide(a: float, b: float) -> float | None:",
   "starterCode": "def safe_divide(a: float, b: float) -> float | None:\n    # Return a / b, or None on division by zero\n    pass",
   "testCases": [
@@ -29,7 +29,8 @@
         0
       ],
       "expected": null,
-      "description": "division by zero"
+      "description": "catch only ZeroDivisionError from the division",
+      "divisionErrors": true
     },
     {
       "input": [
@@ -46,6 +47,16 @@
       ],
       "expected": 2.3333333333333335,
       "description": "non-integer result"
+    },
+    {
+      "input": [0, -2],
+      "expected": 0,
+      "description": "a zero quotient is a valid number"
+    },
+    {
+      "input": [3.5, 0.5],
+      "expected": 7,
+      "description": "fractional divisor"
     }
   ],
   "solutionCode": "def safe_divide(a: float, b: float) -> float | None:\n    try:\n        return a / b\n    except ZeroDivisionError:\n        return None",
