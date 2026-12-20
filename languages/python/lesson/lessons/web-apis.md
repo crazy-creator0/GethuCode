@@ -1,10 +1,12 @@
 ﻿# Python Web and APIs
 
-## Chapter Summary
+## Before Chapter 13 — FastAPI recap
 
-You now have `main.py` with: REST routes with automatic validation, a Pydantic-validated POST body, a reusable auth `Depends()`, a full `TestClient` test suite with dependency overrides, and a GraphQL endpoint living alongside REST.
+Review Chapter 12 before continuing. You should be able to register a route, validate a request body with Pydantic and test a response with TestClient. If you need a refresher, revisit API Basics and Canvas API in Python Core.
 
-**Next chapter:** Ch 13 · Async Programming — every route above is synchronous (`def`, not `async def`). Ch 13 covers when to switch to `async def` and what that changes about what's safe to do inside a route.
+**How to practise** — Exercise cards open graded tasks. Local practice uses your own environment and does not affect your score. Work in a virtual environment with Python 3.11 or newer. Use fictional data and local test services. When a lab uses a database, worker or external service, start with a test double and run the integration step only in a disposable environment.
+
+Chapter 13 explains when to use `async def` and how to avoid blocking other requests.
 
 ## Chapter 13 — Async Programming
 
@@ -52,7 +54,9 @@ async def main():
 
 **Mini-Lab:** Use `asyncio.gather` to render 5 canvases concurrently, each with a simulated delay.
 
-**→ Challenge: Concurrent Renderer**
+**Local practice — Concurrent Renderer**
+
+Simulate five render jobs with different delays. Record the order in which they finish. Check that the results from gather still follow the original word order even if the last job finishes first.
 
 ### Lab 13.3 — Advanced Patterns
 
@@ -74,7 +78,9 @@ async def main():
 
 **Mini-Lab:** Write a function that processes 10 items with a Semaphore(2) to limit concurrency, timing each batch.
 
-**→ Challenge: Semaphore Limiter**
+**Local practice — Semaphore Limiter**
+
+Increment an active counter inside the semaphore and decrement it in a finally block. With ten tasks and two permits, the peak should reach two and the final count should be zero. Repeat with one permit.
 
 ### Animlab: Async Canvas Renderer
 
@@ -102,6 +108,8 @@ async def render_gallery(words: list[str], max_concurrent: int = 3) -> list[dict
 Try repeated words and an empty list. Compare limits of 1 and 3. The results should stay in input order even when several tasks run together. A limit of 0 should raise `ValueError`.
 
 ---
+
+**→ Challenge: Chapter 13 Knowledge Check — Concurrency & Asyncio**
 
 ## Chapter 13B — WebSockets & Real-Time
 
@@ -154,7 +162,9 @@ The `websockets.broadcast()` efficiently sends the same message to multiple clie
 
 **Mini-Lab:** Build a chat room where every connected client receives messages from all other clients.
 
-**→ Challenge: Real-Time Chat**
+**Local practice — Real-Time Chat**
+
+Start a local WebSocket server and connect two test clients. Send one message from A and verify B receives it once. Disconnect B, send again and confirm the server removes B from the active set.
 
 ### Lab 13B.3 — gRPC: High-Performance RPC
 
@@ -247,7 +257,9 @@ for canvas in stub.ListCanvases(canvas_pb2.ListRequest(tag="python")):
 
 **Mini-Lab:** Define a proto service for a gallery with `CreateCanvas` and `ListCanvases` (streaming). Generate the stubs, implement the server, and write a client that creates 3 canvases and lists them.
 
-**→ Challenge: gRPC Gallery**
+**Local practice — gRPC Gallery**
+
+Generate both stubs from the same proto file. On localhost, create two canvases and consume the listing stream. Check that each returned ID appears once and that an empty gallery closes its stream cleanly.
 
 ---
 
@@ -270,7 +282,9 @@ cursor.execute(query, (name,))
 
 **Mini-Lab:** Fix a vulnerable query function that concatenates user input directly into SQL.
 
-**→ Challenge: Injection Guard**
+**Local practice — Injection Guard**
+
+In a temporary SQLite database, add two products including "Chef's knife". Look up the quoted name with a bound parameter. Expect one exact match. A missing name should return no rows.
 
 ### Lab 14.1B — Password Input & Secure Handling
 
@@ -306,7 +320,9 @@ In production, use `passlib` with bcrypt or argon2 (already introduced in Lab 14
 
 **Mini-Lab:** Write a `login()` function that uses `getpass` for the password, verifies against a stored hash (hardcode a pre-hashed password for testing), and returns `True`/`False`.
 
-**→ Challenge: Secure Password**
+**Local practice — Secure Password**
+
+Use a mock prompt and a fictional account in a local unit test. Confirm the verifier receives the sample value, failure returns a generic message and captured output contains no password text.
 
 ### Lab 14.2 — Input Validation & Secrets
 
@@ -327,7 +343,9 @@ if not DATABASE_URL:
 
 **Mini-Lab:** Add input validation to a function that takes a filename — reject paths with `..` or `/` to prevent path traversal.
 
-**→ Challenge: Validation Shield**
+**Local practice — Validation Shield**
+
+Test a filename validator with "sky.png", an empty string and a nested filename. Only "sky.png" should be accepted. Check that invalid input stops processing before a file is opened.
 
 ### Lab 14.2B — SSRF Prevention
 
@@ -367,7 +385,9 @@ The two things people forget: **disable redirect-following** (a safe URL can red
 
 **Mini-Lab:** Write `is_safe_url(url)` and use it to guard an "import canvas from URL" endpoint. Write tests confirming it blocks `http://localhost/`, `http://169.254.169.254/`, and a redirect chain, while allowing a normal public URL.
 
-**→ Challenge: SSRF Guard**
+**Local practice — SSRF Guard**
+
+Replace the HTTP client with a mock. Configure a single allowed host, images.example, and test the documented URL policy without making any requests. Confirm a disallowed origin never reaches the mock client.
 
 ### Lab 14.3 — Dependency Auditing
 
@@ -389,7 +409,9 @@ Integrate into CI/CD pipeline:
 
 **Mini-Lab:** Run `pip-audit` on a project and interpret the output (or simulate the audit check in code).
 
-**→ Challenge: Security Audit**
+**Local practice — Security Audit**
+
+Run pip-audit in the isolated practice environment. Record the package, installed version and suggested update for one finding, or record a clean report. Repeat after the update and run the project tests.
 
 ### Animlab: Secure Gallery
 
@@ -452,7 +474,9 @@ def read_users_me(current_user: User = Depends(get_current_user)):
 
 **Mini-Lab:** Add a login endpoint that verifies credentials, returns a JWT, and protects the create/delete canvas endpoints with `Depends(get_current_user)`.
 
-**→ Challenge: JWT Auth Service**
+**Local practice — JWT Auth Service**
+
+With a local test client and synthetic accounts, check that unauthenticated creation fails and a valid test session can create a canvas. Confirm listing still works after the test session expires.
 
 ### Lab 14.5 — Content Security Policy
 
@@ -478,9 +502,13 @@ Reading the policy: `default-src 'self'` means "only load from our own origin un
 
 **Mini-Lab:** Add a CSP header to the canvas API's frontend-serving route that allows scripts and styles only from the app's own origin, then verify in the browser dev tools that a test inline `<script>` gets blocked.
 
-**→ Challenge: CSP Lockdown**
+**Local practice — CSP Lockdown**
+
+Inspect the response headers from the local frontend route. Compare script-src and style-src with the policy you configured. Verify the page still loads its own assets and note any policy errors in the browser console.
 
 ---
+
+**→ Challenge: Chapter 14 Knowledge Check — Security & Best Practices**
 
 ## Chapter 15 — Production & DevOps
 
@@ -512,7 +540,9 @@ logger = logging.getLogger(__name__)
 
 **Mini-Lab:** Configure structured JSON logging for the canvas API — include request_id, word, and render_time_ms in each log entry.
 
-**→ Challenge: Log Config**
+**Local practice — Log Config**
+
+Record two renders with distinct request IDs. Parse each line with json.loads and verify its request ID, word and nonnegative render_time_ms. Include a word containing a quote.
 
 ### Lab 15.2 — Configuration with pydantic-settings
 
@@ -535,7 +565,9 @@ settings = Settings()
 
 **Mini-Lab:** Create a Settings class with database URL, API key (secret), and debug mode. Load from `.env`.
 
-**→ Challenge: Config Manager**
+**Local practice — Config Manager**
+
+In a temporary project, load a fictional database URL and debug flag from a .env file. Override the flag in the process environment. Confirm that the override wins and the sample secret never appears in the log.
 
 ### Lab 15.3 — Packaging & Docker
 
@@ -571,7 +603,9 @@ CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0"]
 
 **Mini-Lab:** Write a GitHub Actions workflow that runs lint (ruff), type-check (mypy), and tests on every push.
 
-**→ Challenge: Package & Deploy**
+**Local practice — Package & Deploy**
+
+Build the sample image locally and start it on a loopback port. Request the health endpoint, expect HTTP 200 and check the JSON status. Stop the test container when finished. No public deployment is needed.
 
 ### Lab 15.3B — CI/CD Pipeline Deep Dive
 
@@ -633,7 +667,9 @@ environment: production
 
 **Mini-Lab:** Write a CI workflow that runs lint (ruff) and tests (pytest) on pull requests, and only runs type-check (mypy) on pushes to main. Add a deployment job that requires manual approval.
 
-**→ Challenge: CI/CD Pipeline**
+**Local practice — CI/CD Pipeline**
+
+Sketch the jobs expected for a pull request and a push to main. Parse the workflow YAML and check both triggers. Confirm lint and tests run for a pull request while the push also includes type checking.
 
 ### Lab 15.4 — Profiling: Finding the Slow Path
 
@@ -682,7 +718,9 @@ Profile in production sparingly and never on every request — `cProfile` adds r
 
 **Mini-Lab:** Use `cProfile` to profile `render_gallery` for 1,000 words, identify the slowest function in the call tree, and use `timeit` to compare two candidate fixes before picking one.
 
-**→ Challenge: Profiler**
+**Local practice — Profiler**
+
+Profile 1,000 renders, record the slowest function by cumulative time and compare two implementations on the same inputs. Assert identical output before comparing the median of five timing runs.
 
 ### Animlab: Canvas Service Deployment
 
@@ -699,6 +737,8 @@ Package the entire canvas system as a production service. Structured JSON loggin
 **→ Challenge: Canvas Service Deployment**
 
 ---
+
+**→ Challenge: Chapter 15 Knowledge Check — Logging & Observability**
 
 ## Chapter 16 — Fullstack Bridge: Frontend Meets Backend
 
@@ -866,7 +906,9 @@ def gallery_page(request: Request):
 
 **Mini-Lab:** Build the gallery as a Python-only stack: FastAPI backend + Jinja2 templates for server-rendered HTML. Create a gallery page that lists canvases, a form to create new ones, and a delete button — no JavaScript framework needed.
 
-**→ Challenge: Fullstack Gallery App**
+**Local practice — Fullstack Gallery App**
+
+Run the FastAPI and Jinja2 example locally. Start with an empty gallery, submit "Sky" through the form, then reload the listing. Confirm the new canvas appears once and an invalid submission adds nothing.
 
 ### Lab 16.3 — Error Handling Across the Bridge
 
@@ -942,6 +984,8 @@ Now implement the client side of the same API in JavaScript. A header is a plain
 
 ---
 
+**→ Challenge: Chapter 16 Knowledge Check — The Fullstack Bridge**
+
 ## Chapter 17 — Caching & Background Jobs
 
 Concepts in this chapter: `functools.lru_cache`, Redis basics, cache-aside pattern, cache invalidation, `BackgroundTasks` (FastAPI), Celery task queues, idempotency
@@ -968,7 +1012,9 @@ expensive_render.cache_clear()  # reset the cache
 
 **Mini-Lab:** Add `@lru_cache` to a function that computes canvas dimensions from a word, and verify with `cache_info()` that repeated calls hit the cache.
 
-**→ Challenge: Cache Layer**
+**Local practice — Cache Layer**
+
+Clear the cache and request dimensions for "Sky", "Sky" and "Ocean". Check cache_info for one hit and two misses. Clear it again and verify the next lookup misses.
 
 ### Lab 17.2 — Redis: The Distributed Cache
 
@@ -998,7 +1044,9 @@ This is the **cache-aside pattern**: check cache → miss → load from source �
 
 **Mini-Lab:** Wrap `get_gallery` in a Redis cache-aside pattern with a 60-second TTL, and call `invalidate_gallery` whenever a canvas is created or deleted.
 
-**→ Challenge: Redis Cache**
+**Local practice — Redis Cache**
+
+On a local test Redis instance, request the same gallery twice and count database reads. Expect one read. Add a canvas, invalidate its gallery key and verify the next request performs a fresh read.
 
 ### Lab 17.3 — Background Jobs: BackgroundTasks & Celery
 
@@ -1036,7 +1084,9 @@ render_thumbnail.delay(canvas.id)
 
 **Mini-Lab:** Use `BackgroundTasks` to log every canvas creation to a file, and a Celery task to generate a thumbnail asynchronously after creation.
 
-**→ Challenge: Job Queue**
+**Local practice — Job Queue**
+
+Use a test worker and a temporary log file. Create a canvas and capture its ID. Verify that the response returns before thumbnail generation finishes, then check that both the log and thumbnail refer to the same ID.
 
 ### Animlab: Async Gallery Pipeline
 
@@ -1052,7 +1102,9 @@ def create_canvas(req: CanvasRequest, background_tasks: BackgroundTasks):
     return canvas
 ```
 
-**→ Challenge: Async Gallery Pipeline**
+**Local practice — Async Gallery Pipeline**
+
+Prime the cache for two fictional users. Add one canvas for the first user. Verify only their listing changes, exactly one thumbnail task is queued and the other user's cached listing stays intact. Use a fake mail sender.
 
 ---
 
@@ -1085,7 +1137,9 @@ def feed(cursor: int | None = None, limit: int = 20, db: Session = Depends(get_d
 
 **Mini-Lab:** Add cursor-based pagination to `/api/canvases`, returning a `next_cursor` the client can pass back for the following page.
 
-**→ Challenge: Pager**
+**Local practice — Pager**
+
+Seed five records with IDs 1 through 5 and request pages of size two in descending order. Follow each cursor. Expect [5, 4], [3, 2] and [1], with no duplicates and no next cursor after the final page.
 
 ### Lab 18.2 — Versioning & OpenAPI Docs
 
@@ -1121,7 +1175,9 @@ app = FastAPI(
 
 **Mini-Lab:** Version the canvas API to `v2` by adding a new optional `tags` field, while keeping `v1` responses unchanged for existing clients.
 
-**→ Challenge: Version Control**
+**Local practice — Version Control**
+
+Request one record through versions 1 and 2 of the API. Compare the results. The original version should have no tags key, while the new version should return an empty list when tags are omitted.
 
 ### Lab 18.3 — Rate Limiting & Idempotency
 
@@ -1159,7 +1215,9 @@ def create_canvas(req: CanvasRequest, idempotency_key: str = Header(...)):
 
 **Mini-Lab:** Add per-user rate limiting (10 requests/minute) to canvas creation, and support an `Idempotency-Key` header so retried POSTs don't create duplicates.
 
-**→ Challenge: Rate Limiter**
+**Local practice — Rate Limiter**
+
+Use a controllable clock. Repeat one creation with the same idempotency key and verify only one row exists. Separately, send eleven distinct requests in a minute with a limit of ten. Expect HTTP 429 on the last request.
 
 ### Animlab: Public API Gateway
 
@@ -1174,7 +1232,9 @@ def list_canvases_v2(cursor: int | None = None, limit: int = 20,
     # cursor pagination logic here
 ```
 
-**→ Challenge: Public API Gateway**
+**Local practice — Public API Gateway**
+
+Test a versioned gallery route with a two-item page size. Verify a retried creation returns the same ID, paginated reads contain it once and exhausting one user's quota leaves another user's requests unaffected.
 
 ---
 
@@ -1203,7 +1263,9 @@ def ready(db: Session = Depends(get_db)):
 
 **Mini-Lab:** Add a `/ready` endpoint that checks both database and Redis connectivity, returning `503` if either dependency is down.
 
-**→ Challenge: Probe Builder**
+**Local practice — Probe Builder**
+
+Stub the database and cache checks. Expect readiness status 200 when both pass and 503 when either fails. Confirm the liveness endpoint still answers while a dependency is unavailable.
 
 ### Lab 19.2 — Metrics with Prometheus
 
@@ -1232,7 +1294,9 @@ def create_canvas(req: CanvasRequest):
 
 **Mini-Lab:** Expose request-count and latency metrics at `/metrics`, plus a custom counter for canvases created.
 
-**→ Challenge: Metrics Exporter**
+**Local practice — Metrics Exporter**
+
+Use an isolated metrics registry. Send three requests including one successful creation. Compare counter deltas before and after the run. Expect three requests, one creation and three recorded durations.
 
 ### Lab 19.3 — Distributed Tracing
 
@@ -1253,7 +1317,9 @@ def render_canvas(word: str) -> str:
 
 **Mini-Lab:** Add a trace span around the canvas render function and export spans to the console to see the timing breakdown.
 
-**→ Challenge: Trace It**
+**Local practice — Trace It**
+
+Use a console or in-memory span exporter. Run one render and inspect its trace. Check that the render span shares the request trace ID and records a start and end time.
 
 ### Animlab: Observable Canvas Service
 
@@ -1267,7 +1333,9 @@ def ready(db: Session = Depends(get_db)):
         ...
 ```
 
-**→ Challenge: Observable Service**
+**Local practice — Observable Service**
+
+Stop a simulated dependency and issue a request. Collect a failing readiness response, an increased error counter and one trace for the failure. Restore the dependency and verify readiness recovers.
 
 ---
 
@@ -1290,7 +1358,9 @@ pip freeze > requirements.txt
 
 **Mini-Lab:** Create an isolated virtual environment for the canvas project, install its dependencies, and freeze them into `requirements.txt`.
 
-**→ Challenge: Env Isolation**
+**Local practice — Env Isolation**
+
+In a new project folder, create a virtual environment. Record the Python executable path, install the example dependencies and freeze them. Recreate the environment in a second directory and run the same import checks.
 
 ### Lab 20.2 — Modern Tooling: uv, ruff, mypy
 
@@ -1318,7 +1388,9 @@ python_version = "3.12"
 
 **Mini-Lab:** Set up `ruff` and `mypy` configuration for the canvas project and fix every issue they report.
 
-**→ Challenge: Tooling Setup**
+**Local practice — Tooling Setup**
+
+Add one unused import and a mismatched return annotation to a disposable example. Run Ruff and mypy. Confirm each tool flags the relevant line, then correct the file and rerun both tools.
 
 ### Lab 20.3 — pre-commit Hooks
 
@@ -1348,7 +1420,9 @@ pre-commit run --all-files
 
 **Mini-Lab:** Add a pre-commit hook that blocks a commit if `ruff` fails or any test fails.
 
-**→ Challenge: Guard the Gate**
+**Local practice — Guard the Gate**
+
+In a scratch project, run pre-commit against a file containing a lint error, then against a failing test. Each run should exit with a nonzero status. Fix both and check that the hooks pass.
 
 ### Animlab: Developer Experience Kit
 
@@ -1360,7 +1434,9 @@ make setup
 # → creates venv, installs deps via uv, installs pre-commit hooks
 ```
 
-**→ Challenge: Developer Experience Kit**
+**Local practice — Developer Experience Kit**
+
+Start from a fresh local copy of the practice project. Run the documented setup command twice. Verify the same environment can run lint, type checks and tests after both runs. Record any missing setup step.
 
 # Unit 6 · Django Path (Ch 21–24)
 <!-- STATUS: DONE -->

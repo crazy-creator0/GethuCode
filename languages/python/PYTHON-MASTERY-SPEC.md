@@ -1,10 +1,11 @@
 # Python mastery enhancement — specification and TODO
 
 ## Baseline findings
-- Foundations: chapters 1–4C; Core includes chapters 5–12; Web starts with a chapter 12 recap and chapter 13, although roadmap descriptions currently label Core 5–11 and Web 12–24.
+- Foundations covers 1–4C. Core covers 5–12. Web starts with a Chapter 12 recap and covers 13–24.
 - Data Science chapters 25–28 are intentionally an independent branch after Foundations; do not force backend completion or renumber IDs.
-- The challenge health denylist includes Python exercises whose official solutions reportedly fail their own tests. Do not re-enable them without reproducing and correcting failures.
-- Existing test coverage includes lesson challenge references for Foundations and Data Science; extend audit to Core, Web and other relevant Python lessons.
+- The reference inventory at the start of Phase 2 contained 116 IDs, including 100 coding tasks and 16 knowledge checks. All 29 formerly disabled challenges have browser regression coverage.
+- The reader now links 49 Foundations, 27 Core, 16 Data Science, 9 Web and 3 Polyglot exercises. The visual summary is a reference. The remaining 12 are shared Python exercises in SQL, Testing, DevOps and Security. Polyglot shares three IDs with the survey.
+- Core and Web had 53 references without a corresponding exercise file. Those tasks now have local practice instructions and expected outcomes. They award no progress. Fullstack Bridge is a separate graded JavaScript exercise in Web.
 
 ## Requirements and acceptance criteria
 | ID | Requirement | Acceptance |
@@ -22,10 +23,10 @@
 ## TODO and implementation sequence
 - [x] Define scope and acceptance criteria.
 - [x] Inspect roadmap, lesson headings and challenge health list.
-- [ ] Capture baseline test results and inventory every Python challenge and lesson link.
+- [x] Capture baseline test results and inventory every Python challenge and lesson link. The baseline at 62f7275 passed 172 tests.
 - [x] Correct roadmap chapter descriptions.
 - [ ] Complete prerequisite audit.
-- [ ] Add link/ID/track regression checks; repair missing or ambiguous references.
+- [x] Add link/ID/track regression checks and repair missing or ambiguous references.
 - [x] Repair the 29 disabled Python challenges with positive and negative grader tests.
 - [x] Add ten algorithmic problem-solving lessons and challenges.
 - [ ] Verify new exercises in the browser.
@@ -39,4 +40,4 @@
 ## Verification status
 The restoration set contains 29 Python exercises. The Python browser grading workflow runs the official solutions, starter code and incorrect submissions in Chromium with Pyodide. The track tests check that all 29 IDs load through registered tracks. Check both workflows on the current PR commit before merging.
 
-The browser needs network access for Pyodide and additional packages. The deployment project inspects Dockerfile and workflow text without running a deployment. The full curriculum, prerequisites and lesson-link audit remain open.
+The browser needs network access for Pyodide and additional packages. The deployment project inspects Dockerfile and workflow text without running a deployment. The browser workflow also compares the links rendered by the lesson parser with the active track exercises. The inventory tests compare every Python JSON ID with the lesson tracks and shared practice tracks.

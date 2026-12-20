@@ -1,6 +1,38 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
+export async function verifyPythonLessons(page) {
+  const { LESSONS } = await import('../js/data/lessons.js');
+  for (const { id, path } of LESSONS.filter(lesson => lesson.id.startsWith('python-'))) {
+    const report = await page.evaluate(async ({ id, md }) => {
+      const { parseChapters } = await import('/js/render/reader.js');
+      const { trackChallenges } = await import('/js/engine/core.js');
+      const template = document.createElement('template');
+      template.innerHTML = parseChapters(md, id).map(c => c.html).join('\n');
+      const links = [...template.content.querySelectorAll('.challenge-link')].map(a => a.dataset.title);
+      return { links: links.sort(), expected: trackChallenges(id).map(c => c.title).sort() };
+    }, { id, md: readFileSync(path, 'utf8') });
+    assert.deepEqual(report.links, report.expected, id + ' rendered links');
+    console.log(id, report.links.length, 'rendered links verified');
+  }
+}
+
+async function verifyCanvasExamples(grade) {
+  // Run the Chapter 11 lesson's examples against the actual Chapter 1 renderer.
+  const renderer = JSON.parse(readFileSync('languages/python/challenges/projects/python-c1-project.json', 'utf8'));
+  const lesson = readFileSync('languages/python/lesson/lessons/core.md', 'utf8');
+  const blocks = [...lesson.matchAll(/```python\r?\n([\s\S]*?)\r?\n```/g)].map(match => match[1]);
+  const first = blocks.find(code => code.includes('def test_canvas_creates_box('));
+  const widths = blocks.find(code => code.includes('def test_canvas_width('));
+  const code = [renderer.solutionCode, first.replace('from python_c1_project import ascii_canvas', ''), widths,
+    'def check_examples():', '    test_canvas_creates_box()',
+    '    for pair in test_canvas_width.pytestmark[0].args[1]: test_canvas_width(*pair)',
+    '    return True'].join('\n\n');
+  const examples = await grade(code, { ...renderer, functionSignature: 'def check_examples():',
+    testCases: [{ input: [], expected: true }] });
+  assert.equal(examples.ok, true, JSON.stringify(examples));
+}
+
 export async function verifyProjects(grade) {
   async function verify(path, mutations) {
     const challenge = JSON.parse(readFileSync('languages/python/challenges/' + path + '.json', 'utf8'));
@@ -195,4 +227,5 @@ export async function verifyProjects(grade) {
     'wrong storage key': code.replaceAll('auth_token', 'token'),
     'missing read': code.replace("return __storage['auth_token'] || null", 'return null')
   }));
+  await verifyCanvasExamples(grade);
 }

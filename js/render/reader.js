@@ -3641,7 +3641,7 @@ function parseInline(text) {
 //
 // FIX: Detect chunks without a ## heading and treat them as preamble.
 // Prepend the preamble to the first real chapter so context isn't lost.
-function parseChapters(md, lessonId) {
+export function parseChapters(md, lessonId) {
   let rawChapters = md.split(/\n(?=## )/);
   let chapters = [];
   let quizzes = QUIZ_DATA[lessonId] || [];

@@ -65,13 +65,16 @@ describe('Python chapter demos', () => {
     expect(pyDemoFor('python-core', 'Chapter 5 — Files')).toBe(null);
   });
 
-  it.each(['foundation', 'extras'])('%s lesson links only challenges that exist', (name) => {
-    const md = fs.readFileSync('languages/python/lesson/lessons/' + name + '.md', 'utf8');
-    if (name === 'foundation') expect(md).not.toMatch(/### Animlab/);
-    const titles = [...md.matchAll(/\*\*→ Challenge: (.+?)\*\*/g)].map(m => m[1]);
-    const files = fs.readdirSync('languages/python/challenges', { recursive: true }).filter(f => f.endsWith('.json'));
-    const all = files.map(f => JSON.parse(fs.readFileSync('languages/python/challenges/' + f, 'utf8').replace(/^\uFEFF/, '')).title);
-    titles.forEach(t => expect(all).toContain(t));
+  it('links each exercise exactly once in its own Python lesson', async () => {
+    const { LESSONS } = await import('../js/data/lessons.js');
+    const { trackChallenges } = await import('../js/engine/core.js');
+    for (const id of PYTHON_SUB_TRACKS) {
+      const md = fs.readFileSync(LESSONS.find(l => l.id === id).path, 'utf8');
+      if (id === 'python-foundation') expect(md).not.toMatch(/### Animlab/);
+      const expected = trackChallenges(id).map(c => c.title);
+      expect(new Set(expected).size, id).toBe(expected.length);
+      expect([...md.matchAll(/\*\*→ Challenge: (.+?)\*\*/g)].map(m => m[1]).sort(), id).toEqual(expected.sort());
+    }
   });
 });
 
@@ -393,6 +396,18 @@ describe('Python mastery challenge fixtures', () => {
 });
 
 describe('Python challenge inventory', () => {
+  it('assigns each Python file to one lesson track or a shared Python practice track', async () => {
+    const { getLanguageChallenges, getTrackChallenges } = await import('../js/data/challengeLoader.js');
+    const lessons = PYTHON_SUB_TRACKS.flatMap(id => getLanguageChallenges(id));
+    const shared = ['sql', 'testing', 'devops', 'security'].flatMap(id => getTrackChallenges(id, 'python'));
+    const ids = [...lessons, ...shared].map(c => c.id);
+    const dir = 'languages/python/challenges/';
+    const files = fs.readdirSync(dir, { recursive: true }).filter(f => f.endsWith('.json'));
+    const expected = files.map(f => JSON.parse(fs.readFileSync(dir + f, 'utf8').replace(/^\uFEFF/, '')).id);
+    expect(ids.sort()).toEqual(expected.sort());
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
   it('preserves unique IDs and unambiguous titles within each track', () => {
     const dir = 'languages/python/challenges/';
     const all = fs.readdirSync(dir, { recursive: true }).filter(f => f.endsWith('.json'))

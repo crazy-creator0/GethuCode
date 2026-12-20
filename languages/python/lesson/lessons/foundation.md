@@ -471,6 +471,8 @@ Your job in the challenge: put this inside `def ascii_canvas(word):`, use at lea
 
 ---
 
+**→ Challenge: Chapter 1 Knowledge Check — Python Foundations**
+
 ## Chapter 2 — Control Flow: The Decision Engine
 
 > [!story] Kavi starts deciding
@@ -816,6 +818,8 @@ In the challenge, `pattern_forge(pattern, size)` picks the pattern with `if / el
 
 ---
 
+**→ Challenge: Chapter 2 Knowledge Check — Control Flow**
+
 ## Chapter 3 — Collections: Lists, Tuples, Dicts, Sets
 
 > [!story] Kavi needs more than one jar
@@ -1141,6 +1145,8 @@ In the challenge, `mosaic_builder(palette, grid)` **returns** the rows joined wi
 
 ---
 
+**→ Challenge: Chapter 3 Knowledge Check — Lists, Dicts & Sets**
+
 ## Chapter 4 — Comprehensions & Generators
 
 > [!story] Kavi gets fast
@@ -1322,6 +1328,8 @@ In the challenge, `pattern_stream(kind)` yields an endless wave, pulse or noise 
 **→ Challenge: Spot the Bug: The Lazy Generator**
 
 ---
+
+**→ Challenge: Chapter 4 Knowledge Check — Comprehensions & Generators**
 
 ## Chapter 4B — Recursion: Functions That Call Themselves
 
