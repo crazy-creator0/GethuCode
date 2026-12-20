@@ -11,7 +11,6 @@ export const DISABLED_CHALLENGES = new Set([
   'js-cw-01',
   'js-cw-02',
   // official solution fails its own tests
-  'python-c15-project',
   'python-univ-devops-02',
   'python-univ-devops-03',
   'python-univ-poly-03',
