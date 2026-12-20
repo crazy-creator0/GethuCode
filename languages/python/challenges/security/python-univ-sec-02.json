@@ -4,22 +4,92 @@
   "lang": "python",
   "type": "code",
   "difficulty": "hard",
-  "concepts": ["security", "input-validation", "sanitization"],
+  "concepts": [
+    "security",
+    "input-validation",
+    "sanitization"
+  ],
   "title": "Input Sanitizer",
-  "prompt": "Write a function `sanitize_html(text)` that strips dangerous HTML tags and attributes. Keep only safe tags: `<b>`, `<i>`, `<em>`, `<strong>`, `<p>`, `<br>`, `<ul>`, `<ol>`, `<li>`, `<code>`, `<pre>`. Strip all attributes from all tags. Remove any tag not in the safe list entirely. Return the sanitized string. Use `re.sub`.",
+  "prompt": "Implement sanitize_html(text) using html.parser.HTMLParser. For this exercise, keep only these formatting tags: b, i, em, strong, p, br, ul, ol, li, code and pre. Emit lowercase tags without attributes. Normalize <br/> to <br> and ignore closing br tags.\n\nDiscard comments and all other tags but preserve their text. Decode character references in ordinary text, then escape &, < and > with html.escape(data, quote=False). Keep quotes in text. The input examples use balanced formatting. This exercise produces a string for comparison and is not a production HTML sanitizer.",
   "functionSignature": "def sanitize_html(text: str) -> str:",
-  "starterCode": "import re\n\ndef sanitize_html(text: str) -> str:\n    # Strip dangerous tags, keep only safe ones\n    pass",
+  "starterCode": "from html import escape\nfrom html.parser import HTMLParser\n\ndef sanitize_html(text: str) -> str:\n    # Collect allowed tags and escaped text using a parser subclass.\n    pass",
   "testCases": [
-    {"input": ["Hello <b>world</b>"], "expected": "Hello <b>world</b>", "description": "keeps safe <b> tag"},
-    {"input": ["<script>alert('xss')</script>"], "expected": "alert('xss')", "description": "removes <script> entirely"},
-    {"input": ["<a href='evil.com'>click</a>"], "expected": "click", "description": "removes <a> with attribute entirely"},
-    {"input": ["<p><b>nested</b></p>"], "expected": "<p><b>nested</b></p>", "description": "keeps nested safe tags"}
+    {
+      "input": [
+        "Hello <b>world</b>"
+      ],
+      "expected": "Hello <b>world</b>",
+      "description": "keeps safe <b> tag"
+    },
+    {
+      "input": [
+        "<section>Keep me</section>"
+      ],
+      "expected": "Keep me",
+      "description": "Keep text inside an unknown element"
+    },
+    {
+      "input": [
+        "<a href='evil.com'>click</a>"
+      ],
+      "expected": "click",
+      "description": "removes <a> with attribute entirely"
+    },
+    {
+      "input": [
+        "<p><b>nested</b></p>"
+      ],
+      "expected": "<p><b>nested</b></p>",
+      "description": "keeps nested safe tags"
+    },
+    {
+      "input": [
+        "<P title=\"2 > 1\">A<br/>B</P>"
+      ],
+      "expected": "<p>A<br>B</p>",
+      "description": "Normalize case and line breaks, strip quoted attributes"
+    },
+    {
+      "input": [
+        "<ul><li class=\"first\">Tea &amp; milk</li></ul><!-- note -->"
+      ],
+      "expected": "<ul><li>Tea &amp; milk</li></ul>",
+      "description": "Keep lists and skip comments"
+    },
+    {
+      "input": [
+        "<pre><code>&lt;x&gt; &amp; y</code></pre>"
+      ],
+      "expected": "<pre><code>&lt;x&gt; &amp; y</code></pre>",
+      "description": "Preserve encoded text"
+    },
+    {
+      "input": [
+        "<ol><li><i>one</i> <em>two</em> <strong>three</strong></li></ol>"
+      ],
+      "expected": "<ol><li><i>one</i> <em>two</em> <strong>three</strong></li></ol>",
+      "description": "Keep inline formatting"
+    },
+    {
+      "input": [
+        "'A' & B"
+      ],
+      "expected": "'A' &amp; B",
+      "description": "Escape text while preserving quotes"
+    },
+    {
+      "input": [
+        ""
+      ],
+      "expected": "",
+      "description": "Empty input"
+    }
   ],
-  "solutionCode": "import re\n\ndef sanitize_html(text: str) -> str:\n    safe_tags = {'b', 'i', 'em', 'strong', 'p', 'br', 'ul', 'ol', 'li', 'code', 'pre'}\n    # Remove all attributes from any tag\n    text = re.sub(r'<\\w+[^>]*>', lambda m: m.group(0).split()[0] + '>', text)\n    # Remove entirely any tag not in safe list (including its content? No — only the tag)\n    def clean_tag(m):\n        full = m.group(0)\n        tagname = re.match(r'</?(\\w+)', full).group(1)\n        if tagname in safe_tags:\n            return full\n        return ''\n    text = re.sub(r'</?\\w+[^>]*>', clean_tag, text)\n    return text",
+  "solutionCode": "from html import escape\nfrom html.parser import HTMLParser\n\ndef sanitize_html(text: str) -> str:\n    allowed = {'b', 'i', 'em', 'strong', 'p', 'br', 'ul', 'ol', 'li', 'code', 'pre'}\n    output = []\n\n    class FormattingParser(HTMLParser):\n        def handle_starttag(self, tag, attrs):\n            if tag in allowed:\n                output.append(f\"<{tag}>\")\n\n        def handle_endtag(self, tag):\n            if tag in allowed and tag != 'br':\n                output.append(f\"</{tag}>\")\n\n        def handle_data(self, data):\n            output.append(escape(data, quote=False))\n\n    parser = FormattingParser()\n    parser.feed(text)\n    parser.close()\n    return \"\".join(output)",
   "hints": [
-    "Use re.sub with a lambda/function to decide per-match whether to keep or strip",
-    "First pass: strip attributes. Second pass: remove non-safe tags",
-    "re.match(r'</?(\\w+)', tag).group(1) extracts the tag name"
+    "Subclass HTMLParser and implement handle_starttag, handle_endtag and handle_data.",
+    "Build tags from their allowed names and ignore the attrs argument.",
+    "Escape text with quote=False. Call feed and close before joining the pieces."
   ],
-  "explanation": "Input sanitization is a defense-in-depth layer. Never rely on client-side validation alone. Strip attributes and unknown tags server-side to prevent XSS and markup injection."
+  "explanation": "The parser separates tags from text, including when a quoted attribute contains >. The callbacks emit only the named formatting tags and escape text. This small exercise covers the specified examples only."
 }

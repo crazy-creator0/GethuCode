@@ -26,7 +26,7 @@
 - [x] Correct roadmap chapter descriptions.
 - [ ] Complete prerequisite audit.
 - [ ] Add link/ID/track regression checks; repair missing or ambiguous references.
-- [ ] Repair disabled challenges in small batches with positive and negative grader tests.
+- [x] Repair the 29 disabled Python challenges with positive and negative grader tests.
 - [x] Add ten algorithmic problem-solving lessons and challenges.
 - [ ] Verify new exercises in the browser.
 - [x] Add reference semantics and profiling lessons.
@@ -37,4 +37,6 @@
 - [ ] Open review PR; merge only after maintainer approval.
 
 ## Verification status
-CI run 23 passed lint, unit tests and build for commit d622eed9. Later curriculum additions require fresh validation. Closure, decorator and CSV conversion fixes remain disabled pending browser verification. Other disabled challenges and the full lesson-link inventory remain open.
+The restoration set contains 29 Python exercises. The Python browser grading workflow runs the official solutions, starter code and incorrect submissions in Chromium with Pyodide. The track tests check that all 29 IDs load through registered tracks. Check both workflows on the current PR commit before merging.
+
+The browser needs network access for Pyodide and additional packages. The deployment project inspects Dockerfile and workflow text without running a deployment. The full curriculum, prerequisites and lesson-link audit remain open.
