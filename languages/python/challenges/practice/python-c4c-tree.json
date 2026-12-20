@@ -34,14 +34,14 @@
         2,
         3
       ],
-      "description": "Case 1"
+      "description": "two children"
     },
     {
       "input": [
         null
       ],
       "expected": [],
-      "description": "Case 2"
+      "description": "empty tree"
     },
     {
       "input": [
@@ -59,7 +59,53 @@
         4,
         5
       ],
-      "description": "Case 3"
+      "description": "right child only"
+    },
+    {
+      "input": [
+        [
+          8,
+          [
+            3,
+            null,
+            [
+              6,
+              null,
+              null
+            ]
+          ],
+          [
+            10,
+            null,
+            null
+          ]
+        ]
+      ],
+      "expected": [
+        8,
+        3,
+        6,
+        10
+      ],
+      "description": "finish the left subtree before visiting the right child"
+    },
+    {
+      "input": [
+        [
+          0,
+          [
+            0,
+            null,
+            null
+          ],
+          null
+        ]
+      ],
+      "expected": [
+        0,
+        0
+      ],
+      "description": "equal values belong to different nodes"
     }
   ],
   "hints": [

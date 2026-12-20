@@ -29,7 +29,7 @@
 - [x] Add link/ID/track regression checks and repair missing or ambiguous references.
 - [x] Repair the 29 disabled Python challenges with positive and negative grader tests.
 - [x] Add ten algorithmic problem-solving lessons and challenges.
-- [ ] Verify new exercises in the browser.
+- [x] Verify all ten new Chapter 4C algorithm exercises in Chrome with Pyodide. The 58 cases cover the official answers, with separate checks for ten starters and 22 incorrect submissions. Duplicate Order Detector also accepts a sorting solution that leaves the input unchanged. These functional tests do not measure asymptotic complexity.
 - [x] Add reference semantics and profiling lessons.
 - [ ] Complete advanced core practice audit.
 - [x] Add rolling calculations, local Excel reporting and analytics capstone.

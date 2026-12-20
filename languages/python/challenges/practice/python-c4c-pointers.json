@@ -24,7 +24,7 @@
         8
       ],
       "expected": true,
-      "description": "Case 1"
+      "description": "interior pair"
     },
     {
       "input": [
@@ -34,7 +34,7 @@
         4
       ],
       "expected": false,
-      "description": "Case 2"
+      "description": "single item"
     },
     {
       "input": [
@@ -45,7 +45,7 @@
         4
       ],
       "expected": true,
-      "description": "Case 3"
+      "description": "two equal items"
     },
     {
       "input": [
@@ -53,7 +53,34 @@
         0
       ],
       "expected": false,
-      "description": "Case 4"
+      "description": "empty list"
+    },
+    {
+      "input": [
+        [
+          1,
+          2,
+          4,
+          9
+        ],
+        8
+      ],
+      "expected": false,
+      "description": "cannot use the middle value twice"
+    },
+    {
+      "input": [
+        [
+          -7,
+          -2,
+          0,
+          5,
+          6
+        ],
+        -2
+      ],
+      "expected": true,
+      "description": "move both pointers to find a negative sum"
     }
   ],
   "hints": [

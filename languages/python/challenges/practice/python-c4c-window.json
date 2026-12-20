@@ -58,6 +58,31 @@
       ],
       "expected": 6,
       "description": "whole list"
+    },
+    {
+      "input": [
+        [
+          4,
+          -9,
+          6,
+          8
+        ],
+        2
+      ],
+      "expected": 14,
+      "description": "best window ends at the last item"
+    },
+    {
+      "input": [
+        [
+          -2,
+          8,
+          3
+        ],
+        1
+      ],
+      "expected": 8,
+      "description": "one-item windows"
     }
   ],
   "hints": [
