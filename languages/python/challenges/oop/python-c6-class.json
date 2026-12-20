@@ -12,7 +12,7 @@
   ],
   "title": "Class Architect",
   "whyMatters": "Classes are the blueprint for every object in Python. Understanding __init__, self, and __str__ is the foundation of all OOP.",
-  "prompt": "Define a class `Book` with:\n- `__init__(self, title, author, pages)` — stores all three\n- `__str__(self)` — returns `f\"'{title}' by {author} ({pages} pages)\"`\n- `is_long(self)` — returns True if pages > 300\n\nThe test creates a Book instance and calls these methods.",
+  "prompt": "Define a class `Book` with three methods.\n- `__init__(self, title, author, pages)` stores the arguments as `self.title`, `self.author` and `self.pages`. Each book must keep its own values.\n- `__str__(self)` returns a string like `'The Hobbit' by Tolkien (310 pages)`. Include the single quotes around the title.\n- `is_long(self)` returns `True` for more than 300 pages and `False` otherwise.\n\nThe grader creates multiple books and checks their attributes, string representations and Boolean results.",
   "functionSignature": "class Book:",
   "starterCode": "class Book:\n    def __init__(self, title: str, author: str, pages: int):\n        pass\n    \n    def __str__(self) -> str:\n        pass\n    \n    def is_long(self) -> bool:\n        pass",
   "testCases": [
@@ -53,6 +53,12 @@
         false
       ],
       "description": "300 pages is not long",
+      "bookMethods": true
+    },
+    {
+      "input": ["A Writer's Guide", "R. Lee", 301],
+      "expected": ["'A Writer's Guide' by R. Lee (301 pages)", true],
+      "description": "301 pages is long, and the title keeps its apostrophe",
       "bookMethods": true
     }
   ],

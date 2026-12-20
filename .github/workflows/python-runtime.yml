@@ -77,6 +77,29 @@ jobs:
               assert(negative.results.some(test => !test.pass));
             }
             console.log('Decorator Chain: official solution passed; starter and undecorated function rejected.');
+            const book = JSON.parse(readFileSync('languages/python/challenges/oop/python-c6-class.json', 'utf8'));
+            const solution = book.solutionCode;
+            const books = await grade(solution, book);
+            assert.equal(books.ok, true, JSON.stringify(books));
+            assert.equal(books.results.length, book.testCases.length);
+            assert(books.results.every(test => test.pass && !test.error));
+            for (const [code, pages] of [
+              [book.starterCode, 150],
+              [solution.replace('> 300', '>= 300'), 300],
+              [solution.replace('> 300', '> 301'), 301],
+              [solution.replace(' by ', ' from '), 310],
+              [solution.replace('self.pages = pages', 'Book.pages = pages'), 310],
+              [solution.replace('return self.pages > 300', 'return int(self.pages > 300)'), 310],
+              [solution.replace('__str__', '__repr__'), 310],
+              [solution + '\nFactory = Book\ndef Book(*args): return Factory(*args)', 310]
+            ]) {
+              const result = await grade(code, book);
+              assert.equal(result.ok, false, JSON.stringify(result));
+              assert.equal(result.results.length, book.testCases.length);
+              const index = book.testCases.findIndex(test => test.input[2] === pages);
+              assert.equal(result.results[index].pass, false, JSON.stringify(result));
+            }
+            console.log('Class Architect passed all official cases and rejected the starter and seven incorrect solutions.');
           } finally {
             await browser.close();
           }
