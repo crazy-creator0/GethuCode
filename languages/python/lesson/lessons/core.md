@@ -587,16 +587,16 @@ args = parser.parse_args()
 
 **→ Challenge: CLI Builder**
 
-### Animlab: File Explorer
+### Animlab: Directory Analyzer
 
-Build a CLI tool that explores a directory tree, analyzes CSV/JSON data files, generates a visual ASCII report, and writes the results. Uses pathlib for walking, csv/json for parsing, re for pattern matching, argparse for CLI.
+Walk a directory tree with `Path.rglob('*')`. Count files and bytes by extension, then return a dictionary with overall totals and alphabetically sorted categories. If the root contains a file named `report.json`, include its parsed contents under `report_data`.
 
 ```python
-def explore(path: str, pattern: str = "*") -> str:
-    """Walk directory, analyze files, return ASCII report"""
+def analyze_directory(root_dir: str) -> dict:
+    """Summarize the files in root_dir and its subdirectories."""
 ```
 
-**→ Challenge: File Explorer**
+**→ Challenge: Directory Analyzer**
 
 ---
 

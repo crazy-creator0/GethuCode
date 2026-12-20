@@ -303,6 +303,7 @@ describe('Python mastery challenge fixtures', () => {
     'projects/python-c8-project.json',
     'strings/python-c9-convert.json',
     'collections/python-c9-explorer.json',
+    'projects/python-c9-project.json',
   ])('keeps %s playable after browser verification', path => {
     const c = load(path);
     expect(isPlayableChallenge(c)).toBe(true);
@@ -315,6 +316,12 @@ describe('Python mastery challenge fixtures', () => {
     expect(c.testCases.every(t => t.pipelineCase)).toBe(true);
     expect(c.testCases.map(t => t.input[0])).toEqual(expect.arrayContaining([['', ''], ['abcdefghijk']]));
     expect(fs.readFileSync('languages/python/lesson/lessons/core.md', 'utf8')).toContain('**→ Challenge: ' + c.title + '**');
+  });
+  it('links the two directory exercises to distinct Chapter 9 tasks', () => {
+    const core = fs.readFileSync('languages/python/lesson/lessons/core.md', 'utf8');
+    for (const path of ['collections/python-c9-explorer.json', 'projects/python-c9-project.json']) {
+      expect(core.split('**→ Challenge: ' + load(path).title + '**')).toHaveLength(2);
+    }
   });
   it('includes isolated CSV fixtures and expected JSON content', () => {
     const c = load('strings/python-c9-convert.json');

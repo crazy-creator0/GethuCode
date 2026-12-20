@@ -5,18 +5,15 @@
   "difficulty": "hard+",
   "concepts": [
     "pathlib",
-    "csv",
     "json",
-    "re",
-    "argparse",
-    "cli",
+    "directory-traversal",
     "file-analysis"
   ],
-  "title": "File Explorer",
-  "whyMatters": "This is a real CLI tool that explores, parses, and reports on directory contents. Same architecture as tools like `tree`, `ncdu`, and `dust` — but built by you in pure Python.",
-  "prompt": "Write a function `analyze_directory(root_dir)` that:\n1. Walks the directory tree using `pathlib.Path.rglob('*')`\n2. Categorizes files by extension (e.g., .txt → 'text', .py → 'python', .json → 'json', .csv → 'csv',  .md → 'markdown', .html → 'html', others → 'other')\n3. Counts files in each category and total size in bytes\n4. Returns a dict with: `{\"total_files\": int, \"total_size\": int, \"categories\": {\"text\": {\"count\": int, \"size\": int}, ...}}`\n5. If `root_dir` contains a `report.json`, it should also parse and include its contents under `report_data`.\n\nSort categories alphabetically.",
+  "title": "Directory Analyzer",
+  "whyMatters": "Directory reports help you see which files use the most space. This project combines recursive traversal, byte counts and JSON parsing.",
+  "prompt": "Write a function `analyze_directory(root_dir)` that:\n1. Walks the directory tree using `pathlib.Path.rglob('*')`\n2. Categorizes files by extension (e.g., .txt → 'text', .py → 'python', .json → 'json', .csv → 'csv',  .md → 'markdown', .html → 'html', others → 'other')\n3. Counts files in each category and total size in bytes\n4. Returns a dict with: `{\"total_files\": int, \"total_size\": int, \"categories\": {\"text\": {\"count\": int, \"size\": int}, ...}}`\n5. If `root_dir` contains a `report.json`, it should also parse and include its contents under `report_data`.\n\nSort categories alphabetically. Match extensions case-insensitively. Count every file, including report.json, and skip directories. Only load report_data from a regular file named report.json in the root. Assume it contains valid UTF-8 JSON.",
   "functionSignature": "def analyze_directory(root_dir: str) -> dict:",
-  "starterCode": "from pathlib import Path\nimport re\n\ndef categorize(ext: str) -> str:\n    pass\n\ndef analyze_directory(root_dir: str) -> dict:\n    pass",
+  "starterCode": "from pathlib import Path\nimport json\n\ndef categorize(ext: str) -> str:\n    pass\n\ndef analyze_directory(root_dir: str) -> dict:\n    pass",
   "testCases": [
     {
       "input": [
@@ -46,7 +43,8 @@
           }
         }
       },
-      "description": "Mixed files and UTF-8 sizes"
+      "description": "Mixed files and UTF-8 sizes",
+      "sortedCategories": true
     },
     {
       "input": [
@@ -58,7 +56,8 @@
         "total_size": 0,
         "categories": {}
       },
-      "description": "Empty directory"
+      "description": "Empty directory",
+      "sortedCategories": true
     },
     {
       "input": [
@@ -80,10 +79,52 @@
           "ok": true
         }
       },
-      "description": "Read report contents"
+      "description": "Read report contents",
+      "sortedCategories": true
+    },
+    {
+      "input": [
+        "nested"
+      ],
+      "directoryFixture": {
+        "src/example.PY": "x=1",
+        "docs/help.md": "#",
+        "docs/web/index.html": "<p>",
+        "docs/report.json": "{}",
+        "LICENSE": "ok",
+        "report.json/empty.log": ""
+      },
+      "expected": {
+        "total_files": 6,
+        "total_size": 11,
+        "categories": {
+          "html": {
+            "count": 1,
+            "size": 3
+          },
+          "json": {
+            "count": 1,
+            "size": 2
+          },
+          "markdown": {
+            "count": 1,
+            "size": 1
+          },
+          "other": {
+            "count": 2,
+            "size": 2
+          },
+          "python": {
+            "count": 1,
+            "size": 3
+          }
+        }
+      },
+      "description": "Nested files, uppercase extensions and a directory named report.json",
+      "sortedCategories": true
     }
   ],
-  "solutionCode": "from pathlib import Path\nimport json\n\ndef categorize(ext: str) -> str:\n    mapping = {\n        '.txt': 'text', '.py': 'python', '.json': 'json',\n        '.csv': 'csv', '.md': 'markdown', '.html': 'html',\n    }\n    return mapping.get(ext.lower(), 'other')\n\ndef analyze_directory(root_dir: str) -> dict:\n    root = Path(root_dir)\n    categories = {}\n    total_files = 0\n    total_size = 0\n    \n    for f in root.rglob('*'):\n        if not f.is_file():\n            continue\n        total_files += 1\n        size = f.stat().st_size\n        total_size += size\n        cat = categorize(f.suffix)\n        if cat not in categories:\n            categories[cat] = {'count': 0, 'size': 0}\n        categories[cat]['count'] += 1\n        categories[cat]['size'] += size\n    \n    result = {\n        'total_files': total_files,\n        'total_size': total_size,\n        'categories': dict(sorted(categories.items()))\n    }\n    \n    report_file = root / 'report.json'\n    if report_file.exists():\n        with open(report_file) as f:\n            result['report_data'] = json.load(f)\n    \n    return result",
+  "solutionCode": "from pathlib import Path\nimport json\n\ndef categorize(ext: str) -> str:\n    mapping = {\n        '.txt': 'text', '.py': 'python', '.json': 'json',\n        '.csv': 'csv', '.md': 'markdown', '.html': 'html',\n    }\n    return mapping.get(ext.lower(), 'other')\n\ndef analyze_directory(root_dir: str) -> dict:\n    root = Path(root_dir)\n    categories = {}\n    total_files = 0\n    total_size = 0\n    \n    for f in root.rglob('*'):\n        if not f.is_file():\n            continue\n        total_files += 1\n        size = f.stat().st_size\n        total_size += size\n        cat = categorize(f.suffix)\n        if cat not in categories:\n            categories[cat] = {'count': 0, 'size': 0}\n        categories[cat]['count'] += 1\n        categories[cat]['size'] += size\n    \n    result = {\n        'total_files': total_files,\n        'total_size': total_size,\n        'categories': dict(sorted(categories.items()))\n    }\n    \n    report_file = root / 'report.json'\n    if report_file.is_file():\n        with open(report_file, encoding=\"utf-8\") as f:\n            result['report_data'] = json.load(f)\n    \n    return result",
   "hints": [
     "Use root.rglob('*') to recursively get all files and directories",
     "Check f.is_file() to skip directories",

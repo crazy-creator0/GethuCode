@@ -20,7 +20,6 @@ export const DISABLED_CHALLENGES = new Set([
   'python-c13-project',
   'python-c14-project',
   'python-c15-project',
-  'python-c9-project',
   'python-univ-devops-02',
   'python-univ-devops-03',
   'python-univ-poly-03',
