@@ -1,0 +1,76 @@
+import assert from 'node:assert/strict';
+import { Buffer } from 'node:buffer';
+import { readFileSync } from 'node:fs';
+import { preview } from 'vite';
+
+// Serve only dist, mounted under the repository path used by GitHub Pages.
+export async function verifyRelease(browser) {
+  const server = await preview({
+    base: '/GethuCode/',
+    preview: { host: '127.0.0.1', port: 4191, strictPort: true, open: false }
+  });
+  const origin = 'http://127.0.0.1:4191/GethuCode/';
+  const first = JSON.parse(readFileSync('languages/python/challenges/basics/python-c1-print.json', 'utf8'));
+  try {
+    for (const width of [1366, 390, 320]) {
+      const page = await browser.newPage({ viewport: { width, height: 800 } });
+      const errors = [];
+      page.on('pageerror', error => errors.push(error.message));
+      const menu = async () => {
+        const button = page.locator('#mobileNavBtn');
+        if (await button.isVisible()) await button.click();
+      };
+      const checkWidth = async () => {
+        const overflow = await page.locator('body, .panel, .gc-home, .py-activity, .mastery-card, .split-layout')
+          .evaluateAll(nodes => nodes.filter(n => n.scrollWidth > n.clientWidth + 1).map(n => n.className));
+        assert.deepEqual(overflow, [], `Horizontal overflow at ${width}px`);
+      };
+      await page.goto(origin);
+      await page.locator('a[href="app.html"]').first().click();
+      await page.waitForSelector('#sidebarNav', { state: 'attached' });
+      assert.equal(await page.locator('.bypass-bar, a[href*="tests/"]').count(), 0);
+      await menu();
+      await page.locator('.sidebar-section').filter({ hasText: 'Language' }).last().click();
+      await page.locator('.lang-opt').filter({ hasText: 'Python' }).click();
+      await page.locator('#langConfirmBtn').click();
+      await page.waitForSelector('.gc-home');
+      await checkWidth();
+      await menu();
+      const download = page.waitForEvent('download');
+      await page.locator('#exportProgressBtn').click();
+      const backup = JSON.parse(readFileSync(await (await download).path(), 'utf8'));
+      backup.hintsShown = { [first.id]: 1 };
+      backup.progress[first.id] = { pass: false, attempts: 1, history: [{ ok: false, ts: Date.now() }] };
+      page.once('dialog', dialog => dialog.accept());
+      await page.locator('#importFileInput').setInputFiles({
+        name: 'progress.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(backup))
+      });
+      await page.waitForSelector('.py-activity');
+      await page.reload();
+      assert.match(await page.locator('.py-activity').innerText(), /0 of 1/);
+      await checkWidth();
+      await page.locator('[data-review]').click();
+      const editor = page.locator(`#codeEditor_${first.id}`);
+      assert.equal(await editor.inputValue(), first.starterCode);
+      await checkWidth();
+      if (width === 390) {
+        await editor.fill(first.solutionCode);
+        await page.locator(`#runBtn_${first.id}`).click();
+        await page.locator('.test-summary.all-pass').waitFor({ timeout: 90000 });
+      }
+      await page.reload();
+      if (width === 390) assert.match(await page.locator('.py-activity').innerText(), /1 of 2/);
+      await page.locator('[data-track="python-foundation"]:not([data-review])').click();
+      await page.waitForSelector('.mastery-card');
+      await checkWidth();
+      await page.reload();
+      await page.locator('.gc-hero [data-lesson]').click();
+      await page.waitForSelector('.chapter-page');
+      assert.deepEqual(errors, []);
+      await page.close();
+      console.log(`Production Python smoke test passed at ${width}px`);
+    }
+  } finally {
+    await server.close();
+  }
+}

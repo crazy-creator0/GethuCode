@@ -34,8 +34,8 @@
 - [x] Complete advanced core practice audit. Browser CI checks every active Core coding exercise for an accepted solution, rejected starter and rejected incorrect submission (19 exercises at this audit). Labs 5.2 and 6.1B–6.5 cover iteration, composition, copies and measurement. The browser executes examples from these lessons and verifies the 1,000 calls in Lab 15.4. Concurrency stays in Chapter 13, packaging in 15.3 and environment tooling in Chapter 20. The copy exercise is self-checked and awards no credit.
 - [x] Add rolling calculations, local Excel reporting and analytics capstone.
 - [x] Add mastery assessments and verify progress compatibility.
-- [ ] Run full regression and browser smoke tests; document results and remaining limitations.
-- [ ] Open review PR; merge only after maintainer approval.
+- [x] Run regression and browser smoke tests and document beta limitations.
+- [x] Open draft PR #1. Merge remains a maintainer decision.
 
 ## Python mastery rubric
 
@@ -56,6 +56,14 @@ Assessment projects are optional for unlocking later lessons. Existing passes, n
 The assessment UI omits hints and reference solutions. The browser receives the exercises and stores progress locally, so these badges are for self-study and do not certify identity or independent authorship.
 
 ## Verification status
+The beta inventory contains 105 coding exercises and 16 knowledge checks. Browser CI checks every official solution and starter. Selected exercises also have incorrect submissions. Regression tests check that each quiz has one passing choice. The first full audit exposed a starter that earned credit on Token Validator. The updated fixtures include both accepted and rejected tokens.
+
+Production smoke tests mount the build at /GethuCode/ in Chromium at 1366, 390 and 320 CSS pixels. They cover language selection, backup restoration, practice history, revision links, the scorecard and the lesson reader. The 390-pixel test also grades a Python submission and reloads saved progress. These checks do not cover native mobile browsers, Docker deployment or a live Pages deployment.
+
+Practice history uses two rolling seven-day windows. Repeated submissions count individually. Only retained, timestamped attempts contribute. Importing a validated backup replaces local progress after confirmation. Export a copy before changing browsers or clearing site data.
+
+Only dist is published by Pages. Source maps and test files are excluded from the build. Exercise inputs, expected values and reference code are client-side data and can be inspected.
+
 The restoration set contains 29 Python exercises. The Python browser grading workflow runs the official solutions, starter code and incorrect submissions in Chromium with Pyodide. The track tests check that all 29 IDs load through registered tracks. Check both workflows on the current PR commit before merging.
 
 The browser needs network access for Pyodide and additional packages. The deployment project inspects Dockerfile and workflow text without running a deployment. The browser workflow also compares the links rendered by the lesson parser with the active track exercises. The inventory tests compare every Python JSON ID with the lesson tracks and shared practice tracks.

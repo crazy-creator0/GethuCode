@@ -31,6 +31,9 @@ function copyLessons() {
         copied++;
       }
       console.log('[copy-runtime-files] copied ' + copied + ' of ' + files.length + ' runtime files (lessons, sw.js, animlab)');
+      const filesToExclude = fs.readdirSync('dist', { recursive: true }).filter(file =>
+        /(^|[\\/])(__tests__|tests?)([\\/]|$)|\.map$|\.(test|spec)\.[cm]?[jt]sx?$/i.test(file));
+      if (filesToExclude.length) this.error(`Unexpected release files: ${filesToExclude.join(', ')}`);
     }
   };
 }
@@ -42,7 +45,7 @@ export default defineConfig({
   worker: { format: 'es' },
   build: {
     outDir: 'dist',
-    sourcemap: 'hidden',
+    sourcemap: false,
     minify: 'esbuild',
     target: 'es2020',
     cssCodeSplit: true,

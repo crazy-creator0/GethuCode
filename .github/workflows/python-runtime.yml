@@ -20,6 +20,19 @@ jobs:
       - run: npm ci
       - run: npm install --no-save --package-lock=false playwright@1.51.1
       - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - name: Check production Pages navigation and saved progress
+        run: |
+          node --input-type=module <<'JS'
+          import { chromium } from 'playwright';
+          import { verifyRelease } from './tests/python-release.mjs';
+          const browser = await chromium.launch({ headless: true });
+          try {
+            await verifyRelease(browser);
+          } finally {
+            await browser.close();
+          }
+          JS
       - name: Exercise the actual browser grader
         run: |
           npm run dev -- --host 127.0.0.1 --port 4173 > /tmp/gethucode-vite.log 2>&1 &
