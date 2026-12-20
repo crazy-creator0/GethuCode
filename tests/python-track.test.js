@@ -305,6 +305,7 @@ describe('Python mastery challenge fixtures', () => {
     'collections/python-c9-explorer.json',
     'projects/python-c9-project.json',
     'sql/python-c10-sqlite.json',
+    'projects/python-c10-project.json',
   ])('keeps %s playable after browser verification', path => {
     const c = load(path);
     expect(isPlayableChallenge(c)).toBe(true);

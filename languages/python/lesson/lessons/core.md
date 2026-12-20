@@ -733,26 +733,17 @@ with engine.connect() as conn:
 
 ### Animlab: Canvas Gallery DB
 
-Build a database-backed gallery for ASCII art. SQLite schema for artworks, SQLAlchemy ORM for queries, Core for a reporting endpoint, parameterized search, transaction management for batch operations.
+Create an in-memory SQLite gallery with SQLAlchemy. Define an `Artwork` model and seed three rows once. Search the title for a literal substring, ignoring case, then return the matching records in year order.
 
 ```python
-def search_gallery(keyword: str) -> list[dict]:
-    with Session(engine) as session:
-        results = session.query(Canvas).filter(Canvas.title.contains(keyword)).all()
-        return [{"id": c.id, "title": c.title} for c in results]
+def seed_gallery() -> None:
+    """Insert the initial artworks and commit the transaction."""
 
-def import_canvases_batch(items: list[tuple[str, str]]) -> None:
-    with Session(engine) as session:
-        try:
-            for title, content in items:
-                session.add(Canvas(title=title, content=content))
-            session.commit()
-        except Exception:
-            session.rollback()
-            raise
+def search_artworks(keyword: str) -> list[dict]:
+    """Return id, title, artist, year and medium for each match."""
 ```
 
-**→ Challenge: Canvas Gallery**
+**→ Challenge: Canvas Gallery DB**
 
 ### Lab 10.4 — Alembic Migrations
 
