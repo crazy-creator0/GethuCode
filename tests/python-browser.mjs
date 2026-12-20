@@ -90,7 +90,7 @@ export async function verifyProjects(grade) {
   async function verify(path, mutations, alternatives = []) {
     const challenge = JSON.parse(readFileSync('languages/python/challenges/' + path + '.json', 'utf8'));
     const { solutionCode, starterCode, testCases, title } = challenge;
-    for (const code of [solutionCode, ...alternatives]) {
+    for (const code of [solutionCode, ...alternatives.map(make => make(solutionCode))]) {
       const result = await grade(code, challenge);
       assert.equal(result.ok, true, title + ' ' + JSON.stringify(result));
       assert.equal(result.results.length, testCases.length);
@@ -113,7 +113,7 @@ export async function verifyProjects(grade) {
     'forgets zero': code.replace('seen.add(item)', 'if item: seen.add(item)'),
     'counts exactly two': 'def has_duplicate(items):\n    return any(items.count(x) == 2 for x in items)'
   }), [
-    'def has_duplicate(items):\n    ordered = sorted(items)\n    return any(a == b for a, b in zip(ordered, ordered[1:]))'
+    () => 'def has_duplicate(items):\n    ordered = sorted(items)\n    return any(a == b for a, b in zip(ordered, ordered[1:]))'
   ]);
   await verify('practice/python-c4c-twosum', code => ({
     'overwrites the earliest match': code.replace('if value not in seen:', 'if True:'),
@@ -151,6 +151,16 @@ export async function verifyProjects(grade) {
     'one extra step': code.replace('range(n)', 'range(n+1)'),
     'omits the empty climb': code.replace('return a', 'return a if n else 0')
   }));
+  await verify('projects/python-c5-project', code => ({
+    'missing wraps': code.replaceAll('    @functools.wraps(func)\n', ''),
+    'one missing metadata link': code.replace('    @functools.wraps(func)\n', ''),
+    'formatting alone': 'def base(word):\n    return f"╔═══╗\\n*** {word} ***\\n*** {word} ***\\n╚═══╝"',
+    'ignores wrapped result': code.replace('result = func(*args, **kwargs)', 'result = args[0]'),
+    'wrong order': code.replace('@double\n@emphasize', '@emphasize\n@double'),
+    'missing decorator after stacking': code + '\ndel frame'
+  }), [
+    code => code.replace('import functools', 'from functools import wraps').replaceAll('functools.wraps', 'wraps')
+  ]);
   await verify('projects/python-c8-project', code => ({
     'wrong boundary': code.replace('> 10', '>= 10'),
     'missing warnings': code.replace('logging.warning', 'logging.info'),
