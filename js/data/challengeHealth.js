@@ -15,7 +15,6 @@ export const DISABLED_CHALLENGES = new Set([
   'python-univ-devops-03',
   'python-univ-sec-01',
   'python-univ-sec-02',
-  'python-univ-test-03',
 ]);
 
 /** A code challenge is playable only if it has test cases and is not disabled. */

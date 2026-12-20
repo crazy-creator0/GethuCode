@@ -1,6 +1,6 @@
-// Run the submitted suite with pytest, then check that each test detects a broken renderer.
+// Collect real pytest cases before checking that they detect incorrect implementations.
 export const canvasHarness = String.raw`
-def _grade_canvas(job):
+def _grade_pytest(job):
     import os, pathlib, sys, tempfile, types, pytest
     def render(word):
         if not word: return ""
@@ -21,7 +21,7 @@ def _grade_canvas(job):
         sys.modules[module.__name__] = module
         os.environ["PYTEST_DISABLE_PLUGIN_AUTOLOAD"] = "1"
         with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(output), contextlib.redirect_stderr(output):
-            path = pathlib.Path(tmp) / "test_canvas.py"
+            path = pathlib.Path(tmp) / "test_submission.py"
             path.write_text(job["code"], encoding="utf-8")
             status = pytest.main(["-q", "-s", "--tb=short", "-p", "no:cacheprovider", "--import-mode=importlib", str(path)], plugins=[Collector()])
         if status or not collected:
@@ -30,12 +30,24 @@ def _grade_canvas(job):
         def detect(test, *args):
             try: test(*args)
             except AssertionError: return
-            raise AssertionError("Add assertions that catch the broken canvas")
+            raise AssertionError("Add assertions that catch the incorrect result")
         results = []
         for i, case in enumerate(job["tests"]):
             try:
-                kind = case["canvasTest"]
-                if kind == "basic":
+                kind = case.get("canvasTest")
+                if case.get("emailTest"):
+                    email, expected = case["input"]
+                    params = [item.callspec.params for item in collected
+                              if item.originalname == "test_validate_email" and hasattr(item, "callspec")]
+                    if not any(p.get("email") == email and p.get("expected") is expected for p in params):
+                        raise AssertionError("Include the required parametrized case for " + repr(email))
+                    original = suite.validate_email
+                    try:
+                        suite.validate_email = lambda value: not expected if value == email else original(value)
+                        detect(suite.test_validate_email, email, expected)
+                    finally:
+                        suite.validate_email = original
+                elif kind == "basic":
                     params = [(item.callspec.params["word"], item.callspec.params["expected_len"])
                               for item in collected if item.originalname == "test_canvas_basic"]
                     for pair in [("A", 1), ("Hi", 2), ("", 0), ("LongerWord", 10)]:

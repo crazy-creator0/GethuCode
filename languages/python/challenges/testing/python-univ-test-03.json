@@ -4,13 +4,71 @@
   "lang": "python",
   "type": "code",
   "difficulty": "hard",
-  "concepts": ["testing", "pytest", "fixtures", "parametrize"],
+  "concepts": [
+    "testing",
+    "pytest",
+    "fixtures",
+    "parametrize"
+  ],
   "title": "Parametrized Tests",
-  "prompt": "Write a parametrized test function `test_validate_email()` using `@pytest.mark.parametrize`. The function under test `validate_email(email)` returns `True` if the email contains exactly one '@' and has a non-empty local part and domain. Test these cases: 'a@b.com' → True, '' → False, 'noat' → False, '@only' → False, 'a@' → False, 'a@b@c.com' → False.",
+  "prompt": "Write a parametrized test function `test_validate_email()` using `@pytest.mark.parametrize`. The function under test `validate_email(email)` returns `True` if the email contains exactly one '@' and has a non-empty local part and domain. Test these cases: 'a@b.com' → True, '' → False, 'noat' → False, '@only' → False, 'a@' → False, 'a@b@c.com' → False. Keep the supplied function and parameter names email and expected. Use Boolean expected values and assert the result for every example.",
   "functionSignature": "def test_validate_email(email: str, expected: bool) -> None:",
   "starterCode": "import pytest\n\ndef validate_email(email: str) -> bool:\n    if not email:\n        return False\n    parts = email.split('@')\n    return len(parts) == 2 and len(parts[0]) > 0 and len(parts[1]) > 0\n\ndef test_validate_email(email, expected):\n    # Parametrize this test with pytest.mark.parametrize\n    pass",
   "testCases": [
-    {"input": [], "expected": "pass", "description": "all parametrized cases pass"}
+    {
+      "input": [
+        "a@b.com",
+        true
+      ],
+      "emailTest": true,
+      "expected": true,
+      "description": "Check \"a@b.com\" and detect a flipped Boolean"
+    },
+    {
+      "input": [
+        "",
+        false
+      ],
+      "emailTest": true,
+      "expected": true,
+      "description": "Check \"\" and detect a flipped Boolean"
+    },
+    {
+      "input": [
+        "noat",
+        false
+      ],
+      "emailTest": true,
+      "expected": true,
+      "description": "Check \"noat\" and detect a flipped Boolean"
+    },
+    {
+      "input": [
+        "@only",
+        false
+      ],
+      "emailTest": true,
+      "expected": true,
+      "description": "Check \"@only\" and detect a flipped Boolean"
+    },
+    {
+      "input": [
+        "a@",
+        false
+      ],
+      "emailTest": true,
+      "expected": true,
+      "description": "Check \"a@\" and detect a flipped Boolean"
+    },
+    {
+      "input": [
+        "a@b@c.com",
+        false
+      ],
+      "emailTest": true,
+      "expected": true,
+      "description": "Check \"a@b@c.com\" and detect a flipped Boolean"
+    }
   ],
   "solutionCode": "import pytest\n\ndef validate_email(email: str) -> bool:\n    if not email:\n        return False\n    parts = email.split('@')\n    return len(parts) == 2 and len(parts[0]) > 0 and len(parts[1]) > 0\n\n@pytest.mark.parametrize('email,expected', [\n    ('a@b.com', True),\n    ('', False),\n    ('noat', False),\n    ('@only', False),\n    ('a@', False),\n    ('a@b@c.com', False),\n])\ndef test_validate_email(email, expected):\n    assert validate_email(email) == expected",
   "hints": [

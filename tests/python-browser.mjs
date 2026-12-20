@@ -148,4 +148,10 @@ export async function verifyProjects(grade) {
     'no mock': code.replace("monkeypatch.setattr(requests, 'get', mock_get)", 'pass'),
     'only checks name': code.replace(/assert result == .+/, "assert result['name'] == 'Alice'")
   }));
+  await verify('testing/python-univ-test-03', code => ({
+    'omitted example': code.replace("('noat', False),", ''),
+    'wrong expected value': code.replace("('a@', False)", "('a@', True)"),
+    'no assertion': code.replace('assert validate_email(email) == expected', 'pass'),
+    'skipped invalid emails': code.replace('assert validate_email', 'if expected: assert validate_email')
+  }));
 }
