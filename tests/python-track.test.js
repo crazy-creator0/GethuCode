@@ -63,6 +63,15 @@ describe('Python roadmap order', () => {
 });
 
 describe('Python mastery', () => {
+  it('grades every knowledge check with exactly one passing choice', async () => {
+    const { grade, trackChallenges } = await import('../js/engine/core.js');
+    const checks = PYTHON_SUB_TRACKS.flatMap(trackChallenges).filter(c => c.type === 'mcq');
+    expect(checks).toHaveLength(16);
+    for (const check of checks) {
+      expect(check.options).toHaveLength(4);
+      expect(check.options.filter((_, optionIndex) => grade(check, { optionIndex })), check.id).toHaveLength(1);
+    }
+  });
   it('counts shared labs once, separates weekly attempts and revisits only accessible failures', async () => {
     const { languageStats, pythonActivity } = await import('../js/engine/core.js');
     const week = 604800000;
