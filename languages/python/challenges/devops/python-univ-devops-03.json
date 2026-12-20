@@ -4,18 +4,91 @@
   "lang": "python",
   "type": "code",
   "difficulty": "medium",
-  "concepts": ["devops", "logging", "structured-logs"],
-  "title": "Structured Logger",
-  "prompt": "Write a function `log_event(level, message, **extra)` that returns a JSON string. The log entry should include: \"timestamp\" (ISO 8601 UTC using datetime.utcnow()), \"level\", \"message\", \"service\" (always \"myapp\"), and any extra keyword arguments. Use `json.dumps` with `sort_keys=True`.",
-  "functionSignature": "def log_event(level: str, message: str, **extra) -> str:",
-  "starterCode": "import json\nfrom datetime import datetime\n\ndef log_event(level: str, message: str, **extra) -> str:\n    # Return a JSON log line\n    pass",
-  "testCases": [
-    {"input": ["INFO", "Server started", "port", 8080], "expected": "timestamp", "description": "returns JSON with timestamp, level, message, service, and extra fields"},
-    {"input": ["ERROR", "DB connection failed"], "expected": "timestamp", "description": "minimal log with no extras"}
+  "concepts": [
+    "devops",
+    "logging",
+    "structured-logs"
   ],
-  "solutionCode": "import json\nfrom datetime import datetime\n\ndef log_event(level: str, message: str, **extra) -> str:\n    entry = {\n        'timestamp': datetime.utcnow().isoformat() + 'Z',\n        'level': level,\n        'message': message,\n        'service': 'myapp',\n        **extra\n    }\n    return json.dumps(entry, sort_keys=True)",
+  "title": "Structured Logger",
+  "prompt": "Write a function `log_event(level, message, **extra)` that returns a JSON string. The log entry should include: \"timestamp\" (ISO 8601 UTC with an explicit Z or +00:00 offset, using datetime.now(timezone.utc)), \"level\", \"message\", \"service\" (always \"myapp\"), and any extra keyword arguments. Use `json.dumps` with `sort_keys=True`. Keep service and timestamp reserved even if extra includes those keys. Produce a single line of JSON. The grader checks the timestamp separately and compares all remaining fields.",
+  "functionSignature": "def log_event(level: str, message: str, **extra) -> str:",
+  "starterCode": "import json\nfrom datetime import datetime, timezone\n\ndef log_event(level: str, message: str, **extra) -> str:\n    # Return a JSON log line\n    pass",
+  "testCases": [
+    {
+      "input": [
+        "INFO",
+        "Server started"
+      ],
+      "logFields": {
+        "port": 8080
+      },
+      "expected": {
+        "port": 8080,
+        "level": "INFO",
+        "message": "Server started",
+        "service": "myapp"
+      },
+      "description": "INFO event with a current UTC timestamp"
+    },
+    {
+      "input": [
+        "ERROR",
+        "DB connection failed"
+      ],
+      "logFields": {},
+      "expected": {
+        "level": "ERROR",
+        "message": "DB connection failed",
+        "service": "myapp"
+      },
+      "description": "ERROR event with a current UTC timestamp"
+    },
+    {
+      "input": [
+        "DEBUG",
+        "Line 1\n\"quoted\" café"
+      ],
+      "logFields": {
+        "active": false,
+        "details": {
+          "z": 12,
+          "a": null
+        }
+      },
+      "expected": {
+        "active": false,
+        "details": {
+          "z": 12,
+          "a": null
+        },
+        "level": "DEBUG",
+        "message": "Line 1\n\"quoted\" café",
+        "service": "myapp"
+      },
+      "description": "DEBUG event with a current UTC timestamp"
+    },
+    {
+      "input": [
+        "WARNING",
+        "Reserved fields"
+      ],
+      "logFields": {
+        "service": "other",
+        "timestamp": "yesterday",
+        "request_id": "abc"
+      },
+      "expected": {
+        "service": "myapp",
+        "request_id": "abc",
+        "level": "WARNING",
+        "message": "Reserved fields"
+      },
+      "description": "WARNING event with a current UTC timestamp"
+    }
+  ],
+  "solutionCode": "import json\nfrom datetime import datetime, timezone\n\ndef log_event(level: str, message: str, **extra) -> str:\n    entry = {\n        **extra,\n        'timestamp': datetime.now(timezone.utc).isoformat(),\n        'level': level,\n        'message': message,\n        'service': 'myapp',\n    }\n    return json.dumps(entry, sort_keys=True)",
   "hints": [
-    "datetime.utcnow().isoformat() gives ISO 8601 format",
+    "datetime.now(timezone.utc).isoformat() includes the UTC offset.",
     "The **extra dict unpacking merges keyword arguments into the log entry",
     "json.dumps with sort_keys=True produces consistent, diffable output"
   ],

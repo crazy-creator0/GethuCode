@@ -321,6 +321,7 @@ describe('Python mastery challenge fixtures', () => {
     'testing/python-univ-test-02.json',
     'testing/python-univ-test-03.json',
     'devops/python-univ-devops-02.json',
+    'devops/python-univ-devops-03.json',
   ])('keeps %s playable after browser verification', path => {
     const c = load(path);
     expect(isPlayableChallenge(c)).toBe(true);

@@ -160,4 +160,11 @@ export async function verifyProjects(grade) {
     'truthy false string': code.replace("debug_str == 'true'", "bool(debug_str)"),
     'unknown environment accepted': code.replace("if env not in", "if False and env not in")
   }));
+  await verify('devops/python-univ-devops-03', code => ({
+    'old timestamp': code.replace('datetime.now(timezone.utc).isoformat()', "'2000-01-01T00:00:00Z'"),
+    'no timezone': code.replace('datetime.now(timezone.utc)', 'datetime.now()'),
+    'unsorted': code.replace('sort_keys=True', 'sort_keys=False'),
+    'lost extras': code.replace('**extra,', ''),
+    'wrong service': code.replace("'myapp'", "'other'")
+  }));
 }
