@@ -8,13 +8,66 @@ export async function verifyPythonLessons(page) {
       const { parseChapters } = await import('/js/render/reader.js');
       const { trackChallenges } = await import('/js/engine/core.js');
       const template = document.createElement('template');
-      template.innerHTML = parseChapters(md, id).map(c => c.html).join('\n');
+      const chapters = parseChapters(md, id);
+      const counts = { 'python-foundation': 6, 'python-core': 8, 'python-web': 14, 'python-extras': 4, 'python-summarizer': 1 };
+      if (counts[id] && chapters.length !== counts[id]) throw Error(id + ' chapter count ' + chapters.length);
+      template.innerHTML = chapters.map(c => c.html).join('\n');
       const links = [...template.content.querySelectorAll('.challenge-link')].map(a => a.dataset.title);
-      return { links: links.sort(), expected: trackChallenges(id).map(c => c.title).sort() };
+      return { links, expected: trackChallenges(id).map(c => c.title) };
     }, { id, md: readFileSync(path, 'utf8') });
     assert.deepEqual(report.links, report.expected, id + ' rendered links');
     console.log(id, report.links.length, 'rendered links verified');
   }
+
+  // Exercise the real map and last-chapter controls with temporary in-memory progress.
+  const navigation = await page.evaluate(async () => {
+    const { renderPanel } = await import('/js/render/panel.js');
+    const { STATE } = await import('/js/engine/app-context.js');
+    const { VIEW } = await import('/js/engine/view-state.js');
+    const { trackChallenges } = await import('/js/engine/core.js');
+    const saved = { langPref: STATE.langPref, progress: STATE.progress };
+    const view = { ...VIEW };
+    const pass = id => trackChallenges(id).forEach(c => { STATE.progress[c.id] = { pass: true }; });
+    const footer = async id => {
+      VIEW.lessonId = id;
+      VIEW.chapterIdx = 999;
+      const panel = renderPanel();
+      for (let i = 0; i < 100 && !panel.querySelector('.chapter-done-label'); i++) {
+        if (panel.querySelector('.reader-error, .locked-state')) break;
+        await new Promise(resolve => setTimeout(resolve, 30));
+      }
+      if (!panel.querySelector('.chapter-done-label')) throw Error(id + ' ' + panel.textContent.slice(-350));
+      return [...panel.querySelectorAll('.chapter-nav-btn')].map(b => b.textContent)
+        .filter(label => label.startsWith('Next:') || label.includes('Challenges') || label === 'Python map');
+    };
+    try {
+      Object.assign(STATE, { langPref: 'python', progress: {} });
+      Object.assign(VIEW, { trackId: null, lessonId: 'python-web', showingPlayground: false });
+      const locked = !!renderPanel().querySelector('.locked-state');
+      pass('python-foundation');
+      const foundation = await footer('python-foundation');
+      const data = await footer('python-extras');
+      pass('python-core');
+      const core = await footer('python-core');
+      pass('python-web');
+      pass('python-polyglot');
+      pass('python-extras');
+      const reference = await footer('python-summarizer');
+      VIEW.lessonId = null;
+      return { locked, foundation, data, core, reference, title: renderPanel().querySelector('.gc-hero-title').textContent };
+    } finally {
+      Object.assign(STATE, saved);
+      Object.assign(VIEW, view);
+    }
+  });
+  const practice = '🏋️ Start Challenges';
+  const map = 'Python map';
+  const data = 'Next: Data Science →';
+  const core = 'Next: Core →';
+  assert.deepEqual(navigation, {
+    locked: true, foundation: [practice, core, data, map], data: [practice, core, map],
+    core: [practice, 'Next: Web & APIs →', data, map], reference: [map], title: 'Python map complete'
+  });
 }
 
 async function verifyCanvasExamples(grade) {

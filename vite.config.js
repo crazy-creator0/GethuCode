@@ -1,3 +1,4 @@
+import { pythonLessonOrder } from './pythonLessonOrder.js';
 import { defineConfig } from 'vite';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -36,7 +37,7 @@ function copyLessons() {
 
 export default defineConfig({
   base: './',
-  plugins: [copyLessons()],
+  plugins: [copyLessons(), pythonLessonOrder()],
   // The TypeScript checker worker loads lib files on demand, which needs ES module workers.
   worker: { format: 'es' },
   build: {

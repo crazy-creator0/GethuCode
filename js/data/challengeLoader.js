@@ -1,3 +1,4 @@
+import lessonOrder from 'virtual:python-lesson-order';
 import { isPlayableChallenge } from './challengeHealth.js';
 
 const challengeFiles = import.meta.glob('../../languages/*/challenges/**/*.json', { eager: true, import: 'default' });
@@ -31,26 +32,19 @@ function ensureLoaded() {
       loadedChallenges.push(data);
     }
   });
-  // Python challenges follow the lesson order: chapter number, then the lab's topic order.
-  // Only those items are reordered, inside the slots they already occupy.
-  const TOPIC_ORDER = ['print', 'vars', 'types', 'math', 'string', 'functions', 'input'];
-  const key = function (c) {
-    const m = /^python-(?:kc-)?c(\d+)([bc])?(?:-(.*))?$/.exec(c.id);
-    if (!m) return null;
-    const rest = m[3] || '';
-    const sub = m[2] === 'b' ? 300 : m[2] === 'c' ? 600 : 0;
-    let t = TOPIC_ORDER.findIndex(function (w) { return rest.indexOf(w) === 0; });
-    if (t === -1) t = 50;
-    if (rest.indexOf('project') === 0) t = 90;
-    if (c.id.indexOf('python-kc-') === 0) t = 95;
-    if (rest.indexOf('bug') === 0) t = 80;
-    return Number(m[1]) * 1000 + sub + t;
-  };
-  const slots = [];
-  const items = [];
-  loadedChallenges.forEach(function (c, i) { const k = key(c); if (k !== null) { slots.push(i); items.push({ c: c, k: k, i: i }); } });
-  items.sort(function (a, b) { return a.k - b.k || a.i - b.i; });
-  slots.forEach(function (slot, j) { loadedChallenges[slot] = items[j].c; });
+  // Reorder only the slots for each Python lesson. Keep shared tracks and
+  // unrelated languages in their original positions. Unlinked items sort last.
+  for (const [id, titles] of Object.entries(lessonOrder)) {
+    const track = id === 'python-polyglot' ? 'polyglot-survey' : resolveTrackId(id);
+    const rank = new Map(titles.map((title, i) => [title, i]));
+    const slots = [];
+    loadedChallenges.forEach((c, i) => {
+      if (c.track === track && c.id.startsWith('python-')) slots.push(i);
+    });
+    const items = slots.map(i => loadedChallenges[i]);
+    items.sort((a, b) => (rank.get(a.title) ?? titles.length) - (rank.get(b.title) ?? titles.length));
+    slots.forEach((slot, i) => { loadedChallenges[slot] = items[i]; });
+  }
 }
 
 export function getLanguageChallenges(langId) {

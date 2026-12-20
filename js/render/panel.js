@@ -5,7 +5,7 @@ import { VIEW } from '../engine/view-state.js';
 import { STATE } from '../engine/app-context.js';
 import { saveProgress } from '../engine/state.js';
 import { isChallengePassed, trackStats, isCapstoneUnlocked,
-         trackChallenges, isUnlocked, getNextTracks,
+         trackChallenges, isUnlocked, getNextTracks, nextPythonTracks, trackDependencies,
          scheduleKnowledgeCheck, getKnowledgeCheckStats, isKnowledgeCheckComplete } from '../engine/core.js';
 import { renderCapstone } from './capstone.js';
 import { renderLesson, buildPythonPreview } from './reader.js';
@@ -33,14 +33,14 @@ function renderPythonHome(){
   const div = document.createElement('div');
   div.className = 'gc-home';
   const ids = PYTHON_SUB_TRACKS.filter(function(id){ return PY_MAP_TEXT[id] && TRACKS.some(function(t){ return t.id === id; }); });
-  let current = null;
+  const [current] = nextPythonTracks(STATE);
   const rows = ids.map(function(id, i){
     const t = TRACKS.find(function(x){ return x.id === id; });
     const st = trackStats(STATE, id);
     const open = isUnlocked(STATE, id);
     const done = st.total > 0 && st.passed === st.total;
     let state = done ? 'done' : (open ? 'open' : 'locked');
-    if (!current && !done && open) { current = t; state = 'now'; }
+    if (current === t) state = 'now';
     const name = t.name.replace(/^Python:\s*/, '');
     const tag = state === 'now' ? 'You are here' : state === 'done' ? 'Done' : state === 'open' ? 'Open' : 'Locked';
     const mark = state === 'done' ? '✓' : String(i + 1);
@@ -59,30 +59,31 @@ function renderPythonHome(){
         '</div>' +
       '</div></li>';
   }).join('');
-  const cur = current || TRACKS.find(function(x){ return x.id === ids[0]; });
-  const cs = trackStats(STATE, cur.id);
+  const cs = current && trackStats(STATE, current.id);
+  const tried = ids.flatMap(trackChallenges).filter(c => STATE.progress[c.id]).length;
   div.innerHTML =
     '<section class="gc-hero">' +
       '<div class="gc-hero-main">' +
-        '<div class="gc-kicker">Vanakkam! Pick up where you left off</div>' +
-        '<h1 class="gc-hero-title">' + escHtml(cur.name.replace(/^Python:\s*/, 'Python ')) + '</h1>' +
+        (current ? '<div class="gc-kicker">Vanakkam! Pick up where you left off</div>' +
+        '<h1 class="gc-hero-title">' + escHtml(current.name.replace(/^Python:\s*/, 'Python ')) + '</h1>' +
         '<div class="gc-hero-sub">' + cs.passed + ' of ' + cs.total + ' challenges done · read a little, run the code, then try a challenge</div>' +
         '<div class="gc-bar"><div style="width:' + cs.pct + '%"></div></div>' +
-        '<button class="gc-btn gc-btn-run" data-lesson="' + cur.id + '">Continue →</button>' +
+        '<button class="gc-btn gc-btn-run" data-lesson="' + current.id + '">Continue →</button>' :
+          '<h1 class="gc-hero-title">Python map complete</h1><div class="gc-hero-sub">Review any chapter below or explore the shared labs in the sidebar.</div>') +
       '</div>' +
       '<div class="gc-hero-side">' +
-        '<div class="gc-stat"><b>' + Object.keys(STATE.progress || {}).length + '</b><span>challenges tried</span></div>' +
-        '<div class="gc-tipcard"><b>How it works</b><span>Each lesson tells a short story, every code box has a ▶ Run button that shows your code running line by line, and each lab ends with a challenge.</span></div>' +
+        '<div class="gc-stat"><b>' + tried + '</b><span>challenges tried</span></div>' +
+        '<div class="gc-tipcard"><b>How it works</b><span>Read a chapter, run its examples and try the linked challenges. Local practice is self-checked.</span></div>' +
       '</div>' +
     '</section>' +
     '<section class="gc-map" aria-label="Your Python map">' +
-      '<h2 class="gc-h2">Your Python map <span>From your first print() to working 2x faster with AI</span></h2>' +
+      '<h2 class="gc-h2">Your Python map <span>Foundations opens both Core and Data Science. Core leads to Web &amp; APIs, then Polyglot.</span></h2>' +
       '<ol class="gc-stages">' + rows +
-        '<li class="gc-stage gc-locked"><span class="gc-dot" aria-hidden="true">★</span><div class="gc-stage-card"><div class="gc-stage-main"><div class="gc-stage-top"><span class="gc-stage-name">Work 2x with AI</span><span class="gc-tag">Final stage</span></div><div class="gc-stage-desc">Use AI as a helper you can judge, check and fix. The skill AI cannot replace.</div></div></div></li>' +
       '</ol>' +
+      '<button class="gc-btn gc-btn-ghost" data-lesson="python-summarizer">Open visual reference</button>' +
     '</section>';
   setTimeout(function(){
-    div.querySelectorAll('[data-lesson]').forEach(function(b){ b.onclick = function(){ VIEW.lessonId = b.dataset.lesson; VIEW.trackId = null; VIEW.challengeId = null; renderApp(); }; });
+    div.querySelectorAll('[data-lesson]').forEach(function(b){ b.onclick = function(){ VIEW.lessonId = b.dataset.lesson; VIEW.chapterIdx = null; VIEW.trackId = null; VIEW.challengeId = null; renderApp(); }; });
     div.querySelectorAll('[data-track]').forEach(function(b){ b.onclick = function(){ VIEW.trackId = b.dataset.track; VIEW.lessonId = null; VIEW.challengeId = null; renderApp(); }; });
   }, 0);
   return div;
@@ -196,7 +197,9 @@ function renderEmptyState(){
 function renderLockedState(track){
   const lsDiv = document.createElement('div');
   lsDiv.className = 'locked-state';
-  const depNames = track.deps.map(function(id){ const t = TRACKS.find(function(x){return x.id===id;}); return t ? t.name : id; }).join(', ');
+  const name = id => TRACKS.find(t => t.id === id)?.name || id;
+  const depNames = trackDependencies(STATE, track).map(dep =>
+    Array.isArray(dep) ? dep.map(name).join(' or ') : name(dep)).join(', ');
   lsDiv.innerHTML = '<div class="glyph">🔒</div><div>' + escHtml(track.name) + ' unlocks after you complete: ' + escHtml(depNames) + '</div>';
   return lsDiv;
 }
@@ -647,7 +650,9 @@ export function renderPanel(){
   if (VIEW.lessonId){
     panel.style.padding = '0';
     panel.style.overflowY = 'auto';
-    panel.appendChild(renderLesson(VIEW.lessonId));
+    const lessonTrack = TRACKS.find(t => t.parent === 'python' && t.id === VIEW.lessonId);
+    panel.appendChild(lessonTrack && !isUnlocked(STATE, lessonTrack.id)
+      ? renderLockedState(lessonTrack) : renderLesson(VIEW.lessonId));
     return panel;
   }
 

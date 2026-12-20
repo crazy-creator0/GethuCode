@@ -95,17 +95,41 @@ function guard(id, fn) {
   try { return fn(); } finally { _seen.delete(id); }
 }
 
+// A Python learner can reach the shared labs without taking the frontend exam.
+// Retain the existing route for learners who already completed it.
+export function trackDependencies(state, track) {
+  if (state.langPref === 'python') {
+    if (track.id === 'sql') return [['foundation-exam', 'python-core']];
+    if (track.id === 'polyglot-survey') return [['foundation-exam', 'python-web']];
+  }
+  return track.deps;
+}
+
+// Direct continuations first in the reader. On the map, prefer unfinished work
+// with saved attempts, then the backend sequence. Data Science stays independent.
+export function nextPythonTracks(state, fromId) {
+  const rank = t => {
+    if (fromId && t.deps.includes(fromId)) return 0;
+    if (trackChallenges(t.id).some(c => state.progress[c.id])) return 1;
+    return t.id === 'python-extras' ? 3 : 2;
+  };
+  return TRACKS.filter(t => t.parent === 'python' && t.id !== fromId &&
+    trackChallenges(t.id).length && isUnlocked(state, t.id) && !isTrackComplete(state, t.id))
+    .sort((a, b) => rank(a) - rank(b));
+}
+
 /** Returns true if the given track is unlocked in state. */
 export function isUnlocked(state, trackId) {
   if (BYPASS) return true;
   const track = TRACKS.find(t => t.id === trackId);
   if (!track) return false;
-  if (track.deps.length === 0) return true;
+  const deps = trackDependencies(state, track);
+  if (deps.length === 0) return true;
   // A track with no exercises can never be "complete", so it must not block the path:
   // it counts as passed once the learner can reach it.
   // Optional "mastery" projects and capstones don't gate the next track.
   const passed = d => isTrackCoreComplete(state, d) || (trackChallenges(d).length === 0 && guard(d, () => isUnlocked(state, d)));
-  return track.deps.every(dep => Array.isArray(dep) ? dep.some(passed) : passed(dep));
+  return deps.every(dep => Array.isArray(dep) ? dep.some(passed) : passed(dep));
 }
 
 /** Returns true if the capstone track is unlocked (all 4 core tracks complete). */
@@ -461,14 +485,14 @@ export function getLockedAchievements(state) {
 
 // ===== PREREQUISITE / SKILL TREE =====
 /** Get the prerequisite chain (ordered list of challenge IDs) for a given challenge in a track. */
-export function getPrerequisiteChain(trackId) {
+export function getPrerequisiteChain(trackId, state = STATE) {
   const track = TRACKS.find(t => t.id === trackId);
   if (!track) return [];
   const chain = [];
   function walk(t) {
     if (chain.indexOf(t.id) !== -1) return;
     chain.unshift(t.id);
-    t.deps.forEach(dep => {
+    trackDependencies(state, t).forEach(dep => {
       const depIds = Array.isArray(dep) ? dep : [dep];
       depIds.forEach(d => {
         const depTrack = TRACKS.find(x => x.id === d);
@@ -482,6 +506,7 @@ export function getPrerequisiteChain(trackId) {
 
 /** Return the next tracks available after completing current state. */
 export function getNextTracks(state) {
+  if (state.langPref === 'python') return nextPythonTracks(state);
   const langId = state.langPref || 'js';
   const ADVANCED_COMMON = ['polyglot-survey', 'sql', 'testing', 'devops', 'security'];
   const langTrack = langId === 'js' ? 'node' : langId;

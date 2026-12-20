@@ -7,7 +7,7 @@ import { CHALLENGES } from '../data/challenges.js';
 import { getAllChallenges, resolveTrackId } from '../data/challengeLoader.js';
 import { exerciseCardHtml } from './exercise.js';
 import { TRACKS } from '../data/constants.js';
-import { isChallengePassed, isUnlocked, isTrackComplete, trackChallenges } from '../engine/core.js';
+import { nextPythonTracks, isChallengePassed, isUnlocked, isTrackComplete, trackChallenges } from '../engine/core.js';
 import { saveProgress } from '../engine/state.js';
 import { tracePython } from '../engine/executor.js';
 import { pyVizDoc, pyVizPlaceholderDoc } from './pyviz.js';
@@ -4103,7 +4103,17 @@ function renderChapterPage(chapter, chapters, lesson, nextLesson, goToChapter) {
   // ── Chapter content (HTML parsed from markdown) ──────────
   let contentDiv = document.createElement('div');
   contentDiv.className = 'chapter-content-inner';
-  contentDiv.innerHTML = chapter.html; // already safe — came through our markdown parser
+  if (lesson.id === 'python-summarizer') {
+    // The standalone reference defines global styles for body, .sidebar and nav.
+    const frame = document.createElement('iframe');
+    frame.title = lesson.name;
+    frame.setAttribute('sandbox', '');
+    frame.style.cssText = 'width:100%;height:75vh;border:0';
+    frame.srcdoc = '<!doctype html><meta charset="utf-8">' + chapter.html;
+    contentDiv.appendChild(frame);
+  } else {
+    contentDiv.innerHTML = chapter.html;
+  }
   // Highlight animlab / synthesis project sections
   if (chapter.hasAnimlab) {
     contentDiv.querySelectorAll('.section-heading').forEach(function (h3) {
@@ -4253,31 +4263,33 @@ function renderChapterPage(chapter, chapters, lesson, nextLesson, goToChapter) {
     // Last chapter — show lesson completion options
     let doneLabel = document.createElement('div');
     doneLabel.className = 'chapter-done-label';
-    doneLabel.innerHTML = '🎓 <strong>You\'ve completed all chapters!</strong>';
+    if (isPyLesson) doneLabel.textContent = 'End of ' + lesson.name;
+    else doneLabel.innerHTML = '🎓 <strong>You\'ve completed all chapters!</strong>';
     navRow.appendChild(doneLabel);
 
-    // Option 1: Start the challenge track for this lesson
-    let challengeBtn = document.createElement('button');
-    challengeBtn.className = 'btn primary chapter-nav-btn';
-    challengeBtn.innerHTML = '🏋️ Start Challenges';
-    challengeBtn.onclick = function () {
-      VIEW.trackId = lesson.id; // set the active challenge track
-      VIEW.lessonId = null;      // exit lesson reader mode
-      renderApp();
-    };
-    navRow.appendChild(challengeBtn);
-
-    // Option 2: Continue to the next lesson in the curriculum
-    if (nextLesson) {
-      let nextLessonBtn = document.createElement('button');
-      nextLessonBtn.className = 'btn outline chapter-nav-btn';
-      nextLessonBtn.innerHTML = 'Next: ' + escHtml(nextLesson.name) + ' →';
-      nextLessonBtn.onclick = function () {
-        VIEW.lessonId = nextLesson.id; // navigate to next lesson
-        VIEW.trackId = null;
+    function addDestination(label, lessonId, trackId, primary = false) {
+      const button = document.createElement('button');
+      button.className = 'btn chapter-nav-btn ' + (primary ? 'primary' : 'outline');
+      button.textContent = label;
+      button.onclick = function () {
+        VIEW.lessonId = lessonId;
+        VIEW.trackId = trackId;
+        VIEW.chapterIdx = null;
+        VIEW.challengeId = null;
         renderApp();
       };
-      navRow.appendChild(nextLessonBtn);
+      navRow.appendChild(button);
+    }
+    if (!isPyLesson || trackChallenges(lesson.id).length) {
+      addDestination('🏋️ Start Challenges', null, lesson.id, true);
+    }
+    if (isPyLesson) {
+      for (const track of nextPythonTracks(STATE, lesson.id)) {
+        addDestination('Next: ' + track.name.replace(/^Python: /, '') + ' →', track.id, null);
+      }
+      addDestination('Python map', null, null);
+    } else if (nextLesson) {
+      addDestination('Next: ' + nextLesson.name + ' →', nextLesson.id, null);
     }
   }
 
