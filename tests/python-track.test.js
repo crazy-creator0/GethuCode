@@ -299,7 +299,12 @@ describe('Python mastery challenge fixtures', () => {
     const core = fs.readFileSync('languages/python/lesson/lessons/core.md', 'utf8');
     expect(core.split('**→ Challenge: ' + c.title + '**')).toHaveLength(2);
   });
-  it.each([
+  const restored = [
+    'functions/python-c5-closure.json',
+    'functions/python-c5-decorator.json',
+    'oop/python-c6-class.json',
+    'projects/python-c6-project.json',
+    'projects/python-c7-project.json',
     'projects/python-c8-project.json',
     'strings/python-c9-convert.json',
     'collections/python-c9-explorer.json',
@@ -323,12 +328,26 @@ describe('Python mastery challenge fixtures', () => {
     'devops/python-univ-devops-02.json',
     'devops/python-univ-devops-03.json',
     'security/python-univ-sec-01.json',
-  ])('keeps %s playable after browser verification', path => {
+    'security/python-univ-sec-02.json',
+  ];
+  it('loads all 29 restored Python exercises through active tracks', async () => {
+    const { getLanguageChallenges, resolveTrackId } = await import('../js/data/challengeLoader.js');
+    expect(new Set(restored.map(path => load(path).id)).size).toBe(29);
+    for (const path of restored) {
+      const c = load(path);
+      const track = TRACKS.find(t => resolveTrackId(t.id) === c.track);
+      expect(track, c.id).toBeDefined();
+      expect(getLanguageChallenges(track.id).filter(item => item.id === c.id), c.id).toHaveLength(1);
+    }
+  });
+  it.each(restored)('keeps %s playable after browser verification', path => {
     const c = load(path);
     expect(isPlayableChallenge(c)).toBe(true);
     expect(c.testCases.length).toBeGreaterThanOrEqual(3);
     expect(c.solutionCode).not.toEqual(c.starterCode);
-    expect(fs.readFileSync('tests/python-browser.mjs', 'utf8')).toContain(path.replace(/\.json$/, ''));
+    const browserChecks = ['tests/python-browser.mjs', '.github/workflows/python-runtime.yml']
+      .map(file => fs.readFileSync(file, 'utf8')).join('\n');
+    expect(browserChecks).toContain(path.replace(/\.json$/, ''));
   });
   it('checks every pipeline case including isolated overflow and repeated failures', () => {
     const c = load('projects/python-c8-project.json');

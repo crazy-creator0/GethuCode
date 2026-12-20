@@ -1,17 +1,11 @@
 /**
- * Challenges hidden from learners because their official solution does not pass
- * their own tests (wrong expected values, tests that need packages the browser
- * can't load, or tests that call the wrong function). Found on 2026-12-18 by running
- * every solutionCode through the real grader (Pyodide for Python).
- *
- * To bring one back: fix its JSON so its solutionCode passes, then remove its id here.
+ * Hidden challenges. Document the reason next to each entry.
+ * Verify the solution, starter and negative cases in the real runtime before restoring a broken exercise.
  */
 export const DISABLED_CHALLENGES = new Set([
   // exact duplicates of js-code-01 / js-code-02 (same title, same task) in JavaScript Core
   'js-cw-01',
   'js-cw-02',
-  // official solution fails its own tests
-  'python-univ-sec-02',
 ]);
 
 /** A code challenge is playable only if it has test cases and is not disabled. */

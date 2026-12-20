@@ -173,4 +173,11 @@ export async function verifyProjects(grade) {
     'wrong bound value': code.replace('(username,)', '("river",)'),
     'no lookup': code.replace('cursor.execute', 'return None\n    cursor.execute')
   }));
+  await verify('security/python-univ-sec-02', code => ({
+    'no escaping': code.replace('escape(data, quote=False)', 'data'),
+    'extra closing br': code.replace(" and tag != 'br'", ''),
+    'unknown elements': code.replace('if tag in allowed:', 'if True:'),
+    'lost attributes handling': code.replace('output.append(f"<{tag}>")', 'output.append(self.get_starttag_text())'),
+    'no end tags': code.replace('output.append(f"</{tag}>")', 'pass')
+  }));
 }
