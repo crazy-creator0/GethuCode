@@ -1246,6 +1246,19 @@ export function executeChallenge(challenge, userCode){
   if (challenge.type !== 'code'){
     return Promise.resolve({ ok: false, results: [] });
   }
+  if (challenge.id === 'python-c16-bridge') {
+    // Evaluate all five helpers together so lexical declarations and the shared store survive between cases.
+    const adapter = `
+function __runBridgeCase(name, ...args) {
+  if (name === 'storeToken') {
+    storeToken(...args);
+    return [__storage.auth_token, getStoredToken()];
+  }
+  return ({ createAuthHeader, handleResponse, buildConfig, getStoredToken })[name](...args);
+}`;
+    const cases = challenge.testCases.map(tc => ({ ...tc, input: [tc.entryPoint, ...tc.input] }));
+    return executeCode(userCode + '\n' + adapter, cases, '__runBridgeCase');
+  }
   return executeCode(userCode, challenge.testCases, extractFuncName(challenge.functionSignature));
 }
 

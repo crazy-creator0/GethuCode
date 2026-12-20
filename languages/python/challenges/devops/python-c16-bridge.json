@@ -14,7 +14,7 @@
   ],
   "title": "Fullstack Bridge",
   "whyMatters": "The bridge between frontend and backend is where production apps live or die. Token management, CORS headers, error propagation, and auth flow are the top reasons fullstack features break in code review.",
-  "prompt": "Implement the fullstack bridge functions:\n\n1. `createAuthHeader(token)` \u2014 returns object with `Authorization` header or empty object\n2. `handleResponse(statusCode)` \u2014 returns `{ok: true, data: \"success\"}` on 200, `{ok: false, error: <message>}` on failure (401 \u2192 'Unauthorized', 404 \u2192 'Not found', else \u2192 'Request failed')\n3. `buildConfig(method, body, token)` \u2014 returns a config object with method, headers (Content-Type + auth if token), and JSON-stringified body (skip body for GET/HEAD)\n4. `getStoredToken()` \u2014 reads 'auth_token' from `__storage`, returns null if missing\n5. `storeToken(token)` \u2014 writes to `__storage` under 'auth_token' key\n\nAll functions must be pure \u2014 no side effects beyond the explicit `__storage` access.",
+  "prompt": "Write the browser side of the Python API exercise in JavaScript. Use the supplied in-memory `__storage` object and fictional tokens only.\n\n1. `createAuthHeader(token)` — returns object with `Authorization` header or empty object\n2. `handleResponse(statusCode)` — returns `{ok: true, data: \"success\"}` on 200, `{ok: false, error: <message>}` on failure (401 → 'Unauthorized', 404 → 'Not found', else → 'Request failed')\n3. `buildConfig(method, body, token)` — returns a config object with method, headers (Content-Type + auth if token), and JSON-stringified body (omit the body for GET, HEAD, null or undefined. Serialize other values including false and 0)\n4. `getStoredToken()` — reads 'auth_token' from `__storage`, returns null if missing\n5. `storeToken(token)` — writes to `__storage` under 'auth_token' key\n\nAll functions must be pure — no side effects beyond the explicit `__storage` access.",
   "functionSignature": "function createAuthHeader(token)\nfunction handleResponse(statusCode)\nfunction buildConfig(method, body, token)\nfunction getStoredToken()\nfunction storeToken(token)",
   "starterCode": "var __storage = {};\n\nfunction createAuthHeader(token) {\n}\n\nfunction handleResponse(statusCode) {\n}\n\nfunction buildConfig(method, body, token) {\n}\n\nfunction getStoredToken() {\n}\n\nfunction storeToken(token) {\n}",
   "testCases": [
@@ -25,21 +25,24 @@
       "expected": {
         "Authorization": "Bearer eyJhbGciOiJIUzI1NiJ9.dGVzdA"
       },
-      "description": "createAuthHeader with token"
+      "description": "createAuthHeader with token",
+      "entryPoint": "createAuthHeader"
     },
     {
       "input": [
         null
       ],
       "expected": {},
-      "description": "createAuthHeader with null token returns empty object"
+      "description": "createAuthHeader with null token returns empty object",
+      "entryPoint": "createAuthHeader"
     },
     {
       "input": [
         ""
       ],
       "expected": {},
-      "description": "createAuthHeader with empty string returns empty object"
+      "description": "createAuthHeader with empty string returns empty object",
+      "entryPoint": "createAuthHeader"
     },
     {
       "input": [
@@ -49,7 +52,8 @@
         "ok": true,
         "data": "success"
       },
-      "description": "handleResponse with status 200"
+      "description": "handleResponse with status 200",
+      "entryPoint": "handleResponse"
     },
     {
       "input": [
@@ -59,7 +63,8 @@
         "ok": false,
         "error": "Unauthorized"
       },
-      "description": "handleResponse with status 401"
+      "description": "handleResponse with status 401",
+      "entryPoint": "handleResponse"
     },
     {
       "input": [
@@ -69,7 +74,8 @@
         "ok": false,
         "error": "Not found"
       },
-      "description": "handleResponse with status 404"
+      "description": "handleResponse with status 404",
+      "entryPoint": "handleResponse"
     },
     {
       "input": [
@@ -79,7 +85,8 @@
         "ok": false,
         "error": "Request failed"
       },
-      "description": "handleResponse with status 500"
+      "description": "handleResponse with status 500",
+      "entryPoint": "handleResponse"
     },
     {
       "input": [
@@ -97,7 +104,8 @@
         },
         "body": "{\"word\":\"hello\"}"
       },
-      "description": "buildConfig POST with body and token"
+      "description": "buildConfig POST with body and token",
+      "entryPoint": "buildConfig"
     },
     {
       "input": [
@@ -111,7 +119,8 @@
           "Content-Type": "application/json"
         }
       },
-      "description": "buildConfig GET without body or token"
+      "description": "buildConfig GET without body or token",
+      "entryPoint": "buildConfig"
     },
     {
       "input": [
@@ -126,15 +135,111 @@
           "Authorization": "Bearer tok456"
         }
       },
-      "description": "buildConfig DELETE with token no body"
+      "description": "buildConfig DELETE with token no body",
+      "entryPoint": "buildConfig"
+    },
+    {
+      "entryPoint": "buildConfig",
+      "input": [
+        "GET",
+        {
+          "n": 1
+        },
+        null
+      ],
+      "expected": {
+        "method": "GET",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "description": "GET with {\"n\":1}"
+    },
+    {
+      "entryPoint": "buildConfig",
+      "input": [
+        "HEAD",
+        {
+          "n": 1
+        },
+        null
+      ],
+      "expected": {
+        "method": "HEAD",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "description": "HEAD with {\"n\":1}"
+    },
+    {
+      "entryPoint": "buildConfig",
+      "input": [
+        "POST",
+        false,
+        null
+      ],
+      "expected": {
+        "method": "POST",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": "false"
+      },
+      "description": "POST with false"
+    },
+    {
+      "entryPoint": "buildConfig",
+      "input": [
+        "PUT",
+        0,
+        null
+      ],
+      "expected": {
+        "method": "PUT",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": "0"
+      },
+      "description": "PUT with 0"
+    },
+    {
+      "entryPoint": "getStoredToken",
+      "input": [],
+      "expected": null,
+      "description": "Missing token returns null"
+    },
+    {
+      "entryPoint": "storeToken",
+      "input": [
+        "first"
+      ],
+      "expected": [
+        "first",
+        "first"
+      ],
+      "description": "Write first token and check both storage and readback"
+    },
+    {
+      "entryPoint": "storeToken",
+      "input": [
+        "second"
+      ],
+      "expected": [
+        "second",
+        "second"
+      ],
+      "description": "Write second token and check both storage and readback"
     }
   ],
-  "solutionCode": "var __storage = {};\n\nfunction createAuthHeader(token) {\n  if (!token) return {};\n  return {Authorization: 'Bearer ' + token};\n}\n\nfunction handleResponse(statusCode) {\n  if (statusCode === 200) return {ok: true, data: 'success'};\n  var msg = 'Request failed';\n  if (statusCode === 401) msg = 'Unauthorized';\n  else if (statusCode === 404) msg = 'Not found';\n  return {ok: false, error: msg};\n}\n\nfunction buildConfig(method, body, token) {\n  var headers = {'Content-Type': 'application/json'};\n  var auth = createAuthHeader(token);\n  if (auth.Authorization) headers.Authorization = auth.Authorization;\n  var config = {method: method, headers: headers};\n  if (body && method !== 'GET' && method !== 'HEAD') {\n    config.body = JSON.stringify(body);\n  }\n  return config;\n}\n\nfunction getStoredToken() {\n  return __storage['auth_token'] || null;\n}\n\nfunction storeToken(token) {\n  __storage['auth_token'] = token;\n}",
+  "solutionCode": "var __storage = {};\n\nfunction createAuthHeader(token) {\n  if (!token) return {};\n  return {Authorization: 'Bearer ' + token};\n}\n\nfunction handleResponse(statusCode) {\n  if (statusCode === 200) return {ok: true, data: 'success'};\n  var msg = 'Request failed';\n  if (statusCode === 401) msg = 'Unauthorized';\n  else if (statusCode === 404) msg = 'Not found';\n  return {ok: false, error: msg};\n}\n\nfunction buildConfig(method, body, token) {\n  var headers = {'Content-Type': 'application/json'};\n  var auth = createAuthHeader(token);\n  if (auth.Authorization) headers.Authorization = auth.Authorization;\n  var config = {method: method, headers: headers};\n  if (body != null && method !== 'GET' && method !== 'HEAD') {\n    config.body = JSON.stringify(body);\n  }\n  return config;\n}\n\nfunction getStoredToken() {\n  return __storage['auth_token'] || null;\n}\n\nfunction storeToken(token) {\n  __storage['auth_token'] = token;\n}",
   "hints": [
     "createAuthHeader: return empty object when token is falsy",
-    "handleResponse: check response.status before trying to parse JSON",
+    "Map status 200 to success and give 401 and 404 distinct error messages.",
     "buildConfig: GET and HEAD requests cannot have a body per HTTP spec",
     "getStoredToken/StoreToken: use bracket notation on __storage to avoid collisions"
   ],
-  "explanation": "This is the exact bridge pattern used in production fullstack apps. The `buildConfig` function produces a standard fetch configuration that any frontend framework can consume. Error handling maps HTTP status codes to user-friendly messages. Token management separates concerns \u2014 auth header creation is its own pure function, making it testable and reusable. In production, you would use this pattern with actual fetch() calls, but the sandbox prohibits network calls for security."
+  "explanation": "This is the exact bridge pattern used in production fullstack apps. The `buildConfig` function produces a standard fetch configuration that any frontend framework can consume. Error handling maps HTTP status codes to user-friendly messages. Token management separates concerns — auth header creation is its own pure function, making it testable and reusable. In production, you would use this pattern with actual fetch() calls, but the sandbox prohibits network calls for security.",
+  "language": "javascript"
 }

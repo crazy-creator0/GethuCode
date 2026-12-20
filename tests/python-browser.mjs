@@ -188,4 +188,11 @@ export async function verifyProjects(grade) {
     'keeps odd numbers': code.replace('x % 2 == 0', 'x % 2 == 1'),
     'adds instead of squaring': code.replace('x * x', 'x + x')
   }));
+  await verify('devops/python-c16-bridge', code => ({
+    'wrong authorization': code.replace('Bearer ', 'Token '),
+    'wrong status': code.replace('statusCode === 401', 'statusCode === 400'),
+    'body omitted': code.replace('body != null', 'body'),
+    'wrong storage key': code.replaceAll('auth_token', 'token'),
+    'missing read': code.replace("return __storage['auth_token'] || null", 'return null')
+  }));
 }

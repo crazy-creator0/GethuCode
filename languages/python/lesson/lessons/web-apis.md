@@ -818,7 +818,9 @@ print(token)  # JWT string
 
 **Mini-Lab:** Write a Python script that logs in, stores the token, then uses it to list canvases and create a new one — all with `requests` and proper error handling.
 
-**→ Challenge: Auth Bridge**
+**Local practice — Auth Bridge**
+
+Use a fake HTTP client that records outgoing headers. With the sample token `demo`, check that the next request carries `Authorization: Bearer demo`. With no token, omit the header.
 
 ### Lab 16.2 — Fullstack Feature: Gallery App
 
@@ -914,7 +916,15 @@ except APIError as e:
 
 **Mini-Lab:** Wrap the gallery API calls in a `safe_api_call(url, token)` function that catches network errors, expired tokens (401 → re-login), and validation errors (422 → print field messages) — all in Python, no browser.
 
-**→ Challenge: Resilient Bridge**
+**Local practice — Resilient Bridge**
+
+Use a fake client to return 401, 422 and a connection failure in separate runs. Check that your Python client asks for a new login, lists the validation errors and reports a network problem, respectively.
+
+**Browser exercise — JavaScript**
+
+Now implement the client side of the same API in JavaScript. A header is a plain object such as `{Authorization: 'Bearer ' + token}`. Use `JSON.stringify(body)` to turn a request body into text. The exercise uses a temporary object for storage and makes no live requests.
+
+**→ Challenge: Fullstack Bridge**
 
 ---
 
