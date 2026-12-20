@@ -122,6 +122,6 @@ export async function verifyProjects(grade) {
     'exclusive cutoff': code.replace('age >= ?', 'age > ?'),
     'wrong order': code.replace('ORDER BY age', 'ORDER BY age DESC'),
     'first row only': code.replace('fetchall()', 'fetchall()[:1]'),
-    'no cursor': code.replace(/    cursor.execute[^\n]+/, '    return []')
+    'no cursor': code.replace(/ {4}cursor\.execute[^\n]+/, '    return []')
   }));
 }
