@@ -91,6 +91,8 @@ Write a function that returns a discounted copy of a price list. Call it twice w
 A decorator wraps a function to extend its behavior:
 
 ```python
+import functools
+
 def log_calls(func):
     @functools.wraps(func)
     def wrapper(*args, **kwargs):
@@ -106,6 +108,8 @@ def add(a, b):
 Parametrized decorators add another layer:
 
 ```python
+from functools import wraps
+
 def repeat(n):
     def decorator(func):
         @wraps(func)
@@ -127,13 +131,25 @@ def repeat(n):
 Build a collection of visual decorators that each transform a function's string output. Stack them to compose effects.
 
 ```python
-@frame
-@double
-@emphasize
-def canvas(word: str) -> str: ...
+from functools import wraps
+
+def bracket(func):
+    @wraps(func)
+    def wrapper(word):
+        return "[" + func(word) + "]"
+    return wrapper
+
+@bracket
+@bracket
+def base(word: str) -> str:
+    return word
+
+print(base("Hi"))                        # [[Hi]]
+print(base.__wrapped__("Hi"))            # [Hi]
+print(base.__wrapped__.__wrapped__("Hi"))  # Hi
 ```
 
-Each decorator wraps the output differently — one adds a border, one repeats it, one adds symbols. Stacking them composes the effects.
+For the challenge, replace the two bracket layers with three decorators. Read the stack from the bottom up. First emphasize the word, then repeat that result on two lines, then add a border. Use `@functools.wraps(func)` inside each decorator. Try `base.__wrapped__("Hi")` to inspect the two emphasized lines without the border. Applying `.__wrapped__` once more removes the repetition.
 
 **→ Challenge: Decorator Studio**
 

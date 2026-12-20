@@ -363,6 +363,35 @@ var PY_HARNESS = [
   '_job = json.loads(__wdm_job)',
   canvasHarness,
   deploymentHarness,
+  `def _decorator_studio(ns, fn, word):
+    def sample(word):
+        """A different function to check that decorators use its result."""
+        return word.upper() + "!"
+    def emphasize(text): return f"*** {text} ***"
+    def double(text): return text + "\\n" + text
+    def frame(text): return "╔═══╗\\n" + text + "\\n╚═══╝"
+    layers = [("emphasize", emphasize), ("double", double), ("frame", frame)]
+    expected = [word]
+    for name, transform in layers:
+        decorate = ns.get(name)
+        if not callable(decorate): raise TypeError(f"Define the {name} decorator")
+        wrapped = decorate(sample)
+        if (getattr(wrapped, "__wrapped__", None) is not sample or
+                wrapped.__name__ != sample.__name__ or wrapped.__doc__ != sample.__doc__):
+            raise AssertionError(f"Use functools.wraps in {name} to preserve metadata")
+        if wrapped(word) != transform(sample(word)):
+            raise AssertionError(f"{name} must transform the wrapped function's result")
+        expected.append(transform(expected[-1]))
+    current = fn
+    for name, _ in reversed(layers):
+        if getattr(current, "__name__", None) != "base" or not hasattr(current, "__wrapped__"):
+            raise AssertionError(f"Check the {name} layer and functools.wraps")
+        if current(word) != expected.pop():
+            raise AssertionError(f"Check the output and order of the {name} layer")
+        current = current.__wrapped__
+    if hasattr(current, "__wrapped__") or current(word) != word:
+        raise AssertionError("Start with an undecorated base that returns word")
+    return fn(word)`,
   `def _login_case(ns, fn, args):
     import sqlite3
     username, password = args
@@ -717,7 +746,9 @@ def _sqlite_studio(ns, fn, args, search=False):
   '        try:',
   '            with contextlib.redirect_stdout(io.StringIO()):',
   '                if tc.get("preserveInput"): original = json.dumps(tc["input"])',
-  '                if tc.get("loginFixture"):',
+  '                if tc.get("decoratorStudio"):',
+  '                    v = _decorator_studio(ns, fn, *tc["input"])',
+  '                elif tc.get("loginFixture"):',
   '                    v = _login_case(ns, fn, tc["input"])',
   '                elif "logFields" in tc:',
   '                    from datetime import datetime, timezone, timedelta',
