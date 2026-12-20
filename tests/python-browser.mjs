@@ -167,4 +167,10 @@ export async function verifyProjects(grade) {
     'lost extras': code.replace('**extra,', ''),
     'wrong service': code.replace("'myapp'", "'other'")
   }));
+  await verify('security/python-univ-sec-01', code => ({
+    'wrong verifier input': code.replace('password, row[2]', 'password, row[1]'),
+    'wrong result keys': code.replace('"username": row[1]', '"name": row[1]'),
+    'wrong bound value': code.replace('(username,)', '("river",)'),
+    'no lookup': code.replace('cursor.execute', 'return None\n    cursor.execute')
+  }));
 }
