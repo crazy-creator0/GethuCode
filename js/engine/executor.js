@@ -675,7 +675,7 @@ def _sqlite_studio(ns, fn, args, search=False):
   '    if hasattr(v, "tolist"): return _norm(v.tolist())',
   '    return repr(v)',
   'async def _main():',
-  '    if any(t.get("canvasTest") for t in _job["tests"]): return _grade_canvas(_job)',
+  '    if any(t.get("canvasTest") or t.get("emailTest") for t in _job["tests"]): return _grade_pytest(_job)',
   '    ns = {"__name__": "__wdm_solution__"}',
   '    try:',
   '        with contextlib.redirect_stdout(io.StringIO()):',
@@ -1025,7 +1025,7 @@ function pythonRunnerMain(BASE, HARNESS, TRACE) {
     }
     const imports = d.testCases.some(test => test.userRows || test.insertRows || test.reportTables) ? 'import sqlite3\n' + d.userCode : d.userCode;
     const packages = kind ? loaded.get(kind) : d.testCases.some(test => test.mockCase)
-      ? py.loadPackage(['pytest', 'packaging', 'requests']) : d.testCases.some(test => test.discountCase)
+      ? py.loadPackage(['pytest', 'packaging', 'requests']) : d.testCases.some(test => test.discountCase || test.emailTest)
       ? py.loadPackage(['pytest', 'packaging']) : py.loadPackagesFromImports(imports).catch(function () {});
     packages.then(function () {
       return py.runPythonAsync(HARNESS);
@@ -1162,7 +1162,7 @@ export function executeChallenge(challenge, userCode){
   if (challenge.type === 'code' && isPythonChallenge(challenge)) {
     // Python may use `import`; the sandboxed iframe is the security boundary.
     return executePython(userCode, challenge.testCases, extractPythonFuncName(challenge.functionSignature),
-      challenge.testCases.some(test => test.mockCase || test.discountCase || test.deployment || test.canvasTest || test.apiRoute || test.apiScenario) ? 60000 : PY_RUN_TIMEOUT_MS);
+      challenge.testCases.some(test => test.emailTest || test.mockCase || test.discountCase || test.deployment || test.canvasTest || test.apiRoute || test.apiScenario) ? 60000 : PY_RUN_TIMEOUT_MS);
   }
   if (challenge.type === 'html-code') {
     // A real page, checked in a script-free sandbox (see htmlgrader.js).
