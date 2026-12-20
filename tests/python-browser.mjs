@@ -118,4 +118,10 @@ export async function verifyProjects(grade) {
     'wrong status': code.replace('url, 200', 'url, 404'),
     'wrong order': code.replace('for url in urls', 'for url in reversed(urls)')
   }));
+  await verify('sql/python-univ-sql-01', code => ({
+    'exclusive cutoff': code.replace('age >= ?', 'age > ?'),
+    'wrong order': code.replace('ORDER BY age', 'ORDER BY age DESC'),
+    'first row only': code.replace('fetchall()', 'fetchall()[:1]'),
+    'no cursor': code.replace(/    cursor.execute[^\n]+/, '    return []')
+  }));
 }

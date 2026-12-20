@@ -314,6 +314,7 @@ describe('Python mastery challenge fixtures', () => {
     'projects/python-c14-project.json',
     'projects/python-c15-project.json',
     'polyglot/python-univ-poly-03.json',
+    'sql/python-univ-sql-01.json',
   ])('keeps %s playable after browser verification', path => {
     const c = load(path);
     expect(isPlayableChallenge(c)).toBe(true);

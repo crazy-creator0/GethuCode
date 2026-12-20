@@ -4,15 +4,139 @@
   "lang": "python",
   "type": "code",
   "difficulty": "medium",
-  "concepts": ["sql", "sqlite3", "querying"],
+  "concepts": [
+    "sql",
+    "sqlite3",
+    "querying"
+  ],
   "title": "SQLite Query Builder",
-  "prompt": "Write a function `query_users(cursor, min_age)` that takes a sqlite3 cursor and a minimum age, executes `SELECT name, age FROM users WHERE age >= ? ORDER BY age`, fetches all results, and returns them as a list of dicts with keys \"name\" and \"age\".",
+  "prompt": "Write a function `query_users(cursor, min_age)` that takes a sqlite3 cursor and a minimum age, executes `SELECT name, age FROM users WHERE age >= ? ORDER BY age`, fetches all results, and returns them as a list of dicts with keys \"name\" and \"age\". The grader supplies a fresh in-memory database and cursor for each case. Bind min_age as a SQL parameter.",
   "functionSignature": "def query_users(cursor, min_age: int) -> list[dict]:",
   "starterCode": "import sqlite3\n\ndef query_users(cursor, min_age: int) -> list[dict]:\n    # Execute query and return results as list of dicts\n    pass",
   "testCases": [
-    {"input": ["cursor:in_memory:(name,age):Alice,30|Bob,25|Carol,35", 30], "expected": [{"name":"Alice","age":30},{"name":"Carol","age":35}], "description": "filters by min_age 30"},
-    {"input": ["cursor:in_memory:(name,age):Alice,30|Bob,25|Carol,35", 20], "expected": [{"name":"Bob","age":25},{"name":"Alice","age":30},{"name":"Carol","age":35}], "description": "filters by min_age 20 (all)"},
-    {"input": ["cursor:in_memory:(name,age):Alice,30|Bob,25|Carol,35", 40], "expected": [], "description": "no results above 40"}
+    {
+      "input": [
+        30
+      ],
+      "expected": [
+        {
+          "name": "Alice",
+          "age": 30
+        },
+        {
+          "name": "Carol",
+          "age": 35
+        }
+      ],
+      "description": "filters by min_age 30",
+      "userRows": [
+        [
+          "Alice",
+          30
+        ],
+        [
+          "Bob",
+          25
+        ],
+        [
+          "Carol",
+          35
+        ]
+      ]
+    },
+    {
+      "input": [
+        20
+      ],
+      "expected": [
+        {
+          "name": "Bob",
+          "age": 25
+        },
+        {
+          "name": "Alice",
+          "age": 30
+        },
+        {
+          "name": "Carol",
+          "age": 35
+        }
+      ],
+      "description": "filters by min_age 20 (all)",
+      "userRows": [
+        [
+          "Alice",
+          30
+        ],
+        [
+          "Bob",
+          25
+        ],
+        [
+          "Carol",
+          35
+        ]
+      ]
+    },
+    {
+      "input": [
+        40
+      ],
+      "expected": [],
+      "description": "no results above 40",
+      "userRows": [
+        [
+          "Alice",
+          30
+        ],
+        [
+          "Bob",
+          25
+        ],
+        [
+          "Carol",
+          35
+        ]
+      ]
+    },
+    {
+      "input": [
+        18
+      ],
+      "userRows": [
+        [
+          "Ravi",
+          41
+        ],
+        [
+          "O'Neil",
+          18
+        ],
+        [
+          "Anu",
+          17
+        ]
+      ],
+      "expected": [
+        {
+          "name": "O'Neil",
+          "age": 18
+        },
+        {
+          "name": "Ravi",
+          "age": 41
+        }
+      ],
+      "description": "Include the exact cutoff and sort the matching rows"
+    },
+    {
+      "input": [
+        0
+      ],
+      "userRows": [],
+      "expected": [],
+      "description": "Empty table"
+    }
   ],
   "solutionCode": "import sqlite3\n\ndef query_users(cursor, min_age: int) -> list[dict]:\n    cursor.execute('SELECT name, age FROM users WHERE age >= ? ORDER BY age', (min_age,))\n    return [{'name': row[0], 'age': row[1]} for row in cursor.fetchall()]",
   "hints": [

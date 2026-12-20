@@ -363,6 +363,21 @@ var PY_HARNESS = [
   '_job = json.loads(__wdm_job)',
   canvasHarness,
   deploymentHarness,
+  `def _query_users(fn, tc):
+    import sqlite3
+    class QueryCursor(sqlite3.Cursor):
+        bound = False
+        def execute(self, sql, params=()):
+            values = params.values() if isinstance(params, dict) else params
+            if tc["input"][0] in values: self.bound = True
+            return super().execute(sql, params)
+    with contextlib.closing(sqlite3.connect(":memory:")) as db:
+        db.execute("CREATE TABLE users (name TEXT, age INTEGER)")
+        db.executemany("INSERT INTO users VALUES (?, ?)", tc["userRows"])
+        cursor = db.cursor(QueryCursor)
+        result = fn(cursor, *tc["input"])
+        if not cursor.bound: raise AssertionError("Pass min_age as a parameter to cursor.execute")
+        return result`,
   `async def _bounded_tasks(ns, fn, args, require_group):
     import asyncio, types
     words, limit = args[0], args[1] if len(args) > 1 else 3
@@ -616,7 +631,9 @@ def _sqlite_studio(ns, fn, args, search=False):
   '    for i, tc in enumerate(_job["tests"]):',
   '        try:',
   '            with contextlib.redirect_stdout(io.StringIO()):',
-  '                if tc.get("deployment"):',
+  '                if "userRows" in tc:',
+  '                    v = _query_users(fn, tc)',
+  '                elif tc.get("deployment"):',
   '                    v = _deployment(ns, tc["deployment"])',
   '                elif tc.get("configCase"):',
   '                    v = _secure_gallery(ns, fn, tc)',
@@ -934,7 +951,8 @@ function pythonRunnerMain(BASE, HARNESS, TRACE) {
     if (kind && !loaded.has(kind)) {
       loaded.set(kind, loadExtras(kind).catch(err => { loaded.delete(kind); throw err; }));
     }
-    const packages = kind ? loaded.get(kind) : py.loadPackagesFromImports(d.userCode).catch(function () {});
+    const imports = d.testCases.some(test => test.userRows) ? 'import sqlite3\n' + d.userCode : d.userCode;
+    const packages = kind ? loaded.get(kind) : py.loadPackagesFromImports(imports).catch(function () {});
     packages.then(function () {
       return py.runPythonAsync(HARNESS);
     }).then(function (out) {
