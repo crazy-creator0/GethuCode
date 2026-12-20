@@ -100,6 +100,28 @@ jobs:
               assert.equal(result.results[index].pass, false, JSON.stringify(result));
             }
             console.log('Class Architect passed all official cases and rejected the starter and seven incorrect solutions.');
+            const project = JSON.parse(readFileSync('languages/python/challenges/projects/python-c6-project.json', 'utf8'));
+            const source = project.solutionCode;
+            const valid = await grade(source, project);
+            assert.equal(valid.ok, true, JSON.stringify(valid));
+            assert.equal(valid.results.length, project.testCases.length);
+            assert(valid.results.every(test => test.pass && !test.error));
+            for (const [code, kind] of [
+              [project.starterCode, 'base'],
+              [source.replace('strength * 2', 'speed * 2'), 'warrior'],
+              [source.replace('intelligence * 3', 'strength * 3'), 'mage'],
+              [source.replace('speed * 2', 'strength * 2'), 'archer'],
+              [source.replace('health > 0', 'health >= 0'), 'base'],
+              [source.replace('s1 < s2', 's1 <= s2'), 'warrior'],
+              [source.replace('s1 < s2', 'False'), 'archer'],
+              [source.replace('speed: int = 10', 'speed: int = 0'), 'base']
+            ]) {
+              const result = await grade(code, project);
+              assert.equal(result.ok, false, JSON.stringify(result));
+              assert.equal(result.results.length, project.testCases.length);
+              const index = project.testCases.findIndex(test => test.input[1] === kind);
+              assert.equal(result.results[index].pass, false, JSON.stringify(result));
+            }
           } finally {
             await browser.close();
           }
