@@ -5,13 +5,12 @@
   "difficulty": "medium",
   "concepts": [
     "args",
-    "kwargs",
     "variable-arguments",
     "formatting"
   ],
   "title": "Flex Args",
-  "whyMatters": "*args and **kwargs make APIs flexible. Every library you use \u2014 from Flask to matplotlib \u2014 relies on variable arguments for ergonomic interfaces.",
-  "prompt": "Write a function `formatter(sep, *items)` that takes a separator string followed by any number of positional items, and joins them with `sep`. Return the combined string. Example: `formatter(\"|\", \"a\", \"b\", \"c\")` \u2192 `\"a|b|c\"`.",
+  "whyMatters": "*args and **kwargs make APIs flexible. Every library you use — from Flask to matplotlib — relies on variable arguments for ergonomic interfaces.",
+  "prompt": "Write a function `formatter(sep, *items)` that takes a separator string followed by any number of positional strings, and joins them with `sep`. Keep empty fields. Return an empty string when there are no items. Example: `formatter(\"|\", \"a\", \"b\", \"c\")` → `\"a|b|c\"`.",
   "functionSignature": "def formatter(sep: str, *items) -> str:",
   "starterCode": "def formatter(sep: str, *items) -> str:\n    # Join all items with sep\n    pass",
   "testCases": [
@@ -53,18 +52,54 @@
     },
     {
       "input": [
-        "-"
+        "-",
+        "tea"
       ],
-      "expected": "",
-      "description": "no items with dash"
+      "expected": "tea",
+      "description": "one item needs no separator"
+    },
+    {
+      "input": [
+        "|",
+        "",
+        "tea",
+        "",
+        "milk",
+        ""
+      ],
+      "expected": "|tea||milk|",
+      "description": "keep leading, middle and trailing empty fields"
+    },
+    {
+      "input": [
+        "",
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "expected": "abcd",
+      "description": "empty separator"
+    },
+    {
+      "input": [
+        " / ",
+        "tea",
+        "bun",
+        "lime",
+        "milk",
+        "cake",
+        "coffee"
+      ],
+      "expected": "tea / bun / lime / milk / cake / coffee",
+      "description": "accept more than three positional strings",
+      "variableItems": true
     }
   ],
   "solutionCode": "def formatter(sep: str, *items) -> str:\n    return sep.join(items)",
   "hints": [
-    "*args collects positional arguments into a tuple",
-    "**kwargs collects keyword arguments into a dict",
-    "Convert args to a list, then append each key=value string",
-    "Use sep.join() to combine everything"
+    "The first parameter receives the separator. Use a starred parameter for every remaining positional string.",
+    "Call join on the separator. The tuple can be used directly, including when it is empty."
   ],
-  "explanation": "`*args` captures any number of positional arguments as a tuple. `**kwargs` captures keyword arguments as a dict. The function converts args to a list (so we can append), formats kwargs as key=value strings, then joins everything with sep. This is the same pattern used by print(), str.format(), and logging."
+  "explanation": "Python packs the remaining arguments into the tuple `items`. The expression `sep.join(items)` places a separator between consecutive strings. Empty strings still occupy a position. With no strings the result is empty."
 }

@@ -70,11 +70,17 @@ export async function verifyPythonLessons(page) {
   });
 }
 
-async function verifyCanvasExamples(grade) {
+async function verifyCoreExamples(grade) {
   // Run the Chapter 11 lesson's examples against the actual Chapter 1 renderer.
   const renderer = JSON.parse(readFileSync('languages/python/challenges/projects/python-c1-project.json', 'utf8'));
   const lesson = readFileSync('languages/python/lesson/lessons/core.md', 'utf8');
   const blocks = [...lesson.matchAll(/```python\r?\n([\s\S]*?)\r?\n```/g)].map(match => match[1]);
+  const iterator = blocks.find(code => code.includes('def pack(*items):'));
+  assert(iterator, 'Chapter 5 iterator example missing');
+  const packed = await grade(iterator + '\ndef check_pack():\n    return [pack(*source), pack(*orders)]',
+    { ...renderer, functionSignature: 'def check_pack():',
+      testCases: [{ input: [], expected: [[], ['tea', 'bun', 'lime']] }] });
+  assert.equal(packed.ok, true, JSON.stringify(packed));
   const first = blocks.find(code => code.includes('def test_canvas_creates_box('));
   const widths = blocks.find(code => code.includes('def test_canvas_width('));
   const code = [renderer.solutionCode, first.replace('from python_c1_project import ascii_canvas', ''), widths,
@@ -151,6 +157,15 @@ export async function verifyProjects(grade) {
     'one extra step': code.replace('range(n)', 'range(n+1)'),
     'omits the empty climb': code.replace('return a', 'return a if n else 0')
   }));
+  await verify('functions/python-c5-flex', code => ({
+    'fixed number of arguments': 'def formatter(sep, a=None, b=None, c=None):\n    return sep.join(x for x in [a,b,c] if x is not None)',
+    'six optional arguments': 'def formatter(sep, a=None, b=None, c=None, d=None, e=None, f=None):\n    return sep.join(x for x in [a,b,c,d,e,f] if x is not None)',
+    'drops empty fields': code.replace('sep.join(items)', 'sep.join(filter(None, items))'),
+    'uses a fixed separator': code.replace('sep.join', '"|".join'),
+    'drops single items': code.replace('return sep.join(items)', 'return sep.join(items) if len(items) > 1 else ""')
+  }), [
+    () => 'def formatter(separator, *parts):\n    return separator.join(list(parts))'
+  ]);
   await verify('projects/python-c5-project', code => ({
     'missing wraps': code.replaceAll('    @functools.wraps(func)\n', ''),
     'one missing metadata link': code.replace('    @functools.wraps(func)\n', ''),
@@ -357,5 +372,5 @@ export async function verifyProjects(grade) {
     'wrong storage key': code.replaceAll('auth_token', 'token'),
     'missing read': code.replace("return __storage['auth_token'] || null", 'return null')
   }));
-  await verifyCanvasExamples(grade);
+  await verifyCoreExamples(grade);
 }
