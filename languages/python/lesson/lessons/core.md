@@ -968,10 +968,10 @@ Coverage percentage is a floor, not a goal — 100% coverage with weak assertion
 
 ### Animlab: Test the Canvas
 
-Write a comprehensive test suite for the entire canvas system. Fixtures for reusable test data, parametrized edge cases, mocks for file I/O, property-based tests for rendering invariants.
+Use a pytest fixture for a sample canvas, parametrized examples for edge cases and Hypothesis for generated words. Limit the alphabet to letters so embedded line breaks cannot change the number of lines.
 
 ```python
-@given(st.text(min_size=1, max_size=30))
+@given(st.text(alphabet="abcdefghijklmnopqrstuvwxyz", min_size=1, max_size=10))
 def test_canvas_invariant(word):
     result = ascii_canvas(word)
     lines = result.split("\n")
@@ -979,7 +979,9 @@ def test_canvas_invariant(word):
     assert len(lines[0]) == len(lines[1]) == len(lines[2])
 ```
 
-**Local project (Test the Canvas):** Save your Chapter 1 `ascii_canvas` implementation in `python_c1_project.py` and your tests in `test_canvas.py`. In a virtual environment, install `pytest` and `hypothesis` with `python -m pip install pytest hypothesis`, then run `python -m pytest -q`. Include empty input, ordinary words and the documented input domain. Deliberately break the renderer and confirm at least one test fails; restore it and rerun. Browser grading is not available for this project yet.
+The browser provides the Chapter 1 renderer as `python_c1_project.ascii_canvas`. Run the suite against it and check that your assertions catch broken examples. To repeat locally, save your renderer in `python_c1_project.py` and tests in `test_canvas.py`, install pytest and Hypothesis in a virtual environment, then run `python -m pytest -q`.
+
+**→ Challenge: Test the Canvas**
 
 ---
 # Ch 12 · Web APIs with FastAPI

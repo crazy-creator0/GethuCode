@@ -7,23 +7,40 @@
     "pytest",
     "fixtures",
     "parametrize",
-    "mocking",
     "property-based-testing",
     "hypothesis"
   ],
   "title": "Test the Canvas",
-  "whyMatters": "A comprehensive test suite is the only way to ship with confidence. Fixtures for setup, parametrization for edge cases, mocks for isolation, and property-based tests for invariant discovery — this is professional testing.",
-  "prompt": "Write a test suite for `ascii_canvas(word)` from Chapter 1:\n\n1. A fixture `canvas` that returns `ascii_canvas(\"Test\")`\n2. A parametrized test `test_canvas_basic` that tests: `(\"A\", 1)`, `(\"Hi\", 2)`, `(\"\", 0)`, `(\"LongerWord\", 10)` — checks that result contains the word (uppercased) OR is empty for empty input\n3. A test `test_canvas_structure` that checks: the result has 3 lines (unless empty), first/last lines start with `╔`/`╚`, borders have consistent width\n4. A property-based test `test_canvas_property` using `@given(st.text(max_size=10))` that checks: for any non-empty word, the canvas has exactly 3 lines, all 3 lines have the same length, and the word appears in line 2.\n\nRun this exercise locally with pytest and Hypothesis. Supply ascii_canvas in python_c1_project.py. Run pytest -q and inspect failures; do not return a fabricated pass count.",
-  "functionSignature": "import pytest\nfrom hypothesis import given, strategies as st\n\n@pytest.fixture\ndef canvas():\n    pass\n\n@pytest.mark.parametrize(\"word, expected_len\", [...])\ndef test_canvas_basic(word, expected_len):\n    pass\n\ndef test_canvas_structure(canvas):\n    pass\n\n@given(st.text(max_size=10))\ndef test_canvas_property(word):\n    pass",
-  "starterCode": "import pytest\nfrom hypothesis import given, strategies as st\n\n@pytest.fixture\ndef canvas():\n    from python_c1_project import ascii_canvas\n    return ascii_canvas(\"Test\")\n\n@pytest.mark.parametrize(\"word, expected_len\", [\n    (\"A\", 1),\n    (\"Hi\", 2),\n    (\"\", 0),\n    (\"LongerWord\", 10),\n])\ndef test_canvas_basic(word, expected_len):\n    pass\n\ndef test_canvas_structure(canvas):\n    pass\n\n@given(st.text(max_size=10))\ndef test_canvas_property(word):\n    pass",
-  "testCases": [],
-  "solutionCode": "import pytest\nfrom hypothesis import given, strategies as st\nfrom python_c1_project import ascii_canvas\n\n@pytest.fixture\ndef canvas():\n    return ascii_canvas(\"Test\")\n\n@pytest.mark.parametrize(\"word, expected_len\", [\n    (\"A\", 1),\n    (\"Hi\", 2),\n    (\"\", 0),\n    (\"LongerWord\", 10),\n])\ndef test_canvas_basic(word, expected_len):\n    result = ascii_canvas(word)\n    if word:\n        assert word.upper() in result\n    else:\n        assert result == \"\"\n\ndef test_canvas_structure(canvas):\n    assert \"TEST\" in canvas\n    lines = canvas.split(\"\\n\")\n    assert len(lines) == 3\n    assert lines[0].startswith(\"\\u2554\")\n    assert lines[2].startswith(\"\\u255a\")\n    assert len(lines[0]) == len(lines[1]) == len(lines[2])\n\n@given(st.text(max_size=10))\ndef test_canvas_property(word):\n    result = ascii_canvas(word)\n    if not word:\n        assert result == \"\"\n    else:\n        lines = result.split(\"\\n\")\n        assert len(lines) == 3\n        assert len(lines[0]) == len(lines[1]) == len(lines[2])\n        assert word.upper() in lines[1]",
+  "whyMatters": "Examples catch known edge cases. Generated words let you check whether the canvas stays aligned across many inputs.",
+  "prompt": "Write a test suite for `ascii_canvas(word)` from Chapter 1:\n\n1. A fixture `canvas` that returns `ascii_canvas(\"Test\")`\n2. A parametrized test `test_canvas_basic` that tests: `(\"A\", 1)`, `(\"Hi\", 2)`, `(\"\", 0)`, `(\"LongerWord\", 10)` — checks that result contains the word (uppercased) OR is empty for empty input\n3. A test `test_canvas_structure` that checks: the result has 3 lines (unless empty), first/last lines start with `╔`/`╚`, borders have consistent width\n4. A property-based test `test_canvas_property` using `@given(st.text(alphabet=\"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ\", max_size=10))` that checks: for any non-empty word, the canvas has exactly 3 lines, all 3 lines have the same length, and the word appears in line 2.\n\nThe browser supplies the Chapter 1 renderer. Keep the top-level import `from python_c1_project import ascii_canvas` and the test names and arguments from the starter. Use assertions to detect missing words, broken corners, extra lines and uneven widths. Use single-line ASCII letters for generated words.",
+  "functionSignature": "import pytest\nfrom hypothesis import given, settings, strategies as st\n\n@pytest.fixture\ndef canvas():\n    pass\n\n@pytest.mark.parametrize(\"word, expected_len\", [...])\ndef test_canvas_basic(word, expected_len):\n    pass\n\ndef test_canvas_structure(canvas):\n    pass\n\n@settings(max_examples=25, derandomize=True, deadline=None, database=None)\n@given(st.text(alphabet=\"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ\", max_size=10))\ndef test_canvas_property(word):\n    pass",
+  "starterCode": "import pytest\nfrom python_c1_project import ascii_canvas\nfrom hypothesis import given, settings, strategies as st\n\n@pytest.fixture\ndef canvas():\n    return ascii_canvas(\"Test\")\n\n@pytest.mark.parametrize(\"word, expected_len\", [\n    (\"A\", 1),\n    (\"Hi\", 2),\n    (\"\", 0),\n    (\"LongerWord\", 10),\n])\ndef test_canvas_basic(word, expected_len):\n    pass\n\ndef test_canvas_structure(canvas):\n    pass\n\n@settings(max_examples=25, derandomize=True, deadline=None, database=None)\n@given(st.text(alphabet=\"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ\", max_size=10))\ndef test_canvas_property(word):\n    pass",
+  "testCases": [
+    {
+      "input": [],
+      "expected": true,
+      "canvasTest": "basic",
+      "description": "Four parametrized examples detect incorrect output"
+    },
+    {
+      "input": [],
+      "expected": true,
+      "canvasTest": "structure",
+      "description": "Fixture and structure checks catch broken borders"
+    },
+    {
+      "input": [],
+      "expected": true,
+      "canvasTest": "property",
+      "description": "Hypothesis checks catch malformed canvases"
+    }
+  ],
+  "solutionCode": "import pytest\nfrom hypothesis import given, settings, strategies as st\nfrom python_c1_project import ascii_canvas\n\n@pytest.fixture\ndef canvas():\n    return ascii_canvas(\"Test\")\n\n@pytest.mark.parametrize(\"word, expected_len\", [\n    (\"A\", 1),\n    (\"Hi\", 2),\n    (\"\", 0),\n    (\"LongerWord\", 10),\n])\ndef test_canvas_basic(word, expected_len):\n    result = ascii_canvas(word)\n    if word:\n        assert word.upper() in result\n    else:\n        assert result == \"\"\n\ndef test_canvas_structure(canvas):\n    assert \"TEST\" in canvas\n    lines = canvas.split(\"\\n\")\n    assert len(lines) == 3\n    assert lines[0].startswith(\"\\u2554\")\n    assert lines[2].startswith(\"\\u255a\")\n    assert len(lines[0]) == len(lines[1]) == len(lines[2])\n\n@settings(max_examples=25, derandomize=True, deadline=None, database=None)\n@given(st.text(alphabet=\"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ\", max_size=10))\ndef test_canvas_property(word):\n    result = ascii_canvas(word)\n    if not word:\n        assert result == \"\"\n    else:\n        lines = result.split(\"\\n\")\n        assert len(lines) == 3\n        assert len(lines[0]) == len(lines[1]) == len(lines[2])\n        assert word.upper() in lines[1]",
   "hints": [
     "Fixtures provide reusable test data — scope='function' by default (fresh each test)",
     "Parametrize runs the same test with different inputs — no manual loops needed",
     "Property-based tests with hypothesis explore the input space automatically",
     "The fixture uses ascii_canvas from Chapter 1 — mock or import it in the test"
   ],
-  "explanation": "This test suite uses every major pytest feature: fixtures for setup, parametrize for data-driven tests, structure assertions for correctness, and hypothesis for property-based testing (automatic random input generation). Fixtures ensure each test starts clean. Parametrize covers edge cases concisely. Property tests discover invariants that example-based tests miss. This exercise requires local pytest execution; browser grading remains disabled until a real test harness is available.",
-  "localOnly": true
+  "explanation": "pytest runs the fixture and each example. Hypothesis generates empty and nonempty words. The grader then checks whether the tests detect broken versions of the renderer."
 }

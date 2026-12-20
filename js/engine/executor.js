@@ -1,4 +1,5 @@
 import { executeHTML, executeDOM } from './htmlgrader.js';
+import { canvasHarness } from './canvasHarness.js';
 /** Extract the function name from a `function foo(...)` signature string. Defaults to 'solution'. */
 export function extractFuncName(signature){
   var match = signature.match(/function\s+([\w$]+)/) || signature.match(/^\s*class\s+(\w+)/) || signature.match(/^\s*(?:const|let|var)\s+(\w+)\s*=/);
@@ -359,6 +360,7 @@ var PY_RUN_TIMEOUT_MS = 8000;
 var PY_HARNESS = [
   'import json, inspect, io, contextlib, itertools',
   '_job = json.loads(__wdm_job)',
+  canvasHarness,
   `def _score_tests(ns, fn, tc):
     import ast
     functions = [node for node in ast.parse(_job["code"]).body
@@ -494,6 +496,7 @@ var PY_HARNESS = [
   '    if hasattr(v, "tolist"): return _norm(v.tolist())',
   '    return repr(v)',
   'async def _main():',
+  '    if any(t.get("canvasTest") for t in _job["tests"]): return _grade_canvas(_job)',
   '    ns = {"__name__": "__wdm_solution__"}',
   '    try:',
   '        with contextlib.redirect_stdout(io.StringIO()):',
@@ -738,6 +741,20 @@ var PY_TRACE = [
 
 /** Runs inside the Python runner iframe (serialised with toString). */
 function pythonRunnerMain(BASE, HARNESS, TRACE) {
+  var canvasPackages;
+  async function loadCanvasPackages() {
+    await py.loadPackage(['pytest', 'packaging']);
+    const wheels = [
+      ['32/46/9cb0e58b2deb7f82b84065f37f3bffeb12413f947f9388e4cac22c4621ce/sortedcontainers-2.4.0-py2.py3-none-any.whl', 'oWPcrt4PHAIUhelXo5JFGQ50JJiX4q5LKqOFldsjfuA='],
+      ['c5/91/c0a154a9fed82c01ac1490f7be112dbf1fb03f3a062158b0e4be7edfa66d/hypothesis-6.112.2-py3-none-any.whl', 'kUtV91t8b2U802/vZrYadzpRweNjk5/LwCFnc/9O4Nk=']
+    ];
+    for (const [path, digest] of wheels) {
+      const response = await fetch('https://files.pythonhosted.org/packages/' + path, { integrity: 'sha256-' + digest });
+      if (!response.ok) throw new Error('Failed to load ' + path.split('/').pop());
+      py.unpackArchive(await response.arrayBuffer(), 'zip', { extractDir: '/canvas-packages' });
+    }
+    py.runPython("import sys; sys.path.insert(0, '/canvas-packages')");
+  }
   var py = null;
   // A sandboxed (opaque-origin) frame throws on storage access, and Pyodide touches it, so give it an in-memory stand-in.
   ['sessionStorage', 'localStorage'].forEach(function (name) {
@@ -775,7 +792,12 @@ function pythonRunnerMain(BASE, HARNESS, TRACE) {
     if (d.type !== 'runPython') return;
     py.globals.set('__wdm_job', JSON.stringify({ code: d.userCode, name: d.funcName, tests: d.testCases }));
     // Fetch Pyodide packages the code imports (e.g. sqlite3); unknown imports surface as ModuleNotFoundError.
-    py.loadPackagesFromImports(d.userCode).catch(function () {}).then(function () {
+    const canvas = d.testCases.some(test => test.canvasTest);
+    if (canvas && !canvasPackages) {
+      canvasPackages = loadCanvasPackages().catch(err => { canvasPackages = null; throw err; });
+    }
+    const packages = canvas ? canvasPackages : py.loadPackagesFromImports(d.userCode).catch(function () {});
+    packages.then(function () {
       return py.runPythonAsync(HARNESS);
     }).then(function (out) {
       window.parent.postMessage({ type: 'result', id: d.id, data: JSON.parse(out) }, '*');
@@ -786,7 +808,7 @@ function pythonRunnerMain(BASE, HARNESS, TRACE) {
 }
 
 function makePythonRunnerHtml(base) {
-  return '<!DOCTYPE html><html><head><script>"use strict";(' + pythonRunnerMain.toString() + ')(' +
+  return '<!DOCTYPE html><html><head><meta charset="utf-8"><script>"use strict";(' + pythonRunnerMain.toString() + ')(' +
     JSON.stringify(base) + ',' + JSON.stringify(PY_HARNESS).replace(/</g, '\\u003c') + ',' + JSON.stringify(PY_TRACE).replace(/</g, '\\u003c') + ');<\/script></head><body></body></html>';
 }
 
@@ -909,7 +931,8 @@ export function executeChallenge(challenge, userCode){
   }
   if (challenge.type === 'code' && isPythonChallenge(challenge)) {
     // Python may use `import`; the sandboxed iframe is the security boundary.
-    return executePython(userCode, challenge.testCases, extractPythonFuncName(challenge.functionSignature));
+    return executePython(userCode, challenge.testCases, extractPythonFuncName(challenge.functionSignature),
+      challenge.testCases.some(test => test.canvasTest) ? 60000 : PY_RUN_TIMEOUT_MS);
   }
   if (challenge.type === 'html-code') {
     // A real page, checked in a script-free sandbox (see htmlgrader.js).
