@@ -359,6 +359,59 @@ var PY_RUN_TIMEOUT_MS = 8000;
 var PY_HARNESS = [
   'import json, inspect, io, contextlib, itertools',
   '_job = json.loads(__wdm_job)',
+  `def _sqlite_studio(ns, fn, args):
+    import sqlite3
+    original = sqlite3.connect
+    connections, statements = [], []
+    class Cursor(sqlite3.Cursor):
+        def execute(self, sql, parameters=()):
+            statements.append((sql.strip().lower(), bool(parameters)))
+            return super().execute(sql, parameters)
+        def executemany(self, sql, parameters):
+            statements.append((sql.strip().lower(), True))
+            return super().executemany(sql, parameters)
+    class Database(sqlite3.Connection):
+        closed = False
+        def cursor(self, factory=Cursor):
+            return super().cursor(factory)
+        def execute(self, *args):
+            return self.cursor().execute(*args)
+        def executemany(self, *args):
+            return self.cursor().executemany(*args)
+        def close(self):
+            if not self.closed:
+                cur = super().cursor()
+                cur.row_factory = None
+                self.schema = [(r[1].lower(), r[2].upper(), r[3], r[5]) for r in cur.execute("PRAGMA table_info(products)")]
+                self.closed = True
+            super().close()
+    def connect(database, *options, **kwargs):
+        if database != ":memory:":
+            raise ValueError("Use a fresh :memory: database")
+        conn = original(database, *options, factory=Database, **kwargs)
+        connections.append(conn)
+        return conn
+    aliases = [key for key, value in ns.items() if value is original]
+    try:
+        sqlite3.connect = connect
+        for key in aliases: ns[key] = connect
+        result = fn(*args)
+        if len(connections) != 1 or not connections[0].closed:
+            raise AssertionError("Open one SQLite connection and close it when finished")
+        schema = connections[0].schema
+        if sorted(schema) != [("id", "INTEGER", 0, 1), ("name", "TEXT", 1, 0), ("price", "REAL", 0, 0)]:
+            raise AssertionError("Check the products table columns, primary key and NOT NULL constraint")
+        for verb in ("insert", "select"):
+            if verb == "insert" and args and args[0] == []: continue
+            params = [bound for sql, bound in statements if sql.startswith(verb)]
+            if not params or not all(params):
+                raise AssertionError("Use parameterized " + verb.upper() + " statements")
+        return result
+    finally:
+        sqlite3.connect = original
+        for key in aliases: ns[key] = original
+        for conn in connections:
+            if not conn.closed: sqlite3.Connection.close(conn)`,
   `def _pipeline(ns, items, expected):
     import logging
     base, parse, invalid = ns["DataError"], ns["ParseError"], ns["ValidationError"]
@@ -425,7 +478,9 @@ var PY_HARNESS = [
   '    for i, tc in enumerate(_job["tests"]):',
   '        try:',
   '            with contextlib.redirect_stdout(io.StringIO()):',
-  '                if tc.get("pipelineCase"):',
+  '                if tc.get("sqliteStudio"):',
+  '                    v = _sqlite_studio(ns, fn, tc["input"])',
+  '                elif tc.get("pipelineCase"):',
   '                    v = _pipeline(ns, tc["input"][0], tc["expected"])',
   '                elif "learnerTests" in tc:',
   '                    tests = [test for name, test in ns.items() if name.startswith("test_") and callable(test)]',

@@ -50,4 +50,12 @@ export async function verifyProjects(grade) {
     'directory as report': code.replace('report_file.is_file()', 'report_file.exists()'),
     'reverse order': code.replace('sorted(categories.items())', 'sorted(categories.items(), reverse=True)')
   }));
+  await verify('sql/python-c10-sqlite', code => ({
+    'hard-coded default': code.replace('if products is None:', 'if True:'),
+    'wrong cutoff': code.replace('price > ?', 'price >= ?'),
+    'wrong sort': code.replace('price DESC', 'price ASC'),
+    'wrong schema': code.replace('TEXT NOT NULL', 'TEXT'),
+    'no parameters': code.replace('price > ?', 'price > 5').replace('(min_price,)', '()'),
+    'no database': 'def setup_database(products=None, min_price=5.0):\n    return []'
+  }));
 }
