@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import fs from 'fs';
 import { TRACKS, PYTHON_SUB_TRACKS } from '../js/data/constants.js';
-import { DISABLED_CHALLENGES } from '../js/data/challengeHealth.js';
+import { DISABLED_CHALLENGES, isPlayableChallenge } from '../js/data/challengeHealth.js';
 import { pyVizDoc, pyVizPlaceholderDoc } from '../js/render/pyviz.js';
 
 const track = id => TRACKS.find(t => t.id === id);
@@ -264,6 +264,17 @@ describe('Python mastery challenge fixtures', () => {
   it('targets the decorated function', () => {
     const c = load('functions/python-c5-decorator.json');
     expect(c.functionSignature).toMatch(/^def square\(/);
+  });
+  it('keeps Class Architect playable from the Core lesson with both page boundaries', () => {
+    const c = load('oop/python-c6-class.json');
+    expect(isPlayableChallenge(c)).toBe(true);
+    expect(c.functionSignature).toBe('class Book:');
+    expect(c.testCases.every(t => t.bookMethods)).toBe(true);
+    for (const pages of [300, 301]) {
+      expect(c.testCases.find(t => t.input[2] === pages)?.expected[1]).toBe(pages > 300);
+    }
+    const core = fs.readFileSync('languages/python/lesson/lessons/core.md', 'utf8');
+    expect(core.split('**→ Challenge: ' + c.title + '**')).toHaveLength(2);
   });
   it('includes isolated CSV fixtures and expected JSON content', () => {
     const c = load('strings/python-c9-convert.json');
