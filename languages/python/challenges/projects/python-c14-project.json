@@ -12,10 +12,10 @@
     "auditing"
   ],
   "title": "Secure Gallery",
-  "whyMatters": "Security is not a feature \u2014 it's a practice. SQL injection, path traversal, and exposed secrets are the most common vulnerabilities in Python web apps. Preventing them is non-negotiable.",
-  "prompt": "Harden a gallery search function:\n1. Rewrite `search_products(name)` to use parameterized queries (no string formatting)\n2. Add `validate_filename(filename)` that rejects paths containing `..`, `/`, or `\\` to prevent path traversal\n3. Add `load_config()` that reads `DATABASE_URL` and `SECRET_KEY` from environment variables (use `os.getenv`), raises `ValueError` if either is missing\n4. Add `check_cors_origin(origin, allowed_origins)` that returns True only if origin is in the exact allowed list (no wildcard matching)\n5. Return a dict with: `{\"search_safe\": bool, \"validation_secure\": bool, \"config_loaded\": bool, \"cors_check\": bool}`",
-  "functionSignature": "import os\nimport sqlite3\n\ndef search_products(name: str) -> list:\n    # VULNERABLE version \u2014 rewrite with parameterized query\n    pass\n\ndef validate_filename(filename: str) -> bool: ...\ndef load_config() -> dict: ...\ndef check_cors_origin(origin: str, allowed: list[str]) -> bool: ...\ndef harden_all(name: str, filename: str, origin: str) -> dict: ...",
-  "starterCode": "import os\nimport sqlite3\n\ndef search_products(name: str) -> list:\n    conn = sqlite3.connect(\":memory:\")\n    conn.execute(\"CREATE TABLE IF NOT EXISTS products (id INTEGER PRIMARY KEY, name TEXT, price REAL)\")\n    conn.execute(\"INSERT INTO products (name, price) VALUES ('Widget', 9.99)\")\n    conn.execute(\"INSERT INTO products (name, price) VALUES ('Gadget', 24.99)\")\n    conn.commit()\n    # VULNERABLE \u2014 fix this:\n    query = f\"SELECT * FROM products WHERE name = '{name}'\"\n    return [dict(row) for row in conn.execute(query).fetchall()]\n\ndef validate_filename(filename: str) -> bool:\n    pass\n\ndef load_config() -> dict:\n    pass\n\ndef check_cors_origin(origin: str, allowed: list[str]) -> bool:\n    pass\n\ndef harden_all(name: str, filename: str, origin: str) -> dict:\n    pass",
+  "whyMatters": "Security is not a feature — it's a practice. SQL injection, path traversal, and exposed secrets are the most common vulnerabilities in Python web apps. Preventing them is non-negotiable.",
+  "prompt": "Complete the four helpers and harden_all(name, filename, origin).\n1. Use the provided in-memory products table. search_products binds name as a SQL parameter for an exact match, returns a list of row dictionaries (id, name, price) and closes the connection.\n2. validate_filename returns False for empty names or names containing \"..\", \"/\" or a backslash. Otherwise return True.\n3. load_config reads DATABASE_URL and SECRET_KEY from the environment. Raise ValueError when either is missing or empty. Return {\"database_url\": url, \"secret_configured\": True}. Never modify the environment or return secret text.\n4. check_cors_origin accepts only exact entries from the supplied list. A wildcard does not authorize any origin.\n5. harden_all returns four Boolean fields. search_safe means every returned product matches the requested name (an empty result is valid). validation_secure is the filename check. config_loaded indicates whether load_config succeeded. cors_check uses [\"http://localhost:5173\", \"https://example.com\"]. The grader supplies temporary configuration.",
+  "functionSignature": "import os\nimport sqlite3\n\ndef search_products(name: str) -> list:\n    pass\n\ndef validate_filename(filename: str) -> bool: ...\ndef load_config() -> dict: ...\ndef check_cors_origin(origin: str, allowed: list[str]) -> bool: ...\ndef harden_all(name: str, filename: str, origin: str) -> dict: ...",
+  "starterCode": "import os\nimport sqlite3\n\ndef search_products(name: str) -> list:\n    conn = sqlite3.connect(\":memory:\")\n    try:\n        conn.row_factory = sqlite3.Row\n        conn.execute(\"CREATE TABLE products (id INTEGER PRIMARY KEY, name TEXT, price REAL)\")\n        conn.executemany(\"INSERT INTO products (name, price) VALUES (?, ?)\", [(\"Widget\", 9.99), (\"Gadget\", 24.99)])\n        pass  # Query by name and return dictionaries.\n    finally:\n        conn.close()\n\ndef validate_filename(filename: str) -> bool:\n    pass\n\ndef load_config() -> dict:\n    pass\n\ndef check_cors_origin(origin: str, allowed: list[str]) -> bool:\n    pass\n\ndef harden_all(name: str, filename: str, origin: str) -> dict:\n    pass",
   "testCases": [
     {
       "input": [
@@ -29,13 +29,14 @@
         "config_loaded": true,
         "cors_check": true
       },
-      "description": "all security measures pass"
+      "description": "all security measures pass",
+      "configCase": "complete"
     },
     {
       "input": [
-        "' OR 1=1 --",
-        "../../etc/passwd",
-        "http://evil.com"
+        "O'Brien",
+        "../notes.txt",
+        "https://example.com.invalid"
       ],
       "expected": {
         "search_safe": true,
@@ -43,15 +44,76 @@
         "config_loaded": true,
         "cors_check": false
       },
-      "description": "detects injection, traversal, bad origin"
+      "description": "Quoted name, invalid filename and unlisted origin",
+      "configCase": "complete"
+    },
+    {
+      "input": [
+        "Gadget",
+        "file.txt",
+        "https://example.com"
+      ],
+      "expected": {
+        "search_safe": true,
+        "validation_secure": true,
+        "config_loaded": false,
+        "cors_check": true
+      },
+      "configCase": "missingSecret",
+      "description": "missing Secret"
+    },
+    {
+      "input": [
+        "Unknown",
+        "a\\b",
+        "https://example.com:444"
+      ],
+      "expected": {
+        "search_safe": true,
+        "validation_secure": false,
+        "config_loaded": false,
+        "cors_check": false
+      },
+      "configCase": "missingUrl",
+      "description": "missing Url"
+    },
+    {
+      "input": [
+        "Widget",
+        "a..b",
+        "*"
+      ],
+      "expected": {
+        "search_safe": true,
+        "validation_secure": false,
+        "config_loaded": false,
+        "cors_check": false
+      },
+      "configCase": "emptySecret",
+      "description": "empty Secret"
+    },
+    {
+      "input": [
+        "Gadget",
+        "",
+        "https://example.com"
+      ],
+      "expected": {
+        "search_safe": true,
+        "validation_secure": false,
+        "config_loaded": false,
+        "cors_check": true
+      },
+      "configCase": "emptyUrl",
+      "description": "empty Url"
     }
   ],
-  "solutionCode": "import os\nimport sqlite3\n\ndef search_products(name: str) -> list:\n    conn = sqlite3.connect(\":memory:\")\n    conn.execute(\"CREATE TABLE IF NOT EXISTS products (id INTEGER PRIMARY KEY, name TEXT, price REAL)\")\n    conn.execute(\"INSERT INTO products (name, price) VALUES ('Widget', 9.99)\")\n    conn.execute(\"INSERT INTO products (name, price) VALUES ('Gadget', 24.99)\")\n    conn.commit()\n    cursor = conn.execute(\"SELECT * FROM products WHERE name = ?\", (name,))\n    return [dict(row) for row in cursor.fetchall()]\n\ndef validate_filename(filename: str) -> bool:\n    return \"..\" not in filename and \"/\" not in filename and \"\\\\\" not in filename\n\ndef load_config() -> dict:\n    db_url = os.getenv(\"DATABASE_URL\")\n    secret = os.getenv(\"SECRET_KEY\")\n    if not db_url or not secret:\n        raise ValueError(\"Missing required environment variables\")\n    return {\"database_url\": db_url, \"secret_key\": secret[:8] + \"...\"}\n\ndef check_cors_origin(origin: str, allowed: list[str]) -> bool:\n    return origin in allowed\n\ndef harden_all(name: str, filename: str, origin: str) -> dict:\n    search_result = search_products(name)\n    search_safe = len(search_result) >= 0\n    validation_secure = validate_filename(filename)\n    try:\n        config_loaded = bool(load_config())\n    except ValueError:\n        config_loaded = False\n    os.environ[\"DATABASE_URL\"] = \"sqlite:///test.db\"\n    os.environ[\"SECRET_KEY\"] = \"test-secret-12345\"\n    try:\n        config_loaded = bool(load_config())\n    except ValueError:\n        config_loaded = False\n    cors_check = check_cors_origin(origin, [\"http://localhost:5173\", \"https://example.com\"])\n    return {\n        \"search_safe\": search_safe,\n        \"validation_secure\": validation_secure,\n        \"config_loaded\": config_loaded,\n        \"cors_check\": cors_check\n    }",
+  "solutionCode": "import os\nimport sqlite3\n\ndef search_products(name: str) -> list:\n    conn = sqlite3.connect(\":memory:\")\n    try:\n        conn.row_factory = sqlite3.Row\n        conn.execute(\"CREATE TABLE products (id INTEGER PRIMARY KEY, name TEXT, price REAL)\")\n        conn.executemany(\"INSERT INTO products (name, price) VALUES (?, ?)\", [(\"Widget\", 9.99), (\"Gadget\", 24.99)])\n        rows = conn.execute(\"SELECT * FROM products WHERE name = ?\", (name,))\n        return [dict(row) for row in rows]\n    finally:\n        conn.close()\n\ndef validate_filename(filename: str) -> bool:\n    return bool(filename) and \"..\" not in filename and \"/\" not in filename and \"\\\\\" not in filename\n\ndef load_config() -> dict:\n    db_url = os.getenv(\"DATABASE_URL\")\n    secret = os.getenv(\"SECRET_KEY\")\n    if not db_url or not secret:\n        raise ValueError(\"Missing required environment variables\")\n    return {\"database_url\": db_url, \"secret_configured\": True}\n\ndef check_cors_origin(origin: str, allowed: list[str]) -> bool:\n    return origin != \"*\" and origin in allowed\n\ndef harden_all(name: str, filename: str, origin: str) -> dict:\n    search_result = search_products(name)\n    search_safe = all(row[\"name\"] == name for row in search_result)\n    validation_secure = validate_filename(filename)\n    try:\n        config_loaded = bool(load_config())\n    except ValueError:\n        config_loaded = False\n    cors_check = check_cors_origin(origin, [\"http://localhost:5173\", \"https://example.com\"])\n    return {\n        \"search_safe\": search_safe,\n        \"validation_secure\": validation_secure,\n        \"config_loaded\": config_loaded,\n        \"cors_check\": cors_check\n    }",
   "hints": [
     "Parameterized query: use ? placeholders and pass values as a tuple",
-    "validate_filename: check for '..', '/', '\\\\' \u2014 any one fails",
+    "validate_filename: check for '..', '/', '\\\\' — any one fails",
     "load_config: os.getenv returns None if env var is not set",
-    "CORS: strict origin comparison with 'in' operator \u2014 no pattern matching"
+    "CORS: strict origin comparison with 'in' operator — no pattern matching"
   ],
-  "explanation": "Parameterized queries (`?` placeholders) prevent SQL injection by separating query structure from data. Filename validation blocks path traversal by rejecting dangerous characters. Environment variables keep secrets out of code. CORS strict comparison prevents unauthorized origins. Together, these four patterns block the OWASP Top 10's most common web vulnerabilities."
+  "explanation": "The search binds the product name separately from SQL. The grader checks actual row contents, exact origins and the filename rules independently, then runs the combined function with temporary environment variables."
 }

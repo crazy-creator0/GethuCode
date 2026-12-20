@@ -98,4 +98,11 @@ export async function verifyProjects(grade) {
     'reversed results': code.replace('for task in tasks]', 'for task in reversed(tasks)]'),
     'no task group': code.replace('tasks = [tg.create_task(render_one(word, semaphore)) for word in words]', 'return await asyncio.gather(*(render_one(word, semaphore) for word in words))')
   }));
+  await verify('projects/python-c14-project', code => ({
+    'wrong rows': code.replace('return [dict(row) for row in rows]', 'return []'),
+    'empty config accepted': code.replace('if not db_url or not secret:', 'if False:'),
+    'wrong allowlist': code.replace('origin in allowed', 'True'),
+    'filename ignored': code.replace('bool(filename)', 'True'),
+    'wrong search parameter': code.replace('(name,)', '("Widget",)')
+  }));
 }

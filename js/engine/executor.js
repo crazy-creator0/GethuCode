@@ -453,7 +453,44 @@ var PY_HARNESS = [
         finally:
             ns["analyze_scores"] = fn
     return True`,
-  `def _sqlite_studio(ns, fn, args):
+  `def _secure_gallery(ns, fn, tc):
+    import os
+    name, filename, origin = tc["input"]
+    mode = tc["configCase"]
+    config = {"DATABASE_URL": "sqlite:///lesson.db", "SECRET_KEY": "sample-only"}
+    for key, suffix in [("DATABASE_URL", "Url"), ("SECRET_KEY", "Secret")]:
+        if mode == "missing" + suffix: config.pop(key)
+        if mode == "empty" + suffix: config[key] = ""
+    keys = ("DATABASE_URL", "SECRET_KEY")
+    old = {key: os.environ.get(key) for key in keys}
+    try:
+        for key in keys: os.environ.pop(key, None)
+        os.environ.update(config)
+        rows = _sqlite_studio(ns, ns["search_products"], [name], search=True)
+        products = [dict(id=1, name="Widget", price=9.99), dict(id=2, name="Gadget", price=24.99)]
+        if rows != [row for row in products if row["name"] == name]:
+            raise AssertionError("Return matching products as dictionaries")
+        if ns["validate_filename"](filename) is not tc["expected"]["validation_secure"]:
+            raise AssertionError("Review the filename rules")
+        check = ns["check_cors_origin"]
+        if check(origin, ["*"]) is not False or check("https://demo.test", ["https://demo.test"]) is not True:
+            raise AssertionError("Use exact origins from the supplied list")
+        try:
+            loaded = ns["load_config"]()
+        except ValueError:
+            if mode == "complete": raise
+        else:
+            if mode != "complete" or loaded != {"database_url": config["DATABASE_URL"], "secret_configured": True}:
+                raise AssertionError("Check missing configuration and keep secret text private")
+        result = fn(name, filename, origin)
+        if any(os.environ.get(k) != config.get(k) for k in keys):
+            raise AssertionError("Do not modify the environment")
+        return result
+    finally:
+        for key, value in old.items():
+            if value is None: os.environ.pop(key, None)
+            else: os.environ[key] = value
+def _sqlite_studio(ns, fn, args, search=False):
     import sqlite3
     original = sqlite3.connect
     connections, statements = [], []
@@ -492,6 +529,10 @@ var PY_HARNESS = [
         result = fn(*args)
         if len(connections) != 1 or not connections[0].closed:
             raise AssertionError("Open one SQLite connection and close it when finished")
+        if search:
+            reads = [bound for sql, bound in statements if sql.startswith("select")]
+            if not reads or not all(reads): raise AssertionError("Bind the product name as a parameter")
+            return result
         schema = connections[0].schema
         if sorted(schema) != [("id", "INTEGER", 0, 1), ("name", "TEXT", 1, 0), ("price", "REAL", 0, 0)]:
             raise AssertionError("Check the products table columns, primary key and NOT NULL constraint")
@@ -573,7 +614,9 @@ var PY_HARNESS = [
   '    for i, tc in enumerate(_job["tests"]):',
   '        try:',
   '            with contextlib.redirect_stdout(io.StringIO()):',
-  '                if tc.get("asyncGallery"):',
+  '                if tc.get("configCase"):',
+  '                    v = _secure_gallery(ns, fn, tc)',
+  '                elif tc.get("asyncGallery"):',
   '                    v = await _gallery(ns, fn, tc["input"])',
   '                elif tc.get("apiScenario"):',
   '                    v = await _api_scenario(_job["code"], tc["input"])',
