@@ -72,4 +72,9 @@ export async function verifyProjects(grade) {
     'missing empty check': code.replace('assert analyze_scores([]) is None', 'assert True'),
     'missing single count': code.replace('assert result["count"] == 1', 'assert True')
   }));
+  await verify('projects/python-c11-project', code => ({
+    'no empty assertion': code.replace('assert result == ""', 'pass'),
+    'no corner assertions': code.replace(/assert lines\[.\].startswith[^\n]+/g, 'pass'),
+    'weak property': code.replace('assert word.upper() in lines[1]', 'assert True')
+  }));
 }

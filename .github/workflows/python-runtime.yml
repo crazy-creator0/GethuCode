@@ -41,7 +41,8 @@ jobs:
           try {
             const page = await browser.newPage();
             await page.route(origin + '/__python_test__', route => route.fulfill({
-              contentType: 'text/html', body: '<!doctype html><html><body></body></html>'
+              contentType: 'text/html',
+              body: '<!doctype html><html><head>' + readFileSync('app.html', 'utf8').match(/<meta http-equiv="Content-Security-Policy"[^>]+>/i)[0] + '</head><body></body></html>'
             }));
             await page.goto(origin + '/__python_test__');
             const grade = (code, target = challenge) => page.evaluate(async ({ challenge, code }) => {
