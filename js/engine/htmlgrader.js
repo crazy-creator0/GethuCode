@@ -134,6 +134,9 @@ function checkOne(doc, win, src, ck) {
       });
       return ok || 'Add a CSS rule for ' + ck.selector + (media ? ' inside @media (' + ck.media + ')' : '') + (ck.prop ? ' that sets ' + ck.prop + (v ? ': ' + ck.value : '') : '') + '.';
     }
+    case 'focused':
+      if (!el) return 'Could not find ' + ck.selector + '.';
+      return doc.activeElement === el || ck.selector + ' should have the keyboard focus.';
     case 'value':
       if (!el) return 'Could not find ' + ck.selector + '.';
       return String(el.value).toLowerCase() === v || ck.selector + ' should hold "' + ck.value + '" (it holds "' + el.value + '").';
@@ -376,7 +379,14 @@ function domCheckerMain(testCases) {
     if (ck.type === 'wait') return sleep(ck.ms || 50).then(function () { return true; });
     if (!el) return Promise.resolve('Could not find ' + ck.selector + ' to ' + ck.type + '.');
     if (ck.type === 'click') el.click();
-    if (ck.type === 'type') { el.value = ck.value; el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); }
+    if (ck.type === 'type') {
+      // Use the native value setter so React's controlled inputs see the change too.
+      var proto = el.tagName === 'SELECT' ? HTMLSelectElement.prototype : el.tagName === 'TEXTAREA' ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
+      var desc = Object.getOwnPropertyDescriptor(proto, 'value');
+      if (desc && desc.set) desc.set.call(el, ck.value); else el.value = ck.value;
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+      el.dispatchEvent(new Event('change', { bubbles: true }));
+    }
     if (ck.type === 'submit') { if (el.requestSubmit) el.requestSubmit(); else el.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })); }
     return sleep(30).then(function () { return true; });
   }
@@ -415,10 +425,12 @@ export function domPageDoc(html, userCode, extraHead) {
 }
 
 /** Runs a dom-code exercise. Resolves to { ok, results, error }. */
-export function executeDOM(html, userCode, testCases, timeoutMs) {
+export function executeDOM(html, userCode, testCases, timeoutMs, opts) {
+  opts = opts || {};
   return new Promise(function (resolve) {
     const frame = document.createElement('iframe');
     frame.setAttribute('sandbox', 'allow-scripts allow-forms');
+    frame.setAttribute('allow', 'focus-without-user-activation');
     frame.setAttribute('aria-hidden', 'true');
     frame.tabIndex = -1;
     frame.style.cssText = 'position:fixed;left:-10000px;top:0;width:1024px;height:768px;border:0;visibility:hidden';
@@ -437,7 +449,7 @@ export function executeDOM(html, userCode, testCases, timeoutMs) {
     };
     window.addEventListener('message', onMsg);
     const timer = setTimeout(function () { finish({ ok: false, results: [], error: 'Your code took too long (an endless loop?).' }); }, timeoutMs || 6000);
-    const checker = '<script>window.__gcSrc=' + JSON.stringify(userCode).replace(/</g, '\\u003c') + ';' +
+    const checker = (opts.head || '') + '<script>window.__gcSrc=' + JSON.stringify(opts.src != null ? opts.src : userCode).replace(/</g, '\\u003c') + ';' +
       allRules.toString() + checkOne.toString() + domCheckerMain.toString() +
       'addEventListener("load",function(){domCheckerMain(' + JSON.stringify(testCases).replace(/</g, '\\u003c') + ')});<\/script>';
     // The checker goes in the head, so it is defined before the learner's code runs.

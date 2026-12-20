@@ -29,6 +29,7 @@ export function toScript(js) {
   return js
     .replace(/^\s*["']use strict["'];?\s*$/m, '') // run like the JavaScript exercises (sloppy global code)
     .replace(/^\s*export\s*\{\s*\};?\s*$/gm, '')
+    .replace(/^\s*import\s+[^;]*?from\s*["'](react|react-dom|react-dom\/client)["'];?\s*$/gm, '') // React is a global in previews
     .replace(/^(\s*)export\s+default\s+(?=function|class|async)/gm, '$1')
     .replace(/^(\s*)export\s+(?=(const|let|var|function|class|async|enum)\b)/gm, '$1');
 }
@@ -109,7 +110,17 @@ export function createChecker(ts, libs) {
     return { errors: buckets[0], tests: buckets.slice(1).map(e => ({ errors: e })), js: toScript(out.outputText) };
   }
 
-  return { check: check };
+  /** JSX/JS only: turn it into plain JavaScript (React.createElement), reporting syntax errors only. */
+  function transpile(code) {
+    const out = ts.transpileModule(code, { fileName: '/main.tsx', compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext, jsx: ts.JsxEmit.React }, reportDiagnostics: true });
+    const errors = (out.diagnostics || []).map(function (d) {
+      const before = code.slice(0, d.start || 0);
+      return { line: before.split('\n').length, col: (d.start || 0) - before.lastIndexOf('\n'), code: d.code, message: ts.flattenDiagnosticMessageText(d.messageText, '\n') };
+    });
+    return { errors: errors, js: toScript(out.outputText) };
+  }
+
+  return { check: check, transpile: transpile };
 }
 
 /** One readable line for an error, like the editor shows it. */

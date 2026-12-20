@@ -16,7 +16,7 @@ function copyLessons() {
       const src = fs.readFileSync(path.resolve('js/data/lessons.js'), 'utf8');
       const lessonFiles = [...src.matchAll(/path:\s*'([^']+\.md)'/g)].map(m => m[1]);
       // Other files the app loads at runtime by URL (not via import).
-      const extras = ['sw.js', 'languages/python/lesson/animlab_designs.html', 'lessons/img/tea.svg', 'lessons/img/kadai.svg'];
+      const extras = ['sw.js', 'vendor/react-runtime.js', 'languages/python/lesson/animlab_designs.html', 'lessons/img/tea.svg', 'lessons/img/kadai.svg'];
       const files = [...new Set([...lessonFiles, ...extras])];
       let copied = 0;
       for (const rel of files) {

@@ -24,11 +24,16 @@ function getWorker() {
   return worker;
 }
 
-export function tsCheck(code, tests, timeoutMs) {
+export function tsCheck(code, tests, timeoutMs, mode) {
   return new Promise(function (resolve, reject) {
     const id = ++seq;
     const timer = setTimeout(function () { jobs.delete(id); reject(new Error('TypeScript check timed out')); }, timeoutMs || 30000);
     jobs.set(id, { resolve: function (r) { clearTimeout(timer); resolve(r); }, reject: function (e) { clearTimeout(timer); reject(e); } });
-    getWorker().postMessage({ id: id, code: code, tests: tests || [] });
+    getWorker().postMessage({ id: id, code: code, tests: tests || [], mode: mode || 'check' });
   });
+}
+
+/** JSX/JavaScript to plain JavaScript (no type checking): resolves to { errors, js }. */
+export function tsTranspile(code, timeoutMs) {
+  return tsCheck(code, [], timeoutMs, 'transpile');
 }

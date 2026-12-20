@@ -14,6 +14,8 @@ import { JS_P1 } from './jsP1.js';
 import { JS_P2 } from './jsP2.js';
 import { TS_P1 } from './tsP1.js';
 import { TS_P2 } from './tsP2.js';
+import { REACT_P1 } from './reactP1.js';
+import { REACT_P2 } from './reactP2.js';
 
 export const FRONTEND_CHALLENGES = [
   {
@@ -1211,4 +1213,11 @@ export const FRONTEND_CHALLENGES = [
   const chOf = c => Number((c.id.match(/^ts-(?:kc-)?c(\d+)-/) || [])[1] || 99);
   const ts = TS_P1.concat(TS_P2).map((c, i) => ({ c, i })).sort((a, b) => chOf(a.c) - chOf(b.c) || a.i - b.i).map(x => x.c);
   FRONTEND_CHALLENGES.push(...ts);
+})();
+
+// React exercises (real React in a sandbox, see executeReact), in chapter order, after TypeScript.
+(function () {
+  const chOf = c => Number((c.id.match(/^react-(?:kc-)?c(\d+)-/) || [])[1] || 99);
+  const rx = REACT_P1.concat(REACT_P2).map((c, i) => ({ c, i })).sort((a, b) => chOf(a.c) - chOf(b.c) || a.i - b.i).map(x => x.c);
+  FRONTEND_CHALLENGES.push(...rx);
 })();

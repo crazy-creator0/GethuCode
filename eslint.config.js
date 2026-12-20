@@ -45,6 +45,6 @@ export default [
     languageOptions: { globals: { ...globals.vitest } },
   },
   {
-    ignores: ['dist/', 'node_modules/', '*.json', '*.md'],
+    ignores: ['dist/', 'node_modules/', 'vendor/', '*.json', '*.md'],
   },
 ];

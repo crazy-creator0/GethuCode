@@ -71,12 +71,12 @@ const ALL_TRACKS = [
     }
   },
   {
-    id: 'react', name: 'React Patterns', branch: 'foundation', tier: 2, deps: ['jscore'],
+    id: 'react', name: 'React', branch: 'foundation', tier: 2, deps: ['jscore'],
     context: {
       analogy: 'React is a set of LEGO instructions. Instead of building one giant HTML page, you build small reusable pieces (components) that snap together.',
       why: 'You can build a static page and make it interactive with plain JS. React lets you build APPLICATIONS — things with state, routing, data flow — at a scale where plain JS becomes unmaintainable.',
       connects: 'Uses TypeScript (you will type your props and state) and JavaScript (every React concept is just functions and objects).',
-      leadsTo: 'Next: With React, you are a complete frontend developer. Tier 3 opens the backend — servers, databases, deployment.',
+      leadsTo: 'Next: state management, build tools, testing and performance, then Next.js. After that, the backend.',
       realWorld: 'Used to build: Facebook, Instagram, Airbnb, Notion, most modern web apps'
     }
   },

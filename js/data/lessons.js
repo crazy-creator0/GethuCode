@@ -5,7 +5,7 @@ export const LESSONS = [
   { id: 'jscore', name: 'JavaScript Core', desc: 'Advanced JavaScript Core', path: 'lessons/javascript/tutorial.md' },
   { id: 'ts', name: 'TypeScript', desc: 'TypeScript Advanced Patterns', path: 'lessons/ts/tutorial.md' },
   { id: 'ts-review', name: 'TypeScript Review', desc: 'Consolidated TypeScript Deep-Dive', path: 'lessons/ts-review/tutorial.md' },
-  { id: 'react', name: 'React Patterns', desc: 'React Advanced Patterns', path: 'lessons/react/tutorial.md' },
+  { id: 'react', name: 'React', desc: 'Build UIs from data, the easy way', path: 'lessons/react/tutorial.md' },
   { id: 'state-management', name: 'State Management', desc: 'Zustand, Pinia, & Server State', path: 'lessons/state-management/tutorial.md' },
   { id: 'build-tools', name: 'Build Tools & Bundlers', desc: 'Vite, Webpack, & Transpilation', path: 'lessons/build-tools/tutorial.md' },
   { id: 'performance', name: 'Web Performance Optimization', desc: 'Core Web Vitals & Optimization', path: 'lessons/performance/tutorial.md' },

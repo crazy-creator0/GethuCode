@@ -563,3 +563,33 @@ describe('Python challenge inventory', () => {
     }
   });
 });
+
+describe('React track', () => {
+  it('has 18 chapters, linked lessons, a mastery score, and every JSX solution compiles', async () => {
+    const fs = await import('fs');
+    const ts = (await import('typescript')).default;
+    const { trackMastery, masteryConfig } = await import('../js/render/mastery.js');
+    const { chapterOf } = await import('../js/render/exercise.js');
+    const { FRONTEND_CHALLENGES } = await import('../js/data/frontendChallenges.js');
+    const list = FRONTEND_CHALLENGES.filter(c => c.track === 'react' && /^react-(kc-)?c\d/.test(c.id));
+    const per = {};
+    list.forEach(c => { const n = chapterOf(c); per[n] = (per[n] || 0) + 1; });
+    for (let n = 1; n <= 18; n++) expect(per[n], 'chapter ' + n).toBeGreaterThanOrEqual(5);
+    expect(new Set(list.map(c => c.id)).size).toBe(list.length);
+    const md = fs.readFileSync('lessons/react/tutorial.md', 'utf8');
+    expect((md.match(/^## Chapter \d+/gm) || []).length).toBe(18);
+    const links = new Set([...md.matchAll(/\*\*→ Challenge: (.+?)\*\*/g)].map(m => m[1].trim()));
+    list.forEach(c => expect(links.has(c.title), c.id).toBe(true));
+    const cfg = masteryConfig('react');
+    expect(trackMastery(list, () => true, cfg.capstone, 'react').mastered).toBe(true);
+    expect(trackMastery(list, id => id !== 'react-c18-final-load', cfg.capstone, 'react').mastered).toBe(false);
+    // Every JSX solution and starter must at least parse (the browser runs the real grading).
+    const syntax = code => ts.transpileModule(code, { fileName: 'main.tsx', reportDiagnostics: true, compilerOptions: { jsx: ts.JsxEmit.React } }).diagnostics.length;
+    list.filter(c => c.type === 'react-code').forEach(c => {
+      expect(syntax(c.solutionCode), c.id).toBe(0);
+      expect(c.testCases.length, c.id).toBeGreaterThan(0);
+    });
+    list.filter(c => c.type === 'mcq').forEach(c => expect(c.options.filter(o => o.correct).length, c.id).toBe(1));
+    list.filter(c => c.type === 'spot').forEach(c => expect(c.answerLine < c.code.length, c.id).toBe(true));
+  }, 60000);
+});

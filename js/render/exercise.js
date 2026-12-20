@@ -31,12 +31,20 @@ export const TS_CHAPTERS = {
   12: 'Tooling, Config & Migration', 13: 'Judging & Debugging Types', 14: 'Projects & Final Assessment'
 };
 
+export const REACT_CHAPTERS = {
+  1: 'Why React?', 2: 'JSX', 3: 'Components & Props', 4: 'Lists & Conditions', 5: 'State With useState',
+  6: 'Events & Forms', 7: 'Thinking in React', 8: 'Effects', 9: 'Fetching Data', 10: 'Refs',
+  11: 'useReducer', 12: 'Context', 13: 'Custom Hooks', 14: 'Performance', 15: 'Routing',
+  16: 'React + TypeScript', 17: 'Debugging, Testing & AI Code', 18: 'Projects & Final Check'
+};
+
 /** Chapter title for an exercise group, by track. */
 export function chapterTitle(trackId, n) {
   if (trackId === 'html') return HTML_CHAPTERS[n] || '';
   if (trackId === 'css') return CSS_CHAPTERS[n] || '';
   if (trackId === 'jscore') return JS_CHAPTERS[n] || '';
   if (trackId === 'ts') return TS_CHAPTERS[n] || '';
+  if (trackId === 'react') return REACT_CHAPTERS[n] || '';
   return PY_CHAPTERS[n] || '';
 }
 
@@ -51,7 +59,7 @@ export const PY_CHAPTERS = {
 
 /** Chapter of a Python / HTML / CSS / JS exercise id: 3 for python-c3-list / python-kc-c3, '4B' for python-c4b-power, else null. */
 export function chapterOf(c) {
-  const m = /^(?:python|html|css|js|ts)-(?:kc-)?c(\d+)([bc])?(?:-|$)/.exec(c && c.id || '');
+  const m = /^(?:python|html|css|js|ts|react)-(?:kc-)?c(\d+)([bc])?(?:-|$)/.exec(c && c.id || '');
   if (!m) return null;
   return m[2] ? m[1] + m[2].toUpperCase() : Number(m[1]);
 }
@@ -73,7 +81,7 @@ export function questionLine(c) {
 
 /** Inner HTML of an exercise card. */
 export function exerciseCardHtml(c, label, passed) {
-  const isQuiz = c.type && c.type !== 'code' && c.type !== 'ts-code' && c.type !== 'css-code' && c.type !== 'html-code' && c.type !== 'dom-code';
+  const isQuiz = c.type && c.type !== 'code' && c.type !== 'ts-code' && c.type !== 'react-code' && c.type !== 'css-code' && c.type !== 'html-code' && c.type !== 'dom-code';
   return '<span class="ex-top"><span class="ex-label">' + escHtml(label) + (isQuiz ? ' · Quiz' : '') + '</span>' +
       '<span class="ex-diff">' + escHtml(c.difficulty || '') + '</span></span>' +
     '<span class="ex-title">' + escHtml(c.title) + '</span>' +

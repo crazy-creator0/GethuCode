@@ -2273,6 +2273,28 @@ window.updateTutorialPreview = function (id, lang, opts) {
     // Why blob URL and not doc.write()?
     // doc.write() breaks when the code contains backtick template literals,
     // nested quotes, or </script> sequences. Blob is always safe.
+    if (lang === 'jsx') {
+      // React: compile the JSX, render <App /> into #root, console output under it.
+      let rseq = previewEl.__tsSeq = (previewEl.__tsSeq || 0) + 1;
+      if (!previewEl.srcdoc) previewEl.srcdoc = '<p style="font:13px system-ui;color:#888;padding:10px">Starting React…</p>';
+      import('../engine/reactrun.js').then(function (rr) {
+        return rr.prepareReact(code).then(function (prep) {
+          if (previewEl.__tsSeq !== rseq) return;
+          let box = '(function(){var el;return function(){if(el)return el;if(!document.body)return null;el=document.createElement("div");el.id="gc-console";el.style.cssText="margin-top:14px;background:#1e1e2e;color:#cdd6f4;font:13px/1.5 monospace;padding:8px 10px;border-radius:8px;white-space:pre-wrap;max-height:200px;overflow:auto";document.body.appendChild(el);return el}})()';
+          let fit = '<script>(function(){var s=0;function f(){var h=document.documentElement.scrollHeight;if(Math.abs(h-s)>2){s=h;parent.postMessage({gcVizHeight:h},"*")}}addEventListener("load",f);setTimeout(f,80);setTimeout(f,500);try{new ResizeObserver(f).observe(document.body)}catch(e){}})()<\/script>';
+          let head = '<meta charset="utf-8"><style>html{background:#fff}body{margin:12px 16px;font:15px/1.5 system-ui,sans-serif;color:#1a1a1a}button{font:inherit;margin:4px 6px 4px 0;padding:4px 12px;cursor:pointer}input,select,textarea{font:inherit;padding:4px 6px}li{margin:2px 0}</style>' +
+            '<script>' + gcPreviewRuntime(box) + '<\/script>' + rr.reactHead();
+          let body = prep.errors.length
+            ? '<pre style="color:#b42318;background:#fff0f0;padding:8px 10px;border-radius:6px;white-space:pre-wrap;font:12px/1.6 monospace">✖ JSX syntax error, line ' + prep.errors[0].line + ': ' + escHtml(prep.errors[0].message.split('\n')[0]) + '</pre>'
+            : '<div id="root"></div><script>' + prep.js.replace(/<\/(script)/gi, '<\\/$1') + '\n<\/script>';
+          previewEl.classList.add('is-page');
+          previewEl.srcdoc = '<!DOCTYPE html><html><head>' + head + '</head><body>' + body + fit + '</body></html>';
+        });
+      }).catch(function (e) {
+        if (previewEl.__tsSeq === rseq) previewEl.srcdoc = '<p style="color:#b42318;font:13px monospace;padding:10px">✖ ' + escHtml(e.message) + '</p>';
+      });
+      return;
+    }
     let isTsOrJsx = lang === 'ts' || lang === 'typescript' || lang === 'jsx';
     let tsBanner = '';
     if (lang === 'ts' || lang === 'typescript') {

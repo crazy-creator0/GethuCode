@@ -1309,6 +1309,10 @@ export function executeChallenge(challenge, userCode){
     // A real page, checked in a script-free sandbox (see htmlgrader.js).
     return executeHTML(userCode, challenge.testCases, 5000, { quality: challenge.quality, track: challenge.track });
   }
+  if (challenge.type === 'react-code') {
+    // JSX compiled in the TypeScript worker, then rendered with React in the DOM sandbox.
+    return executeReact(challenge, userCode);
+  }
   if (challenge.type === 'dom-code') {
     // The learner's JavaScript on a fixed page, checked inside a script-only sandbox.
     return executeDOM(challenge.html || '', userCode, challenge.testCases);
@@ -1398,5 +1402,21 @@ export async function executeTS(challenge, userCode) {
     return { ok: all.every(function (r) { return r.pass; }), results: all, tsErrors: errs };
   } catch (e) {
     return { ok: false, results: [], error: 'TypeScript checker: ' + (e && e.message || e) };
+  }
+}
+
+/** React exercises: compile the JSX, render <App /> into #root, then run the DOM checks. */
+export async function executeReact(challenge, userCode) {
+  try {
+    var rr = await import('./reactrun.js');
+    var prep = await rr.prepareReact(userCode);
+    if (prep.errors.length) {
+      var e0 = prep.errors[0];
+      return { ok: false, results: [], error: 'Syntax error on line ' + e0.line + ': ' + e0.message.split('\n')[0] };
+    }
+    var hg = await import('./htmlgrader.js');
+    return hg.executeDOM('<div id="root"></div>' + (challenge.html || ''), prep.js, challenge.testCases, 8000, { head: rr.reactHead(), src: userCode });
+  } catch (e) {
+    return { ok: false, results: [], error: 'Could not run your React code: ' + (e && e.message || e) };
   }
 }

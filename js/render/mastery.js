@@ -53,7 +53,17 @@ const TS_SKILLS = [
   { key: 'judging', name: 'Judging & debugging types', weight: 15, test: c => c.type === 'spot' || tsCh(c) === 12 || tsCh(c) === 13 },
   { key: 'practice', name: 'Projects', weight: 5, test: c => c.level === 'mastery' }
 ];
-const SKILL_SETS = { ...pythonRubrics, html: { skills: HTML_SKILLS, label: 'HTML', capstone: 'html-c12-capstone' }, css: { skills: CSS_SKILLS, label: 'CSS', capstone: 'css-c20-capstone', projects: true }, jscore: { skills: JS_SKILLS, label: 'JavaScript', capstone: 'js-c20-project', projects: true }, ts: { skills: TS_SKILLS, label: 'TypeScript', capstone: 'ts-c14-capstone', projects: true } };
+const rxCh = c => Number((/^react-(?:kc-)?c(\d+)-/.exec(c.id) || [])[1] || 0);
+const REACT_SKILLS = [
+  { key: 'conceptual', name: 'How React thinks', weight: 15, test: c => c.type === 'mcq' },
+  { key: 'components', name: 'Components, JSX & props', weight: 15, test: c => c.type === 'react-code' && rxCh(c) >= 1 && rxCh(c) <= 4 },
+  { key: 'state', name: 'State, events & forms', weight: 20, test: c => c.type === 'react-code' && ((rxCh(c) >= 5 && rxCh(c) <= 7) || rxCh(c) === 11) },
+  { key: 'effects', name: 'Effects, data & refs', weight: 15, test: c => c.type === 'react-code' && rxCh(c) >= 8 && rxCh(c) <= 10 },
+  { key: 'architecture', name: 'Context, hooks, routing & speed', weight: 15, test: c => (c.type === 'react-code' || c.type === 'ts-code') && rxCh(c) >= 12 && rxCh(c) <= 16 },
+  { key: 'judging', name: 'Debugging & judging code', weight: 15, test: c => c.type === 'spot' || (c.type === 'react-code' && rxCh(c) === 17) },
+  { key: 'practice', name: 'Projects', weight: 5, test: c => c.level === 'mastery' }
+];
+const SKILL_SETS = { ...pythonRubrics, html: { skills: HTML_SKILLS, label: 'HTML', capstone: 'html-c12-capstone' }, css: { skills: CSS_SKILLS, label: 'CSS', capstone: 'css-c20-capstone', projects: true }, jscore: { skills: JS_SKILLS, label: 'JavaScript', capstone: 'js-c20-project', projects: true }, ts: { skills: TS_SKILLS, label: 'TypeScript', capstone: 'ts-c14-capstone', projects: true }, react: { skills: REACT_SKILLS, label: 'React', capstone: 'react-c18-capstone', projects: true } };
 
 /** The mastery setup for a track, or null if the track has no mastery score yet. */
 export function masteryConfig(trackId) { return SKILL_SETS[trackId] || null; }

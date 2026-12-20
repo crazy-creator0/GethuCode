@@ -133,7 +133,7 @@ export function renderChallenge(track, chs, challenge) {
   }
   wrap.appendChild(crumb);
 
-  if (challenge.type === 'code' || challenge.type === 'ts-code' || challenge.type === 'css-code' || challenge.type === 'html-code' || challenge.type === 'dom-code') {
+  if (challenge.type === 'code' || challenge.type === 'ts-code' || challenge.type === 'react-code' || challenge.type === 'css-code' || challenge.type === 'html-code' || challenge.type === 'dom-code') {
     wrap.style.display = 'flex';
     wrap.style.flexDirection = 'column';
     wrap.style.height = '100%';
@@ -236,6 +236,7 @@ function inferChallengeLang(challenge) {
   if (challenge.type === 'css-code') return 'CSS';
   if (challenge.type === 'html-code') return 'HTML';
   if (challenge.type === 'dom-code') return 'JavaScript';
+  if (challenge.type === 'react-code') return 'JSX';
   var trackToLang = { python: 'python', java: 'java', go: 'go', rust: 'rust', php: 'php', ruby: 'ruby', csharp: 'csharp', kotlin: 'kotlin', swift: 'swift', html: 'html', css: 'css', jscore: 'javascript', node: 'javascript', react: 'jsx', vue: 'vue', angular: 'typescript', ts: 'typescript', tsreview: 'typescript', polyglot: 'javascript', sql: 'sql', testing: 'javascript' };
   return trackToLang[challenge.track] || 'javascript';
 }
@@ -698,6 +699,25 @@ function updateLivePreview(challengeId, code) {
     return;
   }
 
+  if (challenge && challenge.type === 'react-code') {
+    // The learner's React app, rendered live (click around to try it).
+    var rSeq = iframe.__tsSeq = (iframe.__tsSeq || 0) + 1;
+    iframe.style.background = '#fff';
+    import('../engine/reactrun.js').then(function (rr) {
+      return rr.prepareReact(code).then(function (prep) {
+        if (iframe.__tsSeq !== rSeq) return;
+        if (prep.errors.length) {
+          iframe.srcdoc = '<p style="color:#b42318;font:13px/1.6 monospace;padding:12px;margin:0;background:#fff0f0">✖ Syntax error on line ' + prep.errors[0].line + ': ' + esc(prep.errors[0].message.split('\n')[0]) + '</p>';
+          return;
+        }
+        iframe.srcdoc = domPageDoc('<div id="root"></div>' + (challenge.html || ''), prep.js, rr.reactHead() +
+          '<script>addEventListener("error",function(e){var d=document.createElement("pre");d.style.cssText="color:#b42318;background:#fff0f0;padding:8px;white-space:pre-wrap;font:12px monospace";d.textContent="✖ "+e.message;(document.body||document.documentElement).appendChild(d)});<\/script>');
+      });
+    }).catch(function (e) {
+      if (iframe.__tsSeq === rSeq) iframe.srcdoc = '<p style="color:#b42318;font:13px monospace;padding:12px">✖ ' + esc(e.message) + '</p>';
+    });
+    return;
+  }
   if (challenge && challenge.type === 'ts-code') {
     // Real TypeScript: show the compiler's errors first, then run the JavaScript it produces.
     var tsSeq = iframe.__tsSeq = (iframe.__tsSeq || 0) + 1;
@@ -1060,7 +1080,7 @@ function renderStandardChallenge(card, challenge, isCompleted, isShowingSolution
     }
   }
 
-  if ((isCompleted || isShowingSolution) && challenge.solutionCode && challenge.type !== 'code' && challenge.type !== 'ts-code' && challenge.type !== 'css-code' && challenge.type !== 'html-code' && challenge.type !== 'dom-code') {
+  if ((isCompleted || isShowingSolution) && challenge.solutionCode && challenge.type !== 'code' && challenge.type !== 'ts-code' && challenge.type !== 'react-code' && challenge.type !== 'css-code' && challenge.type !== 'html-code' && challenge.type !== 'dom-code') {
     if (isShowingSolution) {
       const sandbox = document.createElement('div');
       sandbox.id = 'breakIt_' + challenge.id;

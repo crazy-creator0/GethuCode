@@ -35,7 +35,8 @@ self.onmessage = async function (e) {
   const d = e.data || {};
   try {
     const checker = await getChecker();
-    self.postMessage({ id: d.id, result: checker.check(String(d.code || ''), d.tests || []) });
+    const code = String(d.code || '');
+    self.postMessage({ id: d.id, result: d.mode === 'transpile' ? checker.transpile(code) : checker.check(code, d.tests || []) });
   } catch (err) {
     self.postMessage({ id: d.id, error: String(err && err.message || err) });
   }
