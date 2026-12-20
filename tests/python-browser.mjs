@@ -58,4 +58,11 @@ export async function verifyProjects(grade) {
     'no parameters': code.replace('price > ?', 'price > 5').replace('(min_price,)', '()'),
     'no database': 'def setup_database(products=None, min_price=5.0):\n    return []'
   }));
+  await verify('projects/python-c10-project', code => ({
+    'unseeded database': code.replace('\nseed_gallery()\n', '\n'),
+    'wrong order': code.replace('year.asc()', 'year.desc()'),
+    'searches medium': code.replace('Artwork.title.icontains', 'Artwork.medium.icontains'),
+    'wildcard keyword': code.replace('autoescape=True', 'autoescape=False'),
+    'wrong default': code.replace('default="digital"', 'default="oil"')
+  }));
 }
