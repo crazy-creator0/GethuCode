@@ -154,4 +154,10 @@ export async function verifyProjects(grade) {
     'no assertion': code.replace('assert validate_email(email) == expected', 'pass'),
     'skipped invalid emails': code.replace('assert validate_email', 'if expected: assert validate_email')
   }));
+  await verify('devops/python-univ-devops-02', code => ({
+    'returns exception text': code.replace("raise ValueError('SECRET_KEY required in production')", "return 'ValueError'"),
+    'string port': code.replace('int(os.environ', 'str(os.environ'),
+    'truthy false string': code.replace("debug_str == 'true'", "bool(debug_str)"),
+    'unknown environment accepted': code.replace("if env not in", "if False and env not in")
+  }));
 }
