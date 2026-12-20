@@ -22,8 +22,8 @@
         "A",
         "warrior",
         10,
-        10,
-        10,
+        7,
+        13,
         20
       ],
       "expected": {
@@ -31,14 +31,14 @@
         "attack": 20,
         "health_after_hit": 80
       },
-      "description": "Warrior",
+      "description": "Warrior uses strength and ties a default character on total stats",
       "characterCase": true
     },
     {
       "input": [
         "B",
         "mage",
-        5,
+        4,
         5,
         20,
         60
