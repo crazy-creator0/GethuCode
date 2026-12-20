@@ -317,6 +317,7 @@ describe('Python mastery challenge fixtures', () => {
     'sql/python-univ-sql-01.json',
     'sql/python-univ-sql-02.json',
     'sql/python-univ-sql-03.json',
+    'testing/python-univ-test-01.json',
   ])('keeps %s playable after browser verification', path => {
     const c = load(path);
     expect(isPlayableChallenge(c)).toBe(true);

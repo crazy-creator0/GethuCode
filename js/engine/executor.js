@@ -363,6 +363,23 @@ var PY_HARNESS = [
   '_job = json.loads(__wdm_job)',
   canvasHarness,
   deploymentHarness,
+  `def _discount_test(ns, test, target):
+    original = ns["calculate_discount"]
+    test()
+    try:
+        for offset in [1e-9, 1]:
+            def discount(price, percent):
+                delta = offset if [price, percent] == target else 0
+                return price * (1 - percent / 100) + delta
+            ns["calculate_discount"] = discount
+            try:
+                test()
+            except AssertionError:
+                if offset == 1: return True
+                raise AssertionError("Use pytest.approx to allow small rounding differences")
+        raise AssertionError(f"Your test missed an incorrect result for {target}")
+    finally:
+        ns["calculate_discount"] = original`,
   `def _insert_user(fn, tc):
     import sqlite3
     with contextlib.closing(sqlite3.connect(":memory:")) as db:
@@ -648,7 +665,9 @@ def _sqlite_studio(ns, fn, args, search=False):
   '    for i, tc in enumerate(_job["tests"]):',
   '        try:',
   '            with contextlib.redirect_stdout(io.StringIO()):',
-  '                if "reportTables" in tc:',
+  '                if "discountCase" in tc:',
+  '                    v = _discount_test(ns, fn, tc["discountCase"])',
+  '                elif "reportTables" in tc:',
   '                    import sqlite3',
   '                    with contextlib.closing(sqlite3.connect(":memory:")) as db:',
   '                        db.execute("CREATE TABLE customers(id INTEGER PRIMARY KEY, name TEXT)")',
@@ -979,7 +998,8 @@ function pythonRunnerMain(BASE, HARNESS, TRACE) {
       loaded.set(kind, loadExtras(kind).catch(err => { loaded.delete(kind); throw err; }));
     }
     const imports = d.testCases.some(test => test.userRows || test.insertRows || test.reportTables) ? 'import sqlite3\n' + d.userCode : d.userCode;
-    const packages = kind ? loaded.get(kind) : py.loadPackagesFromImports(imports).catch(function () {});
+    const packages = kind ? loaded.get(kind) : d.testCases.some(test => test.discountCase)
+      ? py.loadPackage(['pytest', 'packaging']) : py.loadPackagesFromImports(imports).catch(function () {});
     packages.then(function () {
       return py.runPythonAsync(HARNESS);
     }).then(function (out) {
@@ -1115,7 +1135,7 @@ export function executeChallenge(challenge, userCode){
   if (challenge.type === 'code' && isPythonChallenge(challenge)) {
     // Python may use `import`; the sandboxed iframe is the security boundary.
     return executePython(userCode, challenge.testCases, extractPythonFuncName(challenge.functionSignature),
-      challenge.testCases.some(test => test.deployment || test.canvasTest || test.apiRoute || test.apiScenario) ? 60000 : PY_RUN_TIMEOUT_MS);
+      challenge.testCases.some(test => test.discountCase || test.deployment || test.canvasTest || test.apiRoute || test.apiScenario) ? 60000 : PY_RUN_TIMEOUT_MS);
   }
   if (challenge.type === 'html-code') {
     // A real page, checked in a script-free sandbox (see htmlgrader.js).
