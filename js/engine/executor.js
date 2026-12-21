@@ -1213,36 +1213,76 @@ var pyJobId = 0;
 
 function destroyPyRunner() {
   if (pyRunner) {
-    window.removeEventListener('message', pyRunner.onMessage);
-    if (pyRunner.iframe.parentNode) pyRunner.iframe.parentNode.removeChild(pyRunner.iframe);
+    if (pyRunner.worker) pyRunner.worker.terminate();
+    else {
+      window.removeEventListener('message', pyRunner.onMessage);
+      if (pyRunner.iframe.parentNode) pyRunner.iframe.parentNode.removeChild(pyRunner.iframe);
+    }
     URL.revokeObjectURL(pyRunner.url);
   }
   pyRunner = null;
 }
 
-/** One long-lived sandboxed iframe with Pyodide loaded, reused between runs (loading takes seconds). */
+/** Worker version of the runner: Pyodide loads and runs off the page's main thread, so the page never freezes. */
+function makePythonRunnerWorker(base) {
+  return '"use strict";var window=self;self.parent={postMessage:function(m){self.postMessage(m);}};(' + pythonRunnerMain.toString() + ')(' +
+    JSON.stringify(base) + ',' + JSON.stringify(PY_HARNESS) + ',' + JSON.stringify(PY_TRACE) + ');';
+}
+
+/**
+ * One long-lived Python engine, reused between runs (loading takes seconds). It lives in a Web Worker
+ * so loading Pyodide and running code never block scrolling or typing, and an endless loop can be
+ * stopped by terminating the worker. Browsers without workers fall back to a sandboxed iframe.
+ */
 function getPyRunner() {
   if (pyRunner) return pyRunner;
   var base = (typeof window !== 'undefined' && window.__WDM_PYODIDE_BASE) || PYODIDE_BASE;
-  var iframe = document.createElement('iframe');
-  iframe.style.display = 'none';
-  iframe.setAttribute('sandbox', 'allow-scripts');
-  var url = URL.createObjectURL(new Blob([makePythonRunnerHtml(base)], { type: 'text/html' }));
-  var runner = { iframe: iframe, url: url, jobs: {} };
+  var runner = { jobs: {} };
+  var settle;
   runner.ready = new Promise(function (resolve, reject) {
     var t = setTimeout(function () { reject(new Error('The Python engine took too long to load. Check your connection and try again.')); }, PY_LOAD_TIMEOUT_MS);
-    runner.onMessage = function (e) {
-      if (e.source !== iframe.contentWindow || !e.data) return;
-      if (e.data.type === 'ready') { clearTimeout(t); resolve(); }
-      else if (e.data.type === 'loadError') { clearTimeout(t); reject(new Error(e.data.error)); }
-      else if (e.data.type === 'result' && runner.jobs[e.data.id]) { runner.jobs[e.data.id](e.data.data); delete runner.jobs[e.data.id]; }
+    settle = function (data) {
+      if (!data) return;
+      if (data.type === 'ready') { clearTimeout(t); resolve(); }
+      else if (data.type === 'loadError') { clearTimeout(t); reject(new Error(data.error)); }
+      else if (data.type === 'result' && runner.jobs[data.id]) { runner.jobs[data.id](data.data); delete runner.jobs[data.id]; }
     };
   });
-  window.addEventListener('message', runner.onMessage);
-  iframe.src = url;
-  document.body.appendChild(iframe);
+  var worker = null;
+  if (typeof Worker !== 'undefined' && !window.__WDM_PY_IFRAME) {
+    try {
+      runner.url = URL.createObjectURL(new Blob([makePythonRunnerWorker(base)], { type: 'text/javascript' }));
+      worker = new Worker(runner.url);
+    } catch (e) { worker = null; }
+  }
+  if (worker) {
+    runner.worker = worker;
+    worker.onmessage = function (e) { settle(e.data); };
+    worker.onerror = function (e) { settle({ type: 'loadError', error: 'Could not start the Python engine: ' + (e && e.message ? e.message : 'worker error') }); };
+    runner.post = function (msg) { worker.postMessage(msg); };
+  } else {
+    var iframe = document.createElement('iframe');
+    iframe.style.display = 'none';
+    iframe.setAttribute('sandbox', 'allow-scripts');
+    runner.url = URL.createObjectURL(new Blob([makePythonRunnerHtml(base)], { type: 'text/html' }));
+    runner.iframe = iframe;
+    runner.onMessage = function (e) { if (e.source === iframe.contentWindow) settle(e.data); };
+    window.addEventListener('message', runner.onMessage);
+    runner.post = function (msg) { iframe.contentWindow.postMessage(msg, '*'); };
+    iframe.src = runner.url;
+    document.body.appendChild(iframe);
+  }
   pyRunner = runner;
   return runner;
+}
+
+/** Start loading Python in the background (no-op if it is already loading), so the first ▶ Run is quick. */
+export function warmPython() {
+  try {
+    var c = typeof navigator !== 'undefined' && navigator.connection;
+    if (c && (c.saveData || /2g/.test(c.effectiveType || ''))) return;
+    getPyRunner().ready.catch(function () { destroyPyRunner(); });
+  } catch (e) { /* ignore */ }
 }
 
 /**
@@ -1261,7 +1301,7 @@ export function tracePython(code, inputs, timeoutMs, prelude) {
         resolve({ steps: [], output: '', error: { type: 'Timeout', msg: 'The code ran too long (endless loop?)', line: 0 } });
       }, timeoutMs);
       runner.jobs[id] = function (data) { clearTimeout(timer); resolve(data); };
-      runner.iframe.contentWindow.postMessage({ type: 'tracePython', id: id, code: code, inputs: inputs || [], prelude: prelude || [] }, '*');
+      runner.post({ type: 'tracePython', id: id, code: code, inputs: inputs || [], prelude: prelude || [] });
     });
   }, function (err) {
     destroyPyRunner();
@@ -1293,7 +1333,7 @@ export function executePython(userCode, testCases, funcName, timeoutMs) {
         });
         resolve({ ok: results.every(function (r) { return r.pass; }), results: results });
       };
-      runner.iframe.contentWindow.postMessage({ type: 'runPython', id: id, userCode: userCode, funcName: funcName, testCases: testCases }, '*');
+      runner.post({ type: 'runPython', id: id, userCode: userCode, funcName: funcName, testCases: testCases });
     });
   }, function (err) {
     destroyPyRunner();

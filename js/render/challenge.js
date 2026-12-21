@@ -7,7 +7,7 @@ import { STATE, PENDING_RESPONSE, LAST_RESULT, setPendingResponse, setLastResult
 import { VIEW } from '../engine/view-state.js';
 import { CHALLENGES } from '../data/challenges.js';
 import { getAllChallenges } from '../data/challengeLoader.js';
-import { executeChallenge, isPythonChallenge, extractPythonFuncName, tracePython } from '../engine/executor.js';
+import { executeChallenge, isPythonChallenge, extractPythonFuncName, tracePython, warmPython } from '../engine/executor.js';
 import { pyVizDoc, pyVizPlaceholderDoc } from './pyviz.js';
 import {
   isChallengePassed, isBookmarked, toggleBookmark, recordAttempt,
@@ -145,6 +145,7 @@ export function renderChallenge(track, chs, challenge) {
   const wrap = document.createElement('div');
   wrap.className = 'challenge-wrap';
   const isCompleted = isChallengePassed(STATE, challenge.id);
+  if (isPythonChallenge(challenge) && challenge.type === 'code') setTimeout(warmPython, 800);
 
   const idxInTrack = chs.findIndex(function (c) { return c.id === challenge.id; }) + 1;
   const crumb = document.createElement('div');

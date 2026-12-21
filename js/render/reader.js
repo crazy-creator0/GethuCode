@@ -9,7 +9,7 @@ import { exerciseCardHtml } from './exercise.js';
 import { TRACKS } from '../data/constants.js';
 import { nextPythonTracks, isChallengePassed, isUnlocked, isTrackComplete, trackChallenges } from '../engine/core.js';
 import { saveProgress } from '../engine/state.js';
-import { tracePython } from '../engine/executor.js';
+import { tracePython, warmPython } from '../engine/executor.js';
 import { pyVizDoc, pyVizPlaceholderDoc } from './pyviz.js';
 import { pyDemoFor, showPythonDemo } from './pydemo.js';
 import { buildLabStepper, foldDeeper } from './labsteps.js';
@@ -2396,10 +2396,23 @@ window.updateTutorialPreview = function (id, lang, opts) {
   } else if (lang === 'python') {
     // Real Python (Pyodide) with a step-by-step visualiser. Runs only when the learner
     // presses Run: loading Python for every block on the page would be far too heavy.
+    let phMsg = opts.edited ? '✏️ Code changed. Press <b>▶ Run</b> to run it again.' : null;
     if (!opts.run) {
+      if (previewEl.tagName !== 'IFRAME') {
+        previewEl.innerHTML = phMsg || '<b>▶ Run</b> to run this code as real Python and watch it step by step.';
+        return;
+      }
       previewEl.style.height = '64px';
-      previewEl.srcdoc = pyVizPlaceholderDoc(opts.edited ? '✏️ Code changed. Press <b>▶ Run</b> to run it again.' : null);
+      previewEl.srcdoc = pyVizPlaceholderDoc(phMsg);
       return;
+    }
+    if (previewEl.tagName !== 'IFRAME') {
+      let frame = document.createElement('iframe');
+      frame.id = previewEl.id;
+      frame.className = 'code-preview-iframe';
+      frame.setAttribute('sandbox', 'allow-scripts');
+      previewEl.replaceWith(frame);
+      previewEl = frame;
     }
     // Comment pills like "# input: Dhileep" give values to input() calls.
     let block = codeEl.closest('.live-code-block');
@@ -3835,8 +3848,11 @@ function parseMarkdownBlock(md, lessonId, chapterNum) {
             '>' + ((lc === 'python' || lc === 'java') ? '▶ Run' : '↺ Refresh') + '</button>' +
             '</div>' +
             // sandbox attr restricts what the preview iframe can do (no top-level nav etc.)
-            '<iframe id="preview_' + id + '" class="code-preview-iframe"' +
-            ' sandbox="allow-scripts"></iframe>' +
+            // Python gets a light placeholder; its iframe is only made on the first ▶ Run.
+            (lc === 'python'
+              ? '<div id="preview_' + id + '" class="code-preview-iframe py-ph"></div>'
+              : '<iframe id="preview_' + id + '" class="code-preview-iframe"' +
+                ' sandbox="allow-scripts"></iframe>') +
             '</div>';
         }
 
@@ -3964,6 +3980,10 @@ const CALLOUT_LABELS = {
 // Also binds input/click handlers programmatically (avoids CSP blocking inline handlers).
 // Called after chapter HTML is injected into the DOM.
 function initPreviewsIn(container) {
+  // Lessons with Python start loading the engine in the background, so the first ▶ Run is quick.
+  if (container.querySelector('code.lang-python')) {
+    (window.requestIdleCallback || function (f) { return setTimeout(f, 1500); })(function () { warmPython(); }, { timeout: 4000 });
+  }
   setTimeout(function () {
     // Bind input handler for contenteditable code blocks
     container.querySelectorAll('code[contenteditable="true"]').forEach(function (codeEl) {

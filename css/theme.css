@@ -530,3 +530,7 @@ details.go-deeper[open] .gd-arrow { transform: rotate(180deg); }
 details.go-deeper[open] > summary { border-bottom: 1px solid var(--border); }
 .gd-body { padding: 8px 20px 18px; }
 .gd-body h4.sub-heading, h4.sub-heading { font-family: var(--sans); font-size: 17px; margin: 26px 0 10px; }
+
+/* Python run placeholder (a plain box; the visualiser iframe is made on the first Run) */
+.code-preview-iframe.py-ph { display: flex; align-items: center; gap: 8px; min-height: 64px; height: auto; padding: 18px 14px; box-sizing: border-box; background: #11131a; color: #a9b1c3; font: 14px/1.5 system-ui, sans-serif; }
+.code-preview-iframe.py-ph b { color: #35d999; }
