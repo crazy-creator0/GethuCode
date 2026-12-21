@@ -1,0 +1,100 @@
+{
+  "id": "python-c3-lru",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "OrderedDict",
+    "move_to_end",
+    "LRU"
+  ],
+  "title": "Recent Orders",
+  "whyMatters": "\"Recently used\" lists and LRU caches are behind browser history, recent files and every cache layer.",
+  "prompt": "Write `recent(orders, k)` that returns the last `k` **different** items ordered from least to most recently ordered. Ordering an item again moves it to the end. Use `collections.OrderedDict`.\n\nExample: `recent([\"tea\", \"vada\", \"bun\", \"tea\", \"coffee\"], 3)` → `[\"bun\", \"tea\", \"coffee\"]`.",
+  "functionSignature": "def recent(orders: list, k: int) -> list:",
+  "starterCode": "def recent(orders: list, k: int) -> list:\n    seen = []\n    for item in orders:\n        if item not in seen:\n            seen.append(item)\n    return seen[-k:]",
+  "testCases": [
+    {
+      "input": [
+        [
+          "tea",
+          "vada",
+          "bun",
+          "tea",
+          "coffee"
+        ],
+        3
+      ],
+      "expected": [
+        "bun",
+        "tea",
+        "coffee"
+      ],
+      "description": "tea moves to the end"
+    },
+    {
+      "input": [
+        [
+          "tea",
+          "tea",
+          "tea"
+        ],
+        2
+      ],
+      "expected": [
+        "tea"
+      ],
+      "description": "one item repeated"
+    },
+    {
+      "input": [
+        [
+          "a",
+          "b",
+          "c"
+        ],
+        5
+      ],
+      "expected": [
+        "a",
+        "b",
+        "c"
+      ],
+      "description": "fewer items than k"
+    },
+    {
+      "input": [
+        [
+          "a",
+          "b"
+        ],
+        0
+      ],
+      "expected": [],
+      "description": "k is zero"
+    },
+    {
+      "input": [
+        [
+          "x",
+          "y",
+          "x",
+          "z",
+          "y"
+        ],
+        2
+      ],
+      "expected": [
+        "z",
+        "y"
+      ],
+      "description": "repeat near the end"
+    }
+  ],
+  "solutionCode": "from collections import OrderedDict\n\ndef recent(orders: list, k: int) -> list:\n    if k <= 0:\n        return []\n    box = OrderedDict()\n    for item in orders:\n        box[item] = True\n        box.move_to_end(item)\n        if len(box) > k:\n            box.popitem(last=False)\n    return list(box)",
+  "hints": [
+    "After `box[item] = True`, call `box.move_to_end(item)`.",
+    "When the box is bigger than `k`, drop the oldest with `popitem(last=False)`. Handle `k <= 0` first."
+  ],
+  "explanation": "`move_to_end` marks an item as just used, and `popitem(last=False)` drops the least recently used one, which is exactly how an LRU cache decides what to forget."
+}

@@ -1,0 +1,87 @@
+{
+  "id": "python-c1-ops",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "operators",
+    "and / or",
+    "comparison"
+  ],
+  "title": "Discount Gate",
+  "whyMatters": "Pricing rules in every shop and app are comparisons joined with and / or. One wrong bracket gives away money.",
+  "prompt": "Write `discount(total, member, code)` that returns the discount percent:\n- **20** when the customer is a `member` **and** `total` is at least 500\n- otherwise **10** when (the customer is a `member` **or** `code` is `\"KAVI10\"`) **and** `total` is at least 100\n- otherwise **0**\n\nExamples: `discount(640, True, \"\")` → 20, `discount(150, False, \"KAVI10\")` → 10, `discount(90, True, \"KAVI10\")` → 0.",
+  "functionSignature": "def discount(total: int, member: bool, code: str) -> int:",
+  "starterCode": "def discount(total: int, member: bool, code: str) -> int:\n    if member and total >= 500 or code == \"KAVI10\":\n        return 20\n    if member or code == \"KAVI10\" and total >= 100:\n        return 10\n    return 0",
+  "testCases": [
+    {
+      "input": [
+        640,
+        true,
+        ""
+      ],
+      "expected": 20,
+      "description": "member with a big bill"
+    },
+    {
+      "input": [
+        150,
+        false,
+        "KAVI10"
+      ],
+      "expected": 10,
+      "description": "coupon on a normal bill"
+    },
+    {
+      "input": [
+        90,
+        true,
+        "KAVI10"
+      ],
+      "expected": 0,
+      "description": "bill below 100 gets nothing"
+    },
+    {
+      "input": [
+        700,
+        false,
+        "KAVI10"
+      ],
+      "expected": 10,
+      "description": "coupon alone never gives 20"
+    },
+    {
+      "input": [
+        500,
+        true,
+        ""
+      ],
+      "expected": 20,
+      "description": "exactly 500 counts"
+    },
+    {
+      "input": [
+        300,
+        false,
+        "kavi10"
+      ],
+      "expected": 0,
+      "description": "codes are case sensitive"
+    },
+    {
+      "input": [
+        50,
+        true,
+        ""
+      ],
+      "expected": 0,
+      "description": "small member bill"
+    }
+  ],
+  "solutionCode": "def discount(total: int, member: bool, code: str) -> int:\n    if member and total >= 500:\n        return 20\n    if (member or code == \"KAVI10\") and total >= 100:\n        return 10\n    return 0",
+  "hints": [
+    "`and` runs before `or`. Put brackets around `(member or code == \"KAVI10\")`.",
+    "Check the 20 rule first, then the 10 rule, then return 0."
+  ],
+  "explanation": "Without brackets Python reads `a or b and c` as `a or (b and c)`, so the coupon skipped the minimum bill. Brackets make the rule read exactly like the sentence."
+}

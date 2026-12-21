@@ -1,0 +1,87 @@
+{
+  "id": "python-c1-scope",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "scope",
+    "nonlocal",
+    "inner functions"
+  ],
+  "title": "Running Totals",
+  "whyMatters": "Counters and running totals that live inside a function (click counters, rate limiters, decorators) use nonlocal.",
+  "prompt": "Write `running_totals(amounts)` that returns the running total after each amount.\n\nInside it, make an inner function `add(x)` that updates an outer variable `total` with `nonlocal` and returns the new total. Call `add` for each amount.\n\nExample: `running_totals([120, 45, 300])` → `[120, 165, 465]`.",
+  "functionSignature": "def running_totals(amounts: list) -> list:",
+  "starterCode": "def running_totals(amounts: list) -> list:\n    total = 0\n    def add(x):\n        total = x\n        return total\n    return [add(a) for a in amounts]",
+  "testCases": [
+    {
+      "input": [
+        [
+          120,
+          45,
+          300
+        ]
+      ],
+      "expected": [
+        120,
+        165,
+        465
+      ],
+      "description": "three bills"
+    },
+    {
+      "input": [
+        []
+      ],
+      "expected": [],
+      "description": "no bills"
+    },
+    {
+      "input": [
+        [
+          50
+        ]
+      ],
+      "expected": [
+        50
+      ],
+      "description": "one bill"
+    },
+    {
+      "input": [
+        [
+          100,
+          -30,
+          10
+        ]
+      ],
+      "expected": [
+        100,
+        70,
+        80
+      ],
+      "description": "a refund in the middle"
+    },
+    {
+      "input": [
+        [
+          0,
+          0,
+          5
+        ]
+      ],
+      "expected": [
+        0,
+        0,
+        5
+      ],
+      "description": "zeros"
+    }
+  ],
+  "solutionCode": "def running_totals(amounts: list) -> list:\n    total = 0\n    def add(x):\n        nonlocal total\n        total += x\n        return total\n    return [add(a) for a in amounts]",
+  "hints": [
+    "Without `nonlocal`, `total = ...` inside `add` makes a new local variable.",
+    "Write `nonlocal total` as the first line of `add`, then `total += x`."
+  ],
+  "explanation": "`nonlocal total` tells Python that `add` should change the `total` of the outer function, so each call keeps adding to the same running value."
+}

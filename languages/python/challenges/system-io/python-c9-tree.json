@@ -1,0 +1,83 @@
+{
+  "id": "python-c9-tree",
+  "track": "python-pt2",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "os",
+    "os.walk",
+    "tempfile",
+    "os.path.splitext"
+  ],
+  "title": "Folder Report",
+  "whyMatters": "Counting files by type under a folder is the first step of backups, clean-up scripts and upload checks.",
+  "prompt": "Write `folder_report(paths)`. `paths` is a list of file paths such as `\"orders/2026/a.csv\"`.\n\n1. Make a temporary folder with `tempfile.mkdtemp()` and create every file inside it (make the folders with `os.makedirs(..., exist_ok=True)`).\n2. Walk the folder with `os.walk` and count the files by extension (`os.path.splitext`). A file with no extension counts under `\"\"`.\n3. Delete the folder with `shutil.rmtree` and return the counts as a dict.\n\nExample: `folder_report([\"a.csv\", \"x/b.csv\", \"x/y/notes.txt\"])` → `{\".csv\": 2, \".txt\": 1}`.",
+  "functionSignature": "def folder_report(paths: list) -> dict:",
+  "starterCode": "import os, tempfile\n\ndef folder_report(paths: list) -> dict:\n    base = tempfile.mkdtemp()\n    counts = {}\n    for name in os.listdir(base):\n        ext = os.path.splitext(name)[1]\n        counts[ext] = counts.get(ext, 0) + 1\n    return counts",
+  "testCases": [
+    {
+      "input": [
+        [
+          "a.csv",
+          "x/b.csv",
+          "x/y/notes.txt"
+        ]
+      ],
+      "expected": {
+        ".csv": 2,
+        ".txt": 1
+      },
+      "description": "files in nested folders"
+    },
+    {
+      "input": [
+        []
+      ],
+      "expected": {},
+      "description": "no files"
+    },
+    {
+      "input": [
+        [
+          "README",
+          "src/main.py",
+          "src/util.py"
+        ]
+      ],
+      "expected": {
+        "": 1,
+        ".py": 2
+      },
+      "description": "a file without an extension"
+    },
+    {
+      "input": [
+        [
+          "data/report.final.csv"
+        ]
+      ],
+      "expected": {
+        ".csv": 1
+      },
+      "description": "only the last dot counts"
+    },
+    {
+      "input": [
+        [
+          "a/b/c/d/e.json",
+          "a/f.json"
+        ]
+      ],
+      "expected": {
+        ".json": 2
+      },
+      "description": "deep folders"
+    }
+  ],
+  "solutionCode": "import os, shutil, tempfile\n\ndef folder_report(paths: list) -> dict:\n    base = tempfile.mkdtemp()\n    try:\n        for p in paths:\n            full = os.path.join(base, *p.split(\"/\"))\n            os.makedirs(os.path.dirname(full), exist_ok=True)\n            with open(full, \"w\") as f:\n                f.write(\"\")\n        counts = {}\n        for folder, subfolders, files in os.walk(base):\n            for name in files:\n                ext = os.path.splitext(name)[1]\n                counts[ext] = counts.get(ext, 0) + 1\n        return counts\n    finally:\n        shutil.rmtree(base)",
+  "hints": [
+    "`os.path.join(base, *p.split(\"/\"))` builds the full path; `os.makedirs(os.path.dirname(full), exist_ok=True)` makes its folders.",
+    "`for folder, subfolders, files in os.walk(base):` then count `os.path.splitext(name)[1]` for each file. Use `try / finally` to delete the folder."
+  ],
+  "explanation": "`os.walk` visits every folder under the base, so files at any depth are counted. `splitext` keeps only the last extension, and `finally` deletes the temporary folder even if something fails."
+}

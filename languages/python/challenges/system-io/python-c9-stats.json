@@ -1,0 +1,120 @@
+{
+  "id": "python-c9-stats",
+  "track": "python-pt2",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "modules",
+    "statistics",
+    "math",
+    "import"
+  ],
+  "title": "Shop Stats",
+  "whyMatters": "The standard library already has tested maths. Knowing what to import saves writing and debugging your own.",
+  "prompt": "Write `shop_stats(bills)` that returns `[average, median, most_common, average_rounded_up]` using the `statistics` and `math` modules:\n- average: `statistics.mean`, rounded to 2 decimals with `round`\n- median: `statistics.median`\n- most common: `statistics.mode`\n- average rounded up: `math.ceil` of the mean\n\nFor an empty list return `[0, 0, 0, 0]`.\n\nExample: `shop_stats([120, 45, 120, 300])` → `[146.25, 120.0, 120, 147]`.",
+  "functionSignature": "def shop_stats(bills: list) -> list:",
+  "starterCode": "def shop_stats(bills: list) -> list:\n    avg = sum(bills) / len(bills)\n    return [avg, bills[len(bills) // 2], bills[0], int(avg)]",
+  "testCases": [
+    {
+      "input": [
+        [
+          120,
+          45,
+          120,
+          300
+        ]
+      ],
+      "expected": [
+        146.25,
+        120.0,
+        120,
+        147
+      ],
+      "description": "four bills"
+    },
+    {
+      "input": [
+        []
+      ],
+      "expected": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "description": "no bills"
+    },
+    {
+      "input": [
+        [
+          99
+        ]
+      ],
+      "expected": [
+        99,
+        99,
+        99,
+        99
+      ],
+      "description": "one bill"
+    },
+    {
+      "input": [
+        [
+          10,
+          20,
+          30
+        ]
+      ],
+      "expected": [
+        20,
+        20,
+        10,
+        20
+      ],
+      "description": "odd count"
+    },
+    {
+      "input": [
+        [
+          5,
+          5,
+          6,
+          6,
+          6,
+          100
+        ]
+      ],
+      "expected": [
+        21.33,
+        6.0,
+        6,
+        22
+      ],
+      "description": "one large bill"
+    },
+    {
+      "input": [
+        [
+          10,
+          20,
+          30,
+          40
+        ]
+      ],
+      "expected": [
+        25,
+        25.0,
+        10,
+        25
+      ],
+      "description": "even count: median is between two bills"
+    }
+  ],
+  "solutionCode": "import math\nimport statistics\n\ndef shop_stats(bills: list) -> list:\n    if not bills:\n        return [0, 0, 0, 0]\n    avg = statistics.mean(bills)\n    return [round(avg, 2), statistics.median(bills), statistics.mode(bills), math.ceil(avg)]",
+  "hints": [
+    "`import math` and `import statistics` at the top.",
+    "Handle the empty list first: `statistics.mean([])` raises an error."
+  ],
+  "explanation": "`statistics` handles odd and even counts for the median and finds the mode, and `math.ceil` rounds up. Checking for an empty list first avoids `StatisticsError`."
+}

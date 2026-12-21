@@ -1,0 +1,117 @@
+{
+  "id": "python-c2-guess",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "loops",
+    "break",
+    "conditions",
+    "project"
+  ],
+  "title": "Number Guessing Game",
+  "whyMatters": "Games are loops with rules. Feedback after each try is the same pattern as a login with limited attempts.",
+  "prompt": "Mini project. Write `guess_game(secret, guesses)` that plays the guessing game with a list of guesses. The player has at most **5** tries.\n\nFor each guess add a message to a list:\n- `\"Too low\"` or `\"Too high\"`\n- `\"Correct in N tries\"` and stop\n\nIf the 5 tries run out (or the guesses run out) without a correct answer, add `\"Out of guesses! It was S\"` with the secret number.\n\nExample: `guess_game(42, [50, 25, 42])` → `[\"Too high\", \"Too low\", \"Correct in 3 tries\"]`.",
+  "functionSignature": "def guess_game(secret: int, guesses: list) -> list:",
+  "starterCode": "def guess_game(secret: int, guesses: list) -> list:\n    out = []\n    for g in guesses:\n        if g < secret:\n            out.append(\"Too low\")\n        else:\n            out.append(\"Too high\")\n    return out",
+  "testCases": [
+    {
+      "input": [
+        42,
+        [
+          50,
+          25,
+          42
+        ]
+      ],
+      "expected": [
+        "Too high",
+        "Too low",
+        "Correct in 3 tries"
+      ],
+      "description": "found on the third try"
+    },
+    {
+      "input": [
+        7,
+        [
+          7
+        ]
+      ],
+      "expected": [
+        "Correct in 1 tries"
+      ],
+      "description": "first try"
+    },
+    {
+      "input": [
+        10,
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          10
+        ]
+      ],
+      "expected": [
+        "Too low",
+        "Too low",
+        "Too low",
+        "Too low",
+        "Too low",
+        "Out of guesses! It was 10"
+      ],
+      "description": "right answer comes too late"
+    },
+    {
+      "input": [
+        3,
+        []
+      ],
+      "expected": [
+        "Out of guesses! It was 3"
+      ],
+      "description": "no guesses at all"
+    },
+    {
+      "input": [
+        60,
+        [
+          60,
+          1
+        ]
+      ],
+      "expected": [
+        "Correct in 1 tries"
+      ],
+      "description": "stops after the correct guess"
+    },
+    {
+      "input": [
+        20,
+        [
+          30,
+          10,
+          25,
+          15
+        ]
+      ],
+      "expected": [
+        "Too high",
+        "Too low",
+        "Too high",
+        "Too low",
+        "Out of guesses! It was 20"
+      ],
+      "description": "four wrong guesses"
+    }
+  ],
+  "solutionCode": "def guess_game(secret: int, guesses: list) -> list:\n    out = []\n    for tries, g in enumerate(guesses[:5], start=1):\n        if g == secret:\n            out.append(f\"Correct in {tries} tries\")\n            return out\n        out.append(\"Too low\" if g < secret else \"Too high\")\n    out.append(f\"Out of guesses! It was {secret}\")\n    return out",
+  "hints": [
+    "`enumerate(guesses[:5], start=1)` gives the try number and only the first 5 guesses.",
+    "Return as soon as the guess is correct. Add the \"Out of guesses\" line after the loop."
+  ],
+  "explanation": "Slicing to 5 guesses enforces the limit, returning inside the loop stops the game at the right answer, and the line after the loop only runs when every allowed guess was wrong."
+}

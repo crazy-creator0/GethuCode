@@ -1,0 +1,90 @@
+{
+  "id": "python-c3-ttt",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "nested lists",
+    "loops",
+    "project"
+  ],
+  "title": "Tic Tac Toe Judge",
+  "whyMatters": "Checking rows, columns and diagonals of a grid is the base of board games, spreadsheets and image work.",
+  "prompt": "Mini project. A board is a list of 3 strings with 3 characters each: `\"X\"`, `\"O\"` or a space.\n\nWrite `judge(board)` that returns `\"X\"` or `\"O\"` if that player has three in a row (row, column or diagonal), `\"draw\"` if the board is full with no winner, and `\"playing\"` otherwise.\n\nExample: `judge([\"XOX\", \" XO\", \"O X\"])` → `\"X\"`.",
+  "functionSignature": "def judge(board: list) -> str:",
+  "starterCode": "def judge(board: list) -> str:\n    for row in board:\n        if row == \"XXX\":\n            return \"X\"\n        if row == \"OOO\":\n            return \"O\"\n    return \"playing\"",
+  "testCases": [
+    {
+      "input": [
+        [
+          "XOX",
+          " XO",
+          "O X"
+        ]
+      ],
+      "expected": "X",
+      "description": "X wins on a diagonal"
+    },
+    {
+      "input": [
+        [
+          "OXX",
+          "OX ",
+          "O  "
+        ]
+      ],
+      "expected": "O",
+      "description": "O wins a column"
+    },
+    {
+      "input": [
+        [
+          "XOX",
+          "XOO",
+          "OXX"
+        ]
+      ],
+      "expected": "draw",
+      "description": "full board, no winner"
+    },
+    {
+      "input": [
+        [
+          "X  ",
+          " O ",
+          "   "
+        ]
+      ],
+      "expected": "playing",
+      "description": "game still going"
+    },
+    {
+      "input": [
+        [
+          "  O",
+          " O ",
+          "OXX"
+        ]
+      ],
+      "expected": "O",
+      "description": "O wins the other diagonal"
+    },
+    {
+      "input": [
+        [
+          "XXX",
+          "OO ",
+          "   "
+        ]
+      ],
+      "expected": "X",
+      "description": "X wins a row"
+    }
+  ],
+  "solutionCode": "def judge(board: list) -> str:\n    lines = list(board)\n    lines += [\"\".join(board[r][c] for r in range(3)) for c in range(3)]\n    lines.append(board[0][0] + board[1][1] + board[2][2])\n    lines.append(board[0][2] + board[1][1] + board[2][0])\n    for p in \"XO\":\n        if p * 3 in lines:\n            return p\n    if any(\" \" in row for row in board):\n        return \"playing\"\n    return \"draw\"",
+  "hints": [
+    "Collect all 8 lines as strings: 3 rows, 3 columns, 2 diagonals.",
+    "A player wins when `\"XXX\"` or `\"OOO\"` is one of the lines. Then check for spaces."
+  ],
+  "explanation": "Turning every row, column and diagonal into a 3-letter string makes the win check one membership test. A board with spaces left is still being played; a full board without a winner is a draw."
+}

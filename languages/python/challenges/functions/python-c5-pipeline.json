@@ -1,0 +1,103 @@
+{
+  "id": "python-c5-pipeline",
+  "track": "python-pt2",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "map",
+    "filter",
+    "reduce",
+    "lambda"
+  ],
+  "title": "Price Pipeline",
+  "whyMatters": "Data pipelines (transform, keep, combine) are the core of reports, ETL jobs and stream processing.",
+  "prompt": "Write `pipeline(prices, limit)` that:\n1. adds 5% tax to every price with `map`: `p + p * 5 // 100`\n2. keeps prices **greater than** `limit` with `filter`\n3. adds the kept prices with `functools.reduce` (start from 0)\n\nReturn `[kept_list, total]`.\n\nExample: `pipeline([120, 45, 300, 80], 100)` → `[[126, 315], 441]`.",
+  "functionSignature": "def pipeline(prices: list, limit: int) -> list:",
+  "starterCode": "def pipeline(prices: list, limit: int) -> list:\n    taxed = map(lambda p: p + p * 5 // 100, prices)\n    kept = list(filter(lambda p: p > limit, prices))\n    return [kept, sum(taxed)]",
+  "testCases": [
+    {
+      "input": [
+        [
+          120,
+          45,
+          300,
+          80
+        ],
+        100
+      ],
+      "expected": [
+        [
+          126,
+          315
+        ],
+        441
+      ],
+      "description": "two prices stay"
+    },
+    {
+      "input": [
+        [],
+        10
+      ],
+      "expected": [
+        [],
+        0
+      ],
+      "description": "empty list: start value matters"
+    },
+    {
+      "input": [
+        [
+          50,
+          60
+        ],
+        100
+      ],
+      "expected": [
+        [],
+        0
+      ],
+      "description": "nothing is kept"
+    },
+    {
+      "input": [
+        [
+          100
+        ],
+        100
+      ],
+      "expected": [
+        [
+          105
+        ],
+        105
+      ],
+      "description": "tax pushes 100 over the limit"
+    },
+    {
+      "input": [
+        [
+          200,
+          400,
+          20
+        ],
+        0
+      ],
+      "expected": [
+        [
+          210,
+          420,
+          21
+        ],
+        651
+      ],
+      "description": "everything stays"
+    }
+  ],
+  "solutionCode": "from functools import reduce\n\ndef pipeline(prices: list, limit: int) -> list:\n    taxed = map(lambda p: p + p * 5 // 100, prices)\n    kept = list(filter(lambda p: p > limit, taxed))\n    total = reduce(lambda acc, p: acc + p, kept, 0)\n    return [kept, total]",
+  "hints": [
+    "Filter the taxed prices, not the original ones.",
+    "`reduce(lambda acc, p: acc + p, kept, 0)` works even when `kept` is empty."
+  ],
+  "explanation": "Each step feeds the next: `map` changes every price, `filter` keeps the big ones and `reduce` folds them into one total. The start value 0 keeps `reduce` safe on an empty list."
+}

@@ -1,0 +1,136 @@
+{
+  "id": "python-c6-bank",
+  "track": "python-pt2",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "classes",
+    "methods",
+    "encapsulation",
+    "project"
+  ],
+  "title": "Mini Bank",
+  "whyMatters": "A bank account is the classic object: private state that only changes through rules you control.",
+  "prompt": "Mini project. Write a class `Account` with a balance that starts at 0 and methods:\n- `deposit(amount)`: adds a positive amount and returns the new balance. A zero or negative amount returns `\"Invalid amount\"` and changes nothing.\n- `withdraw(amount)`: takes money out and returns the new balance. If the amount is more than the balance return `\"Insufficient funds\"`; a zero or negative amount returns `\"Invalid amount\"`.\n- `balance()`: returns the balance.\n\nThen write `bank(ops)` that makes one `Account`, runs each operation and returns the list of results. Each operation is a list like `[\"deposit\", 100]`, `[\"withdraw\", 30]` or `[\"balance\"]`.\n\nExample: `bank([[\"deposit\", 100], [\"withdraw\", 30], [\"withdraw\", 500], [\"balance\"]])` → `[100, 70, \"Insufficient funds\", 70]`.",
+  "functionSignature": "def bank(ops: list) -> list:",
+  "starterCode": "class Account:\n    def __init__(self):\n        self._balance = 0\n\n    def deposit(self, amount):\n        self._balance += amount\n        return self._balance\n\n    def withdraw(self, amount):\n        self._balance -= amount\n        return self._balance\n\n    def balance(self):\n        return self._balance\n\ndef bank(ops: list) -> list:\n    acct = Account()\n    return [getattr(acct, op[0])(*op[1:]) for op in ops]",
+  "testCases": [
+    {
+      "input": [
+        [
+          [
+            "deposit",
+            100
+          ],
+          [
+            "withdraw",
+            30
+          ],
+          [
+            "withdraw",
+            500
+          ],
+          [
+            "balance"
+          ]
+        ]
+      ],
+      "expected": [
+        100,
+        70,
+        "Insufficient funds",
+        70
+      ],
+      "description": "normal day with one refused withdrawal"
+    },
+    {
+      "input": [
+        [
+          [
+            "balance"
+          ]
+        ]
+      ],
+      "expected": [
+        0
+      ],
+      "description": "new account"
+    },
+    {
+      "input": [
+        [
+          [
+            "deposit",
+            -5
+          ],
+          [
+            "deposit",
+            0
+          ],
+          [
+            "balance"
+          ]
+        ]
+      ],
+      "expected": [
+        "Invalid amount",
+        "Invalid amount",
+        0
+      ],
+      "description": "invalid deposits change nothing"
+    },
+    {
+      "input": [
+        [
+          [
+            "deposit",
+            50
+          ],
+          [
+            "withdraw",
+            50
+          ],
+          [
+            "balance"
+          ]
+        ]
+      ],
+      "expected": [
+        50,
+        0,
+        0
+      ],
+      "description": "withdraw everything"
+    },
+    {
+      "input": [
+        [
+          [
+            "withdraw",
+            10
+          ],
+          [
+            "deposit",
+            10
+          ],
+          [
+            "withdraw",
+            -1
+          ]
+        ]
+      ],
+      "expected": [
+        "Insufficient funds",
+        10,
+        "Invalid amount"
+      ],
+      "description": "empty account and a negative withdrawal"
+    }
+  ],
+  "solutionCode": "class Account:\n    def __init__(self):\n        self._balance = 0\n\n    def deposit(self, amount):\n        if amount <= 0:\n            return \"Invalid amount\"\n        self._balance += amount\n        return self._balance\n\n    def withdraw(self, amount):\n        if amount <= 0:\n            return \"Invalid amount\"\n        if amount > self._balance:\n            return \"Insufficient funds\"\n        self._balance -= amount\n        return self._balance\n\n    def balance(self):\n        return self._balance\n\ndef bank(ops: list) -> list:\n    acct = Account()\n    return [getattr(acct, op[0])(*op[1:]) for op in ops]",
+  "hints": [
+    "Check the rules first and return the message **before** changing `_balance`.",
+    "Withdraw: `amount <= 0` first, then `amount > self._balance`."
+  ],
+  "explanation": "Every change to the balance goes through a method that checks the rule first, so a refused operation leaves the account exactly as it was. That is encapsulation."
+}

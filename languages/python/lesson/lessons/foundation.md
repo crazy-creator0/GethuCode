@@ -251,6 +251,139 @@ print(result)
 
 ---
 
+### Lab 1.4B — Operators: Every Kind
+
+Lab 1.4 used the maths operators. Python has a few more families. Each one answers a different question.
+
+| Family | Operators | Answers |
+|---|---|---|
+| Comparison | `==` `!=` `<` `>` `<=` `>=` | Is this bigger, smaller or the same? Gives `True` or `False` |
+| Logical | `and` `or` `not` | Are both true? Is one true? Is it false? |
+| Membership | `in` `not in` | Is this item inside that collection? |
+| Identity | `is` `is not` | Are these two names the **same object**? |
+| Assignment | `=` `+=` `-=` `*=` `//=` `%=` | Store or update a value |
+| Walrus | `:=` | Store a value **and** use it in the same line |
+| Bitwise | `&` `\|` `^` `~` `<<` `>>` | Work on the 0s and 1s inside a whole number |
+
+**Comparison and logical.** Comparisons give `True` or `False`. `and`, `or` and `not` combine them.
+
+```python
+total = 640
+member = True
+print(total >= 500)
+print(total >= 500 and member)
+print(total < 100 or member)
+print(not member)
+print(10 < total < 1000)
+```
+
+The last line is a **chained comparison**: Python reads it as `10 < total and total < 1000`.
+
+**Short-circuit.** `and` stops at the first false part, `or` stops at the first true part. That is why the next line does not crash when the list is empty:
+
+```python
+orders = []
+print(len(orders) > 0 and orders[0] == "tea")
+name = ""
+print(name or "Guest")
+```
+
+`name or "Guest"` gives the first value that is "truthy". An empty string is falsy, so you get `"Guest"`.
+
+**Membership.** `in` works on strings, lists, tuples, sets and dict keys.
+
+```python
+menu = {"tea": 12, "vada": 10}
+print("tea" in menu)
+print("coffee" not in menu)
+print("ai" in "chai")
+print(3 in [1, 2, 3])
+```
+
+**Identity vs equality.** `==` asks "same value?". `is` asks "the very same object?". Use `is` only for `None`, `True` and `False`.
+
+```python
+a = [1, 2]
+b = [1, 2]
+c = a
+print(a == b, a is b)
+print(a is c)
+result = None
+print(result is None)
+```
+
+**Assignment shortcuts.** `x += 5` means `x = x + 5`. Every maths operator has one.
+
+```python
+cups = 10
+cups += 5
+cups -= 3
+cups *= 2
+cups //= 4
+cups %= 4
+print(cups)
+```
+
+**Walrus `:=`.** Store a value inside an expression. Useful in `while` loops and `if` checks where you need the value again.
+
+```python
+bills = [120, 40, 310, 75]
+if (count := len(bills)) > 3:
+    print("Busy day:", count, "bills")
+```
+
+**Bitwise, in short.** You will meet these in flags, permissions and some DSA tricks. `n & 1` is 1 for odd numbers. `n << 1` doubles a number.
+
+```python
+n = 13
+print(bin(n))
+print(n & 1)
+print(n << 1, n >> 1)
+print(6 & 3, 6 | 3, 6 ^ 3)
+```
+
+**Which runs first? (precedence)** From first to last: `**`, then `*` `/` `//` `%`, then `+` `-`, then comparisons, then `not`, then `and`, then `or`. When unsure, add brackets.
+
+```python
+print(2 + 3 * 4)
+print((2 + 3) * 4)
+print(True or False and False)
+print((True or False) and False)
+```
+
+**Keywords.** Some words belong to Python and cannot be variable names: `if`, `for`, `def`, `class`, `return`, `None`, `True`, `and`, `in`, `is`, `pass` and more.
+
+```python
+import keyword
+print(len(keyword.kwlist))
+print(keyword.iskeyword("class"), keyword.iskeyword("total"))
+```
+
+| Real code | Operator used |
+|---|---|
+| Free delivery above ₹500 for members | `total >= 500 and member` |
+| Show "Guest" when no name is typed | `name or "Guest"` |
+| Is this coupon valid? | `code in valid_codes` |
+| Did the search find nothing? | `result is None` |
+| Read file lines until an empty one | `while (line := read()) != ""` |
+| User permissions stored as flags | `perms & WRITE` |
+
+> [!mistake]
+> - `if x = 5:` is a syntax error. Comparing needs `==`.
+> - `if a == 1 or 2:` is always true, because `2` on its own is truthy. Write `if a == 1 or a == 2:` or `if a in (1, 2):`.
+> - `[1, 2] is [1, 2]` is `False`. Use `==` to compare values.
+> - `^` is not "power". `2 ^ 3` is 1. Power is `2 ** 3`.
+
+> [!ivlothaan]
+> Compare with `==` and friends, join with `and` / `or` / `not`, look inside with `in`, check `None` with `is`. Brackets settle every doubt.
+
+> [!try]
+> Without running it, predict `not 5 > 3 or 2 in [1, 2] and 4 < 1`. Then add brackets to show the order Python uses, and run both.
+
+**→ Challenge: Discount Gate**
+
+---
+
 ### Lab 1.5 — Strings: Writing Signboards
 
 > [!story]
@@ -803,6 +936,97 @@ Because strings never change, Python can safely share one copy of the same text 
 **→ Challenge: Common Prefix**
 
 **→ Challenge: Text to Number**
+
+---
+
+### Lab 1.6D — Scope: Where a Name Lives
+
+A variable made inside a function lives **only inside that function**. This is called its **scope**. Python looks up a name in this order, called **LEGB**:
+
+| Letter | Scope | Example |
+|---|---|---|
+| L | Local: inside the current function | `total` made in `def bill():` |
+| E | Enclosing: the function around it | a name from the outer function |
+| G | Global: the top of the file | `SHOP = "Kavi"` |
+| B | Built-in: Python's own names | `print`, `len`, `max` |
+
+```python
+SHOP = "Kavi Tea"
+
+def receipt(amount):
+    tax = amount * 5 // 100
+    return f"{SHOP}: {amount + tax}"
+
+print(receipt(200))
+print("tax" in globals())
+```
+
+`receipt` can **read** `SHOP` (global). But `tax` disappears when the function returns.
+
+**Writing to a global needs `global`.** Assigning to a name inside a function makes a new local name, even if a global one exists:
+
+```python
+sold = 0
+
+def sell_broken():
+    sold = 1
+    return sold
+
+def sell():
+    global sold
+    sold += 1
+
+sell_broken()
+print(sold)
+sell()
+sell()
+print(sold)
+```
+
+**Inner functions and `nonlocal`.** A function inside a function can read the outer function's names. To change them, say `nonlocal`:
+
+```python
+def token_machine():
+    number = 0
+    def next_token():
+        nonlocal number
+        number += 1
+        return number
+    print(next_token(), next_token(), next_token())
+
+token_machine()
+```
+
+**`pass`: a placeholder.** A function, loop or `if` must have a body. `pass` means "nothing yet":
+
+```python
+def refund(order):
+    pass
+
+for item in ["tea", "vada"]:
+    pass
+print(refund("A1"))
+```
+
+| Real code | Scope tool |
+|---|---|
+| Settings such as `TAX_RATE = 5` at the top of a file | global, read only |
+| A counter inside a decorator or a click handler | `nonlocal` |
+| A function you plan to write later | `pass` |
+| Most functions | only local names, inputs in, result out |
+
+> [!mistake]
+> - `UnboundLocalError`: you wrote `count += 1` inside a function without `global count`. Python thinks `count` is local.
+> - Changing globals from many functions makes bugs hard to find. Prefer passing values in and returning results.
+> - Naming a variable `list` or `max` hides the built-in one for the rest of the file.
+
+> [!ivlothaan]
+> Names made inside a function stay inside. Read outer names freely. To change them, say `global` or `nonlocal`, and do it rarely.
+
+> [!try]
+> Write `make_counter()` that returns an inner function. Each call of the inner function returns 1, 2, 3 and so on. Make two counters and show they count separately.
+
+**→ Challenge: Running Totals**
 
 ---
 
@@ -1449,6 +1673,8 @@ for item in orders:
 
 **→ Challenge: Stock Counter**
 
+**→ Challenge: Number Guessing Game**
+
 #### Go deeper: Loops
 
 #### Every loop shape
@@ -1647,6 +1873,8 @@ print(handle("dance"))
 > `match` is a tidy `if / elif` chain for checking what a value **is**. First matching `case` wins, `_` catches the rest.
 
 **→ Challenge: Match Master**
+
+**→ Challenge: Rock Paper Scissors**
 
 ---
 
@@ -2507,6 +2735,65 @@ except TypeError as e:
 
 ---
 
+### Lab 3.5B — More Containers: `OrderedDict` and `array`
+
+`Counter`, `defaultdict` and `deque` from Go deeper are in the `collections` module. Two more containers show up in real code and interviews.
+
+**`OrderedDict`.** A normal dict already keeps insertion order. `OrderedDict` adds two moves: `move_to_end(key)` and `popitem(last=False)` to remove the **oldest** key. Together they build an "most recent" list, the idea behind an **LRU cache**.
+
+```python
+from collections import OrderedDict
+
+recent = OrderedDict()
+for item in ["tea", "vada", "bun", "tea", "coffee"]:
+    recent[item] = True
+    recent.move_to_end(item)
+    if len(recent) > 3:
+        recent.popitem(last=False)
+print(list(recent))
+```
+
+Trace it: after "tea" comes again it moves to the end, so "vada" becomes the oldest and is dropped when "coffee" arrives.
+
+| After | Order (oldest first) |
+|---|---|
+| tea, vada, bun | tea, vada, bun |
+| tea again | vada, bun, tea |
+| coffee | bun, tea, coffee (vada dropped) |
+
+**`array`.** A list can hold anything. An `array` holds only one type of number, packed tightly, so it uses less memory.
+
+```python
+from array import array
+
+prices = array("i", [12, 15, 10])
+prices.append(8)
+print(prices, sum(prices), prices.itemsize)
+```
+
+`"i"` means whole numbers, `"d"` means decimals. Adding a string raises `TypeError`. For maths on big tables of numbers you will use NumPy (Data Science track).
+
+| Container | Pick it when |
+|---|---|
+| `dict` | key to value, order kept |
+| `OrderedDict` | you need "move to end" or "drop oldest" |
+| `Counter` | counting things |
+| `defaultdict` | grouping without checking for missing keys |
+| `deque` | adding and removing at both ends |
+| `heapq` on a list | always taking the smallest next |
+| `array` | many numbers of one type, less memory |
+
+> [!mistake]
+> - `popitem()` on an `OrderedDict` removes the **newest** key. For the oldest, pass `last=False`.
+> - `array("i", [1.5])` fails. Choose `"d"` for decimals.
+
+> [!try]
+> Change the cache size from 3 to 2 and predict the final list before running.
+
+**→ Challenge: Recent Orders**
+
+---
+
 ### Lab 3.6 — A List of Dicts: The Order Book
 
 > [!story]
@@ -2566,6 +2853,8 @@ print("Biggest order:", biggest[0]["customer"])
 > List of dicts = rows of a table. Loop over the rows, read each part with `row["name"]`, and use the patterns you already know (counting, filtering, sorting). That's how real data looks.
 
 **→ Challenge: Order Book**
+
+**→ Challenge: Tic Tac Toe Judge**
 
 ---
 

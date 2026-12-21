@@ -82,6 +82,93 @@ async def main():
 
 Increment an active counter inside the semaphore and decrement it in a finally block. With ten tasks and two permits, the peak should reach two and the final count should be zero. Repeat with one permit.
 
+### Lab 13.3B — Threads and Processes
+
+`asyncio` runs many waiting tasks on **one** thread. Python has two more ways to do several things at once.
+
+| Tool | Runs | Best for | Watch out |
+|---|---|---|---|
+| `asyncio` | many tasks, one thread | thousands of network waits | every library must be async |
+| `threading` / `ThreadPoolExecutor` | several threads, one process | waiting on files, sockets, old blocking libraries | shared data needs a `Lock` |
+| `multiprocessing` / `ProcessPoolExecutor` | several processes, several CPU cores | heavy maths, image work | data is copied between processes |
+
+**Why threads do not speed up maths.** Standard CPython has the **GIL**: only one thread runs Python code at a time. Threads still help while waiting, because a waiting thread lets the others run. For CPU-heavy work, use processes. (Python 3.13+ has an optional build without the GIL.)
+
+The browser runs Python on a single thread, so these examples are for your PC.
+
+```python local
+import time
+from concurrent.futures import ThreadPoolExecutor
+
+def fetch(shop):
+    time.sleep(1)          # pretend network wait
+    return f"{shop}: menu ready"
+
+start = time.perf_counter()
+with ThreadPoolExecutor(max_workers=3) as pool:
+    for line in pool.map(fetch, ["Kavi", "Ravi", "Meena"]):
+        print(line)
+print(round(time.perf_counter() - start, 1), "seconds")   # about 1, not 3
+```
+
+**A race and its fix.** Two threads doing `count += 1` can lose updates, because read, add and store are separate steps. A `Lock` lets one thread at a time through.
+
+```python local
+import threading
+
+count = 0
+lock = threading.Lock()
+
+def sell(n):
+    global count
+    for _ in range(n):
+        with lock:
+            count += 1
+
+threads = [threading.Thread(target=sell, args=(100_000,)) for _ in range(4)]
+for t in threads:
+    t.start()
+for t in threads:
+    t.join()
+print(count)    # always 400000 with the lock
+```
+
+**Processes for CPU work.** Each process has its own Python and its own GIL. The `if __name__ == "__main__":` guard is required on Windows.
+
+```python local
+from concurrent.futures import ProcessPoolExecutor
+
+def slow_square(n):
+    return sum(i * i for i in range(n))
+
+if __name__ == "__main__":
+    with ProcessPoolExecutor() as pool:
+        print(list(pool.map(slow_square, [2_000_000] * 4)))
+```
+
+In an async app, call blocking code with `await asyncio.to_thread(func, arg)` so the event loop keeps serving other requests.
+
+| Real code | Choice |
+|---|---|
+| Download 50 images | threads or `asyncio` |
+| Resize 50 images | processes |
+| FastAPI route that must call a blocking library | `asyncio.to_thread` |
+| Background job queue across servers | Celery or RQ (Chapter 17) |
+
+> [!mistake]
+> - Expecting threads to make number crunching faster. Measure first.
+> - Sharing a list or counter between threads without a lock.
+> - Forgetting `join()`, so the program prints before threads finish.
+> - Starting processes without the `__main__` guard on Windows creates processes again and again.
+
+> [!ivlothaan]
+> Waiting work: threads or asyncio. Heavy maths: processes. Shared data: lock it.
+
+> [!try]
+> On your PC, remove the `with lock:` line, run the race example a few times and record the counts. Then put it back.
+
+---
+
 ### Animlab: Async Canvas Renderer
 
 Render multiple canvases concurrently using asyncio. TaskGroup manages task lifetimes; Semaphore limits simultaneous work (not requests per second). The browser challenge uses cooperative async work. In local Python, `asyncio.to_thread` can offload blocking I/O; it does not generally speed up CPU-bound Python code.
@@ -106,6 +193,380 @@ async def render_gallery(words: list[str], max_concurrent: int = 3) -> list[dict
 **→ Challenge: Async Canvas Renderer**
 
 Try repeated words and an empty list. Compare limits of 1 and 3. The results should stay in input order even when several tasks run together. A limit of 0 should raise `ValueError`.
+
+### Lab 13.4 — Workshop: What can run while we wait?
+
+> [!tip]
+> This workshop was written for files on your PC. On this page you can still press Run: each block runs with the blocks above it already loaded, so imports of your own files are shown as comments. Blocks marked "Run on your PC" need Python installed locally.
+
+**Goal** — Decide which operations can overlap, keep the event loop responsive, and prove that a cancelled or competing task leaves shared state consistent. You will build a small asynchronous program without external services.
+
+Review [exception handling](python-08-error-handling-logging.md) and [testing](python-11-testing.md). Use a new folder. Run each file with `python filename.py` or `py -3.12 filename.py` on Windows.
+
+#### 1. Draw the dependencies before writing code
+
+Kavi's order screen waits for a menu and a delivery estimate. The menu takes about 300 ms. The estimate needs only the customer's postcode and takes 200 ms. Displaying a final quote requires both.
+
+Think of one cook who starts the rice, then makes tea while the rice steams. The cook can switch jobs during a wait. If the cook spends all their time chopping, the next job must wait.
+
+```text
+Time in ms          0        100      200      300      400      500
+Sequential menu     [--------------------------]
+           estimate                            [-----------------]
+           quote                                                 ↑
+Concurrent menu     [--------------------------]
+           estimate [-----------------]
+           quote                               ↑
+```
+
+**Predict** — What if the estimate also needs the total weight returned by the menu service? Redraw the arrows. Which part of the 200 ms saving is still possible?
+
+Concurrency means tasks can make progress during overlapping periods. Parallelism means work actually runs at the same instant, for example on separate CPU cores. One event-loop thread can coordinate many waiting tasks while executing only one piece of Python code at a time.
+
+#### 2. Measure sequential and concurrent waits
+
+Save as **timing.py**. The sleeps stand in for services waiting for a response. No network is involved.
+
+```python
+import asyncio
+from time import perf_counter
+
+async def fetch(label, delay):
+    print("start", label)
+    await asyncio.sleep(delay)
+    print("finish", label)
+    return label
+
+async def main():
+    start = perf_counter()
+    menu = await fetch("menu", 0.30)
+    estimate = await fetch("estimate", 0.20)
+    print("sequential", menu, estimate, round(perf_counter() - start, 3))
+
+    start = perf_counter()
+    results = await asyncio.gather(fetch("menu", 0.30), fetch("estimate", 0.20))
+    print("concurrent", results, round(perf_counter() - start, 3))
+
+asyncio.run(main())
+```
+
+Write down the predicted start order, finish order and result order separately. Run it twice. Expect roughly 0.50 seconds followed by 0.30 seconds on an idle machine. Scheduling overhead varies. The estimate normally finishes first in the concurrent version. The result list follows the argument order.
+
+- Calling an **async def** function creates a coroutine object. Its body has not yet run.
+- **await** waits for a result. When the operation needs to suspend, the event loop can run another ready task. An already available result may require no suspension.
+- **create_task** schedules a coroutine. Keep its task object so you can await its result or cancel it.
+- **asyncio.run** owns the loop for this script. Inside a running async handler, await the work directly.
+
+**JavaScript connection** — Both environments can resume work after an asynchronous wait. Calling a JavaScript async function starts its body immediately through the first suspension. Calling a Python async function produces a coroutine that still needs to be awaited or scheduled.
+
+#### 3. Diagnose a frozen event loop
+
+Save as **heartbeat.py**. One task reports progress. The other represents a legacy function that blocks its calling thread.
+
+```python
+import asyncio
+import time
+
+async def heartbeat(events):
+    events.append("ready")
+    await asyncio.sleep(0.02)
+    events.append("tick")
+
+async def observe(offload):
+    events = []
+    beat = asyncio.create_task(heartbeat(events))
+    await asyncio.sleep(0)
+    if offload:
+        await asyncio.to_thread(time.sleep, 0.12)
+    else:
+        time.sleep(0.12)
+    events.append("work finished")
+    await beat
+    return events
+
+async def main():
+    print("blocking", await observe(False))
+    print("offloaded", await observe(True))
+
+asyncio.run(main())
+```
+
+The zero-second sleep gives the heartbeat a chance to start. During the blocking call the loop cannot resume the heartbeat. With the worker thread, the tick normally appears before work finishes. Use this trace for observation. A busy machine can change timings.
+
+| Operation | Effect on the event-loop thread | Choice |
+| --- | --- | --- |
+| await asyncio.sleep(1) | Suspends the current task | Use for a cooperative delay |
+| time.sleep(1) | Stops the thread | Keep it off the loop |
+| Ordinary blocking file read | May stall other tasks | Consider asyncio.to_thread for blocking I/O |
+| Long pure Python computation | Occupies the thread | Measure first, then consider a process pool |
+| Awaiting an async network client | Other tasks can run while I/O waits | Set a deadline and limit concurrent requests |
+
+Moving blocking I/O to a thread keeps the loop responsive. Cancelling the waiting task does not forcibly stop a function already running in that thread. Plan for work that may finish after the caller leaves.
+
+#### 4. Decide what happens when one task fails
+
+Suppose the order screen cannot give a quote without both results. Should the other lookup continue if one fails?
+
+| Tool | When a child raises a normal exception |
+| --- | --- |
+| asyncio.gather with default settings | Propagates the first exception. Other submitted tasks can continue. |
+| asyncio.gather with return_exceptions=True | Collects failures alongside results. The caller must examine each one. |
+| asyncio.TaskGroup | Cancels unfinished siblings, waits for cleanup and reports failures together in an exception group. |
+
+Save as **counter.py**. Later sections append to this file. Each lookup is a function you can replace with a controlled test double.
+
+```python
+import asyncio
+
+async def quote(get_menu, get_estimate):
+    async with asyncio.TaskGroup() as group:
+        menu = group.create_task(get_menu())
+        estimate = group.create_task(get_estimate())
+    return menu.result() + estimate.result()
+
+async def within(seconds, operation):
+    async with asyncio.timeout(seconds):
+        return await operation()
+
+async def limited_map(values, operation, limit):
+    if type(limit) is not int or limit < 1:
+        raise ValueError("Use a positive worker limit")
+    slots = asyncio.Semaphore(limit)
+
+    async def one(value):
+        async with slots:
+            return await operation(value)
+
+    async with asyncio.TaskGroup() as group:
+        tasks = [group.create_task(one(value)) for value in values]
+    return [task.result() for task in tasks]
+```
+
+The group waits at the end of the async with block. Reading results after that point is safe on successful exit. To handle grouped service failures selectively, use `except* OSError` around the call and let unrelated errors propagate.
+
+A semaphore limits entries to the protected block. For a limit of two and five requests, at most two operations are inside it at once. This example still creates five tasks. For a very large input stream, use a bounded queue and a fixed number of workers to limit memory too.
+
+**Deadlines and cleanup**
+
+Save as **deadline.py**. Predict the order of the last two print statements.
+
+```python
+import asyncio
+# On your PC this file starts with: from counter import within
+
+async def wait_for_supplier():
+    print("started")
+    try:
+        await asyncio.Event().wait()
+    finally:
+        print("released")
+
+async def main():
+    try:
+        await within(0.05, wait_for_supplier)
+    except TimeoutError:
+        print("estimate unavailable")
+
+asyncio.run(main())
+```
+
+The event is never set. At the deadline the timeout context requests cancellation. The suspended operation runs its finally block. The context converts its cancellation into TimeoutError, which the caller catches outside the context. Expect “released” before “estimate unavailable”.
+
+**Reason about failure.** Cancellation is cooperative. If you catch CancelledError to perform cleanup, normally re-raise it. A timeout cannot guarantee that a remote write was undone. Before retrying an order, first determine whether the original operation committed.
+
+#### 5. Reproduce a race without guessing a delay
+
+Two customers request the last lunch. Each reads stock before either changes it. A test must force that sequence to happen reliably. Append this block to **counter.py**.
+
+```python
+class Stock:
+    def __init__(self):
+        self.left = 1
+        self.lock = asyncio.Lock()
+
+    async def unsafe(self, both_ready):
+        available = self.left
+        await both_ready.wait()
+        if available == 0:
+            return False
+        self.left = available - 1
+        return True
+
+    async def reserve(self):
+        async with self.lock:
+            if self.left == 0:
+                return False
+            self.left -= 1
+            return True
+```
+
+Save as **race.py** and run it. The barrier opens when both tasks have arrived.
+
+```python
+import asyncio
+# On your PC this file starts with: from counter import Stock
+
+async def main():
+    stock = Stock()
+    gate = asyncio.Barrier(2)
+    answers = await asyncio.gather(stock.unsafe(gate), stock.unsafe(gate))
+    print("unsafe", answers, stock.left)
+
+    stock = Stock()
+    answers = await asyncio.gather(stock.reserve(), stock.reserve())
+    print("protected", answers, stock.left)
+
+asyncio.run(main())
+```
+
+| Step | Customer A | Customer B | Shared stock |
+| --- | --- | --- | ---: |
+| Read | Sees 1 | Sees 1 | 1 |
+| Both reach barrier | Holds a local 1 | Holds a local 1 | 1 |
+| First task finishes | One task approves | Other still holds 1 | 0 |
+| Second task finishes | Both approved | Both approved | 0 |
+
+The final count looks correct in both versions. Only the number of approvals exposes the bug. Test the stronger rule **approved units + remaining stock = starting stock**.
+
+The protected method checks and subtracts together. In this short example there is no suspension between those two operations, so they already run together on one event-loop thread. The lock makes the shared boundary explicit for cooperating callers. Never put the two-party barrier inside this lock. The first task would hold the lock while waiting for a second task that cannot enter.
+
+An asyncio lock coordinates tasks sharing that lock on one loop. Separate server processes need a shared storage rule, such as the [conditional database update in Chapter 16](python-16-fullstack-bridge.md).
+
+#### 6. Test the sequence, not the stopwatch
+
+Save as **test_counter.py**. Run `python -m unittest -v test_counter`. Each test gets its own event loop. Events and barriers control progress. The two-second limits on coordination are safety guards so a broken program cannot wait forever in those examples.
+
+```python
+import asyncio
+import unittest
+# On your PC this file starts with: from counter import Stock, limited_map, quote, within
+
+class CounterTests(unittest.IsolatedAsyncioTestCase):
+    async def test_lookups_overlap(self):
+        gate = asyncio.Barrier(2)
+
+        async def lookup(value):
+            await gate.wait()
+            return value
+
+        async with asyncio.timeout(2):
+            result = await quote(lambda: lookup(1500), lambda: lookup(200))
+        self.assertEqual(result, 1700)
+
+    async def test_sibling_cleanup(self):
+        started = asyncio.Event()
+        released = asyncio.Event()
+
+        async def slow():
+            started.set()
+            try:
+                await asyncio.Event().wait()
+            finally:
+                released.set()
+
+        async def broken():
+            await started.wait()
+            raise OSError("offline")
+
+        async with asyncio.timeout(2):
+            with self.assertRaises(ExceptionGroup) as caught:
+                await quote(slow, broken)
+        self.assertEqual(len(caught.exception.exceptions), 1)
+        self.assertIsInstance(caught.exception.exceptions[0], OSError)
+        self.assertTrue(released.is_set())
+
+    async def test_timeout_cleans_up(self):
+        events = []
+
+        async def wait():
+            try:
+                await asyncio.Event().wait()
+            finally:
+                events.append("released")
+
+        with self.assertRaises(TimeoutError):
+            await within(0, wait)
+        self.assertEqual(events, ["released"])
+
+    async def test_external_cancellation_propagates(self):
+        ready = asyncio.Event()
+
+        async def wait():
+            ready.set()
+            await asyncio.Event().wait()
+
+        async with asyncio.timeout(2):
+            task = asyncio.create_task(within(60, wait))
+            await ready.wait()
+            task.cancel()
+            with self.assertRaises(asyncio.CancelledError):
+                await task
+
+    async def test_limit_and_result_order(self):
+        active = peak = 0
+
+        async def double(value):
+            nonlocal active, peak
+            active += 1
+            peak = max(peak, active)
+            try:
+                await asyncio.sleep(0)
+                return value * 2
+            finally:
+                active -= 1
+
+        result = await limited_map([3, 1, 4, 2], double, 2)
+        self.assertEqual(result, [6, 2, 8, 4])
+        self.assertEqual((active, peak), (0, 2))
+
+    async def test_invalid_limit(self):
+        for limit in (0, -1, True):
+            with self.assertRaises(ValueError):
+                await limited_map([], asyncio.sleep, limit)
+
+    async def test_race_is_reproducible(self):
+        stock = Stock()
+        gate = asyncio.Barrier(2)
+        async with asyncio.timeout(2):
+            answers = await asyncio.gather(stock.unsafe(gate), stock.unsafe(gate))
+        self.assertEqual((sum(answers), stock.left), (2, 0))
+
+    async def test_only_one_reservation(self):
+        stock = Stock()
+        answers = await asyncio.gather(*(stock.reserve() for _ in range(20)))
+        self.assertEqual(sum(answers), 1)
+        self.assertEqual(stock.left, 0)
+```
+
+Expect eight passes. The seventh test deliberately documents the unsafe behavior. Keep it separate from the eighth test, which enforces correct behavior. The overlap test would time out if the lookups ran one after another. A timeout of zero in the cleanup test schedules cancellation at the next opportunity for the loop to run.
+
+**Four independent drills**
+
+1. **Predict.** Replace the two concurrent calls in timing.py with a task started early and a second coroutine awaited directly. Draw when the first task can begin. Verify the sequence.
+2. **Debug.** Change the semaphore to use a limit of one regardless of the argument. Explain why the output values can be correct while the peak activity test fails. Restore it.
+3. **Recover.** Build a dashboard where an unavailable delivery estimate leaves the menu visible. Keep an estimate of zero distinct from an unavailable estimate. Decide how callers learn about a failed menu lookup.
+4. **Cancel.** Start three tasks waiting for an event. Cancel one, release the others and prove that all three cleanup blocks ran. Assert the exact number of successful results.
+
+#### 7. Blank-editor assessment · A school results dashboard
+
+A teacher needs attendance, assignment marks and a classroom notice. Attendance and marks can load independently. The final report needs both. A missing notice should never hide the report.
+
+Close the examples. Draw the dependency graph and define what a partial result looks like. Use simulated services with events instead of real student records or network calls.
+
+- Demonstrate independent work overlapping. Prove the report waits for both required inputs.
+- Let the notice time out without losing the report. Explain why an empty notice and a timed-out notice are different.
+- Limit simultaneous student lookups to three. Preserve the original roster order even when lookups finish out of order.
+- Cancel the whole report when the teacher leaves. Verify every started operation releases its resources and no unfinished background work remains.
+- Change the rule so marks require a class ID from attendance. Redraw the graph and adapt the tests before changing the implementation.
+
+**Pass when** you can demonstrate success, partial failure and cancellation without relying on a lucky sleep duration. Explain one place where sequential execution is required.
+
+**Recall tomorrow** — When can an await let another task run? What is the difference between scheduling a task and waiting for it? Why can two successful reservations be a bug when stock never became negative?
+
+**References**
+
+- [Python 3.12 coroutines, tasks, cancellation and timeouts](https://docs.python.org/3.12/library/asyncio-task.html)
+- [Python synchronization primitives](https://docs.python.org/3.12/library/asyncio-sync.html) and [asynchronous unit tests](https://docs.python.org/3.12/library/unittest.html#unittest.IsolatedAsyncioTestCase)
 
 ---
 
@@ -534,6 +995,265 @@ Reading the policy: `default-src 'self'` means "only load from our own origin un
 
 Inspect the response headers from the local frontend route. Compare script-src and style-src with the policy you configured. Verify the page still loads its own assets and note any policy errors in the browser console.
 
+### Lab 14.6 — Workshop: Who can see this receipt?
+
+> [!tip]
+> This workshop was written for files on your PC. On this page you can still press Run: each block runs with the blocks above it already loaded, so imports of your own files are shown as comments. Blocks marked "Run on your PC" need Python installed locally.
+
+**Goal** — Write and test a rule that protects a private record even when the interface makes a mistake. You will use functions, dictionaries, exceptions and tests. Review [HTTP and FastAPI](python-12-http-fastapi.md) for request basics and [SQL and databases](python-10-sql-databases.md) for row selection.
+
+#### 1. Decide the rule before writing code
+
+Meena checks receipt 41 on a shared tablet, signs out and hands it to Ravi. Ravi signs in. The browser still has a bookmark for receipt 41. What should happen when he opens it?
+
+On paper, complete this grid. Decide separately whether each person may **read** and **mark as collected**. The shop lets customers read their own receipts. Only the assigned clerk can confirm collection. The clerk needs to confirm a handover without seeing the customer's full receipt.
+
+| Person | Read receipt 41 | Confirm collection |
+| --- | --- | --- |
+| Signed-out visitor | ? | ? |
+| Meena, owner | ? | ? |
+| Ravi, another customer | ? | ? |
+| Leela, assigned clerk | ? | ? |
+| Arun, clerk on another shift | ? | ? |
+
+**Authentication** establishes who is making the request. **Authorization** decides whether that person may perform this action on this record. Ravi can pass the first check and fail the second. A hidden button helps navigation. Only the server can enforce the rule for everyone.
+
+```text
+Sign in    name + password → verify stored hash → issue fresh session ID
+Request    session ID → valid session? → account → action + receipt
+                               |                         |
+                               no                        rule missing or false
+                               ↓                         ↓
+                           sign in again              deny, no write
+
+Allowed    read → return public receipt fields
+           collect → change collection state, return confirmation
+```
+
+**Prediction** — What if the owner is also a clerk? Our rule requires assignment for collection. Being the owner alone grants no collection permission.
+
+#### 2. Run a password check locally
+
+In a new folder, use an isolated Python environment. These commands use PowerShell. On macOS or Linux, use `python3 -m venv .venv` and `source .venv/bin/activate` for the first two steps.
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install argon2-cffi==25.1.0
+```
+
+Save as **password_demo.py** and run `python password_demo.py`. Use the fictional sample only. Do not enter personal credentials.
+
+```python local
+from argon2 import PasswordHasher
+from argon2.exceptions import VerifyMismatchError
+
+hasher = PasswordHasher()
+
+def matches(stored, submitted):
+    try:
+        return hasher.verify(stored, submitted)
+    except VerifyMismatchError:
+        return False
+
+if __name__ == "__main__":
+    sample = "fictional example for this lab only"
+    first = hasher.hash(sample)
+    second = hasher.hash(sample)
+    print(first == second)
+    print(matches(first, sample))
+    print(matches(first, "a different classroom example"))
+```
+
+Predict the three lines before running. Expect False, True, False. The library generates a random salt when hashing. The encoded result includes the salt and settings needed for verification. Repeating hash and comparing strings would reject a correct password.
+
+At registration, save the encoded hash. At sign-in, ask the library to verify it. On successful verification, check whether the library recommends rehashing to update old settings. A malformed stored hash needs internal investigation. Return a generic error to the client and keep secrets out of logs.
+
+**Pause** — Why should the receipt handler never need the customer's password? Sketch the smallest piece of information it needs from sign-in.
+
+#### 3. Trace a session and a permission check
+
+Save the following as **shop_access.py** next to password_demo.py. This is an in-memory model of server decisions. It runs without a network. The caller supplies a simulated clock so tests can reach expiry instantly. In a web application the server supplies time and loads accounts and assignments from trusted storage.
+
+```python
+from secrets import token_urlsafe
+# On your PC this file starts with: from password_demo import hasher, matches
+
+class SignedOut(Exception):
+    pass
+
+class Unavailable(Exception):
+    pass
+
+class Shop:
+    def __init__(self):
+        self.accounts = {}
+        self.sessions = {}
+        self.receipts = {
+            41: {"owner": "Meena", "clerk": "Leela", "total": 3000, "collected": False},
+            42: {"owner": "Ravi", "clerk": "Arun", "total": 1500, "collected": False},
+        }
+        self.dummy_hash = hasher.hash(token_urlsafe(32))
+
+    def register(self, name, password):
+        if name in self.accounts:
+            raise ValueError("Account already exists")
+        self.accounts[name] = hasher.hash(password)
+
+    def login(self, name, password, now):
+        stored = self.accounts.get(name, self.dummy_hash)
+        if not matches(stored, password) or name not in self.accounts:
+            raise SignedOut("Sign-in failed")
+        token = token_urlsafe(32)
+        self.sessions[token] = (name, now + 900)
+        return token
+
+    def logout(self, token):
+        self.sessions.pop(token, None)
+
+    def identity(self, token, now):
+        session = self.sessions.get(token)
+        if session is None or now >= session[1]:
+            self.logout(token)
+            raise SignedOut("Sign in again")
+        return session[0]
+
+    def handle(self, token, action, receipt_id, now):
+        name = self.identity(token, now)
+        row = self.receipts.get(receipt_id)
+        if row is None:
+            raise Unavailable("Receipt unavailable")
+        if action == "read" and row["owner"] == name:
+            return {"total": row["total"], "collected": row["collected"]}
+        if action == "collect" and row["clerk"] == name:
+            row["collected"] = True
+            return {"collected": True}
+        raise Unavailable("Receipt unavailable")
+```
+
+**Read it in request order**
+
+1. Sign-in verifies a password. For an unknown account it still performs a verification using a dummy hash. Both failure paths give the same message. This does not guarantee identical timing.
+2. A fresh random session ID points to a server-side account and an absolute expiry. The 900 seconds are a classroom choice. A session created at time 100 expires at 1000, including that exact instant.
+3. The handler gets the account from the session. The caller can select a receipt and action. The caller cannot supply who owns it or which clerk is assigned.
+4. Each permitted branch returns only the required fields. Unknown actions and unrecognized permissions fall through to denial. Missing and inaccessible receipts share the same outward error.
+5. Logout removes that session. This lab permits several active sessions per account. Signing out on one device leaves a different session active.
+
+**Limits** — These are prearranged demo names. In production use stable account IDs and a trusted enrollment process. Letting anyone register a name already assigned to a receipt would defeat the policy. Registration here is fixture setup only. The example omits persistent storage, browser controls, rate limiting and concurrent updates. Never expose it as an authentication service.
+
+#### 4. Test both the answer and the side effects
+
+Save as **test_shop.py**. Run `python -m unittest -v test_shop` from the same folder. Each test starts fresh. The password checks deliberately take time.
+
+```python
+import unittest
+from copy import deepcopy
+# On your PC this file starts with: from shop_access import Shop, SignedOut, Unavailable
+
+class AccessTests(unittest.TestCase):
+    def setUp(self):
+        self.shop = Shop()
+        for person in ("Meena", "Ravi", "Leela", "Arun"):
+            self.shop.register(person, "demo only " + person)
+
+    def sign_in(self, person):
+        return self.shop.login(person, "demo only " + person, 100)
+
+    def test_owner_sees_only_public_fields(self):
+        result = self.shop.handle(self.sign_in("Meena"), "read", 41, 101)
+        self.assertEqual(result, {"total": 3000, "collected": False})
+
+    def test_assigned_clerk_can_confirm(self):
+        result = self.shop.handle(self.sign_in("Leela"), "collect", 41, 101)
+        self.assertEqual(result, {"collected": True})
+        self.assertTrue(self.shop.receipts[41]["collected"])
+        self.assertFalse(self.shop.receipts[42]["collected"])
+
+    def test_denied_operations_preserve_records(self):
+        before = deepcopy(self.shop.receipts)
+        for person, action, number in [
+            ("Ravi", "read", 41), ("Meena", "collect", 41),
+            ("Arun", "collect", 41), ("Leela", "read", 41),
+            ("Leela", "collect", 42), ("Meena", "read", 99),
+            ("Meena", "delete", 41),
+        ]:
+            with self.subTest(person=person, action=action, number=number):
+                token = self.sign_in(person)
+                with self.assertRaises(Unavailable):
+                    self.shop.handle(token, action, number, 101)
+                self.assertEqual(self.shop.receipts, before)
+
+    def test_expiry_boundary(self):
+        token = self.sign_in("Meena")
+        self.assertEqual(self.shop.handle(token, "read", 41, 999)["total"], 3000)
+        with self.assertRaises(SignedOut):
+            self.shop.handle(token, "read", 41, 1000)
+
+    def test_logout_and_missing_session(self):
+        token = self.sign_in("Leela")
+        self.shop.logout(token)
+        for value in (token, None):
+            with self.assertRaises(SignedOut):
+                self.shop.handle(value, "collect", 41, 102)
+        self.assertFalse(self.shop.receipts[41]["collected"])
+
+    def test_failed_login_creates_no_session(self):
+        for person in ("Meena", "Unknown"):
+            with self.assertRaisesRegex(SignedOut, "Sign-in failed"):
+                self.shop.login(person, "incorrect demo value", 100)
+        self.assertEqual(self.shop.sessions, {})
+```
+
+Expect six passing tests. Check your opening grid against the two allowed actions. Why use a deep copy? Copying only the outer dictionary leaves both copies pointing at the same nested rows. A changed value could appear on both sides of the comparison.
+
+**Debugging task** — A teammate claims a test for an exception proves the database stayed unchanged. Write a small local test with a dictionary that changes before a function raises. Show why you need a separate state assertion. Then write a test for two valid sessions where signing out of one leaves the other usable.
+
+#### 5. Connect the model to a real website
+
+A session ID is a bearer secret. Whoever presents a valid one may be treated as the signed-in person. For a real application use a maintained framework or identity provider for sessions, account recovery and browser protections.
+
+| Decision | What to check before release |
+| --- | --- |
+| Transport | Use HTTPS throughout. Set Secure on session cookies to limit transmission to secure connections. |
+| Browser storage | HttpOnly prevents scripts from reading the cookie directly. JavaScript can read localStorage. Keep session IDs out of localStorage, URLs and logs. |
+| Cross-site requests | Choose SameSite to match the site's navigation needs. Use the framework's CSRF protection for state changes when credentials are sent automatically. Keep GET read-only. |
+| Session lifecycle | Issue a fresh ID after sign-in and privilege changes. Enforce expiry on the server. Revoke on logout and clear the browser cookie. |
+| Sign-in attempts | Apply throttling, monitor failures and plan safe recovery. Avoid revealing whether an account exists in public responses. |
+| Database access | Bind values separately and scope each query to the authenticated account or permitted assignment. Check affected rows before reporting success. |
+
+**Cookie, session or token?** A cookie transports a value. Our session ID points to server-side state. A signed JWT can carry claims such as an account ID, audience and expiry. A signature protects integrity, while the contents may remain readable. Use a supported verifier and check issuer, audience and expiry. Current permissions still matter. A refresh token can obtain a new access token and needs its own secure storage and revocation policy. This lab needs neither JWTs nor refresh tokens.
+
+**HTTP translation** — A web adapter can map SignedOut to 401 with an appropriate authentication challenge. It can return 403 for a known but forbidden operation, or use 404 consistently for unavailable private records to avoid revealing their existence. Keep technical details in restricted diagnostics. After logout, avoid displaying a cached private receipt on the shared tablet. A server denial cannot erase content already displayed.
+
+#### 6. Four independent checks
+
+Close the worked code. For each requirement, name the trusted source of the decision, write the smallest useful test and explain the expected result.
+
+1. **Ownership** — Design a private receipt list for Ravi. Show that the list and the individual receipt route agree on which records he may read.
+2. **SQL** — Store a fictional customer named O'Neil with a bound parameter. Read it back exactly. Explain why binding a value cannot decide whether the viewer owns the row.
+3. **Display** — A receipt note contains the literal text `<b>pickup</b>`. Display it as plain text using a text node or textContent. Verify that the note creates no bold element.
+4. **Sign-out** — Return to the shared tablet. Draw what happens when Meena signs out and Ravi opens the old bookmark. Include the server response and the visible screen.
+
+#### 7. Blank-editor assessment · School project feedback
+
+A student can read their own feedback after publication. An assigned reviewer can edit a draft and publish it. Other reviewers cannot act on the draft. Published feedback is read-only for everyone.
+
+Start with a permission grid and a diagram of the draft and published states. Use fictional accounts and a local test fixture. Write the policy yourself. Use a library for password handling if you include sign-in.
+
+- Test two students and two reviewers. Include a missing record, a signed-out visitor and an unknown action.
+- Demonstrate that publication changes what the student can see. Verify an edit rejected after publication leaves the original feedback intact.
+- Reassign a draft while the first reviewer remains signed in. Prove the next edit uses the current assignment.
+- Explain which rules belong to the server and which interface changes help users understand a refusal.
+
+**Pass when** you can demonstrate an allowed action, a denied action with unchanged data, and a permission change during an active session. Explain why rerunning only the sign-in test would miss the last case.
+
+**Recall tomorrow** — Without looking at the example, draw the boundary between a password hash, a session ID and a permission check. Which one changes when the assigned reviewer changes?
+
+**References**
+
+- [OWASP password storage](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html) and [argon2-cffi API](https://argon2-cffi.readthedocs.io/en/stable/api.html)
+- [OWASP authentication](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html), [authorization](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html) and [session management](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html)
+
 ---
 
 **→ Challenge: Chapter 14 Knowledge Check — Security & Best Practices**
@@ -909,7 +1629,7 @@ POST   /api/canvases         # Create canvas
 DELETE /api/canvases/{id}    # Delete canvas
 ```
 
-```python
+```python local
 # Fullstack app structure (Python + HTML)
 # backend/
 #   main.py          — FastAPI app with all routes
@@ -1003,6 +1723,313 @@ Now implement the client side of the same API in JavaScript. A header is a plain
 **→ Challenge: Fullstack Bridge**
 
 ---
+
+### Lab 16.4 — Workshop: From a click to a committed order
+
+> [!tip]
+> This workshop was written for files on your PC. On this page you can still press Run: each block runs with the blocks above it already loaded, so imports of your own files are shown as comments. Blocks marked "Run on your PC" need Python installed locally.
+
+**Build** a page that reads a menu, submits a quantity and displays a receipt. **Prove** that two tabs can show the same last item while only one purchase succeeds. Then apply the idea to a different problem from an empty editor.
+
+Review [SQL transactions](python-10-sql-databases.md), [HTTP and FastAPI](python-12-http-fastapi.md) and [permissions](python-14-security-authentication.md). You will use HTML forms, JavaScript promises and Python functions.
+
+#### 1. Predict the result
+
+At 12:04 two customers see one idli left. One clicks Order while the other is still deciding. Both screens say “1 available”. Which part of the system can safely promise a sale?
+
+Draw two columns, one per tab. Write the quantity each sees before either clicks. Now draw one shared stock counter beneath them. Decide where the check for sufficient stock must happen.
+
+```text
+Browser                    FastAPI                       SQLite
+   | GET /api/items           |                             |
+   |------------------------->| SELECT menu --------------->|
+   |<----- 200 + list --------|<----------- snapshot -------|
+   |                          |                             |
+   | POST /api/orders         |                             |
+   | item_id + quantity ----->| validate input              |
+   |                          | UPDATE if enough stock ---->|
+   |                          |   0 rows → 409, no receipt  |
+   |                          |   1 row  → INSERT receipt   |
+   |                          |<----------- commit ---------|
+   |<----- 201 + receipt -----|                             |
+```
+
+A menu is a snapshot. The server checks the requested quantity again in the same SQL statement that subtracts it. A disabled button helps one user avoid a second click. It cannot coordinate two browsers.
+
+#### 2. Agree on the contract
+
+| Request | Response | Browser decision |
+| --- | --- | --- |
+| GET /api/items | 200 and an array | Show available dishes or an empty state |
+| POST /api/orders with `{"item_id":2,"quantity":1}` | 201 and a receipt | Display order number and total, refresh stock |
+| Unknown item | 404 | Refresh the menu |
+| Insufficient stock | 409 | Explain the conflict and refresh the menu |
+| Invalid fields or quantity | 422 | Keep the form available for correction |
+| Connection lost during submission | No dependable response | Report uncertainty and avoid automatic resubmission |
+
+Success returns `order_id` and `total_paise`. Expected errors use a text field named `detail`. The page sends no price. A Python model validates the JSON shape and the database supplies the current price.
+
+#### 3. Create the server
+
+Use a new folder. In PowerShell, run the following commands. On macOS or Linux use `python3 -m venv .venv` and `source .venv/bin/activate` for the first two commands.
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install fastapi==0.168.3 pydantic==2.14.4 uvicorn==0.58.0
+```
+
+Save as **main.py**. On first run, it creates **shop.sqlite3** beside the script. The initial data survives reloads, including when all stock reaches zero.
+
+```python local
+import sqlite3
+from contextlib import closing
+from pathlib import Path
+
+from fastapi import FastAPI, HTTPException
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import FileResponse, JSONResponse
+from pydantic import BaseModel, ConfigDict, Field
+
+app = FastAPI()
+folder = Path(__file__).resolve().parent
+
+def connect():
+    db = sqlite3.connect(folder / "shop.sqlite3")
+    db.row_factory = sqlite3.Row
+    db.execute("PRAGMA foreign_keys = ON")
+    return db
+
+with closing(connect()) as db, db:
+    db.executescript("""
+        CREATE TABLE IF NOT EXISTS items (
+            id INTEGER PRIMARY KEY, name TEXT NOT NULL,
+            price INTEGER NOT NULL CHECK(price >= 0),
+            stock INTEGER NOT NULL CHECK(stock >= 0)
+        );
+        CREATE TABLE IF NOT EXISTS orders (
+            id INTEGER PRIMARY KEY,
+            item_id INTEGER NOT NULL REFERENCES items(id),
+            qty INTEGER NOT NULL CHECK(qty BETWEEN 1 AND 10),
+            total INTEGER NOT NULL CHECK(total >= 0)
+        );
+        INSERT OR IGNORE INTO items VALUES (1,'Tea',1500,3), (2,'Idli',2500,1);
+    """)
+
+class Order(BaseModel):
+    model_config = ConfigDict(strict=True, extra="forbid")
+    item_id: int = Field(gt=0, le=9223372036854775807)
+    quantity: int = Field(ge=1, le=10)
+
+@app.exception_handler(RequestValidationError)
+async def invalid_request(request, exc):
+    return JSONResponse(status_code=422, content={
+        "detail": "Send an item ID and a whole quantity from 1 to 10."
+    })
+
+@app.get("/")
+def page():
+    return FileResponse(folder / "index.html")
+
+@app.get("/api/items")
+def menu():
+    with closing(connect()) as db:
+        rows = db.execute("""
+            SELECT id, name, price AS price_paise, stock
+            FROM items WHERE stock > 0 ORDER BY id
+        """)
+        return [dict(row) for row in rows]
+
+@app.post("/api/orders", status_code=201)
+def order(body: Order):
+    q, item = body.quantity, body.item_id
+    with closing(connect()) as db, db:
+        changed = db.execute("""
+            UPDATE items SET stock = stock - ?
+            WHERE id = ? AND stock >= ?
+        """, (q, item, q))
+        row = db.execute("SELECT price FROM items WHERE id = ?", (item,)).fetchone()
+        if row is None:
+            raise HTTPException(404, "Item unavailable.")
+        if changed.rowcount != 1:
+            raise HTTPException(409, "Insufficient stock.")
+        total = q * row["price"]
+        saved = db.execute(
+            "INSERT INTO orders(item_id, qty, total) VALUES (?, ?, ?)",
+            (item, q, total),
+        )
+        receipt = {"order_id": saved.lastrowid, "total_paise": total}
+    return receipt
+```
+
+**Read the transaction from the inside out.** Each request opens a connection. The inner database context commits on success or rolls back on an exception. The outer closing context then releases the connection. A receipt leaves the function only after commit. The large ID limit matches SQLite's signed 64-bit integer range.
+
+**Stop and trace** — Imagine the update succeeds but the receipt insert fails. Which line starts the write transaction? Where would you put a test to prove stock was restored? Why would an early commit after the UPDATE be a mistake?
+
+#### 4. Create the browser page
+
+Save as **index.html** in the same folder. First read the form, then loadMenu, then the submit handler. Find where a string from an input becomes a JSON number.
+
+```html
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kavi's lunch counter</title>
+  <style>
+    body { font: 1.1rem/1.5 system-ui; color: #18312b; background: #f3f6ee;
+           max-width: 32rem; margin: 6vh auto; padding: 1rem; }
+    form { display: grid; gap: .75rem; background: white; padding: 1.25rem; }
+    select, input, button { font: inherit; padding: .6rem; min-width: 0; }
+    button { background: #145543; color: white; border: 0; cursor: pointer; }
+    button:disabled { background: #596761; cursor: default; }
+    #result { font-weight: bold; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Kavi's lunch counter</h1>
+    <p id="menuState" role="status"></p>
+    <form id="order">
+      <label for="dish">Dish</label>
+      <select id="dish" required></select>
+      <label for="qty">Quantity (1–10)</label>
+      <input id="qty" type="number" min="1" max="10" required value="1">
+      <button id="send" disabled>Order</button>
+    </form>
+    <p id="result" role="status"></p>
+    <button id="refresh" type="button">Refresh menu</button>
+  </main>
+  <script>
+    const get = id => document.getElementById(id);
+    const dish = get("dish"), send = get("send"), refresh = get("refresh");
+    const result = get("result"), state = get("menuState");
+    const money = paise => "₹" + (paise / 100).toFixed(2);
+    let uncertain = false;
+
+    async function loadMenu() {
+      refresh.disabled = send.disabled = true;
+      state.textContent = "Loading menu…";
+      dish.replaceChildren();
+      try {
+        const response = await fetch("/api/items", { cache: "no-store" });
+        if (!response.ok) throw new Error("Menu unavailable");
+        const items = await response.json();
+        for (const item of items) {
+          const label = item.name + " · " + money(item.price_paise)
+                      + " · " + item.stock + " available";
+          dish.add(new Option(label, item.id));
+        }
+        state.textContent = items.length ? "Menu loaded." : "Sold out today.";
+        send.disabled = uncertain || items.length === 0;
+      } catch {
+        dish.replaceChildren();
+        state.textContent = "Cannot load menu. Try Refresh menu.";
+      } finally {
+        refresh.disabled = false;
+      }
+    }
+
+    get("order").addEventListener("submit", async event => {
+      event.preventDefault();
+      if (send.disabled) return;
+      send.disabled = refresh.disabled = true;
+      result.textContent = "Submitting…";
+      try {
+        const response = await fetch("/api/orders", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            item_id: Number(dish.value),
+            quantity: get("qty").valueAsNumber
+          })
+        });
+        const data = await response.json();
+        if (response.status === 201) {
+          result.textContent = "Order #" + data.order_id + " · " + money(data.total_paise);
+        } else if ([404, 409, 422].includes(response.status)) {
+          result.textContent = data.detail;
+        } else {
+          throw new Error("Unexpected response");
+        }
+      } catch {
+        uncertain = true;
+        result.textContent = "Order status unknown. Check with the counter before retrying.";
+      }
+      await loadMenu();
+    });
+
+    refresh.addEventListener("click", loadMenu);
+    loadMenu();
+  </script>
+</body>
+</html>
+```
+
+**Why two status messages?** A successful purchase can be followed by a failed menu refresh. If both operations share one message, the customer may see an error and buy twice. The receipt stays visible while the menu reloads. On an uncertain result the submit button stays disabled for this page instance. A reload resets that safeguard. Production systems need durable duplicate protection and a way to look up the original request.
+
+#### 5. Run it and collect evidence
+
+From your project folder, run `python -m uvicorn main:app --host 127.0.0.1 --port 8000`. Open [the lunch counter](http://127.0.0.1:8000/) through the server. Opening index.html directly skips the server origin the relative URLs depend on.
+
+Use a fresh lab folder for the sequence below. Open the browser's Network panel and write your predicted status, stock and number of receipts before each action.
+
+1. Open two tabs before ordering. In both tabs select Idli. Submit in tab A only. Look for POST 201 followed by GET 200. The receipt should show ₹25.00.
+2. Without refreshing tab B, submit its old selection. Expect 409 and a refreshed list with only tea. Which tab had incorrect information when it loaded?
+3. In [the API explorer](http://127.0.0.1:8000/docs), submit quantity 0 for tea. The browser form would have stopped you earlier. Confirm that the API independently returns 422. Try item 99 with quantity 1 for a 404.
+4. Order three teas in tab A. Confirm a ₹45.00 receipt and a sold-out message. Reload the page. Does the empty state survive?
+5. Stop the server with Ctrl+C. Use Refresh menu on the still-open page. Compare this failure with the successful empty list in step 4. Restart the server and refresh the menu again.
+
+Save this independent inspection as **inspect_orders.py** beside main.py. Run `python inspect_orders.py` from that folder. The connection opens the existing database read-only.
+
+```python local
+import sqlite3
+from contextlib import closing
+
+with closing(sqlite3.connect("file:shop.sqlite3?mode=ro", uri=True)) as db:
+    print(db.execute("SELECT id, stock FROM items ORDER BY id").fetchall())
+    print(db.execute("SELECT item_id, qty, total FROM orders ORDER BY id").fetchall())
+```
+
+After the sequence, expect `[(1, 0), (2, 0)]` and `[(2, 1, 2500), (1, 3, 4500)]`. Each failed order should leave the database unchanged. To repeat from scratch, copy only main.py, index.html and inspect_orders.py into another empty folder.
+
+#### 6. Debug the boundary
+
+**Why did fetch reach the success path on a 409?** A completed HTTP exchange gives fetch a Response even when the server refuses a request. Check the status before displaying a receipt. Network failures can reject the promise. An interrupted response alone cannot tell you whether the database committed.
+
+**Why does the same code fail on a separate frontend port?** An origin includes scheme, host and port. The current relative URLs always target the page's own origin. Moving the page to port 5173 means a relative request goes to 5173. First check the actual request URL.
+
+| Observation | What to investigate |
+| --- | --- |
+| Frontend server returns HTML for /api/items | Configure a development proxy for /api or target the API origin explicitly |
+| OPTIONS reaches the API but no POST follows | For a cross-origin JSON POST the browser can preflight the request. Check the permitted frontend origin, method and headers. |
+| POST returns 422 | Inspect the JSON fields and types. Verify that quantity is a number. |
+| GET returns 200 and an empty array | The request worked. Check stock before changing the network code. |
+
+If adding cookie sessions later, cross-origin fetch may require `credentials: "include"`, an explicit permitted origin and credential support on the server. Cookie policy still applies. Keep framework CSRF protection and enforce authorization on every private operation. CORS governs browser access to responses and cannot establish user identity.
+
+**Local scope** — This example has no accounts, payment, private receipt lookup or automatic retry. Keep it on loopback with fictional data. The two-tab exercise demonstrates stale reads. It does not measure production capacity.
+
+#### 7. Independent assessment · Workshop seats
+
+Close the worked files. A school offers workshops with limited seats. A student may reserve one or two seats. The schedule should keep full workshops visible but disable booking for them.
+
+- Sketch the API before coding. Define the request, success response and error behavior. Decide which facts the browser may supply.
+- Build the page and database in a new folder. Make the schedule usable by keyboard and announce changes without relying on colour.
+- Use two tabs to demonstrate the last-seat conflict. Show both the Network panel and the saved records.
+- Simulate an unavailable schedule and explain why the page must distinguish failure from zero scheduled workshops.
+- Change the maximum seats per booking to three. Show exactly which checks need updating and why a change in the browser alone is insufficient.
+
+**Pass when** you can build without the worked code, prove that two requests for the last seat create only one reservation, and explain how to recover if the confirmation response disappears.
+
+**Recall tomorrow** — Draw the request path from memory. Mark the moment stock becomes durable. Which browser events prove that the server received the request? Which prove that the customer saw the result?
+
+**References**
+
+- [MDN · Using Fetch](https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch)
+- [FastAPI · Handling errors](https://fastapi.tiangolo.com/tutorial/handling-errors/) and [cross-origin requests](https://fastapi.tiangolo.com/tutorial/cors/)
+- [SQLite · Transactions](https://www.sqlite.org/lang_transaction.html)
 
 ### Fullstack Checklist
 

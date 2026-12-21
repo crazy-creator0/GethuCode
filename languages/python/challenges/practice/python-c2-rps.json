@@ -1,0 +1,120 @@
+{
+  "id": "python-c2-rps",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "conditions",
+    "dicts",
+    "loops",
+    "project"
+  ],
+  "title": "Rock Paper Scissors",
+  "whyMatters": "Game rules stored in a dict instead of a long if-chain are easier to read, test and extend.",
+  "prompt": "Mini project. Write `rps(rounds)` where each round is `[move1, move2]` and moves are `\"rock\"`, `\"paper\"` or `\"scissors\"`. Rock beats scissors, scissors beats paper, paper beats rock.\n\nReturn `[player1_wins, player2_wins, draws]`. Skip any round with an unknown move.\n\nExample: `rps([[\"rock\", \"scissors\"], [\"paper\", \"scissors\"], [\"rock\", \"rock\"]])` → `[1, 1, 1]`.",
+  "functionSignature": "def rps(rounds: list) -> list:",
+  "starterCode": "def rps(rounds: list) -> list:\n    p1 = p2 = draws = 0\n    for a, b in rounds:\n        if a == b:\n            draws += 1\n        elif a == \"rock\":\n            p1 += 1\n        else:\n            p2 += 1\n    return [p1, p2, draws]",
+  "testCases": [
+    {
+      "input": [
+        [
+          [
+            "rock",
+            "scissors"
+          ],
+          [
+            "paper",
+            "scissors"
+          ],
+          [
+            "rock",
+            "rock"
+          ]
+        ]
+      ],
+      "expected": [
+        1,
+        1,
+        1
+      ],
+      "description": "one of each"
+    },
+    {
+      "input": [
+        [
+          [
+            "rock",
+            "paper"
+          ],
+          [
+            "scissors",
+            "rock"
+          ]
+        ]
+      ],
+      "expected": [
+        0,
+        2,
+        0
+      ],
+      "description": "player 2 wins twice"
+    },
+    {
+      "input": [
+        [
+          [
+            "paper",
+            "rock"
+          ],
+          [
+            "scissors",
+            "paper"
+          ]
+        ]
+      ],
+      "expected": [
+        2,
+        0,
+        0
+      ],
+      "description": "player 1 wins twice"
+    },
+    {
+      "input": [
+        [
+          [
+            "rock",
+            "lizard"
+          ],
+          [
+            "spock",
+            "paper"
+          ]
+        ]
+      ],
+      "expected": [
+        0,
+        0,
+        0
+      ],
+      "description": "unknown moves are skipped"
+    },
+    {
+      "input": [
+        []
+      ],
+      "expected": [
+        0,
+        0,
+        0
+      ],
+      "description": "no rounds"
+    }
+  ],
+  "solutionCode": "def rps(rounds: list) -> list:\n    beats = {\"rock\": \"scissors\", \"scissors\": \"paper\", \"paper\": \"rock\"}\n    p1 = p2 = draws = 0\n    for a, b in rounds:\n        if a not in beats or b not in beats:\n            continue\n        if a == b:\n            draws += 1\n        elif beats[a] == b:\n            p1 += 1\n        else:\n            p2 += 1\n    return [p1, p2, draws]",
+  "hints": [
+    "A dict `beats = {\"rock\": \"scissors\", ...}` says what each move beats.",
+    "Player 1 wins when `beats[a] == b`. Skip the round when a move is not a key of `beats`."
+  ],
+  "explanation": "Storing the rules as data turns three if-chains into one lookup. Checking membership first keeps typos from being scored."
+}

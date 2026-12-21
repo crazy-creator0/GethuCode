@@ -500,5 +500,49 @@ export async function verifyProjects(grade) {
     'wrong storage key': code.replaceAll('auth_token', 'token'),
     'missing read': code.replace("return __storage['auth_token'] || null", 'return null')
   }));
+  // GfG gap exercises (operators, scope, map/filter/reduce, iterators, os, modules, mini projects).
+  await verify('practice/python-c1-ops', code => ({
+    'no brackets': code.replace('(member or code == "KAVI10") and', 'member or code == "KAVI10" and'),
+    'strict limit': code.replace('total >= 500', 'total > 500')
+  }));
+  await verify('practice/python-c1-scope', code => ({
+    'resets total': code.replace('total += x', 'total = x')
+  }));
+  await verify('practice/python-c2-guess', code => ({
+    'no try limit': code.replace('guesses[:5]', 'guesses'),
+    'counts from zero': code.replace('start=1', 'start=0')
+  }));
+  await verify('practice/python-c2-rps', code => ({
+    'scores unknown moves': code.replace('            continue\n', '            pass\n'),
+    'reversed rule': code.replace('beats[a] == b', 'beats[b] == a')
+  }));
+  await verify('practice/python-c3-lru', code => ({
+    'never moves repeats': code.replace('        box.move_to_end(item)\n', ''),
+    'drops newest': code.replace('popitem(last=False)', 'popitem()')
+  }));
+  await verify('practice/python-c3-ttt', code => ({
+    'rows only': code.replace('lines += [', 'lines + ['),
+    'one diagonal': code.replace('    lines.append(board[0][2] + board[1][1] + board[2][0])\n', '')
+  }));
+  await verify('functions/python-c5-pipeline', code => ({
+    'filters before tax': code.replace('lambda p: p > limit, taxed', 'lambda p: p > limit, prices'),
+    'no start value': code.replace('kept, 0)', 'kept)')
+  }));
+  await verify('oop/python-c6-iter', code => ({
+    'ignores step': code.replace('self.current += self.step', 'self.current += 1'),
+    'excludes stop': code.replace('self.current > self.stop', 'self.current >= self.stop')
+  }));
+  await verify('oop/python-c6-bank', code => ({
+    'overdraft allowed': code.replace('if amount > self._balance:\n            return "Insufficient funds"\n        ', ''),
+    'negative deposit': code.replace('        if amount <= 0:\n            return "Invalid amount"\n        self._balance += amount', '        self._balance += amount')
+  }));
+  await verify('system-io/python-c9-tree', code => ({
+    'top folder only': code.replace('for folder, subfolders, files in os.walk(base):\n            for name in files:', 'for name in os.listdir(base):\n            if os.path.isfile(os.path.join(base, name)):'),
+    'whole name as key': code.replace('os.path.splitext(name)[1]', 'name')
+  }));
+  await verify('system-io/python-c9-stats', code => ({
+    'rounds down': code.replace('math.ceil(avg)', 'math.floor(avg)'),
+    'middle item': code.replace('statistics.median(bills)', 'sorted(bills)[len(bills) // 2]')
+  }));
   await verifyCoreExamples(grade);
 }
