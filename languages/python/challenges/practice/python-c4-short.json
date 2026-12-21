@@ -1,0 +1,104 @@
+{
+  "id": "python-c4-short",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "conditional expression",
+    "any",
+    "sum with a generator",
+    "or default"
+  ],
+  "title": "Shorthand Rewrite",
+  "whyMatters": "Real Python code is full of these one-liners. Reading and writing them fluently is part of sounding like a Python developer.",
+  "prompt": "Write `bill_summary(bills, name)` that returns a list of four values, each in **one line** of shorthand:\n1. delivery: `0` if the total of `bills` is at least 500, else `30` (conditional expression)\n2. how many bills are over 100 (`sum(1 for ...)`)\n3. is any bill over 250? (`any(...)`)\n4. the name, or `\"Guest\"` when the name is empty (`or`)\n\nExample: `bill_summary([120, 45, 300, 80], \"\")` → `[0, 2, True, \"Guest\"]`.",
+  "functionSignature": "def bill_summary(bills: list, name: str) -> list:",
+  "starterCode": "def bill_summary(bills: list, name: str) -> list:\n    delivery = 30\n    big = len(bills)\n    huge = False\n    who = name\n    return [delivery, big, huge, who]",
+  "testCases": [
+    {
+      "input": [
+        [
+          120,
+          45,
+          300,
+          80
+        ],
+        ""
+      ],
+      "expected": [
+        0,
+        2,
+        true,
+        "Guest"
+      ],
+      "description": "guest with a big order"
+    },
+    {
+      "input": [
+        [
+          50,
+          60
+        ],
+        "Ravi"
+      ],
+      "expected": [
+        30,
+        0,
+        false,
+        "Ravi"
+      ],
+      "description": "small order with a name"
+    },
+    {
+      "input": [
+        [],
+        ""
+      ],
+      "expected": [
+        30,
+        0,
+        false,
+        "Guest"
+      ],
+      "description": "no bills"
+    },
+    {
+      "input": [
+        [
+          500
+        ],
+        "Meena"
+      ],
+      "expected": [
+        0,
+        1,
+        true,
+        "Meena"
+      ],
+      "description": "exactly 500"
+    },
+    {
+      "input": [
+        [
+          101,
+          250,
+          99
+        ],
+        "Arun"
+      ],
+      "expected": [
+        30,
+        2,
+        false,
+        "Arun"
+      ],
+      "description": "edges: 101 counts, 250 is not over 250"
+    }
+  ],
+  "solutionCode": "def bill_summary(bills: list, name: str) -> list:\n    delivery = 0 if sum(bills) >= 500 else 30\n    big = sum(1 for b in bills if b > 100)\n    huge = any(b > 250 for b in bills)\n    who = name or \"Guest\"\n    return [delivery, big, huge, who]",
+  "hints": [
+    "`0 if sum(bills) >= 500 else 30`",
+    "`sum(1 for b in bills if b > 100)`, `any(b > 250 for b in bills)` and `name or \"Guest\"`."
+  ],
+  "explanation": "Each value is one readable line: a conditional expression picks between two values, a generator inside `sum` or `any` replaces a counting or searching loop, and `or` gives a default for an empty string."
+}

@@ -405,7 +405,7 @@ export const SUMMARY_PARTS = [
             note: "Python's four collections: lists, tuples, dicts and sets. When to use each, the everyday methods, nested dicts, grouping and a list of dicts, which is how most real data looks.",
             watch: "d[key] crashes if the key is missing. Use d.get(key, default) when a missing key is normal." },
           { key: "4", idx: 3, title: "Comprehensions & Generators",
-            covers: ["Comprehensions: Say It in One Line", "Generators: The Token Machine", "itertools: Ready-made Helpers", "Project: Infinite Pattern Stream"],
+            covers: ["Comprehensions: Say It in One Line", "Generators: The Token Machine", "itertools: Ready-made Helpers", "Python Shorthand: Say It Shorter", "Project: Infinite Pattern Stream"],
             note: "Comprehensions build lists, dicts and sets in one line. Generators produce values one at a time, so they can handle huge or endless data. itertools has ready-made helpers.",
             watch: "A generator can be looped over only once. The second loop gets nothing, without any error." },
           { key: "4B", idx: 4, title: "Recursion: Functions That Call Themselves",

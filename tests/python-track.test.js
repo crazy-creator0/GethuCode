@@ -85,7 +85,7 @@ describe('Python mastery', () => {
       'html-01': { pass: true, history: [{ ts: now, ok: true }] }
     };
     const state = { progress, langPref: 'python' };
-    expect(languageStats(state, 'python')).toMatchObject({ total: 212, passed: 2 });
+    expect(languageStats(state, 'python')).toMatchObject({ total: 214, passed: 2 });
     const stats = pythonActivity(state, now);
     expect(stats.tried).toBe(4);
     expect(stats.periods).toEqual([{ attempts: 2, passed: 1 }, { attempts: 1, passed: 0 }]);
@@ -143,7 +143,7 @@ describe('Python mastery', () => {
           old.progress[c.id] = { pass: true, attempts: 2, history: [{ ok: false }, { ok: true }] };
         }
       }
-      expect(Object.keys(old.progress)).toHaveLength(195);
+      expect(Object.keys(old.progress)).toHaveLength(197);
       localStorage.setItem(STORAGE_KEY, JSON.stringify(old));
       const loaded = loadProgress();
       expect(nextPythonTracks(loaded)).toEqual([]);

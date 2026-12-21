@@ -3048,6 +3048,199 @@ print(list(islice(shifts, 5)))
 
 ---
 
+### Lab 4.4 — Python Shorthand: Say It Shorter
+
+You have already met most of these one at a time. Here they are together, each with the long way and the short way, so you can read them in other people's code and use them in yours.
+
+**1. Update a variable: `+=` and friends.**
+
+```python
+cups = 10
+cups = cups + 5     # long
+cups += 5           # short, same result
+name = "Kavi"
+name += " Tea"
+print(cups, name)
+```
+
+**2. One-line if: the conditional expression.** `A if condition else B` picks one of two values.
+
+```python
+total = 640
+# long
+if total >= 500:
+    delivery = 0
+else:
+    delivery = 30
+# short
+delivery = 0 if total >= 500 else 30
+print(delivery)
+```
+
+**3. Swap and unpack.** Python packs and unpacks tuples for you.
+
+```python
+a, b = 5, 9
+a, b = b, a                     # swap, no temp variable
+print(a, b)
+first, *middle, last = [3, 8, 1, 9, 4]
+print(first, middle, last)
+name, price = ("tea", 12)
+print(name, price)
+```
+
+**4. Chained comparisons and `in` for many `==`.**
+
+```python
+age = 25
+print(18 <= age < 60)                       # instead of age >= 18 and age < 60
+item = "vada"
+print(item in ("tea", "coffee", "vada"))    # instead of item == "tea" or item == ...
+```
+
+**5. Default values with `or`, `.get` and `setdefault`.**
+
+```python
+typed_name = ""
+print(typed_name or "Guest")
+menu = {"tea": 12}
+print(menu.get("coffee", 0))                # no KeyError
+groups = {}
+groups.setdefault("tea", []).append("Ravi")
+print(groups)
+```
+
+**6. Comprehensions instead of build-a-list loops.**
+
+```python
+prices = [12, 15, 10, 8]
+# long
+doubled = []
+for p in prices:
+    if p > 9:
+        doubled.append(p * 2)
+# short
+doubled = [p * 2 for p in prices if p > 9]
+menu = {"tea": 12, "vada": 10}
+with_tax = {k: v + 1 for k, v in menu.items()}
+first_letters = {w[0] for w in ["tea", "toast", "vada"]}
+print(doubled, with_tax, first_letters)
+```
+
+**7. `any`, `all`, `sum`, `max` with a generator.**
+
+```python
+bills = [120, 45, 300, 80]
+print(any(b > 250 for b in bills))          # is there a big bill?
+print(all(b > 0 for b in bills))            # are all positive?
+print(sum(1 for b in bills if b > 100))     # how many above 100?
+print(max(["tea", "coffee", "vada"], key=len))
+```
+
+**8. Merge dictionaries.**
+
+```python
+base = {"tea": 12, "vada": 10}
+today = {"vada": 9, "bun": 8}
+print(base | today)            # Python 3.9+: right side wins
+print({**base, **today})       # older style, same result
+base |= {"juice": 25}          # update in place
+print(base)
+```
+
+**9. Loop helpers: `enumerate`, `zip`, reversed slicing.**
+
+```python
+names = ["Ravi", "Meena"]
+items = ["tea", "vada"]
+for i, (n, it) in enumerate(zip(names, items), start=1):
+    print(i, n, it)
+print("chai"[::-1], [1, 2, 3][::-1])
+```
+
+**10. Unpack into a call with `*` and `**`.**
+
+```python
+def order(item, qty, parcel=False):
+    return f"{qty} x {item}" + (" (parcel)" if parcel else "")
+
+args = ["tea", 2]
+options = {"parcel": True}
+print(order(*args, **options))
+```
+
+**11. f-string shortcuts.**
+
+```python
+price = 1234.5
+qty = 3
+print(f"{qty=}")                    # qty=3, great for debugging
+print(f"₹{price:,.2f}")             # ₹1,234.50
+print(f"{'tea':<8}|{42:>5}|")       # pad left / right
+print(f"{0.256:.1%}")               # 25.6%
+```
+
+**12. Walrus `:=`: assign inside an expression.**
+
+```python
+orders = ["tea", "vada", "tea", "bun"]
+if (n := len(orders)) > 3:
+    print("busy:", n)
+```
+
+**13. Lambda for a tiny function you pass once.**
+
+```python
+people = [("Ravi", 31), ("Meena", 24)]
+print(sorted(people, key=lambda p: p[1]))
+```
+
+| Long way | Shorthand |
+|---|---|
+| `x = x + 1` | `x += 1` |
+| 4-line if / else to pick a value | `a if cond else b` |
+| `temp = a; a = b; b = temp` | `a, b = b, a` |
+| `x >= 1 and x < 10` | `1 <= x < 10` |
+| `x == 1 or x == 2 or x == 3` | `x in (1, 2, 3)` |
+| `if name: n = name else: n = "Guest"` | `name or "Guest"` |
+| loop + `if` + `append` | `[f(x) for x in xs if cond]` |
+| loop with a found flag | `any(cond for x in xs)` |
+| copy one dict, then update it | `{**a, **b}` or the merge operator from 8 |
+| `print("x =", x)` | `print(f"{x=}")` |
+
+**When NOT to use shorthand.** Short is good only while it stays clear. Two ternaries inside one comprehension, or a 120-character one-liner, is harder to read and debug than three plain lines.
+
+```python
+# Too clever
+labels = ["big" if b > 200 else "mid" if b > 100 else "small" for b in [50, 150, 300]]
+# Clearer
+def label(bill):
+    if bill > 200:
+        return "big"
+    if bill > 100:
+        return "mid"
+    return "small"
+print(labels == [label(b) for b in [50, 150, 300]])
+```
+
+> [!mistake]
+> - `value or default` also replaces `0`, `""` and `[]`. If 0 is a valid value, write `value if value is not None else default`.
+> - `[[]] * 3` makes three references to **one** list. Use `[[] for _ in range(3)]`.
+> - `a | b` on dicts needs Python 3.9 or newer.
+> - Don't use a comprehension only for its side effects (`[print(x) for x in xs]`). Use a normal loop.
+
+> [!ivlothaan]
+> `+=`, `a if c else b`, `a, b = b, a`, `1 <= x < 10`, `x in (...)`, `or` for defaults, comprehensions, `any`/`all`, `a | b`, `f"{x=}"`. Use them while they stay readable.
+
+> [!try]
+> Rewrite this in two lines: start `count = 0`, loop over `bills`, and add 1 when a bill is over 100. Then rewrite it in one line with `sum`.
+
+**→ Challenge: Shorthand Rewrite**
+
+**→ Challenge: Order Summary One-Liners**
+
+---
+
 ### Synthesis Project — Infinite Pattern Stream
 
 > [!story]
