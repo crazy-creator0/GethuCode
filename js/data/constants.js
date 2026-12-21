@@ -188,14 +188,14 @@ const ALL_TRACKS = [
     }
   },
   {
-    id: 'python-summarizer', name: 'Python: Animlab Summarizer', branch: 'advanced', tier: 3, deps: [],
+    id: 'python-summarizer', name: 'Lesson summary', branch: 'advanced', tier: 3, deps: [],
     parent: 'python',
     context: {
-      analogy: 'The master control room — a visual summarizer of all Python tracks.',
-      why: 'Reviews all concepts using visual animations and labs.',
-      connects: 'Connects all previous Python tracks.',
-      leadsTo: 'Mastery of Python.',
-      realWorld: 'A visual index of Python concepts.'
+      analogy: 'Your revision notebook: one short note per chapter.',
+      why: 'See what every Frontend, Backend and Data chapter teaches and the mistake people make most.',
+      connects: 'Links each note to its chapter and practice, and shows where frontend and backend meet.',
+      leadsTo: 'Faster revision and a clear view of what comes next.',
+      realWorld: 'Like the notes a senior developer gives a new teammate.'
     }
   },
 

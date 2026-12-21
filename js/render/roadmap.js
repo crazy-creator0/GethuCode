@@ -81,7 +81,8 @@ export function renderRoadmap() {
   div.innerHTML =
     '<header class="rm-hero"><h1 class="rm-h1">Your roadmap</h1>' +
     '<p class="rm-sub">What do you want to become? Follow the stages in order. Every stage ends with graded exercises, so you know you really learned it.</p>' +
-    '<div class="rm-goals">' + goalCards + '</div></header>' + body +
+    '<div class="rm-goals">' + goalCards + '</div>' +
+    '<button type="button" class="rm-btn ghost rm-summary" data-summary>📖 Lesson summary: every chapter on one page</button></header>' + body +
     '<details class="rm-more"><summary>Other tracks to explore later</summary><p>Vue, Angular, Node.js, Java, Go, Rust, testing, DevOps and security are in the ☰ menu. They are older and not yet rebuilt to the new standard, so they are not on the roadmap yet.</p></details>';
 
   setTimeout(function () {
@@ -90,6 +91,9 @@ export function renderRoadmap() {
     });
     const g = currentGoal();
     function find(ref) { const p = ref.split(':').map(Number); return g.stages[p[0]].items[p[1]]; }
+    div.querySelectorAll('[data-summary]').forEach(function (b) {
+      b.onclick = function () { openItem({ lesson: 'python-summarizer' }); };
+    });
     div.querySelectorAll('[data-open]').forEach(function (b) { b.onclick = function () { openItem(find(b.dataset.open)); }; });
     div.querySelectorAll('[data-practice]').forEach(function (b) { b.onclick = function () { openPractice(find(b.dataset.practice)); }; });
   }, 0);

@@ -28,7 +28,7 @@ export const LESSONS = [
   { id: 'python-extras', name: 'Python: Data Science', desc: 'NumPy & Pandas for data analysis (Ch 25–28)', path: 'languages/python/lesson/lessons/extras.md' },
   { id: 'python-web', name: 'Python: Web & APIs', desc: 'Async, Security, DevOps, Fullstack & Django (Ch 13–24)', path: 'languages/python/lesson/lessons/web-apis.md' },
   { id: 'python-polyglot', name: 'Python: Polyglot Patterns', desc: 'Same backend patterns in Python, JS, Java, Go and Rust (Ch 1–14)', path: 'languages/python/lesson/tutorial-polyglot.md' },
-  { id: 'python-summarizer', name: 'Python: Animlab Summarizer', desc: 'Visual overview of Python track animations', path: 'languages/python/lesson/lessons/summarizer.md' },
+  { id: 'python-summarizer', name: 'Lesson summary', desc: 'Short notes for every Frontend, Backend and Data chapter', path: 'languages/python/lesson/lessons/summarizer.md' },
 
   { id: 'java', name: 'Java / Spring', desc: 'Java, Spring Boot & JVM Patterns', path: 'languages/java/lesson/tutorial.md' },
   { id: 'go', name: 'Go / Golang', desc: 'Go, Concurrency & Cloud-Native Patterns', path: 'languages/go/lesson/tutorial.md' },

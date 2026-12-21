@@ -1,4 +1,5 @@
 import { esc, renderApp, updateSidebarChapters } from './layout.js';
+import { renderLessonSummary } from './lessonSummary.js';
 import { escHtml } from '../utils/dom.js';
 import { STATE, LAST_RESULT } from '../engine/app-context.js';
 import { VIEW } from '../engine/view-state.js';
@@ -4164,13 +4165,8 @@ function renderChapterPage(chapter, chapters, lesson, nextLesson, goToChapter) {
   let contentDiv = document.createElement('div');
   contentDiv.className = 'chapter-content-inner';
   if (lesson.id === 'python-summarizer') {
-    // The standalone reference defines global styles for body, .sidebar and nav.
-    const frame = document.createElement('iframe');
-    frame.title = lesson.name;
-    frame.setAttribute('sandbox', '');
-    frame.style.cssText = 'width:100%;height:75vh;border:0';
-    frame.srcdoc = '<!doctype html><meta charset="utf-8">' + chapter.html;
-    contentDiv.appendChild(frame);
+    // The lesson summary page is built from js/data/lessonSummary.js, not from the markdown.
+    contentDiv.appendChild(renderLessonSummary());
   } else {
     contentDiv.innerHTML = chapter.html;
   }
