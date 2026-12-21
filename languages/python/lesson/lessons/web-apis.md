@@ -119,7 +119,7 @@ Concepts in this chapter: `websockets`, async message handling, broadcast patter
 
 The `websockets` library provides async WebSocket server/client:
 
-```python
+```python local
 import asyncio
 import websockets
 
@@ -211,7 +211,7 @@ python -m grpc_tools.protoc -I. --python_out=. --grpc_python_out=. canvas.proto
 
 Server implementation:
 
-```python
+```python local
 import grpc
 from concurrent import futures
 import canvas_pb2
@@ -241,7 +241,7 @@ server.wait_for_termination()
 
 Client:
 
-```python
+```python local
 channel = grpc.insecure_channel("localhost:50051")
 stub = canvas_pb2_grpc.CanvasServiceStub(channel)
 
@@ -272,12 +272,22 @@ Concepts in this chapter: SQL injection prevention, input validation, SSRF preve
 Never build SQL with string formatting — always use parameterized queries:
 
 ```python
-# BAD — SQL injection vulnerability:
-query = f"SELECT * FROM users WHERE name = '{name}'"
+import sqlite3
 
-# GOOD — parameterized:
+conn = sqlite3.connect(":memory:")
+cursor = conn.cursor()
+cursor.execute("CREATE TABLE users (name TEXT, role TEXT)")
+cursor.executemany("INSERT INTO users VALUES (?, ?)", [("Ravi", "staff"), ("Kavi", "admin")])
+
+name = "x' OR '1'='1"          # what an attacker types into the search box
+
+# BAD — SQL injection vulnerability: the input becomes part of the SQL
+query = f"SELECT * FROM users WHERE name = '{name}'"
+print("BAD :", cursor.execute(query).fetchall())     # returns EVERY user!
+
+# GOOD — parameterized: the input is only ever treated as a value
 query = "SELECT * FROM users WHERE name = ?"
-cursor.execute(query, (name,))
+print("GOOD:", cursor.execute(query, (name,)).fetchall())   # returns nothing
 ```
 
 **Mini-Lab:** Fix a vulnerable query function that concatenates user input directly into SQL.
@@ -290,7 +300,7 @@ In a temporary SQLite database, add two products including "Chef's knife". Look 
 
 Never echo passwords on screen. Python's `getpass` module hides input:
 
-```python
+```python local
 from getpass import getpass
 
 password = getpass("Enter password: ")
@@ -336,9 +346,16 @@ class CanvasRequest(BaseModel):
 
 # Secrets from environment:
 import os
+os.environ.setdefault("DATABASE_URL", "sqlite:///demo.db")   # on a server this is set outside the code
 DATABASE_URL = os.getenv("DATABASE_URL")
 if not DATABASE_URL:
     raise ValueError("DATABASE_URL not set")
+print("DB:", DATABASE_URL)
+print(CanvasRequest(word="Hello World"))
+try:
+    CanvasRequest(word="DROP TABLE;")
+except Exception as e:
+    print("rejected:", type(e).__name__)
 ```
 
 **Mini-Lab:** Add input validation to a function that takes a filename — reject paths with `..` or `/` to prevent path traversal.
@@ -351,7 +368,7 @@ Test a filename validator with "sky.png", an empty string and a nested filename.
 
 SSRF (Server-Side Request Forgery) happens when your backend fetches a URL that *the user controls* — e.g. "import a canvas from this link." An attacker can point that URL at your internal network (`http://169.254.169.254/`, `http://localhost:6379`, private IPs) instead of the public internet:
 
-```python
+```python local
 import ipaddress
 import socket
 from urllib.parse import urlparse
@@ -418,12 +435,23 @@ Run pip-audit in the isolated practice environment. Record the package, installe
 Harden the Canvas API: parameterized queries everywhere, input validation with Pydantic, secrets via environment variables (never hardcoded), CORS whitelist, dependency audit CI step.
 
 ```python
-# Every DB query MUST use parameterized values:
-cursor.execute("SELECT * FROM canvases WHERE title LIKE ?", (f"%{search}%",))
+import sqlite3
+from pydantic import BaseModel, Field
+
+conn = sqlite3.connect(":memory:")
+cursor = conn.cursor()
+cursor.execute("CREATE TABLE canvases (title TEXT)")
+cursor.executemany("INSERT INTO canvases VALUES (?)", [("Sunset",), ("Sun Temple",), ("River",)])
 
 # Every input MUST be validated:
 class SearchRequest(BaseModel):
     q: str = Field(min_length=1, max_length=100)
+
+search = SearchRequest(q="Sun").q
+
+# Every DB query MUST use parameterized values:
+cursor.execute("SELECT * FROM canvases WHERE title LIKE ?", (f"%{search}%",))
+print(cursor.fetchall())
 ```
 
 **→ Challenge: Secure Gallery**
@@ -432,7 +460,7 @@ class SearchRequest(BaseModel):
 
 Add token-based auth to the Canvas API using `python-jose` and `passlib`:
 
-```python
+```python local
 from jose import JWTError, jwt
 from passlib.context import CryptContext
 from datetime import datetime, timedelta
@@ -482,7 +510,7 @@ With a local test client and synthetic accounts, check that unauthenticated crea
 
 CSP is a response header that tells the browser which sources of scripts, styles, and images it's allowed to load — it's the main defense against XSS actually running even if malicious content sneaks into a page:
 
-```python
+```python local
 @app.middleware("http")
 async def add_security_headers(request, call_next):
     response = await call_next(request)
@@ -548,7 +576,7 @@ Record two renders with distinct request IDs. Parse each line with json.loads an
 
 Environment-based configuration:
 
-```python
+```python local
 from pydantic_settings import BaseSettings
 
 class Settings(BaseSettings):
@@ -703,9 +731,9 @@ def render_gallery(words: list[str]) -> list[str]:
 
 profiler = cProfile.Profile()
 profiler.enable()
-gallery = render_gallery(["Python"] * 1000)
+gallery = render_gallery(["Python"] * 100)
 profiler.disable()
-assert len(gallery) == 1000
+assert len(gallery) == 100
 assert gallery[0] == "+--------+\n| Python |\n+--------+"
 
 stats = pstats.Stats(profiler).sort_stats("cumulative")
@@ -766,7 +794,7 @@ This chapter brings the frontend and backend together. Your Python backend serve
 
 Your frontend on `localhost:5173` cannot talk to your backend on `localhost:8000` without explicit permission:
 
-```python
+```python local
 from fastapi.middleware.cors import CORSMiddleware
 
 app.add_middleware(
@@ -780,7 +808,7 @@ app.add_middleware(
 
 ### Fullstack Data Flow
 
-```python
+```python local
 # 1. Frontend sends request with JWT
 # 2. Backend validates token
 # 3. Backend queries database
@@ -813,7 +841,7 @@ curl -X POST http://localhost:8000/api/canvases \
   -d '{"word": "Python", "style": "box"}'
 ```
 
-```python
+```python local
 import requests
 
 API = "http://localhost:8000"
@@ -837,7 +865,7 @@ print(resp.status_code)  # 201
 
 ### Lab 16.1 — Auth Flow Integration
 
-```python
+```python local
 # backend — login endpoint returns JWT
 @app.post("/api/auth/login")
 def login(email: str, password: str, db: Session = Depends(get_db)):
@@ -848,7 +876,7 @@ def login(email: str, password: str, db: Session = Depends(get_db)):
     return {"access_token": token, "token_type": "bearer"}
 ```
 
-```python
+```python local
 import requests
 
 def login(email: str, password: str) -> str:
@@ -872,7 +900,7 @@ Use a fake HTTP client that records outgoing headers. With the sample token `dem
 
 Build a complete gallery where users log in, create ASCII canvases, browse their gallery, and delete canvases.
 
-```python
+```text
 # Backend API surface
 POST   /api/auth/register    # Create account
 POST   /api/auth/login       # Get JWT
@@ -895,7 +923,7 @@ DELETE /api/canvases/{id}    # Delete canvas
 
 For a Python-first fullstack, pair FastAPI with **Jinja2 templates** (SSR) or **htmx** (minimal JS, server-driven UI). This avoids any Node.js dependency in the frontend:
 
-```python
+```python local
 from fastapi import Request
 from fastapi.templating import Jinja2Templates
 from fastapi.responses import HTMLResponse
@@ -920,7 +948,7 @@ Run the FastAPI and Jinja2 example locally. Start with an empty gallery, submit 
 
 Errors must flow cleanly from database → backend → frontend → user:
 
-```python
+```python local
 # Backend: structured error responses
 class AppError(Exception):
     def __init__(self, message: str, status: int = 400):
@@ -935,7 +963,7 @@ def app_error_handler(request, exc):
 raise AppError("Canvas not found", 404)
 ```
 
-```python
+```python local
 import requests
 
 class APIError(Exception):
@@ -1026,7 +1054,7 @@ Clear the cache and request dimensions for "Sky", "Sky" and "Ocean". Check cache
 
 `lru_cache` only lives in one process — Redis shares a cache across every worker:
 
-```python
+```python local
 import redis
 import json
 
@@ -1058,7 +1086,7 @@ On a local test Redis instance, request the same gallery twice and count databas
 
 FastAPI's `BackgroundTasks` handles lightweight, fire-and-forget work after a response is sent:
 
-```python
+```python local
 from fastapi import BackgroundTasks
 
 def send_confirmation_email(email: str, canvas_id: int):
@@ -1073,7 +1101,7 @@ def create_canvas(req: CanvasRequest, background_tasks: BackgroundTasks):
 
 For heavier or distributed work (retries, scheduling, multiple workers), use Celery with a broker like Redis:
 
-```python
+```python local
 from celery import Celery
 
 celery_app = Celery("gallery", broker="redis://localhost:6379/0")
@@ -1098,7 +1126,7 @@ Use a test worker and a temporary log file. Create a canvas and capture its ID. 
 
 Combine everything: cache the gallery listing in Redis with a short TTL, invalidate it on every write, and queue thumbnail generation through Celery so the API responds instantly while heavy work happens in the background.
 
-```python
+```python local
 @app.post("/api/canvases", status_code=201)
 def create_canvas(req: CanvasRequest, background_tasks: BackgroundTasks):
     canvas = save_canvas(req)
@@ -1122,7 +1150,7 @@ Concepts in this chapter: limit/offset pagination, cursor pagination, API versio
 
 Limit/offset is simple but drifts on inserts; cursor pagination is stable for feeds:
 
-```python
+```python local
 # Limit/offset:
 @app.get("/api/canvases")
 def list_canvases(limit: int = 20, offset: int = 0, db: Session = Depends(get_db)):
@@ -1151,7 +1179,7 @@ Seed five records with IDs 1 through 5 and request pages of size two in descendi
 
 URL-path versioning keeps old clients working while you evolve the API:
 
-```python
+```python local
 from fastapi import APIRouter
 
 v1 = APIRouter(prefix="/api/v1", tags=["v1"])
@@ -1171,7 +1199,7 @@ app.include_router(v2)
 
 Customize the generated docs with descriptions and examples:
 
-```python
+```python local
 app = FastAPI(
     title="Canvas Gallery API",
     version="2.0.0",
@@ -1189,7 +1217,7 @@ Request one record through versions 1 and 2 of the API. Compare the results. The
 
 Protect endpoints from abuse with per-user rate limits, backed by Redis so it works across multiple server instances:
 
-```python
+```python local
 import time
 
 def check_rate_limit(user_id: int, limit: int = 10, window: int = 60) -> bool:
@@ -1208,7 +1236,7 @@ def create_canvas(req: CanvasRequest, current_user: User = Depends(get_current_u
 
 Idempotency keys prevent duplicate work when a client retries a request:
 
-```python
+```python local
 @app.post("/api/canvases")
 def create_canvas(req: CanvasRequest, idempotency_key: str = Header(...)):
     existing = r.get(f"idem:{idempotency_key}")
@@ -1229,7 +1257,7 @@ Use a controllable clock. Repeat one creation with the same idempotency key and 
 
 Combine pagination, versioning, rate limiting, and idempotency into a public-facing canvas API ready for external developers.
 
-```python
+```python local
 @v2.get("/canvases")
 def list_canvases_v2(cursor: int | None = None, limit: int = 20,
                       current_user: User = Depends(get_current_user)):
@@ -1252,7 +1280,7 @@ Concepts in this chapter: liveness/readiness probes, Prometheus metrics, OpenTel
 
 Liveness answers "is the process alive?"; readiness answers "can it serve traffic right now?":
 
-```python
+```python local
 @app.get("/health")
 def health():
     return {"status": "ok"}
@@ -1277,7 +1305,7 @@ Stub the database and cache checks. Expect readiness status 200 when both pass a
 
 Expose request counts and latency histograms for scraping:
 
-```python
+```python local
 from prometheus_fastapi_instrumentator import Instrumentator
 
 Instrumentator().instrument(app).expose(app)
@@ -1286,7 +1314,7 @@ Instrumentator().instrument(app).expose(app)
 
 Custom application metrics:
 
-```python
+```python local
 from prometheus_client import Counter
 
 canvases_created = Counter("canvases_created_total", "Total canvases created")
@@ -1308,7 +1336,7 @@ Use an isolated metrics registry. Send three requests including one successful c
 
 OpenTelemetry traces a request across function calls and services:
 
-```python
+```python local
 from opentelemetry import trace
 
 tracer = trace.get_tracer(__name__)
@@ -1331,7 +1359,7 @@ Use a console or in-memory span exporter. Run one render and inspect its trace. 
 
 Combine health checks, Prometheus metrics, and tracing so the canvas service is fully visible to an operator watching it in production.
 
-```python
+```python local
 @app.get("/ready")
 def ready(db: Session = Depends(get_db)):
     with tracer.start_as_current_span("readiness_check"):
@@ -1536,7 +1564,7 @@ python manage.py runserver
 
 Django views come in two flavors. **Function-based views (FBVs)** are the direct FastAPI equivalent:
 
-```python
+```python local
 # canvases/views.py
 from django.http import JsonResponse
 
@@ -1551,7 +1579,7 @@ def get_canvas(request, canvas_id):
 
 **Class-based views (CBVs)** group related HTTP methods into one class — useful once a resource needs GET, POST, PUT, DELETE all handled together:
 
-```python
+```python local
 from django.views import View
 
 class CanvasDetailView(View):
@@ -1564,7 +1592,7 @@ class CanvasDetailView(View):
 
 Wire up URLs in two layers — app-level, then included from the project root:
 
-```python
+```python local
 # canvases/urls.py
 from django.urls import path
 from . import views
@@ -1575,7 +1603,7 @@ urlpatterns = [
 ]
 ```
 
-```python
+```python local
 # canvasgallery/urls.py
 from django.urls import path, include
 
@@ -1593,7 +1621,7 @@ Build `health_check` (returns `{"status": "ok"}`) and `get_canvas` (returns `{"i
 <details>
 <summary>Solution</summary>
 
-```python
+```python local
 # canvases/views.py
 from django.http import JsonResponse
 
@@ -1605,7 +1633,7 @@ def get_canvas(request, canvas_id):
         return JsonResponse({"detail": "Canvas not found"}, status=404)
     return JsonResponse({"id": canvas_id})
 ```
-```python
+```python local
 # canvases/urls.py
 from django.urls import path
 from . import views
@@ -1615,7 +1643,7 @@ urlpatterns = [
     path("canvases/<int:canvas_id>/", views.get_canvas),
 ]
 ```
-```python
+```python local
 # canvasgallery/urls.py
 from django.urls import path, include
 urlpatterns = [path("", include("canvases.urls"))]
@@ -1631,7 +1659,7 @@ urlpatterns = [path("", include("canvases.urls"))]
 
 Django's template engine renders server-side HTML — no separate frontend build step needed for simple apps.
 
-```python
+```python local
 # canvases/views.py
 from django.shortcuts import render
 
@@ -1699,7 +1727,7 @@ def gallery_page(request):
 
 Django models are declarative, like SQLAlchemy models from Ch 10 — but migrations are generated automatically from model changes, no separate Alembic step needed.
 
-```python
+```python local
 # canvases/models.py
 from django.db import models
 
@@ -1728,7 +1756,7 @@ Define a `Canvas` model matching the fields above. Run `makemigrations` and `mig
 <details>
 <summary>Solution</summary>
 
-```python
+```python local
 from django.db import models
 
 class Canvas(models.Model):
@@ -1756,7 +1784,7 @@ python manage.py shell
 
 QuerySets are Django's ORM query builder — lazy, chainable, close cousin of SQLAlchemy's `select()`:
 
-```python
+```python local
 Canvas.objects.all()
 Canvas.objects.filter(style="abstract")
 Canvas.objects.filter(width__gt=100).order_by("-created_at")
@@ -1766,7 +1794,7 @@ Canvas.objects.filter(style="abstract").count()
 
 Relationships mirror SQL foreign keys:
 
-```python
+```python local
 class Artist(models.Model):
     name = models.CharField(max_length=80)
 
@@ -1775,7 +1803,7 @@ class Canvas(models.Model):
     artist = models.ForeignKey(Artist, on_delete=models.CASCADE, related_name="canvases")
 ```
 
-```python
+```python local
 artist = Artist.objects.get(name="Alice")
 artist.canvases.all()          # reverse relation via related_name
 Canvas.objects.select_related("artist")   # avoids N+1 (see Ch 24.2)
@@ -1788,7 +1816,7 @@ Add an `Artist` model with `name`. Add a `ForeignKey` from `Canvas` to `Artist`.
 <details>
 <summary>Solution</summary>
 
-```python
+```python local
 class Artist(models.Model):
     name = models.CharField(max_length=80)
 
@@ -1799,7 +1827,7 @@ class Canvas(models.Model):
     artist = models.ForeignKey(Artist, on_delete=models.CASCADE, related_name="canvases")
     created_at = models.DateTimeField(auto_now_add=True)
 ```
-```python
+```python local
 Canvas.objects.filter(artist__name="Alice").order_by("-created_at")
 ```
 </details>
@@ -1813,7 +1841,7 @@ Canvas.objects.filter(artist__name="Alice").order_by("-created_at")
 
 Register a model and get a full CRUD UI for free — no view, template, or serializer code:
 
-```python
+```python local
 # canvases/admin.py
 from django.contrib import admin
 from .models import Canvas, Artist
@@ -1842,7 +1870,7 @@ Register `Canvas` and `Artist` in admin. Customize `CanvasAdmin` with `list_disp
 <details>
 <summary>Solution</summary>
 
-```python
+```python local
 from django.contrib import admin
 from .models import Canvas, Artist
 
@@ -1879,7 +1907,7 @@ DRF's `Serializer` does what a Pydantic model does in FastAPI (Ch 12.2): validat
 pip install djangorestframework --break-system-packages
 ```
 
-```python
+```python local
 # canvases/serializers.py
 from rest_framework import serializers
 from .models import Canvas
@@ -1904,7 +1932,7 @@ Build a `CanvasSerializer` with fields matching the model, plus a `validate_titl
 <details>
 <summary>Solution</summary>
 
-```python
+```python local
 class CanvasSerializer(serializers.ModelSerializer):
     class Meta:
         model = Canvas
@@ -1926,7 +1954,7 @@ class CanvasSerializer(serializers.ModelSerializer):
 
 A `ModelViewSet` gives you full CRUD (list, retrieve, create, update, delete) from one class — the DRF equivalent of writing all five FastAPI routes by hand:
 
-```python
+```python local
 # canvases/views.py
 from rest_framework import viewsets
 from .models import Canvas
@@ -1937,7 +1965,7 @@ class CanvasViewSet(viewsets.ModelViewSet):
     serializer_class = CanvasSerializer
 ```
 
-```python
+```python local
 # canvasgallery/urls.py
 from rest_framework.routers import DefaultRouter
 from canvases.views import CanvasViewSet
@@ -1959,12 +1987,12 @@ Wire `CanvasViewSet` through a `DefaultRouter` at `/api/`. Confirm via `curl` or
 <details>
 <summary>Solution</summary>
 
-```python
+```python local
 class CanvasViewSet(viewsets.ModelViewSet):
     queryset = Canvas.objects.all()
     serializer_class = CanvasSerializer
 ```
-```python
+```python local
 router = DefaultRouter()
 router.register("canvases", CanvasViewSet)
 urlpatterns = [path("api/", include(router.urls))]
@@ -1984,7 +2012,7 @@ curl http://localhost:8000/api/canvases/
 
 DRF permission classes are the ViewSet-level equivalent of FastAPI's `Depends(require_api_key)` from Ch 12.2:
 
-```python
+```python local
 from rest_framework.permissions import IsAuthenticatedOrReadOnly
 
 class CanvasViewSet(viewsets.ModelViewSet):
@@ -2016,14 +2044,14 @@ Add `IsAuthenticatedOrReadOnly` to `CanvasViewSet`. Enable `TokenAuthentication`
 <details>
 <summary>Solution</summary>
 
-```python
+```python local
 # settings.py
 INSTALLED_APPS += ["rest_framework.authtoken"]
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": ["rest_framework.authentication.TokenAuthentication"],
 }
 ```
-```python
+```python local
 from rest_framework.permissions import IsAuthenticatedOrReadOnly
 
 class CanvasViewSet(viewsets.ModelViewSet):
@@ -2077,7 +2105,7 @@ MIDDLEWARE = [
 
 **Signals** let code react to model events without coupling — e.g., logging every time a Canvas is created:
 
-```python
+```python local
 # canvases/signals.py
 from django.db.models.signals import post_save
 from django.dispatch import receiver
@@ -2098,7 +2126,7 @@ Build `TimingMiddleware` that adds an `X-Response-Time` header. Build a `post_sa
 
 See lesson code above — both snippets are the complete solution. Remember to register the middleware in `settings.py` and connect signals in `apps.py`'s `ready()` method:
 
-```python
+```python local
 # canvases/apps.py
 class CanvasesConfig(AppConfig):
     def ready(self):
@@ -2122,7 +2150,7 @@ async def health_check(request):
 
 The bigger issue in Django apps is the **N+1 query problem** — looping over a QuerySet and hitting the DB again per item:
 
-```python
+```python local
 # BAD: 1 query for canvases + N queries for each artist
 for canvas in Canvas.objects.all():
     print(canvas.artist.name)   # separate query every iteration
@@ -2141,7 +2169,7 @@ Given `Canvas.objects.all()` looped with `.artist.name` access inside, rewrite i
 <details>
 <summary>Solution</summary>
 
-```python
+```python local
 from django.db import connection, reset_queries
 from django.conf import settings
 settings.DEBUG = True
@@ -2167,7 +2195,7 @@ Django ships `django.test.TestCase` (built on `unittest`), but `pytest-django` l
 pip install pytest-django --break-system-packages
 ```
 
-```python
+```python local
 # test_canvases.py
 import pytest
 from canvases.models import Canvas, Artist
@@ -2194,7 +2222,7 @@ Write pytest-django tests for: creating a `Canvas` directly via the ORM, retriev
 <details>
 <summary>Solution</summary>
 
-```python
+```python local
 import pytest
 from canvases.models import Canvas, Artist
 

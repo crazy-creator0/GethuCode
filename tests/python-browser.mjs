@@ -131,7 +131,7 @@ async function verifyCoreExamples(grade) {
   // Run the Chapter 11 lesson's examples against the actual Chapter 1 renderer.
   const renderer = JSON.parse(readFileSync('languages/python/challenges/projects/python-c1-project.json', 'utf8'));
   const lesson = readFileSync('languages/python/lesson/lessons/core.md', 'utf8');
-  const blocks = [...lesson.matchAll(/```python\r?\n([\s\S]*?)\r?\n```/g)].map(match => match[1]);
+  const blocks = [...lesson.matchAll(/```python(?: local)?\r?\n([\s\S]*?)\r?\n```/g)].map(match => match[1]);
   const iterator = blocks.find(code => code.includes('def pack(*items):'));
   assert(iterator, 'Chapter 5 iterator example missing');
   const packed = await grade(`${iterator}\ndef check_pack():\n    return [pack(*source), pack(*orders)]`,
@@ -139,13 +139,13 @@ async function verifyCoreExamples(grade) {
       testCases: [{ input: [], expected: [[], ['tea', 'bun', 'lime']] }] });
   assert.equal(packed.ok, true, JSON.stringify(packed));
   const web = readFileSync('languages/python/lesson/lessons/web-apis.md', 'utf8');
-  const profile = [...web.matchAll(/```python\r?\n([\s\S]*?)\r?\n```/g)].find(m => m[1].includes('profiler = cProfile.Profile()'));
+  const profile = [...web.matchAll(/```python(?: local)?\r?\n([\s\S]*?)\r?\n```/g)].find(m => m[1].includes('profiler = cProfile.Profile()'));
   const checks = [
     [blocks.find(b => b.includes('class Car:')), 'return Car().drive()', 'Engine running — Wheels spinning'],
     [blocks.find(b => b.includes('shallow = original.copy()')), 'return [alias is original, shallow is original, alias[0]["qty"], independent[0]["qty"]]', [true, false, 5, 2]],
     [blocks.find(b => b.includes('def check_copy(')), 'from copy import deepcopy\n    check_copy(deepcopy)\n    try: check_copy(list.copy)\n    except AssertionError: return True', true],
     [blocks.find(b => b.includes('lookup = set(values)')), 'return 999 in lookup and 999 in values', true],
-    [profile?.[1], 'return sum(row[1] for key, row in stats.stats.items() if key[2] == "ascii_canvas")', 1000]
+    [profile?.[1], 'return sum(row[1] for key, row in stats.stats.items() if key[2] == "ascii_canvas")', 100]
   ];
   for (const [snippet, check, expected] of checks) {
     assert(snippet, `Missing example for ${check}`);

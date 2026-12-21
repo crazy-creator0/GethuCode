@@ -3763,6 +3763,21 @@ function parseMarkdownBlock(md, lessonId, chapterNum) {
           codeBuf = ''; codeLang = ''; inCode = false;
           i++; continue;
         }
+        // ```python local = code that needs a real server or a library the browser can't run
+        // (FastAPI, Django, Redis…): shown highlighted and copyable, with a "run it on your PC" note.
+        if (lc === 'python local' || lc === 'python-local') {
+          let lcode = codeBuf.replace(/\n$/, '');
+          out.push('<div class="live-code-block is-local">' +
+            '<div class="code-block-header"><span class="code-lang-pill">python</span>' +
+            '<span class="code-local-badge" title="This needs a real server or library, so it does not run in the browser">💻 Run on your PC</span>' +
+            '<button class="code-copy-btn" data-target="' + id + '" data-lang="python" title="Copy code">📋</button></div>' +
+            '<div class="code-block-body"><pre><code id="' + id + '" class="lang-pylocal" contenteditable="false" spellcheck="false">' +
+            syntaxHighlight(lcode, 'python') + '</code></pre></div>' +
+            '<div class="code-local-note">Read it here. This example needs a real server or package (see the imports), so copy it and run it on your computer with <code>pip install</code> + <code>python</code>.</div>' +
+            '</div>');
+          codeBuf = ''; codeLang = ''; inCode = false;
+          i++; continue;
+        }
         let hasPreview = ['html', 'css', 'js', 'javascript', 'ts', 'typescript', 'jsx',
           'sql', 'vue', 'python', 'java', 'php', 'go', 'rust'].indexOf(lc) !== -1;
 

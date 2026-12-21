@@ -401,8 +401,8 @@ Use timeit to repeat a small operation and cProfile to identify expensive calls 
 from timeit import timeit
 values = list(range(1000))
 lookup = set(values)
-print(timeit(lambda: 999 in values, number=1000))
-print(timeit(lambda: 999 in lookup, number=1000))
+print("list:", timeit(lambda: 999 in values, number=200))   # scans 1000 items each time
+print("set: ", timeit(lambda: 999 in lookup, number=200))   # one hash lookup each time
 ```
 
 These measurements exclude construction of the set. For a one-off search, time `lambda: 999 in set(values)` instead. Repeat with 0 and with an absent value. Explain why the list position matters and when you can reuse the set. Timings vary by machine. Chapter 15.4 applies profiling to a full rendering function.
@@ -492,6 +492,7 @@ Test max_item on [4, 9, 2] and on objects that compare by score. The results sho
 `TypedDict` for dict schemas. `Literal` for exact values. `Self` for return type:
 
 ```python
+from dataclasses import dataclass
 from typing import TypedDict, Literal, Self
 
 class CanvasConfig(TypedDict):
@@ -501,7 +502,13 @@ class CanvasConfig(TypedDict):
 
 @dataclass
 class Canvas:
-    def with_border(self, char: str) -> Self: ...
+    border: str = "*"
+
+    def with_border(self, char: str) -> Self:
+        return type(self)(border=char)
+
+config: CanvasConfig = {"width": 20, "height": 5, "style": "box"}
+print(config["style"], Canvas().with_border("#"))
 ```
 
 **Mini-Lab:** Define a TypedDict for a player profile with name, level, and skills list.
@@ -564,7 +571,20 @@ class CanvasError(Exception): ...
 class InvalidDimension(CanvasError): ...
 class RenderError(CanvasError): ...
 
-raise InvalidDimension("width must be positive") from cause
+def set_width(text):
+    try:
+        width = int(text)
+    except ValueError as cause:
+        # "from cause" keeps the original error attached, so the traceback shows both
+        raise InvalidDimension(f"width must be a number, got {text!r}") from cause
+    if width <= 0:
+        raise InvalidDimension("width must be positive")
+    return width
+
+try:
+    set_width("ten")
+except CanvasError as e:          # catches every CanvasError subclass
+    print(type(e).__name__, "-", e, "| caused by:", repr(e.__cause__))
 ```
 
 **Mini-Lab:** Create an exception hierarchy for a data validation system: `ValidationError` → `TypeError`, `RangeError`, `FormatError`.
@@ -581,9 +601,11 @@ Structured logging with correlation IDs for tracing:
 import logging
 from contextvars import ContextVar
 
-request_id: ContextVar[str] = ContextVar("request_id")
+logging.basicConfig(level=logging.INFO, format="%(levelname)s [%(req_id)s] %(message)s", force=True)
+request_id: ContextVar[str] = ContextVar("request_id", default="-")   # default avoids LookupError
 
 logger = logging.getLogger(__name__)
+request_id.set("req-42")          # set once per request, e.g. in middleware
 logger.info("Processing canvas", extra={"req_id": request_id.get()})
 ```
 
@@ -646,20 +668,29 @@ Read/write structured data:
 ```python
 import csv, json
 
+# make a small sample file first (in a real project this file already exists)
+with open("data.csv", "w") as f:
+    f.write("title,views\nSunset,120\nRiver,45\n")
+
 with open("data.csv") as f:
     rows = list(csv.DictReader(f))
 
 with open("data.json", "w") as f:
     json.dump(rows, f, indent=2)
+
+print(rows)
+print(open("data.json").read())
 ```
 
 Regex for pattern matching:
 
 ```python
 import re
+log_line = "2026-12-21 10:02:11 error: TIMEOUT while rendering canvas 7"
 match = re.search(r"error: (\w+)", log_line)
 if match:
     code = match.group(1)
+    print("error code:", code)
 ```
 
 **Mini-Lab:** Read a CSV of scores, compute averages, write results as JSON.
@@ -676,7 +707,10 @@ import argparse
 parser = argparse.ArgumentParser()
 parser.add_argument("input", help="Input file")
 parser.add_argument("--format", choices=["json", "csv"], default="json")
-args = parser.parse_args()
+# On your PC you run:  python convert.py data.csv --format csv
+# and parse_args() reads those words. Here we pass them in by hand:
+args = parser.parse_args(["data.csv", "--format", "csv"])
+print(args.input, args.format)
 ```
 
 **Mini-Lab:** Build a CLI tool that takes a file path and optional `--uppercase` flag, reads the file, and prints its content (optionally uppercased).
@@ -862,7 +896,7 @@ alembic init alembic
 
 Configure `alembic.ini` with your database URL, then:
 
-```python
+```python local
 # alembic/env.py — configure target metadata
 from myapp.models import Base
 target_metadata = Base.metadata
@@ -887,7 +921,7 @@ In a disposable SQLite database, insert a canvas before applying the color migra
 
 Not all data fits relational tables. MongoDB stores documents as JSON-like objects — flexible schemas, nested data, no joins:
 
-```python
+```python local
 from pymongo import MongoClient
 
 client = MongoClient("mongodb://localhost:27017")
@@ -944,7 +978,7 @@ Concepts in this chapter: pytest, fixtures, parametrize, monkeypatch, mock, cove
 
 Save your Chapter 1 renderer in `python_c1_project.py`. For local testing install the chapter tools with `python -m pip install pytest hypothesis pytest-cov`. Pytest discovers functions whose names start with `test_`.
 
-```python
+```python local
 # test_canvas.py
 from python_c1_project import ascii_canvas
 
@@ -1034,7 +1068,7 @@ Set DATABASE_URL to a fictional SQLite URL with monkeypatch. Check that the load
 
 Mock external dependencies; use hypothesis for property-based tests:
 
-```python
+```python local
 from unittest.mock import patch
 
 @patch("builtins.open")
@@ -1095,7 +1129,7 @@ In the local test project, run `python -m pytest --cov=app --cov-report=term-mis
 
 Use a pytest fixture for a sample canvas, parametrized examples for edge cases and Hypothesis for generated words. Limit the alphabet to letters so embedded line breaks cannot change the number of lines.
 
-```python
+```python local
 @given(st.text(alphabet="abcdefghijklmnopqrstuvwxyz", min_size=1, max_size=10))
 def test_canvas_invariant(word):
     result = ascii_canvas(word)
@@ -1128,7 +1162,7 @@ FastAPI is a Python web framework built on two ideas you already know: **type hi
 
 Every FastAPI app starts with an `app` object and route decorators:
 
-```python
+```python local
 # main.py
 from fastapi import FastAPI
 
@@ -1157,7 +1191,7 @@ Key things happening here:
 
 Path vs. query parameters:
 
-```python
+```python local
 @app.get("/canvases")
 def list_canvases(limit: int = 10, style: str | None = None):
     # /canvases?limit=5&style=abstract
@@ -1178,7 +1212,7 @@ Build a FastAPI app with:
 <details>
 <summary>Solution</summary>
 
-```python
+```python local
 from fastapi import FastAPI, HTTPException
 
 app = FastAPI()
@@ -1208,7 +1242,7 @@ def list_canvases(limit: int = 10, sort: str = "newest"):
 
 **Request bodies** use Pydantic models — this is where the Ch 6/Ch 7 connection really pays off:
 
-```python
+```python local
 from pydantic import BaseModel, Field
 
 class CanvasCreate(BaseModel):
@@ -1227,7 +1261,7 @@ If a client POSTs `{"title": "", "width": 9999}`, FastAPI returns a 422 with a d
 
 **Dependency Injection** is FastAPI's way of sharing reusable logic (DB sessions, auth checks, pagination) across routes without repeating code:
 
-```python
+```python local
 from fastapi import Depends
 
 def get_current_user(token: str = ""):
@@ -1252,7 +1286,7 @@ def read_me(user: dict = Depends(get_current_user)):
 <details>
 <summary>Solution</summary>
 
-```python
+```python local
 from fastapi import FastAPI, HTTPException, Depends
 from pydantic import BaseModel, Field
 
@@ -1312,7 +1346,7 @@ Write integration tests in `test_canvas_api.py` using TestClient. Test invalid s
 
 FastAPI ships with a built-in test client (`fastapi.testclient.TestClient`) built on `httpx`, so you can test your API without running a live server. It behaves like `requests` but talks directly to your ASGI app in-process.
 
-```python
+```python local
 # test_main.py
 from fastapi.testclient import TestClient
 from main import app
@@ -1335,7 +1369,7 @@ def test_create_canvas_requires_auth():
 
 For routes with dependencies you don't want to hit for real (a database, a slow auth service), override them in tests:
 
-```python
+```python local
 app.dependency_overrides[require_api_key] = lambda: True
 
 def test_create_canvas_with_override():
@@ -1354,7 +1388,7 @@ Write `test_main.py` covering: health check, valid/invalid canvas id, GET list d
 <details>
 <summary>Solution</summary>
 
-```python
+```python local
 from fastapi.testclient import TestClient
 from main import app, require_api_key
 
@@ -1411,7 +1445,7 @@ FastAPI doesn't include GraphQL natively — add it with `strawberry-graphql`, w
 python -m pip install strawberry-graphql
 ```
 
-```python
+```python local
 # graphql_schema.py
 import strawberry
 
@@ -1442,7 +1476,7 @@ schema = strawberry.Schema(query=Query)
 
 Mount it onto the same FastAPI app — REST and GraphQL live side by side:
 
-```python
+```python local
 # main.py (append)
 from strawberry.fastapi import GraphQLRouter
 from graphql_schema import schema
@@ -1467,7 +1501,7 @@ Define a Strawberry `Canvas` type mirroring `CanvasCreate`, add `canvas(id)` and
 <details>
 <summary>Solution</summary>
 
-```python
+```python local
 # graphql_schema.py
 import strawberry
 

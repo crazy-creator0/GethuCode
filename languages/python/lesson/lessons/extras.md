@@ -218,17 +218,15 @@ curved = np.minimum(scores + 5, 100)
 Timing the difference makes the point concrete:
 
 ```python
-import time
+import numpy as np
+from timeit import timeit
 
 big = np.arange(1_000_000)
 
-start = time.time()
-total = sum(x * 2 for x in big)       # Python loop
-print("loop:", time.time() - start)
-
-start = time.time()
-total = (big * 2).sum()               # vectorized
-print("vectorized:", time.time() - start)
+# timeit runs the code string a few times and returns the seconds it took
+loop = timeit("sum(x * 2 for x in big)", globals={"big": big}, number=1)   # Python loop
+vec = timeit("(big * 2).sum()", globals={"big": big}, number=1)            # vectorized
+print(f"loop: {loop:.3f}s   vectorized: {vec:.4f}s   → about {loop / vec:.0f}x faster")
 ```
 
 On a million elements, the vectorized version is typically 20–50x faster — the exact multiplier depends on your CPU, but the gap only widens as arrays grow.
@@ -313,9 +311,12 @@ On a million elements, the vectorized version is typically 20–50x faster — t
 Model canvas render times as a NumPy array (one float per render) and compute aggregate stats a dashboard could show: mean render time, 95th-percentile time (`np.percentile`), and which renders were slower than 2 standard deviations from the mean (candidates for optimization).
 
 ```python
-render_times = np.array([0.02, 0.03, 0.15, 0.02, 0.04, ...])
+import numpy as np
+
+render_times = np.array([0.02, 0.03, 0.15, 0.02, 0.04, 0.03, 0.02, 0.90, 0.03, 0.02])
 p95 = np.percentile(render_times, 95)
 outliers = render_times[render_times > render_times.mean() + 2 * render_times.std()]
+print("p95:", round(p95, 3), "outliers:", outliers)
 ```
 
 This is the same pattern real monitoring tools (Datadog, Grafana, New Relic) use under the hood: `mean` alone hides tail latency, so dashboards report **p50/p95/p99** instead. The "2 standard deviations" outlier rule is a simple starting point — production systems often use more robust measures like the IQR (interquartile range) since std is itself skewed by extreme outliers.
@@ -400,11 +401,13 @@ Chapter 25 covered arrays that hold data; this chapter covers *reshaping and rea
 In 2D+ arrays, `axis` controls the direction of an aggregation — the single most-confused NumPy concept for beginners:
 
 ```python
+import numpy as np
+
 grid = np.array([[1, 2, 3], [4, 5, 6]])
 
-grid.sum()          # 21 — total of everything
-grid.sum(axis=0)    # array([5, 7, 9]) — sum DOWN each column
-grid.sum(axis=1)    # array([6, 15])   — sum ACROSS each row
+print(grid.sum())          # 21 — total of everything
+print(grid.sum(axis=0))    # [5 7 9] — sum DOWN each column
+print(grid.sum(axis=1))    # [ 6 15] — sum ACROSS each row
 ```
 
 Mental model: **the axis you name is the one that disappears from the result.** `grid` starts as shape `(2, 3)`. `sum(axis=0)` collapses axis 0 (the rows), leaving shape `(3,)` — one value per column. `sum(axis=1)` collapses axis 1 (the columns), leaving shape `(2,)` — one value per row. If the result's shape confuses you, this is the check to run.
@@ -784,10 +787,19 @@ df.describe()  # quick stats for numeric columns
 Reading real files is where pandas earns its keep — it has readers for nearly every common tabular format:
 
 ```python
+import pandas as pd
+
+# sample files (in a real project they already exist)
+open("canvases.csv", "w").write("title,views,style\nHello,120,box\nWorld,340,star\n")
+pd.DataFrame({"title": ["Python"], "views": [85], "style": ["box"]}).to_json("canvases.json")
+
 df = pd.read_csv("canvases.csv")
+print(df)
 df = pd.read_json("canvases.json")
-df = pd.read_excel("canvases.xlsx")   # requires openpyxl
-df.to_csv("output.csv", index=False)  # index=False avoids writing the row index as a column
+print(df)
+# df = pd.read_excel("canvases.xlsx")   # needs the openpyxl package (on your PC: pip install openpyxl)
+df.to_csv("output.csv", index=False)    # index=False avoids writing the row index as a column
+print(open("output.csv").read())
 ```
 
 `df.info()` and `df.describe()` answer two different questions: `.info()` tells you about **structure** — column names, dtypes, and non-null counts, which is where you'll first spot unexpected missing data or a numeric column that was read in as text. `.describe()` tells you about **distribution** — count, mean, std, min/max, and quartiles for numeric columns, which is where you'll first spot outliers or an implausible min/max (like a negative `views` count).
@@ -1044,10 +1056,18 @@ clean = (
 Load a CSV export of canvas gallery activity (`title, views, style, created_at`), clean it (drop duplicates, fill missing views with `0`), and produce a small summary table: total canvases, canvases per style, and the top 3 most-viewed canvases.
 
 ```python
+import pandas as pd
+
+# sample activity file with one duplicate row and one missing value
+open("canvas_activity.csv", "w").write(
+    "title,views,style\nHello,120,box\nWorld,340,star\nPython,,box\nHello,120,box\nRiver,95,dots\n")
+
 df = pd.read_csv("canvas_activity.csv").drop_duplicates()
 df["views"] = df["views"].fillna(0)
 top3 = df.sort_values("views", ascending=False).head(3)
 by_style = df["style"].value_counts()
+print(top3)
+print(by_style)
 ```
 
 `value_counts()` is worth memorizing on its own — it's the fastest way to answer "how many of each category do I have," and it's equivalent to `df.groupby("style").size()`, a preview of the `groupby` machinery in the next chapter.
@@ -1125,19 +1145,28 @@ This chapter is where pandas stops feeling like "a nicer spreadsheet" and starts
 `groupby` is pandas' split-apply-combine engine — split rows into groups, apply an aggregation, combine the results. Nothing actually happens until you call an aggregation like `.sum()` or `.agg()`; `df.groupby("style")` on its own just returns a lazy `GroupBy` object describing the plan.
 
 ```python
-df.groupby("style")["views"].sum()      # total views per style
-df.groupby("style")["views"].mean()     # average views per style
-df.groupby("style").agg(
+import pandas as pd
+
+df = pd.DataFrame({
+    "title":  ["Hello", "World", "Python", "River", "Sun"],
+    "author": ["Ana", "Ben", "Ana", "Ben", "Ana"],
+    "style":  ["box", "star", "box", "dots", "star"],
+    "views":  [120, 340, 85, 95, 60],
+})
+
+print(df.groupby("style")["views"].sum())      # total views per style
+print(df.groupby("style")["views"].mean())     # average views per style
+print(df.groupby("style").agg(
     total_views=("views", "sum"),
     canvas_count=("title", "count"),
     avg_views=("views", "mean"),
-)
+))
 ```
 
 Group by multiple columns for finer breakdowns:
 
 ```python
-df.groupby(["style", "author"])["views"].sum()
+print(df.groupby(["style", "author"])["views"].sum())
 ```
 
 When you need the aggregate *back on every original row* instead of collapsed into one row per group — e.g. "what % of this style's total views does each canvas represent" — reach for `.transform()` instead of `.agg()`:
@@ -1145,6 +1174,7 @@ When you need the aggregate *back on every original row* instead of collapsed in
 ```python
 df["style_total"] = df.groupby("style")["views"].transform("sum")   # same length as df
 df["pct_of_style"] = df["views"] / df["style_total"]
+print(df)
 ```
 
 **Mini-Lab:** Group your canvas `DataFrame` by `style` and compute total views, average views, and canvas count per style in a single `.agg()` call. *Stretch goal:* add a `pct_of_style` column using `.transform()` as shown above, and confirm it sums to 1.0 within each style group.
@@ -1198,19 +1228,22 @@ df["pct_of_style"] = df["views"] / df["style_total"]
 Combining tables mirrors SQL joins from Chapter 10 — same concepts, pandas syntax:
 
 ```python
+import pandas as pd
+
 canvases = pd.DataFrame({"id": [1, 2, 3], "title": ["A", "B", "C"], "author_id": [1, 2, 1]})
 authors = pd.DataFrame({"id": [1, 2], "name": ["Ana", "Ben"]})
 
 # Like SQL: SELECT * FROM canvases JOIN authors ON canvases.author_id = authors.id
 merged = canvases.merge(authors, left_on="author_id", right_on="id", suffixes=("", "_author"))
+print(merged)
 
-pd.merge(canvases, authors, how="left", left_on="author_id", right_on="id")   # LEFT JOIN
-pd.merge(canvases, authors, how="inner", left_on="author_id", right_on="id")  # INNER JOIN
+print(pd.merge(canvases, authors, how="left", left_on="author_id", right_on="id"))   # LEFT JOIN
+print(pd.merge(canvases, authors, how="inner", left_on="author_id", right_on="id"))  # INNER JOIN
 
 # Stack DataFrames with the same columns (like SQL UNION)
 jan = pd.DataFrame({"title": ["A"], "views": [10]})
 feb = pd.DataFrame({"title": ["B"], "views": [20]})
-pd.concat([jan, feb], ignore_index=True)
+print(pd.concat([jan, feb], ignore_index=True))
 ```
 
 Quick reference for which rows survive each join type: **inner** keeps only rows with a match on both sides; **left** keeps every row from the left table, filling unmatched right-side columns with `NaN`; **right** is the mirror of left; **outer** keeps every row from both sides. When merging, `indicator=True` adds a `_merge` column (`"left_only"`, `"right_only"`, `"both"`) that's invaluable for spotting exactly which rows failed to match — and `validate="one_to_many"` (or `"one_to_one"`, `"many_to_one"`) makes pandas raise an error instead of silently duplicating rows if your join key assumptions turn out to be wrong.
@@ -1278,14 +1311,14 @@ Quick reference for which rows survive each join type: **inner** keeps only rows
 Pandas has first-class datetime support — essential for any "activity over time" analysis:
 
 ```python
-df["created_at"] = pd.to_datetime(df["created_at"])
-df.set_index("created_at", inplace=True)
+df["created_at"] = pd.to_datetime(["2026-01-05", "2026-01-05", "2026-01-12", "2026-02-01", "2026-02-28"])
 
-df.resample("D")["views"].sum()     # daily totals
-df.resample("W")["views"].mean()    # weekly average
-df["created_at"].dt.day_name()      # e.g. "Monday"
-df["created_at"].dt.month           # 1–12
-df["created_at"].dt.is_month_end    # boolean — handy for period-close reports
+timeline = df.set_index("created_at")            # resample needs a date index
+print(timeline.resample("W")["views"].sum())     # weekly totals
+print(timeline.resample("MS")["views"].mean())   # monthly average (MS = month start)
+print(df["created_at"].dt.day_name())            # e.g. "Monday"
+print(df["created_at"].dt.month)                 # 1–12
+print(df["created_at"].dt.is_month_end)          # boolean — handy for period-close reports
 ```
 
 > ⚠️ **Common pitfall:** `resample()` requires a `DatetimeIndex` — it won't work on a plain datetime *column*. That's why `set_index("created_at")` comes first; forgetting it is the most common reason `resample` throws `TypeError: Only valid with DatetimeIndex`.
@@ -1300,6 +1333,7 @@ pivot = df.pivot_table(
     aggfunc="sum",
     fill_value=0,
 )
+print(pivot)
 ```
 
 Prefer vectorized operations over `.apply()` when possible — `.apply()` runs a Python loop under the hood and loses NumPy's speed advantage:
@@ -1310,6 +1344,7 @@ df["is_popular"] = df["views"].apply(lambda v: v > 100)
 
 # Faster — vectorized comparison
 df["is_popular"] = df["views"] > 100
+print(df[["title", "views", "is_popular"]])
 ```
 
 `.apply()` isn't forbidden — it's the right tool when the logic genuinely can't be expressed as vectorized operations (e.g. calling an external API per row, or complex conditional string parsing). The rule of thumb: reach for it last, after checking whether a boolean mask, `.map()`, or `np.where()` can do the same job.
@@ -1362,6 +1397,15 @@ df["is_popular"] = df["views"] > 100
 Combine everything from Chapters 27–28: load raw activity data, clean it, merge in author names, group by style and month, and produce a pivot table summarizing total views per style per month — the kind of report that would back a real analytics dashboard for the Canvas Gallery.
 
 ```python
+import pandas as pd
+
+# sample export: one row per canvas view count
+open("canvas_activity.csv", "w").write(
+    "title,style,views,author_id,created_at\n"
+    "Hello,box,120,1,2026-01-05\nWorld,star,340,2,2026-01-20\n"
+    "Python,box,85,1,2026-02-03\nRiver,dots,95,2,2026-02-14\n")
+authors = pd.DataFrame({"author_id": [1, 2], "name": ["Ana", "Ben"]})
+
 df = pd.read_csv("canvas_activity.csv")
 df["created_at"] = pd.to_datetime(df["created_at"])
 df = df.merge(authors, on="author_id", how="left")
@@ -1370,6 +1414,7 @@ report = df.pivot_table(
     columns=df["created_at"].dt.to_period("M"),
     aggfunc="sum", fill_value=0,
 )
+print(report)
 ```
 
 **→ Challenge: Full Analytics Dashboard**
@@ -1447,7 +1492,7 @@ This is a two-record window, not a two-calendar-day window. Duplicate dates need
 
 This exercise uses local Python with pandas, openpyxl and matplotlib installed. Browser execution may not support Excel export or opening generated files.
 
-```python
+```python local
 import pandas as pd
 import matplotlib.pyplot as plt
 

@@ -593,3 +593,15 @@ describe('React track', () => {
     list.filter(c => c.type === 'spot').forEach(c => expect(c.answerLine < c.code.length, c.id).toBe(true));
   }, 60000);
 });
+
+describe('Python lesson examples', () => {
+  it('marks server-only examples as "python local" so no Run button crashes', async () => {
+    const fs = await import('fs');
+    const serverOnly = /^\s*(?:from|import)\s+(fastapi|django|rest_framework|redis|celery|grpc|websockets|jose|pydantic_settings|prometheus_client|prometheus_fastapi_instrumentator|opentelemetry|strawberry|pymongo|hypothesis|openpyxl)\b/m;
+    for (const f of ['foundation', 'core', 'extras', 'web-apis']) {
+      const md = fs.readFileSync(`languages/python/lesson/lessons/${f}.md`, 'utf8').replace(/\r/g, '');
+      const runnable = [...md.matchAll(/^```python\n([\s\S]*?)^```/gm)].map(m => m[1]);
+      runnable.forEach(code => expect(serverOnly.test(code), `${f}: ${code.split('\n')[0]}`).toBe(false));
+    }
+  });
+});

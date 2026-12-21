@@ -478,3 +478,10 @@ h1, h2, h3, .hero-title, .chapter-title, .lesson-main-title, .challenge-title { 
 .pg-code { margin: 0; padding: 10px 14px; background: #161b22; color: #e6edf3; font: 13px/1.5 var(--mono); white-space: pre-wrap; border-top: 1px solid var(--border); }
 .pg-info { margin: 0; padding: 10px 14px; font-size: 14.5px; line-height: 1.5; border-top: 1px solid var(--border); }
 @media (max-width: 760px) { .pg-body { grid-template-columns: 1fr; } .pg-stage { order: -1; position: sticky; top: 0; z-index: 1; border-bottom: 1px solid var(--border); } .pg-frame { height: 190px; } .pg-controls { border-right: 0; grid-template-columns: 1fr 1fr; } .pg-check { grid-column: 1 / -1; } }
+
+/* ```python local blocks: server code shown read-only with a "run on your PC" note */
+.live-code-block.is-local .code-local-badge { font-size: 12px; font-weight: 600; color: #8a5a00; background: #fff4d6; border: 1px solid #f1d58a; border-radius: 999px; padding: 2px 10px; margin-left: 8px; }
+.live-code-block.is-local .code-local-note { font-size: 13px; line-height: 1.5; color: #5b6472; background: #fffaf0; border-top: 1px solid #f1e2bd; padding: 8px 14px; }
+.live-code-block.is-local .code-local-note code { font-size: 12px; }
+[data-theme="dark"] .live-code-block.is-local .code-local-badge { color: #ffd58a; background: #3a2e12; border-color: #6b5420; }
+[data-theme="dark"] .live-code-block.is-local .code-local-note { color: #c8cfda; background: #241f14; border-top-color: #4a3d1e; }
