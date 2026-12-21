@@ -47,6 +47,32 @@ function learnTiles(table, jump) {
   return grid.children.length ? grid : null;
 }
 
+/**
+ * "#### Go deeper ..." starts an optional deep dive at the end of a lab. Everything from that
+ * heading to the next lab heading (or a --- line) folds into one closed <details> box, so
+ * beginners keep the short path and curious learners open the full reference.
+ */
+export function foldDeeper(contentDiv) {
+  Array.prototype.slice.call(contentDiv.querySelectorAll(':scope > h4.deep-heading')).forEach(function (h) {
+    const box = document.createElement('details');
+    box.className = 'go-deeper';
+    const sum = document.createElement('summary');
+    sum.innerHTML = '<span class="gd-icon">🔍</span><span class="gd-text"><b>' + h.innerHTML + '</b>' +
+      '<small>Optional. Every method, edge cases, speed, how it works inside, and extra practice.</small></span><span class="gd-arrow">▾</span>';
+    box.appendChild(sum);
+    const body = document.createElement('div');
+    body.className = 'gd-body';
+    box.appendChild(body);
+    let n = h.nextElementSibling;
+    while (n && n.tagName !== 'HR' && !(n.classList && (n.classList.contains('section-heading') || n.classList.contains('deep-heading') || n.classList.contains('chapter-header-card')))) {
+      const next = n.nextElementSibling;
+      body.appendChild(n);
+      n = next;
+    }
+    h.replaceWith(box);
+  });
+}
+
 /** Splits contentDiv into steps. Does nothing for chapters with fewer than two labs. */
 export function buildLabStepper(contentDiv, chapter) {
   const kids = Array.prototype.slice.call(contentDiv.children);

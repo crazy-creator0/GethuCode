@@ -1,0 +1,66 @@
+{
+  "id": "python-c2-x-prime",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "loops",
+    "break",
+    "math"
+  ],
+  "title": "Prime Check",
+  "whyMatters": "Primality testing shows the classic speed trick: you only need to check up to the square root.",
+  "prompt": "Write `is_prime(n)` that returns `True` if n is a prime number (only divisible by 1 and itself). Numbers below 2 are not prime. Only test divisors up to the square root of n.\n\nExample: `is_prime(29)` → True, `is_prime(1)` → False.",
+  "functionSignature": "def is_prime(n: int) -> bool:",
+  "starterCode": "def is_prime(n: int) -> bool:\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        29
+      ],
+      "expected": true,
+      "description": "prime"
+    },
+    {
+      "input": [
+        1
+      ],
+      "expected": false,
+      "description": "one"
+    },
+    {
+      "input": [
+        2
+      ],
+      "expected": true,
+      "description": "smallest prime"
+    },
+    {
+      "input": [
+        49
+      ],
+      "expected": false,
+      "description": "square of a prime"
+    },
+    {
+      "input": [
+        97
+      ],
+      "expected": true,
+      "description": "bigger prime"
+    },
+    {
+      "input": [
+        100
+      ],
+      "expected": false,
+      "description": "even"
+    }
+  ],
+  "solutionCode": "def is_prime(n: int) -> bool:\n    if n < 2:\n        return False\n    d = 2\n    while d * d <= n:\n        if n % d == 0:\n            return False\n        d += 1\n    return True",
+  "hints": [
+    "Handle n < 2 first.",
+    "Loop `while d * d <= n` and return False on the first divisor."
+  ],
+  "explanation": "If n has a divisor bigger than its square root, it also has one smaller, so checking up to √n is enough."
+}

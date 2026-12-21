@@ -1,0 +1,52 @@
+{
+  "id": "python-c1-x-longest",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "strings",
+    "split",
+    "loops"
+  ],
+  "title": "Longest Word",
+  "whyMatters": "Picking the best item by a rule (longest, biggest, cheapest) is one of the most common loop jobs.",
+  "prompt": "Write `longest_word(sentence)` that returns the longest word. If two words tie, return the one that comes **first**. Return `\"\"` for an empty sentence.\n\nExample: `longest_word(\"one hot masala tea\")` → `\"masala\"`.",
+  "functionSignature": "def longest_word(sentence: str) -> str:",
+  "starterCode": "def longest_word(sentence: str) -> str:\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        "one hot masala tea"
+      ],
+      "expected": "masala",
+      "description": "clear winner"
+    },
+    {
+      "input": [
+        "tea cup mug"
+      ],
+      "expected": "tea",
+      "description": "tie: first wins"
+    },
+    {
+      "input": [
+        ""
+      ],
+      "expected": "",
+      "description": "empty"
+    },
+    {
+      "input": [
+        "  spaced   out  "
+      ],
+      "expected": "spaced",
+      "description": "extra spaces"
+    }
+  ],
+  "solutionCode": "def longest_word(sentence: str) -> str:\n    best = \"\"\n    for word in sentence.split():\n        if len(word) > len(best):\n            best = word\n    return best",
+  "hints": [
+    "`sentence.split()` gives the words.",
+    "Use `>` (not `>=`) so the first of a tie stays."
+  ],
+  "explanation": "Replacing the best only when a word is strictly longer keeps the earliest word on a tie."
+}

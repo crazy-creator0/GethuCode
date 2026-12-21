@@ -1,0 +1,89 @@
+{
+  "id": "python-c3-x-columns",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "nested lists",
+    "nested loops"
+  ],
+  "title": "Column Totals",
+  "whyMatters": "Totals per column are what every spreadsheet footer and sales table shows.",
+  "prompt": "A table is a list of rows, all the same length. Write `column_totals(rows)` that returns a list with the total of each column. Return `[]` for an empty table.\n\nExample: `column_totals([[1, 2], [3, 4], [5, 6]])` → `[9, 12]`.",
+  "functionSignature": "def column_totals(rows: list) -> list:",
+  "starterCode": "def column_totals(rows: list) -> list:\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          [
+            1,
+            2
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            5,
+            6
+          ]
+        ]
+      ],
+      "expected": [
+        9,
+        12
+      ],
+      "description": "three rows"
+    },
+    {
+      "input": [
+        []
+      ],
+      "expected": [],
+      "description": "empty"
+    },
+    {
+      "input": [
+        [
+          [
+            7,
+            8,
+            9
+          ]
+        ]
+      ],
+      "expected": [
+        7,
+        8,
+        9
+      ],
+      "description": "one row"
+    },
+    {
+      "input": [
+        [
+          [
+            1
+          ],
+          [
+            1
+          ],
+          [
+            1
+          ]
+        ]
+      ],
+      "expected": [
+        3
+      ],
+      "description": "one column"
+    }
+  ],
+  "solutionCode": "def column_totals(rows: list) -> list:\n    if not rows:\n        return []\n    totals = [0] * len(rows[0])\n    for row in rows:\n        for c, value in enumerate(row):\n            totals[c] += value\n    return totals",
+  "hints": [
+    "Start with `[0] * number_of_columns`.",
+    "For every row, add each value into its column with `enumerate`."
+  ],
+  "explanation": "One total per column, filled by visiting every cell with a nested loop."
+}

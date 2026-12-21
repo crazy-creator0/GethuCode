@@ -1,0 +1,90 @@
+{
+  "id": "python-c3-x-anagroups",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "hard",
+  "concepts": [
+    "dicts",
+    "grouping",
+    "sorted keys"
+  ],
+  "title": "Anagram Groups",
+  "whyMatters": "Grouping by a normalised key (sorted letters) is a classic interview question and a real deduplication trick.",
+  "prompt": "Write `anagram_groups(words)` that groups words that are anagrams of each other. Return a list of groups; each group keeps the original word order, and groups are ordered by their first word's position.\n\nExample: `anagram_groups([\"eat\", \"tea\", \"tan\", \"ate\", \"nat\"])` → `[[\"eat\", \"tea\", \"ate\"], [\"tan\", \"nat\"]]`.",
+  "functionSignature": "def anagram_groups(words: list) -> list:",
+  "starterCode": "def anagram_groups(words: list) -> list:\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          "eat",
+          "tea",
+          "tan",
+          "ate",
+          "nat"
+        ]
+      ],
+      "expected": [
+        [
+          "eat",
+          "tea",
+          "ate"
+        ],
+        [
+          "tan",
+          "nat"
+        ]
+      ],
+      "description": "two groups"
+    },
+    {
+      "input": [
+        []
+      ],
+      "expected": [],
+      "description": "empty"
+    },
+    {
+      "input": [
+        [
+          "abc"
+        ]
+      ],
+      "expected": [
+        [
+          "abc"
+        ]
+      ],
+      "description": "one word"
+    },
+    {
+      "input": [
+        [
+          "ab",
+          "ba",
+          "cd",
+          "dc",
+          "ab"
+        ]
+      ],
+      "expected": [
+        [
+          "ab",
+          "ba",
+          "ab"
+        ],
+        [
+          "cd",
+          "dc"
+        ]
+      ],
+      "description": "repeats kept"
+    }
+  ],
+  "solutionCode": "def anagram_groups(words: list) -> list:\n    groups = {}\n    for w in words:\n        key = \"\".join(sorted(w))\n        groups.setdefault(key, []).append(w)\n    return list(groups.values())",
+  "hints": [
+    "The group key is the sorted letters: `\"\".join(sorted(w))`.",
+    "Dicts keep insertion order, so `list(groups.values())` is already in the right order."
+  ],
+  "explanation": "Anagrams share the same sorted letters, so that string is a perfect dict key for grouping."
+}

@@ -1,0 +1,102 @@
+{
+  "id": "python-c3-x-chunk",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "lists",
+    "slicing",
+    "range step"
+  ],
+  "title": "Chunk the List",
+  "whyMatters": "Splitting data into pages or batches (10 results per page) is chunking.",
+  "prompt": "Write `chunks(items, size)` that splits `items` into lists of `size` items each; the last chunk may be shorter.\n\nExample: `chunks([1, 2, 3, 4, 5], 2)` → `[[1, 2], [3, 4], [5]]`.",
+  "functionSignature": "def chunks(items: list, size: int) -> list:",
+  "starterCode": "def chunks(items: list, size: int) -> list:\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        2
+      ],
+      "expected": [
+        [
+          1,
+          2
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          5
+        ]
+      ],
+      "description": "last one short"
+    },
+    {
+      "input": [
+        [],
+        3
+      ],
+      "expected": [],
+      "description": "empty"
+    },
+    {
+      "input": [
+        [
+          1,
+          2,
+          3
+        ],
+        3
+      ],
+      "expected": [
+        [
+          1,
+          2,
+          3
+        ]
+      ],
+      "description": "exactly one chunk"
+    },
+    {
+      "input": [
+        [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        1
+      ],
+      "expected": [
+        [
+          "a"
+        ],
+        [
+          "b"
+        ],
+        [
+          "c"
+        ],
+        [
+          "d"
+        ]
+      ],
+      "description": "size one"
+    }
+  ],
+  "solutionCode": "def chunks(items: list, size: int) -> list:\n    out = []\n    for i in range(0, len(items), size):\n        out.append(items[i:i + size])\n    return out",
+  "hints": [
+    "`range(0, len(items), size)` gives the start of each chunk.",
+    "Slice `items[i:i + size]`; slices past the end are safe."
+  ],
+  "explanation": "Stepping the start index by size and slicing gives each page; slicing never crashes past the end."
+}

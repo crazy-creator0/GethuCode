@@ -1,0 +1,59 @@
+{
+  "id": "python-c1-x-unique",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "strings",
+    "count",
+    "enumerate"
+  ],
+  "title": "First Unique Letter",
+  "whyMatters": "Finding the first item that appears only once is a common interview and data-cleaning task.",
+  "prompt": "Write `first_unique(text)` that returns the **position** of the first character that appears only once in `text`, or `-1` if there is none.\n\nExample: `first_unique(\"teatime\")` → `2` (the `a`).",
+  "functionSignature": "def first_unique(text: str) -> int:",
+  "starterCode": "def first_unique(text: str) -> int:\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        "teatime"
+      ],
+      "expected": 2,
+      "description": "the a"
+    },
+    {
+      "input": [
+        "aabb"
+      ],
+      "expected": -1,
+      "description": "none"
+    },
+    {
+      "input": [
+        ""
+      ],
+      "expected": -1,
+      "description": "empty"
+    },
+    {
+      "input": [
+        "x"
+      ],
+      "expected": 0,
+      "description": "single"
+    },
+    {
+      "input": [
+        "abcab"
+      ],
+      "expected": 2,
+      "description": "near the end"
+    }
+  ],
+  "solutionCode": "def first_unique(text: str) -> int:\n    for i, ch in enumerate(text):\n        if text.count(ch) == 1:\n            return i\n    return -1",
+  "hints": [
+    "`text.count(ch)` tells how many times a letter appears.",
+    "Use `enumerate` to get the position, and return as soon as you find one."
+  ],
+  "explanation": "Each character is counted in the whole string; the first with a count of one is the answer. (This is O(n²); a dict of counts makes it O(n).)"
+}

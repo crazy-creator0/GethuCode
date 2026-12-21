@@ -1,0 +1,61 @@
+{
+  "id": "python-c3-x-words",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "dicts",
+    "counting",
+    "split"
+  ],
+  "title": "Word Count",
+  "whyMatters": "Word counts power search engines, tag clouds and spam filters.",
+  "prompt": "Write `word_count(text)` that returns a dict from each word (lower-case) to how many times it appears.\n\nExample: `word_count(\"Tea tea coffee\")` → `{\"tea\": 2, \"coffee\": 1}`.",
+  "functionSignature": "def word_count(text: str) -> dict:",
+  "starterCode": "def word_count(text: str) -> dict:\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        "Tea tea coffee"
+      ],
+      "expected": {
+        "tea": 2,
+        "coffee": 1
+      },
+      "description": "case ignored"
+    },
+    {
+      "input": [
+        ""
+      ],
+      "expected": {},
+      "description": "empty"
+    },
+    {
+      "input": [
+        "a b a c a"
+      ],
+      "expected": {
+        "a": 3,
+        "b": 1,
+        "c": 1
+      },
+      "description": "letters"
+    },
+    {
+      "input": [
+        "  one  "
+      ],
+      "expected": {
+        "one": 1
+      },
+      "description": "spaces"
+    }
+  ],
+  "solutionCode": "def word_count(text: str) -> dict:\n    count = {}\n    for w in text.lower().split():\n        count[w] = count.get(w, 0) + 1\n    return count",
+  "hints": [
+    "Lower-case and split.",
+    "`count[w] = count.get(w, 0) + 1`."
+  ],
+  "explanation": "The counting pattern with `.get(w, 0)` handles new and old words in one line."
+}

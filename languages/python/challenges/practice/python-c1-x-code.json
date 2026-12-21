@@ -1,0 +1,67 @@
+{
+  "id": "python-c1-x-code",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "strings",
+    "isupper",
+    "isdigit",
+    "validation"
+  ],
+  "title": "Order Code Check",
+  "whyMatters": "Validating a format (PIN codes, order IDs, vehicle numbers) is a daily backend task.",
+  "prompt": "A valid order code looks like `TEA-042`: exactly 3 **capital letters**, a dash, then exactly 3 **digits**. Write `valid_code(code)` that returns `True` or `False`.\n\nExamples: `\"TEA-042\"` → True, `\"tea-042\"` → False, `\"TEA42\"` → False.",
+  "functionSignature": "def valid_code(code: str) -> bool:",
+  "starterCode": "def valid_code(code: str) -> bool:\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        "TEA-042"
+      ],
+      "expected": true,
+      "description": "valid"
+    },
+    {
+      "input": [
+        "tea-042"
+      ],
+      "expected": false,
+      "description": "small letters"
+    },
+    {
+      "input": [
+        "TEA42"
+      ],
+      "expected": false,
+      "description": "no dash"
+    },
+    {
+      "input": [
+        "TE1-042"
+      ],
+      "expected": false,
+      "description": "digit in letters"
+    },
+    {
+      "input": [
+        "TEA-04X"
+      ],
+      "expected": false,
+      "description": "letter in digits"
+    },
+    {
+      "input": [
+        "TEAS-042"
+      ],
+      "expected": false,
+      "description": "too long"
+    }
+  ],
+  "solutionCode": "def valid_code(code: str) -> bool:\n    if len(code) != 7 or code[3] != \"-\":\n        return False\n    letters, digits = code[:3], code[4:]\n    return letters.isalpha() and letters.isupper() and digits.isdigit()",
+  "hints": [
+    "Check the length and the dash first.",
+    "Slice `code[:3]` and `code[4:]`, then use `isalpha`, `isupper`, `isdigit`."
+  ],
+  "explanation": "Checking the shape (length, dash) first, then each slice with string tests, gives a clear validator without regular expressions."
+}

@@ -1,0 +1,80 @@
+{
+  "id": "python-c3-x-runmax",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "lists",
+    "append",
+    "loops"
+  ],
+  "title": "Running Max",
+  "whyMatters": "Running values (running total, best so far) drive charts and live dashboards.",
+  "prompt": "Write `running_max(nums)` that returns a list where each position holds the biggest value seen **so far**.\n\nExample: `running_max([3, 1, 4, 1, 5])` → `[3, 3, 4, 4, 5]`.",
+  "functionSignature": "def running_max(nums: list) -> list:",
+  "starterCode": "def running_max(nums: list) -> list:\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          3,
+          1,
+          4,
+          1,
+          5
+        ]
+      ],
+      "expected": [
+        3,
+        3,
+        4,
+        4,
+        5
+      ],
+      "description": "mixed"
+    },
+    {
+      "input": [
+        []
+      ],
+      "expected": [],
+      "description": "empty"
+    },
+    {
+      "input": [
+        [
+          5,
+          4,
+          3
+        ]
+      ],
+      "expected": [
+        5,
+        5,
+        5
+      ],
+      "description": "falling"
+    },
+    {
+      "input": [
+        [
+          -1,
+          -5,
+          0
+        ]
+      ],
+      "expected": [
+        -1,
+        -1,
+        0
+      ],
+      "description": "negatives"
+    }
+  ],
+  "solutionCode": "def running_max(nums: list) -> list:\n    out = []\n    best = None\n    for x in nums:\n        if best is None or x > best:\n            best = x\n        out.append(best)\n    return out",
+  "hints": [
+    "Track the best so far.",
+    "Append it on every lap."
+  ],
+  "explanation": "The build pattern plus the biggest pattern: update the best, then record it each lap."
+}

@@ -640,6 +640,170 @@ print(sorted([30, 10, 20]))
 
 **→ Challenge: Signboard Cleaner**
 
+#### Go deeper: Strings
+
+#### Every string method you will meet
+
+| Method | What it does | Example | Result |
+|---|---|---|---|
+| `upper()` / `lower()` | all capitals / all small | `"Tea".upper()` | `"TEA"` |
+| `title()` / `capitalize()` | Each Word / First letter only | `"hot tea".capitalize()` | `"Hot tea"` |
+| `swapcase()` / `casefold()` | flip case / strong lower case for comparing | `"TeA".swapcase()` | `"tEa"` |
+| `strip()` / `lstrip()` / `rstrip()` | remove spaces (or given letters) from the ends | `"--tea--".strip("-")` | `"tea"` |
+| `removeprefix()` / `removesuffix()` | cut one exact start or end | `"tea.txt".removesuffix(".txt")` | `"tea"` |
+| `split(sep, maxsplit)` | cut into a list | `"a,b,c".split(",", 1)` | `["a", "b,c"]` |
+| `rsplit()` / `splitlines()` | cut from the right / cut at line breaks | `"a.b.c".rsplit(".", 1)` | `["a.b", "c"]` |
+| `partition(sep)` | cut once into 3 parts | `"tea=12".partition("=")` | `("tea", "=", "12")` |
+| `join(list)` | glue a list of strings | `", ".join(["a", "b"])` | `"a, b"` |
+| `replace(old, new, count)` | swap text | `"aaa".replace("a", "b", 2)` | `"bba"` |
+| `find()` / `rfind()` | position, or -1 | `"chai".find("x")` | `-1` |
+| `index()` | position, or crash | `"chai".index("a")` | `2` |
+| `count()` | how many times | `"banana".count("an")` | `2` |
+| `startswith()` / `endswith()` | check the start or end (a tuple checks many) | `"a.png".endswith((".png", ".jpg"))` | `True` |
+| `isdigit()` / `isalpha()` / `isalnum()` | only digits / only letters / letters or digits | `"42".isdigit()` | `True` |
+| `isspace()` / `isupper()` / `islower()` | only spaces / all caps / all small | `" ".isspace()` | `True` |
+| `center()` / `ljust()` / `rjust()` | pad to a width | `"7".rjust(3, "0")` | `"007"` |
+| `zfill(n)` | pad with zeros on the left | `"42".zfill(5)` | `"00042"` |
+
+Run them all:
+
+```python
+s = "  Masala Tea, Hot  "
+print(s.strip().lower(), "|", s.strip().swapcase())
+print("--tea--".strip("-"), "tea.txt".removesuffix(".txt"))
+print("a,b,c".split(",", 1), "a.b.c".rsplit(".", 1))
+print("tea=12".partition("="))
+print("aaa".replace("a", "b", 2), "banana".count("an"))
+print("chai".find("x"), "chai".index("a"))
+print("a.png".endswith((".png", ".jpg")))
+print("42".isdigit(), "tea".isalpha(), "tea42".isalnum(), " ".isspace())
+print("7".rjust(3, "0"), "42".zfill(5), "[" + "tea".center(9, "*") + "]")
+print("line one\nline two".splitlines())
+```
+
+#### Indexing and slicing, every form
+
+```python
+s = "CHENNAI"
+print(s[0], s[-1], s[-2])
+print(s[1:4], s[:3], s[3:])
+print(s[::2], s[::-1])
+print(repr(s[10:20]))
+print(len(s), s[len(s) - 1])
+```
+
+`s[start:stop:step]`: stop is never included, a negative step walks backwards, and a slice past the end gives `""` instead of crashing. But `s[10]` (one position past the end) **does** crash with `IndexError`.
+
+#### f-string formatting
+
+```python
+price = 1234.5
+name = "tea"
+cups = 7
+share = 0.256
+print(f"Rs {price:.2f}")
+print(f"Rs {price:,.2f}")
+print(f"[{name:>8}] [{name:<8}] [{name:^8}]")
+print(f"Token {cups:03d}")
+print(f"{share:.1%}")
+print(f"{cups=}")
+```
+
+| Inside `{ }` | Meaning | Gives |
+|---|---|---|
+| `:.2f` | 2 decimals | `1234.50` |
+| `:,` | thousands commas | `1,234.5` |
+| `:>8` `:<8` `:^8` | right, left, centre in 8 spaces | `     tea` |
+| `:03d` | whole number, 3 wide, zeros in front | `007` |
+| `:.1%` | percent with 1 decimal | `25.6%` |
+| `=` | show the name and the value (for debugging) | `cups=7` |
+
+#### Edge cases that trip people up
+
+```python
+s = "tea"
+try:
+    s[0] = "T"
+except TypeError as e:
+    print("Strings cannot change:", e)
+print("T" + s[1:])
+print("a  b".split(), "a  b".split(" "))
+print("10" < "9", int("10") < int("9"))
+print("Tea" in "masala tea", "tea" in "masala tea")
+print(repr("tea" * 0), bool(""), bool(" "))
+print("ß".lower(), "ß".casefold())
+```
+
+- Strings never change. "Changing" one always builds a new string.
+- `split()` and `split(" ")` are different: the second keeps empty pieces for double spaces.
+- Text compares letter by letter, so `"10" < "9"` is `True`. Turn text into numbers before comparing.
+- `in`, `==` and `find` care about capitals. Compare `a.lower() == b.lower()` (or `casefold()`).
+- `""` counts as False in an `if`; `" "` (one space) counts as True.
+
+#### Speed (Big-O)
+
+`n` = length of the string.
+
+| Operation | Speed | Why |
+|---|---|---|
+| `len(s)`, `s[i]` | O(1), instant | the length and positions are stored |
+| `x in s`, `s.find(x)`, `s.count(x)` | O(n) | may look at every letter |
+| `s.replace`, `s.split`, `s.upper` | O(n) | builds a new string |
+| `s[a:b]` | O(b - a) | copies that piece |
+| `s = s + x` inside a loop | O(n²) in total | copies the whole string every lap |
+| `"".join(parts)` | O(n) in total | builds the result once |
+
+So when you build a long string in a loop, collect pieces in a list and `join` once:
+
+```python
+parts = []
+for i in range(5):
+    parts.append(f"cup{i}")
+print(",".join(parts))
+```
+
+#### How it works inside
+
+A string is a row of Unicode characters. Each character has a number, and `ord` / `chr` convert between them. That is how tricks like a Caesar cipher work:
+
+```python
+print(ord("A"), ord("a"), chr(66))
+letter = "c"
+print(chr(ord(letter) - ord("a") + ord("A")))
+for ch in "chai":
+    print(ch, ord(ch))
+```
+
+Because strings never change, Python can safely share one copy of the same text between many variables. Never test text with `is`; always use `==`.
+
+#### Practice: strings, easy to hard
+
+**→ Challenge: Count the Vowels**
+
+**→ Challenge: Mask the Phone Number**
+
+**→ Challenge: Longest Word**
+
+**→ Challenge: Reverse the Words**
+
+**→ Challenge: Palindrome Sign**
+
+**→ Challenge: Order Code Check**
+
+**→ Challenge: Anagram Check**
+
+**→ Challenge: Run-Length Code**
+
+**→ Challenge: First Unique Letter**
+
+**→ Challenge: Caesar Shift**
+
+**→ Challenge: Sentence Fixer**
+
+**→ Challenge: Common Prefix**
+
+**→ Challenge: Text to Number**
+
 ---
 
 ### Lab 1.7 — Input: Taking the Order
@@ -1285,6 +1449,165 @@ for item in orders:
 
 **→ Challenge: Stock Counter**
 
+#### Go deeper: Loops
+
+#### Every loop shape
+
+| You want to loop over... | Write | Each lap gives you |
+|---|---|---|
+| items of a list | `for x in items:` | one item |
+| letters of a string | `for ch in text:` | one letter |
+| numbers | `for i in range(a, b, step):` | one number |
+| position and item | `for i, x in enumerate(items):` | `(0, first)`, `(1, second)`... |
+| two lists together | `for a, b in zip(xs, ys):` | one from each |
+| backwards | `for x in reversed(items):` | last item first |
+| in sorted order | `for x in sorted(items):` | smallest first |
+| keys of a dict | `for k in d:` | one key |
+| key and value | `for k, v in d.items():` | one pair |
+| until something happens | `while condition:` | as many laps as needed |
+| forever, stop from inside | `while True:` ... `break` | until `break` |
+
+```python
+items = ["tea", "vada", "bun"]
+for x in reversed(items):
+    print(x, end=" ")
+print()
+for x in sorted(items):
+    print(x, end=" ")
+print()
+for i, x in enumerate(items):
+    print(i, x, end=" | ")
+print()
+```
+
+#### `else` on a loop
+
+A loop can have an `else`. It runs only when the loop finished **without** `break`. It is perfect for "searched everything, found nothing":
+
+```python
+bills = [36, 48, 15]
+for bill in bills:
+    if bill > 100:
+        print("Found a big bill:", bill)
+        break
+else:
+    print("No big bills at all")
+```
+
+#### `while True` with `break`
+
+When the stop test is easiest to write in the middle of the lap:
+
+```python
+# input: 12
+# input: 15
+# input: done
+total = 0
+while True:
+    text = input("Bill amount (or done): ")
+    if text == "done":
+        break
+    total = total + int(text)
+print("Total:", total)
+```
+
+#### Edge cases
+
+```python
+for i in range(3):
+    pass
+print("After the loop, i is still", i)
+
+nums = []
+for n in nums:
+    print("never runs")
+print("An empty list means zero laps")
+
+for i in range(3):
+    for j in range(3):
+        if j == 1:
+            break
+    print("outer lap", i, "still runs")
+```
+
+- The loop variable keeps its last value after the loop. If the loop ran zero times, it may not exist at all.
+- `break` and `continue` only affect the **innermost** loop.
+- `range` takes whole numbers only. For 0.5 steps, loop over whole numbers and divide: `i / 2`.
+- Never add to or remove from the list you are looping over. Build a new list.
+- A `while` loop must change something its condition depends on, or it never ends.
+
+#### Speed (Big-O)
+
+How many laps does the code do when the list has `n` items?
+
+| Code shape | Laps | Name |
+|---|---|---|
+| one loop over the list | n | O(n), linear |
+| loop inside a loop over the same list | n x n | O(n²), quadratic |
+| `if x in other_list` inside a loop | n x m | hidden nested loop! |
+| `if x in other_set` inside a loop | n | sets check in O(1) |
+| halve the range each lap (binary search) | about log₂ n | O(log n) |
+
+```python
+items = list(range(15))
+laps = 0
+for a in items:
+    laps = laps + 1
+print("one loop:", laps)
+laps = 0
+for a in items:
+    for b in items:
+        laps = laps + 1
+print("nested loop:", laps)
+```
+
+15 items is 15 laps for one loop, but 225 laps for a nested loop. With 1,000 items it becomes 1,000 vs a **million** laps. That is why nested loops over big data feel slow.
+
+#### How it works inside
+
+`for` asks the thing for an **iterator** with `iter()`, then calls `next()` on it until it says `StopIteration`. You can do the same by hand:
+
+```python
+queue = ["Ravi", "Meena"]
+it = iter(queue)
+print(next(it))
+print(next(it))
+try:
+    next(it)
+except StopIteration:
+    print("StopIteration: that is how the for loop knows to stop")
+```
+
+Lists, strings, dicts, ranges, files and generators all work in a `for` because they all give an iterator.
+
+#### Practice: loops, easy to hard
+
+**→ Challenge: Multiples Up To**
+
+**→ Challenge: Sum of Digits**
+
+**→ Challenge: Reverse the Number**
+
+**→ Challenge: Factorial Loop**
+
+**→ Challenge: Tea Buzz**
+
+**→ Challenge: Prime Check**
+
+**→ Challenge: Primes Up To**
+
+**→ Challenge: Second Biggest**
+
+**→ Challenge: Collatz Steps**
+
+**→ Challenge: Digital Root**
+
+**→ Challenge: Pyramid Lines**
+
+**→ Challenge: Pair Sum Count**
+
+**→ Challenge: Longest Streak**
+
 ---
 
 ### Lab 2.5 — `match`: Understanding the Helper's Shout
@@ -1506,6 +1829,185 @@ print("Low:", low, "High:", high)
 **Mini-Lab:** Write `stats(nums)` that returns `(total, count, average)` and unpack the three answers.
 
 **→ Challenge: Tuple Reporter**
+
+#### Go deeper: Lists and Tuples
+
+#### Every list method and tool
+
+| Tool | What it does | Example (`a = [3, 1, 2]`) | Result |
+|---|---|---|---|
+| `append(x)` | add one item at the end | `a.append(9)` | `[3, 1, 2, 9]` |
+| `extend(list)` | add many at the end | `a.extend([7, 8])` | `[3, 1, 2, 7, 8]` |
+| `insert(i, x)` | add at a position | `a.insert(0, 5)` | `[5, 3, 1, 2]` |
+| `remove(x)` | delete the first matching value | `a.remove(1)` | `[3, 2]` |
+| `pop()` / `pop(i)` | delete and give back (last / at i) | `a.pop(0)` | gives `3` |
+| `del a[i]` / `del a[i:j]` | delete by position or slice | `del a[0]` | `[1, 2]` |
+| `clear()` | empty it | `a.clear()` | `[]` |
+| `index(x)` | position of x (crash if missing) | `a.index(2)` | `2` |
+| `count(x)` | how many times | `a.count(3)` | `1` |
+| `sort()` | sort in place, gives back `None` | `a.sort()` | `[1, 2, 3]` |
+| `sort(reverse=True, key=...)` | sort backwards or by a rule | `a.sort(reverse=True)` | `[3, 2, 1]` |
+| `reverse()` | flip in place | `a.reverse()` | `[2, 1, 3]` |
+| `copy()` | a separate copy | `b = a.copy()` | new list |
+| `sorted(a)` / `reversed(a)` | new sorted list / backwards iterator | `sorted(a)` | `[1, 2, 3]` |
+| `len`, `sum`, `min`, `max` | size and maths | `sum(a)` | `6` |
+| `x in a` | is it there? | `2 in a` | `True` |
+| `a + b`, `a * n` | join lists, repeat | `[0] * 3` | `[0, 0, 0]` |
+
+```python
+a = [3, 1, 2]
+a.append(9)
+a.extend([7, 8])
+a.insert(0, 5)
+print(a)
+a.remove(1)
+last = a.pop()
+first = a.pop(0)
+print(a, last, first)
+print(a.index(9), a.count(3), 2 in a)
+a.sort()
+print(a)
+a.sort(reverse=True)
+print(a)
+words = ["vada", "tea", "coffee"]
+print(sorted(words), sorted(words, key=len), list(reversed(words)))
+```
+
+#### Slices can change a list too
+
+```python
+a = [0, 1, 2, 3, 4, 5]
+print(a[1:4], a[::2], a[::-1])
+a[1:3] = ["x", "y", "z"]
+print(a)
+del a[::2]
+print(a)
+```
+
+#### Copies: the most common list bug
+
+```python
+a = [1, 2, 3]
+b = a
+b.append(4)
+print("a:", a)
+
+grid = [[0] * 3] * 3
+grid[0][0] = 9
+print("bad grid:", grid)
+
+grid = []
+for _ in range(3):
+    grid.append([0] * 3)
+grid[0][0] = 9
+print("good grid:", grid)
+```
+
+`b = a` gives the same list two names. `[[0] * 3] * 3` makes three names for **one** row, so changing one row changes all three. Build each row separately.
+
+#### Tuples in depth
+
+```python
+point = (3, 4)
+x, y = point
+print(x, y)
+a, b = 1, 2
+a, b = b, a
+print("swapped:", a, b)
+first, *rest = [10, 20, 30, 40]
+print(first, rest)
+one = (5,)
+not_tuple = (5)
+print(type(one), type(not_tuple))
+print((1, 2, 2).count(2), (1, 2, 3).index(3))
+prices = {("tea", "small"): 10, ("tea", "large"): 15}
+print(prices[("tea", "large")])
+```
+
+- A tuple cannot change, so it can be a dict key and is safe to share.
+- `(5,)` with the comma is a tuple. `(5)` is just the number 5 in brackets.
+- `a, b = b, a` swaps without a helper variable.
+- `first, *rest = ...` takes the first item and puts the rest in a list.
+
+#### Edge cases
+
+```python
+nums = [3, 1, 2]
+result = nums.sort()
+print("sort gives back", result, "but nums is", nums)
+
+def add_order(item, orders=[]):
+    orders.append(item)
+    return orders
+
+print(add_order("tea"))
+print(add_order("vada"))
+
+def add_order_fixed(item, orders=None):
+    if orders is None:
+        orders = []
+    orders.append(item)
+    return orders
+
+print(add_order_fixed("tea"), add_order_fixed("vada"))
+print(bool([]), bool([0]))
+```
+
+- `nums = nums.sort()` makes `nums` become `None`. Use `nums.sort()` alone, or `nums = sorted(nums)`.
+- A list as a **default value** is shared between calls (see `add_order`). Use `None` and make a new list inside.
+- `remove` deletes only the first match; `index` and `remove` crash if the value is missing; `pop()` on an empty list crashes.
+- `[]` is False in an `if`, but `[0]` is True: it has one item.
+
+#### Speed (Big-O)
+
+| Operation | Speed |
+|---|---|
+| `a[i]`, `a[i] = x`, `len(a)`, `append`, `pop()` | O(1), instant |
+| `pop(0)`, `insert(0, x)`, `remove(x)` | O(n): everything after it shifts |
+| `x in a`, `index`, `count`, `min`, `max`, `sum` | O(n): may check every item |
+| `a[i:j]`, `copy()` | O(size of the copy) |
+| `sort()`, `sorted()` | O(n log n) |
+
+For a queue where you take from the front a lot, use `collections.deque`, which is O(1) at both ends:
+
+```python
+from collections import deque
+queue = deque(["Ravi", "Meena"])
+queue.append("Arun")
+print(queue.popleft(), list(queue))
+```
+
+#### How it works inside
+
+A list is a row of **references** (arrows) to objects, with some spare empty slots at the end. `append` drops into a spare slot, which is why it is fast. `insert(0, x)` has to move every arrow one step right, which is why it is slow on big lists. Python's `sort` is called **Timsort**: it is stable, which means items that tie keep their original order.
+
+#### Practice: lists and tuples, easy to hard
+
+**→ Challenge: Min and Max Pair**
+
+**→ Challenge: Running Max**
+
+**→ Challenge: Remove Repeats**
+
+**→ Challenge: Chunk the List**
+
+**→ Challenge: Flatten One Level**
+
+**→ Challenge: Rotate Right**
+
+**→ Challenge: Zeros to the End**
+
+**→ Challenge: Pairwise Swap**
+
+**→ Challenge: Find the Missing Token**
+
+**→ Challenge: Column Totals**
+
+**→ Challenge: Merge Two Sorted**
+
+**→ Challenge: Majority Vote**
+
+**→ Challenge: Best Sales Stretch**
 
 ---
 
@@ -1841,6 +2343,167 @@ print("Unique orders:", sorted(set(["tea", "tea", "vada", "tea"])))
 > Set = a bag with no repeats. `&` finds what is common, `|` joins, `-` removes. `set(list)` removes duplicates in one step.
 
 **→ Challenge: Set Alchemist**
+
+#### Go deeper: Dicts and Sets
+
+#### Every dict method
+
+| Method | What it does | Example (`m = {"tea": 12}`) | Result |
+|---|---|---|---|
+| `m[k]` / `m[k] = v` | read (crash if missing) / write | `m["bun"] = 8` | adds bun |
+| `get(k, default)` | safe read | `m.get("x", 0)` | `0` |
+| `setdefault(k, v)` | read, inserting v first if missing | `m.setdefault("x", 0)` | `0`, and x added |
+| `keys()` / `values()` / `items()` | live views of the parts | `list(m.items())` | `[("tea", 12)]` |
+| `pop(k, default)` | remove and give back | `m.pop("tea")` | `12` |
+| `popitem()` | remove the newest pair | `m.popitem()` | `("tea", 12)` |
+| `del m[k]` | remove (crash if missing) | `del m["tea"]` | `{}` |
+| `update(other)` | add or change many | `m.update(bun=8)` | 2 keys |
+| `copy()` | separate top-level copy | `c = m.copy()` | new dict |
+| `clear()` | empty it | `m.clear()` | `{}` |
+| `dict.fromkeys(keys, v)` | many keys, same start value | `dict.fromkeys("ab", 0)` | `{"a": 0, "b": 0}` |
+| `k in m`, `len(m)` | key there? how many keys? | `"tea" in m` | `True` |
+
+```python
+m = {"tea": 12, "coffee": 15}
+m["bun"] = 8
+print(m.get("x", 0), m.setdefault("vada", 10))
+print(list(m.keys()), list(m.values()))
+print(m.pop("coffee"), m.popitem())
+m.update(milk=20, tea=13)
+print(m, len(m), "tea" in m)
+print(dict.fromkeys("ab", 0))
+merged = m | {"juice": 30}
+m |= {"soda": 25}
+print(merged)
+print(m)
+```
+
+#### Every set method
+
+A set is a bag of **unique** items with no order. Perfect for "have I seen this?" and for comparing groups.
+
+| Method | Operator | Meaning |
+|---|---|---|
+| `add(x)` | - | put one in |
+| `remove(x)` / `discard(x)` | - | take out (remove crashes if missing, discard does not) |
+| `union(b)` | `a` pipe `b` (the vertical bar key) | in either |
+| `intersection(b)` | `a & b` | in both |
+| `difference(b)` | `a - b` | in a but not b |
+| `symmetric_difference(b)` | `a ^ b` | in exactly one |
+| `issubset(b)` / `issuperset(b)` | `<=` / `>=` | all inside / contains all |
+| `isdisjoint(b)` | - | nothing in common |
+
+```python
+mon = {"Ravi", "Meena", "Arun"}
+tue = {"Meena", "Divya"}
+print("either day:", sorted(mon | tue))
+print("both days:", mon & tue)
+print("only Monday:", sorted(mon - tue))
+print("exactly one day:", sorted(mon ^ tue))
+print({"Meena"} <= mon, mon.isdisjoint({"Kumar"}))
+mon.add("Kumar")
+mon.discard("Nobody")
+print(len(mon), sorted(mon))
+print(sorted(set([3, 1, 3, 2, 1])))
+```
+
+#### Two ready-made helpers: `Counter` and `defaultdict`
+
+The counting and grouping patterns are so common that Python ships them ready-made:
+
+```python
+from collections import Counter, defaultdict
+orders = ["tea", "vada", "tea", "coffee", "tea"]
+count = Counter(orders)
+print(count, count["tea"], count["juice"])
+print(count.most_common(2))
+
+groups = defaultdict(list)
+for name, item in [("Ravi", "tea"), ("Meena", "bun"), ("Ravi", "vada")]:
+    groups[name].append(item)
+print(dict(groups))
+```
+
+Learn to write them by hand first (you did in 3.4 and 3.4C), then use these in real projects.
+
+#### Edge cases
+
+```python
+d = {1: "one", True: "true", 1.0: "float"}
+print(d)
+print(type({}), type(set()))
+print({"tea": 1} == {"tea": 1.0})
+m = {"tea": 12, "vada": 10}
+for k in list(m):
+    if m[k] < 11:
+        del m[k]
+print(m)
+print(m.get("missing"))
+```
+
+- `1`, `True` and `1.0` are the **same key** (they are equal), so they overwrite each other.
+- `{}` is an empty **dict**. An empty set is `set()`.
+- Dicts keep the order you inserted keys (Python 3.7 and later). Sets have no order; use `sorted()` to print them nicely.
+- Deleting keys while looping over the dict crashes. Loop over `list(m)` instead.
+- `get` without a default quietly gives `None`, which can hide a typo in a key.
+- Keys must be **hashable**: strings, numbers, tuples yes; lists, dicts, sets no.
+
+#### Speed (Big-O)
+
+| Operation | dict / set | list |
+|---|---|---|
+| `x in ...` | O(1) | O(n) |
+| read / write / delete by key | O(1) | by value: O(n) |
+| add an item | O(1) | `append`: O(1) |
+| loop over everything | O(n) | O(n) |
+
+```python
+big_list = list(range(100000))
+big_set = set(big_list)
+print(99999 in big_list, 99999 in big_set)
+```
+
+Both answers are the same, but the list checked 100,000 items while the set jumped straight there. Turning a list into a set before many `in` checks is one of the easiest speed-ups in Python.
+
+#### How it works inside
+
+A dict is a **hash table**. Python turns each key into a number with `hash(key)`, and that number points to a slot. That is why lookups are instant, and why keys must never change: a changed key would point to the wrong slot. A set is the same table with keys only.
+
+```python
+print(hash(42), hash("tea") == hash("tea"), hash((1, 2)) == hash((1, 2)))
+try:
+    hash([1, 2])
+except TypeError as e:
+    print("Lists cannot be keys:", e)
+```
+
+#### Practice: dicts and sets, easy to hard
+
+**→ Challenge: Word Count**
+
+**→ Challenge: Flip the Menu**
+
+**→ Challenge: Common Customers**
+
+**→ Challenge: Who Came Once**
+
+**→ Challenge: Merge Stock**
+
+**→ Challenge: First Repeat**
+
+**→ Challenge: Top Seller**
+
+**→ Challenge: Group by Length**
+
+**→ Challenge: Letter Ranking**
+
+**→ Challenge: Nested Lookup**
+
+**→ Challenge: Anagram Groups**
+
+**→ Challenge: Pattern Match**
+
+**→ Challenge: Longest Fresh Stretch**
 
 ---
 

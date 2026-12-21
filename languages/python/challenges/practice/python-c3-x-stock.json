@@ -1,0 +1,66 @@
+{
+  "id": "python-c3-x-stock",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "dicts",
+    "get",
+    "merging"
+  ],
+  "title": "Merge Stock",
+  "whyMatters": "Combining counts from two shops or two days is the basis of every inventory report.",
+  "prompt": "Write `merge_stock(a, b)` that returns a new dict where each item's amount is its amount in `a` plus its amount in `b` (missing counts as 0). Do not change `a` or `b`.\n\nExample: `merge_stock({\"tea\": 5, \"milk\": 2}, {\"tea\": 3, \"bun\": 4})` → `{\"tea\": 8, \"milk\": 2, \"bun\": 4}`.",
+  "functionSignature": "def merge_stock(a: dict, b: dict) -> dict:",
+  "starterCode": "def merge_stock(a: dict, b: dict) -> dict:\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        {
+          "tea": 5,
+          "milk": 2
+        },
+        {
+          "tea": 3,
+          "bun": 4
+        }
+      ],
+      "expected": {
+        "tea": 8,
+        "milk": 2,
+        "bun": 4
+      },
+      "description": "overlap"
+    },
+    {
+      "input": [
+        {},
+        {
+          "x": 1
+        }
+      ],
+      "expected": {
+        "x": 1
+      },
+      "description": "first empty"
+    },
+    {
+      "input": [
+        {
+          "x": 1
+        },
+        {}
+      ],
+      "expected": {
+        "x": 1
+      },
+      "description": "second empty"
+    }
+  ],
+  "solutionCode": "def merge_stock(a: dict, b: dict) -> dict:\n    out = dict(a)\n    for item, qty in b.items():\n        out[item] = out.get(item, 0) + qty\n    return out",
+  "hints": [
+    "Start from a copy of a.",
+    "Add each amount from b with `.get(item, 0)`."
+  ],
+  "explanation": "Copying first keeps the inputs safe, and `.get(item, 0)` treats missing items as zero."
+}

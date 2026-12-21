@@ -1,0 +1,55 @@
+{
+  "id": "python-c3-x-flip",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "dicts",
+    "items",
+    "invert"
+  ],
+  "title": "Flip the Menu",
+  "whyMatters": "Reversing a lookup (code → name to name → code) is common when two systems talk to each other.",
+  "prompt": "Write `flip(menu)` that swaps keys and values. All values are unique.\n\nExample: `flip({\"tea\": 12, \"bun\": 8})` → `{12: \"tea\", 8: \"bun\"}`.",
+  "functionSignature": "def flip(menu: dict) -> dict:",
+  "starterCode": "def flip(menu: dict) -> dict:\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        {
+          "tea": 12,
+          "bun": 8
+        }
+      ],
+      "expected": {
+        "12": "tea",
+        "8": "bun"
+      },
+      "description": "two items"
+    },
+    {
+      "input": [
+        {}
+      ],
+      "expected": {},
+      "description": "empty"
+    },
+    {
+      "input": [
+        {
+          "a": "x"
+        }
+      ],
+      "expected": {
+        "x": "a"
+      },
+      "description": "strings both ways"
+    }
+  ],
+  "solutionCode": "def flip(menu: dict) -> dict:\n    out = {}\n    for k, v in menu.items():\n        out[v] = k\n    return out",
+  "hints": [
+    "Loop over `menu.items()`.",
+    "Write `out[value] = key`."
+  ],
+  "explanation": "Looping over pairs and writing them the other way round inverts the dict. (With repeated values, later keys would win.)"
+}

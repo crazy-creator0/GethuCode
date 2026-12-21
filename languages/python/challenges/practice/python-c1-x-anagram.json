@@ -1,0 +1,64 @@
+{
+  "id": "python-c1-x-anagram",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "strings",
+    "sorted",
+    "normalising"
+  ],
+  "title": "Anagram Check",
+  "whyMatters": "Comparing text by its letters, not their order, is the idea behind many interview questions and fuzzy matching.",
+  "prompt": "Write `is_anagram(a, b)` that returns `True` if the two texts use exactly the same letters the same number of times, **ignoring spaces and case**.\n\nExample: `is_anagram(\"Listen\", \"Silent\")` → `True`.",
+  "functionSignature": "def is_anagram(a: str, b: str) -> bool:",
+  "starterCode": "def is_anagram(a: str, b: str) -> bool:\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        "Listen",
+        "Silent"
+      ],
+      "expected": true,
+      "description": "classic"
+    },
+    {
+      "input": [
+        "tea",
+        "eat"
+      ],
+      "expected": true,
+      "description": "small words"
+    },
+    {
+      "input": [
+        "tea",
+        "teas"
+      ],
+      "expected": false,
+      "description": "extra letter"
+    },
+    {
+      "input": [
+        "Dormitory",
+        "Dirty room"
+      ],
+      "expected": true,
+      "description": "with a space"
+    },
+    {
+      "input": [
+        "aab",
+        "abb"
+      ],
+      "expected": false,
+      "description": "same letters, different counts"
+    }
+  ],
+  "solutionCode": "def is_anagram(a: str, b: str) -> bool:\n    clean_a = a.replace(\" \", \"\").lower()\n    clean_b = b.replace(\" \", \"\").lower()\n    return sorted(clean_a) == sorted(clean_b)",
+  "hints": [
+    "Remove spaces and lower-case both texts.",
+    "`sorted(\"tea\")` gives a list of letters in order; compare the two lists."
+  ],
+  "explanation": "Sorting the letters puts both texts in the same order if and only if they have the same letters with the same counts."
+}

@@ -1,0 +1,51 @@
+{
+  "id": "python-c2-x-collatz",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "while",
+    "if/else"
+  ],
+  "title": "Collatz Steps",
+  "whyMatters": "A while loop with a rule that changes the value each lap, until a stop value, is the general shape of simulations.",
+  "prompt": "Start from n. If it is even, halve it; if it is odd, make it `3n + 1`. Write `collatz_steps(n)` that returns how many steps it takes to reach 1.\n\nExample: `collatz_steps(6)` → `8` (6, 3, 10, 5, 16, 8, 4, 2, 1).",
+  "functionSignature": "def collatz_steps(n: int) -> int:",
+  "starterCode": "def collatz_steps(n: int) -> int:\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        6
+      ],
+      "expected": 8,
+      "description": "six"
+    },
+    {
+      "input": [
+        1
+      ],
+      "expected": 0,
+      "description": "already one"
+    },
+    {
+      "input": [
+        7
+      ],
+      "expected": 16,
+      "description": "seven"
+    },
+    {
+      "input": [
+        27
+      ],
+      "expected": 111,
+      "description": "a long one"
+    }
+  ],
+  "solutionCode": "def collatz_steps(n: int) -> int:\n    steps = 0\n    while n != 1:\n        if n % 2 == 0:\n            n //= 2\n        else:\n            n = 3 * n + 1\n        steps += 1\n    return steps",
+  "hints": [
+    "Loop `while n != 1`.",
+    "Use `//` for halving so n stays a whole number."
+  ],
+  "explanation": "Each lap applies one rule and counts a step; the loop ends exactly when n reaches 1."
+}

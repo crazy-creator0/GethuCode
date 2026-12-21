@@ -1,0 +1,64 @@
+{
+  "id": "python-c2-x-pyramid",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "range",
+    "string repetition",
+    "patterns"
+  ],
+  "title": "Pyramid Lines",
+  "whyMatters": "Working out how two numbers change with the row is the core skill behind every pattern and layout.",
+  "prompt": "Write `pyramid(h)` that returns the lines of a centred star pyramid of height h as a list of strings. Row r (from 0) has `h - r - 1` spaces then `2r + 1` stars (no spaces after).\n\nExample: `pyramid(3)` → `[\"  *\", \" ***\", \"*****\"]`.",
+  "functionSignature": "def pyramid(h: int) -> list:",
+  "starterCode": "def pyramid(h: int) -> list:\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        3
+      ],
+      "expected": [
+        "  *",
+        " ***",
+        "*****"
+      ],
+      "description": "height three"
+    },
+    {
+      "input": [
+        1
+      ],
+      "expected": [
+        "*"
+      ],
+      "description": "one star"
+    },
+    {
+      "input": [
+        0
+      ],
+      "expected": [],
+      "description": "nothing"
+    },
+    {
+      "input": [
+        5
+      ],
+      "expected": [
+        "    *",
+        "   ***",
+        "  *****",
+        " *******",
+        "*********"
+      ],
+      "description": "height five"
+    }
+  ],
+  "solutionCode": "def pyramid(h: int) -> list:\n    lines = []\n    for r in range(h):\n        lines.append(\" \" * (h - r - 1) + \"*\" * (2 * r + 1))\n    return lines",
+  "hints": [
+    "Make a table of row, spaces, stars first.",
+    "Spaces: `h - r - 1`. Stars: `2 * r + 1`."
+  ],
+  "explanation": "Writing the spaces and stars as formulas of the row number turns the picture into one loop."
+}

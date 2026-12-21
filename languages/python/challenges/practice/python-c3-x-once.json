@@ -1,0 +1,77 @@
+{
+  "id": "python-c3-x-once",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "sets",
+    "difference",
+    "dicts"
+  ],
+  "title": "Who Came Once",
+  "whyMatters": "Comparing two groups both ways (only in A, only in B) is what sync and diff tools do.",
+  "prompt": "Write `only_once(mon, tue)` that returns `{\"only_mon\": [...], \"only_tue\": [...]}` with sorted lists of names that came on just that day.\n\nExample: `only_once([\"Ravi\", \"Meena\"], [\"Meena\", \"Arun\"])` → `{\"only_mon\": [\"Ravi\"], \"only_tue\": [\"Arun\"]}`.",
+  "functionSignature": "def only_once(mon: list, tue: list) -> dict:",
+  "starterCode": "def only_once(mon: list, tue: list) -> dict:\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          "Ravi",
+          "Meena"
+        ],
+        [
+          "Meena",
+          "Arun"
+        ]
+      ],
+      "expected": {
+        "only_mon": [
+          "Ravi"
+        ],
+        "only_tue": [
+          "Arun"
+        ]
+      },
+      "description": "one each"
+    },
+    {
+      "input": [
+        [
+          "x"
+        ],
+        [
+          "x"
+        ]
+      ],
+      "expected": {
+        "only_mon": [],
+        "only_tue": []
+      },
+      "description": "same people"
+    },
+    {
+      "input": [
+        [],
+        [
+          "y",
+          "z"
+        ]
+      ],
+      "expected": {
+        "only_mon": [],
+        "only_tue": [
+          "y",
+          "z"
+        ]
+      },
+      "description": "nobody on Monday"
+    }
+  ],
+  "solutionCode": "def only_once(mon: list, tue: list) -> dict:\n    a, b = set(mon), set(tue)\n    return {\"only_mon\": sorted(a - b), \"only_tue\": sorted(b - a)}",
+  "hints": [
+    "`a - b` is \"in a but not in b\".",
+    "Sort each result."
+  ],
+  "explanation": "Set difference answers \"in one but not the other\" directly, in both directions."
+}

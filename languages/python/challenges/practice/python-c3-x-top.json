@@ -1,0 +1,64 @@
+{
+  "id": "python-c3-x-top",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "dicts",
+    "counting",
+    "ties"
+  ],
+  "title": "Top Seller",
+  "whyMatters": "Picking the top item with a clear tie rule is what every leaderboard has to do.",
+  "prompt": "Write `top_seller(orders)` that returns the item ordered most often. If items tie, return the one that comes first in **A to Z** order. Return `None` for no orders.\n\nExample: `top_seller([\"vada\", \"tea\", \"vada\", \"tea\", \"bun\"])` → `\"tea\"`.",
+  "functionSignature": "def top_seller(orders: list):",
+  "starterCode": "def top_seller(orders: list):\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          "vada",
+          "tea",
+          "vada",
+          "tea",
+          "bun"
+        ]
+      ],
+      "expected": "tea",
+      "description": "tie: A to Z"
+    },
+    {
+      "input": [
+        [
+          "bun"
+        ]
+      ],
+      "expected": "bun",
+      "description": "one order"
+    },
+    {
+      "input": [
+        []
+      ],
+      "expected": null,
+      "description": "none"
+    },
+    {
+      "input": [
+        [
+          "x",
+          "y",
+          "y"
+        ]
+      ],
+      "expected": "y",
+      "description": "clear winner"
+    }
+  ],
+  "solutionCode": "def top_seller(orders: list):\n    if not orders:\n        return None\n    count = {}\n    for o in orders:\n        count[o] = count.get(o, 0) + 1\n    return min(count, key=lambda k: (-count[k], k))",
+  "hints": [
+    "Count first.",
+    "Sort or pick by `(-count, name)` so bigger counts win and ties go A to Z."
+  ],
+  "explanation": "A key of `(-count, name)` ranks by count (highest first) and breaks ties alphabetically."
+}

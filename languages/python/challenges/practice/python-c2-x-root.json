@@ -1,0 +1,51 @@
+{
+  "id": "python-c2-x-root",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "nested loops",
+    "while"
+  ],
+  "title": "Digital Root",
+  "whyMatters": "Repeating a process until a condition holds is a loop around a loop.",
+  "prompt": "Write `digital_root(n)` that keeps adding the digits of n until only one digit is left.\n\nExample: `digital_root(9875)` → 9+8+7+5 = 29 → 2+9 = 11 → 1+1 = `2`.",
+  "functionSignature": "def digital_root(n: int) -> int:",
+  "starterCode": "def digital_root(n: int) -> int:\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        9875
+      ],
+      "expected": 2,
+      "description": "three rounds"
+    },
+    {
+      "input": [
+        7
+      ],
+      "expected": 7,
+      "description": "already one digit"
+    },
+    {
+      "input": [
+        0
+      ],
+      "expected": 0,
+      "description": "zero"
+    },
+    {
+      "input": [
+        99999
+      ],
+      "expected": 9,
+      "description": "many nines"
+    }
+  ],
+  "solutionCode": "def digital_root(n: int) -> int:\n    while n >= 10:\n        total = 0\n        while n > 0:\n            total += n % 10\n            n //= 10\n        n = total\n    return n",
+  "hints": [
+    "Outer loop: `while n >= 10`.",
+    "Inner loop: the Sum of Digits pattern, then put the total back into n."
+  ],
+  "explanation": "The inner loop adds one round of digits, and the outer loop repeats rounds until a single digit remains."
+}

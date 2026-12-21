@@ -1,0 +1,96 @@
+{
+  "id": "python-c3-x-rotate",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "lists",
+    "slicing",
+    "modulo"
+  ],
+  "title": "Rotate Right",
+  "whyMatters": "Rotation shows up in round-robin schedules, circular buffers and image processing.",
+  "prompt": "Write `rotate(nums, k)` that moves the last `k` items to the front. `k` can be bigger than the list length.\n\nExample: `rotate([1, 2, 3, 4, 5], 2)` → `[4, 5, 1, 2, 3]`.",
+  "functionSignature": "def rotate(nums: list, k: int) -> list:",
+  "starterCode": "def rotate(nums: list, k: int) -> list:\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        2
+      ],
+      "expected": [
+        4,
+        5,
+        1,
+        2,
+        3
+      ],
+      "description": "two places"
+    },
+    {
+      "input": [
+        [
+          1,
+          2,
+          3
+        ],
+        3
+      ],
+      "expected": [
+        1,
+        2,
+        3
+      ],
+      "description": "full turn"
+    },
+    {
+      "input": [
+        [
+          1,
+          2,
+          3
+        ],
+        4
+      ],
+      "expected": [
+        3,
+        1,
+        2
+      ],
+      "description": "more than the length"
+    },
+    {
+      "input": [
+        [],
+        2
+      ],
+      "expected": [],
+      "description": "empty"
+    },
+    {
+      "input": [
+        [
+          9
+        ],
+        0
+      ],
+      "expected": [
+        9
+      ],
+      "description": "no rotation"
+    }
+  ],
+  "solutionCode": "def rotate(nums: list, k: int) -> list:\n    if not nums:\n        return []\n    k = k % len(nums)\n    return nums[-k:] + nums[:-k] if k else nums[:]",
+  "hints": [
+    "`k % len(nums)` removes full turns.",
+    "The answer is `nums[-k:] + nums[:-k]`; watch out for k == 0."
+  ],
+  "explanation": "Modulo removes whole turns, then two slices swap the end and the start. k == 0 is special because `nums[-0:]` is the whole list."
+}

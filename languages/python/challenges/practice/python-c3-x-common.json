@@ -1,0 +1,65 @@
+{
+  "id": "python-c3-x-common",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "sets",
+    "intersection",
+    "sorted"
+  ],
+  "title": "Common Customers",
+  "whyMatters": "Finding overlap between two groups (users in both lists) is a one-liner with sets.",
+  "prompt": "Write `common(day1, day2)` that returns a **sorted** list of names that appear in both lists, without repeats.\n\nExample: `common([\"Ravi\", \"Meena\", \"Ravi\"], [\"Meena\", \"Arun\", \"Ravi\"])` → `[\"Meena\", \"Ravi\"]`.",
+  "functionSignature": "def common(day1: list, day2: list) -> list:",
+  "starterCode": "def common(day1: list, day2: list) -> list:\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          "Ravi",
+          "Meena",
+          "Ravi"
+        ],
+        [
+          "Meena",
+          "Arun",
+          "Ravi"
+        ]
+      ],
+      "expected": [
+        "Meena",
+        "Ravi"
+      ],
+      "description": "two in common"
+    },
+    {
+      "input": [
+        [
+          "a"
+        ],
+        [
+          "b"
+        ]
+      ],
+      "expected": [],
+      "description": "none"
+    },
+    {
+      "input": [
+        [],
+        [
+          "x"
+        ]
+      ],
+      "expected": [],
+      "description": "empty day"
+    }
+  ],
+  "solutionCode": "def common(day1: list, day2: list) -> list:\n    return sorted(set(day1) & set(day2))",
+  "hints": [
+    "Turn both lists into sets.",
+    "`&` is \"in both\"; `sorted(...)` gives a list in order."
+  ],
+  "explanation": "Sets remove repeats and `&` keeps only shared names; sorting makes the answer predictable."
+}

@@ -1,0 +1,71 @@
+{
+  "id": "python-c3-x-minmax",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "tuples",
+    "loops",
+    "return"
+  ],
+  "title": "Min and Max Pair",
+  "whyMatters": "Returning two answers as a tuple is the everyday way Python functions report more than one result.",
+  "prompt": "Write `min_max(nums)` that returns a tuple `(smallest, biggest)` using one loop (no `min`/`max`). Return `None` for an empty list.\n\nExample: `min_max([4, 9, 1])` → `(1, 9)`.",
+  "functionSignature": "def min_max(nums: list):",
+  "starterCode": "def min_max(nums: list):\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          4,
+          9,
+          1
+        ]
+      ],
+      "expected": [
+        1,
+        9
+      ],
+      "description": "three"
+    },
+    {
+      "input": [
+        [
+          5
+        ]
+      ],
+      "expected": [
+        5,
+        5
+      ],
+      "description": "one"
+    },
+    {
+      "input": [
+        []
+      ],
+      "expected": null,
+      "description": "empty"
+    },
+    {
+      "input": [
+        [
+          -2,
+          -8,
+          -1
+        ]
+      ],
+      "expected": [
+        -8,
+        -1
+      ],
+      "description": "negatives"
+    }
+  ],
+  "solutionCode": "def min_max(nums: list):\n    if not nums:\n        return None\n    lo = hi = nums[0]\n    for x in nums:\n        if x < lo:\n            lo = x\n        if x > hi:\n            hi = x\n    return lo, hi",
+  "hints": [
+    "Start both from `nums[0]`.",
+    "`return lo, hi` makes a tuple."
+  ],
+  "explanation": "Starting from the first item keeps negatives correct, and `return lo, hi` packs both results into a tuple."
+}

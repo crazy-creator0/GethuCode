@@ -1,0 +1,52 @@
+{
+  "id": "python-c2-x-digits",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "while",
+    "%",
+    "//"
+  ],
+  "title": "Sum of Digits",
+  "whyMatters": "Taking a number apart with % and // is used in checksums like the ones on bank cards.",
+  "prompt": "Write `digit_sum(n)` that returns the sum of the digits of a non-negative whole number, using a `while` loop with `% 10` and `// 10` (no strings).\n\nExample: `digit_sum(1234)` → `10`.",
+  "functionSignature": "def digit_sum(n: int) -> int:",
+  "starterCode": "def digit_sum(n: int) -> int:\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        1234
+      ],
+      "expected": 10,
+      "description": "four digits"
+    },
+    {
+      "input": [
+        0
+      ],
+      "expected": 0,
+      "description": "zero"
+    },
+    {
+      "input": [
+        9
+      ],
+      "expected": 9,
+      "description": "one digit"
+    },
+    {
+      "input": [
+        1000001
+      ],
+      "expected": 2,
+      "description": "zeros in the middle"
+    }
+  ],
+  "solutionCode": "def digit_sum(n: int) -> int:\n    total = 0\n    while n > 0:\n        total += n % 10\n        n //= 10\n    return total",
+  "hints": [
+    "`n % 10` is the last digit.",
+    "`n //= 10` removes the last digit. Stop when n is 0."
+  ],
+  "explanation": "Each lap peels off the last digit with % and shortens the number with //, until nothing is left."
+}

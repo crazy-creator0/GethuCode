@@ -1,0 +1,59 @@
+{
+  "id": "python-c3-x-fresh",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "hard",
+  "concepts": [
+    "dicts",
+    "sliding window",
+    "two pointers"
+  ],
+  "title": "Longest Fresh Stretch",
+  "whyMatters": "Longest substring without repeats is a famous sliding-window interview problem.",
+  "prompt": "Write `longest_fresh(text)` that returns the length of the longest run of characters in which **no character repeats**.\n\nExample: `longest_fresh(\"teatime\")` → `5` (`\"eatim\"`).",
+  "functionSignature": "def longest_fresh(text: str) -> int:",
+  "starterCode": "def longest_fresh(text: str) -> int:\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        "teatime"
+      ],
+      "expected": 5,
+      "description": "example"
+    },
+    {
+      "input": [
+        "aaaa"
+      ],
+      "expected": 1,
+      "description": "all same"
+    },
+    {
+      "input": [
+        ""
+      ],
+      "expected": 0,
+      "description": "empty"
+    },
+    {
+      "input": [
+        "abcdef"
+      ],
+      "expected": 6,
+      "description": "all different"
+    },
+    {
+      "input": [
+        "abba"
+      ],
+      "expected": 2,
+      "description": "window jumps back carefully"
+    }
+  ],
+  "solutionCode": "def longest_fresh(text: str) -> int:\n    last = {}\n    start = 0\n    best = 0\n    for i, ch in enumerate(text):\n        if ch in last and last[ch] >= start:\n            start = last[ch] + 1\n        last[ch] = i\n        best = max(best, i - start + 1)\n    return best",
+  "hints": [
+    "Keep where each character was last seen, and where the current window starts.",
+    "When a character repeats inside the window, move the start just after its last position."
+  ],
+  "explanation": "The window only moves forward, and the dict tells exactly where to jump, so the whole scan is O(n)."
+}

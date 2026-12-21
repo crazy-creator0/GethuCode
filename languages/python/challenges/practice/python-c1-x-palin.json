@@ -1,0 +1,59 @@
+{
+  "id": "python-c1-x-palin",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "strings",
+    "isalnum",
+    "slicing"
+  ],
+  "title": "Palindrome Sign",
+  "whyMatters": "Normalising text before comparing it is how search, login and spell checkers avoid silly mismatches.",
+  "prompt": "Write `is_palindrome(text)` that returns `True` if the text reads the same forwards and backwards, **ignoring case, spaces and punctuation** (keep only letters and digits).\n\nExample: `is_palindrome(\"Madam, I'm Adam\")` → `True`.",
+  "functionSignature": "def is_palindrome(text: str) -> bool:",
+  "starterCode": "def is_palindrome(text: str) -> bool:\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        "Madam, I'm Adam"
+      ],
+      "expected": true,
+      "description": "punctuation and capitals"
+    },
+    {
+      "input": [
+        "chai"
+      ],
+      "expected": false,
+      "description": "not a palindrome"
+    },
+    {
+      "input": [
+        ""
+      ],
+      "expected": true,
+      "description": "empty counts as yes"
+    },
+    {
+      "input": [
+        "No lemon, no melon"
+      ],
+      "expected": true,
+      "description": "a classic"
+    },
+    {
+      "input": [
+        "12321"
+      ],
+      "expected": true,
+      "description": "digits"
+    }
+  ],
+  "solutionCode": "def is_palindrome(text: str) -> bool:\n    clean = \"\"\n    for ch in text.lower():\n        if ch.isalnum():\n            clean += ch\n    return clean == clean[::-1]",
+  "hints": [
+    "Build a clean string with only `ch.isalnum()` characters, lower-cased.",
+    "Compare it with `clean[::-1]`."
+  ],
+  "explanation": "Cleaning first means only the letters and digits are compared, then a reversed slice checks the mirror."
+}

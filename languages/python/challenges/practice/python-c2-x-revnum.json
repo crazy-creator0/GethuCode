@@ -1,0 +1,52 @@
+{
+  "id": "python-c2-x-revnum",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "while",
+    "%",
+    "//"
+  ],
+  "title": "Reverse the Number",
+  "whyMatters": "Building a number digit by digit is the same trick computers use to read typed numbers.",
+  "prompt": "Write `reverse_number(n)` that returns the digits of a non-negative whole number in reverse order, as a number, using a `while` loop.\n\nExample: `reverse_number(1230)` → `321`.",
+  "functionSignature": "def reverse_number(n: int) -> int:",
+  "starterCode": "def reverse_number(n: int) -> int:\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        1230
+      ],
+      "expected": 321,
+      "description": "trailing zero vanishes"
+    },
+    {
+      "input": [
+        5
+      ],
+      "expected": 5,
+      "description": "one digit"
+    },
+    {
+      "input": [
+        0
+      ],
+      "expected": 0,
+      "description": "zero"
+    },
+    {
+      "input": [
+        12345
+      ],
+      "expected": 54321,
+      "description": "five digits"
+    }
+  ],
+  "solutionCode": "def reverse_number(n: int) -> int:\n    result = 0\n    while n > 0:\n        result = result * 10 + n % 10\n        n //= 10\n    return result",
+  "hints": [
+    "Take the last digit with `% 10`.",
+    "`result = result * 10 + digit` pushes the digit onto the end."
+  ],
+  "explanation": "Each lap moves one digit from the end of n to the end of result, which reverses the order."
+}

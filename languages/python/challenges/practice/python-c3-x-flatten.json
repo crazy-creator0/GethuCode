@@ -1,0 +1,86 @@
+{
+  "id": "python-c3-x-flatten",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "lists",
+    "extend",
+    "nested loops"
+  ],
+  "title": "Flatten One Level",
+  "whyMatters": "Merging lists of lists (rows from many files, pages of results) into one list is a daily data task.",
+  "prompt": "Write `flatten(groups)` that turns a list of lists into one list, keeping the order.\n\nExample: `flatten([[1, 2], [3], [], [4, 5]])` → `[1, 2, 3, 4, 5]`.",
+  "functionSignature": "def flatten(groups: list) -> list:",
+  "starterCode": "def flatten(groups: list) -> list:\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          [
+            1,
+            2
+          ],
+          [
+            3
+          ],
+          [],
+          [
+            4,
+            5
+          ]
+        ]
+      ],
+      "expected": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "description": "mixed sizes"
+    },
+    {
+      "input": [
+        []
+      ],
+      "expected": [],
+      "description": "no groups"
+    },
+    {
+      "input": [
+        [
+          [],
+          []
+        ]
+      ],
+      "expected": [],
+      "description": "empty groups"
+    },
+    {
+      "input": [
+        [
+          [
+            "tea"
+          ],
+          [
+            "vada",
+            "bun"
+          ]
+        ]
+      ],
+      "expected": [
+        "tea",
+        "vada",
+        "bun"
+      ],
+      "description": "strings"
+    }
+  ],
+  "solutionCode": "def flatten(groups: list) -> list:\n    out = []\n    for g in groups:\n        out.extend(g)\n    return out",
+  "hints": [
+    "Loop over the groups.",
+    "`out.extend(g)` adds all items of one group."
+  ],
+  "explanation": "`extend` adds every item of a list, while `append` would add the list itself as one item."
+}

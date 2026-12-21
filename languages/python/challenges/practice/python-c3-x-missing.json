@@ -1,0 +1,69 @@
+{
+  "id": "python-c3-x-missing",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "lists",
+    "sum",
+    "maths"
+  ],
+  "title": "Find the Missing Token",
+  "whyMatters": "Spotting a gap with a formula instead of a search is a classic way to make code faster.",
+  "prompt": "Tokens 1 to n were given out, but one is missing from `tokens` (in any order). Write `missing_token(tokens, n)` that returns the missing number. Use a sum formula, not a search.\n\nExample: `missing_token([3, 1, 5, 2], 5)` → `4`.",
+  "functionSignature": "def missing_token(tokens: list, n: int) -> int:",
+  "starterCode": "def missing_token(tokens: list, n: int) -> int:\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          3,
+          1,
+          5,
+          2
+        ],
+        5
+      ],
+      "expected": 4,
+      "description": "middle missing"
+    },
+    {
+      "input": [
+        [],
+        1
+      ],
+      "expected": 1,
+      "description": "only token missing"
+    },
+    {
+      "input": [
+        [
+          1,
+          2,
+          3
+        ],
+        4
+      ],
+      "expected": 4,
+      "description": "last missing"
+    },
+    {
+      "input": [
+        [
+          2,
+          3,
+          4
+        ],
+        4
+      ],
+      "expected": 1,
+      "description": "first missing"
+    }
+  ],
+  "solutionCode": "def missing_token(tokens: list, n: int) -> int:\n    return n * (n + 1) // 2 - sum(tokens)",
+  "hints": [
+    "1 + 2 + ... + n = `n * (n + 1) // 2`.",
+    "Subtract what you have."
+  ],
+  "explanation": "The full total minus the actual total is exactly the missing token, in O(n) with no nested search."
+}

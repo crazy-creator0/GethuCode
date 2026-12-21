@@ -1,0 +1,69 @@
+{
+  "id": "python-c3-x-bylen",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "dicts",
+    "grouping",
+    "setdefault"
+  ],
+  "title": "Group by Length",
+  "whyMatters": "Grouping by a computed key (length, first letter, month) is the general form of GROUP BY.",
+  "prompt": "Write `group_by_length(words)` that returns a dict from each word length to the list of words with that length, in their original order.\n\nExample: `group_by_length([\"tea\", \"bun\", \"coffee\"])` → `{3: [\"tea\", \"bun\"], 6: [\"coffee\"]}`.",
+  "functionSignature": "def group_by_length(words: list) -> dict:",
+  "starterCode": "def group_by_length(words: list) -> dict:\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          "tea",
+          "bun",
+          "coffee"
+        ]
+      ],
+      "expected": {
+        "3": [
+          "tea",
+          "bun"
+        ],
+        "6": [
+          "coffee"
+        ]
+      },
+      "description": "two groups"
+    },
+    {
+      "input": [
+        []
+      ],
+      "expected": {},
+      "description": "empty"
+    },
+    {
+      "input": [
+        [
+          "a",
+          "bb",
+          "c"
+        ]
+      ],
+      "expected": {
+        "1": [
+          "a",
+          "c"
+        ],
+        "2": [
+          "bb"
+        ]
+      },
+      "description": "mixed"
+    }
+  ],
+  "solutionCode": "def group_by_length(words: list) -> dict:\n    groups = {}\n    for w in words:\n        groups.setdefault(len(w), []).append(w)\n    return groups",
+  "hints": [
+    "The key is `len(w)`.",
+    "`groups.setdefault(key, []).append(w)`."
+  ],
+  "explanation": "The grouping pattern works for any key you can compute from the item."
+}

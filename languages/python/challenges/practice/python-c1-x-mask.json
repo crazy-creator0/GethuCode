@@ -1,0 +1,52 @@
+{
+  "id": "python-c1-x-mask",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "strings",
+    "slicing",
+    "repetition"
+  ],
+  "title": "Mask the Phone Number",
+  "whyMatters": "Apps hide card numbers and phone numbers this way on every receipt and screen.",
+  "prompt": "Write `mask(phone)` that replaces every character except the **last 4** with `*`. If the text has 4 characters or fewer, return it unchanged.\n\nExample: `mask(\"9876543210\")` → `\"******3210\"`.",
+  "functionSignature": "def mask(phone: str) -> str:",
+  "starterCode": "def mask(phone: str) -> str:\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        "9876543210"
+      ],
+      "expected": "******3210",
+      "description": "ten digits"
+    },
+    {
+      "input": [
+        "1234"
+      ],
+      "expected": "1234",
+      "description": "exactly four"
+    },
+    {
+      "input": [
+        "12"
+      ],
+      "expected": "12",
+      "description": "short"
+    },
+    {
+      "input": [
+        "044-2345"
+      ],
+      "expected": "****2345",
+      "description": "with a dash"
+    }
+  ],
+  "solutionCode": "def mask(phone: str) -> str:\n    if len(phone) <= 4:\n        return phone\n    return \"*\" * (len(phone) - 4) + phone[-4:]",
+  "hints": [
+    "`phone[-4:]` is the last four characters.",
+    "`\"*\" * n` repeats a star n times."
+  ],
+  "explanation": "Negative slicing grabs the end of the string, and string repetition builds the stars, so no loop is needed."
+}

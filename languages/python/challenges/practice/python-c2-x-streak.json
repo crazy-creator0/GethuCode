@@ -1,0 +1,81 @@
+{
+  "id": "python-c2-x-streak",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "hard",
+  "concepts": [
+    "loops",
+    "tracking runs"
+  ],
+  "title": "Longest Streak",
+  "whyMatters": "Longest streaks (days in a row, wins in a row) are tracked with a running counter that resets.",
+  "prompt": "Write `longest_streak(items)` that returns the length of the longest run of **equal neighbouring** items.\n\nExample: `longest_streak([\"tea\", \"tea\", \"vada\", \"tea\", \"tea\", \"tea\"])` → `3`. Empty list → `0`.",
+  "functionSignature": "def longest_streak(items: list) -> int:",
+  "starterCode": "def longest_streak(items: list) -> int:\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          "tea",
+          "tea",
+          "vada",
+          "tea",
+          "tea",
+          "tea"
+        ]
+      ],
+      "expected": 3,
+      "description": "run at the end"
+    },
+    {
+      "input": [
+        []
+      ],
+      "expected": 0,
+      "description": "empty"
+    },
+    {
+      "input": [
+        [
+          1,
+          2,
+          3
+        ]
+      ],
+      "expected": 1,
+      "description": "no repeats"
+    },
+    {
+      "input": [
+        [
+          7,
+          7,
+          7,
+          7
+        ]
+      ],
+      "expected": 4,
+      "description": "all the same"
+    },
+    {
+      "input": [
+        [
+          0,
+          0,
+          1,
+          1,
+          1,
+          0
+        ]
+      ],
+      "expected": 3,
+      "description": "run in the middle"
+    }
+  ],
+  "solutionCode": "def longest_streak(items: list) -> int:\n    best = 0\n    run = 0\n    prev = object()\n    for x in items:\n        if x == prev:\n            run += 1\n        else:\n            run = 1\n        prev = x\n        if run > best:\n            best = run\n    return best",
+  "hints": [
+    "Keep the current run length and the best so far.",
+    "Same as the previous item → run + 1, otherwise run = 1. Update best every lap."
+  ],
+  "explanation": "A running counter grows while neighbours match and resets on a change; the best value seen is the answer."
+}

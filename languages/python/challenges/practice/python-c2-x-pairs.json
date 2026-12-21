@@ -1,0 +1,79 @@
+{
+  "id": "python-c2-x-pairs",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "nested loops",
+    "range"
+  ],
+  "title": "Pair Sum Count",
+  "whyMatters": "Checking every pair is the brute-force start of many problems, and shows why nested loops are O(n²).",
+  "prompt": "Write `pair_count(nums, target)` that returns how many pairs of **different positions** `i < j` have `nums[i] + nums[j] == target`.\n\nExample: `pair_count([1, 2, 3, 4], 5)` → `2` (1+4 and 2+3).",
+  "functionSignature": "def pair_count(nums: list, target: int) -> int:",
+  "starterCode": "def pair_count(nums: list, target: int) -> int:\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          1,
+          2,
+          3,
+          4
+        ],
+        5
+      ],
+      "expected": 2,
+      "description": "two pairs"
+    },
+    {
+      "input": [
+        [
+          2,
+          2,
+          2
+        ],
+        4
+      ],
+      "expected": 3,
+      "description": "repeated values"
+    },
+    {
+      "input": [
+        [],
+        3
+      ],
+      "expected": 0,
+      "description": "empty"
+    },
+    {
+      "input": [
+        [
+          5
+        ],
+        10
+      ],
+      "expected": 0,
+      "description": "one item cannot pair with itself"
+    },
+    {
+      "input": [
+        [
+          1,
+          -1,
+          0,
+          0
+        ],
+        0
+      ],
+      "expected": 2,
+      "description": "zeros and negatives"
+    }
+  ],
+  "solutionCode": "def pair_count(nums: list, target: int) -> int:\n    count = 0\n    for i in range(len(nums)):\n        for j in range(i + 1, len(nums)):\n            if nums[i] + nums[j] == target:\n                count += 1\n    return count",
+  "hints": [
+    "Inner loop starts at `i + 1` so each pair is counted once.",
+    "Count when the two values add up to target."
+  ],
+  "explanation": "Starting the inner loop at i + 1 visits every pair exactly once and never pairs an item with itself."
+}

@@ -1,0 +1,97 @@
+{
+  "id": "python-c3-x-merge",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "lists",
+    "two pointers",
+    "while"
+  ],
+  "title": "Merge Two Sorted",
+  "whyMatters": "Merging two sorted lists is the key step of merge sort and of combining sorted data feeds.",
+  "prompt": "Write `merge_sorted(a, b)` that merges two already sorted lists into one sorted list, walking both with two positions (no `sorted()`).\n\nExample: `merge_sorted([1, 4, 9], [2, 3, 10])` → `[1, 2, 3, 4, 9, 10]`.",
+  "functionSignature": "def merge_sorted(a: list, b: list) -> list:",
+  "starterCode": "def merge_sorted(a: list, b: list) -> list:\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          1,
+          4,
+          9
+        ],
+        [
+          2,
+          3,
+          10
+        ]
+      ],
+      "expected": [
+        1,
+        2,
+        3,
+        4,
+        9,
+        10
+      ],
+      "description": "interleaved"
+    },
+    {
+      "input": [
+        [],
+        [
+          1,
+          2
+        ]
+      ],
+      "expected": [
+        1,
+        2
+      ],
+      "description": "one empty"
+    },
+    {
+      "input": [
+        [
+          1,
+          1
+        ],
+        [
+          1
+        ]
+      ],
+      "expected": [
+        1,
+        1,
+        1
+      ],
+      "description": "equal values"
+    },
+    {
+      "input": [
+        [
+          5,
+          6
+        ],
+        [
+          1,
+          2
+        ]
+      ],
+      "expected": [
+        1,
+        2,
+        5,
+        6
+      ],
+      "description": "one after the other"
+    }
+  ],
+  "solutionCode": "def merge_sorted(a: list, b: list) -> list:\n    i = j = 0\n    out = []\n    while i < len(a) and j < len(b):\n        if a[i] <= b[j]:\n            out.append(a[i])\n            i += 1\n        else:\n            out.append(b[j])\n            j += 1\n    return out + a[i:] + b[j:]",
+  "hints": [
+    "Keep a position i in a and j in b; take the smaller of `a[i]` and `b[j]`.",
+    "When one list runs out, add the rest of the other."
+  ],
+  "explanation": "Each step takes the smaller front item, so the output stays sorted; leftovers are already sorted and go at the end."
+}

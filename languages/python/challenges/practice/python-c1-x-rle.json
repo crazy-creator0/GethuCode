@@ -1,0 +1,59 @@
+{
+  "id": "python-c1-x-rle",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "strings",
+    "loops",
+    "counting runs"
+  ],
+  "title": "Run-Length Code",
+  "whyMatters": "Run-length encoding is a real compression method used in images and fax machines.",
+  "prompt": "Write `encode(text)` that replaces each run of the same letter with the letter and the run length.\n\nExample: `encode(\"aaabcc\")` → `\"a3b1c2\"`. Empty text gives `\"\"`.",
+  "functionSignature": "def encode(text: str) -> str:",
+  "starterCode": "def encode(text: str) -> str:\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        "aaabcc"
+      ],
+      "expected": "a3b1c2",
+      "description": "three runs"
+    },
+    {
+      "input": [
+        "abc"
+      ],
+      "expected": "a1b1c1",
+      "description": "all single"
+    },
+    {
+      "input": [
+        ""
+      ],
+      "expected": "",
+      "description": "empty"
+    },
+    {
+      "input": [
+        "zzzzzz"
+      ],
+      "expected": "z6",
+      "description": "one long run"
+    },
+    {
+      "input": [
+        "aabaa"
+      ],
+      "expected": "a2b1a2",
+      "description": "same letter in two runs"
+    }
+  ],
+  "solutionCode": "def encode(text: str) -> str:\n    if not text:\n        return \"\"\n    out = \"\"\n    current = text[0]\n    run = 0\n    for ch in text:\n        if ch == current:\n            run += 1\n        else:\n            out += current + str(run)\n            current = ch\n            run = 1\n    return out + current + str(run)",
+  "hints": [
+    "Remember the current letter and how long its run is.",
+    "When the letter changes, write the old run out. Do not forget the last run after the loop."
+  ],
+  "explanation": "The loop tracks the current run; a change of letter closes the run, and the final run is added after the loop ends."
+}

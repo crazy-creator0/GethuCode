@@ -1,0 +1,80 @@
+{
+  "id": "python-c3-x-path",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "nested dicts",
+    "split",
+    "loops"
+  ],
+  "title": "Nested Lookup",
+  "whyMatters": "Reading deep values safely from JSON (like `user.address.city`) is everyday API work.",
+  "prompt": "Write `get_path(data, path, default)` that follows a dotted path through nested dicts and returns the value, or `default` if any step is missing or not a dict.\n\nExample: with `data = {\"shop\": {\"owner\": {\"name\": \"Kavi\"}}}`, `get_path(data, \"shop.owner.name\", None)` → `\"Kavi\"`.",
+  "functionSignature": "def get_path(data: dict, path: str, default):",
+  "starterCode": "def get_path(data: dict, path: str, default):\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        {
+          "shop": {
+            "owner": {
+              "name": "Kavi"
+            }
+          }
+        },
+        "shop.owner.name",
+        null
+      ],
+      "expected": "Kavi",
+      "description": "deep value"
+    },
+    {
+      "input": [
+        {
+          "shop": {}
+        },
+        "shop.owner.name",
+        "unknown"
+      ],
+      "expected": "unknown",
+      "description": "missing step"
+    },
+    {
+      "input": [
+        {
+          "a": 5
+        },
+        "a.b",
+        0
+      ],
+      "expected": 0,
+      "description": "not a dict on the way"
+    },
+    {
+      "input": [
+        {
+          "a": {
+            "b": [
+              1,
+              2
+            ]
+          }
+        },
+        "a.b",
+        null
+      ],
+      "expected": [
+        1,
+        2
+      ],
+      "description": "value is a list"
+    }
+  ],
+  "solutionCode": "def get_path(data: dict, path: str, default):\n    current = data\n    for key in path.split(\".\"):\n        if isinstance(current, dict) and key in current:\n            current = current[key]\n        else:\n            return default\n    return current",
+  "hints": [
+    "Split the path on dots and walk one key at a time.",
+    "Before each step check `isinstance(current, dict) and key in current`."
+  ],
+  "explanation": "Walking one key at a time and checking before each step never raises KeyError, however broken the data is."
+}

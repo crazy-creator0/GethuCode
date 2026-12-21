@@ -1,0 +1,76 @@
+{
+  "id": "python-c2-x-teabuzz",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "for",
+    "if/elif",
+    "%"
+  ],
+  "title": "Tea Buzz",
+  "whyMatters": "Loop + rules is the shape of every report generator: label each row by the rules it matches.",
+  "prompt": "Write `tea_buzz(n)` that returns a list for the numbers 1 to n: `\"Tea\"` for multiples of 3, `\"Buzz\"` for multiples of 5, `\"TeaBuzz\"` for multiples of both, otherwise the number itself (as an int).\n\nExample: `tea_buzz(5)` → `[1, 2, \"Tea\", 4, \"Buzz\"]`.",
+  "functionSignature": "def tea_buzz(n: int) -> list:",
+  "starterCode": "def tea_buzz(n: int) -> list:\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        5
+      ],
+      "expected": [
+        1,
+        2,
+        "Tea",
+        4,
+        "Buzz"
+      ],
+      "description": "first five"
+    },
+    {
+      "input": [
+        15
+      ],
+      "expected": [
+        1,
+        2,
+        "Tea",
+        4,
+        "Buzz",
+        "Tea",
+        7,
+        8,
+        "Tea",
+        "Buzz",
+        11,
+        "Tea",
+        13,
+        14,
+        "TeaBuzz"
+      ],
+      "description": "up to fifteen"
+    },
+    {
+      "input": [
+        0
+      ],
+      "expected": [],
+      "description": "none"
+    },
+    {
+      "input": [
+        1
+      ],
+      "expected": [
+        1
+      ],
+      "description": "just one"
+    }
+  ],
+  "solutionCode": "def tea_buzz(n: int) -> list:\n    out = []\n    for i in range(1, n + 1):\n        if i % 15 == 0:\n            out.append(\"TeaBuzz\")\n        elif i % 3 == 0:\n            out.append(\"Tea\")\n        elif i % 5 == 0:\n            out.append(\"Buzz\")\n        else:\n            out.append(i)\n    return out",
+  "hints": [
+    "Check the \"both\" case (15) first.",
+    "Append a string or the number to the list."
+  ],
+  "explanation": "Testing the most specific rule first stops 15 from being caught by the 3 rule."
+}

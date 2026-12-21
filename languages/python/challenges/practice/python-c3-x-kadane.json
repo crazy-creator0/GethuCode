@@ -1,0 +1,77 @@
+{
+  "id": "python-c3-x-kadane",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "hard",
+  "concepts": [
+    "lists",
+    "running sum",
+    "dynamic programming"
+  ],
+  "title": "Best Sales Stretch",
+  "whyMatters": "Maximum subarray sum (Kadane's algorithm) is a famous interview problem and finds the best period in profit data.",
+  "prompt": "Daily profits can be negative. Write `best_stretch(profits)` that returns the biggest total of any run of **one or more consecutive** days. Return `0` for an empty list.\n\nExample: `best_stretch([-2, 3, -1, 4, -5])` → `6` (3 - 1 + 4).",
+  "functionSignature": "def best_stretch(profits: list) -> int:",
+  "starterCode": "def best_stretch(profits: list) -> int:\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          -2,
+          3,
+          -1,
+          4,
+          -5
+        ]
+      ],
+      "expected": 6,
+      "description": "middle stretch"
+    },
+    {
+      "input": [
+        []
+      ],
+      "expected": 0,
+      "description": "empty"
+    },
+    {
+      "input": [
+        [
+          -3,
+          -1,
+          -2
+        ]
+      ],
+      "expected": -1,
+      "description": "all losses: the least bad day"
+    },
+    {
+      "input": [
+        [
+          2,
+          2,
+          2
+        ]
+      ],
+      "expected": 6,
+      "description": "all gains"
+    },
+    {
+      "input": [
+        [
+          5,
+          -10,
+          6
+        ]
+      ],
+      "expected": 6,
+      "description": "restart after a big loss"
+    }
+  ],
+  "solutionCode": "def best_stretch(profits: list) -> int:\n    if not profits:\n        return 0\n    best = current = profits[0]\n    for p in profits[1:]:\n        current = max(p, current + p)\n        best = max(best, current)\n    return best",
+  "hints": [
+    "At each day, either continue the current stretch or start fresh: `max(p, current + p)`.",
+    "Keep the best total seen anywhere."
+  ],
+  "explanation": "Kadane's rule: a stretch worth less than the day itself is dropped. One pass gives O(n) instead of checking every stretch."
+}

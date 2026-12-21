@@ -1,0 +1,74 @@
+{
+  "id": "python-c1-x-atoi",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "hard",
+  "concepts": [
+    "strings",
+    "ord",
+    "loops",
+    "validation"
+  ],
+  "title": "Text to Number",
+  "whyMatters": "Writing int() yourself shows how computers turn typed characters into numbers.",
+  "prompt": "Write `to_number(text)` that turns text like `\"42\"`, `\"-17\"` or `\"  +8 \"` into an int **without using `int()`**. Allow spaces at the ends and one optional `+` or `-` sign. If anything else is wrong, return `None`.\n\nExamples: `\"-17\"` → `-17`, `\"4x\"` → `None`, `\"\"` → `None`.",
+  "functionSignature": "def to_number(text: str):",
+  "starterCode": "def to_number(text: str):\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        "42"
+      ],
+      "expected": 42,
+      "description": "plain"
+    },
+    {
+      "input": [
+        "-17"
+      ],
+      "expected": -17,
+      "description": "negative"
+    },
+    {
+      "input": [
+        "  +8 "
+      ],
+      "expected": 8,
+      "description": "spaces and plus"
+    },
+    {
+      "input": [
+        "4x"
+      ],
+      "expected": null,
+      "description": "bad character"
+    },
+    {
+      "input": [
+        ""
+      ],
+      "expected": null,
+      "description": "empty"
+    },
+    {
+      "input": [
+        "-"
+      ],
+      "expected": null,
+      "description": "only a sign"
+    },
+    {
+      "input": [
+        "007"
+      ],
+      "expected": 7,
+      "description": "leading zeros"
+    }
+  ],
+  "solutionCode": "def to_number(text: str):\n    text = text.strip()\n    sign = 1\n    if text[:1] in (\"+\", \"-\"):\n        if text[0] == \"-\":\n            sign = -1\n        text = text[1:]\n    if not text:\n        return None\n    value = 0\n    for ch in text:\n        if not (\"0\" <= ch <= \"9\"):\n            return None\n        value = value * 10 + (ord(ch) - ord(\"0\"))\n    return sign * value",
+  "hints": [
+    "`ord(ch) - ord(\"0\")` turns \"7\" into 7.",
+    "Each new digit: `value = value * 10 + digit`."
+  ],
+  "explanation": "Reading left to right, each digit shifts the value one place (×10) and adds itself; the sign is handled separately and anything unexpected returns None."
+}

@@ -1,0 +1,83 @@
+{
+  "id": "python-c1-x-prefix",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "hard",
+  "concepts": [
+    "strings",
+    "nested loops",
+    "slicing"
+  ],
+  "title": "Common Prefix",
+  "whyMatters": "Longest common prefix is used by autocomplete and file explorers, and is a favourite interview question.",
+  "prompt": "Write `common_prefix(words)` that returns the longest text that **every** word starts with. Return `\"\"` for an empty list or when there is nothing in common.\n\nExample: `common_prefix([\"teacup\", \"teapot\", \"tealight\"])` → `\"tea\"`.",
+  "functionSignature": "def common_prefix(words: list) -> str:",
+  "starterCode": "def common_prefix(words: list) -> str:\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          "teacup",
+          "teapot",
+          "tealight"
+        ]
+      ],
+      "expected": "tea",
+      "description": "three words"
+    },
+    {
+      "input": [
+        [
+          "chai",
+          "coffee"
+        ]
+      ],
+      "expected": "c",
+      "description": "one letter"
+    },
+    {
+      "input": [
+        [
+          "tea",
+          "milk"
+        ]
+      ],
+      "expected": "",
+      "description": "nothing"
+    },
+    {
+      "input": [
+        []
+      ],
+      "expected": "",
+      "description": "empty list"
+    },
+    {
+      "input": [
+        [
+          "same",
+          "same"
+        ]
+      ],
+      "expected": "same",
+      "description": "identical"
+    },
+    {
+      "input": [
+        [
+          "ab",
+          "a",
+          "abc"
+        ]
+      ],
+      "expected": "a",
+      "description": "a short word"
+    }
+  ],
+  "solutionCode": "def common_prefix(words: list) -> str:\n    if not words:\n        return \"\"\n    prefix = words[0]\n    for w in words[1:]:\n        while not w.startswith(prefix):\n            prefix = prefix[:-1]\n    return prefix",
+  "hints": [
+    "Start with the first word as the prefix.",
+    "For each other word, cut the prefix shorter until that word starts with it."
+  ],
+  "explanation": "The prefix can only shrink; trimming it until every word starts with it leaves the longest shared start."
+}

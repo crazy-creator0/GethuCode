@@ -1,0 +1,77 @@
+{
+  "id": "python-c3-x-dedupe",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "lists",
+    "in",
+    "order"
+  ],
+  "title": "Remove Repeats",
+  "whyMatters": "Removing duplicates while keeping order is needed for menus, tags and email lists.",
+  "prompt": "Write `remove_repeats(items)` that returns a new list with repeats removed, keeping the **first** time each item appears, in the original order.\n\nExample: `remove_repeats([\"tea\", \"vada\", \"tea\", \"bun\"])` → `[\"tea\", \"vada\", \"bun\"]`.",
+  "functionSignature": "def remove_repeats(items: list) -> list:",
+  "starterCode": "def remove_repeats(items: list) -> list:\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          "tea",
+          "vada",
+          "tea",
+          "bun"
+        ]
+      ],
+      "expected": [
+        "tea",
+        "vada",
+        "bun"
+      ],
+      "description": "one repeat"
+    },
+    {
+      "input": [
+        []
+      ],
+      "expected": [],
+      "description": "empty"
+    },
+    {
+      "input": [
+        [
+          1,
+          1,
+          1
+        ]
+      ],
+      "expected": [
+        1
+      ],
+      "description": "all same"
+    },
+    {
+      "input": [
+        [
+          3,
+          1,
+          3,
+          2,
+          1
+        ]
+      ],
+      "expected": [
+        3,
+        1,
+        2
+      ],
+      "description": "numbers keep order"
+    }
+  ],
+  "solutionCode": "def remove_repeats(items: list) -> list:\n    out = []\n    seen = set()\n    for x in items:\n        if x not in seen:\n            seen.add(x)\n            out.append(x)\n    return out",
+  "hints": [
+    "Build a new list and only append items you have not seen.",
+    "A set makes \"have I seen it?\" instant."
+  ],
+  "explanation": "`set(items)` would lose the order, so we build the list ourselves and use a set only for fast membership checks."
+}

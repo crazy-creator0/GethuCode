@@ -1,0 +1,65 @@
+{
+  "id": "python-c1-x-caesar",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "strings",
+    "ord",
+    "chr",
+    "modulo"
+  ],
+  "title": "Caesar Shift",
+  "whyMatters": "Shifting letters with ord/chr and % is the heart of simple ciphers and of wrap-around maths in general.",
+  "prompt": "Write `shift(text, k)` that moves every letter `k` places forward in the alphabet, wrapping from `z` to `a`. Keep capitals capital, and leave anything that is not a letter unchanged.\n\nExample: `shift(\"Hot tea!\", 3)` → `\"Krw whd!\"`.",
+  "functionSignature": "def shift(text: str, k: int) -> str:",
+  "starterCode": "def shift(text: str, k: int) -> str:\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        "Hot tea!",
+        3
+      ],
+      "expected": "Krw whd!",
+      "description": "mixed text"
+    },
+    {
+      "input": [
+        "xyz",
+        3
+      ],
+      "expected": "abc",
+      "description": "wraps around"
+    },
+    {
+      "input": [
+        "ABC",
+        26
+      ],
+      "expected": "ABC",
+      "description": "full circle"
+    },
+    {
+      "input": [
+        "abc",
+        -1
+      ],
+      "expected": "zab",
+      "description": "backwards"
+    },
+    {
+      "input": [
+        "123",
+        5
+      ],
+      "expected": "123",
+      "description": "no letters"
+    }
+  ],
+  "solutionCode": "def shift(text: str, k: int) -> str:\n    out = \"\"\n    for ch in text:\n        if ch.islower():\n            out += chr((ord(ch) - ord(\"a\") + k) % 26 + ord(\"a\"))\n        elif ch.isupper():\n            out += chr((ord(ch) - ord(\"A\") + k) % 26 + ord(\"A\"))\n        else:\n            out += ch\n    return out",
+  "hints": [
+    "`ord(ch) - ord(\"a\")` turns a letter into 0..25.",
+    "Add k, then `% 26` wraps around, then add `ord(\"a\")` back and use `chr`."
+  ],
+  "explanation": "Turning letters into 0..25, shifting with modulo 26, and turning back with chr handles wrap-around and negative shifts."
+}

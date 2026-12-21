@@ -1,0 +1,60 @@
+{
+  "id": "python-c1-x-sentence",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "strings",
+    "split",
+    "capitalize",
+    "join"
+  ],
+  "title": "Sentence Fixer",
+  "whyMatters": "Auto-capitalising sentences is what your phone keyboard does every time you type.",
+  "prompt": "Sentences in `text` end with `\". \"` (a dot and a space). Write `fix_sentences(text)` that makes the **first letter of each sentence** a capital and leaves the rest of each sentence as it is.\n\nExample: `fix_sentences(\"tea is ready. come fast.\")` → `\"Tea is ready. Come fast.\"`.",
+  "functionSignature": "def fix_sentences(text: str) -> str:",
+  "starterCode": "def fix_sentences(text: str) -> str:\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        "tea is ready. come fast."
+      ],
+      "expected": "Tea is ready. Come fast.",
+      "description": "two sentences"
+    },
+    {
+      "input": [
+        "hello"
+      ],
+      "expected": "Hello",
+      "description": "no dot"
+    },
+    {
+      "input": [
+        ""
+      ],
+      "expected": "",
+      "description": "empty"
+    },
+    {
+      "input": [
+        "a. b. c."
+      ],
+      "expected": "A. B. C.",
+      "description": "tiny sentences"
+    },
+    {
+      "input": [
+        "Already Fine. keep iPhone case."
+      ],
+      "expected": "Already Fine. Keep iPhone case.",
+      "description": "keeps the rest of the sentence"
+    }
+  ],
+  "solutionCode": "def fix_sentences(text: str) -> str:\n    parts = text.split(\". \")\n    fixed = []\n    for p in parts:\n        fixed.append(p[:1].upper() + p[1:])\n    return \". \".join(fixed)",
+  "hints": [
+    "Split on `\". \"`, fix each piece, join with `\". \"` again.",
+    "`p[:1].upper() + p[1:]` capitalises only the first letter (and works on empty pieces)."
+  ],
+  "explanation": "`capitalize()` would lower-case the rest of the sentence, so slicing the first letter keeps words like iPhone intact."
+}

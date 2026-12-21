@@ -12,7 +12,7 @@ import { saveProgress } from '../engine/state.js';
 import { tracePython } from '../engine/executor.js';
 import { pyVizDoc, pyVizPlaceholderDoc } from './pyviz.js';
 import { pyDemoFor, showPythonDemo } from './pydemo.js';
-import { buildLabStepper } from './labsteps.js';
+import { buildLabStepper, foldDeeper } from './labsteps.js';
 import { mountPlaygrounds } from './playground.js';
 import { htmlDemoFor, showHtmlDemo } from './htmldemo.js';
 import { openMetaphorList, openMetaphor, METAPHORS } from './metaphor.js';
@@ -3870,7 +3870,7 @@ function parseMarkdownBlock(md, lessonId, chapterNum) {
     }
 
     // ── Headings (# ## ###) ───────────────────────────────────
-    let hm = raw.match(/^(#{1,3})\s+(.+)/);
+    let hm = raw.match(/^(#{1,4})\s+(.+)/);
     if (hm) {
       flush(); closeList(); closeBQ();
       let lvl = hm[1].length;
@@ -3886,6 +3886,9 @@ function parseMarkdownBlock(md, lessonId, chapterNum) {
           '<h2 class="chapter-title">' + parseInline(text) + '</h2>' +
           '</div>'
         );
+      } else if (lvl === 4) {
+        // H4 = a sub-heading inside a lab; "Go deeper ..." starts the folded deep-dive box
+        out.push('<h4 class="' + (/^\W*Go deeper/i.test(text) ? 'deep-heading' : 'sub-heading') + '">' + parseInline(text) + '</h4>');
       } else {
         // H3 = section sub-heading within chapter
         out.push('<h3 class="section-heading">' + parseInline(text) + '</h3>');
@@ -4197,6 +4200,7 @@ function renderChapterPage(chapter, chapters, lesson, nextLesson, goToChapter) {
   });
   // Every lesson: one lab at a time instead of one long page.
   mountPlaygrounds(contentDiv);
+  foldDeeper(contentDiv);
   buildLabStepper(contentDiv, chapter);
   wrap.appendChild(contentDiv);
 

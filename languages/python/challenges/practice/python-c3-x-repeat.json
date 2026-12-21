@@ -1,0 +1,65 @@
+{
+  "id": "python-c3-x-repeat",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "sets",
+    "loops",
+    "search"
+  ],
+  "title": "First Repeat",
+  "whyMatters": "Finding the first duplicate (repeated order ID, double payment) is a fraud and data-quality check.",
+  "prompt": "Write `first_repeat(items)` that returns the first item that appears for the **second time** while reading left to right, or `None` if nothing repeats.\n\nExample: `first_repeat([\"tea\", \"vada\", \"bun\", \"vada\", \"tea\"])` → `\"vada\"`.",
+  "functionSignature": "def first_repeat(items: list):",
+  "starterCode": "def first_repeat(items: list):\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          "tea",
+          "vada",
+          "bun",
+          "vada",
+          "tea"
+        ]
+      ],
+      "expected": "vada",
+      "description": "vada repeats first"
+    },
+    {
+      "input": [
+        [
+          1,
+          2,
+          3
+        ]
+      ],
+      "expected": null,
+      "description": "no repeats"
+    },
+    {
+      "input": [
+        []
+      ],
+      "expected": null,
+      "description": "empty"
+    },
+    {
+      "input": [
+        [
+          5,
+          5
+        ]
+      ],
+      "expected": 5,
+      "description": "right away"
+    }
+  ],
+  "solutionCode": "def first_repeat(items: list):\n    seen = set()\n    for x in items:\n        if x in seen:\n            return x\n        seen.add(x)\n    return None",
+  "hints": [
+    "Keep a set of items already seen.",
+    "Return the first item that is already in the set."
+  ],
+  "explanation": "A set gives O(1) \"seen before?\" checks, so the whole search is one pass."
+}

@@ -67,7 +67,7 @@ export function chapterOf(c) {
 /** The question in one short line: the prompt's first sentence, without markdown. */
 export function questionLine(c) {
   let t = String(c.prompt || c.question || '').split('```')[0];
-  t = t.replace(/`/g, '').replace(/\s+/g, ' ').trim();
+  t = t.replace(/`/g, '').replace(/\*\*/g, '').replace(/\s+/g, ' ').trim();
   // Cut after the first sentence, but never inside a quoted string.
   const re = /[.?!](\s|$)/g;
   let m;

@@ -1,0 +1,52 @@
+{
+  "id": "python-c2-x-fact",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "for",
+    "range",
+    "accumulator"
+  ],
+  "title": "Factorial Loop",
+  "whyMatters": "Multiplying in a loop (instead of adding) is the \"product accumulator\" pattern used in probability and counting.",
+  "prompt": "Write `factorial(n)` that returns `1 × 2 × ... × n` using a loop. `factorial(0)` is `1`.\n\nExample: `factorial(5)` → `120`.",
+  "functionSignature": "def factorial(n: int) -> int:",
+  "starterCode": "def factorial(n: int) -> int:\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        5
+      ],
+      "expected": 120,
+      "description": "five"
+    },
+    {
+      "input": [
+        0
+      ],
+      "expected": 1,
+      "description": "zero"
+    },
+    {
+      "input": [
+        1
+      ],
+      "expected": 1,
+      "description": "one"
+    },
+    {
+      "input": [
+        10
+      ],
+      "expected": 3628800,
+      "description": "ten"
+    }
+  ],
+  "solutionCode": "def factorial(n: int) -> int:\n    result = 1\n    for i in range(2, n + 1):\n        result *= i\n    return result",
+  "hints": [
+    "Start the product at 1, not 0.",
+    "Multiply by every number from 2 to n."
+  ],
+  "explanation": "A product starts from 1 (multiplying by 0 would wipe it out) and multiplies in each number of the range."
+}

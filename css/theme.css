@@ -515,3 +515,18 @@ h1, h2, h3, .hero-title, .chapter-title, .lesson-main-title, .challenge-title { 
 .kc-next { font-size: 14px; padding: 10px 18px; }
 .expl-body { flex: 1; min-width: 0; }
 .kc-card { max-width: 780px; margin: 28px auto; }
+
+/* ===== Go deeper (folded deep dive at the end of a lab) ===== */
+details.go-deeper { margin: 28px 0 8px; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); overflow: hidden; }
+details.go-deeper > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 14px; padding: 16px 20px; }
+details.go-deeper > summary::-webkit-details-marker { display: none; }
+details.go-deeper > summary:hover { background: var(--surface-hover); }
+.gd-icon { font-size: 22px; }
+.gd-text { display: flex; flex-direction: column; gap: 2px; flex: 1; }
+.gd-text b { font-family: var(--sans); font-size: 16.5px; }
+.gd-text small { color: var(--text-muted); font-size: 13.5px; }
+.gd-arrow { font-size: 18px; color: var(--text-dim); transition: transform .15s; }
+details.go-deeper[open] .gd-arrow { transform: rotate(180deg); }
+details.go-deeper[open] > summary { border-bottom: 1px solid var(--border); }
+.gd-body { padding: 8px 20px 18px; }
+.gd-body h4.sub-heading, h4.sub-heading { font-family: var(--sans); font-size: 17px; margin: 26px 0 10px; }

@@ -1,0 +1,73 @@
+{
+  "id": "python-c2-x-primes",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "nested loops",
+    "lists"
+  ],
+  "title": "Primes Up To",
+  "whyMatters": "Generating a list with a test inside is loop-plus-search, the building block of filtering.",
+  "prompt": "Write `primes_up_to(n)` that returns all prime numbers from 2 up to and including n, in order.\n\nExample: `primes_up_to(20)` → `[2, 3, 5, 7, 11, 13, 17, 19]`.",
+  "functionSignature": "def primes_up_to(n: int) -> list:",
+  "starterCode": "def primes_up_to(n: int) -> list:\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        20
+      ],
+      "expected": [
+        2,
+        3,
+        5,
+        7,
+        11,
+        13,
+        17,
+        19
+      ],
+      "description": "to twenty"
+    },
+    {
+      "input": [
+        1
+      ],
+      "expected": [],
+      "description": "none"
+    },
+    {
+      "input": [
+        2
+      ],
+      "expected": [
+        2
+      ],
+      "description": "just two"
+    },
+    {
+      "input": [
+        30
+      ],
+      "expected": [
+        2,
+        3,
+        5,
+        7,
+        11,
+        13,
+        17,
+        19,
+        23,
+        29
+      ],
+      "description": "to thirty"
+    }
+  ],
+  "solutionCode": "def primes_up_to(n: int) -> list:\n    out = []\n    for x in range(2, n + 1):\n        prime = True\n        d = 2\n        while d * d <= x:\n            if x % d == 0:\n                prime = False\n                break\n            d += 1\n        if prime:\n            out.append(x)\n    return out",
+  "hints": [
+    "Loop x from 2 to n, and test each one like in Prime Check.",
+    "Use a `prime = True` flag that the inner loop can switch off."
+  ],
+  "explanation": "The outer loop picks each candidate; the inner loop searches for a divisor and a flag records the result."
+}

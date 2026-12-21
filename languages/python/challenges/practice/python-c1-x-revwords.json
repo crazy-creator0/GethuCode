@@ -1,0 +1,53 @@
+{
+  "id": "python-c1-x-revwords",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "strings",
+    "split",
+    "join",
+    "slicing"
+  ],
+  "title": "Reverse the Words",
+  "whyMatters": "Splitting, reordering and joining text is everyday work in data cleaning.",
+  "prompt": "Write `reverse_words(sentence)` that returns the words in reverse order, separated by single spaces.\n\nExample: `reverse_words(\"tea is hot\")` → `\"hot is tea\"`.",
+  "functionSignature": "def reverse_words(sentence: str) -> str:",
+  "starterCode": "def reverse_words(sentence: str) -> str:\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        "tea is hot"
+      ],
+      "expected": "hot is tea",
+      "description": "three words"
+    },
+    {
+      "input": [
+        "single"
+      ],
+      "expected": "single",
+      "description": "one word"
+    },
+    {
+      "input": [
+        "  a   b  "
+      ],
+      "expected": "b a",
+      "description": "extra spaces"
+    },
+    {
+      "input": [
+        ""
+      ],
+      "expected": "",
+      "description": "empty"
+    }
+  ],
+  "solutionCode": "def reverse_words(sentence: str) -> str:\n    return \" \".join(sentence.split()[::-1])",
+  "hints": [
+    "`split()` then `[::-1]` reverses the list.",
+    "`\" \".join(...)` glues them back."
+  ],
+  "explanation": "`split` → reverse with `[::-1]` → `join` is a classic three-step text pipeline."
+}

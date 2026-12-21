@@ -1,0 +1,73 @@
+{
+  "id": "python-c2-x-second",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "loops",
+    "tracking two values"
+  ],
+  "title": "Second Biggest",
+  "whyMatters": "Tracking two \"best so far\" values in one pass is a common interview pattern.",
+  "prompt": "Write `second_biggest(nums)` that returns the second biggest **different** value in one loop (no sorting). Return `None` if there is no such value.\n\nExample: `second_biggest([5, 9, 7, 9])` → `7`.",
+  "functionSignature": "def second_biggest(nums: list):",
+  "starterCode": "def second_biggest(nums: list):\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          5,
+          9,
+          7,
+          9
+        ]
+      ],
+      "expected": 7,
+      "description": "repeat of the max"
+    },
+    {
+      "input": [
+        [
+          4,
+          4
+        ]
+      ],
+      "expected": null,
+      "description": "all equal"
+    },
+    {
+      "input": [
+        []
+      ],
+      "expected": null,
+      "description": "empty"
+    },
+    {
+      "input": [
+        [
+          1,
+          2
+        ]
+      ],
+      "expected": 1,
+      "description": "two values"
+    },
+    {
+      "input": [
+        [
+          -3,
+          -1,
+          -2
+        ]
+      ],
+      "expected": -2,
+      "description": "negatives"
+    }
+  ],
+  "solutionCode": "def second_biggest(nums: list):\n    first = second = None\n    for x in nums:\n        if first is None or x > first:\n            if first is not None:\n                second = first\n            first = x\n        elif x != first and (second is None or x > second):\n            second = x\n    return second",
+  "hints": [
+    "Keep `first` and `second`, both starting as None.",
+    "A new maximum pushes the old first down to second."
+  ],
+  "explanation": "One pass keeps the top two distinct values: a new maximum demotes the old one, and values between them update second."
+}

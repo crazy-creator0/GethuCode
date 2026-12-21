@@ -1,0 +1,64 @@
+{
+  "id": "python-c3-x-pattern",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "hard",
+  "concepts": [
+    "dicts",
+    "two-way mapping",
+    "zip"
+  ],
+  "title": "Pattern Match",
+  "whyMatters": "Checking a one-to-one mapping in both directions is the idea behind isomorphism and data-mapping validators.",
+  "prompt": "Write `matches(pattern, sentence)` that returns `True` if the words of `sentence` follow the letters of `pattern` one-to-one: the same letter always means the same word, and different letters mean different words.\n\nExample: `matches(\"abba\", \"tea coffee coffee tea\")` → True, `matches(\"abba\", \"tea tea tea tea\")` → False.",
+  "functionSignature": "def matches(pattern: str, sentence: str) -> bool:",
+  "starterCode": "def matches(pattern: str, sentence: str) -> bool:\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        "abba",
+        "tea coffee coffee tea"
+      ],
+      "expected": true,
+      "description": "follows"
+    },
+    {
+      "input": [
+        "abba",
+        "tea tea tea tea"
+      ],
+      "expected": false,
+      "description": "two letters, one word"
+    },
+    {
+      "input": [
+        "aaaa",
+        "tea coffee tea tea"
+      ],
+      "expected": false,
+      "description": "one letter, two words"
+    },
+    {
+      "input": [
+        "ab",
+        "tea"
+      ],
+      "expected": false,
+      "description": "different lengths"
+    },
+    {
+      "input": [
+        "",
+        ""
+      ],
+      "expected": true,
+      "description": "both empty"
+    }
+  ],
+  "solutionCode": "def matches(pattern: str, sentence: str) -> bool:\n    words = sentence.split()\n    if len(words) != len(pattern):\n        return False\n    to_word, to_letter = {}, {}\n    for ch, w in zip(pattern, words):\n        if to_word.setdefault(ch, w) != w or to_letter.setdefault(w, ch) != ch:\n            return False\n    return True",
+  "hints": [
+    "Check lengths first.",
+    "Keep two dicts: letter → word and word → letter. Any conflict means False."
+  ],
+  "explanation": "One dict alone misses the case where two letters point to the same word; checking both directions enforces one-to-one."
+}

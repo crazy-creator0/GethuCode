@@ -1,0 +1,52 @@
+{
+  "id": "python-c1-x-vowels",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "strings",
+    "loops",
+    "in"
+  ],
+  "title": "Count the Vowels",
+  "whyMatters": "Counting characters that match a rule is the base of text analysis, password checks and search.",
+  "prompt": "Write `count_vowels(text)` that returns how many vowels (`a e i o u`, small or capital) are in `text`.\n\nExample: `count_vowels(\"Masala Tea\")` → `5`.",
+  "functionSignature": "def count_vowels(text: str) -> int:",
+  "starterCode": "def count_vowels(text: str) -> int:\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        "Masala Tea"
+      ],
+      "expected": 5,
+      "description": "mixed case"
+    },
+    {
+      "input": [
+        "rhythm"
+      ],
+      "expected": 0,
+      "description": "no vowels"
+    },
+    {
+      "input": [
+        ""
+      ],
+      "expected": 0,
+      "description": "empty text"
+    },
+    {
+      "input": [
+        "AEIOU aeiou"
+      ],
+      "expected": 10,
+      "description": "all vowels"
+    }
+  ],
+  "solutionCode": "def count_vowels(text: str) -> int:\n    count = 0\n    for ch in text.lower():\n        if ch in \"aeiou\":\n            count += 1\n    return count",
+  "hints": [
+    "Lower-case the text first so capitals count too.",
+    "`if ch in \"aeiou\":` checks one letter."
+  ],
+  "explanation": "Lower-casing once makes the check case-insensitive, and `in` against a string of vowels tests each letter."
+}

@@ -1,0 +1,93 @@
+{
+  "id": "python-c3-x-zeros",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "lists",
+    "two passes",
+    "order"
+  ],
+  "title": "Zeros to the End",
+  "whyMatters": "Moving some items to the end while keeping order is how \"sold out items go last\" sorting works.",
+  "prompt": "Write `zeros_last(nums)` that returns a new list with all the zeros moved to the end, and the other numbers in their original order.\n\nExample: `zeros_last([0, 3, 0, 1, 2])` → `[3, 1, 2, 0, 0]`.",
+  "functionSignature": "def zeros_last(nums: list) -> list:",
+  "starterCode": "def zeros_last(nums: list) -> list:\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          0,
+          3,
+          0,
+          1,
+          2
+        ]
+      ],
+      "expected": [
+        3,
+        1,
+        2,
+        0,
+        0
+      ],
+      "description": "mixed"
+    },
+    {
+      "input": [
+        [
+          0,
+          0
+        ]
+      ],
+      "expected": [
+        0,
+        0
+      ],
+      "description": "all zeros"
+    },
+    {
+      "input": [
+        []
+      ],
+      "expected": [],
+      "description": "empty"
+    },
+    {
+      "input": [
+        [
+          1,
+          2
+        ]
+      ],
+      "expected": [
+        1,
+        2
+      ],
+      "description": "no zeros"
+    },
+    {
+      "input": [
+        [
+          5,
+          0,
+          -1,
+          0
+        ]
+      ],
+      "expected": [
+        5,
+        -1,
+        0,
+        0
+      ],
+      "description": "negatives"
+    }
+  ],
+  "solutionCode": "def zeros_last(nums: list) -> list:\n    out = []\n    zeros = 0\n    for x in nums:\n        if x == 0:\n            zeros += 1\n        else:\n            out.append(x)\n    return out + [0] * zeros",
+  "hints": [
+    "Collect the non-zero numbers and count the zeros.",
+    "Add `[0] * zeros` at the end."
+  ],
+  "explanation": "One pass keeps non-zero numbers in order and counts zeros; list repetition adds them back at the end."
+}

@@ -1,0 +1,91 @@
+{
+  "id": "python-c3-x-swap",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "lists",
+    "range step",
+    "tuple swap"
+  ],
+  "title": "Pairwise Swap",
+  "whyMatters": "Swapping neighbours with `a, b = b, a` is a building block of sorting algorithms.",
+  "prompt": "Write `swap_pairs(items)` that returns a new list where every pair of neighbours is swapped: positions 0 and 1, 2 and 3, and so on. A last odd item stays.\n\nExample: `swap_pairs([1, 2, 3, 4, 5])` → `[2, 1, 4, 3, 5]`.",
+  "functionSignature": "def swap_pairs(items: list) -> list:",
+  "starterCode": "def swap_pairs(items: list) -> list:\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      ],
+      "expected": [
+        2,
+        1,
+        4,
+        3,
+        5
+      ],
+      "description": "odd length"
+    },
+    {
+      "input": [
+        [
+          1,
+          2
+        ]
+      ],
+      "expected": [
+        2,
+        1
+      ],
+      "description": "one pair"
+    },
+    {
+      "input": [
+        []
+      ],
+      "expected": [],
+      "description": "empty"
+    },
+    {
+      "input": [
+        [
+          "a"
+        ]
+      ],
+      "expected": [
+        "a"
+      ],
+      "description": "single"
+    },
+    {
+      "input": [
+        [
+          "a",
+          "b",
+          "c",
+          "d"
+        ]
+      ],
+      "expected": [
+        "b",
+        "a",
+        "d",
+        "c"
+      ],
+      "description": "even length"
+    }
+  ],
+  "solutionCode": "def swap_pairs(items: list) -> list:\n    out = items[:]\n    for i in range(0, len(out) - 1, 2):\n        out[i], out[i + 1] = out[i + 1], out[i]\n    return out",
+  "hints": [
+    "Copy the list first with `items[:]`.",
+    "`range(0, len(out) - 1, 2)` gives 0, 2, 4...; swap with `a, b = b, a`."
+  ],
+  "explanation": "Stepping by 2 visits the first of each pair, and tuple assignment swaps without a helper variable."
+}

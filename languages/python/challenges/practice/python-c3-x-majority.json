@@ -1,0 +1,77 @@
+{
+  "id": "python-c3-x-majority",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "lists",
+    "count",
+    "voting"
+  ],
+  "title": "Majority Vote",
+  "whyMatters": "Majority checks appear in elections, sensor voting and data validation.",
+  "prompt": "Write `majority(votes)` that returns the item that appears **more than half** the time, or `None` if no item does.\n\nExample: `majority([\"tea\", \"coffee\", \"tea\"])` → `\"tea\"`.",
+  "functionSignature": "def majority(votes: list):",
+  "starterCode": "def majority(votes: list):\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          "tea",
+          "coffee",
+          "tea"
+        ]
+      ],
+      "expected": "tea",
+      "description": "tea wins"
+    },
+    {
+      "input": [
+        [
+          "a",
+          "b"
+        ]
+      ],
+      "expected": null,
+      "description": "a tie is not a majority"
+    },
+    {
+      "input": [
+        []
+      ],
+      "expected": null,
+      "description": "no votes"
+    },
+    {
+      "input": [
+        [
+          1,
+          2,
+          1,
+          2,
+          1
+        ]
+      ],
+      "expected": 1,
+      "description": "numbers"
+    },
+    {
+      "input": [
+        [
+          "x",
+          "x",
+          "y",
+          "y"
+        ]
+      ],
+      "expected": null,
+      "description": "exactly half is not more than half"
+    }
+  ],
+  "solutionCode": "def majority(votes: list):\n    candidate = None\n    score = 0\n    for v in votes:\n        if score == 0:\n            candidate = v\n        score += 1 if v == candidate else -1\n    if candidate is not None and votes.count(candidate) * 2 > len(votes):\n        return candidate\n    return None",
+  "hints": [
+    "Simple way: for each item, check `votes.count(item) * 2 > len(votes)`.",
+    "Fast way: keep a candidate and a score that goes up for a match and down otherwise."
+  ],
+  "explanation": "The voting trick finds the only possible winner in one pass; counting once more confirms it really is more than half."
+}

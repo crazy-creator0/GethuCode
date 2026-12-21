@@ -1,0 +1,75 @@
+{
+  "id": "python-c3-x-letters",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "dicts",
+    "sorted",
+    "lambda"
+  ],
+  "title": "Letter Ranking",
+  "whyMatters": "Ranking by count with a tie-break is exactly how \"most used\" lists are built.",
+  "prompt": "Write `letter_ranking(text)` that returns a list of `[letter, count]` pairs for the letters in `text` (ignore anything that is not a letter, ignore case), sorted by count (highest first), then A to Z.\n\nExample: `letter_ranking(\"Tea time\")` → `[[\"e\", 2], [\"t\", 2], [\"a\", 1], [\"i\", 1], [\"m\", 1]]`.",
+  "functionSignature": "def letter_ranking(text: str) -> list:",
+  "starterCode": "def letter_ranking(text: str) -> list:\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        "Tea time"
+      ],
+      "expected": [
+        [
+          "e",
+          2
+        ],
+        [
+          "t",
+          2
+        ],
+        [
+          "a",
+          1
+        ],
+        [
+          "i",
+          1
+        ],
+        [
+          "m",
+          1
+        ]
+      ],
+      "description": "ties"
+    },
+    {
+      "input": [
+        "123 !"
+      ],
+      "expected": [],
+      "description": "no letters"
+    },
+    {
+      "input": [
+        "aAaB"
+      ],
+      "expected": [
+        [
+          "a",
+          3
+        ],
+        [
+          "b",
+          1
+        ]
+      ],
+      "description": "case ignored"
+    }
+  ],
+  "solutionCode": "def letter_ranking(text: str) -> list:\n    count = {}\n    for ch in text.lower():\n        if ch.isalpha():\n            count[ch] = count.get(ch, 0) + 1\n    ranked = sorted(count.items(), key=lambda p: (-p[1], p[0]))\n    return [[k, v] for k, v in ranked]",
+  "hints": [
+    "Count letters with `isalpha()`.",
+    "`sorted(count.items(), key=lambda p: (-p[1], p[0]))`."
+  ],
+  "explanation": "Counting then sorting the pairs with a two-part key gives a stable, predictable ranking."
+}
