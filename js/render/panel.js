@@ -266,16 +266,16 @@ function renderBackendBridge(track, onContinue) {
     '<div class="backend-bridge-card">' +
       '<div class="bridge-emoji">🍳</div>' +
       '<h2 class="bridge-title">Welcome to the Backend</h2>' +
-      '<p class="bridge-subtitle">You\'ve mastered the frontend — the part users <em>see</em>.<br>Now you\'re entering the backend — the part that <em>works</em>.</p>' +
+      '<p class="bridge-subtitle">The frontend is the part users <em>see</em>.<br>The backend is the part that <em>works</em> behind it.</p>' +
       '<div class="bridge-model">' +
         '<div class="bridge-layer bridge-frontend">' +
           '<span class="bridge-layer-icon">🖥</span>' +
-          '<div><strong>Frontend (you just built this)</strong><br><span class="bridge-layer-desc">React / Vue / Angular — runs in the browser, shows data</span></div>' +
+          '<div><strong>Frontend</strong><br><span class="bridge-layer-desc">React / Vue / Angular — runs in the browser, shows data</span></div>' +
         '</div>' +
         '<div class="bridge-arrow">↕ HTTP Requests &amp; Responses</div>' +
         '<div class="bridge-layer bridge-backend">' +
           '<span class="bridge-layer-icon">⚙️</span>' +
-          '<div><strong>Backend (you\'re here now)</strong><br><span class="bridge-layer-desc">Node.js / Python / Go — runs on a server, processes logic</span></div>' +
+          '<div><strong>Backend (you\'re here now)</strong><br><span class="bridge-layer-desc">Python / Node.js / Java / PHP — runs on a server, processes logic</span></div>' +
         '</div>' +
         '<div class="bridge-arrow">↕ SQL Queries</div>' +
         '<div class="bridge-layer bridge-db">' +
@@ -283,7 +283,7 @@ function renderBackendBridge(track, onContinue) {
           '<div><strong>Database (SQL)</strong><br><span class="bridge-layer-desc">PostgreSQL / MySQL — stores data permanently</span></div>' +
         '</div>' +
       '</div>' +
-      '<p class="bridge-note">💡 The same JavaScript you already know powers Node.js — you\'re in familiar territory.</p>' +
+      '<p class="bridge-note">💡 New to programming? Start with the basics of your language first. The roadmap shows the order.</p>' +
       '<button class="btn primary bridge-btn" id="bridgeContinueBtn">I understand — let\'s go ➡</button>' +
     '</div>';
 

@@ -99,7 +99,6 @@ function guard(id, fn) {
 // Retain the existing route for learners who already completed it.
 export function trackDependencies(state, track) {
   if (state.langPref === 'python') {
-    if (track.id === 'sql') return [['foundation-exam', 'python-core']];
     if (track.id === 'polyglot-survey') return [['foundation-exam', 'python-web']];
   }
   return track.deps;

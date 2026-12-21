@@ -42,7 +42,6 @@ export const GOALS = [
   {
     id: 'backend-node', icon: '🛠️', name: 'Backend developer', group: 'backend', lang: 'Node.js', langIcon: '🟢',
     build: 'APIs, servers and databases in Python, Node.js, Java or PHP',
-    note: 'Node.js and SQL practice unlocks after the Senior capstone exam (SQL also after Python Core). Reading is open now.',
     stages: [
       { title: 'Programming basics: JavaScript', hours: 55, why: 'Node.js is JavaScript on the server, so the language comes first.',
         skills: ['variables', 'functions', 'arrays & objects', 'async / await'],
@@ -68,7 +67,7 @@ export const GOALS = [
   {
     id: 'backend-java', icon: '🛠️', name: 'Backend developer', group: 'backend', lang: 'Java', langIcon: '☕',
     build: 'APIs, servers and databases in Python, Node.js, Java or PHP',
-    note: 'Java practice is one quick-check question per chapter for now, and unlocks after the Senior capstone exam. Reading is open now.',
+    note: 'Java practice is one quick-check question per chapter for now.',
     stages: [
       { title: 'Programming basics: Java', hours: 45, why: 'Types, decisions, loops, collections and streams in Java.',
         skills: ['types', 'if / loops', 'ArrayList & Map', 'streams'],
@@ -90,7 +89,7 @@ export const GOALS = [
   {
     id: 'backend-php', icon: '🛠️', name: 'Backend developer', group: 'backend', lang: 'PHP', langIcon: '🐘',
     build: 'APIs, servers and databases in Python, Node.js, Java or PHP',
-    note: 'PHP practice is one quick-check question per chapter for now, and unlocks after the Senior capstone exam. Reading is open now.',
+    note: 'PHP practice is one quick-check question per chapter for now.',
     stages: [
       { title: 'Programming basics: PHP', hours: 40, why: 'Types, decisions, loops, arrays and functional helpers in PHP.',
         skills: ['types', 'if / loops / match', 'arrays', 'generators'],

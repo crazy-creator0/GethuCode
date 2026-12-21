@@ -33,10 +33,11 @@ describe('Python roadmap order', () => {
       expect(next('python-extras')).toEqual(['python-core']);
       state.progress[trackChallenges('python-extras')[0].id] = { pass: false };
       expect(next()[0]).toBe('python-extras');
-      expect(isUnlocked(state, 'sql')).toBe(false);
+      // Backend language tracks are open from the start (no exam gate).
+      for (const id of ['sql', 'node', 'java', 'php']) expect(isUnlocked(state, id), id).toBe(true);
       pass('python-core');
       expect(next('python-core')[0]).toBe('python-web');
-      expect(isUnlocked({ ...state, langPref: 'js' }, 'sql')).toBe(false);
+      expect(isUnlocked({ ...state, langPref: 'js' }, 'sql')).toBe(true);
       expect(isUnlocked(state, 'polyglot-survey')).toBe(false);
       pass('python-web');
       expect(next('python-web')[0]).toBe('python-polyglot');

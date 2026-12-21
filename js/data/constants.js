@@ -101,7 +101,7 @@ const ALL_TRACKS = [
     }
   },
   {
-    id: 'node', name: 'Node.js & Backend APIs', branch: 'advanced', tier: 3, deps: ['foundation-exam'],
+    id: 'node', name: 'Node.js & Backend APIs', branch: 'advanced', tier: 3, deps: [],
     context: {
       analogy: 'The backend is the restaurant kitchen. You (the user) see only the menu and the plate. Node.js is the kitchen — it takes orders (HTTP requests), processes them, and sends back the meal (data).',
       why: 'Your React/Vue app can display data beautifully, but where does the data COME FROM? A backend stores it, protects it, and serves it securely. Now you build that layer.',
@@ -200,7 +200,7 @@ const ALL_TRACKS = [
   },
 
   {
-    id: 'java', name: 'Java / Spring', branch: 'advanced', tier: 3, deps: ['foundation-exam'],
+    id: 'java', name: 'Java / Spring', branch: 'advanced', tier: 3, deps: [],
     subsumes: ['sql', 'testing', 'devops', 'security'],
     context: {
       analogy: 'Java is the industrial scaffold — heavy, proven, and built to hold up skyscrapers. It powers the backend of most large enterprises on earth.',
@@ -231,7 +231,7 @@ const ALL_TRACKS = [
     }
   },
   {
-    id: 'php', name: 'PHP / Laravel', branch: 'advanced', tier: 3, deps: ['foundation-exam'],
+    id: 'php', name: 'PHP / Laravel', branch: 'advanced', tier: 3, deps: [],
     subsumes: ['sql', 'testing', 'devops', 'security'],
     context: {
       analogy: 'PHP is the carpenter\'s workshop — built for the web, refined over 25 years, and powering more websites than any other language.',
@@ -282,7 +282,7 @@ const ALL_TRACKS = [
     }
   },
   {
-    id: 'sql', name: 'SQL & Databases', branch: 'advanced', tier: 3, deps: ['foundation-exam'],
+    id: 'sql', name: 'SQL & Databases', branch: 'advanced', tier: 3, deps: [],
     context: {
       analogy: 'A database is organized storage. Imagine millions of spreadsheets that can talk to each other at the speed of light. SQL is the language you use to ask questions of that storage.',
       why: 'Every app needs to remember things — users, products, orders, messages. Without a database, data disappears when the server restarts. SQL is how you make data permanent and queryable.',
