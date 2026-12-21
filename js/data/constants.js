@@ -15,8 +15,8 @@ const ALL_LANGUAGES = [
 ];
 
 export const BRANCH_LABELS = {
-  foundation: '🌱 Foundation',
-  advanced: '🚀 Advanced'
+  foundation: '🌐 All web tracks',
+  advanced: '🧰 Python and other languages'
 };
 
 const ALL_TRACKS = [

@@ -1,0 +1,97 @@
+/**
+ * The roadmap: pick a goal, then see every stage in order with what is done, where you are
+ * and what comes next. Each stage lists the lessons (or chapters) that belong to it and the
+ * graded exercises that prove it. DSA is its own stage on every path.
+ */
+import { escHtml } from '../utils/dom.js';
+import { VIEW } from '../engine/view-state.js';
+import { GOALS, currentGoal, setGoal, itemStats, stageStates } from '../data/roadmap.js';
+import { renderApp } from './layout.js';
+
+export { GOALS, currentGoal, stageStates };
+
+function openItem(it) {
+  VIEW.lessonId = it.lesson;
+  VIEW.chapterIdx = typeof it.chapterIdx === 'number' ? it.chapterIdx : null;
+  VIEW.trackId = null;
+  VIEW.challengeId = null;
+  VIEW.mobileNavOpen = false;
+  renderApp();
+  window.scrollTo(0, 0);
+}
+
+function openPractice(it) {
+  VIEW.trackId = it.track;
+  VIEW.lessonId = null;
+  VIEW.challengeId = null;
+  VIEW.mobileNavOpen = false;
+  renderApp();
+  window.scrollTo(0, 0);
+}
+
+function pct(s) { return s.total ? Math.round(100 * s.passed / s.total) : 0; }
+
+/** The whole roadmap page. */
+export function renderRoadmap() {
+  const goal = currentGoal();
+  const div = document.createElement('div');
+  div.className = 'rm';
+  const goalCards = GOALS.map(function (g) {
+    return '<button type="button" class="rm-goal' + (goal && goal.id === g.id ? ' on' : '') + '" data-goal="' + g.id + '">' +
+      '<span class="rm-goal-icon">' + g.icon + '</span><span class="rm-goal-name">' + escHtml(g.name) + '</span>' +
+      '<span class="rm-goal-build">You will build ' + escHtml(g.build) + '</span></button>';
+  }).join('');
+
+  let body = '';
+  if (!goal) {
+    body = '<p class="rm-pick">👆 Pick one to see your step-by-step path. You can switch any time.</p>';
+  } else {
+    const states = stageStates(goal);
+    const totalHours = goal.stages.reduce((a, s) => a + s.hours, 0);
+    const doneCount = states.filter(s => s.state === 'done').length;
+    body = '<div class="rm-summary"><b>' + goal.icon + ' ' + escHtml(goal.name) + '</b> · ' + goal.stages.length + ' stages · about ' + totalHours +
+      ' hours · ' + doneCount + ' done</div><ol class="rm-stages">' +
+      goal.stages.map(function (st, i) {
+        const s = states[i];
+        const badge = s.state === 'done' ? '✓ Done' : s.state === 'now' ? '📍 You are here' : s.state === 'soon' ? '🚧 Being built' : 'Up next';
+        const items = st.items.map(function (it, k) {
+          const is = itemStats(it);
+          return '<li class="rm-item' + (it.optional ? ' opt' : '') + '">' +
+            '<div class="rm-item-top"><span class="rm-item-name">' + escHtml(it.name) + '</span>' +
+            (is.total ? '<span class="rm-item-count">' + is.passed + ' / ' + is.total + ' exercises</span>' : '') + '</div>' +
+            (is.total ? '<div class="rm-bar"><span style="width:' + pct(is) + '%"></span></div>' : '') +
+            '<div class="rm-item-btns"><button type="button" class="rm-btn" data-open="' + i + ':' + k + '">📖 Learn</button>' +
+            (is.total ? '<button type="button" class="rm-btn ghost" data-practice="' + i + ':' + k + '">⚡ Practice</button>' : '') + '</div></li>';
+        }).join('');
+        const firstOpen = st.items.findIndex(it => !it.optional && (function (x) { return x.total === 0 || x.passed < x.total; })(itemStats(it)));
+        return '<li class="rm-stage ' + s.state + (st.dsa ? ' dsa' : '') + '">' +
+          '<div class="rm-dot">' + (s.state === 'done' ? '✓' : (i + 1)) + '</div>' +
+          '<div class="rm-card">' +
+            '<div class="rm-top"><span class="rm-num">Stage ' + (i + 1) + (st.dsa ? ' · DSA' : '') + '</span><span class="rm-badge">' + badge + '</span><span class="rm-hours">~' + st.hours + ' h</span></div>' +
+            '<h3 class="rm-title">' + escHtml(st.title) + '</h3>' +
+            '<p class="rm-why">' + escHtml(st.why) + '</p>' +
+            '<div class="rm-skills">' + st.skills.map(k => '<span>' + escHtml(k) + '</span>').join('') + '</div>' +
+            (st.soon ? '<p class="rm-soon">Coming: ' + escHtml(st.soon) + '</p>' : '') +
+            (items ? '<ul class="rm-items">' + items + '</ul>' : '') +
+            (s.state === 'now' && firstOpen !== -1 ? '<button type="button" class="rm-continue" data-open="' + i + ':' + firstOpen + '">Continue: ' + escHtml(st.items[firstOpen].name) + ' →</button>' : '') +
+          '</div></li>';
+      }).join('') + '</ol>';
+  }
+
+  div.innerHTML =
+    '<header class="rm-hero"><h1 class="rm-h1">Your roadmap</h1>' +
+    '<p class="rm-sub">What do you want to become? Follow the stages in order. Every stage ends with graded exercises, so you know you really learned it.</p>' +
+    '<div class="rm-goals">' + goalCards + '</div></header>' + body +
+    '<details class="rm-more"><summary>Other tracks to explore later</summary><p>Vue, Angular, Node.js, Java, Go, Rust, testing, DevOps and security are in the ☰ menu. They are older and not yet rebuilt to the new standard, so they are not on the roadmap yet.</p></details>';
+
+  setTimeout(function () {
+    div.querySelectorAll('[data-goal]').forEach(function (b) {
+      b.onclick = function () { setGoal(b.dataset.goal); renderApp(); };
+    });
+    const g = currentGoal();
+    function find(ref) { const p = ref.split(':').map(Number); return g.stages[p[0]].items[p[1]]; }
+    div.querySelectorAll('[data-open]').forEach(function (b) { b.onclick = function () { openItem(find(b.dataset.open)); }; });
+    div.querySelectorAll('[data-practice]').forEach(function (b) { b.onclick = function () { openPractice(find(b.dataset.practice)); }; });
+  }, 0);
+  return div;
+}

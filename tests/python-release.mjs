@@ -60,7 +60,7 @@ export async function verifyRelease(browser) {
       }
       await page.reload();
       if (width === 390) assert.match(await page.locator('.py-activity').innerText(), /1 of 2/);
-      await page.locator('[data-track="python-foundation"]:not([data-review])').click();
+      await page.locator('.rm-stage [data-practice="0:0"]').click();
       await page.waitForSelector('.mastery-card');
       await checkWidth();
       await page.reload();

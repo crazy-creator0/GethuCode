@@ -14,6 +14,7 @@ import { chapterTitle, chapterOf, exerciseCardHtml } from './exercise.js';
 import { trackMastery, masteryCardHtml, masteryConfig } from './mastery.js';
 import { openCodeLab, isCodeLabComplete } from './codelab.js';
 import { renderApp } from './layout.js';
+import { renderRoadmap, currentGoal } from './roadmap.js';
 
 function langMeta(id){
   return LANGUAGES.find(l => l.id === id) || LANGUAGES[0];
@@ -676,7 +677,17 @@ export function renderPanel(){
   }
 
   if (!VIEW.trackId){
-    inner.appendChild(STATE.langPref === 'python' ? renderPythonHome() : renderEmptyState());
+    // Home is the roadmap. Python learners keep their "continue" hero and practice history around it.
+    const goal = currentGoal();
+    if (STATE.langPref === 'python' && (!goal || goal.id !== 'frontend')) {
+      const home = renderPythonHome();
+      home.classList.add('with-roadmap');
+      const hero = home.querySelector('.gc-hero');
+      home.insertBefore(renderRoadmap(), hero ? hero.nextSibling : home.firstChild);
+      inner.appendChild(home);
+    } else {
+      inner.appendChild(renderRoadmap());
+    }
     panel.appendChild(inner);
     return panel;
   }

@@ -1,3 +1,4 @@
+import { currentGoal, stageStates } from './roadmap.js';
 import { TRACKS, BRANCH_LABELS, PYTHON_SUB_TRACKS, ADVANCED_COMMON_TRACKS } from '../data/constants.js';
 import { escHtml } from '../utils/dom.js';
 import { BYPASS } from '../engine/bypass.js';
@@ -49,6 +50,37 @@ function renderSidebar() {
     '<div class="track-bar" style="margin-top:6px;"><div class="track-bar-fill" style="width:' + overall.pct + '%; background:var(--accent);"></div></div>' +
     '<div class="ring-row" style="margin-top:10px;"><div class="ring-label" style="display:flex;align-items:center;gap:6px;"><span class="lang-dot" style="background:' + yourLang.color + ';width:7px;height:7px;"></span>' + escHtml(yourLang.label) + ' track</div><div class="ring-frac">' + langStat.passed + '/' + (langStat.total || '—') + '</div></div>';
   sb.appendChild(summary);
+
+  // My roadmap: the chosen goal's stages, in order, right under the progress summary.
+  const rmGoal = currentGoal();
+  const rmBox = document.createElement('div');
+  rmBox.className = 'sidebar-roadmap';
+  let rmHtml = '<button type="button" class="sb-rm-open">🗺 ' + (rmGoal ? 'My roadmap · ' + escHtml(rmGoal.name) : 'Pick your roadmap') + ' →</button>';
+  if (rmGoal) {
+    const rmStates = stageStates(rmGoal);
+    rmHtml += '<ol class="sb-rm-stages">' + rmGoal.stages.map(function (st, i) {
+      const s = rmStates[i];
+      const icon = s.state === 'done' ? '✓' : s.state === 'now' ? '📍' : s.state === 'soon' ? '🚧' : String(i + 1);
+      const first = st.items.findIndex(function (it) { return !it.optional; });
+      return '<li class="sb-rm-stage ' + s.state + '"' + (first !== -1 ? ' data-rm="' + i + ':' + first + '" role="button" tabindex="0"' : '') + '>' +
+        '<span class="sb-rm-icon">' + icon + '</span><span class="sb-rm-name">' + escHtml(st.title) + '</span>' +
+        (s.total ? '<span class="sb-rm-count">' + s.passed + '/' + s.total + '</span>' : '') + '</li>';
+    }).join('') + '</ol>';
+  }
+  rmBox.innerHTML = rmHtml;
+  rmBox.querySelector('.sb-rm-open').onclick = function () {
+    Object.assign(VIEW, { trackId: null, lessonId: null, chapterIdx: null, challengeId: null, showingPlayground: false, mobileNavOpen: false });
+    renderApp();
+  };
+  rmBox.querySelectorAll('[data-rm]').forEach(function (el) {
+    el.onclick = function () {
+      const p = el.dataset.rm.split(':').map(Number);
+      const it = rmGoal.stages[p[0]].items[p[1]];
+      Object.assign(VIEW, { lessonId: it.lesson, chapterIdx: typeof it.chapterIdx === 'number' ? it.chapterIdx : null, trackId: null, challengeId: null, mobileNavOpen: false });
+      renderApp();
+    };
+  });
+  sb.appendChild(rmBox);
 
   // Achievements mini
   const earned = getEarnedAchievements(STATE);
