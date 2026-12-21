@@ -691,3 +691,9 @@ details.go-deeper[open] > summary { border-bottom: 1px solid var(--border); }
 .ls-track-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 0 12px; }
 .ls-lock { font-size: 13.5px; color: var(--text-muted); }
 .ls-page .ls-lang-title { border: 0; padding: 0; margin: 0 0 4px; }
+.rm-langs { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin: 0 0 16px; }
+.rm-langs-label { font-weight: 600; color: var(--text-muted); font-size: 14px; }
+.rm-lang { font: inherit; font-weight: 700; font-size: 14.5px; padding: 9px 16px; min-height: 44px; border-radius: 999px; border: 2px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; }
+.rm-lang:hover { border-color: var(--accent); }
+.rm-lang.on { border-color: var(--accent); background: var(--accent); color: #fff; }
+.rm-note { text-align: center; font-size: 13.5px; color: var(--text-muted); margin: -6px auto 16px; max-width: 640px; }

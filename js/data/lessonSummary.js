@@ -561,7 +561,7 @@ export const SUMMARY_PARTS = [
         ]
       },
       {
-        slug: "java", lesson: "java", track: "java", title: "Java", lang: "java", chapterProgress: false,
+        slug: "java", lesson: "java", track: "java", title: "Java", lang: "java",
         why: "Strict, typed and everywhere in big companies and banks. Spring Boot is the usual web framework.",
         chapters: [
           { key: "1", idx: 0, title: "First Light",
@@ -651,7 +651,7 @@ export const SUMMARY_PARTS = [
         ]
       },
       {
-        slug: "php", lesson: "php", track: "php", title: "PHP", lang: "php", chapterProgress: false,
+        slug: "php", lesson: "php", track: "php", title: "PHP", lang: "php",
         why: "Runs a huge share of the web (WordPress, Laravel). Quick to deploy and still in high demand for freelance work.",
         chapters: [
           { key: "1", idx: 0, title: "First Light",

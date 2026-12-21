@@ -55,7 +55,7 @@ function renderSidebar() {
   const rmGoal = currentGoal();
   const rmBox = document.createElement('div');
   rmBox.className = 'sidebar-roadmap';
-  let rmHtml = '<button type="button" class="sb-rm-open">🗺 ' + (rmGoal ? 'My roadmap · ' + escHtml(rmGoal.name) : 'Pick your roadmap') + ' →</button>';
+  let rmHtml = '<button type="button" class="sb-rm-open">🗺 ' + (rmGoal ? 'My roadmap · ' + escHtml(rmGoal.name) + (rmGoal.lang ? ' (' + escHtml(rmGoal.lang) + ')' : '') : 'Pick your roadmap') + ' →</button>';
   if (rmGoal) {
     const rmStates = stageStates(rmGoal);
     rmHtml += '<ol class="sb-rm-stages">' + rmGoal.stages.map(function (st, i) {

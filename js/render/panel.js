@@ -679,7 +679,7 @@ export function renderPanel(){
   if (!VIEW.trackId){
     // Home is the roadmap. Python learners keep their "continue" hero and practice history around it.
     const goal = currentGoal();
-    if (STATE.langPref === 'python' && (!goal || goal.id !== 'frontend')) {
+    if (STATE.langPref === 'python' && (!goal || goal.id === 'python' || goal.id === 'data')) {
       const home = renderPythonHome();
       home.classList.add('with-roadmap');
       const hero = home.querySelector('.gc-hero');

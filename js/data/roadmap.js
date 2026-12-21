@@ -4,7 +4,7 @@ import { trackChallenges, isChallengePassed } from '../engine/core.js';
 
 /** Same rule as chapterOf() in render/exercise.js: 3 for python-c3-x, '4B' for python-c4b-x. */
 function chapterOf(c) {
-  const m = /^(?:python|html|css|js|ts|react)-(?:kc-)?c(\d+)([bc])?(?:-|$)/.exec(c && c.id || '');
+  const m = /^(?:python|html|css|js|ts|react|java|php)-(?:kc-)?c(\d+)([bc])?(?:-|$)/.exec(c && c.id || '');
   if (!m) return null;
   return m[2] ? m[1] + m[2].toUpperCase() : Number(m[1]);
 }
@@ -15,8 +15,8 @@ const GOAL_KEY = 'gethucode.goal';
 // chapterIdx is the 0-based "## " heading of the lesson file (a test checks it matches `chapterMatch`).
 export const GOALS = [
   {
-    id: 'python', icon: '🐍', name: 'Python backend developer',
-    build: 'APIs, automation scripts, backends with databases',
+    id: 'python', icon: '🛠️', name: 'Backend developer', group: 'backend', lang: 'Python', langIcon: '🐍',
+    build: 'APIs, servers and databases in Python, Node.js, Java or PHP',
     stages: [
       { title: 'Programming basics', hours: 40, why: 'Think in steps: values, decisions, loops, functions and collections.',
         skills: ['variables', 'if / loops', 'functions', 'lists & dicts', 'comprehensions'],
@@ -35,6 +35,76 @@ export const GOALS = [
         items: [{ name: 'Python Web & APIs (Chapters 13–24)', lesson: 'python-web', track: 'python-web' }] },
       { title: 'Projects and capstone', hours: 40, soon: 'Build a shop in 10 days, on your own PC',
         why: 'Build something real from a blank page, with no step-by-step help.', skills: ['planning', 'debugging', 'shipping'], items: [] },
+      { title: 'Work 2x with AI', hours: 15, soon: 'Judge, fix and improve AI-written code',
+        why: 'Use AI as a fast helper while you stay the one who understands and decides.', skills: ['reviewing AI code', 'finding its bugs', 'good prompts'], items: [] }
+    ]
+  },
+  {
+    id: 'backend-node', icon: '🛠️', name: 'Backend developer', group: 'backend', lang: 'Node.js', langIcon: '🟢',
+    build: 'APIs, servers and databases in Python, Node.js, Java or PHP',
+    note: 'Node.js and SQL practice unlocks after the Senior capstone exam (SQL also after Python Core). Reading is open now.',
+    stages: [
+      { title: 'Programming basics: JavaScript', hours: 55, why: 'Node.js is JavaScript on the server, so the language comes first.',
+        skills: ['variables', 'functions', 'arrays & objects', 'async / await'],
+        items: [{ name: 'JavaScript, Chapters 1–15', lesson: 'jscore', track: 'jscore', chapters: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15'] }] },
+      { title: 'DSA: think like a problem solver', hours: 20, dsa: true, why: 'Pick the right data structure and see why code is slow.',
+        skills: ['Big-O', 'Set & Map', 'stacks & queues', 'searching & sorting'],
+        items: [
+          { name: 'DSA in JavaScript (JS Chapter 16)', lesson: 'jscore', chapterIdx: 15, chapterMatch: '16', track: 'jscore', chapters: ['16'] },
+          { name: 'Optional: algorithm patterns in Python (4C)', lesson: 'python-foundation', chapterIdx: 5, chapterMatch: '4C', track: 'python-foundation', chapters: ['4C'], optional: true }
+        ] },
+      { title: 'Node.js servers and APIs', hours: 35, why: 'Express routes, middleware, auth, real-time and the bugs that hit real servers.',
+        skills: ['Express', 'middleware', 'JWT & sessions', 'race conditions'],
+        items: [{ name: 'Node.js, Chapters 1–10', lesson: 'node', track: 'node' }] },
+      { title: 'Databases: SQL', hours: 30, why: 'Every backend stores data. Learn queries, joins, indexes and transactions.',
+        skills: ['SELECT & JOIN', 'GROUP BY', 'indexes', 'transactions'],
+        items: [{ name: 'SQL & Databases', lesson: 'sql', track: 'sql' }] },
+      { title: 'Projects and capstone', hours: 40, soon: 'Build a shop backend on your own PC',
+        why: 'Ship a real backend and prove you can do it without help.', skills: ['planning', 'debugging', 'shipping'], items: [] },
+      { title: 'Work 2x with AI', hours: 15, soon: 'Judge, fix and improve AI-written code',
+        why: 'Use AI as a fast helper while you stay the one who understands and decides.', skills: ['reviewing AI code', 'finding its bugs', 'good prompts'], items: [] }
+    ]
+  },
+  {
+    id: 'backend-java', icon: '🛠️', name: 'Backend developer', group: 'backend', lang: 'Java', langIcon: '☕',
+    build: 'APIs, servers and databases in Python, Node.js, Java or PHP',
+    note: 'Java practice is one quick-check question per chapter for now, and unlocks after the Senior capstone exam. Reading is open now.',
+    stages: [
+      { title: 'Programming basics: Java', hours: 45, why: 'Types, decisions, loops, collections and streams in Java.',
+        skills: ['types', 'if / loops', 'ArrayList & Map', 'streams'],
+        items: [{ name: 'Java, Chapters 1–4', lesson: 'java', track: 'java', chapters: ['1', '2', '3', '4'] }] },
+      { title: 'DSA: think like a problem solver', hours: 30, dsa: true, soon: 'DSA in Java is being written',
+        why: 'Until then, Python 4C or JavaScript Chapter 16 teach the same patterns.', skills: ['Big-O', 'hash maps', 'sorting', 'trees & graphs'], items: [] },
+      { title: 'Core Java', hours: 50, why: 'Methods, OOP, generics, errors, files, databases and testing.',
+        skills: ['OOP', 'generics', 'exceptions', 'JDBC & JPA', 'JUnit'],
+        items: [{ name: 'Java, Chapters 5–11', lesson: 'java', chapterIdx: 4, chapterMatch: '5', track: 'java', chapters: ['5', '6', '7', '8', '9', '10', '11'] }] },
+      { title: 'Web with Spring Boot', hours: 55, why: 'APIs, concurrency, security, deployment and running services at scale.',
+        skills: ['Spring Boot', 'security', 'Docker', 'caching'],
+        items: [{ name: 'Java, Chapters 12–20', lesson: 'java', chapterIdx: 11, chapterMatch: '12', track: 'java', chapters: ['12', '13', '14', '15', '16', '17', '18', '19', '20'] }] },
+      { title: 'Projects and capstone', hours: 40, soon: 'Build a shop backend on your own PC',
+        why: 'Ship a real backend and prove you can do it without help.', skills: ['planning', 'debugging', 'shipping'], items: [] },
+      { title: 'Work 2x with AI', hours: 15, soon: 'Judge, fix and improve AI-written code',
+        why: 'Use AI as a fast helper while you stay the one who understands and decides.', skills: ['reviewing AI code', 'finding its bugs', 'good prompts'], items: [] }
+    ]
+  },
+  {
+    id: 'backend-php', icon: '🛠️', name: 'Backend developer', group: 'backend', lang: 'PHP', langIcon: '🐘',
+    build: 'APIs, servers and databases in Python, Node.js, Java or PHP',
+    note: 'PHP practice is one quick-check question per chapter for now, and unlocks after the Senior capstone exam. Reading is open now.',
+    stages: [
+      { title: 'Programming basics: PHP', hours: 40, why: 'Types, decisions, loops, arrays and functional helpers in PHP.',
+        skills: ['types', 'if / loops / match', 'arrays', 'generators'],
+        items: [{ name: 'PHP, Chapters 1–4', lesson: 'php', track: 'php', chapters: ['1', '2', '3', '4'] }] },
+      { title: 'DSA: think like a problem solver', hours: 30, dsa: true, soon: 'DSA in PHP is being written',
+        why: 'Until then, Python 4C or JavaScript Chapter 16 teach the same patterns.', skills: ['Big-O', 'hash maps', 'sorting', 'trees & graphs'], items: [] },
+      { title: 'Core PHP', hours: 45, why: 'Functions, OOP, strict types, errors, files, databases with PDO and testing.',
+        skills: ['OOP', 'strict types', 'PDO', 'PHPUnit'],
+        items: [{ name: 'PHP, Chapters 5–11', lesson: 'php', chapterIdx: 4, chapterMatch: '5', track: 'php', chapters: ['5', '6', '7', '8', '9', '10', '11'] }] },
+      { title: 'Web APIs and security', hours: 40, why: 'Routing, validation, concurrency, security, deployment and the frontend bridge.',
+        skills: ['routing', 'validation', 'JWT', 'Docker'],
+        items: [{ name: 'PHP, Chapters 12–16', lesson: 'php', chapterIdx: 11, chapterMatch: '12', track: 'php', chapters: ['12', '13', '14', '15', '16'] }] },
+      { title: 'Projects and capstone', hours: 40, soon: 'Build a shop backend on your own PC',
+        why: 'Ship a real backend and prove you can do it without help.', skills: ['planning', 'debugging', 'shipping'], items: [] },
       { title: 'Work 2x with AI', hours: 15, soon: 'Judge, fix and improve AI-written code',
         why: 'Use AI as a fast helper while you stay the one who understands and decides.', skills: ['reviewing AI code', 'finding its bugs', 'good prompts'], items: [] }
     ]
@@ -103,6 +173,16 @@ export function currentGoal() {
   try { id = localStorage.getItem(GOAL_KEY); } catch (e) { /* storage off */ }
   if (!id) id = STATE.langPref === 'python' ? 'python' : null;
   return GOALS.find(g => g.id === id) || null;
+}
+
+/** The goal cards: one per group (all backend languages share one card). */
+export function goalCards() {
+  return GOALS.filter((g, i) => !g.group || GOALS.findIndex(x => x.group === g.group) === i);
+}
+
+/** Other goals in the same group, e.g. the backend languages. */
+export function groupGoals(goal) {
+  return goal && goal.group ? GOALS.filter(g => g.group === goal.group) : [];
 }
 
 export function setGoal(id) {

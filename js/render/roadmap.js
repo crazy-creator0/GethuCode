@@ -5,7 +5,7 @@
  */
 import { escHtml } from '../utils/dom.js';
 import { VIEW } from '../engine/view-state.js';
-import { GOALS, currentGoal, setGoal, itemStats, stageStates } from '../data/roadmap.js';
+import { GOALS, currentGoal, setGoal, itemStats, stageStates, goalCards as goalCardList, groupGoals } from '../data/roadmap.js';
 import { renderApp } from './layout.js';
 
 export { GOALS, currentGoal, stageStates };
@@ -36,8 +36,9 @@ export function renderRoadmap() {
   const goal = currentGoal();
   const div = document.createElement('div');
   div.className = 'rm';
-  const goalCards = GOALS.map(function (g) {
-    return '<button type="button" class="rm-goal' + (goal && goal.id === g.id ? ' on' : '') + '" data-goal="' + g.id + '">' +
+  const goalCards = goalCardList().map(function (g) {
+    const on = goal && (goal.id === g.id || (g.group && goal.group === g.group));
+    return '<button type="button" class="rm-goal' + (on ? ' on' : '') + '" data-goal="' + g.id + '">' +
       '<span class="rm-goal-icon">' + g.icon + '</span><span class="rm-goal-name">' + escHtml(g.name) + '</span>' +
       '<span class="rm-goal-build">You will build ' + escHtml(g.build) + '</span></button>';
   }).join('');
@@ -49,8 +50,11 @@ export function renderRoadmap() {
     const states = stageStates(goal);
     const totalHours = goal.stages.reduce((a, s) => a + s.hours, 0);
     const doneCount = states.filter(s => s.state === 'done').length;
-    body = '<div class="rm-summary"><b>' + goal.icon + ' ' + escHtml(goal.name) + '</b> · ' + goal.stages.length + ' stages · about ' + totalHours +
-      ' hours · ' + doneCount + ' done</div><ol class="rm-stages">' +
+    const langs = groupGoals(goal);
+    const langRow = langs.length ? '<div class="rm-langs" role="group" aria-label="Pick your backend language"><span class="rm-langs-label">Your language:</span>' +
+      langs.map(g => '<button type="button" class="rm-lang' + (g.id === goal.id ? ' on' : '') + '" data-goal="' + g.id + '" aria-pressed="' + (g.id === goal.id) + '">' + g.langIcon + ' ' + escHtml(g.lang) + '</button>').join('') + '</div>' : '';
+    body = langRow + '<div class="rm-summary"><b>' + goal.icon + ' ' + escHtml(goal.name) + (goal.lang ? ' · ' + escHtml(goal.lang) : '') + '</b> · ' + goal.stages.length + ' stages · about ' + totalHours +
+      ' hours · ' + doneCount + ' done</div>' + (goal.note ? '<p class="rm-note">' + escHtml(goal.note) + '</p>' : '') + '<ol class="rm-stages">' +
       goal.stages.map(function (st, i) {
         const s = states[i];
         const badge = s.state === 'done' ? '✓ Done' : s.state === 'now' ? '📍 You are here' : s.state === 'soon' ? '🚧 Being built' : 'Up next';
