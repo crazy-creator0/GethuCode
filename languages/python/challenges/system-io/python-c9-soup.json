@@ -1,0 +1,66 @@
+{
+  "id": "python-c9-soup",
+  "track": "python-pt2",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "BeautifulSoup",
+    "web scraping",
+    "CSS selectors"
+  ],
+  "title": "Price Scraper",
+  "whyMatters": "Pulling structured data out of HTML is a common data and automation job when no API exists.",
+  "prompt": "Write `prices(html)` that parses the HTML with `BeautifulSoup(html, \"html.parser\")` and returns a dict of item name → price (an int) for every `div.item` that is **not** marked `sold-out`.\n\nThe name is the `h3` text (stripped). The price is in `.price` like `\"₹1,200\"`: remove the `₹` sign and commas. Skip items with no price.",
+  "functionSignature": "def prices(html: str) -> dict:",
+  "starterCode": "from bs4 import BeautifulSoup\n\ndef prices(html: str) -> dict:\n    soup = BeautifulSoup(html, \"html.parser\")\n    out = {}\n    for item in soup.select(\"div.item\"):\n        out[item.h3.text] = item.select_one(\".price\").text\n    return out",
+  "testCases": [
+    {
+      "input": [
+        "<div class=\"item\"><h3> Masala Tea </h3><span class=\"price\">₹15</span></div><div class=\"item\"><h3>Coffee</h3><span class=\"price\">₹20</span></div>"
+      ],
+      "expected": {
+        "Masala Tea": 15,
+        "Coffee": 20
+      },
+      "description": "two items"
+    },
+    {
+      "input": [
+        "<div class=\"item sold-out\"><h3>Vada</h3><span class=\"price\">₹12</span></div><div class=\"item\"><h3>Bun</h3><span class=\"price\">₹8</span></div>"
+      ],
+      "expected": {
+        "Bun": 8
+      },
+      "description": "skip sold out"
+    },
+    {
+      "input": [
+        "<div class=\"item\"><h3>Thali</h3><span class=\"price\">₹1,200</span></div>"
+      ],
+      "expected": {
+        "Thali": 1200
+      },
+      "description": "comma in the price"
+    },
+    {
+      "input": [
+        "<div class=\"item\"><h3>Water</h3></div>"
+      ],
+      "expected": {},
+      "description": "no price"
+    },
+    {
+      "input": [
+        "<p>Closed today</p>"
+      ],
+      "expected": {},
+      "description": "no items at all"
+    }
+  ],
+  "solutionCode": "from bs4 import BeautifulSoup\n\ndef prices(html: str) -> dict:\n    soup = BeautifulSoup(html, \"html.parser\")\n    out = {}\n    for item in soup.select(\"div.item\"):\n        if \"sold-out\" in item.get(\"class\", []):\n            continue\n        tag = item.select_one(\".price\")\n        if tag is None or item.h3 is None:\n            continue\n        out[item.h3.get_text(strip=True)] = int(tag.get_text(strip=True).replace(\"₹\", \"\").replace(\",\", \"\"))\n    return out",
+  "hints": [
+    "`item.get(\"class\", [])` is a list of class names. Skip when `\"sold-out\"` is in it.",
+    "Use `get_text(strip=True)`, then remove `₹` and `,` before `int(...)`. Check `select_one` for `None`."
+  ],
+  "explanation": "Real pages are messy: extra spaces, commas, missing tags and items you must skip. Checking for `None` and cleaning the text before converting keeps the scraper from crashing or storing wrong numbers."
+}

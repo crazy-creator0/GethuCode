@@ -544,5 +544,13 @@ export async function verifyProjects(grade) {
     'rounds down': code.replace('math.ceil(avg)', 'math.floor(avg)'),
     'middle item': code.replace('statistics.median(bills)', 'sorted(bills)[len(bills) // 2]')
   }));
+  await verify('system-io/python-c9-zip', code => ({
+    'character count': code.replace('z.writestr(name, text.encode("utf-8"))', 'z.writestr(name, text)').replace('info.file_size', 'len(z.read(info).decode())'),
+    'unsorted': code.replace('return sorted([info.filename, info.file_size] for info in z.infolist())', 'return [[info.filename, info.file_size] for info in z.infolist()][::-1]')
+  }));
+  await verify('system-io/python-c9-soup', code => ({
+    'keeps sold out': code.replace('            continue\n        tag', '            pass\n        tag'),
+    'keeps spaces': code.replace('item.h3.get_text(strip=True)', 'item.h3.text')
+  }));
   await verifyCoreExamples(grade);
 }

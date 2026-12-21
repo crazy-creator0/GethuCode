@@ -3594,6 +3594,95 @@ This takes O(n) iterations and keeps two counters instead of recomputing the sam
 
 ---
 
+### Lab 4C.14 — Linked Lists and `bisect`
+
+**Linked list.** A Python list keeps items side by side in memory. A **linked list** keeps each item in its own small box (a node) that points to the next box. Adding at the front is instant, but reaching item number 500 means walking 500 steps. Interviews love it because it tests whether you can move pointers without losing anything.
+
+```python
+class Node:
+    def __init__(self, value, next=None):
+        self.value = value
+        self.next = next
+
+queue = Node("Ravi", Node("Meena", Node("Arun")))
+
+def to_list(head):
+    out = []
+    while head:
+        out.append(head.value)
+        head = head.next
+    return out
+
+print(to_list(queue))
+queue = Node("Selvi", queue)       # add at the front: one step
+print(to_list(queue))
+```
+
+**Reverse it.** Walk once and turn each arrow around. Keep three names: the previous node, the current node and the next node, so no box gets lost.
+
+```python
+def reverse(head):
+    prev = None
+    while head:
+        nxt = head.next
+        head.next = prev
+        prev = head
+        head = nxt
+    return prev
+
+print(to_list(reverse(queue)))
+```
+
+| Step | `prev` | `head` | What happens |
+|---|---|---|---|
+| start | None | Selvi | |
+| 1 | Selvi | Ravi | Selvi now points to None |
+| 2 | Ravi | Meena | Ravi points back to Selvi |
+| 3 | Meena | Arun | Meena points back to Ravi |
+| 4 | Arun | None | Arun points back to Meena; Arun is the new head |
+
+| Operation | Python list | Linked list |
+|---|---|---|
+| Read item `i` | O(1) | O(n) |
+| Add or remove at the front | O(n) | O(1) |
+| Add at the end | O(1) on average | O(n), or O(1) if you keep a tail pointer |
+
+In real Python code use `collections.deque` when you need fast adds at both ends. Write linked lists to understand pointers and for interviews.
+
+**`bisect`: binary search, ready-made.** For a **sorted** list, `bisect` finds the position in O(log n) and `insort` inserts while keeping it sorted.
+
+```python
+import bisect
+
+cutoffs = [40, 60, 75, 90]          # sorted
+grades = ["F", "C", "B", "A", "S"]
+for mark in [35, 60, 89, 95]:
+    print(mark, grades[bisect.bisect_right(cutoffs, mark)])
+
+waiting = [3, 8, 15]
+bisect.insort(waiting, 10)
+print(waiting)
+```
+
+`bisect_right(cutoffs, 60)` is 2: 60 goes after the existing 60, so a mark of exactly 60 gets "B".
+
+> [!mistake]
+> - Losing the rest of a linked list by changing `head.next` before saving it in `nxt`.
+> - Forgetting the empty list (`head is None`) and the one-node list.
+> - Using `bisect` on an unsorted list gives wrong answers without any error.
+
+> [!ivlothaan]
+> A linked list is boxes with arrows: fast at the front, slow to index. `bisect` is binary search on a sorted list.
+
+> [!try]
+> Write `length(head)` with a loop, then again with recursion.
+
+**→ Challenge: Reverse the Queue**
+
+**→ Challenge: Grade Bands**
+
+---
+
 ### Spot the Bug
 
 > [!tip] Why this matters

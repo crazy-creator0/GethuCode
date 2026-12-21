@@ -1,0 +1,83 @@
+{
+  "id": "python-c9-zip",
+  "track": "python-pt2",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "zipfile",
+    "io.BytesIO",
+    "automation"
+  ],
+  "title": "Zip Packer",
+  "whyMatters": "Bundling reports into one archive is a daily automation task: email attachments, backups, uploads.",
+  "prompt": "Write `pack(files)` where `files` is a dict of file name → text. Write every file into a zip in memory (`io.BytesIO` + `zipfile.ZipFile(..., \"w\")`), then **open the zip again** and return a list of `[name, size_in_bytes]` for each file inside, sorted by name.\n\nUse `.encode(\"utf-8\")` sizes: `\"₹\"` is 3 bytes.\n\nExample: `pack({\"b.txt\": \"hi\", \"a.csv\": \"x,y\"})` → `[[\"a.csv\", 3], [\"b.txt\", 2]]`.",
+  "functionSignature": "def pack(files: dict) -> list:",
+  "starterCode": "import io, zipfile\n\ndef pack(files: dict) -> list:\n    return sorted([name, len(text)] for name, text in files.items())",
+  "testCases": [
+    {
+      "input": [
+        {
+          "b.txt": "hi",
+          "a.csv": "x,y"
+        }
+      ],
+      "expected": [
+        [
+          "a.csv",
+          3
+        ],
+        [
+          "b.txt",
+          2
+        ]
+      ],
+      "description": "two files"
+    },
+    {
+      "input": [
+        {}
+      ],
+      "expected": [],
+      "description": "empty zip"
+    },
+    {
+      "input": [
+        {
+          "price.txt": "₹15"
+        }
+      ],
+      "expected": [
+        [
+          "price.txt",
+          5
+        ]
+      ],
+      "description": "rupee sign is 3 bytes"
+    },
+    {
+      "input": [
+        {
+          "reports/mon.csv": "tea,120\n",
+          "reports/tue.csv": "tea,135\n"
+        }
+      ],
+      "expected": [
+        [
+          "reports/mon.csv",
+          8
+        ],
+        [
+          "reports/tue.csv",
+          8
+        ]
+      ],
+      "description": "files in a folder"
+    }
+  ],
+  "solutionCode": "import io, zipfile\n\ndef pack(files: dict) -> list:\n    buf = io.BytesIO()\n    with zipfile.ZipFile(buf, \"w\", compression=zipfile.ZIP_DEFLATED) as z:\n        for name, text in files.items():\n            z.writestr(name, text.encode(\"utf-8\"))\n    with zipfile.ZipFile(io.BytesIO(buf.getvalue())) as z:\n        return sorted([info.filename, info.file_size] for info in z.infolist())",
+  "hints": [
+    "`z.writestr(name, text.encode(\"utf-8\"))` adds one file.",
+    "Read back with `z.infolist()`: each item has `.filename` and `.file_size`."
+  ],
+  "explanation": "Reading the archive back proves what is really inside. Sizes are bytes, not characters, which is why the rupee sign counts as three."
+}

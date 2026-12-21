@@ -2499,6 +2499,77 @@ make setup
 
 Start from a fresh local copy of the practice project. Run the documented setup command twice. Verify the same environment can run lint, type checks and tests after both runs. Record any missing setup step.
 
+### Lab 20.4 — Git Essentials
+
+Every software job uses **Git**: it records each change, lets several people work at once, and lets you undo mistakes. GitHub, GitLab and Bitbucket host Git projects online.
+
+| Word | Means |
+|---|---|
+| Repository (repo) | a project folder whose history Git tracks |
+| Commit | a saved snapshot with a message |
+| Branch | a separate line of work; `main` is the shared one |
+| Remote | the copy on GitHub (usually called `origin`) |
+| Pull request (PR) | "please review my branch and merge it into main" |
+| Merge conflict | two changes touched the same lines; you choose the result |
+
+**The daily loop** (in a terminal, inside your project folder):
+
+```bash
+git clone https://github.com/you/shop-api.git
+cd shop-api
+git switch -c fix-coupon-case          # new branch for one change
+# ... edit files, run the tests ...
+git status                             # what changed?
+git diff                               # the exact lines
+git add app/coupons.py tests/test_coupons.py
+git commit -m "Accept coupon codes in any letter case"
+git push -u origin fix-coupon-case     # then open a pull request on GitHub
+```
+
+After the PR is reviewed and merged:
+
+```bash
+git switch main
+git pull                               # get everyone's latest work
+git branch -d fix-coupon-case
+```
+
+**Undo safely.**
+
+| Situation | Command |
+|---|---|
+| Throw away my edits to one file (not committed) | `git restore app.py` |
+| Unstage a file I added by mistake | `git restore --staged app.py` |
+| Fix the last commit message (not pushed yet) | `git commit --amend` |
+| Undo a commit that is already pushed | `git revert <commit>` (adds a new commit) |
+| See history | `git log --oneline --graph` |
+
+**What never goes into Git.** Put these in a `.gitignore` file:
+
+```text
+.venv/
+__pycache__/
+.env
+*.sqlite3
+.pytest_cache/
+```
+
+**Good commit messages** say what changed and why, in one line: "Reject zero-quantity orders", not "fix" or "changes".
+
+> [!mistake]
+> - Committing `.env` with passwords. Once pushed, assume the secret is leaked: change it.
+> - `git push --force` on a shared branch erases other people's work.
+> - Huge commits that mix five changes. Small commits are easy to review and to revert.
+> - Working on `main` directly. Use a branch per change.
+
+> [!ivlothaan]
+> Branch, change, test, commit, push, pull request, merge, pull. `.gitignore` keeps secrets and junk out.
+
+> [!try]
+> Make a folder, `git init`, commit a `hello.py`, change it, and use `git diff` and `git log --oneline` to see both versions.
+
+---
+
 # Unit 6 · Django Path (Ch 21–24)
 <!-- STATUS: DONE -->
 

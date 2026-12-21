@@ -1470,6 +1470,86 @@ Close the example. Write down the permitted inputs and state transitions, then b
 
 ---
 
+### Lab 8.5 — Debugging Like a Professional
+
+Debugging is a method, not luck: **reproduce**, **shrink**, **look inside**, **fix**, **add a test**.
+
+| Step | Do |
+|---|---|
+| Reproduce | find the smallest input that fails every time |
+| Read the error | last line first, then up the traceback (Lab 8.4) |
+| Look inside | print or log the values, or pause with a debugger |
+| Form one guess | "the discount is applied twice" |
+| Fix and prove | change one thing, run the failing case, then add a test |
+
+**Print with labels.** `f"{x=}"` prints the name and the value together.
+
+```python
+def bill(prices, discount):
+    total = sum(prices)
+    print(f"{total=} {discount=}")
+    return total - total * discount // 100
+
+print(bill([120, 80], 10))
+```
+
+**`assert` states what must be true.** It fails loudly at the first wrong step instead of three functions later.
+
+```python
+def split_bill(total, people):
+    assert people > 0, f"people must be positive, got {people}"
+    share = total // people
+    assert share * people <= total
+    return share
+
+print(split_bill(500, 3))
+try:
+    split_bill(500, 0)
+except AssertionError as e:
+    print("caught:", e)
+```
+
+Use `assert` for "this can never happen" checks while developing. Use `if ...: raise ValueError(...)` for bad user input, because `python -O` switches asserts off.
+
+**A real debugger.** Put `breakpoint()` on a line and run the file on your PC. Python stops there and lets you type commands. VS Code and PyCharm do the same with a red dot next to the line.
+
+```python local
+def apply_coupon(total, code):
+    breakpoint()            # execution pauses here
+    if code == "KAVI10":
+        total -= total // 10
+    return total
+
+apply_coupon(500, "kavi10")
+```
+
+| pdb command | Does |
+|---|---|
+| `p total` | print a value |
+| `n` | run the next line |
+| `s` | step into a function call |
+| `c` | continue to the next breakpoint |
+| `l` | show the code around you |
+| `q` | quit |
+
+Here `p code` shows `'kavi10'` in small letters, which is why the coupon never applies.
+
+**Logging instead of prints** in code that runs on a server (Lab 8.3): log levels can be switched on and off without deleting lines.
+
+> [!mistake]
+> - Changing several things at once. When it works you do not know which change fixed it.
+> - Leaving debug prints and `breakpoint()` in committed code. A linter such as ruff can flag them.
+> - "Fixing" the symptom (catching the error and returning 0) instead of the cause.
+> - Not writing a test for the bug, so it comes back later.
+
+> [!ivlothaan]
+> Reproduce, shrink, look inside, change one thing, add a test. `f"{x=}"`, `assert` and `breakpoint()` are the tools.
+
+> [!try]
+> In `bill`, the discount is a percentage. Call `bill([99], 50)`. Use `f"{...=}"` prints to explain why the result is 50 and not 49.5.
+
+---
+
 **→ Challenge: Chapter 8 Knowledge Check — Error Handling & Exceptions**
 
 ## Chapter 9 — I/O, Files & CLI
@@ -1725,6 +1805,193 @@ On macOS and Linux, activate with `source .venv/bin/activate`. Chapter 20 goes d
 > Use `statistics.mode` and `math.ceil` to print the most common bill and the average bill rounded up from `[120, 45, 120, 300]`.
 
 **→ Challenge: Shop Stats**
+
+---
+
+### Lab 9.5 — Automation Toolkit
+
+Office automation is one of the most common Python jobs: zip reports, give files unique names, read settings, run other programs. All of these are in the standard library.
+
+**Zip files.** `zipfile` writes and reads `.zip` archives. Here it works in memory with `io.BytesIO`; on your PC pass a file name instead.
+
+```python
+import io, zipfile
+
+buf = io.BytesIO()
+with zipfile.ZipFile(buf, "w", compression=zipfile.ZIP_DEFLATED) as z:
+    z.writestr("reports/monday.csv", "item,cups\ntea,120\n")
+    z.writestr("reports/tuesday.csv", "item,cups\ntea,135\n")
+print("zip size:", len(buf.getvalue()), "bytes")
+
+with zipfile.ZipFile(io.BytesIO(buf.getvalue())) as z:
+    for info in z.infolist():
+        print(info.filename, info.file_size)
+    print(z.read("reports/monday.csv").decode())
+```
+
+**Unique IDs.** `uuid4()` gives an ID that will not repeat, good for order numbers and file names.
+
+```python
+import uuid
+
+order_id = uuid.uuid4()
+print(len(str(order_id)), str(order_id).count("-"))
+print(f"receipt-{order_id.hex[:8]}.pdf".startswith("receipt-"))
+```
+
+**Saving Python objects: JSON or pickle?**
+
+```python
+import json, pickle
+
+menu = {"tea": 12, "vada": 10, "special": ["masala tea", "ginger tea"]}
+text = json.dumps(menu)
+blob = pickle.dumps(menu)
+print(text)
+print(type(blob), json.loads(text) == pickle.loads(blob) == menu)
+```
+
+| | JSON | pickle |
+|---|---|---|
+| Readable by people and other languages | yes | no, Python only |
+| Stores any Python object | no: dicts, lists, strings, numbers, booleans, None | almost anything |
+| Safe to load from strangers | yes | **no**: loading a pickle can run code |
+
+Use JSON for data you share or store. Use pickle only for your own temporary files.
+
+**Settings files.** `tomllib` (standard library since 3.11) reads TOML, the format of `pyproject.toml`. PyYAML reads YAML files used by Docker Compose and GitHub Actions.
+
+```python
+import tomllib
+
+config = tomllib.loads("""
+[shop]
+name = "Kavi Tea"
+open = 7
+close = 22
+
+[tax]
+rate = 5
+""")
+print(config["shop"]["name"], config["tax"]["rate"])
+print(config["shop"]["close"] - config["shop"]["open"], "hours open")
+```
+
+**Dates with time zones.** A time without a zone is ambiguous once servers and users are in different countries. Store times in UTC and convert for display.
+
+```python
+from datetime import datetime, timezone, timedelta
+
+ist = timezone(timedelta(hours=5, minutes=30), "IST")
+order_time = datetime(2026, 12, 21, 12, 32, tzinfo=timezone.utc)
+print(order_time.isoformat())
+print(order_time.astimezone(ist).strftime("%d %b %Y %I:%M %p %Z"))
+```
+
+On your PC, `from zoneinfo import ZoneInfo` and `ZoneInfo("Asia/Kolkata")` gives every real time zone, including summer-time rules.
+
+**Running other programs.** `subprocess.run` starts another program and waits for it. Pass the command as a list, never as one string built from user input.
+
+```python local
+import subprocess
+
+result = subprocess.run(["git", "status", "--short"], capture_output=True, text=True, check=True)
+print(result.stdout)
+```
+
+`check=True` raises an error if the program fails. `shell=True` with text from users is a command-injection hole.
+
+| Task | Module |
+|---|---|
+| Zip or unzip reports | `zipfile`, `shutil.make_archive` |
+| Unique names and IDs | `uuid` |
+| Save data | `json` (share), `pickle` (private), `sqlite3` (query) |
+| Read settings | `tomllib`, `configparser` (INI), PyYAML |
+| Times across countries | `datetime` with `timezone`, `zoneinfo` |
+| Run other programs | `subprocess.run([...])` |
+| Run every day at 9 | the operating system: cron or Task Scheduler |
+
+> [!mistake]
+> - `pickle.load` on a file someone sent you. Treat it like running their program.
+> - Comparing a time with a zone and one without raises `TypeError`. Pick UTC everywhere inside the program.
+> - `subprocess.run("rm " + name, shell=True)`: a file named `x; rm -rf ~` destroys your home folder.
+
+> [!ivlothaan]
+> zipfile for archives, uuid for IDs, JSON to share, tomllib for settings, UTC for times, subprocess with a list for other programs.
+
+> [!try]
+> Add a third CSV to the zip and print the total size of all files inside it.
+
+**→ Challenge: Zip Packer**
+
+---
+
+### Lab 9.6 — Reading Web Pages with BeautifulSoup
+
+Many jobs need data that lives only on a web page: prices, timetables, results. **Web scraping** means downloading the HTML and picking out the parts you need. `requests` downloads, **BeautifulSoup** finds things inside the HTML.
+
+```python
+from bs4 import BeautifulSoup
+
+html = """
+<div class="menu">
+  <div class="item"><h3>Masala Tea</h3><span class="price">₹15</span></div>
+  <div class="item"><h3>Filter Coffee</h3><span class="price">₹20</span></div>
+  <div class="item sold-out"><h3>Vada</h3><span class="price">₹12</span></div>
+  <a href="/order?item=tea">Order tea</a>
+</div>
+"""
+soup = BeautifulSoup(html, "html.parser")
+print(soup.h3.text)
+for item in soup.select("div.item"):
+    name = item.h3.get_text(strip=True)
+    price = int(item.select_one(".price").text.replace("₹", ""))
+    print(name, price, "sold out" if "sold-out" in item["class"] else "")
+print(soup.find("a")["href"])
+```
+
+| Find | BeautifulSoup |
+|---|---|
+| First tag | `soup.h3`, `soup.find("h3")` |
+| All tags | `soup.find_all("h3")` |
+| CSS selector | `soup.select("div.item .price")`, `select_one(...)` |
+| Text inside | `tag.get_text(strip=True)` |
+| Attribute | `tag["href"]`, `tag.get("href")` |
+
+**Downloading** the page happens on your PC:
+
+```python local
+import requests
+from bs4 import BeautifulSoup
+
+resp = requests.get("https://example.com", timeout=10, headers={"User-Agent": "kavi-shop-bot/1.0"})
+resp.raise_for_status()
+soup = BeautifulSoup(resp.text, "html.parser")
+print(soup.title.get_text())
+```
+
+**Scrape politely and legally.**
+
+| Rule | Why |
+|---|---|
+| Check for an official API or data download first | cleaner, stable, allowed |
+| Read the site's terms and `robots.txt` | some sites forbid scraping |
+| Add `timeout=` and wait between requests (`time.sleep(1)`) | do not overload someone's server |
+| Do not collect personal data | privacy law applies to scraped data too |
+| Expect the HTML to change | check that every value you need was found |
+
+> [!mistake]
+> - `soup.select_one(".price").text` crashes with `AttributeError` when the element is missing. Check for `None`.
+> - Pages that build their content with JavaScript show nothing in `requests`. Look for the JSON API the page calls (browser DevTools, Network tab).
+> - Parsing prices as text: strip currency signs and commas before converting.
+
+> [!ivlothaan]
+> requests gets the HTML, BeautifulSoup finds the tags, `get_text` and `["attr"]` read them. Ask for permission, go slowly, check for missing values.
+
+> [!try]
+> Print only the items that are not sold out, sorted by price.
+
+**→ Challenge: Price Scraper**
 
 ---
 
@@ -2761,6 +3028,96 @@ Close the example files. Start with a decision table and a test file. Choose how
 - [Python mock objects](https://docs.python.org/3.12/library/unittest.mock.html) and [trace](https://docs.python.org/3.12/library/trace.html)
 
 ---
+### Lab 11.5 — Code Other People Can Read: PEP 8, Names and Docstrings
+
+Code is read far more often than it is written. In a team, a reviewer reads your code before it is merged. **PEP 8** is Python's style guide, and tools apply most of it for you.
+
+| Thing | Style | Example |
+|---|---|---|
+| Variables and functions | `snake_case` | `order_total`, `send_receipt()` |
+| Classes | `CapWords` | `OrderBook` |
+| Constants | `UPPER_CASE` | `TAX_RATE = 5` |
+| Private helpers | leading underscore | `_round_paise()` |
+| Indent | 4 spaces | never tabs |
+| Line length | about 79 to 100 characters | split long calls inside brackets |
+| Imports | top of the file: standard library, third party, your own | one group each, blank line between |
+
+**Names that explain themselves.**
+
+```python
+# Hard to read
+def f(l, d):
+    t = 0
+    for x in l:
+        t += x
+    return t - t * d // 100
+
+# Easy to read
+def total_after_discount(prices, discount_percent):
+    subtotal = sum(prices)
+    return subtotal - subtotal * discount_percent // 100
+
+print(f([120, 80], 10), total_after_discount([120, 80], 10))
+```
+
+**Docstrings.** The first string inside a function, class or module is its documentation. `help()` and editors show it.
+
+```python
+def split_bill(total: int, people: int) -> list[int]:
+    """Split a bill in paise so the shares add up exactly to the total.
+
+    The first shares get one extra paise when the total does not divide evenly.
+
+    >>> split_bill(1000, 3)
+    [334, 333, 333]
+    """
+    share, extra = divmod(total, people)
+    return [share + 1 if i < extra else share for i in range(people)]
+
+print(split_bill(1000, 3))
+print(split_bill.__doc__.splitlines()[0])
+```
+
+The `>>>` lines are a **doctest**: `python -m doctest file.py` runs them and checks the output.
+
+**Let tools do the boring part** (on your PC, see also Lab 20.2):
+
+```bash
+pip install ruff
+ruff format .          # fixes spacing, quotes, line breaks
+ruff check . --fix     # finds unused imports, bad names, leftover print/breakpoint
+```
+
+**Comments say why, not what.**
+
+```python
+TAX_RATE = 5
+# Paise, not rupees: floats cannot store 0.1 exactly, so money is kept in whole numbers.
+price_paise = 1250
+print(price_paise * TAX_RATE // 100)
+```
+
+| Code review question | Good sign |
+|---|---|
+| Can I tell what a function does from its name? | verb + thing: `send_receipt` |
+| Does each function do one job? | under ~30 lines, one level of abstraction |
+| Are magic numbers named? | `TAX_RATE`, not `5` in ten places |
+| Are errors handled where they can be fixed? | Chapter 8 |
+| Is there a test for the new behaviour? | Chapter 11 |
+
+> [!mistake]
+> - Single-letter names outside short loops (`i`, `x` are fine in a 3-line loop).
+> - Comments that repeat the code: `i += 1  # add 1 to i`.
+> - Mixing styles in one project. Agree on a formatter and run it in CI.
+
+> [!ivlothaan]
+> snake_case for functions, CapWords for classes, a docstring that says what and why, and let ruff fix the spacing.
+
+> [!try]
+> Rename everything in `f(l, d)` and add a docstring with one doctest line.
+
+---
+
 **→ Challenge: Chapter 11 Knowledge Check — Testing with Pytest**
 
 ## Chapter 12 — Web APIs with FastAPI
@@ -3413,6 +3770,69 @@ Before writing Python, draw one successful request and one failed request. Write
 - [FastAPI request bodies](https://fastapi.tiangolo.com/tutorial/body/) and [response models](https://fastapi.tiangolo.com/tutorial/response-model/)
 - [Pydantic strict mode](https://docs.pydantic.dev/latest/concepts/strict_mode/)
 - [FastAPI testing](https://fastapi.tiangolo.com/tutorial/testing/)
+
+### 12.6 The Same API in Flask
+
+**Flask** is older and smaller than FastAPI, and many companies still run it. It has no built-in validation or async-first design, but the ideas are the same: a route, a function, JSON in and out. Being able to read both makes you useful in more teams.
+
+```python local
+from flask import Flask, jsonify, request, abort
+
+app = Flask(__name__)
+ORDERS = {}
+
+@app.get("/orders/<int:order_id>")
+def get_order(order_id):
+    order = ORDERS.get(order_id)
+    if order is None:
+        abort(404)
+    return jsonify(order)
+
+@app.post("/orders")
+def create_order():
+    data = request.get_json(silent=True) or {}
+    item, qty = data.get("item"), data.get("qty")
+    if not isinstance(item, str) or not isinstance(qty, int) or qty < 1:
+        return jsonify(error="item (text) and qty (positive whole number) are required"), 422
+    order_id = len(ORDERS) + 1
+    ORDERS[order_id] = {"id": order_id, "item": item, "qty": qty}
+    return jsonify(ORDERS[order_id]), 201
+
+if __name__ == "__main__":
+    app.run(debug=True)
+```
+
+Run it with `pip install flask` and `python app.py`, then open `http://127.0.0.1:5000/orders/1`.
+
+| | FastAPI (Ch 12.1–12.5) | Flask |
+|---|---|---|
+| Route | `@app.get("/orders/{order_id}")` | `@app.get("/orders/<int:order_id>")` |
+| Validation | Pydantic model, automatic 422 | write the checks yourself (or add Marshmallow) |
+| Docs page | automatic at `/docs` | add a plugin |
+| Async | built in | possible, but most Flask apps are synchronous |
+| Templates (HTML pages) | Jinja2, optional | Jinja2 built in: `render_template("menu.html", items=items)` |
+| Testing | `TestClient(app)` | `app.test_client()` |
+
+```python local
+def test_create_and_read():
+    client = app.test_client()
+    created = client.post("/orders", json={"item": "tea", "qty": 2})
+    assert created.status_code == 201
+    assert client.get(f"/orders/{created.json['id']}").json["item"] == "tea"
+    assert client.post("/orders", json={"item": "tea"}).status_code == 422
+```
+
+> [!mistake]
+> - `debug=True` in production shows your code and lets visitors run commands from the error page.
+> - Trusting `request.json` without checks: Flask does not validate for you.
+
+> [!ivlothaan]
+> Same idea, different decorators. FastAPI validates for you; in Flask you write the checks.
+
+> [!try]
+> Add `DELETE /orders/<id>` that returns 204, or 404 when the order does not exist.
+
+---
 
 ### Challenges
 

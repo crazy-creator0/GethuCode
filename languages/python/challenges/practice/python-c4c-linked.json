@@ -1,0 +1,89 @@
+{
+  "id": "python-c4c-linked",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "linked list",
+    "pointers",
+    "classes"
+  ],
+  "title": "Reverse the Queue",
+  "whyMatters": "Reversing a linked list is one of the most asked interview questions: it tests whether you can move pointers without losing data.",
+  "prompt": "A `Node` class is given. Write `reverse_queue(names)` that:\n1. builds a linked list from `names` (first name at the head)\n2. reverses it **by changing the `next` pointers** (no `reversed`, no slicing)\n3. walks the reversed list and returns the names as a Python list.\n\nExample: `reverse_queue([\"Ravi\", \"Meena\", \"Arun\"])` → `[\"Arun\", \"Meena\", \"Ravi\"]`.",
+  "functionSignature": "def reverse_queue(names: list) -> list:",
+  "starterCode": "class Node:\n    def __init__(self, value, next=None):\n        self.value = value\n        self.next = next\n\ndef reverse_queue(names: list) -> list:\n    head = None\n    for name in reversed(names):\n        head = Node(name, head)\n    prev = None\n    while head:\n        head.next = prev\n        prev = head\n        head = head.next\n    out = []\n    while prev:\n        out.append(prev.value)\n        prev = prev.next\n    return out",
+  "testCases": [
+    {
+      "input": [
+        [
+          "Ravi",
+          "Meena",
+          "Arun"
+        ]
+      ],
+      "expected": [
+        "Arun",
+        "Meena",
+        "Ravi"
+      ],
+      "description": "three people"
+    },
+    {
+      "input": [
+        []
+      ],
+      "expected": [],
+      "description": "empty queue"
+    },
+    {
+      "input": [
+        [
+          "Selvi"
+        ]
+      ],
+      "expected": [
+        "Selvi"
+      ],
+      "description": "one person"
+    },
+    {
+      "input": [
+        [
+          "a",
+          "b"
+        ]
+      ],
+      "expected": [
+        "b",
+        "a"
+      ],
+      "description": "two people"
+    },
+    {
+      "input": [
+        [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      ],
+      "expected": [
+        5,
+        4,
+        3,
+        2,
+        1
+      ],
+      "description": "five tokens"
+    }
+  ],
+  "solutionCode": "class Node:\n    def __init__(self, value, next=None):\n        self.value = value\n        self.next = next\n\ndef reverse_queue(names: list) -> list:\n    head = None\n    for name in reversed(names):\n        head = Node(name, head)\n    prev = None\n    while head:\n        nxt = head.next\n        head.next = prev\n        prev = head\n        head = nxt\n    out = []\n    while prev:\n        out.append(prev.value)\n        prev = prev.next\n    return out",
+  "hints": [
+    "Save `nxt = head.next` **before** you change `head.next`.",
+    "At the end `prev` is the new head. Walk it to build the list."
+  ],
+  "explanation": "Changing `head.next` first loses the rest of the list, so the loop stops after one node. Saving the next node first keeps every box reachable while each arrow is turned around."
+}
