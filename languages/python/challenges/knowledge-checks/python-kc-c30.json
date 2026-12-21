@@ -1,0 +1,32 @@
+{
+  "id": "python-kc-c30",
+  "track": "python-pt4",
+  "type": "mcq",
+  "difficulty": "medium",
+  "concepts": [
+    "train/test split",
+    "data leakage"
+  ],
+  "title": "Chapter 30 Knowledge Check — Machine Learning",
+  "whyMatters": "Honest evaluation decides whether a model can be trusted with real decisions.",
+  "prompt": "A model scores 99% on the rows it was trained on but 70% on new rows. What is the most likely problem?",
+  "options": [
+    {
+      "text": "It is overfitting: it memorised the training rows instead of learning a general pattern",
+      "correct": true
+    },
+    {
+      "text": "It needs more training on the same rows",
+      "correct": false
+    },
+    {
+      "text": "The test rows must be wrong because the training score is higher",
+      "correct": false
+    },
+    {
+      "text": "Accuracy cannot be measured on new rows",
+      "correct": false
+    }
+  ],
+  "explanation": "A big gap between the training score and the score on unseen rows is the sign of overfitting. Simplify the model (for example a smaller max_depth), get more data, and always judge on held-out rows."
+}

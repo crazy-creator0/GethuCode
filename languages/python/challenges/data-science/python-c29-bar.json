@@ -1,0 +1,107 @@
+{
+  "id": "python-c29-bar",
+  "track": "python-pt4",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "bar chart",
+    "sorting",
+    "matplotlib"
+  ],
+  "title": "Top Items Bar Chart",
+  "whyMatters": "Ranked bar charts are the most used business chart: top products, top regions, top errors.",
+  "prompt": "Write `top_bar(sales, n)` where `sales` is a dict of item → rupees. Draw a bar chart of the **top `n` items, biggest first**, with `ax.bar(names, values)` and the title `\"Top sellers\"`.\n\nReturn `[names, heights]` where `heights` come from the drawn bars: `[int(b.get_height()) for b in ax.patches]`. Ties keep the dict order. Close the figure before returning.\n\nExample: `top_bar({\"Tea\": 1240, \"Bun\": 410, \"Vada\": 860}, 2)` → `[[\"Tea\", \"Vada\"], [1240, 860]]`.",
+  "functionSignature": "def top_bar(sales: dict, n: int) -> list:",
+  "starterCode": "import matplotlib.pyplot as plt\n\ndef top_bar(sales: dict, n: int) -> list:\n    names = list(sales)[:n]\n    values = [sales[k] for k in names]\n    fig, ax = plt.subplots()\n    ax.bar(names, values)\n    heights = [int(b.get_height()) for b in ax.patches]\n    plt.close(fig)\n    return [names, heights]",
+  "testCases": [
+    {
+      "input": [
+        {
+          "Tea": 1240,
+          "Bun": 410,
+          "Vada": 860
+        },
+        2
+      ],
+      "expected": [
+        [
+          "Tea",
+          "Vada"
+        ],
+        [
+          1240,
+          860
+        ]
+      ],
+      "description": "top two"
+    },
+    {
+      "input": [
+        {
+          "A": 5,
+          "B": 9,
+          "C": 7,
+          "D": 1
+        },
+        3
+      ],
+      "expected": [
+        [
+          "B",
+          "C",
+          "A"
+        ],
+        [
+          9,
+          7,
+          5
+        ]
+      ],
+      "description": "top three of four"
+    },
+    {
+      "input": [
+        {
+          "Tea": 100
+        },
+        5
+      ],
+      "expected": [
+        [
+          "Tea"
+        ],
+        [
+          100
+        ]
+      ],
+      "description": "n bigger than the menu"
+    },
+    {
+      "input": [
+        {
+          "X": 3,
+          "Y": 3,
+          "Z": 8
+        },
+        2
+      ],
+      "expected": [
+        [
+          "Z",
+          "X"
+        ],
+        [
+          8,
+          3
+        ]
+      ],
+      "description": "a tie keeps dict order"
+    }
+  ],
+  "solutionCode": "import matplotlib.pyplot as plt\n\ndef top_bar(sales: dict, n: int) -> list:\n    names = sorted(sales, key=sales.get, reverse=True)[:n]\n    values = [sales[k] for k in names]\n    fig, ax = plt.subplots()\n    ax.bar(names, values)\n    ax.set_title(\"Top sellers\")\n    heights = [int(b.get_height()) for b in ax.patches]\n    plt.close(fig)\n    return [names, heights]",
+  "hints": [
+    "`sorted(sales, key=sales.get, reverse=True)` gives the names, biggest first. Then slice `[:n]`.",
+    "`sorted` is stable, so equal values keep their original order."
+  ],
+  "explanation": "Sorting by value before slicing gives the real top sellers, and reading the bar heights back proves the chart shows the same numbers."
+}

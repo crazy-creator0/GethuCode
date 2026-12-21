@@ -1,0 +1,119 @@
+{
+  "id": "python-c30-split",
+  "track": "python-pt4",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "train_test_split",
+    "mean_absolute_error",
+    "overfitting"
+  ],
+  "title": "Fair Test Score",
+  "whyMatters": "Scoring on data the model never saw is the only honest way to know if it will work tomorrow.",
+  "prompt": "Write `test_mae(xs, ys)` that:\n1. builds `X = [[x] for x in xs]`\n2. splits with `train_test_split(X, ys, test_size=0.25, random_state=0)`\n3. trains `LinearRegression` on the **training** part only\n4. returns `[number_of_test_rows, MAE on the test rows rounded to 2]`.",
+  "functionSignature": "def test_mae(xs: list, ys: list) -> list:",
+  "starterCode": "from sklearn.linear_model import LinearRegression\nfrom sklearn.metrics import mean_absolute_error\n\ndef test_mae(xs: list, ys: list) -> list:\n    X = [[x] for x in xs]\n    model = LinearRegression().fit(X, ys)\n    return [len(X), round(mean_absolute_error(ys, model.predict(X)), 2)]",
+  "testCases": [
+    {
+      "input": [
+        [
+          24,
+          26,
+          27,
+          29,
+          30,
+          32,
+          33,
+          35,
+          36,
+          38,
+          25,
+          31
+        ],
+        [
+          260,
+          240,
+          235,
+          210,
+          205,
+          180,
+          170,
+          150,
+          140,
+          120,
+          250,
+          195
+        ]
+      ],
+      "expected": [
+        3,
+        3.09
+      ],
+      "description": "twelve days"
+    },
+    {
+      "input": [
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        [
+          2,
+          4,
+          6,
+          8,
+          10,
+          12,
+          14,
+          16
+        ]
+      ],
+      "expected": [
+        2,
+        0.0
+      ],
+      "description": "a perfect line has zero error"
+    },
+    {
+      "input": [
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        [
+          3,
+          1,
+          4,
+          1,
+          5,
+          9,
+          2,
+          6
+        ]
+      ],
+      "expected": [
+        2,
+        2.66
+      ],
+      "description": "noisy data"
+    }
+  ],
+  "solutionCode": "from sklearn.model_selection import train_test_split\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.metrics import mean_absolute_error\n\ndef test_mae(xs: list, ys: list) -> list:\n    X = [[x] for x in xs]\n    X_train, X_test, y_train, y_test = train_test_split(X, ys, test_size=0.25, random_state=0)\n    model = LinearRegression().fit(X_train, y_train)\n    return [len(X_test), round(float(mean_absolute_error(y_test, model.predict(X_test))), 2)]",
+  "hints": [
+    "Split first, then `fit(X_train, y_train)`.",
+    "Score with `mean_absolute_error(y_test, model.predict(X_test))`."
+  ],
+  "explanation": "Training on all rows and scoring on the same rows makes the error look smaller than it is. Holding back a quarter of the rows gives an honest score."
+}

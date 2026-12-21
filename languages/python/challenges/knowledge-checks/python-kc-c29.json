@@ -1,0 +1,32 @@
+{
+  "id": "python-kc-c29",
+  "track": "python-pt4",
+  "type": "mcq",
+  "difficulty": "medium",
+  "concepts": [
+    "matplotlib",
+    "chart choice"
+  ],
+  "title": "Chapter 29 Knowledge Check — Charts",
+  "whyMatters": "Choosing the chart that matches the question is what makes data readable.",
+  "prompt": "Kavi wants to show how the size of bills is spread out: are most bills small, or are they evenly spread? Which chart answers this best?",
+  "options": [
+    {
+      "text": "A histogram of bill amounts",
+      "correct": true
+    },
+    {
+      "text": "A line chart of bill amounts in the order they came in",
+      "correct": false
+    },
+    {
+      "text": "A pie chart with one slice per bill",
+      "correct": false
+    },
+    {
+      "text": "A bar chart of the five biggest bills",
+      "correct": false
+    }
+  ],
+  "explanation": "A histogram groups values into ranges and counts each range, which shows the spread directly. A line chart is for change over time, a pie with one slice per bill is unreadable, and the top five bars ignore every other bill."
+}

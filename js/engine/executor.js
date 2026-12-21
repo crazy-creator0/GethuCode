@@ -360,6 +360,8 @@ var PY_RUN_TIMEOUT_MS = 8000;
 /** Python test harness, run inside Pyodide. Reads the job from __wdm_job, returns JSON. */
 var PY_HARNESS = [
   'import json, inspect, io, contextlib, itertools',
+  'import os as _wdm_os',
+  '_wdm_os.environ.setdefault("MPLBACKEND", "Agg")',
   '_job = json.loads(__wdm_job)',
   canvasHarness,
   deploymentHarness,
@@ -1020,7 +1022,7 @@ var PY_TRACE = [
   "            return {\"t\": \"dict\", \"pairs\": [[_short(k, depth + 1), _short(x, depth + 1)] for k, x in ks], \"more\": max(0, len(v) - 20)}",
   "        if isinstance(v, types.FunctionType): return {\"t\": \"function\", \"v\": v.__name__ + \"()\"}",
   "        if isinstance(v, type): return {\"t\": \"class\", \"v\": v.__name__}",
-  "        if hasattr(v, \"__dict__\") and not isinstance(v, types.ModuleType):",
+  "        if hasattr(v, \"__dict__\") and not isinstance(v, types.ModuleType) and getattr(type(v), \"__module__\", \"\") in (\"__main__\", \"builtins\", \"types\"):",
   "            attrs = {k: x for k, x in vars(v).items() if not k.startswith(\"_\")}",
   "            return {\"t\": type(v).__name__, \"obj\": [[k, _short(x, depth + 1)] for k, x in list(attrs.items())[:12]], \"v\": repr(v)[:80]}",
   "        return {\"t\": type(v).__name__, \"v\": repr(v)[:120]}",
@@ -1057,6 +1059,24 @@ var PY_TRACE = [
   "_hide = set()",
   "_g = {\"__name__\": \"__main__\", \"input\": _input}",
   "_old = sys.stdout",
+  "# Charts: draw off-screen and send finished figures back as PNG images.",
+  "import os as _os, warnings as _warnings",
+  "_os.environ.setdefault(\"MPLBACKEND\", \"Agg\")",
+  "_warnings.filterwarnings(\"ignore\", message=\".*non-GUI backend.*\")",
+  "def _figs(keep):",
+  "    _plt = sys.modules.get(\"matplotlib.pyplot\")",
+  "    res = []",
+  "    if _plt is None: return res",
+  "    try:",
+  "        import base64",
+  "        for _num in (_plt.get_fignums() if keep else []):",
+  "            _buf = io.BytesIO()",
+  "            _plt.figure(_num).savefig(_buf, format=\"png\", dpi=90, bbox_inches=\"tight\")",
+  "            res.append(base64.b64encode(_buf.getvalue()).decode())",
+  "        _plt.close(\"all\")",
+  "    except BaseException:",
+  "        pass",
+  "    return res",
   "# Earlier code blocks of the same chapter run first (untraced, output hidden), like a notebook.",
   "sys.stdout = io.StringIO()",
   "for _pre in (_job.get(\"prelude\") or []):",
@@ -1064,6 +1084,7 @@ var PY_TRACE = [
   "        exec(compile(_pre, \"<prelude>\", \"exec\"), _g)",
   "    except BaseException:",
   "        pass",
+  "_figs(False)",
   "_inputs[:] = list(_job.get(\"inputs\") or [])",
   "sys.stdout = _out",
   "try:",
@@ -1102,7 +1123,7 @@ var PY_TRACE = [
   "    _err = {\"type\": type(e).__name__, \"msg\": str(e), \"line\": ln}",
   "finally:",
   "    sys.stdout = _old",
-  "json.dumps({\"steps\": _steps, \"output\": _out.getvalue(), \"error\": _err})"
+  "json.dumps({\"steps\": _steps, \"output\": _out.getvalue(), \"error\": _err, \"images\": _figs(True)})"
 ].join('\n');
 
 /** Runs inside the Python runner iframe (serialised with toString). */

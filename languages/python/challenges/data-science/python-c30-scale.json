@@ -1,0 +1,155 @@
+{
+  "id": "python-c30-scale",
+  "track": "python-pt4",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "StandardScaler",
+    "KNeighborsClassifier",
+    "pipeline"
+  ],
+  "title": "Scaled Neighbours",
+  "whyMatters": "Distance-based models silently break when one column is measured in thousands. A pipeline with a scaler is the standard fix.",
+  "prompt": "Write `loyal(X, y, new)` that predicts loyalty with **k-nearest neighbours (k = 3)**, scaling the features first. Use `make_pipeline(StandardScaler(), KNeighborsClassifier(n_neighbors=3))`, fit on `X, y`, and return the predictions for `new` as a list of ints.\n\nEach row is `[monthly_spend, visits_per_week]`.",
+  "functionSignature": "def loyal(X: list, y: list, new: list) -> list:",
+  "starterCode": "from sklearn.neighbors import KNeighborsClassifier\n\ndef loyal(X: list, y: list, new: list) -> list:\n    model = KNeighborsClassifier(n_neighbors=3).fit(X, y)\n    return [int(p) for p in model.predict(new)]",
+  "testCases": [
+    {
+      "input": [
+        [
+          [
+            2000,
+            6
+          ],
+          [
+            2100,
+            1
+          ],
+          [
+            2050,
+            5
+          ],
+          [
+            1990,
+            1
+          ],
+          [
+            3000,
+            6
+          ],
+          [
+            2950,
+            0
+          ],
+          [
+            3020,
+            5
+          ],
+          [
+            2980,
+            1
+          ]
+        ],
+        [
+          1,
+          0,
+          1,
+          0,
+          1,
+          0,
+          1,
+          0
+        ],
+        [
+          [
+            2600,
+            6
+          ],
+          [
+            2600,
+            0
+          ]
+        ]
+      ],
+      "expected": [
+        1,
+        0
+      ],
+      "description": "the lesson data"
+    },
+    {
+      "input": [
+        [
+          [
+            2000,
+            6
+          ],
+          [
+            2100,
+            1
+          ],
+          [
+            2050,
+            5
+          ],
+          [
+            1990,
+            1
+          ],
+          [
+            3000,
+            6
+          ],
+          [
+            2950,
+            0
+          ],
+          [
+            3020,
+            5
+          ],
+          [
+            2980,
+            1
+          ]
+        ],
+        [
+          1,
+          0,
+          1,
+          0,
+          1,
+          0,
+          1,
+          0
+        ],
+        [
+          [
+            2010,
+            0
+          ],
+          [
+            2990,
+            6
+          ],
+          [
+            2500,
+            5
+          ]
+        ]
+      ],
+      "expected": [
+        0,
+        1,
+        1
+      ],
+      "description": "visits matter more than spend"
+    }
+  ],
+  "solutionCode": "from sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.neighbors import KNeighborsClassifier\n\ndef loyal(X: list, y: list, new: list) -> list:\n    model = make_pipeline(StandardScaler(), KNeighborsClassifier(n_neighbors=3)).fit(X, y)\n    return [int(p) for p in model.predict(new)]",
+  "hints": [
+    "Put `StandardScaler()` before the classifier in `make_pipeline`.",
+    "Fit the whole pipeline; it scales new rows with what it learned from training rows."
+  ],
+  "explanation": "Without scaling, a spend difference of 100 rupees outweighs a visits difference of 5, so the model ignores visits. Scaling puts both columns on the same footing, and the pipeline applies the same scaling to new rows."
+}

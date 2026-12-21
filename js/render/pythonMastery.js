@@ -26,10 +26,12 @@ export const pythonRubrics = {
     ['knowledge', 'Knowledge checks', 10, /^python-kc-/]
   ]),
   'python-extras': rubric('Data Science', '28', [
-    ['arrays', 'Arrays and masks', 20, /^python-c25-/],
-    ['shapes', 'Shapes and aggregation', 20, /^python-c26-/],
-    ['cleaning', 'Tables and cleaning', 20, /^python-c27-/],
-    ['analysis', 'Grouping, joins and time', 25, /^python-c28-/]
+    ['arrays', 'Arrays and masks', 15, /^python-c25-/],
+    ['shapes', 'Shapes and aggregation', 10, /^python-c26-/],
+    ['cleaning', 'Tables and cleaning', 15, /^python-c27-/],
+    ['analysis', 'Grouping, joins and time', 20, /^python-c28-/],
+    ['charts', 'Charts', 12, /^python-(?:kc-)?c29(?:-|$)/],
+    ['ml', 'Machine learning', 13, /^python-(?:kc-)?c30(?:-|$)/]
   ]),
   'python-web': rubric('Web & APIs', '24', [
     ['async', 'Async programming', 25, /^python-c13-/],

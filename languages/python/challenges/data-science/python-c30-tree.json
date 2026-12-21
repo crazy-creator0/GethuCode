@@ -1,0 +1,218 @@
+{
+  "id": "python-c30-tree",
+  "track": "python-pt4",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "DecisionTreeClassifier",
+    "max_depth",
+    "classification"
+  ],
+  "title": "Order Checker Tree",
+  "whyMatters": "Decision trees are easy to explain to non-programmers and are the building block of random forests and gradient boosting.",
+  "prompt": "Write `check_orders(X, y, new_orders)` that trains `DecisionTreeClassifier(max_depth=2, random_state=0)` on `X` (each row: `[items, phone_verified]`) and labels `y` (1 = fake), then returns the predictions for `new_orders` as a list of ints.\n\nExample: with the lesson data, `[[11, 0], [2, 1]]` → `[1, 0]`.",
+  "functionSignature": "def check_orders(X: list, y: list, new_orders: list) -> list:",
+  "starterCode": "def check_orders(X: list, y: list, new_orders: list) -> list:\n    return [1 if items > 10 else 0 for items, verified in new_orders]",
+  "testCases": [
+    {
+      "input": [
+        [
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            8,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            10,
+            0
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            12,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            9,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        [
+          0,
+          0,
+          1,
+          0,
+          1,
+          0,
+          1,
+          0,
+          1,
+          0
+        ],
+        [
+          [
+            11,
+            0
+          ],
+          [
+            2,
+            1
+          ]
+        ]
+      ],
+      "expected": [
+        1,
+        0
+      ],
+      "description": "the lesson data"
+    },
+    {
+      "input": [
+        [
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            8,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            10,
+            0
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            12,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            9,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        [
+          0,
+          0,
+          1,
+          0,
+          1,
+          0,
+          1,
+          0,
+          1,
+          0
+        ],
+        [
+          [
+            7,
+            0
+          ],
+          [
+            6,
+            1
+          ],
+          [
+            4,
+            0
+          ]
+        ]
+      ],
+      "expected": [
+        1,
+        1,
+        0
+      ],
+      "description": "orders near the boundary"
+    },
+    {
+      "input": [
+        [
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            4,
+            1
+          ]
+        ],
+        [
+          0,
+          0,
+          1,
+          1
+        ],
+        [
+          [
+            1,
+            1
+          ],
+          [
+            4,
+            0
+          ]
+        ]
+      ],
+      "expected": [
+        1,
+        0
+      ],
+      "description": "verified phone decides"
+    }
+  ],
+  "solutionCode": "from sklearn.tree import DecisionTreeClassifier\n\ndef check_orders(X: list, y: list, new_orders: list) -> list:\n    tree = DecisionTreeClassifier(max_depth=2, random_state=0).fit(X, y)\n    return [int(p) for p in tree.predict(new_orders)]",
+  "hints": [
+    "`DecisionTreeClassifier(max_depth=2, random_state=0).fit(X, y)`.",
+    "Convert each prediction with `int(p)` so the result is a plain list."
+  ],
+  "explanation": "The tree learns its own questions from the examples instead of a hand-written rule like \"more than 10 items\", so it adapts when the data changes."
+}

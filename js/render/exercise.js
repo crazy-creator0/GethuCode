@@ -54,7 +54,8 @@ export const PY_CHAPTERS = {
   5: 'Functions: Advanced', 6: 'Classes & Objects', 7: 'Type System', 8: 'Errors & Logging',
   9: 'Files & CLI', 10: 'SQL & Databases', 11: 'Testing', 12: 'Web APIs', 13: 'Async',
   14: 'Security', 15: 'Production & DevOps', 16: 'Fullstack Bridge',
-  25: 'NumPy Basics', 26: 'NumPy Advanced', 27: 'Pandas Basics', 28: 'Pandas Advanced'
+  25: 'NumPy Basics', 26: 'NumPy Advanced', 27: 'Pandas Basics', 28: 'Pandas Advanced',
+  29: 'Charts', 30: 'Machine Learning'
 };
 
 /** Chapter of a Python / HTML / CSS / JS exercise id: 3 for python-c3-list / python-kc-c3, '4B' for python-c4b-power, else null. */

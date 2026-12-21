@@ -1,0 +1,106 @@
+{
+  "id": "python-c30-fit",
+  "track": "python-pt4",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "LinearRegression",
+    "fit",
+    "predict"
+  ],
+  "title": "Tea Forecast",
+  "whyMatters": "fit and predict are the two calls behind every scikit-learn model, from simple forecasts to production systems.",
+  "prompt": "Write `forecast(temps, cups, new_temp)` that trains a `LinearRegression` on temperatures (feature) and cups sold (target), then returns the predicted cups for `new_temp`, rounded to 1 decimal.\n\nRemember that `X` must be 2D: one row per day.\n\nExample: `forecast([20, 30], [200, 100], 25)` → `150.0`.",
+  "functionSignature": "def forecast(temps: list, cups: list, new_temp: float) -> float:",
+  "starterCode": "from sklearn.linear_model import LinearRegression\n\ndef forecast(temps: list, cups: list, new_temp: float) -> float:\n    model = LinearRegression()\n    return round(sum(cups) / len(cups), 1)",
+  "testCases": [
+    {
+      "input": [
+        [
+          20,
+          30
+        ],
+        [
+          200,
+          100
+        ],
+        25
+      ],
+      "expected": 150.0,
+      "description": "halfway"
+    },
+    {
+      "input": [
+        [
+          24,
+          26,
+          27,
+          29,
+          30,
+          32,
+          33,
+          35,
+          36,
+          38
+        ],
+        [
+          260,
+          240,
+          235,
+          210,
+          205,
+          180,
+          170,
+          150,
+          140,
+          120
+        ],
+        31
+      ],
+      "expected": 191.0,
+      "description": "Kavi's notebook"
+    },
+    {
+      "input": [
+        [
+          10,
+          20,
+          30
+        ],
+        [
+          5,
+          5,
+          5
+        ],
+        50
+      ],
+      "expected": 5.0,
+      "description": "no change with temperature"
+    },
+    {
+      "input": [
+        [
+          1,
+          2,
+          3,
+          4
+        ],
+        [
+          3,
+          5,
+          7,
+          9
+        ],
+        10
+      ],
+      "expected": 21.0,
+      "description": "a perfect line"
+    }
+  ],
+  "solutionCode": "from sklearn.linear_model import LinearRegression\n\ndef forecast(temps: list, cups: list, new_temp: float) -> float:\n    X = [[t] for t in temps]\n    model = LinearRegression().fit(X, cups)\n    return round(float(model.predict([[new_temp]])[0]), 1)",
+  "hints": [
+    "Build `X = [[t] for t in temps]`.",
+    "`model.predict([[new_temp]])` returns an array; take `[0]`, convert with `float`, round to 1."
+  ],
+  "explanation": "The model learns a straight line through the past days and reads tomorrow's value off that line. Wrapping each temperature in its own list makes the 2D table scikit-learn expects."
+}

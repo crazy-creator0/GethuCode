@@ -1,0 +1,96 @@
+{
+  "id": "python-c29-line",
+  "track": "python-pt4",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "matplotlib",
+    "subplots",
+    "labels"
+  ],
+  "title": "Sales Line Chart",
+  "whyMatters": "Every report starts with a labelled line chart. A chart without a title and axis names is the most common review comment.",
+  "prompt": "Write `sales_chart(days, cups)` that draws a line chart with `fig, ax = plt.subplots()` and `ax.plot(days, cups)`, sets the title `\"Cups per day\"`, the x label `\"Day\"` and the y label `\"Cups\"`.\n\nReturn `[title, xlabel, ylabel, number_of_lines, list_of_y_values]` read back from the axes (`ax.get_title()`, `ax.get_xlabel()`, `ax.get_ylabel()`, `len(ax.lines)`, `list(ax.lines[0].get_ydata())`). Close the figure with `plt.close(fig)` before returning.\n\nExample: `sales_chart([\"Mon\", \"Tue\"], [120, 135])` → `[\"Cups per day\", \"Day\", \"Cups\", 1, [120, 135]]`.",
+  "functionSignature": "def sales_chart(days: list, cups: list) -> list:",
+  "starterCode": "import matplotlib.pyplot as plt\n\ndef sales_chart(days: list, cups: list) -> list:\n    fig, ax = plt.subplots()\n    ax.plot(days, cups)\n    plt.title(\"Cups per day\")\n    result = [ax.get_title(), ax.get_xlabel(), ax.get_ylabel(), len(ax.lines), list(ax.lines[0].get_ydata())]\n    plt.close(fig)\n    return result",
+  "testCases": [
+    {
+      "input": [
+        [
+          "Mon",
+          "Tue"
+        ],
+        [
+          120,
+          135
+        ]
+      ],
+      "expected": [
+        "Cups per day",
+        "Day",
+        "Cups",
+        1,
+        [
+          120,
+          135
+        ]
+      ],
+      "description": "two days"
+    },
+    {
+      "input": [
+        [
+          "Mon",
+          "Tue",
+          "Wed",
+          "Thu"
+        ],
+        [
+          5,
+          9,
+          3,
+          7
+        ]
+      ],
+      "expected": [
+        "Cups per day",
+        "Day",
+        "Cups",
+        1,
+        [
+          5,
+          9,
+          3,
+          7
+        ]
+      ],
+      "description": "four days"
+    },
+    {
+      "input": [
+        [
+          "Sat"
+        ],
+        [
+          260
+        ]
+      ],
+      "expected": [
+        "Cups per day",
+        "Day",
+        "Cups",
+        1,
+        [
+          260
+        ]
+      ],
+      "description": "one day"
+    }
+  ],
+  "solutionCode": "import matplotlib.pyplot as plt\n\ndef sales_chart(days: list, cups: list) -> list:\n    fig, ax = plt.subplots()\n    ax.plot(days, cups)\n    ax.set_title(\"Cups per day\")\n    ax.set_xlabel(\"Day\")\n    ax.set_ylabel(\"Cups\")\n    result = [ax.get_title(), ax.get_xlabel(), ax.get_ylabel(), len(ax.lines), [int(v) for v in ax.lines[0].get_ydata()]]\n    plt.close(fig)\n    return result",
+  "hints": [
+    "Use the `ax.set_...` methods: `ax.set_title`, `ax.set_xlabel`, `ax.set_ylabel`.",
+    "Read the values back after drawing, then `plt.close(fig)`."
+  ],
+  "explanation": "Working on `ax` keeps every change on the chart you created. Reading the title and labels back is how tests check a chart without looking at pixels."
+}

@@ -1,0 +1,105 @@
+{
+  "id": "python-c29-hist",
+  "track": "python-pt4",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "histogram",
+    "bins",
+    "matplotlib"
+  ],
+  "title": "Bill Histogram",
+  "whyMatters": "Histograms show how values are spread: delivery times, bill sizes, response times. Bin edges decide what you see.",
+  "prompt": "Write `bill_hist(bills, edges)` that draws `ax.hist(bills, bins=edges)` and returns the count in each bin as a list of whole numbers.\n\nA bin includes its left edge and excludes its right edge, except the last bin, which includes both. Close the figure before returning.\n\nExample: `bill_hist([40, 60, 75, 120, 220], [0, 50, 100, 150, 250])` → `[1, 2, 1, 1]`.",
+  "functionSignature": "def bill_hist(bills: list, edges: list) -> list:",
+  "starterCode": "import matplotlib.pyplot as plt\n\ndef bill_hist(bills: list, edges: list) -> list:\n    fig, ax = plt.subplots()\n    counts, _, _ = ax.hist(bills, bins=len(edges))\n    plt.close(fig)\n    return [int(c) for c in counts]",
+  "testCases": [
+    {
+      "input": [
+        [
+          40,
+          60,
+          75,
+          120,
+          220
+        ],
+        [
+          0,
+          50,
+          100,
+          150,
+          250
+        ]
+      ],
+      "expected": [
+        1,
+        2,
+        1,
+        1
+      ],
+      "description": "one bill lands in an empty-looking range"
+    },
+    {
+      "input": [
+        [
+          50,
+          100,
+          150
+        ],
+        [
+          0,
+          50,
+          100,
+          150
+        ]
+      ],
+      "expected": [
+        0,
+        1,
+        2
+      ],
+      "description": "values on the edges"
+    },
+    {
+      "input": [
+        [],
+        [
+          0,
+          10,
+          20
+        ]
+      ],
+      "expected": [
+        0,
+        0
+      ],
+      "description": "no bills"
+    },
+    {
+      "input": [
+        [
+          5,
+          5,
+          5,
+          95
+        ],
+        [
+          0,
+          50,
+          100
+        ]
+      ],
+      "expected": [
+        3,
+        1
+      ],
+      "description": "most bills are small"
+    }
+  ],
+  "solutionCode": "import matplotlib.pyplot as plt\n\ndef bill_hist(bills: list, edges: list) -> list:\n    fig, ax = plt.subplots()\n    counts, _, _ = ax.hist(bills, bins=edges)\n    plt.close(fig)\n    return [int(c) for c in counts]",
+  "hints": [
+    "Pass the list of edges itself as `bins=edges`, not the number of edges.",
+    "`ax.hist` returns `(counts, edges, patches)`. Convert counts to `int`."
+  ],
+  "explanation": "Giving explicit edges fixes the ranges, so the counts answer a clear question such as \"how many bills were under ₹50?\". The last bin includes its right edge, so a bill of exactly 150 is counted."
+}

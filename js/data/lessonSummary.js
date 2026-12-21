@@ -790,8 +790,8 @@ export const SUMMARY_PARTS = [
     intro: "Data work uses the same Python as the backend, but the goal is different: correct numbers you can explain, not a running service. Python Foundations is the shared base.",
     tracks: [
       {
-        slug: "py-data", lesson: "python-extras", track: "python-extras", title: "Data Science: NumPy & Pandas",
-        why: "Load, clean, group and summarise real data. Opens right after Python Foundations.",
+        slug: "py-data", lesson: "python-extras", track: "python-extras", title: "Data Science: NumPy, Pandas, Charts & ML",
+        why: "Load, clean, group and summarise real data, chart it and make first predictions. Opens right after Python Foundations.",
         chapters: [
           { key: "25", idx: 0, title: "NumPy Basics: Arrays & Vectorization",
             covers: ["Creating Arrays", "Indexing, Slicing & Broadcasting", "Vectorized Math vs Loops", "Project: Canvas Gallery Analytics — Array Edition"],
@@ -809,6 +809,14 @@ export const SUMMARY_PARTS = [
             covers: ["GroupBy & Aggregation", "Merge, Join & Concat", "Time Series & Pivot Tables", "Project: Canvas Gallery — Full Analytics Dashboard", "Window calculations and data quality", "Reproducible Excel reporting (local Python)", "Independent analytics capstone", "Assessment: Delivery Quality Report"],
             note: "Pandas for real analysis: groupby, merge and join, time series and pivot tables, rolling windows, data quality checks, Excel reports and an independent capstone.",
             watch: "A merge on a key that isn't unique multiplies rows. Check row counts before and after every merge." },
+          { key: "29", idx: 4, title: "Charts: Show What the Data Says",
+            covers: ["Your First Chart: Figure and Axes", "Pick the Right Chart", "Dashboards, pandas Plots and Saving", "Seaborn and Honest Charts"],
+            note: "Charts with matplotlib: figure and axes, line, bar, histogram and scatter, picking the chart from the question, dashboards with subplots, pandas plotting, seaborn and honest charts.",
+            watch: "Bar charts must start at zero and every axis needs a label with units. A cut y-axis makes a 4% change look huge." },
+          { key: "30", idx: 5, title: "Machine Learning with scikit-learn",
+            covers: ["Features, Target, fit and predict", "Testing a Model Fairly: Train/Test Split", "Classification: Yes or No Answers", "Preparing Data: Scaling, Text Columns and Pipelines", "Clustering, Saving Models and What Comes Next"],
+            note: "Machine learning with scikit-learn: features and target, fit and predict, honest scores with a train/test split, classification metrics, scaling and pipelines, clustering, and saving a model.",
+            watch: "Never score a model on the rows it trained on, and never scale before splitting. Both make a weak model look good." },
         ]
       },
     ]

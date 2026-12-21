@@ -1548,3 +1548,605 @@ These four chapters are the foundation for the data-analysis and visualization w
 Clean invalid rows, combine volumes before calculating rates, and filter at the hub level. Work from the brief without hints. Pass every case, including edge cases, to earn assessment credit. This project is optional for course progression.
 
 **→ Challenge: Delivery Quality Report**
+
+
+## Chapter 29 — Charts: Show What the Data Says
+
+Concepts in this chapter: matplotlib figures and axes, line, bar, histogram, scatter, subplots, pandas plotting, seaborn, honest charts
+
+> [!story]
+> Kavi's tea stall now has three months of sales in a DataFrame. Kavi does not want a table of 90 numbers. Kavi wants one picture that answers "which days are busy, and is business growing?" This chapter turns numbers into that picture.
+
+A chart is an answer to a question. Pick the question first, then the chart. In this chapter every Run button draws the chart right under the code.
+
+```bash
+pip install matplotlib seaborn
+```
+
+### Lab 29.1 — Your First Chart: Figure and Axes
+
+matplotlib has two layers. The **figure** is the whole picture. An **axes** is one chart inside it, with its own x-axis, y-axis and title. `plt.subplots()` gives you both.
+
+```python
+import matplotlib.pyplot as plt
+
+days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+cups = [120, 135, 128, 150, 170, 260, 240]
+
+fig, ax = plt.subplots(figsize=(6, 3))
+ax.plot(days, cups, marker="o")
+ax.set_title("Tea cups sold this week")
+ax.set_xlabel("Day")
+ax.set_ylabel("Cups")
+plt.show()
+```
+
+| Part | What it is | How you change it |
+|---|---|---|
+| Figure | the whole image | `figsize=(width, height)` in inches |
+| Axes | one chart | `ax.plot`, `ax.bar`, `ax.set_title` |
+| Line or bars | the data you drew | `color=`, `marker=`, `linestyle=` |
+| Labels | title and axis names | `ax.set_title`, `ax.set_xlabel`, `ax.set_ylabel` |
+| Legend | which line is which | `label=` on each line, then `ax.legend()` |
+
+**Two lines and a legend.** Give each line a `label`, then call `ax.legend()`.
+
+```python
+import matplotlib.pyplot as plt
+
+days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+tea = [120, 135, 128, 150, 170, 260, 240]
+coffee = [60, 58, 70, 66, 80, 140, 150]
+
+fig, ax = plt.subplots(figsize=(6, 3))
+ax.plot(days, tea, label="Tea")
+ax.plot(days, coffee, label="Coffee", linestyle="--")
+ax.set_title("Drinks sold")
+ax.set_ylabel("Cups")
+ax.legend()
+plt.show()
+print(len(ax.lines), "lines drawn")
+```
+
+You will also see a shorter style, `plt.plot(...)`, `plt.title(...)`. It draws on the "current" axes. It is fine for one quick chart. Use `fig, ax` as soon as there is more than one chart, because then you always know which chart you are changing.
+
+> [!mistake]
+> - Forgetting labels. A chart without a title and axis names makes the reader guess.
+> - `ax.title("...")` fails. The method is `ax.set_title("...")`. (With `plt` it is `plt.title`.)
+> - Drawing two charts with `plt.plot` in one script puts both on the same axes unless you start a new figure.
+
+> [!ivlothaan]
+> `fig, ax = plt.subplots()`, draw on `ax`, give it a title and labels, `plt.show()`. That's a chart.
+
+> [!try]
+> Add a third line for "Juice" and change the title to "Drinks sold, week 1".
+
+**→ Challenge: Sales Line Chart**
+
+---
+
+### Lab 29.2 — Pick the Right Chart
+
+| Question | Chart | matplotlib |
+|---|---|---|
+| How does it change over time? | line | `ax.plot(x, y)` |
+| Which group is bigger? | bar | `ax.bar(names, values)` or `ax.barh` |
+| How are the values spread out? | histogram | `ax.hist(values, bins=10)` |
+| Do two numbers move together? | scatter | `ax.scatter(x, y)` |
+| What is the middle and the spread per group? | box plot | `ax.boxplot([...])` |
+| Parts of one whole (2 to 4 parts) | pie, use rarely | `ax.pie(values, labels=names)` |
+
+**Bar chart, sorted.** Sorting the bars makes the ranking readable at a glance.
+
+```python
+import matplotlib.pyplot as plt
+
+sales = {"Tea": 1240, "Vada": 860, "Coffee": 640, "Bun": 410, "Juice": 220}
+items = sorted(sales, key=sales.get, reverse=True)
+values = [sales[i] for i in items]
+
+fig, ax = plt.subplots(figsize=(6, 3))
+bars = ax.bar(items, values, color="#2a9d8f")
+ax.bar_label(bars)
+ax.set_title("Sales by item (December)")
+ax.set_ylabel("Rupees")
+plt.show()
+```
+
+**Histogram.** Puts values into ranges ("bins") and counts each range. It shows whether most bills are small, big or spread out.
+
+```python
+import matplotlib.pyplot as plt
+
+bills = [40, 55, 60, 62, 75, 80, 80, 95, 110, 120, 130, 150, 220, 340]
+fig, ax = plt.subplots(figsize=(6, 3))
+counts, edges, _ = ax.hist(bills, bins=[0, 50, 100, 150, 200, 400], edgecolor="white")
+ax.set_title("How big are the bills?")
+ax.set_xlabel("Bill (rupees)")
+ax.set_ylabel("Number of bills")
+plt.show()
+print(list(counts.astype(int)))
+```
+
+**Scatter.** Each dot is one day. If the dots go down from left to right, hotter days sell less tea.
+
+```python
+import matplotlib.pyplot as plt
+
+temp = [24, 26, 27, 29, 30, 32, 33, 35, 36, 38]
+cups = [260, 240, 235, 210, 205, 180, 170, 150, 140, 120]
+fig, ax = plt.subplots(figsize=(5, 3))
+ax.scatter(temp, cups)
+ax.set_title("Hotter days, less tea")
+ax.set_xlabel("Temperature (°C)")
+ax.set_ylabel("Cups")
+plt.show()
+```
+
+| Real work | Chart |
+|---|---|
+| Website visitors per day | line |
+| Revenue by region | sorted bar |
+| Delivery times | histogram |
+| Ad spend vs sales | scatter |
+| Salary by job level | box plot |
+
+> [!mistake]
+> - A line chart for categories that have no order (items, cities). Use bars.
+> - Pie charts with many slices. People cannot compare angles well. Use a sorted bar chart.
+> - Too few or too many bins in a histogram hide the shape. Try two or three bin sizes.
+
+> [!ivlothaan]
+> Time: line. Compare groups: bar. Spread: histogram. Two numbers together: scatter.
+
+> [!try]
+> Change the histogram bins to `range(0, 400, 25)`. Which shape is easier to read?
+
+**→ Challenge: Top Items Bar Chart**
+
+**→ Challenge: Bill Histogram**
+
+**→ Challenge: Choose the Chart**
+
+---
+
+### Lab 29.3 — Dashboards, pandas Plots and Saving
+
+**Several charts in one figure.** `plt.subplots(rows, cols)` returns a grid of axes. `axes[0, 1]` is the first row, second column.
+
+```python
+import matplotlib.pyplot as plt
+
+days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+cups = [120, 135, 128, 150, 170, 260, 240]
+bills = [40, 55, 60, 62, 75, 80, 80, 95, 110, 120, 130, 150, 220]
+
+fig, axes = plt.subplots(1, 2, figsize=(8, 3))
+axes[0].plot(days, cups, marker="o")
+axes[0].set_title("Cups per day")
+axes[1].hist(bills, bins=5)
+axes[1].set_title("Bill sizes")
+fig.suptitle("Kavi's week")
+fig.tight_layout()
+plt.show()
+```
+
+**pandas can draw for you.** `df.plot(...)` uses matplotlib underneath and fills in labels from column names. It returns the axes, so you can still change titles.
+
+```python
+import pandas as pd
+import matplotlib.pyplot as plt
+
+df = pd.DataFrame({
+    "day": ["Mon", "Tue", "Wed", "Thu", "Fri"],
+    "tea": [120, 135, 128, 150, 170],
+    "coffee": [60, 58, 70, 66, 80],
+}).set_index("day")
+ax = df.plot(kind="bar", figsize=(6, 3), title="Tea vs coffee")
+ax.set_ylabel("Cups")
+plt.show()
+print(df.sum())
+```
+
+`kind` can be `"line"`, `"bar"`, `"barh"`, `"hist"`, `"box"`, `"scatter"` (with `x=` and `y=`) or `"pie"`.
+
+**Saving a chart.** Reports and emails need an image file. Save before `plt.show()`:
+
+```python local
+fig.savefig("weekly_sales.png", dpi=150, bbox_inches="tight")
+```
+
+`bbox_inches="tight"` trims empty margins. Use `.png` for screens, `.svg` or `.pdf` for print.
+
+> [!mistake]
+> - `axes[1]` on a 2 x 2 grid is a whole row, not one chart. Use `axes[1, 0]`.
+> - Overlapping titles in a grid: call `fig.tight_layout()`.
+> - Saving after `plt.show()` on your PC can save an empty picture, because the window was already closed.
+
+> [!try]
+> Turn the 1 x 2 grid into 2 x 2 and add a scatter and a bar chart.
+
+**→ Challenge: Dashboard Grid**
+
+---
+
+### Lab 29.4 — Seaborn and Honest Charts
+
+**seaborn** is built on matplotlib. It draws good-looking statistical charts from a DataFrame in one line, and can split by a category with `hue=`. The browser here does not include seaborn, so run these on your PC.
+
+```python local
+import seaborn as sns
+import matplotlib.pyplot as plt
+
+tips = sns.load_dataset("tips")            # sample data that ships with seaborn
+sns.histplot(data=tips, x="total_bill", hue="time")
+plt.show()
+sns.scatterplot(data=tips, x="total_bill", y="tip", hue="day")
+plt.show()
+sns.boxplot(data=tips, x="day", y="total_bill")
+plt.show()
+sns.heatmap(tips.select_dtypes("number").corr(), annot=True, cmap="Blues")
+plt.show()
+```
+
+| seaborn | Shows |
+|---|---|
+| `histplot` | spread of one number, split by group with `hue` |
+| `scatterplot`, `regplot` | two numbers, with a trend line for `regplot` |
+| `boxplot`, `violinplot` | middle and spread per group |
+| `heatmap` | a table of numbers as colours, e.g. correlations |
+| `pairplot` | every pair of numeric columns at once |
+
+**Honest charts.** A chart can tell the truth with the wrong picture. Both charts below use the same two numbers:
+
+```python
+import matplotlib.pyplot as plt
+
+fig, axes = plt.subplots(1, 2, figsize=(7, 3))
+for ax, bottom, title in [(axes[0], 95, "Looks like a huge jump"), (axes[1], 0, "The honest view")]:
+    ax.bar(["Nov", "Dec"], [100, 104], color=["#999", "#e76f51"])
+    ax.set_ylim(bottom, 106)
+    ax.set_title(title)
+plt.show()
+print("Real growth:", (104 - 100) / 100 * 100, "%")
+```
+
+| Rule | Why |
+|---|---|
+| Bar charts start at zero | bar length is the value |
+| Label units (₹, cups, %) | numbers without units mislead |
+| Same scale when comparing charts | otherwise small looks big |
+| Say where the data came from and when | readers can check it |
+| Colour only what matters | highlight one bar, keep the rest grey |
+
+> [!mistake]
+> - Cutting the y-axis on bar charts to make small changes look big.
+> - Red and green as the only difference. Many people cannot tell them apart. Add labels or patterns.
+> - 3D charts. They distort sizes and add nothing.
+
+> [!ivlothaan]
+> seaborn draws statistical charts from a DataFrame in one line. Whatever the tool: bars from zero, units on axes, one highlight colour.
+
+> [!try]
+> Redraw the "Sales by item" chart from Lab 29.2 with every bar grey except the top seller.
+
+---
+
+**→ Challenge: Chapter 29 Knowledge Check — Charts**
+
+## Chapter 30 — Machine Learning with scikit-learn
+
+Concepts in this chapter: features and target, fit and predict, train/test split, regression, classification, metrics, scaling, pipelines, cross-validation, clustering, data leakage
+
+> [!story]
+> Kavi wants to know how much milk to buy tomorrow. Too little and customers leave. Too much and it spoils. Kavi has a notebook of past days: temperature, day of week, rain, and cups sold. Machine learning finds the pattern in those past days and uses it to guess tomorrow.
+
+Machine learning (ML) means: instead of writing the rule yourself, you give the computer examples with answers, and it learns a rule that also works on new examples. scikit-learn is the standard Python library for it, and every model in it uses the same three steps.
+
+```bash
+pip install scikit-learn
+```
+
+### Lab 30.1 — Features, Target, fit and predict
+
+| Word | Means | Kavi's example |
+|---|---|---|
+| Feature (`X`) | the inputs you know | temperature, is it Saturday |
+| Target (`y`) | the answer you want to predict | cups sold |
+| Model | the rule it learns | "every degree hotter, about 10 fewer cups" |
+| `fit(X, y)` | learn from past examples | read the notebook |
+| `predict(X_new)` | guess for new inputs | tomorrow's cups |
+
+`X` is a table: one row per example, one column per feature. That is why even one feature is written as `[[24], [26], ...]`.
+
+```python
+from sklearn.linear_model import LinearRegression
+
+X = [[24], [26], [27], [29], [30], [32], [33], [35], [36], [38]]   # temperature
+y = [260, 240, 235, 210, 205, 180, 170, 150, 140, 120]             # cups
+
+model = LinearRegression()
+model.fit(X, y)
+print("Each degree changes cups by", round(model.coef_[0], 1))
+print("Prediction for 31°C:", round(model.predict([[31]])[0]))
+```
+
+**More than one feature.** Add a column for Saturday (1 or 0). The model learns one number per feature.
+
+```python
+from sklearn.linear_model import LinearRegression
+
+X = [[24, 0], [26, 1], [27, 0], [29, 0], [30, 1], [32, 0], [33, 0], [35, 1], [36, 0], [38, 0]]
+y = [255, 300, 230, 210, 250, 180, 170, 195, 140, 120]
+model = LinearRegression().fit(X, y)
+print("per degree:", round(model.coef_[0], 1), "| Saturday bonus:", round(model.coef_[1], 1))
+print(model.predict([[30, 1], [30, 0]]).round())
+```
+
+| Problem type | Target | Example | Typical models |
+|---|---|---|---|
+| Regression | a number | cups, price, delivery time | `LinearRegression`, `RandomForestRegressor` |
+| Classification | a label | spam or not, will the customer return | `LogisticRegression`, `DecisionTreeClassifier` |
+| Clustering | no target | group customers by habits | `KMeans` |
+
+> [!mistake]
+> - `model.fit([24, 26, 27], y)` fails. `X` must be 2D: `[[24], [26], [27]]`, or `df[["temp"]]` with double brackets.
+> - Predicting far outside the data you trained on (50°C) gives nonsense with confidence.
+> - The model finds patterns, not causes. Hot days and low sales go together; the model cannot tell you why.
+
+> [!ivlothaan]
+> Inputs in `X`, answers in `y`, `fit` to learn, `predict` to guess. Every scikit-learn model works this way.
+
+> [!try]
+> Predict cups for 25°C on a Saturday and on a weekday. How big is the Saturday difference?
+
+**→ Challenge: Tea Forecast**
+
+---
+
+### Lab 30.2 — Testing a Model Fairly: Train/Test Split
+
+A student who memorises the answer sheet scores 100% on that sheet and fails the real exam. A model can do the same: perfect on the data it learned from, bad on new data. That is **overfitting**. To check honestly, hide some rows during training and test on them.
+
+```python
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import mean_absolute_error, r2_score
+
+X = [[t] for t in [24, 26, 27, 29, 30, 32, 33, 35, 36, 38, 25, 31]]
+y = [260, 240, 235, 210, 205, 180, 170, 150, 140, 120, 250, 195]
+
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=0)
+model = LinearRegression().fit(X_train, y_train)
+pred = model.predict(X_test)
+print("test rows:", len(X_test))
+print("MAE:", round(mean_absolute_error(y_test, pred), 1), "cups")
+print("R2:", round(r2_score(y_test, pred), 3))
+```
+
+| Metric | Means | Good value |
+|---|---|---|
+| MAE (mean absolute error) | on average, how far off, in the target's units | small |
+| RMSE | like MAE but punishes big misses more | small |
+| R² | share of the ups and downs the model explains | close to 1 |
+
+**Always compare with a simple baseline.** If "just guess the average" is nearly as good, the model adds little.
+
+```python
+from sklearn.dummy import DummyRegressor
+from sklearn.metrics import mean_absolute_error
+
+base = DummyRegressor(strategy="mean").fit(X_train, y_train)
+print("baseline MAE:", round(mean_absolute_error(y_test, base.predict(X_test)), 1))
+```
+
+**Cross-validation** repeats the split several times so one lucky split cannot fool you:
+
+```python
+from sklearn.model_selection import cross_val_score
+from sklearn.linear_model import LinearRegression
+
+scores = cross_val_score(LinearRegression(), X, y, cv=4, scoring="neg_mean_absolute_error")
+print("MAE per fold:", [round(-s, 1) for s in scores])
+```
+
+> [!mistake]
+> - Measuring on the training data. It always looks better than reality.
+> - Different `random_state` each run gives different numbers. Fix it so results can be repeated.
+> - For dates, a random split lets the model peek at the future. Train on older rows and test on newer ones.
+
+> [!ivlothaan]
+> Split, train on one part, score on the part it never saw, and beat a simple baseline.
+
+> [!try]
+> Change `test_size` to 0.5. Does the MAE go up or down? Why might fewer training rows hurt?
+
+**→ Challenge: Fair Test Score**
+
+---
+
+### Lab 30.3 — Classification: Yes or No Answers
+
+Kavi gets online orders. Some are fake. Predict "fake" (1) or "real" (0) from two features: how many items, and whether the phone number was verified.
+
+```python
+from sklearn.tree import DecisionTreeClassifier
+
+X = [[1, 1], [2, 1], [8, 0], [1, 0], [10, 0], [3, 1], [12, 0], [2, 1], [9, 0], [1, 1]]
+y = [0, 0, 1, 0, 1, 0, 1, 0, 1, 0]
+tree = DecisionTreeClassifier(max_depth=2, random_state=0).fit(X, y)
+print(tree.predict([[11, 0], [2, 1]]))
+print(tree.predict_proba([[5, 0]]).round(2))
+```
+
+A decision tree learns questions such as "more than 5 items?" and "phone verified?". `max_depth` limits how many questions in a row; a deep tree memorises the training data.
+
+**Accuracy is not enough.** If 95 of 100 orders are real, a model that always says "real" scores 95% and catches no fakes. Look at the **confusion matrix**:
+
+```python
+from sklearn.metrics import confusion_matrix, accuracy_score, precision_score, recall_score
+
+y_true = [0, 0, 1, 1, 0, 1, 0, 0, 1, 0]
+y_pred = [0, 0, 1, 0, 0, 1, 1, 0, 1, 0]
+print(confusion_matrix(y_true, y_pred))
+print("accuracy:", accuracy_score(y_true, y_pred))
+print("precision:", precision_score(y_true, y_pred))
+print("recall:", recall_score(y_true, y_pred))
+```
+
+| | Predicted real (0) | Predicted fake (1) |
+|---|---|---|
+| Actually real (0) | 5 correct | 1 false alarm |
+| Actually fake (1) | 1 missed | 3 caught |
+
+| Metric | Question it answers | Matters most when |
+|---|---|---|
+| Accuracy | how many right overall? | classes are balanced |
+| Precision | of the ones we flagged, how many were really fake? | false alarms are costly (blocking real customers) |
+| Recall | of the real fakes, how many did we catch? | misses are costly (fraud, disease) |
+
+> [!mistake]
+> - Reporting only accuracy on unbalanced data.
+> - Letting a tree grow without `max_depth`: 100% on training, poor on new data.
+> - Labels as text are fine (`"fake"`, `"real"`), but precision and recall then need `pos_label="fake"`.
+
+> [!ivlothaan]
+> Classification predicts a label. Check the confusion matrix, then pick precision or recall by asking which mistake hurts more.
+
+> [!try]
+> Change one prediction in `y_pred` from 1 to 0 for a real fake order. Which metric drops?
+
+**→ Challenge: Fraud Scorecard**
+
+**→ Challenge: Order Checker Tree**
+
+---
+
+### Lab 30.4 — Preparing Data: Scaling, Text Columns and Pipelines
+
+Models need numbers on similar scales. A distance-based model such as k-nearest neighbours (KNN) compares rows by distance, so a feature measured in thousands drowns out one measured in units.
+
+```python
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.preprocessing import StandardScaler
+from sklearn.pipeline import make_pipeline
+
+# features: monthly spend in rupees, visits per week. target: 1 = loyal customer
+X = [[2000, 6], [2100, 1], [2050, 5], [1990, 1], [3000, 6], [2950, 0], [3020, 5], [2980, 1]]
+y = [1, 0, 1, 0, 1, 0, 1, 0]
+new = [[2600, 6], [2600, 0]]
+
+raw = KNeighborsClassifier(n_neighbors=3).fit(X, y)
+scaled = make_pipeline(StandardScaler(), KNeighborsClassifier(n_neighbors=3)).fit(X, y)
+print("without scaling:", raw.predict(new))
+print("with scaling:   ", scaled.predict(new))
+```
+
+Visits clearly decide loyalty here, but without scaling the spend column (thousands) controls the distance. `StandardScaler` puts every column on the same scale.
+
+**Text columns.** Models cannot read `"Chennai"`. `OneHotEncoder` turns one text column into several 0/1 columns. A `ColumnTransformer` applies the right step to each column, and a `Pipeline` keeps preparation and model together:
+
+```python
+import pandas as pd
+from sklearn.compose import ColumnTransformer
+from sklearn.preprocessing import OneHotEncoder, StandardScaler
+from sklearn.pipeline import Pipeline
+from sklearn.linear_model import LinearRegression
+
+df = pd.DataFrame({
+    "city": ["Chennai", "Madurai", "Chennai", "Coimbatore", "Madurai", "Chennai"],
+    "size": [200, 120, 260, 150, 90, 180],
+    "rent": [30000, 12000, 39000, 16000, 9000, 27000],
+})
+prep = ColumnTransformer([
+    ("city", OneHotEncoder(handle_unknown="ignore"), ["city"]),
+    ("num", StandardScaler(), ["size"]),
+])
+model = Pipeline([("prep", prep), ("reg", LinearRegression())])
+model.fit(df[["city", "size"]], df["rent"])
+new = pd.DataFrame({"city": ["Chennai", "Madurai"], "size": [150, 150]})
+print(model.predict(new).round(-2))
+```
+
+**Data leakage.** If you scale using all rows before splitting, facts about the test rows leak into training and the score looks too good. Put the scaler **inside** the pipeline and split first. Then `fit` learns scaling from training rows only.
+
+| Step | Tool |
+|---|---|
+| Fill missing values | `SimpleImputer(strategy="median")` |
+| Same scale for numbers | `StandardScaler`, `MinMaxScaler` |
+| Text categories to numbers | `OneHotEncoder` |
+| Different steps per column | `ColumnTransformer` |
+| Preparation + model as one object | `Pipeline`, `make_pipeline` |
+| Try settings fairly | `GridSearchCV` |
+
+> [!mistake]
+> - `scaler.fit(all_rows)` before `train_test_split`: leakage.
+> - New data with a city never seen in training crashes `OneHotEncoder` unless `handle_unknown="ignore"`.
+> - Predicting with columns in a different order than training. Pass a DataFrame with the same column names.
+
+> [!ivlothaan]
+> Same scale, numbers for text, and everything inside a pipeline so the test rows stay unseen.
+
+> [!try]
+> Add a row for Madurai with size 300 to `new`. Does the prediction make sense?
+
+**→ Challenge: Scaled Neighbours**
+
+---
+
+### Lab 30.5 — Clustering, Saving Models and What Comes Next
+
+**Clustering** finds groups when there is no answer column. `KMeans` puts each row in one of `k` groups.
+
+```python
+from sklearn.cluster import KMeans
+from sklearn.preprocessing import StandardScaler
+
+# customers: visits per month, average bill
+X = [[2, 80], [3, 90], [2, 70], [20, 60], [22, 75], [18, 65], [4, 600], [3, 550]]
+raw = KMeans(n_clusters=3, n_init=10, random_state=0).fit(X)
+print("without scaling:", raw.labels_)
+scaled = StandardScaler().fit_transform(X)
+km = KMeans(n_clusters=3, n_init=10, random_state=0).fit(scaled)
+print("with scaling:   ", km.labels_)
+for group in sorted(set(km.labels_)):
+    rows = [x for x, g in zip(X, km.labels_) if g == group]
+    print("group", group, "->", rows)
+```
+
+The groups come out as numbers. You name them by looking at the rows in each group: "regulars", "rare big spenders", "occasional". Without scaling, the bill column (hundreds of rupees) decides everything and the regulars get mixed with occasional visitors. Same lesson as Lab 30.4: scale first.
+
+**Saving a trained model** so a website can use it without training again:
+
+```python local
+import joblib
+joblib.dump(model, "rent_model.joblib")
+model = joblib.load("rent_model.joblib")
+```
+
+Load it in a FastAPI route (Chapter 12) and call `model.predict(...)` per request. Save the scikit-learn version with it; a model saved with one version may not load in another.
+
+**Where deep learning fits.**
+
+| Data | Start with | Move to |
+|---|---|---|
+| Tables (sales, customers) | scikit-learn: linear models, random forests, gradient boosting (XGBoost, LightGBM) | rarely needs deep learning |
+| Images, audio | pretrained models | PyTorch, TensorFlow/Keras |
+| Text | TF-IDF + linear model | pretrained language models |
+| Forecasting over time | baselines and linear models with date features | statsmodels, specialised libraries |
+
+**Using ML responsibly.** Check whether errors are worse for some groups of people, keep personal data out of features you do not need, write down where the training data came from, and let a person review decisions that affect people.
+
+> [!mistake]
+> - Treating cluster numbers as an order. Cluster 2 is not "more" than cluster 1.
+> - Shipping a model and never checking it again. Data changes (new menu, new prices); measure it every month.
+
+> [!ivlothaan]
+> No answer column: cluster. Trained model: save with joblib and serve with an API. Tables: scikit-learn first; deep learning for images, sound and text.
+
+> [!try]
+> Run KMeans with `n_clusters=2`. Which two groups merge?
+
+---
+
+**→ Challenge: Chapter 30 Knowledge Check — Machine Learning**

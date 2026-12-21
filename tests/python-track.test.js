@@ -67,7 +67,7 @@ describe('Python mastery', () => {
   it('grades every knowledge check with exactly one passing choice', async () => {
     const { grade, trackChallenges } = await import('../js/engine/core.js');
     const checks = PYTHON_SUB_TRACKS.flatMap(trackChallenges).filter(c => c.type === 'mcq');
-    expect(checks).toHaveLength(16);
+    expect(checks).toHaveLength(18);
     for (const check of checks) {
       expect(check.options).toHaveLength(4);
       expect(check.options.filter((_, optionIndex) => grade(check, { optionIndex })), check.id).toHaveLength(1);
@@ -85,7 +85,7 @@ describe('Python mastery', () => {
       'html-01': { pass: true, history: [{ ts: now, ok: true }] }
     };
     const state = { progress, langPref: 'python' };
-    expect(languageStats(state, 'python')).toMatchObject({ total: 196, passed: 2 });
+    expect(languageStats(state, 'python')).toMatchObject({ total: 208, passed: 2 });
     const stats = pythonActivity(state, now);
     expect(stats.tried).toBe(4);
     expect(stats.periods).toEqual([{ attempts: 2, passed: 1 }, { attempts: 1, passed: 0 }]);
@@ -143,7 +143,7 @@ describe('Python mastery', () => {
           old.progress[c.id] = { pass: true, attempts: 2, history: [{ ok: false }, { ok: true }] };
         }
       }
-      expect(Object.keys(old.progress)).toHaveLength(179);
+      expect(Object.keys(old.progress)).toHaveLength(191);
       localStorage.setItem(STORAGE_KEY, JSON.stringify(old));
       const loaded = loadProgress();
       expect(nextPythonTracks(loaded)).toEqual([]);
@@ -224,7 +224,7 @@ describe('Python chapter demos', () => {
 });
 
 describe('Data Science track', () => {
-  it('opens after Foundations and holds only NumPy / Pandas exercises', () => {
+  it('opens after Foundations and holds only NumPy / Pandas / charts / ML exercises', () => {
     expect(track('python-extras').deps).toEqual(['python-foundation']);
     const dir = 'languages/python/challenges/data-science';
     const files = fs.readdirSync(dir);
@@ -232,7 +232,7 @@ describe('Data Science track', () => {
     files.forEach(f => {
       const c = JSON.parse(fs.readFileSync(dir + '/' + f, 'utf8'));
       expect(c.track).toBe('python-pt4');
-      expect(c.solutionCode).toMatch(/import (numpy|pandas)/);
+      if (c.id !== 'python-c29-choose') expect(c.solutionCode).toMatch(/import (numpy|pandas|matplotlib)|from sklearn/);
     });
   });
 });

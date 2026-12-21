@@ -1,0 +1,84 @@
+{
+  "id": "python-c29-grid",
+  "track": "python-pt4",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "subplots",
+    "grid",
+    "dashboards"
+  ],
+  "title": "Dashboard Grid",
+  "whyMatters": "Dashboards are grids of small charts. Getting the right chart into the right cell is the everyday task.",
+  "prompt": "Write `dashboard(titles)` that makes a 2 x 2 grid with `fig, axes = plt.subplots(2, 2)` and sets the four titles **row by row**: `titles[0]` top-left, `titles[1]` top-right, `titles[2]` bottom-left, `titles[3]` bottom-right. If fewer than 4 titles are given, leave the rest empty.\n\nReturn the titles read back from the axes in the same order (`axes.flat`). Close the figure.\n\nExample: `dashboard([\"Sales\", \"Bills\", \"Temp\", \"Items\"])` → `[\"Sales\", \"Bills\", \"Temp\", \"Items\"]`.",
+  "functionSignature": "def dashboard(titles: list) -> list:",
+  "starterCode": "import matplotlib.pyplot as plt\n\ndef dashboard(titles: list) -> list:\n    fig, axes = plt.subplots(2, 2)\n    for i, t in enumerate(titles):\n        axes[i % 2, i // 2].set_title(t)\n    out = [ax.get_title() for ax in axes.flat]\n    plt.close(fig)\n    return out",
+  "testCases": [
+    {
+      "input": [
+        [
+          "Sales",
+          "Bills",
+          "Temp",
+          "Items"
+        ]
+      ],
+      "expected": [
+        "Sales",
+        "Bills",
+        "Temp",
+        "Items"
+      ],
+      "description": "four titles"
+    },
+    {
+      "input": [
+        [
+          "A",
+          "B"
+        ]
+      ],
+      "expected": [
+        "A",
+        "B",
+        "",
+        ""
+      ],
+      "description": "only the top row"
+    },
+    {
+      "input": [
+        []
+      ],
+      "expected": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "description": "no titles"
+    },
+    {
+      "input": [
+        [
+          "One",
+          "Two",
+          "Three"
+        ]
+      ],
+      "expected": [
+        "One",
+        "Two",
+        "Three",
+        ""
+      ],
+      "description": "three titles"
+    }
+  ],
+  "solutionCode": "import matplotlib.pyplot as plt\n\ndef dashboard(titles: list) -> list:\n    fig, axes = plt.subplots(2, 2)\n    for ax, t in zip(axes.flat, titles):\n        ax.set_title(t)\n    out = [ax.get_title() for ax in axes.flat]\n    plt.close(fig)\n    return out",
+  "hints": [
+    "`axes.flat` walks the grid row by row: top-left, top-right, bottom-left, bottom-right.",
+    "`zip(axes.flat, titles)` stops when the titles run out."
+  ],
+  "explanation": "`axes[row, col]` is easy to mix up. `axes.flat` gives the cells in reading order, and `zip` handles short title lists without an index error."
+}

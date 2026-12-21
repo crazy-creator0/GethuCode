@@ -153,13 +153,13 @@ export const GOALS = [
           { name: 'Recursion (Chapter 4B)', lesson: 'python-foundation', chapterIdx: 4, chapterMatch: '4B', track: 'python-foundation', chapters: ['4B'] },
           { name: 'Algorithms & patterns (Chapter 4C)', lesson: 'python-foundation', chapterIdx: 5, chapterMatch: '4C', track: 'python-foundation', chapters: ['4C'] }
         ] },
-      { title: 'Data Science: NumPy and Pandas', hours: 35, why: 'Load, clean, group and summarise real data.',
-        skills: ['NumPy arrays', 'DataFrames', 'cleaning', 'groupby', 'joins'],
+      { title: 'Data Science: NumPy, Pandas, charts and ML', hours: 50, why: 'Load, clean, group and summarise real data, show it in charts, and make first predictions.',
+        skills: ['NumPy arrays', 'DataFrames', 'cleaning', 'groupby', 'charts', 'scikit-learn'],
         items: [{ name: 'Python Data Science', lesson: 'python-extras', track: 'python-extras' }] },
       { title: 'Core Python: files, SQL and testing', hours: 40, why: 'Read files, query SQLite, handle errors and test your analysis code.',
         skills: ['files & CSV', 'SQL with sqlite3', 'errors', 'pytest', 'type hints'],
         items: [{ name: 'Python Core (Chapters 5–12)', lesson: 'python-core', track: 'python-core' }] },
-      { title: 'Projects and capstone', hours: 30, soon: 'Charts, statistics and a full data report',
+      { title: 'Projects and capstone', hours: 30, soon: 'A full data report from a messy dataset',
         why: 'Answer a real question from a messy dataset, end to end.', skills: ['asking questions', 'cleaning', 'telling the story'], items: [] },
       { title: 'Work 2x with AI', hours: 15, soon: 'Judge, fix and improve AI-written analysis',
         why: 'Use AI as a fast helper while you stay the one who checks the numbers.', skills: ['checking AI answers', 'spotting wrong numbers', 'good prompts'], items: [] }

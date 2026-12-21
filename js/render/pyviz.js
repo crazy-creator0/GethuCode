@@ -10,6 +10,7 @@
 
 const CSS = [
   '*{box-sizing:border-box}',
+  '.charts{display:flex;flex-wrap:wrap;gap:10px;padding:6px 10px 12px}','.charts img{max-width:100%;height:auto;background:#fff;border-radius:8px;border:1px solid #262a38}',
   'body{margin:0;font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:#11131a;color:#e4e7ef}',
   '.bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:8px 10px;background:#181b25;border-bottom:1px solid #262a38}',
   '.bar button{background:#232838;color:#e4e7ef;border:1px solid #33394d;border-radius:6px;padding:4px 10px;font:inherit;cursor:pointer}',
@@ -85,6 +86,14 @@ export function pyVizPlaceholderDoc(message) {
     '<div class="ph">' + (message || '<b>▶ Run</b> to run this code as real Python and watch it step by step.') + '</div></body></html>';
 }
 
+/** Charts the program drew (matplotlib figures, sent back as PNG). */
+function chartImages(images) {
+  if (!Array.isArray(images) || !images.length) return '';
+  return '<div class="label" style="padding-top:8px">Charts</div><div class="charts">' + images.filter(function (b) { return /^[A-Za-z0-9+/=]+$/.test(b); }).map(function (b, k) {
+    return '<img alt="Chart ' + (k + 1) + ' drawn by this code" src="data:image/png;base64,' + b + '">';
+  }).join('') + '</div>';
+}
+
 /** Full visualiser document for a finished trace. */
 export function pyVizDoc(code, result, opts) {
   opts = opts || {};
@@ -100,6 +109,7 @@ export function pyVizDoc(code, result, opts) {
     '<div class="grid"><div class="pane"><div class="label">Your code</div><div id="code"></div></div>' +
     '<div class="pane"><div class="label">Memory (variables right now)</div><div id="mem"></div></div></div>' +
     '<div class="label" style="padding-top:8px">Output so far</div><pre class="out" id="out"></pre><div id="err"></div>' +
+    chartImages(result.images) +
     '<script>(' + vizMain.toString() + ')(' + json + ');<\/script></body></html>';
 }
 
