@@ -1,0 +1,65 @@
+{
+  "id": "python-c1-call",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "functions",
+    "default arguments",
+    "keyword arguments"
+  ],
+  "title": "Order Calculator",
+  "whyMatters": "Default values are everywhere in real code: most callers want the usual thing, and only some change it.",
+  "prompt": "Write `order_total(price, qty=1, parcel=False)` that returns `price * qty`, plus **5** rupees when `parcel` is `True`.\n\nExamples: `order_total(12)` → 12, `order_total(12, 3)` → 36, `order_total(12, 3, True)` → 41.",
+  "functionSignature": "def order_total(price: int, qty: int = 1, parcel: bool = False) -> int:",
+  "starterCode": "def order_total(price: int, qty: int = 1, parcel: bool = False) -> int:\n    total = 0\n    # use price, qty and parcel\n    return total",
+  "testCases": [
+    {
+      "input": [
+        12
+      ],
+      "expected": 12,
+      "description": "only the price: qty and parcel use their defaults"
+    },
+    {
+      "input": [
+        12,
+        3
+      ],
+      "expected": 36,
+      "description": "three cups"
+    },
+    {
+      "input": [
+        12,
+        3,
+        true
+      ],
+      "expected": 41,
+      "description": "three cups as a parcel"
+    },
+    {
+      "input": [
+        15,
+        1,
+        true
+      ],
+      "expected": 20,
+      "description": "one parcel coffee"
+    },
+    {
+      "input": [
+        10,
+        0
+      ],
+      "expected": 0,
+      "description": "zero cups"
+    }
+  ],
+  "solutionCode": "def order_total(price: int, qty: int = 1, parcel: bool = False) -> int:\n    total = price * qty\n    if parcel:\n        total = total + 5\n    return total",
+  "hints": [
+    "Start with `total = price * qty`.",
+    "Add 5 only `if parcel:`. Then `return total`, do not print it."
+  ],
+  "explanation": "When a call leaves out `qty` or `parcel`, Python uses the default from the `def` line. The function returns the total so the caller can use it."
+}

@@ -16,6 +16,8 @@
 | Milk, sugar, money: different stuff | types | 1.3 |
 | Counting the bill | arithmetic | 1.4 |
 | Writing nice signboards | strings | 1.5 |
+| Using recipe cards every way | calling functions | 1.6B |
+| Tools that belong to a value | methods like `.upper()` | 1.6C |
 | Customer orders | `input()` | 1.7 |
 
 > [!tip] How to use this page
@@ -79,7 +81,7 @@ Press ▶ Run and watch: Python first **remembers** the card (line 1), skips the
 > - `f"... {name} ..."` = an **f-string**: anything inside `{ }` is filled in with its value.
 
 > [!ivlothaan]
-> `def` = write the card. `return` = give back the result. Calling `greet("X")` = use the card. You will learn more about functions in Lab 1.6, but this is enough for now.
+> `def` = write the card. `return` = give back the result. Calling `greet("X")` = use the card. You will learn more about functions in Labs 1.6 to 1.6C, but this is enough for now.
 
 > [!mistake]
 > `print` inside a function only shows text. The challenges check what you **`return`**. If you print instead of return, the checker gets nothing (`None`).
@@ -397,6 +399,249 @@ print(repeat(add_prefix("cat", "super-"), 3))
 
 ---
 
+### Lab 1.6B — Calling a Function: Every Way
+
+Writing a function (`def`) only **writes the card**. Nothing happens until you **call** it: the name, then round brackets with the values for the slots.
+
+```python
+def make_tea(sugar):
+    return f"Tea with {sugar} spoon sugar"
+
+print(make_tea(2))
+print(make_tea(0))
+print(make_tea)
+```
+
+Look at the last line. Without `( )` you are not calling the card. You are only pointing at it, so Python prints something like `<function make_tea ...>`.
+
+**1. By position.** Values go into the slots in the same order:
+
+```python
+def bill(item, price, qty):
+    return f"{qty} x {item} = Rs {price * qty}"
+
+print(bill("tea", 12, 3))
+print(bill("vada", 10, 2))
+```
+
+**2. By name (keyword arguments).** Say which slot each value is for. Now the order does not matter, and the call is easier to read:
+
+```python
+def bill(item, price, qty):
+    return f"{qty} x {item} = Rs {price * qty}"
+
+print(bill(qty=3, item="tea", price=12))
+print(bill("coffee", qty=2, price=15))
+```
+
+The last call mixes both: positions first, then names. (Names first, then a position, is an error.)
+
+**3. Default values.** A slot can have a value it uses when you leave it out. Most customers want 1 cup and no parcel:
+
+```python
+def order_total(price, qty=1, parcel=False):
+    total = price * qty
+    if parcel:
+        total = total + 5
+    return total
+
+print(order_total(12))
+print(order_total(12, 3))
+print(order_total(12, 3, parcel=True))
+print(order_total(price=15, parcel=True))
+```
+
+**4. `return` vs `print`.** This is the one that confuses everyone. `print` only **shows** text on the screen. `return` **hands the value back** so the rest of your program can use it:
+
+```python
+def add_print(a, b):
+    print(a + b)
+
+def add_return(a, b):
+    return a + b
+
+x = add_print(2, 3)
+y = add_return(2, 3)
+print("x is", x)
+print("y is", y)
+print("y times 10 is", y * 10)
+```
+
+`x` is `None`. A function with no `return` gives back `None`, which means "nothing". You cannot do maths with nothing.
+
+**5. `return` ends the function at once.** Lines after it do not run. You can also give back more than one value:
+
+```python
+def stock_message(cups):
+    if cups == 0:
+        return "Sold out"
+    return f"{cups} cups left"
+
+def bill_summary(a, b, c):
+    total = a + b + c
+    biggest = max(a, b, c)
+    return total, biggest
+
+print(stock_message(0))
+print(stock_message(7))
+total, biggest = bill_summary(12, 15, 10)
+print("Total:", total, "Biggest:", biggest)
+```
+
+**6. One card can call another card.** Big programs are just small cards calling each other:
+
+```python
+def price_of(item):
+    if item == "tea":
+        return 12
+    if item == "coffee":
+        return 15
+    return 0
+
+def line_total(item, qty):
+    return price_of(item) * qty
+
+print(line_total("coffee", 2))
+print(line_total("juice", 4))
+```
+
+**7. Inside stays inside (scope).** A variable made inside a function lives only there. To get it out, `return` it:
+
+```python
+def make_bill():
+    total = 50
+    return total
+
+result = make_bill()
+print(result)
+# print(total)  would crash: total only exists inside make_bill
+```
+
+| Way to call | Example | Use it when |
+|---|---|---|
+| By position | `bill("tea", 12, 3)` | few slots, order is obvious |
+| By name | `bill(item="tea", qty=3, price=12)` | many slots, or to make the call easy to read |
+| With defaults | `order_total(12)` | most callers want the usual value |
+| Use the result | `y = add_return(2, 3)` | you need the answer later |
+| Unpack many results | `total, biggest = bill_summary(...)` | the function returns several values |
+
+> [!mistake]
+> - `make_tea` without `( )` does not run anything.
+> - Wrong number of values: `bill("tea", 12)` crashes with `TypeError: missing 1 required positional argument: 'qty'`.
+> - Printing inside the function and expecting a value outside: you get `None`.
+> - Calling a function **above** its `def` line crashes with `NameError`. Write the card first, then use it.
+> - Using a variable from inside the function outside it: `NameError`.
+
+> [!ivlothaan]
+> Call = name + `( )`. Values go in by position or by name. Slots can have defaults. `return` gives the answer back and stops the function. That's calling.
+
+> [!try]
+> Write `cup_price(size="small")` that returns 10 for small, 15 for medium and 20 for large. Call it three ways: with no value, by position and by name.
+
+**→ Challenge: Order Calculator**
+
+**→ Challenge: Bill Summary**
+
+---
+
+### Lab 1.6C — Methods: Tools That Belong to a Value
+
+Some tools are **functions**: you put the value inside the brackets, like `len(name)`. Other tools are **methods**: they belong to the value, so you write the value, a dot, then the tool, like `name.upper()`.
+
+```python
+name = "  kavi tea stall  "
+print(len(name))
+print(name.strip())
+print(name.upper())
+print(name.strip().title())
+print(name.replace("tea", "chai"))
+print(name.count("a"))
+```
+
+**Chaining.** `name.strip().title()` runs left to right: first `strip()` makes a new clean string, then `.title()` runs on that new string.
+
+**String methods give you a NEW string.** The old one does not change. Save the result if you want to keep it:
+
+```python
+shop = "kavi"
+shop.upper()
+print(shop)
+shop = shop.upper()
+print(shop)
+```
+
+**`split` and `join`** turn one string into a list of words and back:
+
+```python
+line = "tea,coffee,vada"
+items = line.split(",")
+print(items)
+print(" | ".join(items))
+print("masala   tea  please".split())
+```
+
+`split()` with nothing inside splits on any run of spaces, which is great for cleaning messy text.
+
+**Questions you can ask a string** (they return `True` or `False`):
+
+```python
+token = "A42"
+print(token.startswith("A"))
+print(token[1:].isdigit())
+print("tea".isalpha(), "Tea".islower())
+print("tea" in "masala tea")
+```
+
+**List methods change the list itself** and return `None`:
+
+```python
+orders = ["tea", "vada"]
+orders.append("coffee")
+print(orders)
+result = orders.append("bun")
+print("append gave back:", result)
+print(orders)
+```
+
+**Built-in functions** you will call all the time:
+
+```python
+print(round(12.567, 1), abs(-5))
+print(min(4, 9, 2), max(4, 9, 2), sum([10, 20, 30]))
+print(int("42") + 1, float("2.5") * 2, str(99) + " cups")
+print(type(12), type("12"))
+print(sorted([30, 10, 20]))
+```
+
+| You want to... | Write | Result |
+|---|---|---|
+| Remove spaces at the ends | `"  tea ".strip()` | `"tea"` |
+| Change case | `"tea".upper()`, `.lower()`, `.title()` | `"TEA"`, `"tea"`, `"Tea"` |
+| Swap text | `"tea".replace("t", "s")` | `"sea"` |
+| Cut into words | `"a b c".split()` | `["a", "b", "c"]` |
+| Glue words | `"-".join(["a", "b"])` | `"a-b"` |
+| Find position | `"chai".find("a")` | `2` (or `-1` if missing) |
+| Count | `"banana".count("a")` | `3` |
+| Length (function!) | `len("tea")` | `3` |
+| Turn text into a number | `int("12")`, `float("2.5")` | `12`, `2.5` |
+
+> [!mistake]
+> - `name.upper` without `( )` gives `<built-in method upper ...>`, not the text.
+> - `name.upper()` alone does not change `name`. Write `name = name.upper()`.
+> - `orders = orders.append("tea")` makes `orders` become `None`. `append` changes the list and gives back nothing.
+> - `name.len()` is wrong. Length is a function: `len(name)`.
+> - `int("12.5")` crashes. Use `float` for text with a dot.
+
+> [!ivlothaan]
+> Function: `tool(value)`. Method: `value.tool()`. String methods make a new string, list methods change the list. That's methods.
+
+> [!try]
+> Take `"   GOOD morning   kavi  "` and turn it into `"Good Morning Kavi"` in one line using `split`, `join` and `title`.
+
+**→ Challenge: Signboard Cleaner**
+
+---
+
 ### Lab 1.7 — Input: Taking the Order
 
 > [!story]
@@ -485,7 +730,10 @@ Your job in the challenge: put this inside `def ascii_canvas(word):`, use at lea
 |---|---|---|
 | The discount rule board | `if` / `elif` / `else` | 2.1 |
 | Yes-or-no questions | `==`, `<`, `and`, `or`, `not` | 2.2 |
-| Serving everyone in the queue | `for` and `range()` | 2.3 |
+| Serving everyone in the queue | `for`, lap by lap | 2.3 |
+| Counting up, counting down | `range()` every way | 2.3B |
+| Totals, counts, the biggest bill | loop patterns | 2.3C |
+| Tokens, price tags, grids | `enumerate`, `zip`, nested loops | 2.3D |
 | Boil the milk until it is hot | `while`, `break`, `continue` | 2.4 |
 | Understanding the helper's shout | `match` / `case` | 2.5 |
 | Drawing patterns on the board | nested loops | Project |
@@ -627,6 +875,17 @@ print("Queue done!")
 
 Watch the Memory panel: `customer` becomes Ravi, then Meena, then Arun. The indented line runs once for each.
 
+Here is the same loop as a **lap table**. Read it row by row, like the tracer does:
+
+| Lap | `customer` is | Line that runs | Screen shows |
+|---|---|---|---|
+| 1 | `"Ravi"` | `print("One tea for", customer)` | One tea for Ravi |
+| 2 | `"Meena"` | `print("One tea for", customer)` | One tea for Meena |
+| 3 | `"Arun"` | `print("One tea for", customer)` | One tea for Arun |
+| after | `"Arun"` (still) | `print("Queue done!")` | Queue done! |
+
+Three things decide every loop: **what** you loop over (`queue`), the **loop variable** that changes each lap (`customer`), and the **indented body** that runs once per lap. The first line that is *not* indented runs only once, after the last lap.
+
 `range()` makes numbers for you. `range(1, 4)` gives 1, 2, 3. It **stops before** the last number:
 
 ```python
@@ -684,6 +943,304 @@ for token in range(1, 16):
 **Mini-Lab:** Print the 7 times table: `7 x 1 = 7` up to `7 x 10 = 70`.
 
 **→ Challenge: Loop Weaver**
+
+---
+
+### Lab 2.3B — `range()` Every Way
+
+`range` makes a row of numbers for a loop. It has three forms. The **stop number is never included**.
+
+```python
+print(list(range(5)))
+print(list(range(1, 6)))
+print(list(range(0, 20, 5)))
+print(list(range(10, 0, -1)))
+print(list(range(10, 0, -3)))
+print(list(range(5, 1)))
+```
+
+| You write | Numbers you get | Read it as |
+|---|---|---|
+| `range(5)` | 0 1 2 3 4 | 5 numbers, starting at 0 |
+| `range(1, 6)` | 1 2 3 4 5 | from 1, stop **before** 6 |
+| `range(0, 20, 5)` | 0 5 10 15 | jump by 5 |
+| `range(10, 0, -1)` | 10 9 ... 1 | count down (negative step) |
+| `range(5, 1)` | nothing | can't go down without a negative step |
+
+Lap table for a countdown, `for t in range(10, 0, -3)`:
+
+| Lap | `t` | Next `t` would be | Keep going? |
+|---|---|---|---|
+| 1 | 10 | 7 | yes |
+| 2 | 7 | 4 | yes |
+| 3 | 4 | 1 | yes |
+| 4 | 1 | -2 | no, it passed 0 |
+
+```python
+for t in range(10, 0, -3):
+    print("Launching in", t)
+print("Go!")
+```
+
+**Do something N times.** When you don't need the number, call the loop variable `_`:
+
+```python
+for _ in range(3):
+    print("Next customer, please!")
+```
+
+**Loop over a string.** A string is a row of letters, so `for` walks through them one by one:
+
+```python
+word = "CHAI"
+for letter in word:
+    print(letter, end=" ")
+print()
+for i in range(len(word)):
+    print(i, word[i])
+```
+
+`for letter in word` is the easy way. Use `range(len(word))` only when you also need the position (or use `enumerate`, Lab 2.3D).
+
+> [!mistake]
+> - **Off by one**: `range(1, 10)` stops at 9. For 1 to 10 write `range(1, 11)`.
+> - `range(10, 0)` is empty. Counting down needs a negative step: `range(10, 0, -1)`.
+> - `for i in 5:` crashes. A number is not a row of things. Write `range(5)`.
+> - `range(0.5)` crashes. `range` only takes whole numbers.
+
+> [!ivlothaan]
+> `range(stop)`, `range(start, stop)`, `range(start, stop, step)`. Stop is never included. Negative step counts down. That's range.
+
+> [!try]
+> Print every even number from 20 down to 2 with one `range`.
+
+**→ Challenge: Countdown Board**
+
+---
+
+### Lab 2.3C — Loop Patterns: Count, Total, Biggest, Search, Build
+
+Almost every loop you will ever write is one of five patterns. Learn the five and loops stop being scary. Each one has the same shape: **set up a variable before the loop, update it inside, use it after**.
+
+**1. Total** (start at 0, add each one):
+
+```python
+bills = [36, 120, 15, 48, 210]
+total = 0
+for bill in bills:
+    total = total + bill
+print("Total:", total)
+```
+
+**2. Count** (start at 0, add 1 only when a rule is true):
+
+```python
+bills = [36, 120, 15, 48, 210]
+big = 0
+for bill in bills:
+    if bill > 100:
+        big = big + 1
+print("Big bills:", big)
+```
+
+**3. Biggest** (start with the first one, replace it when you see a bigger one):
+
+```python
+bills = [36, 120, 15, 48, 210]
+best = bills[0]
+for bill in bills:
+    if bill > best:
+        best = bill
+print("Biggest bill:", best)
+```
+
+| Lap | `bill` | `bill > best`? | `best` after the lap |
+|---|---|---|---|
+| start | - | - | 36 |
+| 1 | 36 | no | 36 |
+| 2 | 120 | yes | 120 |
+| 3 | 15 | no | 120 |
+| 4 | 48 | no | 120 |
+| 5 | 210 | yes | 210 |
+
+**4. Search** (stop as soon as you find it, and remember whether you did):
+
+```python
+bills = [36, 120, 15, 48, 210]
+found = None
+for bill in bills:
+    if bill > 100:
+        found = bill
+        break
+if found is None:
+    print("No big bills today")
+else:
+    print("First big bill:", found)
+```
+
+**5. Build** (start with an empty list or string, add to it):
+
+```python
+bills = [36, 120, 15, 48, 210]
+with_tax = []
+for bill in bills:
+    with_tax.append(round(bill * 1.05))
+print(with_tax)
+
+initials = ""
+for name in ["Ravi", "Meena", "Arun"]:
+    initials = initials + name[0]
+print(initials)
+```
+
+**Running total**: total + build together, like a cash register roll:
+
+```python
+bills = [36, 120, 15]
+running = 0
+roll = []
+for bill in bills:
+    running = running + bill
+    roll.append(running)
+print(roll)
+```
+
+| Pattern | Before the loop | Inside the loop | Real use |
+|---|---|---|---|
+| Total | `total = 0` | `total = total + x` | day's sales, cart total |
+| Count | `n = 0` | `if rule: n = n + 1` | how many failed, how many late |
+| Biggest | `best = items[0]` | `if x > best: best = x` | top score, highest bill |
+| Search | `found = None` | `if rule: found = x; break` | first free table, first error |
+| Build | `out = []` | `out.append(...)` | cleaned data, prices with tax |
+
+**Indentation decides what repeats.** Same code, one line moved left:
+
+```python
+total = 0
+for bill in [10, 20, 30]:
+    total = total + bill
+    print("inside the loop, total =", total)
+print("after the loop, total =", total)
+```
+
+> [!mistake]
+> - **Resetting inside the loop**: putting `total = 0` inside the loop wipes it every lap. Set it up **before** the loop.
+> - **Biggest starting at 0**: with bills like `[-5, -2]` the answer would wrongly be 0. Start from the first item.
+> - **Changing a list while you loop over it** skips items:
+
+```python
+cups = ["tea", "empty", "empty", "coffee"]
+for cup in cups:
+    if cup == "empty":
+        cups.remove(cup)
+print(cups)
+
+cups = ["tea", "empty", "empty", "coffee"]
+kept = []
+for cup in cups:
+    if cup != "empty":
+        kept.append(cup)
+print(kept)
+```
+
+The first version leaves one `"empty"` behind, because removing an item shifts the rest left and the loop jumps past one. The safe way is to **build a new list**.
+
+> [!ivlothaan]
+> Before the loop: set up. Inside: update. After: use it. Total, count, biggest, search, build. That's every loop you will need this year.
+
+> [!try]
+> From `marks = [72, 35, 90, 48, 61]` find in one loop: the total, how many passed (40 or more), and the highest mark.
+
+**→ Challenge: Bill Report**
+
+**→ Challenge: First Big Bill**
+
+---
+
+### Lab 2.3D — `enumerate`, `zip` and Loops Inside Loops
+
+**`enumerate`** gives you the position **and** the item each lap, so you never need `range(len(...))`:
+
+```python
+queue = ["Ravi", "Meena", "Arun"]
+for token, name in enumerate(queue, start=1):
+    print(f"Token {token}: {name}")
+```
+
+Without `start=1` it counts from 0.
+
+**`zip`** walks two lists side by side, like reading two columns of a table:
+
+```python
+items = ["tea", "coffee", "vada"]
+prices = [12, 15, 10]
+for item, price in zip(items, prices):
+    print(f"{item:<8} Rs {price}")
+```
+
+`zip` stops at the **shorter** list. If one list has 3 things and the other has 2, you get 2 laps.
+
+**Loops inside loops.** The inner loop runs **all the way through** for every single lap of the outer loop:
+
+```python
+for row in range(1, 4):
+    line = ""
+    for col in range(1, 4):
+        line = line + str(row * col).rjust(4)
+    print(line)
+```
+
+| Outer lap (`row`) | Inner laps (`col`) | Line printed |
+|---|---|---|
+| 1 | 1, 2, 3 | `   1   2   3` |
+| 2 | 1, 2, 3 | `   2   4   6` |
+| 3 | 1, 2, 3 | `   3   6   9` |
+
+3 outer laps x 3 inner laps = 9 runs of the inner body.
+
+**Every combo** of two lists is a nested loop too:
+
+```python
+drinks = ["tea", "coffee"]
+snacks = ["vada", "bun", "biscuit"]
+for drink in drinks:
+    for snack in snacks:
+        print(drink, "+", snack)
+```
+
+**`break` only leaves the loop it is in.** Here it stops looking at snacks, but the drinks loop carries on:
+
+```python
+drinks = ["tea", "coffee"]
+snacks = ["vada", "bun", "biscuit"]
+for drink in drinks:
+    for snack in snacks:
+        if snack == "bun":
+            break
+        print(drink, "+", snack)
+```
+
+| Tool | Gives you each lap | Real use |
+|---|---|---|
+| `enumerate(items, start=1)` | position, item | token numbers, line numbers, rank lists |
+| `zip(a, b)` | item from a, item from b | names with marks, items with prices |
+| nested `for` | every pair | grids, seat maps, timetables, all combos |
+
+> [!mistake]
+> - Using the same name for both loops (`for i ... for i ...`) mixes them up. Use clear names like `row` and `col`.
+> - Expecting `break` to stop both loops. It only stops the inner one.
+> - Forgetting that `enumerate` starts at 0 unless you say `start=1`.
+> - Nested loops get slow fast: 1,000 x 1,000 is a million laps.
+
+> [!ivlothaan]
+> `enumerate` = number + item. `zip` = two lists side by side. A loop inside a loop runs fully for every outer lap. That's it.
+
+> [!try]
+> Use `zip` to print `"Ravi scored 72"` style lines from `names = ["Ravi", "Meena"]` and `marks = [72, 90]`, with `enumerate` adding a rank in front.
+
+**→ Challenge: Token Board**
+
+**→ Challenge: Times Grid**
 
 ---
 
@@ -834,6 +1391,8 @@ In the challenge, `pattern_forge(pattern, size)` picks the pattern with `if / el
 | A pile of plates, a queue of people | stack and queue | 3.2 |
 | The shop address card | tuple `( )` | 3.3 |
 | The menu card: item → price | dict `{key: value}` | 3.4 |
+| Changing the menu card | dict toolkit | 3.4B |
+| Customer tabs, grouping orders | nested dicts | 3.4C |
 | The regulars register (no repeats) | set `{ }` | 3.5 |
 | The order book: one line per order | list of dicts | 3.6 |
 | A tile picture on the wall | all of them together | Project |
@@ -1003,6 +1562,255 @@ print("Top 2:", ranked[:2])
 > Dict = label → value. `d[key]` reads, `d[key] = v` writes, `.get(key, default)` reads safely, `.items()` loops over pairs. That's dicts.
 
 **→ Challenge: Frequency Map**
+
+---
+
+### Lab 3.4B — The Dict Toolkit: Every Common Move
+
+Lab 3.4 showed read, write and `.get`. Here is everything else you will use on a dict every day.
+
+**Ask questions about it.** `in` checks the **keys**:
+
+```python
+menu = {"tea": 12, "coffee": 15, "vada": 10}
+print("tea" in menu)
+print("juice" not in menu)
+print(12 in menu)
+print(12 in menu.values())
+print(len(menu))
+```
+
+`12 in menu` is `False` because 12 is a value, not a key. To search values, ask `menu.values()`.
+
+**Look at the parts.** `keys()`, `values()` and `items()`:
+
+```python
+menu = {"tea": 12, "coffee": 15, "vada": 10}
+print(list(menu.keys()))
+print(list(menu.values()))
+print(list(menu.items()))
+print("Cheapest price:", min(menu.values()))
+print("Most costly item:", max(menu, key=menu.get))
+print("All prices added:", sum(menu.values()))
+```
+
+**Loop three ways.** Looping a dict directly gives you the keys:
+
+```python
+menu = {"tea": 12, "coffee": 15, "vada": 10}
+for item in menu:
+    print(item)
+for price in menu.values():
+    print(price)
+for item, price in sorted(menu.items()):
+    print(f"{item}: Rs {price}")
+```
+
+**Remove things.** `del` removes, `pop` removes **and gives back** the value:
+
+```python
+menu = {"tea": 12, "coffee": 15, "vada": 10, "bun": 8}
+del menu["bun"]
+vada_price = menu.pop("vada")
+juice_price = menu.pop("juice", None)
+print(menu)
+print(vada_price, juice_price)
+```
+
+`pop("juice", None)` is the safe form: if the key is missing it returns `None` instead of crashing.
+
+**Add many at once.** `update` changes the dict in place. `|` makes a new merged dict (the right side wins):
+
+```python
+menu = {"tea": 12, "coffee": 15}
+menu.update({"tea": 13, "bun": 8})
+print(menu)
+specials = {"masala tea": 20, "tea": 14}
+today = menu | specials
+print(today)
+print(menu)
+```
+
+**Make a dict from other things:**
+
+```python
+items = ["tea", "coffee", "vada"]
+prices = [12, 15, 10]
+menu = dict(zip(items, prices))
+print(menu)
+stock = dict.fromkeys(items, 0)
+print(stock)
+print(dict(tea=12, coffee=15))
+```
+
+**`setdefault`**: "give me the value, and if the key is missing, put this in first":
+
+```python
+stock = {"tea": 5}
+stock.setdefault("tea", 0)
+stock.setdefault("milk", 0)
+print(stock)
+```
+
+**Copy vs the same dict.** `b = a` does **not** copy. Both names point at one dict:
+
+```python
+a = {"tea": 12}
+b = a
+b["tea"] = 99
+print("a after changing b:", a)
+
+a = {"tea": 12}
+c = a.copy()
+c["tea"] = 99
+print("a after changing the copy:", a)
+```
+
+| You want to... | Write | Result for `m = {"tea": 12, "vada": 10}` |
+|---|---|---|
+| Is the key there? | `"tea" in m` | `True` |
+| How many keys? | `len(m)` | `2` |
+| Safe read | `m.get("bun", 0)` | `0` |
+| Remove and get value | `m.pop("vada")` | `10` |
+| Remove safely | `m.pop("bun", None)` | `None` |
+| Add or change many | `m.update({"bun": 8})` | `m` now has bun |
+| From two lists | `dict(zip(names, prices))` | a new dict |
+| Key with the biggest value | `max(m, key=m.get)` | `"tea"` |
+| Real copy | `m.copy()` | separate dict |
+
+> [!mistake]
+> - `menu["juice"]` on a missing key crashes with `KeyError`. Use `in` first, or `.get`.
+> - Keys are unique. `{"tea": 12, "tea": 13}` keeps only the last one: `{"tea": 13}`.
+> - A list cannot be a key (`TypeError: unhashable type: 'list'`). Use a tuple: `{("Ravi", "tea"): 2}`.
+> - Adding or removing keys **while looping over the same dict** crashes with `RuntimeError: dictionary changed size during iteration`. Loop over `list(menu)` instead.
+> - `b = a` is not a copy. Changing `b` changes `a`.
+
+> [!ivlothaan]
+> `in` asks about keys. `keys`, `values`, `items` show the parts. `pop` removes, `update` and `|` merge, `dict(zip(...))` builds, `.copy()` copies. That's the whole toolkit.
+
+> [!try]
+> Start with `menu = {"tea": 12, "coffee": 15}`. Add `bun: 8`, raise every price by 1 with a loop, remove coffee with `pop`, and print the item with the highest price.
+
+**→ Challenge: Menu Manager**
+
+**→ Challenge: Bill from the Menu**
+
+---
+
+### Lab 3.4C — Nested Dicts and Grouping
+
+A value in a dict can be **another dict or a list**. This is how almost all real data looks: a customer has many orders, a student has many marks, a web API sends back dicts inside dicts.
+
+```python
+tabs = {
+    "Ravi": {"tea": 2, "vada": 1},
+    "Meena": {"coffee": 1},
+}
+print(tabs["Ravi"]["tea"])
+tabs["Meena"]["vada"] = 2
+tabs["Arun"] = {"tea": 1}
+for name, items in tabs.items():
+    print(name, items, "cups and plates:", sum(items.values()))
+```
+
+Read `tabs["Ravi"]["tea"]` left to right: first open Ravi's tab, then look up tea inside it.
+
+**Safe nested reads.** Chain `.get` with an empty dict as the default:
+
+```python
+tabs = {"Ravi": {"tea": 2}}
+print(tabs.get("Ravi", {}).get("tea", 0))
+print(tabs.get("Divya", {}).get("tea", 0))
+```
+
+**Grouping**: put things into buckets by a key. The first time you see a key, make an empty list for it:
+
+```python
+orders = [("Ravi", "tea"), ("Meena", "coffee"), ("Ravi", "vada"), ("Meena", "tea")]
+by_customer = {}
+for name, item in orders:
+    if name not in by_customer:
+        by_customer[name] = []
+    by_customer[name].append(item)
+print(by_customer)
+```
+
+The same thing in one line per lap with `setdefault`:
+
+```python
+orders = [("Ravi", "tea"), ("Meena", "coffee"), ("Ravi", "vada")]
+by_customer = {}
+for name, item in orders:
+    by_customer.setdefault(name, []).append(item)
+print(by_customer)
+```
+
+**Adding up per group** uses the counting pattern from Lab 3.4, but adds an amount instead of 1:
+
+```python
+sales = [("tea", 12), ("vada", 10), ("tea", 12), ("coffee", 15)]
+totals = {}
+for item, amount in sales:
+    totals[item] = totals.get(item, 0) + amount
+print(totals)
+```
+
+**Flip a dict** (value → keys). Several items can share a price, so each value becomes a list:
+
+```python
+menu = {"tea": 12, "bun": 8, "coffee": 15, "milk": 12}
+by_price = {}
+for item, price in menu.items():
+    by_price.setdefault(price, []).append(item)
+print(by_price)
+```
+
+**Nested dicts with lists inside**, like data from a web API:
+
+```python
+shop = {
+    "name": "Kavi Tea Stall",
+    "open": True,
+    "menu": [
+        {"item": "tea", "price": 12},
+        {"item": "coffee", "price": 15},
+    ],
+}
+print(shop["name"])
+for row in shop["menu"]:
+    print(row["item"], row["price"])
+print("First item:", shop["menu"][0]["item"])
+```
+
+| Real thing | Shape in Python |
+|---|---|
+| Customer tabs | `{"Ravi": {"tea": 2}}` |
+| Student marks | `{"Meena": [72, 90, 85]}` |
+| Orders grouped by day | `{"Mon": [order, order], "Tue": [...]}` |
+| A web API reply (JSON) | dicts and lists inside each other |
+| App settings | `{"theme": "dark", "sound": {"on": True, "volume": 7}}` |
+
+> [!mistake]
+> - `by_customer[name].append(item)` before the list exists crashes with `KeyError`. Create it first (`if name not in ...`) or use `setdefault`.
+> - `dict.fromkeys(names, [])` gives every key **the same list**, so adding to one adds to all:
+
+```python
+shared = dict.fromkeys(["Ravi", "Meena"], [])
+shared["Ravi"].append("tea")
+print(shared)
+```
+
+> Use `{name: [] for name in names}` (Chapter 4) or a loop instead, so each key gets its own list.
+
+> [!ivlothaan]
+> A dict value can be another dict or a list. Read nested data one step at a time, left to right. Grouping = "if new, make an empty bucket; then add". That's nested dicts.
+
+> [!try]
+> From `marks = [("Ravi", 72), ("Meena", 90), ("Ravi", 58)]` build `{"Ravi": [72, 58], "Meena": [90]}`, then print each student's average.
+
+**→ Challenge: Group the Orders**
+
+**→ Challenge: Customer Tabs**
 
 ---
 

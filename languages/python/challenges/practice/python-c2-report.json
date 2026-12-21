@@ -1,0 +1,101 @@
+{
+  "id": "python-c2-report",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "loops",
+    "accumulator",
+    "count",
+    "max"
+  ],
+  "title": "Bill Report",
+  "whyMatters": "Total, count and biggest are the three loop patterns behind every report and dashboard.",
+  "prompt": "Write `bill_report(bills, limit)` that loops over the bills **once** and returns a list `[total, big_count, biggest]`:\n- `total`: all bills added up\n- `big_count`: how many bills are **more than** `limit`\n- `biggest`: the biggest bill\n\nFor an empty list return `[0, 0, 0]`. Do not use `sum()` or `max()`; write the patterns yourself.\n\nExample: `bill_report([36, 120, 15, 48, 210], 100)` → `[429, 2, 210]`.",
+  "functionSignature": "def bill_report(bills: list, limit: int) -> list:",
+  "starterCode": "def bill_report(bills: list, limit: int) -> list:\n    total = 0\n    big_count = 0\n    biggest = 0\n    for bill in bills:\n        total = 0\n        total = total + bill\n    return [total, big_count, biggest]",
+  "testCases": [
+    {
+      "input": [
+        [
+          36,
+          120,
+          15,
+          48,
+          210
+        ],
+        100
+      ],
+      "expected": [
+        429,
+        2,
+        210
+      ],
+      "description": "a normal day"
+    },
+    {
+      "input": [
+        [
+          50,
+          60
+        ],
+        100
+      ],
+      "expected": [
+        110,
+        0,
+        60
+      ],
+      "description": "no big bills"
+    },
+    {
+      "input": [
+        [],
+        100
+      ],
+      "expected": [
+        0,
+        0,
+        0
+      ],
+      "description": "no bills at all"
+    },
+    {
+      "input": [
+        [
+          -5,
+          -2,
+          -9
+        ],
+        -6
+      ],
+      "expected": [
+        -16,
+        2,
+        -2
+      ],
+      "description": "refunds are negative"
+    },
+    {
+      "input": [
+        [
+          100,
+          100
+        ],
+        100
+      ],
+      "expected": [
+        200,
+        0,
+        100
+      ],
+      "description": "equal to the limit is not more"
+    }
+  ],
+  "solutionCode": "def bill_report(bills: list, limit: int) -> list:\n    if not bills:\n        return [0, 0, 0]\n    total = 0\n    big_count = 0\n    biggest = bills[0]\n    for bill in bills:\n        total = total + bill\n        if bill > limit:\n            big_count = big_count + 1\n        if bill > biggest:\n            biggest = bill\n    return [total, big_count, biggest]",
+  "hints": [
+    "Set up all three variables **before** the loop.",
+    "Start `biggest` from `bills[0]`, not 0, so negative bills work. Handle the empty list first."
+  ],
+  "explanation": "Each pattern sets up a variable before the loop and updates it inside: add for the total, add 1 under a rule for the count, replace when bigger for the maximum. Starting the maximum from the first bill keeps negative numbers correct."
+}

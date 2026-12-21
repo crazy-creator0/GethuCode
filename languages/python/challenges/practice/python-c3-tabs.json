@@ -1,0 +1,116 @@
+{
+  "id": "python-c3-tabs",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "nested dicts",
+    "loops",
+    "get"
+  ],
+  "title": "Customer Tabs",
+  "whyMatters": "Nested data (customers with orders, users with settings) is how real apps and web APIs store information.",
+  "prompt": "`tabs` maps each customer to a dict of item → quantity, for example `{\"Ravi\": {\"tea\": 2, \"vada\": 1}}`. Write `tab_totals(tabs, menu)` that returns a dict from each customer to how much they owe. Items that are not on the menu cost 0.\n\nExample: with `menu = {\"tea\": 12, \"vada\": 10}`, `tab_totals({\"Ravi\": {\"tea\": 2, \"vada\": 1}}, menu)` → `{\"Ravi\": 34}`.",
+  "functionSignature": "def tab_totals(tabs: dict, menu: dict) -> dict:",
+  "starterCode": "def tab_totals(tabs: dict, menu: dict) -> dict:\n    totals = {}\n    for name in tabs:\n        totals[name] = 0\n    return totals",
+  "testCases": [
+    {
+      "input": [
+        {
+          "Ravi": {
+            "tea": 2,
+            "vada": 1
+          }
+        },
+        {
+          "tea": 12,
+          "vada": 10
+        }
+      ],
+      "expected": {
+        "Ravi": 34
+      },
+      "description": "one customer"
+    },
+    {
+      "input": [
+        {
+          "Ravi": {
+            "tea": 2
+          },
+          "Meena": {
+            "coffee": 1,
+            "bun": 3
+          }
+        },
+        {
+          "tea": 12,
+          "coffee": 15,
+          "vada": 10,
+          "bun": 8
+        }
+      ],
+      "expected": {
+        "Ravi": 24,
+        "Meena": 39
+      },
+      "description": "two customers"
+    },
+    {
+      "input": [
+        {
+          "Arun": {
+            "juice": 5,
+            "tea": 1
+          }
+        },
+        {
+          "tea": 12,
+          "coffee": 15,
+          "vada": 10,
+          "bun": 8
+        }
+      ],
+      "expected": {
+        "Arun": 12
+      },
+      "description": "unknown item costs 0"
+    },
+    {
+      "input": [
+        {},
+        {
+          "tea": 12,
+          "coffee": 15,
+          "vada": 10,
+          "bun": 8
+        }
+      ],
+      "expected": {},
+      "description": "no tabs"
+    },
+    {
+      "input": [
+        {
+          "Selvi": {}
+        },
+        {
+          "tea": 12,
+          "coffee": 15,
+          "vada": 10,
+          "bun": 8
+        }
+      ],
+      "expected": {
+        "Selvi": 0
+      },
+      "description": "an empty tab"
+    }
+  ],
+  "solutionCode": "def tab_totals(tabs: dict, menu: dict) -> dict:\n    totals = {}\n    for name, items in tabs.items():\n        owe = 0\n        for item, qty in items.items():\n            owe = owe + menu.get(item, 0) * qty\n        totals[name] = owe\n    return totals",
+  "hints": [
+    "Outer loop: `for name, items in tabs.items()`. Inner loop: `for item, qty in items.items()`.",
+    "Start `owe = 0` inside the outer loop, and use `menu.get(item, 0)` for unknown items."
+  ],
+  "explanation": "Nested data needs a nested loop: the outer loop picks a customer, the inner loop walks that customer's items. Resetting `owe` for each customer and using `.get` with 0 keeps every total correct."
+}

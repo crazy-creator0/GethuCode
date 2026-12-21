@@ -1,0 +1,92 @@
+{
+  "id": "python-c3-menu",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "dicts",
+    "update",
+    "pop",
+    "copy"
+  ],
+  "title": "Menu Manager",
+  "whyMatters": "Updating settings, carts and price lists without damaging the original is a daily job in real apps.",
+  "prompt": "Write `update_menu(menu, changes, remove)` that returns a **new** menu dict:\n1. start from a copy of `menu` (do not change the original),\n2. apply `changes` (a dict of new or changed prices),\n3. remove every item named in the `remove` list. Items that are not on the menu should not crash.\n\nExample: `update_menu({\"tea\": 12, \"vada\": 10}, {\"tea\": 13, \"bun\": 8}, [\"vada\", \"juice\"])` → `{\"tea\": 13, \"bun\": 8}`.",
+  "functionSignature": "def update_menu(menu: dict, changes: dict, remove: list) -> dict:",
+  "starterCode": "def update_menu(menu: dict, changes: dict, remove: list) -> dict:\n    new = menu\n    for item in remove:\n        del new[item]\n    return new",
+  "testCases": [
+    {
+      "input": [
+        {
+          "tea": 12,
+          "vada": 10
+        },
+        {
+          "tea": 13,
+          "bun": 8
+        },
+        [
+          "vada",
+          "juice"
+        ]
+      ],
+      "expected": {
+        "tea": 13,
+        "bun": 8
+      },
+      "description": "change, add, remove and a missing item",
+      "preserveInput": true
+    },
+    {
+      "input": [
+        {
+          "tea": 12,
+          "coffee": 15,
+          "vada": 10,
+          "bun": 8
+        },
+        {},
+        []
+      ],
+      "expected": {
+        "tea": 12,
+        "coffee": 15,
+        "vada": 10,
+        "bun": 8
+      },
+      "description": "nothing to do"
+    },
+    {
+      "input": [
+        {
+          "tea": 12
+        },
+        {},
+        [
+          "tea"
+        ]
+      ],
+      "expected": {},
+      "description": "remove the only item"
+    },
+    {
+      "input": [
+        {},
+        {
+          "tea": 12
+        },
+        []
+      ],
+      "expected": {
+        "tea": 12
+      },
+      "description": "start from an empty menu"
+    }
+  ],
+  "solutionCode": "def update_menu(menu: dict, changes: dict, remove: list) -> dict:\n    new = menu.copy()\n    new.update(changes)\n    for item in remove:\n        new.pop(item, None)\n    return new",
+  "hints": [
+    "`menu.copy()` makes a separate dict; `new = menu` does not.",
+    "`new.update(changes)` applies all changes. `new.pop(item, None)` removes without crashing."
+  ],
+  "explanation": "Copying first protects the caller's menu. `update` adds and changes many keys at once, and `pop` with a default removes safely even when the key is missing."
+}

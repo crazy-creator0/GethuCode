@@ -1,0 +1,60 @@
+{
+  "id": "python-c1-methods",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "string methods",
+    "split",
+    "join",
+    "title"
+  ],
+  "title": "Signboard Cleaner",
+  "whyMatters": "Cleaning messy text typed by people is one of the most common jobs in real programs: names, addresses, search boxes.",
+  "prompt": "People type shop names in a mess: extra spaces and random CAPITALS. Write `clean_sign(text)` that removes extra spaces (at the ends **and** between words) and makes each word start with a capital letter.\n\nExample: `clean_sign(\"  masala   TEA \")` returns `\"Masala Tea\"`.",
+  "functionSignature": "def clean_sign(text: str) -> str:",
+  "starterCode": "def clean_sign(text: str) -> str:\n    text.strip()\n    return text",
+  "testCases": [
+    {
+      "input": [
+        "  masala   TEA "
+      ],
+      "expected": "Masala Tea",
+      "description": "spaces everywhere"
+    },
+    {
+      "input": [
+        "kavi tea stall"
+      ],
+      "expected": "Kavi Tea Stall",
+      "description": "already tidy, just lower case"
+    },
+    {
+      "input": [
+        "GOOD   morning"
+      ],
+      "expected": "Good Morning",
+      "description": "shouting"
+    },
+    {
+      "input": [
+        "   "
+      ],
+      "expected": "",
+      "description": "only spaces"
+    },
+    {
+      "input": [
+        "vada"
+      ],
+      "expected": "Vada",
+      "description": "one word"
+    }
+  ],
+  "solutionCode": "def clean_sign(text: str) -> str:\n    words = text.split()\n    return \" \".join(words).title()",
+  "hints": [
+    "`text.split()` with nothing inside cuts on any run of spaces and drops the empty bits.",
+    "`\" \".join(words)` glues the words back with one space. Then `.title()`."
+  ],
+  "explanation": "`split()` throws away every extra space, `\" \".join(...)` puts exactly one space back between words, and `.title()` capitalises each word. Each method returns a new string, so the result must be returned."
+}

@@ -1,0 +1,102 @@
+{
+  "id": "python-c3-bill",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "dicts",
+    "in",
+    "get",
+    "loops"
+  ],
+  "title": "Bill from the Menu",
+  "whyMatters": "Looking up prices and reporting unknown items is exactly what a billing counter, a cart or an API does.",
+  "prompt": "Write `menu_bill(menu, orders)` where `orders` is a list of item names. Return a dict `{\"total\": ..., \"missing\": [...]}`: the total price of the items that **are** on the menu, and a list of the ordered items that are not (in order, repeats kept).\n\nExample: `menu_bill({\"tea\": 12, \"vada\": 10}, [\"tea\", \"juice\", \"vada\", \"tea\"])` → `{\"total\": 34, \"missing\": [\"juice\"]}`.",
+  "functionSignature": "def menu_bill(menu: dict, orders: list) -> dict:",
+  "starterCode": "def menu_bill(menu: dict, orders: list) -> dict:\n    total = 0\n    for item in orders:\n        total = total + menu[item]\n    return {\"total\": total, \"missing\": []}",
+  "testCases": [
+    {
+      "input": [
+        {
+          "tea": 12,
+          "vada": 10
+        },
+        [
+          "tea",
+          "juice",
+          "vada",
+          "tea"
+        ]
+      ],
+      "expected": {
+        "total": 34,
+        "missing": [
+          "juice"
+        ]
+      },
+      "description": "one unknown item"
+    },
+    {
+      "input": [
+        {
+          "tea": 12,
+          "coffee": 15,
+          "vada": 10,
+          "bun": 8
+        },
+        [
+          "bun",
+          "bun"
+        ]
+      ],
+      "expected": {
+        "total": 16,
+        "missing": []
+      },
+      "description": "all known"
+    },
+    {
+      "input": [
+        {
+          "tea": 12,
+          "coffee": 15,
+          "vada": 10,
+          "bun": 8
+        },
+        []
+      ],
+      "expected": {
+        "total": 0,
+        "missing": []
+      },
+      "description": "no orders"
+    },
+    {
+      "input": [
+        {
+          "tea": 12
+        },
+        [
+          "juice",
+          "soda",
+          "juice"
+        ]
+      ],
+      "expected": {
+        "total": 0,
+        "missing": [
+          "juice",
+          "soda",
+          "juice"
+        ]
+      },
+      "description": "nothing known, repeats kept"
+    }
+  ],
+  "solutionCode": "def menu_bill(menu: dict, orders: list) -> dict:\n    total = 0\n    missing = []\n    for item in orders:\n        if item in menu:\n            total = total + menu[item]\n        else:\n            missing.append(item)\n    return {\"total\": total, \"missing\": missing}",
+  "hints": [
+    "Ask `if item in menu:` before reading `menu[item]`.",
+    "Unknown items go into a `missing` list."
+  ],
+  "explanation": "`in` checks whether a key exists, so the program never reads a missing key and never crashes with `KeyError`. Known items add to the total, unknown ones are reported."
+}

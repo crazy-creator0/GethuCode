@@ -281,7 +281,7 @@ export function getKnowledgeCheckMcqs(state, trackId, count, failedChallengeId) 
   }
 
   let trackChs = trackChallenges(trackId).filter(function (c) {
-    return c.track === trackId && (c.type === 'mcq' || c.type === 'fix');
+    return c.type === 'mcq';
   });
 
   // Prefer MCQs that share concepts with the failed challenge
@@ -295,10 +295,6 @@ export function getKnowledgeCheckMcqs(state, trackId, count, failedChallengeId) 
     }
   }
 
-  // Fall back to random pool
-  if (trackChs.length === 0) {
-    trackChs = CHALLENGES.filter(function (c) { return c.type === 'mcq' || c.type === 'fix'; });
-  }
   const shuffled = trackChs.slice().sort(function () { return Math.random() - 0.5; });
   return shuffled.slice(0, Math.min(count, shuffled.length));
 }
@@ -345,7 +341,8 @@ export function scheduleKnowledgeCheck(state, trackId, failedChallengeId) {
     state.knowledgeCheckQueue.push({
       challengeId: m.id,
       prompt: m.prompt,
-      options: m.options
+      options: m.options,
+      explanation: m.explanation
     });
   });
   saveProgress(state);

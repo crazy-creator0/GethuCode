@@ -1,0 +1,76 @@
+{
+  "id": "python-c1-summary",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "functions",
+    "return",
+    "multiple return values"
+  ],
+  "title": "Bill Summary",
+  "whyMatters": "Returning several answers at once is how real functions report results: total and count, min and max, ok and error.",
+  "prompt": "Write `summary(a, b, c)` that takes three bill amounts and **returns** three values: the total, the biggest bill and the smallest bill.\n\nExample: `summary(12, 15, 10)` returns `(37, 15, 10)`.\n\nReturn them, do not print them.",
+  "functionSignature": "def summary(a: int, b: int, c: int) -> tuple:",
+  "starterCode": "def summary(a: int, b: int, c: int) -> tuple:\n    print(a + b + c)",
+  "testCases": [
+    {
+      "input": [
+        12,
+        15,
+        10
+      ],
+      "expected": [
+        37,
+        15,
+        10
+      ],
+      "description": "three different bills"
+    },
+    {
+      "input": [
+        5,
+        5,
+        5
+      ],
+      "expected": [
+        15,
+        5,
+        5
+      ],
+      "description": "all the same"
+    },
+    {
+      "input": [
+        100,
+        1,
+        50
+      ],
+      "expected": [
+        151,
+        100,
+        1
+      ],
+      "description": "biggest comes first"
+    },
+    {
+      "input": [
+        0,
+        0,
+        7
+      ],
+      "expected": [
+        7,
+        7,
+        0
+      ],
+      "description": "zeros"
+    }
+  ],
+  "solutionCode": "def summary(a: int, b: int, c: int) -> tuple:\n    total = a + b + c\n    return total, max(a, b, c), min(a, b, c)",
+  "hints": [
+    "`max(a, b, c)` and `min(a, b, c)` are built-in functions.",
+    "`return total, biggest, smallest` returns all three together."
+  ],
+  "explanation": "`return x, y, z` gives back three values at once, and the caller can unpack them with `total, big, small = summary(...)`. Printing would give back `None`."
+}

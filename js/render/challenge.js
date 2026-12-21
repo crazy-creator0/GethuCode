@@ -5,7 +5,6 @@ import { e, escHtml } from '../utils/dom.js';
 import { showToast } from '../utils/toast.js';
 import { STATE, PENDING_RESPONSE, LAST_RESULT, setPendingResponse, setLastResult } from '../engine/app-context.js';
 import { VIEW } from '../engine/view-state.js';
-import { BYPASS } from '../engine/bypass.js';
 import { CHALLENGES } from '../data/challenges.js';
 import { getAllChallenges } from '../data/challengeLoader.js';
 import { executeChallenge, isPythonChallenge, extractPythonFuncName, tracePython } from '../engine/executor.js';
@@ -13,10 +12,11 @@ import { pyVizDoc, pyVizPlaceholderDoc } from './pyviz.js';
 import {
   isChallengePassed, isBookmarked, toggleBookmark, recordAttempt,
   getRetryCount, incrementRetry, resetRetries, checkAchievements,
-  getKnowledgeCheckMcqs, needsKnowledgeCheck, markKnowledgeCheckDone,
+  markKnowledgeCheckDone, getChallengeById,
   getFoundationRefresherChallenges, grade,
   scheduleKnowledgeCheck
 } from '../engine/core.js';
+import { saveProgress } from '../engine/state.js';
 
 const CODE_RESULTS = {};
 const activeBlobUrls = {};
@@ -45,54 +45,99 @@ function createTrackedBlobUrl(key, content, mimeType) {
 window.addEventListener('beforeunload', revokeAllBlobUrls);
 
 // Render knowledge check interstitials (forced MCQs after 2 failed tests)
+// Quick check: an optional, friendly MCQ round (Practice KC). One question at a time,
+// code shown as a real code block, wrong answers explained right there, never a lock.
+let KC_PICK = null;   // { id, oi } of the last option picked on the current question
+let KC_TOTAL = 0;     // size of the current round, for "Question 2 of 3"
 function renderKnowledgeCheck() {
   const queue = STATE.knowledgeCheckQueue;
-  if (!queue || queue.length === 0) return null;
+  if (!queue || queue.length === 0) { KC_TOTAL = 0; return null; }
+  if (queue.length > KC_TOTAL) KC_TOTAL = queue.length;
   const item = queue[0];
+  const full = getChallengeById(item.challengeId) || {};
+  const explanation = item.explanation || full.explanation || '';
+  const pick = KC_PICK && KC_PICK.id === item.challengeId ? KC_PICK.oi : null;
+  const solved = pick !== null && item.options[pick] && item.options[pick].correct;
+  const num = KC_TOTAL - queue.length + 1;
+
   const wrap = document.createElement('div');
   wrap.className = 'challenge-wrap';
   const card = document.createElement('div');
-  card.className = 'challenge-card';
-  card.style.border = '2px solid var(--warn)';
-  card.innerHTML = '<div class="challenge-head"><div class="challenge-title">📚 Knowledge Check (' + (STATE.knowledgeCheckDone[item.challengeId] ? '✅' : '✍') + ')</div></div>' +
-    '<div class="why-matters"><span class="icon">💡</span><span>Complete this to unlock more challenges</span></div>' +
-    '<div class="prompt-text">' + esc(item.prompt) + '</div>';
+  card.className = 'challenge-card kc-card';
+  let dots = '';
+  for (let i = 1; i <= KC_TOTAL; i++) dots += '<span class="kc-dot' + (i < num ? ' done' : i === num ? ' now' : '') + '"></span>';
+  card.innerHTML = '<div class="kc-top"><span class="kc-pill">🧠 Quick check</span>' +
+    '<span class="kc-count">Question ' + num + ' of ' + KC_TOTAL + '</span><span class="kc-dots">' + dots + '</span>' +
+    '<button type="button" class="kc-exit" title="Leave the quick check">✕ Exit</button></div>' +
+    '<div class="prompt-text kc-q">' + formatPrompt(item.prompt) + '</div>';
+
   const optsDiv = document.createElement('div');
-  optsDiv.className = 'test-q-opts';
+  optsDiv.className = 'options-list kc-opts';
   optionOrder({ id: item.challengeId, options: item.options }).forEach(function (oi, pos) {
     const opt = item.options[oi];
-    if (STATE.knowledgeCheckDone[item.challengeId]) {
-      const lbl = document.createElement('div');
-      lbl.className = opt.correct ? 'correct-answer' : '';
-      lbl.textContent = opt.text;
-      optsDiv.appendChild(lbl);
-    } else {
-      const btn = document.createElement('button');
-      btn.innerHTML = '<span class="opt-key">' + String.fromCharCode(65 + pos) + '</span><span>' + esc(opt.text) + '</span>';
-      btn.onclick = function () {
-        STATE.testAnswers[item.challengeId] = oi;
-        if (opt.correct) {
-          markKnowledgeCheckDone(STATE, item.challengeId);
-          STATE.knowledgeCheckQueue.shift();
-          if (STATE.knowledgeCheckQueue.length === 0) {
-            STATE.failedTestCount = 0;
-            showToast('✔ Knowledge checks complete — you can proceed!');
-          }
-          renderApp();
-        } else {
-          showToast('✖ Incorrect. Try again.');
-        }
-      };
-      optsDiv.appendChild(btn);
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'opt-btn kc-opt';
+    if (solved) {
+      btn.disabled = true;
+      if (opt.correct) btn.classList.add('opt-correct');
+    } else if (pick === oi) {
+      btn.classList.add('opt-incorrect');
+      btn.disabled = true;
     }
+    btn.innerHTML = '<span class="opt-key">' + String.fromCharCode(65 + pos) + '</span><span>' + formatInline(opt.text) + '</span>' +
+      (solved && opt.correct ? '<span class="kc-mark">✓</span>' : pick === oi && !solved ? '<span class="kc-mark">✗</span>' : '');
+    btn.onclick = function () {
+      KC_PICK = { id: item.challengeId, oi: oi };
+      STATE.testAnswers[item.challengeId] = oi;
+      if (opt.correct) markKnowledgeCheckDone(STATE, item.challengeId);
+      renderApp();
+    };
+    optsDiv.appendChild(btn);
   });
   card.appendChild(optsDiv);
+
+  if (pick !== null) {
+    const fb = document.createElement('div');
+    fb.className = 'kc-fb ' + (solved ? 'good' : 'bad');
+    fb.innerHTML = '<div class="kc-fb-title">' + (solved ? '🎉 Correct!' : '🤔 Not this one. Read why, then pick again.') + '</div>' +
+      (explanation ? '<div class="kc-fb-body">' + formatPrompt(explanation) + '</div>' : '');
+    card.appendChild(fb);
+  }
+  if (solved) {
+    const next = document.createElement('button');
+    next.type = 'button';
+    next.className = 'btn primary kc-next';
+    next.textContent = queue.length > 1 ? 'Next question →' : 'Finish ✓';
+    next.onclick = function () {
+      KC_PICK = null;
+      queue.shift();
+      if (queue.length === 0) {
+        STATE.failedTestCount = 0;
+        KC_TOTAL = 0;
+        showToast('✔ Quick check done. Nice work!');
+      }
+      saveProgress(STATE);
+      renderApp();
+    };
+    card.appendChild(next);
+  }
   wrap.appendChild(card);
+  setTimeout(function () {
+    const exit = card.querySelector('.kc-exit');
+    if (exit) exit.onclick = function () {
+      STATE.knowledgeCheckQueue = [];
+      KC_PICK = null;
+      KC_TOTAL = 0;
+      saveProgress(STATE);
+      renderApp();
+    };
+  }, 0);
   return wrap;
 }
 
 export function renderChallenge(track, chs, challenge) {
-  if (STATE.knowledgeCheckQueue && STATE.knowledgeCheckQueue.length > 0 && !BYPASS) {
+  if (STATE.knowledgeCheckQueue && STATE.knowledgeCheckQueue.length > 0) {
     const kc = renderKnowledgeCheck();
     if (kc) return kc;
   }
@@ -188,7 +233,7 @@ export function renderChallenge(track, chs, challenge) {
 
     const prompt = document.createElement('div');
     prompt.className = 'prompt-text';
-    prompt.textContent = challenge.prompt;
+    prompt.innerHTML = formatPrompt(challenge.prompt);
     card.appendChild(prompt);
 
     renderStandardChallenge(card, challenge, isCompleted, isShowingSolution, chs);
@@ -203,10 +248,15 @@ export function renderChallenge(track, chs, challenge) {
 }
 
 /** Prompt text with `code`, ```blocks``` and line breaks shown properly (everything escaped first). */
+function formatInline(text) {
+  return esc(String(text || '')).replace(/`([^`]+)`/g, '<code>$1</code>');
+}
+
 function formatPrompt(text) {
   var parts = String(text || '').split('```');
   return parts.map(function (part, i) {
     if (i % 2 === 1) return '<pre class="prompt-pre">' + esc(part.replace(/^[a-z]*\n/, '').replace(/\n$/, '')) + '</pre>';
+    if (parts.length > 1) part = part.replace(i > 0 ? /^\n+/ : /$^/, '').replace(i < parts.length - 1 ? /\n+$/ : /$^/, '');
     return esc(part).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>');
   }).join('');
 }
@@ -835,15 +885,6 @@ function handleCodeSubmit(challenge, code) {
       if (challenge.assessment && isPythonChallenge(challenge)) showToast('Review the failed cases and try again.');
       else showToast('✖ Some tests failed. Step-by-step hints are below the results. Retries left: ' + (3 - getRetryCount(STATE, challenge.id)));
 
-      if (needsKnowledgeCheck(STATE, trackId)) {
-        const mcqs = getKnowledgeCheckMcqs(STATE, trackId, 3, challenge.id);
-        if (mcqs.length > 0) {
-          STATE.knowledgeCheckQueue = mcqs.map(function (m) {
-            return { challengeId: m.id, prompt: m.prompt, options: m.options, explanation: m.explanation };
-          });
-          showToast('📚 Complete 3 knowledge checks to unlock more challenges');
-        }
-      }
     }
     setLastResult({ ok: ok, challengeId: challenge.id });
 
@@ -999,7 +1040,7 @@ function renderStandardChallenge(card, challenge, isCompleted, isShowingSolution
     optionOrder(challenge).forEach(function (oi, pos) {
       const opt = challenge.options[oi];
       const btn = document.createElement('button');
-      btn.className = 'opt-btn';
+      btn.className = 'opt-btn kc-opt';
       if (isCompleted || isShowingSolution) {
         btn.className += opt.correct ? ' opt-correct' : ' opt-incorrect';
         btn.disabled = true;
@@ -1019,7 +1060,7 @@ function renderStandardChallenge(card, challenge, isCompleted, isShowingSolution
     const expl = document.createElement('div');
     expl.className = 'why-matters';
     expl.style.marginTop = '12px';
-    expl.innerHTML = '<span class="icon">✓</span><span>' + esc(challenge.explanation) + '</span>';
+    expl.innerHTML = '<span class="icon">✓</span><div class="expl-body">' + formatPrompt(challenge.explanation) + '</div>';
     card.appendChild(expl);
   }
 
@@ -1030,7 +1071,7 @@ function renderStandardChallenge(card, challenge, isCompleted, isShowingSolution
       expl.style.marginTop = '12px';
       expl.style.borderColor = 'var(--fail)';
       expl.style.background = 'var(--fail-dim)';
-      expl.innerHTML = '<span class="icon">✗</span><span>' + esc(challenge.explanation) + '</span>';
+      expl.innerHTML = '<span class="icon">✗</span><div class="expl-body">' + formatPrompt(challenge.explanation) + '</div>';
       card.appendChild(expl);
     }
     const retryBtn = document.createElement('button');

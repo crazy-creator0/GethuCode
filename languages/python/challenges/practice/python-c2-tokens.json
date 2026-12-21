@@ -1,0 +1,82 @@
+{
+  "id": "python-c2-tokens",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "enumerate",
+    "zip",
+    "f-strings"
+  ],
+  "title": "Token Board",
+  "whyMatters": "Walking two lists side by side with a running number is how receipts, rank lists and reports are printed.",
+  "prompt": "Write `token_board(names, items)` that returns a list of lines like `\"1. Ravi - tea\"`, pairing each name with the item at the same position and numbering from 1. If one list is longer, stop at the shorter one.\n\nExample: `token_board([\"Ravi\", \"Meena\"], [\"tea\", \"vada\"])` → `[\"1. Ravi - tea\", \"2. Meena - vada\"]`.",
+  "functionSignature": "def token_board(names: list, items: list) -> list:",
+  "starterCode": "def token_board(names: list, items: list) -> list:\n    lines = []\n    for i in range(len(names)):\n        lines.append(names[i])\n    return lines",
+  "testCases": [
+    {
+      "input": [
+        [
+          "Ravi",
+          "Meena"
+        ],
+        [
+          "tea",
+          "vada"
+        ]
+      ],
+      "expected": [
+        "1. Ravi - tea",
+        "2. Meena - vada"
+      ],
+      "description": "two customers"
+    },
+    {
+      "input": [
+        [
+          "Arun",
+          "Divya",
+          "Kumar"
+        ],
+        [
+          "coffee",
+          "tea"
+        ]
+      ],
+      "expected": [
+        "1. Arun - coffee",
+        "2. Divya - tea"
+      ],
+      "description": "more names than items"
+    },
+    {
+      "input": [
+        [],
+        []
+      ],
+      "expected": [],
+      "description": "empty queue"
+    },
+    {
+      "input": [
+        [
+          "Selvi"
+        ],
+        [
+          "bun",
+          "tea"
+        ]
+      ],
+      "expected": [
+        "1. Selvi - bun"
+      ],
+      "description": "more items than names"
+    }
+  ],
+  "solutionCode": "def token_board(names: list, items: list) -> list:\n    lines = []\n    for token, (name, item) in enumerate(zip(names, items), start=1):\n        lines.append(f\"{token}. {name} - {item}\")\n    return lines",
+  "hints": [
+    "`zip(names, items)` pairs them and stops at the shorter list.",
+    "`enumerate(..., start=1)` numbers the pairs from 1: `for token, (name, item) in ...`."
+  ],
+  "explanation": "`zip` walks both lists together and stops at the shorter one; `enumerate(start=1)` adds the token number. The f-string builds each line."
+}

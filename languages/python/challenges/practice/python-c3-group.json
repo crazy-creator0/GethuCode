@@ -1,0 +1,121 @@
+{
+  "id": "python-c3-group",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "dicts",
+    "grouping",
+    "setdefault",
+    "lists"
+  ],
+  "title": "Group the Orders",
+  "whyMatters": "Grouping rows by a key (orders by customer, sales by day, files by type) is one of the most common data jobs.",
+  "prompt": "`orders` is a list of `[name, item]` pairs. Write `group_orders(orders)` that returns a dict from each name to the list of items that person ordered, in order.\n\nExample: `group_orders([[\"Ravi\", \"tea\"], [\"Meena\", \"coffee\"], [\"Ravi\", \"vada\"]])` → `{\"Ravi\": [\"tea\", \"vada\"], \"Meena\": [\"coffee\"]}`.",
+  "functionSignature": "def group_orders(orders: list) -> dict:",
+  "starterCode": "def group_orders(orders: list) -> dict:\n    groups = {}\n    for name, item in orders:\n        groups[name] = [item]\n    return groups",
+  "testCases": [
+    {
+      "input": [
+        [
+          [
+            "Ravi",
+            "tea"
+          ],
+          [
+            "Meena",
+            "coffee"
+          ],
+          [
+            "Ravi",
+            "vada"
+          ]
+        ]
+      ],
+      "expected": {
+        "Ravi": [
+          "tea",
+          "vada"
+        ],
+        "Meena": [
+          "coffee"
+        ]
+      },
+      "description": "two customers"
+    },
+    {
+      "input": [
+        []
+      ],
+      "expected": {},
+      "description": "no orders"
+    },
+    {
+      "input": [
+        [
+          [
+            "Arun",
+            "tea"
+          ],
+          [
+            "Arun",
+            "tea"
+          ],
+          [
+            "Arun",
+            "bun"
+          ]
+        ]
+      ],
+      "expected": {
+        "Arun": [
+          "tea",
+          "tea",
+          "bun"
+        ]
+      },
+      "description": "one customer, repeats kept"
+    },
+    {
+      "input": [
+        [
+          [
+            "A",
+            "x"
+          ],
+          [
+            "B",
+            "y"
+          ],
+          [
+            "C",
+            "z"
+          ],
+          [
+            "B",
+            "w"
+          ]
+        ]
+      ],
+      "expected": {
+        "A": [
+          "x"
+        ],
+        "B": [
+          "y",
+          "w"
+        ],
+        "C": [
+          "z"
+        ]
+      },
+      "description": "four orders"
+    }
+  ],
+  "solutionCode": "def group_orders(orders: list) -> dict:\n    groups = {}\n    for name, item in orders:\n        groups.setdefault(name, []).append(item)\n    return groups",
+  "hints": [
+    "The first time you see a name, give it an empty list.",
+    "`groups.setdefault(name, []).append(item)` does both steps in one line."
+  ],
+  "explanation": "Grouping needs a bucket per key: create it the first time the key appears, then append to it. Writing `groups[name] = [item]` replaces the bucket every time, losing earlier items."
+}

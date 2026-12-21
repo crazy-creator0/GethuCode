@@ -485,3 +485,33 @@ h1, h2, h3, .hero-title, .chapter-title, .lesson-main-title, .challenge-title { 
 .live-code-block.is-local .code-local-note code { font-size: 12px; }
 [data-theme="dark"] .live-code-block.is-local .code-local-badge { color: #ffd58a; background: #3a2e12; border-color: #6b5420; }
 [data-theme="dark"] .live-code-block.is-local .code-local-note { color: #c8cfda; background: #241f14; border-top-color: #4a3d1e; }
+
+/* ===== Quick check (knowledge check) card ===== */
+.kc-card { border: 1px solid var(--border); }
+.kc-top { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+.kc-pill { font-family: var(--sans); font-weight: 700; font-size: 13px; color: var(--accent); background: var(--accent-dim); padding: 5px 12px; border-radius: 999px; }
+.kc-count { font-size: 14px; color: var(--text-muted); font-weight: 600; }
+.kc-dots { display: inline-flex; gap: 6px; }
+.kc-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--border); }
+.kc-dot.done { background: var(--pass); }
+.kc-dot.now { background: var(--accent); box-shadow: 0 0 0 3px var(--accent-dim); }
+.kc-exit { margin-left: auto; background: none; border: 1px solid var(--border); border-radius: 999px; padding: 5px 12px; font-size: 13px; color: var(--text-muted); cursor: pointer; }
+.kc-exit:hover { color: var(--text); border-color: var(--text-dim); }
+.kc-q { font-size: 17px; }
+.kc-opts { gap: 10px; }
+.kc-opt { font-size: 15.5px; padding: 14px 16px; align-items: center; }
+.kc-opt .opt-key { width: 28px; height: 28px; border-radius: 8px; border: 1px solid var(--border); display: inline-flex; align-items: center; justify-content: center; font-weight: 700; background: var(--bg-raised, var(--surface)); }
+.kc-opt.opt-correct .opt-key { background: var(--pass); color: #fff; border-color: var(--pass); }
+.kc-opt.opt-incorrect .opt-key { background: var(--fail); color: #fff; border-color: var(--fail); }
+.kc-opt:disabled:not(.opt-correct):not(.opt-incorrect) { opacity: .55; }
+.kc-mark { margin-left: auto; font-weight: 800; font-size: 18px; }
+.kc-opt.opt-correct .kc-mark { color: var(--pass); }
+.kc-opt.opt-incorrect .kc-mark { color: var(--fail); }
+.kc-fb { border-radius: 14px; padding: 14px 18px; margin: 4px 0 14px; font-size: 15px; line-height: 1.6; border: 1px solid; }
+.kc-fb.good { background: var(--pass-dim); border-color: var(--pass); }
+.kc-fb.bad { background: var(--fail-dim); border-color: var(--fail); }
+.kc-fb-title { font-weight: 700; margin-bottom: 4px; }
+.kc-fb .prompt-pre, .why-matters .prompt-pre { margin: 8px 0; }
+.kc-next { font-size: 14px; padding: 10px 18px; }
+.expl-body { flex: 1; min-width: 0; }
+.kc-card { max-width: 780px; margin: 28px auto; }

@@ -112,8 +112,11 @@ describe('getKnowledgeCheckMcqs()', () => {
     expect(mcqs.length).toBeGreaterThan(0);
     mcqs.forEach(m => expect(m.track).toBe('html'));
   });
-  it('returns fallback when track has no MCQs', () => {
-    expect(getKnowledgeCheckMcqs(makeState(), 'foundation-exam', 3).length).toBeGreaterThan(0);
+  it('never borrows questions from other tracks', () => {
+    expect(getKnowledgeCheckMcqs(makeState(), 'foundation-exam', 3)).toEqual([]);
+    const python = getKnowledgeCheckMcqs(makeState(), 'python-foundation', 3);
+    expect(python.length).toBeGreaterThan(0);
+    expect(python.every(c => c.id.startsWith('python-') && c.type === 'mcq')).toBe(true);
   });
 });
 

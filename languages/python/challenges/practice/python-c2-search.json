@@ -1,0 +1,82 @@
+{
+  "id": "python-c2-search",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "loops",
+    "search",
+    "break",
+    "enumerate"
+  ],
+  "title": "First Big Bill",
+  "whyMatters": "\"Find the first one that matches, then stop\" is how search boxes, validators and schedulers work.",
+  "prompt": "Write `first_big(bills, limit)` that returns the **position** (index) of the first bill that is more than `limit`. If no bill is bigger, return `-1`. Stop looking as soon as you find it.\n\nExample: `first_big([36, 120, 15, 210], 100)` → `1`.",
+  "functionSignature": "def first_big(bills: list, limit: int) -> int:",
+  "starterCode": "def first_big(bills: list, limit: int) -> int:\n    found = -1\n    for i, bill in enumerate(bills):\n        if bill > limit:\n            found = i\n    return found",
+  "testCases": [
+    {
+      "input": [
+        [
+          36,
+          120,
+          15,
+          210
+        ],
+        100
+      ],
+      "expected": 1,
+      "description": "two big bills: give the first"
+    },
+    {
+      "input": [
+        [
+          10,
+          20
+        ],
+        100
+      ],
+      "expected": -1,
+      "description": "none"
+    },
+    {
+      "input": [
+        [],
+        5
+      ],
+      "expected": -1,
+      "description": "empty list"
+    },
+    {
+      "input": [
+        [
+          500
+        ],
+        100
+      ],
+      "expected": 0,
+      "description": "the very first one"
+    },
+    {
+      "input": [
+        [
+          1,
+          2,
+          3,
+          4,
+          99,
+          100
+        ],
+        50
+      ],
+      "expected": 4,
+      "description": "near the end"
+    }
+  ],
+  "solutionCode": "def first_big(bills: list, limit: int) -> int:\n    for i, bill in enumerate(bills):\n        if bill > limit:\n            return i\n    return -1",
+  "hints": [
+    "`enumerate(bills)` gives `(position, bill)` each lap.",
+    "Return the position as soon as you find it. Return -1 only **after** the loop."
+  ],
+  "explanation": "Returning inside the loop stops the search at the first match, so later big bills cannot overwrite it. Only when the loop finishes without a match do we know the answer is -1."
+}
