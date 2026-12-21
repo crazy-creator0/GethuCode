@@ -681,3 +681,13 @@ details.go-deeper[open] > summary { border-bottom: 1px solid var(--border); }
   .ls-part-head { padding: 14px; }
 }
 .rm-summary { margin-top: 14px; }
+.ls-lang { scroll-margin-top: 160px; }
+.ls-lang + .ls-lang { margin-top: 30px; }
+.ls-lang-head { padding: 14px 16px; border-radius: 14px; background: var(--accent-dim); margin: 22px 0 4px; }
+.ls-lang-title { font-size: 22px; margin: 0 0 4px; }
+.ls-lang-note { margin: 0; color: var(--text-muted); }
+.ls-chip-lang { font-size: 14px; padding: 7px 14px; }
+.ls-soon { margin: 10px 0 0; font-size: 13.5px; color: var(--text-muted); }
+.ls-track-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 0 12px; }
+.ls-lock { font-size: 13.5px; color: var(--text-muted); }
+.ls-page .ls-lang-title { border: 0; padding: 0; margin: 0 0 4px; }

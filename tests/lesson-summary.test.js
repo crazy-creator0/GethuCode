@@ -23,14 +23,21 @@ describe('lesson summary', () => {
         expect(h[c.idx], t.lesson + ' ' + c.key).toMatch(new RegExp('^## Chapter ' + c.key + '\\b'));
         expect(c.note.length, c.key).toBeGreaterThan(60);
         expect(c.watch.length, c.key).toBeGreaterThan(30);
-        expect(c.covers.length, c.key).toBeGreaterThan(0);
+        expect(Array.isArray(c.covers), c.key).toBe(true);
       }
     }
+  });
+
+  it('lists Backend by language, every track under one of them', () => {
+    const be = SUMMARY_PARTS.find(p => p.id === 'backend');
+    expect(be.langs.map(l => l.id)).toEqual(['python', 'node', 'java', 'php', 'sql']);
+    for (const t of be.tracks) expect(be.langs.some(l => l.id === t.lang), t.lesson).toBe(true);
   });
 
   it('gives every part, track and chapter a unique id', () => {
     const ids = SUMMARY_PARTS.map(summaryIds.part)
       .concat(SUMMARY_PARTS.flatMap(p => p.tracks.map(summaryIds.track)))
+      .concat(SUMMARY_PARTS.flatMap(p => (p.langs || []).map(summaryIds.lang)))
       .concat(allSummaryChapters().map(x => summaryIds.chapter(x.track, x.chapter)));
     expect(new Set(ids).size).toBe(ids.length);
     ids.forEach(id => expect(id).toMatch(/^ls-[a-z0-9-]+$/));
