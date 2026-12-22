@@ -110,6 +110,21 @@ export async function verifyRelease(browser) {
       if (width === 320) await verifyOffline(page, first);
       const editor = page.locator(`#codeEditor_${first.id}`);
       assert.equal(await editor.inputValue(), first.starterCode);
+      if (width === 1366) {
+        await editor.fill('');
+        await page.keyboard.type('def greet(name):');
+        await editor.press('Enter');
+        await page.keyboard.type('print("hi")');
+        assert.equal(await editor.inputValue(), 'def greet(name):\n    print("hi")');
+        await editor.press('Control+a');
+        await editor.press('Tab');
+        assert.equal(await editor.inputValue(), '    def greet(name):\n        print("hi")');
+        await editor.press('Shift+Tab');
+        assert.equal(await editor.inputValue(), 'def greet(name):\n    print("hi")');
+        await editor.fill('print([1)');
+        assert.match(await page.locator('.split-middle [role=status]').textContent(), /expected \]/);
+        await editor.fill(first.starterCode);
+      }
       await checkWidth();
       if (width === 390) {
         await editor.fill(first.solutionCode);

@@ -1,4 +1,5 @@
 import { isUntouchedStarter } from '../data/challengeHealth.js';
+import { assistEditor } from './editorAssist.js';
 import { optionOrder } from '../utils/options.js';
 import { domPageDoc } from '../engine/htmlgrader.js';
 import { esc, renderApp } from './layout.js';
@@ -367,6 +368,7 @@ function renderCodeEditorSplit(splitLayout, challenge, isCompleted, leftPane) {
   ta.style.height = '100%';
   const savedCode = STATE.testAnswers && STATE.testAnswers[challenge.id + '_code'];
   ta.value = savedCode || challenge.starterCode || '';
+  assistEditor(ta, lang, hdr);
   edWrap.appendChild(ta);
   // Note: textarea stays editable after passing so users can experiment further
   middlePane.appendChild(edWrap);
@@ -1220,6 +1222,7 @@ function renderStandardChallenge(card, challenge, isCompleted, isShowingSolution
         const ta = document.createElement('textarea');
         ta.className = 'mono';
         ta.value = challenge.solutionCode;
+        assistEditor(ta, inferChallengeLang(challenge));
         ta.style.width = '100%';
         ta.style.height = '100px';
         ta.style.padding = '8px';
