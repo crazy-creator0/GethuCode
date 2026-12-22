@@ -56,15 +56,16 @@ function learnTiles(table, jump) {
  * "#### Go deeper ..." starts an optional deep dive at the end of a lab. Everything from that
  * heading to the next lab heading (or a --- line) folds into one closed <details> box, so
  * beginners keep the short path and curious learners open the full reference.
+ * "#### Hint 1 — ..." folds the same way, so a learner only sees the hints they ask for.
  */
 export function foldDeeper(contentDiv) {
   Array.prototype.slice.call(contentDiv.querySelectorAll(':scope > h4.deep-heading')).forEach(function (h) {
     const box = document.createElement('details');
     box.className = 'go-deeper';
     const sum = document.createElement('summary');
-    const ladder = /practice ladder/i.test(h.textContent);
-    sum.innerHTML = '<span class="gd-icon">🔍</span><span class="gd-text"><b>' + h.innerHTML + '</b>' +
-      '<small>' + (ladder ? 'Optional. New problems to solve from an empty editor, easy to hard.'
+    const ladder = /practice ladder/i.test(h.textContent), hint = /^\W*Hint\b/i.test(h.textContent);
+    sum.innerHTML = '<span class="gd-icon">' + (hint ? '💡' : '🔍') + '</span><span class="gd-text"><b>' + h.innerHTML + '</b>' +
+      '<small>' + (hint ? 'Try it alone first. Open this when you are stuck.' : ladder ? 'Optional. New problems to solve from an empty editor, easy to hard.'
         : 'Optional. Every method, edge cases, speed, how it works inside, and extra practice.') + '</small></span><span class="gd-arrow">▾</span>';
     box.appendChild(sum);
     const body = document.createElement('div');
@@ -125,19 +126,23 @@ function slug(text) {
   return text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'lab';
 }
 
-/** What is left to do in a lab, or that it is done. `onMark(done)` handles the button of labs without exercises. */
-function labStatusBox(box, lab, st, onMark) {
+/**
+ * What is left to do in a lab, or that it is done. `onMark(done)` handles the button of labs without exercises.
+ * `unit` is 'Day' for a project that is built outside the app.
+ */
+function labStatusBox(box, lab, st, onMark, unit) {
+  const name = unit || 'Lab';
   const n = st.total;
   box.className = 'lab-status' + (st.done ? ' done' : '');
   box.innerHTML = '<span class="ls-text">' + (st.done
-    ? '✓ <b>Lab done</b>' + (n ? ' · ' + (n === 1 ? 'exercise solved' : 'all ' + n + ' exercises solved') : '')
+    ? '✓ <b>' + name + ' done</b>' + (n ? ' · ' + (n === 1 ? 'exercise solved' : 'all ' + n + ' exercises solved') : '')
     : n ? '<b>' + st.solved + ' of ' + n + (n === 1 ? ' exercise' : ' exercises') + ' solved.</b> ' + (lab.optional ? 'This lab is optional.' : 'Solve ' + (n === 1 ? 'it' : 'all ' + n) + ' to finish this lab.')
-      : 'Read it and tried the code?') + '</span>';
+      : unit ? 'Does <code>python check.py ' + esc(lab.chapter) + '</code> say PASS on every line?' : 'Read it and tried the code?') + '</span>';
   if (!st.manual) return;
   const b = document.createElement('button');
   b.type = 'button';
   b.className = st.done ? 'lab-undo' : 'lab-mark';
-  b.textContent = st.done ? 'Undo' : '✓ Mark lab as done';
+  b.textContent = st.done ? 'Undo' : '✓ Mark ' + name.toLowerCase() + ' as done';
   b.onclick = function () { onMark(!st.done); };
   box.appendChild(b);
 }
@@ -145,7 +150,7 @@ function labStatusBox(box, lab, st, onMark) {
 /**
  * Splits contentDiv into steps, one per lab in `labs` (from chapterLabs). A chapter with fewer
  * than two labs stays one page and only gets the status box.
- * `progress`: { start: labId to open, status(lab), mark(lab, done), open(labId) }
+ * `progress`: { start: labId to open, status(lab), mark(lab, done), open(labId), unit }
  */
 export function buildLabStepper(contentDiv, chapter, labs, progress) {
   const kids = Array.prototype.slice.call(contentDiv.children);
@@ -154,7 +159,7 @@ export function buildLabStepper(contentDiv, chapter, labs, progress) {
   if (heads.length < 2) {
     const box = document.createElement('div');
     const draw = function () {
-      labStatusBox(box, labs[0], progress.status(labs[0]), function (done) { progress.mark(labs[0], done); draw(); });
+      labStatusBox(box, labs[0], progress.status(labs[0]), function (done) { progress.mark(labs[0], done); draw(); }, progress.unit);
     };
     draw();
     contentDiv.appendChild(box);

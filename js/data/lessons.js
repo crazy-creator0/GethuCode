@@ -27,6 +27,8 @@ export const LESSONS = [
   { id: 'python-core', name: 'Python: Core', desc: 'Advanced Functions, OOP, Types, I/O, SQL, Testing & FastAPI (Ch 5–12)', path: 'languages/python/lesson/lessons/core.md' },
   { id: 'python-extras', name: 'Python: Data Science', desc: 'NumPy, Pandas, charts and machine learning (Ch 25–30)', path: 'languages/python/lesson/lessons/extras.md' },
   { id: 'python-web', name: 'Python: Web & APIs', desc: 'Async, Security, DevOps, Fullstack & Django (Ch 13–24)', path: 'languages/python/lesson/lessons/web-apis.md' },
+  // `unit`: this lesson counts in days, not chapters. Each day is one page, done when the checker on the learner's PC says so.
+  { id: 'python-shop', name: 'Python: Shop in 10 Days', desc: 'Build a real online shop on your own PC, one day at a time', path: 'languages/python/lesson/lessons/shop.md', unit: 'Day' },
   { id: 'python-polyglot', name: 'Python: Polyglot Patterns', desc: 'Same backend patterns in Python, JS, Java, Go and Rust (Ch 1–14)', path: 'languages/python/lesson/tutorial-polyglot.md' },
   { id: 'python-summarizer', name: 'Lesson summary', desc: 'Short notes for every Frontend, Backend and Data chapter', path: 'languages/python/lesson/lessons/summarizer.md' },
 

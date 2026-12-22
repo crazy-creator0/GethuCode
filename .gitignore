@@ -90,6 +90,7 @@ dist
 .cache/
 public/*
 !public/backend/
+!public/shop/
 
 # vuepress build output
 .vuepress/dist
@@ -125,6 +126,7 @@ languages/python/lesson/tutorial_0.md
 languages/python/lesson/tutorial_1.md
 # Re-include the project README (all other *.md at the root are private notes)
 !README.md
+!scripts/shop/kit/PLAN.md
 
 # Private planning notes and one-off scripts (kept on disk, not published)
 scratch/
@@ -135,3 +137,6 @@ reorder.cjs
 python-quizzes.txt
 test_scope.html
 lessons/**/tutorial_0.md
+
+# Python
+__pycache__/

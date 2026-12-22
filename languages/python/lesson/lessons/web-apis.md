@@ -5820,7 +5820,9 @@ python manage.py check --deploy
 
 **Rule of thumb:** a lean API or many slow calls to other services → FastAPI. Users, admin, forms and a database on day one → Django. Many companies use both.
 
-You now have a Django site with pages and forms (21), a database and admin (22), a protected API (23), and the tools for a busy day (24). Continue to Polyglot, or explore Data Science.
+You now have a Django site with pages and forms (21), a database and admin (22), a protected API (23), and the tools for a busy day (24).
+
+**Next, prove it:** build a whole shop from an empty file, on your own PC. [Start the 10-day shop](#lab/python-shop/1)
 
 ---
 
