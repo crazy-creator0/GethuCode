@@ -7,38 +7,38 @@
     "type discrimination"
   ],
   "title": "Mixed Payment Types",
-  "whyMatters": "Sum only positive Integer and Long entries.",
+  "whyMatters": "JSON gives you mixed objects, and only some of them are real numbers.",
   "prompt": "Sum only positive Integer and Long entries. Ignore null, decimal numbers and numeric strings.\n\nExample: `payments(new Object[]{1,2L,\"3\"})` returns `3`.",
   "functionSignature": "static long payments(Object[] items)",
   "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static long payments(Object[] items) {\n        // Write your code here\n    }\n}",
   "testCases": [
     {
       "call": "payments(new Object[]{1,2L,\"3\"})",
-      "description": "Typical input",
+      "description": "payments({1,2L,\"3\"})",
       "expected": "3"
     },
     {
       "call": "payments(new Object[]{})",
-      "description": "Lower bound",
+      "description": "payments({})",
       "expected": "0"
     },
     {
       "call": "payments(new Object[]{3L})",
-      "description": "Single case",
+      "description": "payments({3L})",
       "expected": "3"
     },
     {
       "call": "payments(new Object[]{null,0})",
-      "description": "At the boundary",
+      "description": "payments({null,0})",
       "expected": "0"
     },
     {
       "call": "payments(new Object[]{4.0,-3,3000000000L})",
-      "description": "Counterexample",
+      "description": "payments({4.0,-3,3000000000L})",
       "expected": "3000000000"
     }
   ],
-  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static long payments(Object[] items) {\n        long sum=0;\n        for(Object v:items){\n            if(v instanceof Integer || v instanceof Long) sum+=Math.max(0L,((Number)v).longValue());\n        }\n        return sum;\n    }\n}",
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static long payments(Object[] items) {\n        long sum = 0;\n        for (Object v : items) {\n            if (v instanceof Integer || v instanceof Long)\n                sum += Math.max(0L, ((Number) v).longValue());\n        }\n        return sum;\n    }\n}",
   "hints": [
     "A Number check alone is too broad.",
     "Filter the two wrapper types explicitly."

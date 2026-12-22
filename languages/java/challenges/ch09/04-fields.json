@@ -8,43 +8,43 @@
     "split"
   ],
   "title": "Spot the Bug: Field Width",
-  "whyMatters": "Count fields in an unquoted comma row, including trailing empty fields.",
+  "whyMatters": "A lost empty column shifts all data behind it.",
   "prompt": "Repair the supplied implementation. Count fields in an unquoted comma row, including trailing empty fields. Even an empty line contains one field.\n\nExample: `fields(\"a,b,c\")` returns `3`.",
   "functionSignature": "static int fields(String line)",
   "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int fields(String line) {\n        return line.split(\",\").length;\n    }\n}",
   "testCases": [
     {
       "call": "fields(\"a,b,c\")",
-      "description": "Typical input",
+      "description": "fields(\"a,b,c\")",
       "expected": "3"
     },
     {
       "call": "fields(\"\")",
-      "description": "Lower bound",
+      "description": "fields(\"\")",
       "expected": "1"
     },
     {
       "call": "fields(\"A\")",
-      "description": "Single case",
+      "description": "fields(\"A\")",
       "expected": "1"
     },
     {
       "call": "fields(\"a,\")",
-      "description": "At the boundary",
+      "description": "fields(\"a,\")",
       "expected": "2"
     },
     {
       "call": "fields(\",,\")",
-      "description": "Counterexample",
+      "description": "fields(\",,\")",
       "expected": "3"
     },
     {
       "call": "fields(\"a,,b\")",
-      "description": "Extra check",
+      "description": "fields(\"a,,b\")",
       "expected": "3"
     }
   ],
-  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int fields(String line) {\n        return line.split(\",\",-1).length;\n    }\n}",
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int fields(String line) {\n        return line.split(\",\", -1).length;\n    }\n}",
   "hints": [
     "A split can discard empty entries.",
     "Use a negative split limit."

@@ -8,35 +8,41 @@
     "copies"
   ],
   "title": "Dispatch Order",
-  "whyMatters": "A depot needs a sorted manifest.",
+  "whyMatters": "A method that quietly changes your data causes bugs far away from it.",
   "prompt": "A depot needs a sorted manifest. Return ascending IDs using Arrays.toString, leaving the input order intact.\n\nExample: `sorted(new int[]{3, 1, 2})` returns `\"[1, 2, 3]\"`.",
   "functionSignature": "static String sorted(int[] ids)",
   "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static String sorted(int[] ids) {\n        // Write your code here\n    }\n}",
   "testCases": [
     {
       "call": "sorted(new int[]{3, 1, 2})",
-      "description": "Typical input",
+      "description": "sorted({3, 1, 2})",
       "expected": "\"[1, 2, 3]\""
     },
     {
       "call": "sorted(new int[]{})",
-      "description": "Lower bound",
+      "description": "sorted({})",
       "expected": "\"[]\""
     },
     {
       "call": "sorted(new int[]{2})",
-      "description": "Single case",
+      "description": "sorted({2})",
       "expected": "\"[2]\""
     },
     {
       "call": "sorted(new int[]{-1, 0})",
-      "description": "At the boundary",
+      "description": "sorted({-1, 0})",
       "expected": "\"[-1, 0]\""
     },
     {
       "call": "sorted(new int[]{2, 1, 2})",
-      "description": "Counterexample",
+      "description": "sorted({2, 1, 2})",
       "expected": "\"[1, 2, 2]\""
+    },
+    {
+      "setup": "int[] ids = {3, 1}; sorted(ids);",
+      "call": "Arrays.toString(ids)",
+      "description": "the input keeps its order",
+      "expected": "\"[3, 1]\""
     }
   ],
   "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static String sorted(int[] ids) {\n        int[] copy = ids.clone();\n        Arrays.sort(copy);\n        return Arrays.toString(copy);\n    }\n}",

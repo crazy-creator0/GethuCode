@@ -7,38 +7,38 @@
     "exception chaining"
   ],
   "title": "Deepest Cause",
-  "whyMatters": "Start with an IllegalArgumentException whose message is input.",
+  "whyMatters": "In a real stack trace the last \"Caused by\" usually names the true problem.",
   "prompt": "Start with an IllegalArgumentException whose message is input. Wrap it depth times in RuntimeException with message layer. Walk the cause chain and return the root message plus a slash and the number of wrappers.\n\nExample: `cause(3)` returns `\"input/3\"`.",
   "functionSignature": "static String cause(int depth)",
   "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static String cause(int depth) {\n        // Write your code here\n    }\n}",
   "testCases": [
     {
       "call": "cause(3)",
-      "description": "Typical input",
+      "description": "cause(3)",
       "expected": "\"input/3\""
     },
     {
       "call": "cause(0)",
-      "description": "Lower bound",
+      "description": "cause(0)",
       "expected": "\"input/0\""
     },
     {
       "call": "cause(1)",
-      "description": "Single case",
+      "description": "cause(1)",
       "expected": "\"input/1\""
     },
     {
       "call": "cause(2)",
-      "description": "At the boundary",
+      "description": "cause(2)",
       "expected": "\"input/2\""
     },
     {
       "call": "cause(7)",
-      "description": "Counterexample",
+      "description": "cause(7)",
       "expected": "\"input/7\""
     }
   ],
-  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static String cause(int depth) {\n        Throwable e=new IllegalArgumentException(\"input\");\n        for(int i=0;i<depth;i++) e=new RuntimeException(\"layer\",e);\n        int n=0;\n        while(e.getCause()!=null){e=e.getCause(); n++;}\n        return e.getMessage()+\"/\"+n;\n    }\n}",
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static String cause(int depth) {\n        Throwable e = new IllegalArgumentException(\"input\");\n        for (int i = 0; i < depth; i++) e = new RuntimeException(\"layer\", e);\n        int n = 0;\n        while (e.getCause() != null) {\n            e = e.getCause();\n            n++;\n        }\n        return e.getMessage() + \"/\" + n;\n    }\n}",
   "hints": [
     "Stop one link before null.",
     "Each wrapper stores the previous exception."

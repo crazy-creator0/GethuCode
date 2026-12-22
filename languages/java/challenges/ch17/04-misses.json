@@ -8,38 +8,38 @@
     "caching"
   ],
   "title": "Least Recent",
-  "whyMatters": "Count cache misses from empty.",
+  "whyMatters": "Browsers, databases and processors throw out what was not used for longest.",
   "prompt": "Count cache misses from empty. Refresh recency on every read and evict the least recently used key when over capacity. Capacity is nonnegative.\n\nExample: `misses(new int[]{1, 2, 1}, 2)` returns `2`.",
   "functionSignature": "static int misses(int[] keys, int capacity)",
   "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int misses(int[] keys, int capacity) {\n        // Write your code here\n    }\n}",
   "testCases": [
     {
       "call": "misses(new int[]{1, 2, 1}, 2)",
-      "description": "Typical input",
+      "description": "misses({1, 2, 1}, 2)",
       "expected": "2"
     },
     {
       "call": "misses(new int[]{}, 1)",
-      "description": "Lower bound",
+      "description": "misses({}, 1)",
       "expected": "0"
     },
     {
       "call": "misses(new int[]{1}, 1)",
-      "description": "Single case",
+      "description": "misses({1}, 1)",
       "expected": "1"
     },
     {
       "call": "misses(new int[]{1, 1}, 0)",
-      "description": "At the boundary",
+      "description": "misses({1, 1}, 0)",
       "expected": "2"
     },
     {
       "call": "misses(new int[]{1, 2, 1, 3, 1}, 2)",
-      "description": "Counterexample",
+      "description": "misses({1, 2, 1, 3, 1}, 2)",
       "expected": "3"
     }
   ],
-  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int misses(int[] keys, int capacity) {\n        LinkedHashSet<Integer> cache=new LinkedHashSet<>();\n        int n=0;\n        for(int k:keys){\n            if(!cache.remove(k)) n++;\n            cache.add(k);\n            if(cache.size()>capacity) cache.remove(cache.iterator().next());\n        }\n        return n;\n    }\n}",
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int misses(int[] keys, int capacity) {\n        LinkedHashSet<Integer> cache = new LinkedHashSet<>();\n        int n = 0;\n        for (int k : keys) {\n            if (!cache.remove(k)) n++;\n            cache.add(k);\n            if (cache.size() > capacity) cache.remove(cache.iterator().next());\n        }\n        return n;\n    }\n}",
   "hints": [
     "Move every accessed key to the end.",
     "Remove before reinserting to update order."

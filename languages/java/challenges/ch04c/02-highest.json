@@ -7,38 +7,38 @@
     "linear search"
   ],
   "title": "Last Locker",
-  "whyMatters": "Locker IDs are nonnegative.",
+  "whyMatters": "Best so far is behind every high score, top price and peak load.",
   "prompt": "Locker IDs are nonnegative. Return the largest ID or -1 if there are none.\n\nExample: `highest(new int[]{3, 9, 4})` returns `9`.",
   "functionSignature": "static int highest(int[] ids)",
   "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int highest(int[] ids) {\n        // Write your code here\n    }\n}",
   "testCases": [
     {
       "call": "highest(new int[]{3, 9, 4})",
-      "description": "Typical input",
+      "description": "highest({3, 9, 4})",
       "expected": "9"
     },
     {
       "call": "highest(new int[]{})",
-      "description": "Lower bound",
+      "description": "highest({})",
       "expected": "-1"
     },
     {
       "call": "highest(new int[]{1})",
-      "description": "Single case",
+      "description": "highest({1})",
       "expected": "1"
     },
     {
       "call": "highest(new int[]{0})",
-      "description": "At the boundary",
+      "description": "highest({0})",
       "expected": "0"
     },
     {
       "call": "highest(new int[]{8, 2, 1})",
-      "description": "Counterexample",
+      "description": "highest({8, 2, 1})",
       "expected": "8"
     }
   ],
-  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int highest(int[] ids) {\n        int best = -1;\n        for (int id : ids) best = Math.max(id,best);\n        return best;\n    }\n}",
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int highest(int[] ids) {\n        int best = -1;\n        for (int id : ids) best = Math.max(id, best);\n        return best;\n    }\n}",
   "hints": [
     "Start below all valid IDs.",
     "Use a running maximum."

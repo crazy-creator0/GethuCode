@@ -7,38 +7,48 @@
     "retry policy"
   ],
   "title": "Spot the Bug: Retry Budget",
-  "whyMatters": "Try one initial request and at most retries extra.",
+  "whyMatters": "Retrying forever turns a small outage into a big one.",
   "prompt": "Repair the supplied implementation. Try one initial request and at most retries extra. Retry only 429 and 5xx. Return how many responses are consumed. retries is nonnegative.\n\nExample: `attempts(new int[]{500, 200, 200}, 3)` returns `2`.",
   "functionSignature": "static int attempts(int[] codes, int retries)",
-  "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int attempts(int[] codes, int retries) {\n        int n=0;\n        for(int code:codes){\n            if(n>=retries) break;\n            n++;\n            if(code!=429 && (code<500 || code>=600)) break;\n        }\n        return n;\n    }\n}",
+  "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int attempts(int[] codes, int retries) {\n        int n = 0;\n        for (int code : codes) {\n            if (n >= retries) break;\n            n++;\n            if (code != 429 && (code < 500 || code >= 600)) break;\n        }\n        return n;\n    }\n}",
   "testCases": [
     {
       "call": "attempts(new int[]{500, 200, 200}, 3)",
-      "description": "Typical input",
+      "description": "attempts({500, 200, 200}, 3)",
       "expected": "2"
     },
     {
       "call": "attempts(new int[]{}, 1)",
-      "description": "Lower bound",
+      "description": "attempts({}, 1)",
       "expected": "0"
     },
     {
       "call": "attempts(new int[]{200}, 0)",
-      "description": "Single case",
+      "description": "attempts({200}, 0)",
       "expected": "1"
     },
     {
       "call": "attempts(new int[]{503, 200}, 0)",
-      "description": "At the boundary",
+      "description": "attempts({503, 200}, 0)",
       "expected": "1"
     },
     {
       "call": "attempts(new int[]{429, 404, 200}, 3)",
-      "description": "Counterexample",
+      "description": "attempts({429, 404, 200}, 3)",
       "expected": "2"
+    },
+    {
+      "call": "attempts(new int[]{500, 599, 600, 200}, 5)",
+      "description": "attempts({500, 599, 600, 200}, 5)",
+      "expected": "3"
+    },
+    {
+      "call": "attempts(new int[]{499, 200}, 3)",
+      "description": "attempts({499, 200}, 3)",
+      "expected": "1"
     }
   ],
-  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int attempts(int[] codes, int retries) {\n        int n=0;\n        for(int code:codes){\n            if(n>retries) break;\n            n++;\n            if(code!=429 && (code<500 || code>=600)) break;\n        }\n        return n;\n    }\n}",
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int attempts(int[] codes, int retries) {\n        int n = 0;\n        for (int code : codes) {\n            if (n > retries) break;\n            n++;\n            if (code != 429 && (code < 500 || code >= 600)) break;\n        }\n        return n;\n    }\n}",
   "hints": [
     "Count the initial attempt.",
     "Each consumed response counts once."

@@ -8,34 +8,34 @@
     "ceiling division"
   ],
   "title": "Spot the Bug: Parcel Stamp Count",
-  "whyMatters": "Each stamp covers up to five kilograms.",
+  "whyMatters": "Rounding up is needed for boxes, pages, buses and cloud servers.",
   "prompt": "Repair the supplied implementation. Each stamp covers up to five kilograms. Recursively count the stamps for a nonnegative whole weight.\n\nExample: `stamps(12)` returns `3`.",
   "functionSignature": "static int stamps(int weight)",
   "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int stamps(int weight) {\n        if (weight <= 1) return 0;\n        return 1 + stamps(weight - 5);\n    }\n}",
   "testCases": [
     {
       "call": "stamps(12)",
-      "description": "Typical input",
+      "description": "stamps(12)",
       "expected": "3"
     },
     {
       "call": "stamps(0)",
-      "description": "Lower bound",
+      "description": "stamps(0)",
       "expected": "0"
     },
     {
       "call": "stamps(1)",
-      "description": "Single case",
+      "description": "stamps(1)",
       "expected": "1"
     },
     {
       "call": "stamps(5)",
-      "description": "At the boundary",
+      "description": "stamps(5)",
       "expected": "1"
     },
     {
       "call": "stamps(6)",
-      "description": "Counterexample",
+      "description": "stamps(6)",
       "expected": "2"
     }
   ],

@@ -8,38 +8,38 @@
     "parsing"
   ],
   "title": "Last Option",
-  "whyMatters": "Read the last nonempty --out=value before a standalone -- or return stdout.",
+  "whyMatters": "Values may contain the separator too. Links and tokens often do.",
   "prompt": "Read the last nonempty --out=value before a standalone -- or return stdout. Keep equals signs inside the value.\n\nExample: `output(new String[]{\"--out=a\", \"--out=b\"})` returns `\"b\"`.",
   "functionSignature": "static String output(String[] args)",
   "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static String output(String[] args) {\n        // Write your code here\n    }\n}",
   "testCases": [
     {
       "call": "output(new String[]{\"--out=a\", \"--out=b\"})",
-      "description": "Typical input",
+      "description": "output({\"--out=a\", \"--out=b\"})",
       "expected": "\"b\""
     },
     {
       "call": "output(new String[]{})",
-      "description": "Lower bound",
+      "description": "output({})",
       "expected": "\"stdout\""
     },
     {
       "call": "output(new String[]{\"--out=t\"})",
-      "description": "Single case",
+      "description": "output({\"--out=t\"})",
       "expected": "\"t\""
     },
     {
       "call": "output(new String[]{\"--out=\"})",
-      "description": "At the boundary",
+      "description": "output({\"--out=\"})",
       "expected": "\"stdout\""
     },
     {
       "call": "output(new String[]{\"--out=a=b\", \"--\", \"--out=c\"})",
-      "description": "Counterexample",
+      "description": "output({\"--out=a=b\", \"--\", \"--out=c\"})",
       "expected": "\"a=b\""
     }
   ],
-  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static String output(String[] args) {\n        String result=\"stdout\";\n        for(String arg:args){\n            if(arg.equals(\"--\")) break;\n            if(arg.startsWith(\"--out=\") && arg.length()>6) result=arg.substring(6);\n        }\n        return result;\n    }\n}",
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static String output(String[] args) {\n        String result = \"stdout\";\n        for (String arg : args) {\n            if (arg.equals(\"--\")) break;\n            if (arg.startsWith(\"--out=\") && arg.length() > 6) result = arg.substring(6);\n        }\n        return result;\n    }\n}",
   "hints": [
     "Separate the prefix from its value.",
     "Use the known prefix length."

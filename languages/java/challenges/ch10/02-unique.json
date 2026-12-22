@@ -8,43 +8,43 @@
     "sets"
   ],
   "title": "Unique Keys",
-  "whyMatters": "A table requires distinct positive IDs.",
+  "whyMatters": "A primary key makes the database refuse the second copy for you.",
   "prompt": "A table requires distinct positive IDs. Return whether all rows satisfy the rule.\n\nExample: `unique(new int[]{3, 8})` returns `true`.",
   "functionSignature": "static boolean unique(int[] ids)",
   "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static boolean unique(int[] ids) {\n        // Write your code here\n    }\n}",
   "testCases": [
     {
       "call": "unique(new int[]{3, 8})",
-      "description": "Typical input",
+      "description": "unique({3, 8})",
       "expected": "true"
     },
     {
       "call": "unique(new int[]{})",
-      "description": "Lower bound",
+      "description": "unique({})",
       "expected": "true"
     },
     {
       "call": "unique(new int[]{1})",
-      "description": "Single case",
+      "description": "unique({1})",
       "expected": "true"
     },
     {
       "call": "unique(new int[]{0})",
-      "description": "At the boundary",
+      "description": "unique({0})",
       "expected": "false"
     },
     {
       "call": "unique(new int[]{1, 2, 1})",
-      "description": "Counterexample",
+      "description": "unique({1, 2, 1})",
       "expected": "false"
     },
     {
       "call": "unique(new int[]{-2})",
-      "description": "Extra check",
+      "description": "unique({-2})",
       "expected": "false"
     }
   ],
-  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static boolean unique(int[] ids) {\n        Set<Integer> seen=new HashSet<>();\n        for(int x:ids) if(x<=0 || !seen.add(x)) return false;\n        return true;\n    }\n}",
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static boolean unique(int[] ids) {\n        Set<Integer> seen = new HashSet<>();\n        for (int x : ids) if (x <= 0 || !seen.add(x)) return false;\n        return true;\n    }\n}",
   "hints": [
     "Use the return value of add.",
     "A set refuses the second occurrence."

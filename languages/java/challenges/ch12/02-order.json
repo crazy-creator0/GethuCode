@@ -8,38 +8,38 @@
     "status codes"
   ],
   "title": "Spot the Bug: New Order",
-  "whyMatters": "A create request needs a positive quantity.",
+  "whyMatters": "Bad input and sold out are different problems, so they get different codes.",
   "prompt": "Repair the supplied implementation. A create request needs a positive quantity. Return 400 for invalid quantity, 409 for insufficient stock and 201 for success.\n\nExample: `order(2, 5)` returns `201`.",
   "functionSignature": "static int order(int qty, int stock)",
-  "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int order(int qty, int stock) {\n        if(qty<=0) return 400;\n        return qty>=stock?409:201;\n    }\n}",
+  "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int order(int qty, int stock) {\n        if (qty <= 0) return 400;\n        return qty >= stock ? 409 : 201;\n    }\n}",
   "testCases": [
     {
       "call": "order(2, 5)",
-      "description": "Typical input",
+      "description": "order(2, 5)",
       "expected": "201"
     },
     {
       "call": "order(0, 0)",
-      "description": "Lower bound",
+      "description": "order(0, 0)",
       "expected": "400"
     },
     {
       "call": "order(1, 0)",
-      "description": "Single case",
+      "description": "order(1, 0)",
       "expected": "409"
     },
     {
       "call": "order(4, 4)",
-      "description": "At the boundary",
+      "description": "order(4, 4)",
       "expected": "201"
     },
     {
       "call": "order(-1, 2)",
-      "description": "Counterexample",
+      "description": "order(-1, 2)",
       "expected": "400"
     }
   ],
-  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int order(int qty, int stock) {\n        if(qty<=0) return 400;\n        return qty>stock?409:201;\n    }\n}",
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int order(int qty, int stock) {\n        if (qty <= 0) return 400;\n        return qty > stock ? 409 : 201;\n    }\n}",
   "hints": [
     "One final item can still sell.",
     "Exact stock is enough."

@@ -6,39 +6,39 @@
   "concepts": [
     "composition"
   ],
-  "title": "Price Pipeline Java",
-  "whyMatters": "Apply discount first, clamp its result at zero, then apply tax.",
+  "title": "Discount Then Tax",
+  "whyMatters": "Swapping two steps in a bill changes the money. Order is part of the rule.",
   "prompt": "Apply discount first, clamp its result at zero, then apply tax. Return the final amount.\n\nExample: `quote(8, x -> x-2, x -> x*2)` returns `12`.",
   "functionSignature": "static int quote(int price, IntUnaryOperator discount, IntUnaryOperator tax)",
   "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int quote(int price, IntUnaryOperator discount, IntUnaryOperator tax) {\n        // Write your code here\n    }\n}",
   "testCases": [
     {
       "call": "quote(8, x -> x-2, x -> x*2)",
-      "description": "Typical input",
+      "description": "quote(8, x -> x-2, x -> x*2)",
       "expected": "12"
     },
     {
       "call": "quote(0, x -> x, x -> x)",
-      "description": "Lower bound",
+      "description": "quote(0, x -> x, x -> x)",
       "expected": "0"
     },
     {
       "call": "quote(1, x -> x-2, x -> x+1)",
-      "description": "Single case",
+      "description": "quote(1, x -> x-2, x -> x+1)",
       "expected": "1"
     },
     {
       "call": "quote(2, x -> x-2, x -> x+4)",
-      "description": "At the boundary",
+      "description": "quote(2, x -> x-2, x -> x+4)",
       "expected": "4"
     },
     {
       "call": "quote(9, x -> x/2, x -> x+3)",
-      "description": "Counterexample",
+      "description": "quote(9, x -> x/2, x -> x+3)",
       "expected": "7"
     }
   ],
-  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int quote(int price, IntUnaryOperator discount, IntUnaryOperator tax) {\n        return tax.applyAsInt(Math.max(0,discount.applyAsInt(price)));\n    }\n}",
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int quote(int price, IntUnaryOperator discount, IntUnaryOperator tax) {\n        return tax.applyAsInt(Math.max(0, discount.applyAsInt(price)));\n    }\n}",
   "hints": [
     "Try a small price with a large discount.",
     "Clamp before tax."

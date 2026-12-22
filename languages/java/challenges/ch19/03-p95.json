@@ -8,38 +8,44 @@
     "sorting"
   ],
   "title": "P95 Snapshot",
-  "whyMatters": "Return latency at one-based rank ceil(95 times count divided by 100).",
+  "whyMatters": "An average hides the slow requests. The 95th percentile shows them.",
   "prompt": "Return latency at one-based rank ceil(95 times count divided by 100). Empty returns -1.\n\nExample: `p95(new int[]{2, 4, 3})` returns `4`.",
   "functionSignature": "static int p95(int[] times)",
   "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int p95(int[] times) {\n        // Write your code here\n    }\n}",
   "testCases": [
     {
       "call": "p95(new int[]{2, 4, 3})",
-      "description": "Typical input",
+      "description": "p95({2, 4, 3})",
       "expected": "4"
     },
     {
       "call": "p95(new int[]{})",
-      "description": "Lower bound",
+      "description": "p95({})",
       "expected": "-1"
     },
     {
       "call": "p95(new int[]{1})",
-      "description": "Single case",
+      "description": "p95({1})",
       "expected": "1"
     },
     {
       "call": "p95(new int[]{0, 0})",
-      "description": "At the boundary",
+      "description": "p95({0, 0})",
       "expected": "0"
     },
     {
       "call": "p95(new int[]{20, 19, 18, 17, 16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1})",
-      "description": "Counterexample",
+      "description": "p95({20, 19, 18, 17, 16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1})",
       "expected": "19"
+    },
+    {
+      "setup": "int[] t = new int[100]; for (int i = 0; i < 100; i++) t[i] = i + 1;",
+      "call": "p95(t)",
+      "description": "one hundred readings, 1 to 100",
+      "expected": "95"
     }
   ],
-  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int p95(int[] times) {\n        if(times.length==0) return -1;\n        int[] sorted=times.clone();\n        Arrays.sort(sorted);\n        return sorted[(int)Math.ceil(0.95*sorted.length)-1];\n    }\n}",
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int p95(int[] times) {\n        if (times.length == 0) return -1;\n        int[] sorted = times.clone();\n        Arrays.sort(sorted);\n        return sorted[(95 * sorted.length + 99) / 100 - 1];\n    }\n}",
   "hints": [
     "Convert rank to an index.",
     "Sort the samples first."

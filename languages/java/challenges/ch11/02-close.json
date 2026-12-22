@@ -7,38 +7,38 @@
     "boundary tests"
   ],
   "title": "Spot the Bug: Tolerance Band",
-  "whyMatters": "A reading passes if its absolute difference is at most the nonnegative tolerance.",
+  "whyMatters": "Measurements and doubles are never exactly equal, so tests compare with a tolerance.",
   "prompt": "Repair the supplied implementation. A reading passes if its absolute difference is at most the nonnegative tolerance. Support the full int range.\n\nExample: `close(4, 6, 3)` returns `true`.",
   "functionSignature": "static boolean close(int actual, int wanted, int tolerance)",
-  "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static boolean close(int actual, int wanted, int tolerance) {\n        return Math.abs((long)actual-wanted)<tolerance;\n    }\n}",
+  "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static boolean close(int actual, int wanted, int tolerance) {\n        return Math.abs((long) actual - wanted) < tolerance;\n    }\n}",
   "testCases": [
     {
       "call": "close(4, 6, 3)",
-      "description": "Typical input",
+      "description": "close(4, 6, 3)",
       "expected": "true"
     },
     {
       "call": "close(0, 0, 0)",
-      "description": "Lower bound",
+      "description": "close(0, 0, 0)",
       "expected": "true"
     },
     {
       "call": "close(1, 2, 0)",
-      "description": "Single case",
+      "description": "close(1, 2, 0)",
       "expected": "false"
     },
     {
       "call": "close(8, 5, 3)",
-      "description": "At the boundary",
+      "description": "close(8, 5, 3)",
       "expected": "true"
     },
     {
       "call": "close(-2147483648, 1, 2147483647)",
-      "description": "Counterexample",
+      "description": "close(-2147483648, 1, 2147483647)",
       "expected": "false"
     }
   ],
-  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static boolean close(int actual, int wanted, int tolerance) {\n        return Math.abs((long)actual-wanted)<=tolerance;\n    }\n}",
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static boolean close(int actual, int wanted, int tolerance) {\n        return Math.abs((long) actual - wanted) <= tolerance;\n    }\n}",
   "hints": [
     "Promote before subtracting.",
     "A long preserves the difference."

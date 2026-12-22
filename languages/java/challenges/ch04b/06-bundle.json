@@ -8,34 +8,34 @@
     "remainder"
   ],
   "title": "Shared Bundle Size",
-  "whyMatters": "Two depots pack equal-size bundles.",
+  "whyMatters": "This is Euclid's method. It is more than 2,000 years old and still used in encryption.",
   "prompt": "Two depots pack equal-size bundles. Return the largest size dividing both nonnegative counts exactly. When both counts are zero return zero.\n\nExample: `bundle(18, 24)` returns `6`.",
   "functionSignature": "static int bundle(int x, int y)",
   "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int bundle(int x, int y) {\n        // Write your code here\n    }\n}",
   "testCases": [
     {
       "call": "bundle(18, 24)",
-      "description": "Typical input",
+      "description": "bundle(18, 24)",
       "expected": "6"
     },
     {
       "call": "bundle(0, 0)",
-      "description": "Lower bound",
+      "description": "bundle(0, 0)",
       "expected": "0"
     },
     {
       "call": "bundle(1, 7)",
-      "description": "Single case",
+      "description": "bundle(1, 7)",
       "expected": "1"
     },
     {
       "call": "bundle(12, 0)",
-      "description": "At the boundary",
+      "description": "bundle(12, 0)",
       "expected": "12"
     },
     {
       "call": "bundle(8, 21)",
-      "description": "Counterexample",
+      "description": "bundle(8, 21)",
       "expected": "1"
     }
   ],

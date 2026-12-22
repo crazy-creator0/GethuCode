@@ -8,38 +8,38 @@
     "boundary"
   ],
   "title": "Spot the Bug: Fragile Limit",
-  "whyMatters": "The fragile desk accepts only positive weights at most limit.",
+  "whyMatters": "Most rule bugs hide exactly on the limit.",
   "prompt": "Repair the supplied implementation. The fragile desk accepts only positive weights at most limit. Return whether a parcel qualifies.\n\nExample: `accepts(3, 5)` returns `true`.",
   "functionSignature": "static boolean accepts(int weight, int limit)",
-  "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static boolean accepts(int weight, int limit) {\n        return weight>0 && weight<limit;\n    }\n}",
+  "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static boolean accepts(int weight, int limit) {\n        return weight > 0 && weight < limit;\n    }\n}",
   "testCases": [
     {
       "call": "accepts(3, 5)",
-      "description": "Typical input",
+      "description": "accepts(3, 5)",
       "expected": "true"
     },
     {
       "call": "accepts(0, 2)",
-      "description": "Lower bound",
+      "description": "accepts(0, 2)",
       "expected": "false"
     },
     {
       "call": "accepts(1, 1)",
-      "description": "Single case",
+      "description": "accepts(1, 1)",
       "expected": "true"
     },
     {
       "call": "accepts(5, 5)",
-      "description": "At the boundary",
+      "description": "accepts(5, 5)",
       "expected": "true"
     },
     {
       "call": "accepts(-1, 5)",
-      "description": "Counterexample",
+      "description": "accepts(-1, 5)",
       "expected": "false"
     }
   ],
-  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static boolean accepts(int weight, int limit) {\n        return weight>0 && weight<=limit;\n    }\n}",
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static boolean accepts(int weight, int limit) {\n        return weight > 0 && weight <= limit;\n    }\n}",
   "hints": [
     "Check both endpoints.",
     "Zero fails the lower bound."

@@ -8,38 +8,38 @@
     "rollback"
   ],
   "title": "Stock Transaction",
-  "whyMatters": "Apply signed inventory changes in order.",
+  "whyMatters": "All or nothing: money and stock must never be half moved.",
   "prompt": "Apply signed inventory changes in order. If any intermediate total drops below zero return the original stock, otherwise return final stock. All totals fit int.\n\nExample: `commit(5, new int[]{-2, 1})` returns `4`.",
   "functionSignature": "static int commit(int initial, int[] changes)",
   "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int commit(int initial, int[] changes) {\n        // Write your code here\n    }\n}",
   "testCases": [
     {
       "call": "commit(5, new int[]{-2, 1})",
-      "description": "Typical input",
+      "description": "commit(5, {-2, 1})",
       "expected": "4"
     },
     {
       "call": "commit(0, new int[]{})",
-      "description": "Lower bound",
+      "description": "commit(0, {})",
       "expected": "0"
     },
     {
       "call": "commit(1, new int[]{2})",
-      "description": "Single case",
+      "description": "commit(1, {2})",
       "expected": "3"
     },
     {
       "call": "commit(4, new int[]{-4})",
-      "description": "At the boundary",
+      "description": "commit(4, {-4})",
       "expected": "0"
     },
     {
       "call": "commit(2, new int[]{3, -6, 8})",
-      "description": "Counterexample",
+      "description": "commit(2, {3, -6, 8})",
       "expected": "2"
     }
   ],
-  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int commit(int initial, int[] changes) {\n        int now=initial;\n        for(int delta:changes){\n            now+=delta;\n            if(now<0) return initial;\n        }\n        return now;\n    }\n}",
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int commit(int initial, int[] changes) {\n        int now = initial;\n        for (int delta : changes) {\n            now += delta;\n            if (now < 0) return initial;\n        }\n        return now;\n    }\n}",
   "hints": [
     "Keep the starting snapshot.",
     "Only publish a balance once the entire batch succeeds."

@@ -1,3 +1,5 @@
+import { WHY } from './why.mjs';
+
 // Each row of cases supplies the arguments for one invocation in the browser compiler.
 function literal(x) {
   if (Array.isArray(x)) return 'new int[]{' + x.join(', ') + '}';
@@ -11,18 +13,20 @@ export const words = (...values) => raw('new String[]{' + values.map(literal).jo
 
 export function exercise(title, method, topic, prompt, body, cases, direction, explanation, options = {}) {
   const name = method.match(/(\w+)\(/)[1];
-  const desc = ['Typical input', 'Lower bound', 'Single case', 'At the boundary', 'Counterexample', 'Extra check', 'Repeated action', 'Mixed events'];
+  if (!WHY[title]) throw new Error('No "why it matters" line for ' + title);
   const bug = options.fix && body.replace(...options.fix);
-  const tests = cases.map((c, i) => {
+  const tests = cases.map(c => {
+    if (c && c.call) return c;
     const values = c && Object.hasOwn(c, 'values') ? c.values : [c];
-    return [name + '(' + values.map(literal).join(', ') + ')', desc[i]];
+    const call = name + '(' + values.map(literal).join(', ') + ')';
+    return [call, call.replace(/new \w+\[\]\{/g, '{')];
   });
   return {
     id: options.assessment ? 'mastery' : name.replace(/[A-Z]/g, c => '-' + c.toLowerCase()),
     title: (bug ? 'Spot the Bug: ' : '') + title,
     concepts: topic.split(', '), m: 'static ' + method, body, bug, tests,
     imp: ['java.util.*', 'java.util.function.*'], pre: options.pre,
-    why: options.why || prompt.split('. ')[0] + '.',
+    why: WHY[title],
     prompt: (bug ? 'Repair the supplied implementation. ' : '') + prompt, example: true,
     hints: options.assessment ? [] : [direction, explanation.split('. ')[0]+'.'],
     expl: explanation, assessment: options.assessment

@@ -8,34 +8,34 @@
     "base case"
   ],
   "title": "Unpack the Crates",
-  "whyMatters": "Selvi opens one crate at a time.",
+  "whyMatters": "The smallest possible recursion. Folders inside folders and comment threads work the same way.",
   "prompt": "Selvi opens one crate at a time. Recursively count how many openings take a nonnegative number of crates down to zero.\n\nExample: `layers(5)` returns `5`.",
   "functionSignature": "static int layers(int boxes)",
   "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int layers(int boxes) {\n        // Write your code here\n    }\n}",
   "testCases": [
     {
       "call": "layers(5)",
-      "description": "Typical input",
+      "description": "layers(5)",
       "expected": "5"
     },
     {
       "call": "layers(0)",
-      "description": "Lower bound",
+      "description": "layers(0)",
       "expected": "0"
     },
     {
       "call": "layers(1)",
-      "description": "Single case",
+      "description": "layers(1)",
       "expected": "1"
     },
     {
       "call": "layers(2)",
-      "description": "At the boundary",
+      "description": "layers(2)",
       "expected": "2"
     },
     {
       "call": "layers(17)",
-      "description": "Counterexample",
+      "description": "layers(17)",
       "expected": "17"
     }
   ],

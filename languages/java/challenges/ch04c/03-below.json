@@ -7,38 +7,38 @@
     "binary search"
   ],
   "title": "Spot the Bug: Count Below",
-  "whyMatters": "The price board is sorted ascending.",
+  "whyMatters": "Databases find rows with this search. It needs 20 steps for a million entries.",
   "prompt": "Repair the supplied implementation. The price board is sorted ascending. Count entries strictly below x with binary search.\n\nExample: `below(new int[]{1, 3, 4}, 4)` returns `2`.",
   "functionSignature": "static int below(int[] sorted, int x)",
-  "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int below(int[] sorted, int x) {\n        int lo=0, hi=sorted.length;\n        while (lo<hi) {\n            int mid=lo+(hi-lo)/2;\n            if (sorted[mid]<=x) lo=mid+1;\n            else hi=mid;\n        }\n        return lo;\n    }\n}",
+  "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int below(int[] sorted, int x) {\n        int lo = 0, hi = sorted.length;\n        while (lo < hi) {\n            int mid = lo + (hi - lo) / 2;\n            if (sorted[mid] <= x) lo = mid + 1;\n            else hi = mid;\n        }\n        return lo;\n    }\n}",
   "testCases": [
     {
       "call": "below(new int[]{1, 3, 4}, 4)",
-      "description": "Typical input",
+      "description": "below({1, 3, 4}, 4)",
       "expected": "2"
     },
     {
       "call": "below(new int[]{}, 1)",
-      "description": "Lower bound",
+      "description": "below({}, 1)",
       "expected": "0"
     },
     {
       "call": "below(new int[]{2}, 1)",
-      "description": "Single case",
+      "description": "below({2}, 1)",
       "expected": "0"
     },
     {
       "call": "below(new int[]{2}, 2)",
-      "description": "At the boundary",
+      "description": "below({2}, 2)",
       "expected": "0"
     },
     {
       "call": "below(new int[]{1, 2, 2, 5}, 2)",
-      "description": "Counterexample",
+      "description": "below({1, 2, 2, 5}, 2)",
       "expected": "1"
     }
   ],
-  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int below(int[] sorted, int x) {\n        int lo=0, hi=sorted.length;\n        while (lo<hi) {\n            int mid=lo+(hi-lo)/2;\n            if (sorted[mid]<x) lo=mid+1;\n            else hi=mid;\n        }\n        return lo;\n    }\n}",
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int below(int[] sorted, int x) {\n        int lo = 0, hi = sorted.length;\n        while (lo < hi) {\n            int mid = lo + (hi - lo) / 2;\n            if (sorted[mid] < x) lo = mid + 1;\n            else hi = mid;\n        }\n        return lo;\n    }\n}",
   "hints": [
     "Find the first disallowed entry.",
     "Keep the search interval half open."

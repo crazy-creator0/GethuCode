@@ -8,38 +8,38 @@
     "null"
   ],
   "title": "Typed Default",
-  "whyMatters": "A form field can be absent.",
+  "whyMatters": "One generic method replaces a copy for every type.",
   "prompt": "A form field can be absent. Return other only when value is null.\n\nExample: `fallback(\"tea\", \"x\")` returns `\"tea\"`.",
   "functionSignature": "static <T> T fallback(T value, T other)",
   "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static <T> T fallback(T value, T other) {\n        // Write your code here\n    }\n}",
   "testCases": [
     {
       "call": "fallback(\"tea\", \"x\")",
-      "description": "Typical input",
+      "description": "fallback(\"tea\", \"x\")",
       "expected": "\"tea\""
     },
     {
       "call": "fallback(null, \"x\")",
-      "description": "Lower bound",
+      "description": "fallback(null, \"x\")",
       "expected": "\"x\""
     },
     {
       "call": "fallback(1, 2)",
-      "description": "Single case",
+      "description": "fallback(1, 2)",
       "expected": "1"
     },
     {
       "call": "fallback(\"\", \"x\")",
-      "description": "At the boundary",
+      "description": "fallback(\"\", \"x\")",
       "expected": "\"\""
     },
     {
       "call": "fallback(0, 5)",
-      "description": "Counterexample",
+      "description": "fallback(0, 5)",
       "expected": "0"
     }
   ],
-  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static <T> T fallback(T value, T other) {\n        return value==null?other:value;\n    }\n}",
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static <T> T fallback(T value, T other) {\n        return value == null ? other : value;\n    }\n}",
   "hints": [
     "Use null as the absence marker.",
     "T preserves the input type."

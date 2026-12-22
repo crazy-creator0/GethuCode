@@ -8,38 +8,43 @@
     "cursor"
   ],
   "title": "Spot the Bug: Next Cursor",
-  "whyMatters": "Return the smallest positive ID strictly greater than after from an unsorted array or -1 if absent..",
+  "whyMatters": "Cursors keep pages stable while new rows arrive.",
   "prompt": "Repair the supplied implementation. Return the smallest positive ID strictly greater than after from an unsorted array or -1 if absent.\n\nExample: `cursor(new int[]{7, 2, 6}, 3)` returns `6`.",
   "functionSignature": "static int cursor(int[] ids, int after)",
-  "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int cursor(int[] ids, int after) {\n        int best=-1;\n        for(int id:ids) if(id>=after && id>0 && (best<0 || id<best)) best=id;\n        return best;\n    }\n}",
+  "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int cursor(int[] ids, int after) {\n        int best = -1;\n        for (int id : ids) if (id >= after && id > 0 && (best < 0 || id < best)) best = id;\n        return best;\n    }\n}",
   "testCases": [
     {
       "call": "cursor(new int[]{7, 2, 6}, 3)",
-      "description": "Typical input",
+      "description": "cursor({7, 2, 6}, 3)",
       "expected": "6"
     },
     {
       "call": "cursor(new int[]{}, 0)",
-      "description": "Lower bound",
+      "description": "cursor({}, 0)",
       "expected": "-1"
     },
     {
       "call": "cursor(new int[]{1}, 0)",
-      "description": "Single case",
+      "description": "cursor({1}, 0)",
       "expected": "1"
     },
     {
       "call": "cursor(new int[]{5}, 5)",
-      "description": "At the boundary",
+      "description": "cursor({5}, 5)",
       "expected": "-1"
     },
     {
       "call": "cursor(new int[]{4, 4, 2}, 1)",
-      "description": "Counterexample",
+      "description": "cursor({4, 4, 2}, 1)",
       "expected": "2"
+    },
+    {
+      "call": "cursor(new int[]{0, 3}, -5)",
+      "description": "cursor({0, 3}, -5)",
+      "expected": "3"
     }
   ],
-  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int cursor(int[] ids, int after) {\n        int best=-1;\n        for(int id:ids) if(id>after && id>0 && (best<0 || id<best)) best=id;\n        return best;\n    }\n}",
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int cursor(int[] ids, int after) {\n        int best = -1;\n        for (int id : ids) if (id > after && id > 0 && (best < 0 || id < best)) best = id;\n        return best;\n    }\n}",
   "hints": [
     "A cursor is exclusive.",
     "Search for the smallest qualifying ID."

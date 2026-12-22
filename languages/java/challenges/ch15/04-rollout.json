@@ -8,38 +8,38 @@
     "invariants"
   ],
   "title": "Safe Rollout",
-  "whyMatters": "Each signed change adjusts ready replicas.",
+  "whyMatters": "An update should never take down more servers than you can spare.",
   "prompt": "Each signed change adjusts ready replicas. Return the first one-based step that would leave fewer than minimum replicas or 0 if all safe. Initial count is safe.\n\nExample: `rollout(3, 2, new int[]{-1, -1})` returns `2`.",
   "functionSignature": "static int rollout(int ready, int minimum, int[] changes)",
   "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int rollout(int ready, int minimum, int[] changes) {\n        // Write your code here\n    }\n}",
   "testCases": [
     {
       "call": "rollout(3, 2, new int[]{-1, -1})",
-      "description": "Typical input",
+      "description": "rollout(3, 2, {-1, -1})",
       "expected": "2"
     },
     {
       "call": "rollout(1, 1, new int[]{})",
-      "description": "Lower bound",
+      "description": "rollout(1, 1, {})",
       "expected": "0"
     },
     {
       "call": "rollout(2, 1, new int[]{1})",
-      "description": "Single case",
+      "description": "rollout(2, 1, {1})",
       "expected": "0"
     },
     {
       "call": "rollout(3, 2, new int[]{-1})",
-      "description": "At the boundary",
+      "description": "rollout(3, 2, {-1})",
       "expected": "0"
     },
     {
       "call": "rollout(2, 2, new int[]{1, -2, 2})",
-      "description": "Counterexample",
+      "description": "rollout(2, 2, {1, -2, 2})",
       "expected": "2"
     }
   ],
-  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int rollout(int ready, int minimum, int[] changes) {\n        for(int i=0;i<changes.length;i++){\n            ready+=changes[i];\n            if(ready<minimum) return i+1;\n        }\n        return 0;\n    }\n}",
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int rollout(int ready, int minimum, int[] changes) {\n        for (int i = 0; i < changes.length; i++) {\n            ready += changes[i];\n            if (ready < minimum) return i + 1;\n        }\n        return 0;\n    }\n}",
   "hints": [
     "Check after every step.",
     "A later recovery cannot erase an outage."

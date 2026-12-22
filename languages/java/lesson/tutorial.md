@@ -3037,7 +3037,7 @@ Start with a blank method. Run the smallest input first, then explain what chang
 
 **→ Challenge: Zone Rule**
 
-**→ Challenge: Price Pipeline Java**
+**→ Challenge: Discount Then Tax**
 
 **→ Challenge: Counter Factory**
 

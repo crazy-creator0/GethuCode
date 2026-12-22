@@ -8,43 +8,43 @@
     "expiry"
   ],
   "title": "Valid Cache",
-  "whyMatters": "A value is usable from written inclusive to written plus ttl exclusive.",
+  "whyMatters": "A cache that never expires shows yesterday's price.",
   "prompt": "A value is usable from written inclusive to written plus ttl exclusive. Use long arithmetic.\n\nExample: `fresh(1, 5, 3)` returns `true`.",
   "functionSignature": "static boolean fresh(int written, int ttl, int now)",
   "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static boolean fresh(int written, int ttl, int now) {\n        // Write your code here\n    }\n}",
   "testCases": [
     {
       "call": "fresh(1, 5, 3)",
-      "description": "Typical input",
+      "description": "fresh(1, 5, 3)",
       "expected": "true"
     },
     {
       "call": "fresh(0, 0, 0)",
-      "description": "Lower bound",
+      "description": "fresh(0, 0, 0)",
       "expected": "false"
     },
     {
       "call": "fresh(1, 1, 1)",
-      "description": "Single case",
+      "description": "fresh(1, 1, 1)",
       "expected": "true"
     },
     {
       "call": "fresh(1, 2, 3)",
-      "description": "At the boundary",
+      "description": "fresh(1, 2, 3)",
       "expected": "false"
     },
     {
       "call": "fresh(2147483640, 100, 2147483647)",
-      "description": "Counterexample",
+      "description": "fresh(2147483640, 100, 2147483647)",
       "expected": "true"
     },
     {
       "call": "fresh(10, 5, 1)",
-      "description": "Extra check",
+      "description": "fresh(10, 5, 1)",
       "expected": "false"
     }
   ],
-  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static boolean fresh(int written, int ttl, int now) {\n        return now>=written && now<(long)written+ttl;\n    }\n}",
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static boolean fresh(int written, int ttl, int now) {\n        return now >= written && now < (long) written + ttl;\n    }\n}",
   "hints": [
     "Include the start only.",
     "Promote before adding."

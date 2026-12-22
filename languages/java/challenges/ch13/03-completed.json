@@ -8,38 +8,38 @@
     "stable sorting"
   ],
   "title": "Completion Order",
-  "whyMatters": "Jobs start together.",
+  "whyMatters": "Parallel results come back in any order. You decide how to sort them.",
   "prompt": "Jobs start together. Return zero-based job indices in completion order using the list string format. Lower index wins ties.\n\nExample: `completed(new int[]{3, 1, 2})` returns `\"[1, 2, 0]\"`.",
   "functionSignature": "static String completed(int[] ms)",
   "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static String completed(int[] ms) {\n        // Write your code here\n    }\n}",
   "testCases": [
     {
       "call": "completed(new int[]{3, 1, 2})",
-      "description": "Typical input",
+      "description": "completed({3, 1, 2})",
       "expected": "\"[1, 2, 0]\""
     },
     {
       "call": "completed(new int[]{})",
-      "description": "Lower bound",
+      "description": "completed({})",
       "expected": "\"[]\""
     },
     {
       "call": "completed(new int[]{8})",
-      "description": "Single case",
+      "description": "completed({8})",
       "expected": "\"[0]\""
     },
     {
       "call": "completed(new int[]{0, 0})",
-      "description": "At the boundary",
+      "description": "completed({0, 0})",
       "expected": "\"[0, 1]\""
     },
     {
       "call": "completed(new int[]{4, 2, 2, 1})",
-      "description": "Counterexample",
+      "description": "completed({4, 2, 2, 1})",
       "expected": "\"[3, 1, 2, 0]\""
     }
   ],
-  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static String completed(int[] ms) {\n        List<Integer> ids=new ArrayList<>();\n        for(int i=0;i<ms.length;i++) ids.add(i);\n        ids.sort((i,j)->Integer.compare(ms[i],ms[j]));\n        return ids.toString();\n    }\n}",
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static String completed(int[] ms) {\n        List<Integer> ids = new ArrayList<>();\n        for (int i = 0; i < ms.length; i++) ids.add(i);\n        ids.sort((i, j) -> Integer.compare(ms[i], ms[j]));\n        return ids.toString();\n    }\n}",
   "hints": [
     "Sort positions by duration.",
     "Start with positions in order."

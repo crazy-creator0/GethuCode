@@ -7,38 +7,48 @@
     "version comparison"
   ],
   "title": "Release Comparator",
-  "whyMatters": "Compare numeric version components from left to right treating omitted trailing components as zero.",
+  "whyMatters": "1.10 is newer than 1.9. Sorting versions as text gets this wrong.",
   "prompt": "Compare numeric version components from left to right treating omitted trailing components as zero. Return -1, 0 or 1 according to whether left is smaller, equal or greater.\n\nExample: `compare(new int[]{1, 10}, new int[]{1, 2})` returns `1`.",
   "functionSignature": "static int compare(int[] left, int[] right)",
   "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int compare(int[] left, int[] right) {\n        // Write your code here\n    }\n}",
   "testCases": [
     {
       "call": "compare(new int[]{1, 10}, new int[]{1, 2})",
-      "description": "Typical input",
+      "description": "compare({1, 10}, {1, 2})",
       "expected": "1"
     },
     {
       "call": "compare(new int[]{}, new int[]{})",
-      "description": "Lower bound",
+      "description": "compare({}, {})",
       "expected": "0"
     },
     {
       "call": "compare(new int[]{1}, new int[]{2})",
-      "description": "Single case",
+      "description": "compare({1}, {2})",
       "expected": "-1"
     },
     {
       "call": "compare(new int[]{1, 0}, new int[]{1})",
-      "description": "At the boundary",
+      "description": "compare({1, 0}, {1})",
       "expected": "0"
     },
     {
       "call": "compare(new int[]{2, 0}, new int[]{1, 99})",
-      "description": "Counterexample",
+      "description": "compare({2, 0}, {1, 99})",
+      "expected": "1"
+    },
+    {
+      "call": "compare(new int[]{1}, new int[]{1, 0, 1})",
+      "description": "compare({1}, {1, 0, 1})",
+      "expected": "-1"
+    },
+    {
+      "call": "compare(new int[]{1, 0, 1}, new int[]{1})",
+      "description": "compare({1, 0, 1}, {1})",
       "expected": "1"
     }
   ],
-  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int compare(int[] left, int[] right) {\n        for(int i=0;i<Math.max(left.length,right.length);i++){\n            int x=i<left.length?left[i]:0;\n            int y=i<right.length?right[i]:0;\n            if(x!=y) return Integer.compare(x,y);\n        }\n        return 0;\n    }\n}",
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int compare(int[] left, int[] right) {\n        for (int i = 0; i < Math.max(left.length, right.length); i++) {\n            int x = i < left.length ? left[i] : 0;\n            int y = i < right.length ? right[i] : 0;\n            if (x != y) return Integer.compare(x, y);\n        }\n        return 0;\n    }\n}",
   "hints": [
     "Stop at the first difference.",
     "Compare components as integers."
