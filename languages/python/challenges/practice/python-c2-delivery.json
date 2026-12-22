@@ -1,0 +1,124 @@
+{
+  "id": "python-c2-delivery",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "nested if",
+    "debugging",
+    "indentation"
+  ],
+  "title": "Fix the Delivery Fee",
+  "whyMatters": "This is the most common bug in nested code: a case falls into a gap and nobody notices until a customer complains.",
+  "prompt": "The starter code has a bug. Fix it.\n\n`fee(km, member, rain)` returns the delivery fee in rupees:\n\n- more than 10 km → `-1`, because Kavi does not deliver that far\n- a member pays 0 up to 5 km, and 20 for more than 5 km\n- everyone else pays 30 up to 5 km, and 50 for more than 5 km\n- rain adds 10 for everyone who gets a delivery, members too\n\nExample: `fee(3, True, True)` → 10.",
+  "functionSignature": "def fee(km: int, member: bool, rain: bool) -> int:",
+  "starterCode": "def fee(km: int, member: bool, rain: bool) -> int:\n    price = 30\n    if member:\n        if km > 5:\n            price = 20\n    elif km > 5:\n        price = 50\n        if rain:\n            price += 10\n    elif km > 10:\n        return -1\n    return price",
+  "testCases": [
+    {
+      "input": [
+        3,
+        true,
+        true
+      ],
+      "expected": 10,
+      "description": "member, near, rain"
+    },
+    {
+      "input": [
+        3,
+        true,
+        false
+      ],
+      "expected": 0,
+      "description": "member, near"
+    },
+    {
+      "input": [
+        8,
+        true,
+        false
+      ],
+      "expected": 20,
+      "description": "member, far"
+    },
+    {
+      "input": [
+        3,
+        false,
+        false
+      ],
+      "expected": 30,
+      "description": "near"
+    },
+    {
+      "input": [
+        8,
+        false,
+        true
+      ],
+      "expected": 60,
+      "description": "far, rain"
+    },
+    {
+      "input": [
+        5,
+        false,
+        false
+      ],
+      "expected": 30,
+      "description": "exactly 5 km"
+    },
+    {
+      "input": [
+        5,
+        true,
+        false
+      ],
+      "expected": 0,
+      "description": "member, exactly 5 km"
+    },
+    {
+      "input": [
+        6,
+        false,
+        false
+      ],
+      "expected": 50,
+      "description": "just over 5 km"
+    },
+    {
+      "input": [
+        6,
+        true,
+        false
+      ],
+      "expected": 20,
+      "description": "member, just over 5 km"
+    },
+    {
+      "input": [
+        10,
+        true,
+        true
+      ],
+      "expected": 30,
+      "description": "exactly 10 km"
+    },
+    {
+      "input": [
+        11,
+        true,
+        true
+      ],
+      "expected": -1,
+      "description": "too far, even in the rain"
+    }
+  ],
+  "solutionCode": "def fee(km: int, member: bool, rain: bool) -> int:\n    if km > 10:\n        return -1\n    if member:\n        if km > 5:\n            price = 20\n        else:\n            price = 0\n    else:\n        if km > 5:\n            price = 50\n        else:\n            price = 30\n    if rain:\n        price += 10\n    return price",
+  "hints": [
+    "Follow `fee(3, True, False)` line by line with your finger. Which `return` does it reach?",
+    "Once Python enters `if member:`, it does not look at the `elif` and `else` parts of the same level.",
+    "Set `price` in every branch first. Add the rain at the end, outside the member check."
+  ],
+  "explanation": "A near member entered the first block, found no matching inner `if`, and fell to the end with the start price. Give each inner `if` an `else`, so there is no gap."
+}

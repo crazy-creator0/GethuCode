@@ -1,6 +1,6 @@
-"""Operator exercises (Chapter 1) and Django exercises (Chapters 21-24).
+"""Operator (Chapter 1), nested decision (Chapter 2) and Django (Chapters 21-24) exercises.
 
-Run with: node scripts/run_in_pyodide.mjs scripts/build_django.py
+Run with: node scripts/run_in_pyodide.mjs scripts/build_lessons.py
 Every starter is blank apart from ready-made driver code, so no test passes before the learner writes something.
 """
 import sys
@@ -71,6 +71,246 @@ def each_pays(bill: int, coupon: int, tip_percent: int, friends: int) -> float:
      '`max(bill, 0)` stops the bill from going below 0.',
      'Adding 10 percent is the same as multiplying by `1 + 10 / 100`.'],
     'Each shortcut updates the same name, so the steps read like the instructions. `*=` works on the whole value on its left, so there are no missing brackets.')
+
+# ── Chapter 2: decisions inside decisions ────────────────────────────────────
+add(OPS, 'python-c2-atm', 'ATM Machine', 'easy-medium', 'nested if, branching, order of checks',
+    'A real ATM checks in a fixed order. A wrong order can tell a thief that the PIN was right.',
+    """
+Write `atm(card_ok, pin_ok, balance, amount)` that returns what the screen shows. Check in this order:
+
+- the card is not ok → `"Card blocked"`
+- the card is ok, but the PIN is wrong → `"Wrong PIN"`
+- card and PIN are ok:
+  - `amount` is 0 or less, or not a multiple of 100 → `"Enter a multiple of 100"`
+  - `amount` is more than `balance` → `"Not enough money"`
+  - otherwise → `"Take your cash"`, and add `" (balance is low)"` if less than 500 is left
+
+Example: `atm(True, True, 1000, 600)` → `"Take your cash (balance is low)"`.
+""", 'atm(card_ok: bool, pin_ok: bool, balance: int, amount: int) -> str', """
+def atm(card_ok: bool, pin_ok: bool, balance: int, amount: int) -> str:
+    if card_ok:
+        if pin_ok:
+            if amount <= 0 or amount % 100 != 0:
+                return "Enter a multiple of 100"
+            elif amount > balance:
+                return "Not enough money"
+            elif balance - amount < 500:
+                return "Take your cash (balance is low)"
+            else:
+                return "Take your cash"
+        else:
+            return "Wrong PIN"
+    else:
+        return "Card blocked"
+""", [([True, True, 1000, 600], 'cash, but little is left'), ([True, True, 2000, 500], 'plenty left'),
+      ([False, False, 1000, 100], 'the card is checked first'), ([True, False, 0, 50], 'the PIN is checked before the amount'),
+      ([True, True, 100, 250], 'a wrong amount is checked before the balance'), ([True, True, 400, 500], 'too much'),
+      ([True, True, 500, 0], 'zero'), ([True, True, 500, -100], 'below zero'), ([True, True, 600, 100], 'exactly 500 left'),
+      ([True, True, 300, 300], 'take everything'), ([True, True, 599, 100], '499 left is low')],
+    ['Start with the outer question: is the card ok? Everything else is inside that `if`.',
+     'Inside the PIN block, use `if` / `elif` / `elif` / `else`.', '`amount % 100 != 0` means that it is not a multiple of 100.'],
+    'Each inner question makes sense only after the outer one was answered. That is the sign that you need nesting.')
+
+add(OPS, 'python-c2-ticket', 'Cinema Ticket', 'medium', 'nested if, elif, boundaries',
+    'Ticket, bus and hotel prices are rules inside rules. One wrong boundary means angry customers.',
+    """
+Write `ticket(age, weekend, student)` that returns the price in rupees.
+
+- younger than 5: free, so 0
+- 5 to 17: 100 on a weekend, otherwise 80
+- 18 to 59:
+  - on a weekend: 200, for students too
+  - on other days: 120 for a student, otherwise 150
+- 60 or older: 100. On a weekend, people of 80 or older go in free
+
+Example: `ticket(20, False, True)` → 120.
+""", 'ticket(age: int, weekend: bool, student: bool) -> int', """
+def ticket(age: int, weekend: bool, student: bool) -> int:
+    if age < 5:
+        return 0
+    elif age < 18:
+        if weekend:
+            return 100
+        else:
+            return 80
+    elif age < 60:
+        if weekend:
+            return 200
+        elif student:
+            return 120
+        else:
+            return 150
+    else:
+        if weekend and age >= 80:
+            return 0
+        else:
+            return 100
+""", [([20, False, True], 'student on a weekday'), ([20, True, True], 'no student price on a weekend'), ([4, True, False], 'small child'),
+      ([5, False, True], 'exactly 5'), ([17, True, False], 'exactly 17'), ([18, False, False], 'exactly 18'), ([59, True, False], 'exactly 59'),
+      ([60, True, False], 'exactly 60'), ([80, True, False], '80 on a weekend'), ([80, False, False], '80 on a weekday'), ([79, True, True], 'one year too young')],
+    ['Make the four age groups first with `if` / `elif` / `elif` / `else`. Then fill in each group.',
+     'After `if age < 5`, the next check can be `elif age < 18`. You already know that age is at least 5.',
+     'The student question belongs only inside the 18 to 59 group.'],
+    'The outer `if` picks the age group, the inner `if` picks the price inside that group. Test every number where a rule changes: 5, 18, 60 and 80.')
+
+add(OPS, 'python-c2-triangle', 'Triangle Judge', 'medium', 'nested if, logical operators, order of checks',
+    'This small task is famous in software testing, because almost everybody misses a case the first time.',
+    """
+Write `triangle(a, b, c)` for three side lengths.
+
+1. If any side is 0 or less → `"Not a triangle"`
+2. If two sides together are not longer than the third side → `"Not a triangle"`
+3. Otherwise:
+   - all three sides equal → `"Equilateral"`
+   - exactly two sides equal → `"Isosceles"`
+   - no equal sides → `"Right scalene"` if it has a right angle, otherwise `"Scalene"`
+
+It has a right angle when the squares of the two shorter sides add up to the square of the longest side. The longest side can be in any position.
+
+Example: `triangle(3, 5, 4)` → `"Right scalene"`.
+""", 'triangle(a: int, b: int, c: int) -> str', """
+def triangle(a: int, b: int, c: int) -> str:
+    if a <= 0 or b <= 0 or c <= 0:
+        return "Not a triangle"
+    if a + b <= c or a + c <= b or b + c <= a:
+        return "Not a triangle"
+    if a == b == c:
+        return "Equilateral"
+    elif a == b or b == c or a == c:
+        return "Isosceles"
+    else:
+        if a * a + b * b == c * c or a * a + c * c == b * b or b * b + c * c == a * a:
+            return "Right scalene"
+        else:
+            return "Scalene"
+""", [([3, 5, 4], 'right angle, longest side in the middle'), ([5, 5, 5], 'all equal'), ([5, 5, 8], 'first two equal'), ([8, 5, 5], 'last two equal'),
+      ([5, 8, 5], 'first and last equal'), ([4, 5, 6], 'nothing special'), ([1, 2, 3], 'flat: 1 + 2 is not longer than 3'), ([3, 1, 2], 'flat, longest first'),
+      ([1, 3, 2], 'flat, longest in the middle'), ([0, 0, 0], 'zero sides'), ([-3, -3, -3], 'negative sides'), ([13, 5, 12], 'right angle, longest first'),
+      ([5, 12, 13], 'right angle, longest last'), ([1, 1, 1], 'the smallest triangle')],
+    ['Throw out the impossible cases first. After that you can trust the numbers.', 'Check "all equal" before "two equal". Otherwise 5, 5, 5 stops too early.',
+     'There are three possible longest sides, so the last check needs three parts joined with `or`.'],
+    'The order carries meaning: impossible, then all equal, then two equal, then the rest. Each check may use what the earlier ones already ruled out.')
+
+add(OPS, 'python-c2-middle', 'The Middle One', 'medium', 'nested if, comparison',
+    'The middle of three values is used in sorting, in sensors and in image filters.',
+    """
+Write `middle(a, b, c)` that returns the middle value of three numbers. Use only `if`, `elif`, `else` and comparisons: no `sorted`, `min`, `max` or lists.
+
+Equal numbers are allowed: `middle(7, 7, 2)` → 7.
+
+Example: `middle(9, 2, 5)` → 5.
+""", 'middle(a: int, b: int, c: int) -> int', """
+def middle(a: int, b: int, c: int) -> int:
+    if a <= b:
+        if b <= c:
+            return b
+        elif a <= c:
+            return c
+        else:
+            return a
+    else:
+        if a <= c:
+            return a
+        elif b <= c:
+            return c
+        else:
+            return b
+""", [([9, 2, 5], 'big, small, middle'), ([1, 2, 3], 'going up'), ([3, 2, 1], 'going down'), ([1, 3, 2], 'last is the middle'), ([2, 1, 3], 'first is the middle, up'),
+      ([2, 3, 1], 'first is the middle, down'), ([7, 7, 2], 'two equal big ones'), ([2, 7, 2], 'two equal small ones'), ([-1, 0, -5], 'negative numbers'), ([4, 4, 4], 'all equal')],
+    ['Ask first: is `a <= b`? Now you know the order of two of them. Where does `c` go?',
+     'If `a <= b`, there are three places for `c`: after `b`, between them, or before `a`.',
+     'The `else` half is the same idea with `a` and `b` swapped.'],
+    'Three numbers have six orders. Two or three questions reach all six. Draw it as a tree and the code writes itself.')
+
+add(OPS, 'python-c2-delivery', 'Fix the Delivery Fee', 'medium', 'nested if, debugging, indentation',
+    'This is the most common bug in nested code: a case falls into a gap and nobody notices until a customer complains.',
+    """
+The starter code has a bug. Fix it.
+
+`fee(km, member, rain)` returns the delivery fee in rupees:
+
+- more than 10 km → `-1`, because Kavi does not deliver that far
+- a member pays 0 up to 5 km, and 20 for more than 5 km
+- everyone else pays 30 up to 5 km, and 50 for more than 5 km
+- rain adds 10 for everyone who gets a delivery, members too
+
+Example: `fee(3, True, True)` → 10.
+""", 'fee(km: int, member: bool, rain: bool) -> int', """
+def fee(km: int, member: bool, rain: bool) -> int:
+    if km > 10:
+        return -1
+    if member:
+        if km > 5:
+            price = 20
+        else:
+            price = 0
+    else:
+        if km > 5:
+            price = 50
+        else:
+            price = 30
+    if rain:
+        price += 10
+    return price
+""", [([3, True, True], 'member, near, rain'), ([3, True, False], 'member, near'), ([8, True, False], 'member, far'), ([3, False, False], 'near'),
+      ([8, False, True], 'far, rain'), ([5, False, False], 'exactly 5 km'), ([5, True, False], 'member, exactly 5 km'), ([6, False, False], 'just over 5 km'), ([6, True, False], 'member, just over 5 km'), ([10, True, True], 'exactly 10 km'), ([11, True, True], 'too far, even in the rain')],
+    ['Follow `fee(3, True, False)` line by line with your finger. Which `return` does it reach?',
+     'Once Python enters `if member:`, it does not look at the `elif` and `else` parts of the same level.',
+     'Set `price` in every branch first. Add the rain at the end, outside the member check.'],
+    'A near member entered the first block, found no matching inner `if`, and fell to the end with the start price. Give each inner `if` an `else`, so there is no gap.',
+    starter="""def fee(km: int, member: bool, rain: bool) -> int:
+    price = 30
+    if member:
+        if km > 5:
+            price = 20
+    elif km > 5:
+        price = 50
+        if rain:
+            price += 10
+    elif km > 10:
+        return -1
+    return price""")
+
+add(OPS, 'python-c2-nextday', 'Tomorrow', 'hard', 'nested if, leap year, boundaries',
+    'Calendar bugs have stopped payment machines, phones and planes. Now you know how hard one day can be.',
+    """
+Write `tomorrow(day, month, year)` that returns the next date as text like `"1/3/2024"`. The date you get is always a real one. Do not import `datetime`.
+
+- April, June, September and November have 30 days
+- February has 28 days, or 29 in a leap year
+- a year is a leap year if it divides by 400, or if it divides by 4 but not by 100
+- all other months have 31 days
+
+Example: `tomorrow(28, 2, 2024)` → `"29/2/2024"`.
+""", 'tomorrow(day: int, month: int, year: int) -> str', """
+def tomorrow(day: int, month: int, year: int) -> str:
+    if month == 2:
+        if year % 400 == 0 or (year % 4 == 0 and year % 100 != 0):
+            last = 29
+        else:
+            last = 28
+    elif month in (4, 6, 9, 11):
+        last = 30
+    else:
+        last = 31
+    if day < last:
+        day += 1
+    else:
+        day = 1
+        if month == 12:
+            month = 1
+            year += 1
+        else:
+            month += 1
+    return f"{day}/{month}/{year}"
+""", [([28, 2, 2024], 'leap year'), ([28, 2, 2023], 'normal year'), ([29, 2, 2024], 'end of a leap February'), ([28, 2, 1900], '1900 is not a leap year'),
+      ([28, 2, 2000], '2000 is a leap year'), ([27, 2, 2023], 'one day before the end of February'), ([29, 4, 2025], 'one day before the end of April'), ([31, 12, 2025], 'New Year'), ([30, 4, 2025], 'end of April'), ([30, 5, 2025], 'May has 31 days'),
+      ([30, 6, 2025], 'end of June'), ([30, 9, 2025], 'end of September'), ([30, 11, 2025], 'end of November'), ([31, 7, 2025], 'end of July'),
+      ([30, 8, 2025], 'August has 31 days'), ([30, 12, 2025], 'one day before the last'), ([9, 1, 2025], 'an ordinary day'), ([30, 1, 2025], 'January has 31 days'),
+      ([30, 3, 2025], 'March has 31 days'), ([30, 7, 2025], 'July has 31 days'), ([30, 10, 2025], 'October has 31 days')],
+    ['Two separate questions: how many days does this month have? Then: what is the next date?',
+     'The leap year question is needed only inside `if month == 2:`.', 'Three cases: a normal day, the last day of a month, the last day of the year.'],
+    'Splitting the job in two keeps each `if` small. One giant nested block would need the same date step written in every branch.')
 
 # ── Chapter 21: Django basics ────────────────────────────────────────────────
 add(WEB, 'python-c21-urls', 'Path Converter', 'medium', 'django urls, path converters, parsing',

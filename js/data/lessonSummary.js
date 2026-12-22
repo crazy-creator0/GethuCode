@@ -397,7 +397,7 @@ export const SUMMARY_PARTS = [
             note: "Your first programs: print, variables, types, arithmetic, strings and their methods, writing and calling functions, and input. Everything later in Python is built from these pieces.",
             watch: "input() always gives you a string. int(input()) is needed before you do maths with it." },
           { key: "2", idx: 1, title: "Control Flow: The Decision Engine",
-            covers: ["Branching: The Discount Rule Board", "Yes-or-No Questions", "for Loops: Serving the Queue", "range() Every Way", "Loop Patterns: Count, Total, Biggest, Search, Build", "enumerate, zip and Loops Inside Loops", "while, break, continue", "match: Understanding the Helper's Shout", "Project: Pattern Forge"],
+            covers: ["Branching: The Discount Rule Board", "Yes-or-No Questions", "Critical Logic: Decisions Inside Decisions", "for Loops: Serving the Queue", "range() Every Way", "Loop Patterns: Count, Total, Biggest, Search, Build", "enumerate, zip and Loops Inside Loops", "while, break, continue", "match: Understanding the Helper's Shout", "Project: Pattern Forge"],
             note: "Making decisions and repeating work: if/elif/else, truthy values, for and while loops, range, the common loop patterns, enumerate, zip, nested loops and match.",
             watch: "Changing a list while looping over it skips items. Loop over a copy, or build a new list." },
           { key: "3", idx: 2, title: "Collections: Lists, Tuples, Dicts, Sets",
