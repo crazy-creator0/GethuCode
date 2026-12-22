@@ -2,28 +2,28 @@
   "id": "java-kc-c1",
   "track": "java",
   "type": "mcq",
-  "title": "Knowledge Check (Chapter 1)",
+  "title": "Chapter 1 Knowledge Check — First Light",
   "concepts": [
     "knowledge-check"
   ],
-  "prompt": "Which symbol is used for an end-of-statement in Java?",
+  "prompt": "What does `System.out.println(17 / 5);` print?",
   "options": [
     {
-      "text": ";",
+      "text": "3",
       "correct": true
     },
     {
-      "text": ".",
+      "text": "3.4",
       "correct": false
     },
     {
-      "text": ":",
+      "text": "4",
       "correct": false
     },
     {
-      "text": ",",
+      "text": "2",
       "correct": false
     }
   ],
-  "explanation": "Java requires a semicolon (;) at the end of every statement."
+  "explanation": "Both numbers are whole, so the answer is whole too and the rest is thrown away. `17 / 5.0` gives 3.4, and `17 % 5` gives the left-over 2."
 }

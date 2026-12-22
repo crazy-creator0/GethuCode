@@ -2,28 +2,28 @@
   "id": "java-kc-c3",
   "track": "java",
   "type": "mcq",
-  "title": "Knowledge Check (Chapter 3)",
+  "title": "Chapter 3 Knowledge Check — Collections",
   "concepts": [
     "knowledge-check"
   ],
-  "prompt": "What does the `.getClass().getSimpleName()` method do?",
+  "prompt": "You must count how often each city appears. Which collection fits best?",
   "options": [
     {
-      "text": "Returns the short name of the class",
+      "text": "HashMap<String, Integer>",
       "correct": true
     },
     {
-      "text": "Gets the memory address",
+      "text": "ArrayList<String>",
       "correct": false
     },
     {
-      "text": "Returns the package name",
+      "text": "HashSet<String>",
       "correct": false
     },
     {
-      "text": "Fails to compile",
+      "text": "String[]",
       "correct": false
     }
   ],
-  "explanation": "It returns the simple (non-packaged) name of the underlying class of an object."
+  "explanation": "A map keeps one number per city and finds it at once. A set only knows whether a city was there, not how often."
 }

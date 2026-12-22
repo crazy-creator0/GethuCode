@@ -71,7 +71,7 @@ export const GOALS = [
   {
     id: 'backend-java', icon: '🛠️', name: 'Backend developer', group: 'backend', lang: 'Java', langIcon: '☕',
     build: 'APIs, servers and databases in Python, Node.js, Java or PHP',
-    note: 'Java practice is one quick-check question per chapter for now.',
+    note: 'Chapters 1 to 4 have small labs and 66 graded exercises in real Java. Chapters 5 to 20 are being rebuilt; they have one quick-check question each for now.',
     stages: [
       { title: 'Programming basics: Java', hours: 45, why: 'Types, decisions, loops, collections and streams in Java.',
         skills: ['types', 'if / loops', 'ArrayList & Map', 'streams'],

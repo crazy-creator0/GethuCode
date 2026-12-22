@@ -1188,6 +1188,11 @@
   font-size: 15px; font-weight: 600;
   color: var(--text); margin: 0 0 16px; line-height: 1.5;
 }
+/* Dark in both themes, like the lesson code boxes. */
+.quiz-code {
+  font-family: var(--mono); font-size: 13px; line-height: 1.6; white-space: pre-wrap; font-variant-ligatures: none;
+  background: #11131a; color: #e8eaf2; border-radius: var(--radius); padding: 12px 14px; margin: 0 0 16px;
+}
 .quiz-options {
   display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px;
 }

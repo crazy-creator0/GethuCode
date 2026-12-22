@@ -93,7 +93,7 @@ export function renderRoadmap() {
     '<p class="rm-sub">What do you want to become? Every lesson is open, and the stages show the best order. Each one ends with graded exercises, so you know you really learned it.</p>' +
     '<div class="rm-goals">' + goalCards + '</div>' +
     '<button type="button" class="rm-btn ghost rm-summary" data-summary>📖 Lesson summary: every chapter on one page</button></header>' + body +
-    '<details class="rm-more"><summary>Other tracks to explore later</summary><p>Vue, Angular, Node.js, Java, Go, Rust, testing, DevOps and security are in the ☰ menu. They are older and not yet rebuilt to the new standard, so they are not on the roadmap yet.</p></details>';
+    '<details class="rm-more"><summary>Other tracks to explore later</summary><p>Vue, Angular, Node.js, Go, Rust, testing, DevOps and security are in the ☰ menu. They are older and not yet rebuilt to the new standard, so they are not on the roadmap yet.</p></details>';
 
   setTimeout(function () {
     div.querySelectorAll('[data-goal]').forEach(function (b) {
