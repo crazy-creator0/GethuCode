@@ -1,0 +1,102 @@
+{
+  "id": "python-c1-phone",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "translate",
+    "string methods",
+    "slicing"
+  ],
+  "title": "Clean the Phone Number",
+  "whyMatters": "People type phone numbers in ten different ways. The database needs one.",
+  "prompt": "Write `clean_phone(text)` that returns an Indian mobile number as 10 digits, or `\"\"` if it is not valid.\n\n1. remove spaces, `-`, `(`, `)` and `.`\n2. then remove `+91` from the start, or one `0` from the start\n3. valid means: exactly 10 digits from `0` to `9`, and the first is 6, 7, 8 or 9\n\nExample: `clean_phone(\"+91 98765-43210\")` → `\"9876543210\"`.",
+  "functionSignature": "def clean_phone(text: str) -> str:",
+  "starterCode": "def clean_phone(text: str) -> str:\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        "+91 98765-43210"
+      ],
+      "expected": "9876543210",
+      "description": "country code"
+    },
+    {
+      "input": [
+        "098765 43210"
+      ],
+      "expected": "9876543210",
+      "description": "starts with 0"
+    },
+    {
+      "input": [
+        "(98765) 43.210"
+      ],
+      "expected": "9876543210",
+      "description": "brackets and a dot"
+    },
+    {
+      "input": [
+        "12345"
+      ],
+      "expected": "",
+      "description": "too short"
+    },
+    {
+      "input": [
+        "5876543210"
+      ],
+      "expected": "",
+      "description": "wrong first digit"
+    },
+    {
+      "input": [
+        "98765432101"
+      ],
+      "expected": "",
+      "description": "too long"
+    },
+    {
+      "input": [
+        "98765x3210"
+      ],
+      "expected": "",
+      "description": "a letter inside"
+    },
+    {
+      "input": [
+        ""
+      ],
+      "expected": "",
+      "description": "empty"
+    },
+    {
+      "input": [
+        "6000000000"
+      ],
+      "expected": "6000000000",
+      "description": "the lowest valid start"
+    },
+    {
+      "input": [
+        "+91 0 98765 43210"
+      ],
+      "expected": "",
+      "description": "only one of the two is removed"
+    },
+    {
+      "input": [
+        "9876543²10"
+      ],
+      "expected": "",
+      "description": "a small ² is not a digit from 0 to 9"
+    }
+  ],
+  "solutionCode": "def clean_phone(text: str) -> str:\n    text = text.translate(str.maketrans(\"\", \"\", \" -().\"))\n    if text.startswith(\"+91\"):\n        text = text[3:]\n    elif text.startswith(\"0\"):\n        text = text[1:]\n    if len(text) == 10 and text.isascii() and text.isdigit() and text[0] in \"6789\":\n        return text\n    return \"\"",
+  "hints": [
+    "`str.maketrans(\"\", \"\", \" -().\")` makes a table that deletes those characters.",
+    "Use `if` / `elif` for the start, so only one of them is removed.",
+    "Check the length before you look at `text[0]`."
+  ],
+  "explanation": "First bring the text into one shape, then check it. Checking the raw text would need a rule for every way of typing."
+}

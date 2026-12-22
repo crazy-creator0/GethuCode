@@ -205,6 +205,89 @@ print(same_board)
 
 ---
 
+### Lab 1.3C — Numbers Up Close
+
+> [!story]
+> At night Kavi adds up the day on a computer: 0.10 + 0.20. The screen says 0.30000000000000004. Is the computer broken? No. Here is what happens, and how banks avoid it.
+
+A `float` is stored in binary, and most decimals have no exact binary form. The tiny error is normal in every language.
+
+```python
+print(0.1 + 0.2)
+print(0.1 + 0.2 == 0.3)
+
+import math
+print(math.isclose(0.1 + 0.2, 0.3))
+print(round(0.1 + 0.2, 2))
+```
+
+**Money needs exact numbers.** Count in paise with `int`, or use `Decimal`. Create a `Decimal` from **text**, not from a float.
+
+```python
+from decimal import Decimal, ROUND_HALF_UP
+
+print(Decimal("0.10") + Decimal("0.20"))
+print(Decimal(0.1))
+price = Decimal("99.995")
+print(price.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
+```
+
+**`round` has a surprise.** When a number is exactly in the middle, Python goes to the **even** neighbour. This keeps long sums fair.
+
+```python
+print(round(0.5), round(1.5), round(2.5), round(3.5))
+print(round(1234.5678, 2), round(1234.5678, -2))
+print(int(3.9), int(-3.9))
+```
+
+`int()` does not round. It cuts off the decimals.
+
+**Whole numbers have no limit**, and you can write them in other bases:
+
+```python
+print(2 ** 100)
+print(1_000_000)
+print(bin(10), oct(10), hex(255))
+print(int("1010", 2), int("ff", 16))
+print(divmod(65, 20))
+print(pow(2, 10), abs(-7))
+```
+
+| You write | Base | Seen in |
+|---|---|---|
+| `0b1010` | 2, binary | flags, networks |
+| `0o755` | 8, octal | Linux file permissions |
+| `0xff` | 16, hex | colours, memory addresses |
+
+**Special values**
+
+```python
+best = float("inf")
+print(5 < best)
+nothing = float("nan")
+print(nothing == nothing)
+print((3 + 4j) * 2, abs(3 + 4j))
+```
+
+`inf` is a good start value when you search for the smallest number. `nan` means "not a number", and it is not even equal to itself. Use `math.isnan()`. `3 + 4j` is a **complex** number, used in science and signal processing.
+
+> [!mistake]
+> - Comparing floats with `==`. Use `math.isclose`.
+> - Using `float` for money. A one-paisa difference in a million bills is a real problem.
+> - `Decimal(0.1)` copies the error into the Decimal. Write `Decimal("0.1")`.
+
+> [!ivlothaan]
+> `int` is exact. `float` is nearly right. `Decimal` is exact for money.
+
+> [!try]
+> Add `0.1` ten times and compare it with `1.0`. Then do the same with `Decimal("0.1")`.
+
+**→ Challenge: Exact GST**
+
+**→ Challenge: Hex Colour**
+
+---
+
 ### Lab 1.4 — Arithmetic: Counting the Bill
 
 > [!story]
@@ -609,6 +692,92 @@ print(caesar_cipher("Hello", 3))
 > The cipher uses a loop and `if`, which come in Chapter 2. For now, press ▶ Run and step through it slowly. You will see `ch` change one letter at a time.
 
 **Mini-Lab:** Write `email_domain(email)` that returns the part after `@` (hint: `.split("@")`).
+
+---
+
+### Lab 1.5C — Text Up Close
+
+**Special characters.** A backslash starts an escape. Put `r` before the text to switch escapes off.
+
+```python
+print("Tea\t₹12\nBun\t₹20")
+print("She said \"hot tea\"")
+print("C:\\new\\table")
+print(r"C:\new\table")
+```
+
+| Escape | Meaning |
+|---|---|
+| `\n` | new line |
+| `\t` | tab |
+| `\\` | one backslash |
+| `\"` | a quote inside quotes |
+
+**f-strings can do layout.** After `:` you say how wide and how. This is how bills and reports line up.
+
+```python
+name, price = "Tea", 1234.5
+print(f"[{name:<8}]")
+print(f"[{name:>8}]")
+print(f"[{name:^8}]")
+print(f"[{name:*^9}]")
+print(f"{price:.2f}  {price:,.2f}  {price:>12,.2f}")
+print(f"{7:03d}  {0.256:.1%}  {255:x}  {5:b}")
+print(f"{price=}")
+print(f"{name!r}")
+```
+
+| Part | Meaning |
+|---|---|
+| `<8` `>8` `^8` | left, right or centre in 8 places |
+| `*^9` | fill the empty places with `*` |
+| `.2f` | two decimals |
+| `,` | thousands separator |
+| `03d` | at least 3 digits, filled with 0 |
+| `.1%` | percent |
+| `=` | show the name and the value, for debugging |
+| `!r` | show the quotes too |
+
+**Every character is a number.** `ord` gives the number and `chr` goes back.
+
+```python
+print(ord("A"), chr(66))
+print(ord("க"), len("தேநீர்"))
+print("tea ☕".encode("utf-8"))
+data = "₹20".encode("utf-8")
+print(len("₹20"), "characters,", len(data), "bytes")
+print(data.decode("utf-8"))
+```
+
+`str` is text. `bytes` is what is saved in a file or sent over a network. **UTF-8** is the usual way to turn one into the other. If you see strange letters like `â‚¹`, someone decoded with the wrong name.
+
+One letter on the screen can be several characters. That is why `len("தேநீர்")` is bigger than you expect.
+
+**Change or remove many characters at once:**
+
+```python
+table = str.maketrans("aeiou", "*****")
+print("filter coffee".translate(table))
+no_symbols = str.maketrans("", "", "+- ")
+print("+91 98765-43210".translate(no_symbols))
+print("tea.menu.jpg".rpartition("."))
+print("٣".isdigit(), "٣".isascii())
+```
+
+> [!mistake]
+> - `"C:\new"` has a new line inside. Use `r"C:\new"` or `"C:/new"`.
+> - Text never changes in place. `name.upper()` gives a **new** text. Save it: `name = name.upper()`.
+> - `"5" + 5` fails, and `bytes + str` fails too. Encode or decode first.
+
+> [!ivlothaan]
+> `f"{value:layout}"` makes it pretty. `encode` for sending, `decode` for reading.
+
+> [!try]
+> Print a three-line bill where the names start on the left and the prices end at the same column.
+
+**→ Challenge: Bill Line**
+
+**→ Challenge: Clean the Phone Number**
 
 ---
 
@@ -3270,6 +3439,75 @@ Ten problems, easy to hard. Try each one from a blank editor before you open a h
 
 ---
 
+### Lab 3.7 — `match` on Shapes: Read Lists and Dicts
+
+In Lab 2.5 `match` compared single values. Its real power is reading the **shape** of data and taking it apart in one step.
+
+```python
+def handle(command):
+    match command:
+        case []:
+            return "Say something"
+        case ["quit" | "exit"]:
+            return "Bye"
+        case ["add", item]:
+            return f"One {item}"
+        case ["add", item, qty] if qty > 0:
+            return f"{qty} x {item}"
+        case ["add", *rest]:
+            return f"Cannot add {rest}"
+        case [first, *_]:
+            return f"I do not know {first!r}"
+
+for command in [["add", "tea"], ["add", "bun", 3], ["add", "bun", -1], ["exit"], ["dance", "now"], []]:
+    print(handle(command))
+```
+
+| Pattern | Matches |
+|---|---|
+| `"a" \| "b"` | this **or** that |
+| `[x, y]` | exactly two values, saved as `x` and `y` |
+| `[first, *rest]` | one or more |
+| `{"type": "tea"}` | a dict with this key and value, other keys are allowed |
+| `case … if …` | the shape fits **and** the condition is true |
+| `int()` or `str(name)` | a value of this type |
+| `_` | anything |
+
+**Dicts from an API** are the best use:
+
+```python
+def message(event):
+    match event:
+        case {"type": "order", "items": [only]}:
+            return f"One item: {only}"
+        case {"type": "order", "items": [_, *_] as items}:
+            return f"{len(items)} items"
+        case {"type": "refund", "amount": int(amount)} if amount > 0:
+            return f"Refund ₹{amount}"
+        case {"type": str(kind)}:
+            return f"Unknown event {kind}"
+        case _:
+            return "Not an event"
+
+print(message({"type": "order", "items": ["tea"], "id": 5}))
+print(message({"type": "order", "items": ["tea", "bun"]}))
+print(message({"type": "refund", "amount": 20}))
+print(message({"type": "login"}))
+print(message("hello"))
+```
+
+> [!mistake]
+> - A plain name catches **everything**: `case tea:` saves the value in `tea`. Write `case "tea":` to compare.
+> - `{}` matches every dict, not only an empty one.
+> - Order matters. Put the special shapes above the general ones.
+
+> [!ivlothaan]
+> Draw the shape you expect, and put names where you want the values.
+
+**→ Challenge: Command Reader**
+
+---
+
 ### Synthesis Project — Mosaic Builder
 
 > [!story]
@@ -3429,6 +3667,68 @@ print("Total with tax:", total)
 > `yield` = give one value, pause, continue later. Generators make values **only when asked**, so they can even go on forever without filling memory.
 
 **→ Challenge: Generator Pipeline**
+
+---
+
+### Lab 4.2B — Generators That Call Generators
+
+`yield from` hands over to another generator until it is empty.
+
+```python
+def morning():
+    yield "tea"
+    yield "bun"
+
+def day():
+    yield "open"
+    yield from morning()
+    yield from ["coffee", "vada"]
+    yield "close"
+
+print(list(day()))
+```
+
+It is the easy way to walk through things inside things:
+
+```python
+menu = {"Drinks": {"Hot": ["Tea", "Coffee"], "Cold": ["Lime"]}, "Snacks": ["Bun"]}
+
+def names(part):
+    if isinstance(part, dict):
+        for smaller in part.values():
+            yield from names(smaller)
+    else:
+        yield from part
+
+print(list(names(menu)))
+```
+
+**A pipeline** of generators works on one item at a time, so a file of 10 GB needs almost no memory:
+
+```python
+lines = ["tea,12", "", "bun,20", "bad line", "vada,10"]
+
+def clean(rows):
+    for row in rows:
+        if "," in row:
+            yield row
+
+def prices(rows):
+    for row in rows:
+        yield int(row.split(",")[1])
+
+print(sum(prices(clean(lines))))
+```
+
+> [!mistake]
+> - A generator works **once**. The second loop over it gives nothing.
+> - `len(gen)` fails. A generator does not know how many items will come.
+> - Calling `day()` runs nothing yet. The code starts when you ask for the first item.
+
+> [!ivlothaan]
+> `yield` gives one. `yield from` gives everything another one has.
+
+**→ Challenge: Chained Countdown**
 
 ---
 
@@ -4357,6 +4657,234 @@ Ten problems, easy to hard. Try each one from a blank editor before you open a h
 **→ Challenge: Depot Transfers**
 
 **→ Challenge: Smallest Van Load**
+
+---
+
+### Lab 4C.15 — Greedy: Take the Best Now
+
+A **greedy** solution takes the best-looking choice at each step and never goes back. It is fast, but you must check that it is right.
+
+Kavi has one table and many bookings. How many can sit without a clash? Always take the booking that **ends first**, because it leaves the most room.
+
+```python
+def most_bookings(bookings):
+    count, free_from = 0, 0
+    for start, end in sorted(bookings, key=lambda b: b[1]):
+        if start >= free_from:
+            count += 1
+            free_from = end
+    return count
+
+print(most_bookings([[9, 12], [9, 10], [10, 11], [11, 13]]))
+```
+
+**When greedy is wrong.** With coins 1, 3 and 4, make 6. Greedy takes 4 + 1 + 1, which is three coins. The best is 3 + 3. If a small example breaks your greedy idea, use dynamic programming.
+
+| Greedy works for | Sort by |
+|---|---|
+| most meetings in a room | end time |
+| joining overlapping times | start time |
+| filling a bag when you may cut items | value per kilo |
+
+Cost: O(n log n), because of the sort.
+
+**→ Challenge: Join the Shifts**
+
+---
+
+### Lab 4C.16 — Monotonic Stack: The Next Bigger One
+
+"How many days until a warmer day?" Checking each day against all later days is O(n²). A stack of **days still waiting for an answer** does it in O(n).
+
+```python
+def days_to_warmer(temps):
+    answer = [0] * len(temps)
+    waiting = []
+    for day, temp in enumerate(temps):
+        while waiting and temps[waiting[-1]] < temp:
+            earlier = waiting.pop()
+            answer[earlier] = day - earlier
+        waiting.append(day)
+    return answer
+
+print(days_to_warmer([30, 31, 29, 28, 32]))
+```
+
+The temperatures of the waiting days never go up from bottom to top. That is what "monotonic" means. Each day goes on the stack once and comes off at most once, so the inner `while` does not make it O(n²).
+
+Use it for: next bigger or smaller value, stock prices, the biggest rectangle in a bar chart.
+
+**→ Challenge: Stock Span**
+
+---
+
+### Lab 4C.17 — Shortest Path: Dijkstra
+
+BFS finds the path with the fewest **steps**. When roads have different **lengths**, you need Dijkstra: always continue from the nearest place you have not finished. A heap finds it quickly.
+
+```python
+import heapq
+
+roads = {"Shop": {"Park": 4, "Temple": 1}, "Temple": {"Park": 2, "School": 7}, "Park": {"School": 3}, "School": {}}
+
+def distances(roads, start):
+    best = {start: 0}
+    heap = [(0, start)]
+    while heap:
+        dist, place = heapq.heappop(heap)
+        if dist > best[place]:
+            continue
+        for neighbour, length in roads[place].items():
+            new = dist + length
+            if new < best.get(neighbour, float("inf")):
+                best[neighbour] = new
+                heapq.heappush(heap, (new, neighbour))
+    return best
+
+print(distances(roads, "Shop"))
+```
+
+Shop → Park is 4 directly, but 3 through the temple. The `continue` line skips old entries in the heap.
+
+Cost: O((V + E) log V). It does not work with negative lengths. Maps, networks and games use it.
+
+**→ Challenge: Cheapest Route**
+
+---
+
+### Lab 4C.18 — Order and Groups: Topological Sort and Union-Find
+
+**What must come first?** You cannot learn Django before Python. A **topological sort** gives an order that respects every "before". Take whatever has nothing left to wait for:
+
+```python
+from collections import deque
+
+needs = {"Django": ["Python", "HTML"], "Python": [], "HTML": [], "Job": ["Django"]}
+
+def order(needs):
+    waiting = {name: len(before) for name, before in needs.items()}
+    ready = deque(sorted(name for name, n in waiting.items() if n == 0))
+    result = []
+    while ready:
+        done = ready.popleft()
+        result.append(done)
+        for name, before in needs.items():
+            if done in before:
+                waiting[name] -= 1
+                if waiting[name] == 0:
+                    ready.append(name)
+    return result if len(result) == len(needs) else "There is a circle"
+
+print(order(needs))
+print(order({"egg": ["hen"], "hen": ["egg"]}))
+```
+
+For large graphs, first build a list of who waits for whom, so you do not scan all names each time. Python also has `graphlib.TopologicalSorter`.
+
+**Are these two connected?** **Union-Find** keeps groups. Every group has one leader. Joining two groups means that one leader follows the other.
+
+```python
+leader = {}
+
+def find(x):
+    leader.setdefault(x, x)
+    while leader[x] != x:
+        leader[x] = leader[leader[x]]
+        x = leader[x]
+    return x
+
+def join(a, b):
+    leader[find(a)] = find(b)
+
+join("Ravi", "Meena")
+join("Arun", "Devi")
+print(find("Ravi") == find("Arun"))
+join("Meena", "Devi")
+print(find("Ravi") == find("Arun"))
+```
+
+**→ Challenge: Study Order**
+
+**→ Challenge: Friend Groups**
+
+---
+
+### Lab 4C.19 — Trie: Search While You Type
+
+A **trie** stores words letter by letter. Words with the same start share the same path. Finding all words with a prefix does not depend on how many words you have.
+
+```python
+END = "*"
+
+def build(words):
+    root = {}
+    for word in words:
+        node = root
+        for letter in word:
+            node = node.setdefault(letter, {})
+        node[END] = True
+    return root
+
+def starts_with(root, prefix):
+    node = root
+    for letter in prefix:
+        if letter not in node:
+            return []
+        node = node[letter]
+    found = []
+    def walk(node, word):
+        for key, child in sorted(node.items()):
+            if key == END:
+                found.append(word)
+            else:
+                walk(child, word + key)
+    walk(node, prefix)
+    return found
+
+root = build(["tea", "team", "teapot", "ten", "bun"])
+print(starts_with(root, "tea"))
+print(starts_with(root, "x"))
+```
+
+Search boxes, phone keyboards and spell checkers use this idea.
+
+**→ Challenge: Shortest Prefix**
+
+---
+
+### Lab 4C.20 — Dynamic Programming in Two Directions
+
+In 4C.13 each answer came from the one or two before it. Many famous problems need a **table**: one direction for the items, one for the limit.
+
+**Knapsack.** A bag holds 5 kg. Each item can go in once. For every item there are two choices: leave it, or take it and use the best answer for the space that is left.
+
+```python
+def best_value(items, limit):
+    best = [0] * (limit + 1)
+    for weight, value in items:
+        for space in range(limit, weight - 1, -1):
+            best[space] = max(best[space], best[space - weight] + value)
+        print(best)
+    return best[limit]
+
+print(best_value([[2, 30], [3, 50], [4, 60]], 5))
+```
+
+Each printed row is the table after one more item. The inner loop goes **down** so that an item cannot be used twice. If you may use an item many times, go up.
+
+**Five steps for any DP problem**
+
+| Step | Knapsack |
+|---|---|
+| 1. What does one cell mean? | best value with this much space |
+| 2. What are the choices? | leave it or take it |
+| 3. Write the formula | `max(leave, take)` |
+| 4. What is the start? | 0 value with no items |
+| 5. In which order do I fill it? | item by item, space from big to small |
+
+**→ Challenge: Fill the Bag**
+
+**→ Challenge: Common Letters**
 
 ---
 

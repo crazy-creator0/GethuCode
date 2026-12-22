@@ -1,0 +1,90 @@
+{
+  "id": "python-c6-mixins",
+  "track": "python-pt2",
+  "type": "code",
+  "difficulty": "medium-hard",
+  "concepts": [
+    "super",
+    "mixins",
+    "mro"
+  ],
+  "title": "Tea With Everything",
+  "whyMatters": "Django and many other frameworks build features from small mixins. You must know who runs first.",
+  "prompt": "`Tea` is ready. Write three mixins, and use `super()` in each one:\n\n- `Milk`: adds 5 to `cost()`, and `label()` becomes `\"milk \"` + the rest\n- `Ginger`: adds 3 to `cost()`, and `label()` becomes `\"ginger \"` + the rest\n- `Large`: **doubles** the cost of everything after it, and `label()` becomes `\"large \"` + the rest\n\n`order(names)` is ready. It builds a class with the mixins in the given order, followed by `Tea`.\n\nExample: `order([\"Milk\", \"Ginger\"])` → `[18, \"milk ginger tea\"]`.",
+  "functionSignature": "def order(names: list) -> list:",
+  "starterCode": "class Tea:\n    def cost(self):\n        return 10\n\n    def label(self):\n        return \"tea\"\n\nclass Milk:\n    # your code here\n    pass\n\nclass Ginger:\n    # your code here\n    pass\n\nclass Large:\n    # your code here\n    pass\n\n# This part is ready: it mixes your classes.\ndef order(names: list) -> list:\n    mixins = {\"Milk\": Milk, \"Ginger\": Ginger, \"Large\": Large}\n    Drink = type(\"Drink\", tuple(mixins[name] for name in names) + (Tea,), {})\n    drink = Drink()\n    if names and drink.cost() == 10:\n        raise NotImplementedError(\"Write the mixins\")\n    return [drink.cost(), drink.label()]",
+  "testCases": [
+    {
+      "input": [
+        [
+          "Milk",
+          "Ginger"
+        ]
+      ],
+      "expected": [
+        18,
+        "milk ginger tea"
+      ],
+      "description": "two mixins"
+    },
+    {
+      "input": [
+        [
+          "Large",
+          "Milk"
+        ]
+      ],
+      "expected": [
+        30,
+        "large milk tea"
+      ],
+      "description": "large first: milk is doubled too"
+    },
+    {
+      "input": [
+        [
+          "Milk",
+          "Large"
+        ]
+      ],
+      "expected": [
+        25,
+        "milk large tea"
+      ],
+      "description": "large later: milk is not doubled"
+    },
+    {
+      "input": [
+        [
+          "Ginger"
+        ]
+      ],
+      "expected": [
+        13,
+        "ginger tea"
+      ],
+      "description": "one mixin"
+    },
+    {
+      "input": [
+        [
+          "Large",
+          "Ginger",
+          "Milk"
+        ]
+      ],
+      "expected": [
+        36,
+        "large ginger milk tea"
+      ],
+      "description": "all three"
+    }
+  ],
+  "solutionCode": "class Tea:\n    def cost(self):\n        return 10\n\n    def label(self):\n        return \"tea\"\n\nclass Milk:\n    def cost(self):\n        return super().cost() + 5\n\n    def label(self):\n        return \"milk \" + super().label()\n\nclass Ginger:\n    def cost(self):\n        return super().cost() + 3\n\n    def label(self):\n        return \"ginger \" + super().label()\n\nclass Large:\n    def cost(self):\n        return super().cost() * 2\n\n    def label(self):\n        return \"large \" + super().label()\n\ndef order(names: list) -> list:\n    mixins = {\"Milk\": Milk, \"Ginger\": Ginger, \"Large\": Large}\n    Drink = type(\"Drink\", tuple(mixins[name] for name in names) + (Tea,), {})\n    drink = Drink()\n    return [drink.cost(), drink.label()]",
+  "hints": [
+    "`super().cost()` asks the next class in the line.",
+    "Do not write `Tea.cost(self)`. That would skip the other mixins.",
+    "`Large` returns `super().cost() * 2`."
+  ],
+  "explanation": "The same three classes give different prices in a different order. The MRO decides, not the class you are reading."
+}

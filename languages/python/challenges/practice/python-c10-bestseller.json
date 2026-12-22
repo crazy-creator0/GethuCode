@@ -1,0 +1,166 @@
+{
+  "id": "python-c10-bestseller",
+  "track": "python-pt2",
+  "type": "code",
+  "difficulty": "medium-hard",
+  "concepts": [
+    "sql",
+    "window functions",
+    "group by",
+    "sqlite"
+  ],
+  "title": "Best Seller Each Day",
+  "whyMatters": "\"The best one in each group\" is the most asked SQL question in interviews.",
+  "prompt": "Write `best_sellers(rows)`. `rows` is a list of `[day, item, amount]`. The table `sales` is ready.\n\nWrite one SQL query that adds up the amount per day and item, and returns the item with the highest total for each day as `[day, item, total]`, sorted by day.\n\n- equal totals: the item that comes first in alphabetical order\n- leave out days whose best total is under 50\n\nExample: for Mon tea 30, Mon tea 40 and Mon bun 60 → `[[\"Mon\", \"tea\", 70]]`.",
+  "functionSignature": "def best_sellers(rows: list) -> list:",
+  "starterCode": "import sqlite3\n\ndef best_sellers(rows: list) -> list:\n    db = sqlite3.connect(\":memory:\")\n    db.execute(\"CREATE TABLE sales(day TEXT, item TEXT, amount INTEGER)\")\n    db.executemany(\"INSERT INTO sales VALUES (?, ?, ?)\", rows)\n    query = \"\"\"\n        -- your SQL here\n    \"\"\"\n    return [list(row) for row in db.execute(query)]",
+  "testCases": [
+    {
+      "input": [
+        [
+          [
+            "Mon",
+            "tea",
+            30
+          ],
+          [
+            "Mon",
+            "tea",
+            40
+          ],
+          [
+            "Mon",
+            "bun",
+            60
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          "Mon",
+          "tea",
+          70
+        ]
+      ],
+      "description": "added up first"
+    },
+    {
+      "input": [
+        [
+          [
+            "Mon",
+            "tea",
+            49
+          ],
+          [
+            "Tue",
+            "tea",
+            51
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          "Tue",
+          "tea",
+          51
+        ]
+      ],
+      "description": "one day is too low"
+    },
+    {
+      "input": [
+        [
+          [
+            "Mon",
+            "tea",
+            60
+          ],
+          [
+            "Mon",
+            "bun",
+            60
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          "Mon",
+          "bun",
+          60
+        ]
+      ],
+      "description": "equal totals"
+    },
+    {
+      "input": [
+        [
+          [
+            "Tue",
+            "tea",
+            49
+          ],
+          [
+            "Mon",
+            "bun",
+            50
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          "Mon",
+          "bun",
+          50
+        ]
+      ],
+      "description": "exactly 50 stays, 49 goes"
+    },
+    {
+      "input": [
+        [
+          [
+            "b",
+            "x",
+            90
+          ],
+          [
+            "a",
+            "y",
+            80
+          ],
+          [
+            "b",
+            "z",
+            95
+          ],
+          [
+            "a",
+            "x",
+            10
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          "a",
+          "y",
+          80
+        ],
+        [
+          "b",
+          "z",
+          95
+        ]
+      ],
+      "description": "two days, sorted"
+    }
+  ],
+  "solutionCode": "import sqlite3\n\ndef best_sellers(rows: list) -> list:\n    db = sqlite3.connect(\":memory:\")\n    db.execute(\"CREATE TABLE sales(day TEXT, item TEXT, amount INTEGER)\")\n    db.executemany(\"INSERT INTO sales VALUES (?, ?, ?)\", rows)\n    query = \"\"\"\n        WITH totals AS (\n            SELECT day, item, SUM(amount) AS total FROM sales GROUP BY day, item\n        ), ranked AS (\n            SELECT *, ROW_NUMBER() OVER (PARTITION BY day ORDER BY total DESC, item) AS place FROM totals\n        )\n        SELECT day, item, total FROM ranked WHERE place = 1 AND total >= 50 ORDER BY day\n    \"\"\"\n    return [list(row) for row in db.execute(query)]",
+  "hints": [
+    "First a `WITH` step that groups by day and item.",
+    "`ROW_NUMBER() OVER (PARTITION BY day ORDER BY total DESC, item)` numbers the items of each day.",
+    "Filter the number in an outer query, not in the same one."
+  ],
+  "explanation": "`GROUP BY day` with `MAX(total)` finds the number but not safely the item. The window function keeps the whole row."
+}

@@ -1,0 +1,177 @@
+{
+  "id": "python-c3-command",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "match",
+    "structural patterns",
+    "validation"
+  ],
+  "title": "Command Reader",
+  "whyMatters": "Chat bots, game consoles and API events all arrive as shapes you must recognise.",
+  "prompt": "Write `read(event)` for Kavi's order robot. `event` can be a list or a dict. Return a text:\n\n- `[\"add\", item]` → `\"add 1 tea\"`\n- `[\"add\", item, qty]` where `qty` is an `int` above 0 → `\"add 3 tea\"`\n- `[\"remove\", item]` or `[\"delete\", item]` → `\"remove tea\"`\n- `[\"pay\", …]` with one or more amounts → `\"pay \"` and their sum\n- a dict with `\"type\": \"refund\"` and an `\"amount\"`, other keys are allowed → `\"refund 20\"`\n- everything else → `\"?\"`\n\nTry `match`. Example: `read([\"add\", \"tea\", 3])` → `\"add 3 tea\"`.",
+  "functionSignature": "def read(event: list | dict) -> str:",
+  "starterCode": "def read(event: list | dict) -> str:\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          "add",
+          "tea",
+          3
+        ]
+      ],
+      "expected": "add 3 tea",
+      "description": "three parts"
+    },
+    {
+      "input": [
+        [
+          "add",
+          "bun"
+        ]
+      ],
+      "expected": "add 1 bun",
+      "description": "two parts"
+    },
+    {
+      "input": [
+        [
+          "add",
+          "vada",
+          1
+        ]
+      ],
+      "expected": "add 1 vada",
+      "description": "one is above 0"
+    },
+    {
+      "input": [
+        [
+          "delete",
+          "bun"
+        ]
+      ],
+      "expected": "remove bun",
+      "description": "another word for remove"
+    },
+    {
+      "input": [
+        [
+          "remove",
+          "tea"
+        ]
+      ],
+      "expected": "remove tea",
+      "description": "remove"
+    },
+    {
+      "input": [
+        [
+          "pay",
+          10,
+          20,
+          5
+        ]
+      ],
+      "expected": "pay 35",
+      "description": "several amounts"
+    },
+    {
+      "input": [
+        [
+          "pay",
+          7
+        ]
+      ],
+      "expected": "pay 7",
+      "description": "one amount"
+    },
+    {
+      "input": [
+        [
+          "pay"
+        ]
+      ],
+      "expected": "?",
+      "description": "nothing to pay"
+    },
+    {
+      "input": [
+        {
+          "type": "refund",
+          "amount": 20,
+          "by": "Ravi"
+        }
+      ],
+      "expected": "refund 20",
+      "description": "a dict with an extra key"
+    },
+    {
+      "input": [
+        {
+          "type": "refund"
+        }
+      ],
+      "expected": "?",
+      "description": "no amount"
+    },
+    {
+      "input": [
+        [
+          "add",
+          "tea",
+          0
+        ]
+      ],
+      "expected": "?",
+      "description": "zero is not above 0"
+    },
+    {
+      "input": [
+        [
+          "add",
+          "tea",
+          "two"
+        ]
+      ],
+      "expected": "?",
+      "description": "quantity is text"
+    },
+    {
+      "input": [
+        []
+      ],
+      "expected": "?",
+      "description": "empty list"
+    },
+    {
+      "input": [
+        [
+          "dance"
+        ]
+      ],
+      "expected": "?",
+      "description": "unknown"
+    },
+    {
+      "input": [
+        [
+          "remove",
+          "tea",
+          2
+        ]
+      ],
+      "expected": "?",
+      "description": "too many parts"
+    }
+  ],
+  "solutionCode": "def read(event: list | dict) -> str:\n    match event:\n        case [\"add\", item]:\n            return f\"add 1 {item}\"\n        case [\"add\", item, int(qty)] if qty > 0:\n            return f\"add {qty} {item}\"\n        case [\"remove\" | \"delete\", item]:\n            return f\"remove {item}\"\n        case [\"pay\", first, *rest]:\n            return f\"pay {first + sum(rest)}\"\n        case {\"type\": \"refund\", \"amount\": amount}:\n            return f\"refund {amount}\"\n        case _:\n            return \"?\"",
+  "hints": [
+    "`case [\"add\", item]:` checks the word and saves the item in one step.",
+    "`\"remove\" | \"delete\"` means one or the other.",
+    "`[\"pay\", first, *rest]` needs at least one amount."
+  ],
+  "explanation": "With `if` you would check the type, the length and each position by hand. A pattern does all of it in one line, and it reads like the data."
+}

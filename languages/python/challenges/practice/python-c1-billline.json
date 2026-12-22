@@ -1,0 +1,70 @@
+{
+  "id": "python-c1-billline",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "easy-medium",
+  "concepts": [
+    "f-strings",
+    "format spec",
+    "alignment"
+  ],
+  "title": "Bill Line",
+  "whyMatters": "Reports, logs and receipts are read by people. Lined-up columns make mistakes visible.",
+  "prompt": "Write `line(name, qty, price)` that returns one line of a bill, always 30 characters long for normal names:\n\n- the name on the left in 14 places. If it is longer, use only the first 14 characters\n- the quantity on the right in 4 places\n- `qty * price` on the right in 12 places, with a thousands separator and 2 decimals\n\nExample: `line(\"Tea\", 3, 12.5)` → `\"Tea              3       37.50\"`.",
+  "functionSignature": "def line(name: str, qty: int, price: float) -> str:",
+  "starterCode": "def line(name: str, qty: int, price: float) -> str:\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        "Tea",
+        3,
+        12.5
+      ],
+      "expected": "Tea              3       37.50",
+      "description": "a normal line"
+    },
+    {
+      "input": [
+        "Filter coffee special",
+        10,
+        45
+      ],
+      "expected": "Filter coffee   10      450.00",
+      "description": "a long name is cut"
+    },
+    {
+      "input": [
+        "Wedding order",
+        1200,
+        80
+      ],
+      "expected": "Wedding order 1200   96,000.00",
+      "description": "thousands separator"
+    },
+    {
+      "input": [
+        "",
+        0,
+        5
+      ],
+      "expected": "                 0        0.00",
+      "description": "empty name, zero"
+    },
+    {
+      "input": [
+        "ExactlyFourtee",
+        1,
+        1234567.891
+      ],
+      "expected": "ExactlyFourtee   11,234,567.89",
+      "description": "a very big price"
+    }
+  ],
+  "solutionCode": "def line(name: str, qty: int, price: float) -> str:\n    return f\"{name[:14]:<14}{qty:>4}{qty * price:>12,.2f}\"",
+  "hints": [
+    "After the colon: `<14` is left in 14 places, `>4` is right in 4.",
+    "You can slice inside the braces: `{name[:14]:<14}`.",
+    "Put the pieces together: `>12,.2f`."
+  ],
+  "explanation": "The order in a format spec is always: fill, align, width, comma, decimals, type."
+}

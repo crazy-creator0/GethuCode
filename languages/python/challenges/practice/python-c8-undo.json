@@ -1,0 +1,170 @@
+{
+  "id": "python-c8-undo",
+  "track": "python-pt2",
+  "type": "code",
+  "difficulty": "medium-hard",
+  "concepts": [
+    "context managers",
+    "exceptions",
+    "rollback"
+  ],
+  "title": "Undo on Error",
+  "whyMatters": "Database transactions, temporary settings and test clean-up are all this one idea.",
+  "prompt": "Write a context manager `undo_on_error(stock)` for a dict.\n\n- if the block works, all changes stay\n- if the block raises an error, the **same** dict gets its old content back, and the error goes on to the caller\n\nWrite it as a class, or with `@contextmanager`. `sell(stock, orders)` is ready. Each order is a list of `[item, qty]`.\n\nExample: `sell({\"tea\": 2}, [[[\"tea\", 1], [\"cake\", 1]], [[\"tea\", 2]]])` → `[\"KeyError\", \"ok\", {\"tea\": 0}]`.",
+  "functionSignature": "def sell(stock: dict, orders: list) -> list:",
+  "starterCode": "def undo_on_error(stock):\n    # your code here (a class with __enter__ and __exit__ is fine too)\n    pass\n\n# This part is ready: it sells inside your with block.\ndef sell(stock: dict, orders: list) -> list:\n    out = []\n    for order in orders:\n        try:\n            with undo_on_error(stock):\n                for item, qty in order:\n                    if stock[item] < qty:\n                        raise ValueError(\"not enough\")\n                    stock[item] -= qty\n                    stock[\"last\"] = 0\n            out.append(\"ok\")\n        except (KeyError, ValueError) as error:\n            out.append(type(error).__name__)\n    stock.pop(\"last\", None)\n    return out + [stock]",
+  "testCases": [
+    {
+      "input": [
+        {
+          "tea": 2
+        },
+        [
+          [
+            [
+              "tea",
+              1
+            ],
+            [
+              "cake",
+              1
+            ]
+          ],
+          [
+            [
+              "tea",
+              2
+            ]
+          ]
+        ]
+      ],
+      "expected": [
+        "KeyError",
+        "ok",
+        {
+          "tea": 0
+        }
+      ],
+      "description": "the first tea comes back"
+    },
+    {
+      "input": [
+        {
+          "tea": 2
+        },
+        [
+          [
+            [
+              "tea",
+              1
+            ]
+          ]
+        ]
+      ],
+      "expected": [
+        "ok",
+        {
+          "tea": 1
+        }
+      ],
+      "description": "a good order stays"
+    },
+    {
+      "input": [
+        {
+          "tea": 2
+        },
+        [
+          [],
+          [
+            [
+              "tea",
+              3
+            ]
+          ]
+        ]
+      ],
+      "expected": [
+        "ok",
+        "ValueError",
+        {
+          "tea": 2
+        }
+      ],
+      "description": "an empty order, then too much tea"
+    },
+    {
+      "input": [
+        {
+          "tea": 2,
+          "bun": 5
+        },
+        [
+          [
+            [
+              "bun",
+              5
+            ],
+            [
+              "tea",
+              3
+            ]
+          ],
+          [
+            [
+              "bun",
+              1
+            ],
+            [
+              "tea",
+              1
+            ]
+          ]
+        ]
+      ],
+      "expected": [
+        "ValueError",
+        "ok",
+        {
+          "tea": 1,
+          "bun": 4
+        }
+      ],
+      "description": "not enough tea"
+    },
+    {
+      "input": [
+        {
+          "last": 9,
+          "tea": 1
+        },
+        [
+          [
+            [
+              "tea",
+              1
+            ],
+            [
+              "x",
+              1
+            ]
+          ]
+        ]
+      ],
+      "expected": [
+        "KeyError",
+        {
+          "tea": 1
+        }
+      ],
+      "description": "other values come back too"
+    }
+  ],
+  "solutionCode": "from contextlib import contextmanager\n\n@contextmanager\ndef undo_on_error(stock):\n    before = dict(stock)\n    try:\n        yield stock\n    except BaseException:\n        stock.clear()\n        stock.update(before)\n        raise\n\ndef sell(stock: dict, orders: list) -> list:\n    out = []\n    for order in orders:\n        try:\n            with undo_on_error(stock):\n                for item, qty in order:\n                    if stock[item] < qty:\n                        raise ValueError(\"not enough\")\n                    stock[item] -= qty\n                    stock[\"last\"] = 0\n            out.append(\"ok\")\n        except (KeyError, ValueError) as error:\n            out.append(type(error).__name__)\n    stock.pop(\"last\", None)\n    return out + [stock]",
+  "hints": [
+    "Copy the dict **before** the block: `before = dict(stock)`.",
+    "`stock = before` only moves the name. Use `stock.clear()` and `stock.update(before)`.",
+    "After the clean-up, write `raise` to pass the error on."
+  ],
+  "explanation": "The caller holds the same dict, so you must refill it and not replace it. In a class, `__exit__` gets the error type and must return `False`."
+}

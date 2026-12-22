@@ -710,5 +710,44 @@ export async function verifyProjects(grade) {
     'drops paid fees on reload': code.replace('paid, rows = json.loads(saved)', '_, rows = json.loads(saved)\n            paid = 0'),
     'uses checkout order': code.replace('sorted(active.items())', 'active.items()')
   }));
+  // Exercises of the labs that fill gaps in Core.
+  await verify('practice/python-c5-shared', code => ({
+    'changes the given list': code.replace('return order + [item]', 'order.append(item)\n    return order'),
+    'empty order is replaced': code.replace('if order is None:', 'if not order:').replace('return order + [item]', 'order += [item]\n    return order')
+  }));
+  await verify('practice/python-c5-strict', code => ({
+    'gst by position': code.replace('qty=1, *, gst', 'qty=1, gst'),
+    'price by name': code.replace('price, /, qty', 'price, qty')
+  }));
+  await verify('practice/python-c6-playlist', code => ({
+    'shares the list': code.replace('list(songs)', 'songs'),
+    'slice is a plain list': code.replace('return Playlist(self.songs[i])', 'return self.songs[i]')
+  }));
+  await verify('practice/python-c6-money', code => ({
+    'hash ignores the values': code.replace('hash((self.amount, self.currency))', 'id(self)'),
+    'currency not checked': code.replace('if self.currency != other.currency:', 'if False:')
+  }));
+  await verify('practice/python-c6-guarded', code => ({
+    'zero refused': code.replace('value < 0', 'value <= 0'),
+    'check skipped at the start': code.replace('self.price = price', 'self._price = price')
+  }));
+  await verify('practice/python-c6-mixins', code => ({
+    'skips the other mixins': code.replaceAll('super()', 'Tea()')
+  }));
+  await verify('practice/python-c6-status', code => ({
+    'ready can be cancelled': code.replace('Status.READY: {Status.PAID}', 'Status.READY: {Status.PAID, Status.CANCELLED}')
+  }));
+  await verify('practice/python-c6-registry', code => ({
+    'rules shared by all registries': code.replace('    def __init__(self):\n        self.rules = {}', '    rules = {}'),
+    'function lost': code.replace('            return func\n', '')
+  }));
+  await verify('practice/python-c8-undo', code => ({
+    'error swallowed': code.replace('        raise\n', ''),
+    'only the name moves': code.replace('stock.clear()\n        stock.update(before)', 'stock = before')
+  }));
+  await verify('practice/python-c10-bestseller', code => ({
+    'ties not sorted': code.replace('total DESC, item)', 'total DESC, item DESC)'),
+    'limit is strict': code.replace('total >= 50', 'total > 50')
+  }));
   await verifyCoreExamples(grade);
 }

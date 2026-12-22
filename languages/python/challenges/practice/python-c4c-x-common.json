@@ -1,0 +1,81 @@
+{
+  "id": "python-c4c-x-common",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "hard",
+  "concepts": [
+    "dynamic programming",
+    "strings"
+  ],
+  "title": "Common Letters",
+  "whyMatters": "Git uses this idea to show which lines changed between two versions.",
+  "prompt": "Write `common(a, b)` that returns the **length** of the longest row of letters that appears in both texts in the same order. Other letters may stand between them.\n\nExample: `common(\"kavi\", \"kaapi\")` → 3, because `k`, `a`, `i` appear in both.",
+  "functionSignature": "def common(a: str, b: str) -> int:",
+  "starterCode": "def common(a: str, b: str) -> int:\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        "kavi",
+        "kaapi"
+      ],
+      "expected": 3,
+      "description": "the example"
+    },
+    {
+      "input": [
+        "",
+        "tea"
+      ],
+      "expected": 0,
+      "description": "an empty text"
+    },
+    {
+      "input": [
+        "abc",
+        "xyz"
+      ],
+      "expected": 0,
+      "description": "nothing in common"
+    },
+    {
+      "input": [
+        "abc",
+        "cba"
+      ],
+      "expected": 1,
+      "description": "the order matters"
+    },
+    {
+      "input": [
+        "aaaa",
+        "aa"
+      ],
+      "expected": 2,
+      "description": "repeated letters"
+    },
+    {
+      "input": [
+        "tea",
+        "tea"
+      ],
+      "expected": 3,
+      "description": "the same text"
+    },
+    {
+      "input": [
+        "abcbdababcbdababcbdababcbdab",
+        "bdcababdcababdcababdcaba"
+      ],
+      "expected": 19,
+      "description": "longer texts"
+    }
+  ],
+  "solutionCode": "def common(a: str, b: str) -> int:\n    above = [0] * (len(b) + 1)\n    for x in a:\n        row = [0]\n        for j, y in enumerate(b):\n            row.append(above[j] + 1 if x == y else max(above[j + 1], row[j]))\n        above = row\n    return above[-1]",
+  "hints": [
+    "Make a table: rows for the letters of `a`, columns for the letters of `b`.",
+    "Equal letters: the diagonal cell plus 1. Different: the larger of the cell above and the cell to the left.",
+    "You only need the row above, not the whole table."
+  ],
+  "explanation": "The table has len(a) × len(b) cells and each one needs a single step.",
+  "level": "mastery"
+}

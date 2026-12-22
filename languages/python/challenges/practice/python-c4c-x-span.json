@@ -1,0 +1,100 @@
+{
+  "id": "python-c4c-x-span",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "hard",
+  "concepts": [
+    "monotonic stack",
+    "arrays"
+  ],
+  "title": "Stock Span",
+  "whyMatters": "A classic interview question that turns O(n²) into O(n) with one stack.",
+  "prompt": "For each day, how many days in a row, ending with that day, had a price **not higher** than the price of that day? The day itself counts, so the answer is at least 1.\n\nWrite `span(prices)` that returns the list of answers. Aim for O(n): going back day by day from every day is O(n²), too slow for years of prices.\n\nExample: `span([100, 80, 60, 70, 60, 75, 85])` → `[1, 1, 1, 2, 1, 4, 6]`.",
+  "functionSignature": "def span(prices: list) -> list:",
+  "starterCode": "def span(prices: list) -> list:\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          100,
+          80,
+          60,
+          70,
+          60,
+          75,
+          85
+        ]
+      ],
+      "expected": [
+        1,
+        1,
+        1,
+        2,
+        1,
+        4,
+        6
+      ],
+      "description": "the example"
+    },
+    {
+      "input": [
+        []
+      ],
+      "expected": [],
+      "description": "no days"
+    },
+    {
+      "input": [
+        [
+          5,
+          5,
+          5
+        ]
+      ],
+      "expected": [
+        1,
+        2,
+        3
+      ],
+      "description": "equal prices count"
+    },
+    {
+      "input": [
+        [
+          3,
+          2,
+          1
+        ]
+      ],
+      "expected": [
+        1,
+        1,
+        1
+      ],
+      "description": "falling"
+    },
+    {
+      "input": [
+        [
+          1,
+          2,
+          3
+        ]
+      ],
+      "expected": [
+        1,
+        2,
+        3
+      ],
+      "description": "rising"
+    }
+  ],
+  "solutionCode": "def span(prices: list) -> list:\n    result = []\n    higher = []\n    for day, price in enumerate(prices):\n        while higher and prices[higher[-1]] <= price:\n            higher.pop()\n        result.append(day - higher[-1] if higher else day + 1)\n        higher.append(day)\n    return result",
+  "hints": [
+    "Keep a stack of days whose price is higher than everything after them.",
+    "Pop every day whose price is not higher than today.",
+    "The day left on top is the last higher day. The answer is the distance to it."
+  ],
+  "explanation": "Each day is pushed once and popped at most once, so the total work is O(n).",
+  "level": "mastery"
+}

@@ -1,0 +1,60 @@
+{
+  "id": "python-c1-colour",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "easy-medium",
+  "concepts": [
+    "number bases",
+    "slicing",
+    "f-strings"
+  ],
+  "title": "Hex Colour",
+  "whyMatters": "Every web colour is three numbers written in base 16.",
+  "prompt": "Write `rgb(colour)` for a web colour like `\"#ff8800\"`. Return the red, green and blue parts as text: `\"255,136,0\"`.\n\nEach part is two hex digits. Upper and lower case both work, and the `#` may be missing.\n\nExample: `rgb(\"#ff8800\")` → `\"255,136,0\"`.",
+  "functionSignature": "def rgb(colour: str) -> str:",
+  "starterCode": "def rgb(colour: str) -> str:\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        "#ff8800"
+      ],
+      "expected": "255,136,0",
+      "description": "orange"
+    },
+    {
+      "input": [
+        "#000000"
+      ],
+      "expected": "0,0,0",
+      "description": "black"
+    },
+    {
+      "input": [
+        "FFFFFF"
+      ],
+      "expected": "255,255,255",
+      "description": "no #, upper case"
+    },
+    {
+      "input": [
+        "#0a0B0c"
+      ],
+      "expected": "10,11,12",
+      "description": "mixed case"
+    },
+    {
+      "input": [
+        "102030"
+      ],
+      "expected": "16,32,48",
+      "description": "no #"
+    }
+  ],
+  "solutionCode": "def rgb(colour: str) -> str:\n    colour = colour.removeprefix(\"#\")\n    red = int(colour[0:2], 16)\n    green = int(colour[2:4], 16)\n    blue = int(colour[4:6], 16)\n    return f\"{red},{green},{blue}\"",
+  "hints": [
+    "`int(\"ff\", 16)` reads base 16.",
+    "`removeprefix(\"#\")` does nothing when there is no `#`.",
+    "Slices: `[0:2]`, `[2:4]`, `[4:6]`."
+  ],
+  "explanation": "Two hex digits hold 0 to 255, which is exactly one byte. That is why colours are written this way."
+}
