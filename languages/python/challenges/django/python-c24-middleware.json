@@ -1,0 +1,158 @@
+{
+  "id": "python-c24-middleware",
+  "track": "python-pt3",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "middleware",
+    "callable classes",
+    "closures"
+  ],
+  "title": "Login Middleware",
+  "whyMatters": "Login checks, timing and logging belong in one place, not copied into fifty views.",
+  "prompt": "Write a middleware class `LoginRequired` in the Django style.\n\n- `__init__(self, get_response)` saves the next layer.\n- `__call__(self, request)`: `request` is a dict with `path` and `user`.\n  - When `user` is `None` and the path does not start with `/login/`, do **not** call the next layer. Return `{\"status\": 302, \"to\": \"/login/?next=\" + path}`.\n  - Otherwise call the next layer, set `response[\"user\"]` to the user, and return the response.\n\n`serve` is ready. It returns the responses and the paths that reached the view.\n\nExample: `serve([{\"path\": \"/menu/\", \"user\": None}])` → `[[{\"status\": 302, \"to\": \"/login/?next=/menu/\"}], []]`.",
+  "functionSignature": "def serve(requests: list) -> list:",
+  "starterCode": "class LoginRequired:\n    # your code here\n    pass\n\n# This part is ready: it sends requests through your middleware.\ndef serve(requests: list) -> list:\n    reached = []\n\n    def view(request):\n        reached.append(request[\"path\"])\n        return {\"status\": 200}\n\n    app = LoginRequired(view)\n    return [[app(request) for request in requests], reached]",
+  "testCases": [
+    {
+      "input": [
+        [
+          {
+            "path": "/menu/",
+            "user": null
+          }
+        ]
+      ],
+      "expected": [
+        [
+          {
+            "status": 302,
+            "to": "/login/?next=/menu/"
+          }
+        ],
+        []
+      ],
+      "description": "sent to the login page"
+    },
+    {
+      "input": [
+        [
+          {
+            "path": "/menu/",
+            "user": "kavi"
+          }
+        ]
+      ],
+      "expected": [
+        [
+          {
+            "status": 200,
+            "user": "kavi"
+          }
+        ],
+        [
+          "/menu/"
+        ]
+      ],
+      "description": "logged in"
+    },
+    {
+      "input": [
+        [
+          {
+            "path": "/login/",
+            "user": null
+          }
+        ]
+      ],
+      "expected": [
+        [
+          {
+            "status": 200,
+            "user": null
+          }
+        ],
+        [
+          "/login/"
+        ]
+      ],
+      "description": "the login page is open"
+    },
+    {
+      "input": [
+        [
+          {
+            "path": "/menu/",
+            "user": "kavi"
+          },
+          {
+            "path": "/bill/",
+            "user": null
+          },
+          {
+            "path": "/login/help/",
+            "user": null
+          }
+        ]
+      ],
+      "expected": [
+        [
+          {
+            "status": 200,
+            "user": "kavi"
+          },
+          {
+            "status": 302,
+            "to": "/login/?next=/bill/"
+          },
+          {
+            "status": 200,
+            "user": null
+          }
+        ],
+        [
+          "/menu/",
+          "/login/help/"
+        ]
+      ],
+      "description": "three visitors"
+    },
+    {
+      "input": [
+        [
+          {
+            "path": "/my/login/",
+            "user": null
+          }
+        ]
+      ],
+      "expected": [
+        [
+          {
+            "status": 302,
+            "to": "/login/?next=/my/login/"
+          }
+        ],
+        []
+      ],
+      "description": "login must be at the start"
+    },
+    {
+      "input": [
+        []
+      ],
+      "expected": [
+        [],
+        []
+      ],
+      "description": "no visitors"
+    }
+  ],
+  "solutionCode": "class LoginRequired:\n    def __init__(self, get_response):\n        self.get_response = get_response\n\n    def __call__(self, request):\n        if request[\"user\"] is None and not request[\"path\"].startswith(\"/login/\"):\n            return {\"status\": 302, \"to\": \"/login/?next=\" + request[\"path\"]}\n        response = self.get_response(request)\n        response[\"user\"] = request[\"user\"]\n        return response\n\ndef serve(requests: list) -> list:\n    reached = []\n\n    def view(request):\n        reached.append(request[\"path\"])\n        return {\"status\": 200}\n\n    app = LoginRequired(view)\n    return [[app(request) for request in requests], reached]",
+  "hints": [
+    "`__call__` lets you use an object like a function: `app(request)`.",
+    "Return early for the blocked case. Then the view never runs.",
+    "Code after `self.get_response(request)` runs on the way out."
+  ],
+  "explanation": "A middleware is a function around a function. Lines before `get_response` run on the way in, lines after it run on the way out, and returning early stops the request."
+}

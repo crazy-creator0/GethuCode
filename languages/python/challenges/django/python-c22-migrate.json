@@ -1,0 +1,99 @@
+{
+  "id": "python-c22-migrate",
+  "track": "python-pt3",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "django migrations",
+    "dict comparison"
+  ],
+  "title": "Migration Planner",
+  "whyMatters": "A migration you do not understand can delete a column with real data in it. Read the plan before you apply it.",
+  "prompt": "`makemigrations` compares your model with the last known one. Write `plan(old, new)`, where both map a field name to its type.\n\nReturn a list of steps:\n\n- `\"Add price\"` for a new field\n- `\"Alter price\"` for a field whose type changed\n- `\"Remove price\"` for a field that is gone\n\nOrder: all removes, then all adds, then all alters. Inside each group, sort by field name.\n\nExample: `plan({\"name\": \"char\", \"cost\": \"int\"}, {\"name\": \"text\", \"price\": \"int\"})` → `[\"Remove cost\", \"Add price\", \"Alter name\"]`.",
+  "functionSignature": "def plan(old: dict, new: dict) -> list:",
+  "starterCode": "def plan(old: dict, new: dict) -> list:\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        {
+          "name": "char",
+          "cost": "int"
+        },
+        {
+          "name": "text",
+          "price": "int"
+        }
+      ],
+      "expected": [
+        "Remove cost",
+        "Add price",
+        "Alter name"
+      ],
+      "description": "one of each"
+    },
+    {
+      "input": [
+        {},
+        {
+          "b": "int",
+          "a": "int"
+        }
+      ],
+      "expected": [
+        "Add a",
+        "Add b"
+      ],
+      "description": "a new model"
+    },
+    {
+      "input": [
+        {
+          "a": "int"
+        },
+        {
+          "a": "int"
+        }
+      ],
+      "expected": [],
+      "description": "no change, no migration"
+    },
+    {
+      "input": [
+        {
+          "b": "int",
+          "a": "int"
+        },
+        {}
+      ],
+      "expected": [
+        "Remove a",
+        "Remove b"
+      ],
+      "description": "everything removed"
+    },
+    {
+      "input": [
+        {
+          "a": "int",
+          "b": "int"
+        },
+        {
+          "b": "char",
+          "a": "char"
+        }
+      ],
+      "expected": [
+        "Alter a",
+        "Alter b"
+      ],
+      "description": "two altered fields, sorted"
+    }
+  ],
+  "solutionCode": "def plan(old: dict, new: dict) -> list:\n    removed = [f\"Remove {f}\" for f in sorted(old) if f not in new]\n    added = [f\"Add {f}\" for f in sorted(new) if f not in old]\n    altered = [f\"Alter {f}\" for f in sorted(new) if f in old and old[f] != new[f]]\n    return removed + added + altered",
+  "hints": [
+    "Three groups, three list comprehensions.",
+    "`f not in new` finds removed fields. `f not in old` finds added ones.",
+    "Altered means it is in both dicts, but `old[f] != new[f]`."
+  ],
+  "explanation": "Notice that a renamed field looks like one remove and one add. That is why Django asks \"Did you rename...?\" Answer yes, or the old data is lost."
+}

@@ -1,0 +1,102 @@
+{
+  "id": "python-c24-nplus",
+  "track": "python-pt3",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "django orm",
+    "n+1 queries",
+    "performance"
+  ],
+  "title": "Count the Queries",
+  "whyMatters": "A page that is fast with 5 test rows and dead with 5,000 real rows almost always has this problem.",
+  "prompt": "A page loops over items and shows `item.category.name`. Write `count_queries(items, plan)`. `items` is a list of category ids, one per item. An id can be `None` when the item has no category.\n\n- `\"plain\"`: 1 query for the items, then 1 more for **each** item that has a category (Django asks again even if the id repeats)\n- `\"select_related\"`: 1 query with a JOIN\n- `\"prefetch_related\"`: 1 query for the items, then 1 more for all the needed categories together. If no item has a category, the second query is not made.\n\nExample: `count_queries([1, 1, 2, None], \"plain\")` → 4.",
+  "functionSignature": "def count_queries(items: list, plan: str) -> int:",
+  "starterCode": "def count_queries(items: list, plan: str) -> int:\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          1,
+          1,
+          2,
+          null
+        ],
+        "plain"
+      ],
+      "expected": 4,
+      "description": "one more query for each linked item"
+    },
+    {
+      "input": [
+        [
+          1,
+          1,
+          2,
+          null
+        ],
+        "select_related"
+      ],
+      "expected": 1,
+      "description": "one JOIN"
+    },
+    {
+      "input": [
+        [
+          1,
+          1,
+          2,
+          null
+        ],
+        "prefetch_related"
+      ],
+      "expected": 2,
+      "description": "two queries"
+    },
+    {
+      "input": [
+        [
+          null,
+          null
+        ],
+        "prefetch_related"
+      ],
+      "expected": 1,
+      "description": "nothing to fetch"
+    },
+    {
+      "input": [
+        [],
+        "plain"
+      ],
+      "expected": 1,
+      "description": "no items: still one query"
+    },
+    {
+      "input": [
+        [3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3],
+        "plain"
+      ],
+      "expected": 101,
+      "description": "100 items with the same category"
+    },
+    {
+      "input": [
+        [
+          0,
+          5
+        ],
+        "plain"
+      ],
+      "expected": 3,
+      "description": "id 0 is an id"
+    }
+  ],
+  "solutionCode": "def count_queries(items: list, plan: str) -> int:\n    linked = [c for c in items if c is not None]\n    if plan == \"plain\":\n        return 1 + len(linked)\n    if plan == \"prefetch_related\" and linked:\n        return 2\n    return 1",
+  "hints": [
+    "Count the items whose category is not `None`.",
+    "Repeated ids still cost a query in the plain plan.",
+    "`if c` would skip id 0. Use `c is not None`."
+  ],
+  "explanation": "Plain grows with your data: 100 items cost 101 queries. The other two plans stay at 1 or 2 queries. That is the N+1 problem and its cure."
+}

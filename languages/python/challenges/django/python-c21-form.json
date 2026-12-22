@@ -1,0 +1,153 @@
+{
+  "id": "python-c21-form",
+  "track": "python-pt3",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "django forms",
+    "validation",
+    "cleaned data"
+  ],
+  "title": "Check the Form",
+  "whyMatters": "Everything that comes from a browser is text and can be wrong. Forms are the gate before your database.",
+  "prompt": "Write `clean_item(data)` which works like a Django form for one menu item. `data` holds text values, as sent by a browser. Any field can be missing.\n\n- `name`: remove spaces around it. Empty → error `\"This field is required.\"` Longer than 20 characters → error `\"Too long.\"`\n- `price`: remove spaces around it. Empty → error `\"This field is required.\"` Not made of digits `0` to `9` only → error `\"Enter a whole number.\"` Below 1 → error `\"Must be at least 1.\"`\n\nIf anything is wrong, return `{\"errors\": {...}}` with **every** wrong field. Otherwise return `{\"cleaned\": {\"name\": ..., \"price\": ...}}` with the price as an `int`.\n\nExample: `clean_item({\"name\": \" Tea \", \"price\": \"12\"})` → `{\"cleaned\": {\"name\": \"Tea\", \"price\": 12}}`.",
+  "functionSignature": "def clean_item(data: dict) -> dict:",
+  "starterCode": "def clean_item(data: dict) -> dict:\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        {
+          "name": " Tea ",
+          "price": "12"
+        }
+      ],
+      "expected": {
+        "cleaned": {
+          "name": "Tea",
+          "price": 12
+        }
+      },
+      "description": "a good form"
+    },
+    {
+      "input": [
+        {}
+      ],
+      "expected": {
+        "errors": {
+          "name": "This field is required.",
+          "price": "This field is required."
+        }
+      },
+      "description": "an empty form reports both fields"
+    },
+    {
+      "input": [
+        {
+          "name": "  ",
+          "price": "5"
+        }
+      ],
+      "expected": {
+        "errors": {
+          "name": "This field is required."
+        }
+      },
+      "description": "only spaces"
+    },
+    {
+      "input": [
+        {
+          "name": "Bun",
+          "price": "ten"
+        }
+      ],
+      "expected": {
+        "errors": {
+          "price": "Enter a whole number."
+        }
+      },
+      "description": "price is a word"
+    },
+    {
+      "input": [
+        {
+          "name": "Bun",
+          "price": "0"
+        }
+      ],
+      "expected": {
+        "errors": {
+          "price": "Must be at least 1."
+        }
+      },
+      "description": "price is zero"
+    },
+    {
+      "input": [
+        {
+          "name": "xxxxxxxxxxxxxxxxxxxx",
+          "price": " 7 "
+        }
+      ],
+      "expected": {
+        "cleaned": {
+          "name": "xxxxxxxxxxxxxxxxxxxx",
+          "price": 7
+        }
+      },
+      "description": "exactly 20 characters"
+    },
+    {
+      "input": [
+        {
+          "name": "xxxxxxxxxxxxxxxxxxxxx",
+          "price": "-3"
+        }
+      ],
+      "expected": {
+        "errors": {
+          "name": "Too long.",
+          "price": "Enter a whole number."
+        }
+      },
+      "description": "two different errors"
+    },
+    {
+      "input": [
+        {
+          "name": "Bun",
+          "price": "1"
+        }
+      ],
+      "expected": {
+        "cleaned": {
+          "name": "Bun",
+          "price": 1
+        }
+      },
+      "description": "the lowest price"
+    },
+    {
+      "input": [
+        {
+          "name": "Bun",
+          "price": "²"
+        }
+      ],
+      "expected": {
+        "errors": {
+          "price": "Enter a whole number."
+        }
+      },
+      "description": "a small ² is not a digit from 0 to 9"
+    }
+  ],
+  "solutionCode": "def clean_item(data: dict) -> dict:\n    errors = {}\n    name = data.get(\"name\", \"\").strip()\n    price = data.get(\"price\", \"\").strip()\n    if not name:\n        errors[\"name\"] = \"This field is required.\"\n    elif len(name) > 20:\n        errors[\"name\"] = \"Too long.\"\n    if not price:\n        errors[\"price\"] = \"This field is required.\"\n    elif not (price.isascii() and price.isdigit()):\n        errors[\"price\"] = \"Enter a whole number.\"\n    elif int(price) < 1:\n        errors[\"price\"] = \"Must be at least 1.\"\n    if errors:\n        return {\"errors\": errors}\n    return {\"cleaned\": {\"name\": name, \"price\": int(price)}}",
+  "hints": [
+    "Collect errors in a dict. Do not return at the first problem.",
+    "`data.get(\"name\", \"\").strip()` handles a missing field and extra spaces together.",
+    "Check price in this order: empty, not digits, below 1."
+  ],
+  "explanation": "Showing every error at once saves the user from fixing the form three times. `form.cleaned_data` in Django is the same idea: checked values in the right type."
+}

@@ -1,0 +1,480 @@
+{
+  "id": "python-c23-project",
+  "track": "python-pt3",
+  "type": "code",
+  "difficulty": "hard",
+  "concepts": [
+    "rest",
+    "crud",
+    "status codes",
+    "project"
+  ],
+  "title": "Menu API",
+  "whyMatters": "Create, read, update, delete with the right status codes is the core of most backend jobs.",
+  "prompt": "Chapter project. Write `api(requests)`, a small REST API for menu items. It starts empty and the first id is 1. An id is never used again, even after a delete.\n\nEach request is `[method, path, data]`. Return `[status, body]` for each one.\n\n- `GET /items/` → 200, list of all items in id order\n- `POST /items/` → 201 and the new item\n- `GET /items/<id>/` → 200 and the item\n- `PATCH /items/<id>/` → 200 and the changed item\n- `DELETE /items/<id>/` → 204 and `None`\n\nAn item is `{\"id\": 1, \"name\": \"Tea\", \"price\": 12}`. `name` must be a `str` that is not blank. `price` must be an `int` (not a bool) of at least 1. POST needs both. PATCH checks only what was sent. Ignore other keys. When data is wrong, change nothing and return 400 and the list of wrong field names in the order name, price.\n\nA missing item → 404 and `None`. An address that is not in the list → 404 and `None`. A known address with another method → 405 and `None`. Check the method before you look for the item.\n\nExample: `api([[\"POST\", \"/items/\", {\"name\": \"Tea\", \"price\": 12}]])` → `[[201, {\"id\": 1, \"name\": \"Tea\", \"price\": 12}]]`.",
+  "functionSignature": "def api(requests: list) -> list:",
+  "starterCode": "def api(requests: list) -> list:\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          [
+            "POST",
+            "/items/",
+            {
+              "name": "Tea",
+              "price": 12
+            }
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          201,
+          {
+            "id": 1,
+            "name": "Tea",
+            "price": 12
+          }
+        ]
+      ],
+      "description": "create"
+    },
+    {
+      "input": [
+        [
+          [
+            "GET",
+            "/items/",
+            {}
+          ],
+          [
+            "POST",
+            "/items/",
+            {
+              "name": "Tea",
+              "price": 12
+            }
+          ],
+          [
+            "GET",
+            "/items/",
+            {}
+          ],
+          [
+            "GET",
+            "/items/1/",
+            {}
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          200,
+          []
+        ],
+        [
+          201,
+          {
+            "id": 1,
+            "name": "Tea",
+            "price": 12
+          }
+        ],
+        [
+          200,
+          [
+            {
+              "id": 1,
+              "name": "Tea",
+              "price": 12
+            }
+          ]
+        ],
+        [
+          200,
+          {
+            "id": 1,
+            "name": "Tea",
+            "price": 12
+          }
+        ]
+      ],
+      "description": "the list before and after"
+    },
+    {
+      "input": [
+        [
+          [
+            "POST",
+            "/items/",
+            {
+              "name": "Tea",
+              "price": 12
+            }
+          ],
+          [
+            "PATCH",
+            "/items/1/",
+            {
+              "price": 15,
+              "id": 9
+            }
+          ],
+          [
+            "GET",
+            "/items/1/",
+            {}
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          201,
+          {
+            "id": 1,
+            "name": "Tea",
+            "price": 12
+          }
+        ],
+        [
+          200,
+          {
+            "id": 1,
+            "name": "Tea",
+            "price": 15
+          }
+        ],
+        [
+          200,
+          {
+            "id": 1,
+            "name": "Tea",
+            "price": 15
+          }
+        ]
+      ],
+      "description": "patch keeps the rest"
+    },
+    {
+      "input": [
+        [
+          [
+            "POST",
+            "/items/",
+            {
+              "name": "A",
+              "price": 1
+            }
+          ],
+          [
+            "DELETE",
+            "/items/1/",
+            {}
+          ],
+          [
+            "GET",
+            "/items/1/",
+            {}
+          ],
+          [
+            "POST",
+            "/items/",
+            {
+              "name": "B",
+              "price": 2
+            }
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          201,
+          {
+            "id": 1,
+            "name": "A",
+            "price": 1
+          }
+        ],
+        [
+          204,
+          null
+        ],
+        [
+          404,
+          null
+        ],
+        [
+          201,
+          {
+            "id": 2,
+            "name": "B",
+            "price": 2
+          }
+        ]
+      ],
+      "description": "ids are not used again"
+    },
+    {
+      "input": [
+        [
+          [
+            "POST",
+            "/items/",
+            {}
+          ],
+          [
+            "POST",
+            "/items/",
+            {
+              "name": " ",
+              "price": true
+            }
+          ],
+          [
+            "POST",
+            "/items/",
+            {
+              "name": "A",
+              "price": 0
+            }
+          ],
+          [
+            "GET",
+            "/items/",
+            {}
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          400,
+          [
+            "name",
+            "price"
+          ]
+        ],
+        [
+          400,
+          [
+            "name",
+            "price"
+          ]
+        ],
+        [
+          400,
+          [
+            "price"
+          ]
+        ],
+        [
+          200,
+          []
+        ]
+      ],
+      "description": "bad data saves nothing"
+    },
+    {
+      "input": [
+        [
+          [
+            "POST",
+            "/items/",
+            {
+              "name": "A",
+              "price": 1
+            }
+          ],
+          [
+            "PATCH",
+            "/items/1/",
+            {
+              "name": "B",
+              "price": -1
+            }
+          ],
+          [
+            "GET",
+            "/items/1/",
+            {}
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          201,
+          {
+            "id": 1,
+            "name": "A",
+            "price": 1
+          }
+        ],
+        [
+          400,
+          [
+            "price"
+          ]
+        ],
+        [
+          200,
+          {
+            "id": 1,
+            "name": "A",
+            "price": 1
+          }
+        ]
+      ],
+      "description": "a half-good patch changes nothing"
+    },
+    {
+      "input": [
+        [
+          [
+            "PUT",
+            "/items/",
+            {}
+          ],
+          [
+            "PUT",
+            "/items/5/",
+            {}
+          ],
+          [
+            "GET",
+            "/items/5/",
+            {}
+          ],
+          [
+            "GET",
+            "/items/tea/",
+            {}
+          ],
+          [
+            "GET",
+            "/",
+            {}
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          405,
+          null
+        ],
+        [
+          405,
+          null
+        ],
+        [
+          404,
+          null
+        ],
+        [
+          404,
+          null
+        ],
+        [
+          404,
+          null
+        ]
+      ],
+      "description": "405 and 404"
+    },
+    {
+      "input": [
+        [
+          [
+            "POST",
+            "/items/",
+            {
+              "name": "A",
+              "price": 1,
+              "admin": true
+            }
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          201,
+          {
+            "id": 1,
+            "name": "A",
+            "price": 1
+          }
+        ]
+      ],
+      "description": "extra keys are ignored"
+    },
+    {
+      "input": [
+        [
+          [
+            "POST",
+            "/items/",
+            {
+              "name": "A",
+              "price": 1
+            }
+          ],
+          [
+            "PATCH",
+            "/items/1/",
+            {
+              "name": " "
+            }
+          ],
+          [
+            "GET",
+            "/shop/1/",
+            {}
+          ],
+          [
+            "GET",
+            "/items/1/x",
+            {}
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          201,
+          {
+            "id": 1,
+            "name": "A",
+            "price": 1
+          }
+        ],
+        [
+          400,
+          [
+            "name"
+          ]
+        ],
+        [
+          404,
+          null
+        ],
+        [
+          404,
+          null
+        ]
+      ],
+      "description": "blank patch and nearly right addresses"
+    },
+    {
+      "input": [
+        []
+      ],
+      "expected": [],
+      "description": "no requests"
+    }
+  ],
+  "solutionCode": "def wrong_fields(data, needed):\n    wrong = []\n    name, price = data.get(\"name\"), data.get(\"price\")\n    if (\"name\" in data or \"name\" in needed) and not (isinstance(name, str) and name.strip()):\n        wrong.append(\"name\")\n    if (\"price\" in data or \"price\" in needed) and not (type(price) is int and price >= 1):\n        wrong.append(\"price\")\n    return wrong\n\ndef api(requests: list) -> list:\n    items = {}\n    last_id = 0\n    out = []\n    for method, path, data in requests:\n        parts = path.split(\"/\")\n        sent = {k: data[k] for k in (\"name\", \"price\") if k in data}\n        if path == \"/items/\":\n            if method == \"GET\":\n                out.append([200, [dict(item) for item in items.values()]])\n            elif method == \"POST\":\n                wrong = wrong_fields(data, (\"name\", \"price\"))\n                if wrong:\n                    out.append([400, wrong])\n                    continue\n                last_id += 1\n                items[last_id] = {\"id\": last_id, **sent}\n                out.append([201, dict(items[last_id])])\n            else:\n                out.append([405, None])\n        elif len(parts) == 4 and parts[0] == parts[3] == \"\" and parts[1] == \"items\" and parts[2].isascii() and parts[2].isdigit():\n            item_id = int(parts[2])\n            if method not in (\"GET\", \"PATCH\", \"DELETE\"):\n                out.append([405, None])\n            elif item_id not in items:\n                out.append([404, None])\n            elif method == \"GET\":\n                out.append([200, dict(items[item_id])])\n            elif method == \"DELETE\":\n                del items[item_id]\n                out.append([204, None])\n            else:\n                wrong = wrong_fields(data, ())\n                if wrong:\n                    out.append([400, wrong])\n                else:\n                    items[item_id].update(sent)\n                    out.append([200, dict(items[item_id])])\n        else:\n            out.append([404, None])\n    return out",
+  "hints": [
+    "Keep items in a dict from id to item, and keep `last_id` in its own variable.",
+    "Write one function that returns the wrong fields. POST passes both names as needed, PATCH passes none.",
+    "Check everything first, then change the item. Never change half of it."
+  ],
+  "explanation": "This is what a `ModelViewSet`, a serializer and a router do together in about ten lines. Now you know what those ten lines hide."
+}

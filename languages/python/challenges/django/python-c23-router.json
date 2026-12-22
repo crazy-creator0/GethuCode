@@ -1,0 +1,82 @@
+{
+  "id": "python-c23-router",
+  "track": "python-pt3",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "rest framework",
+    "routers",
+    "viewsets"
+  ],
+  "title": "Router Table",
+  "whyMatters": "Two lines of router code create six routes. Know them by heart and you can test any DRF API.",
+  "prompt": "Write `routes(prefix, actions)` that returns what `router.register(prefix, ViewSet)` creates. `actions` is the list of actions the ViewSet has.\n\n| Action | Method | Address |\n|---|---|---|\n| `list` | GET | `/items/` |\n| `create` | POST | `/items/` |\n| `retrieve` | GET | `/items/{id}/` |\n| `update` | PUT | `/items/{id}/` |\n| `partial_update` | PATCH | `/items/{id}/` |\n| `destroy` | DELETE | `/items/{id}/` |\n\nReturn texts like `\"GET /items/ -> list\"` in the order of the table, only for the actions that exist. Ignore names that are not in the table.\n\nExample: `routes(\"items\", [\"retrieve\", \"list\"])` → `[\"GET /items/ -> list\", \"GET /items/{id}/ -> retrieve\"]`.",
+  "functionSignature": "def routes(prefix: str, actions: list) -> list:",
+  "starterCode": "def routes(prefix: str, actions: list) -> list:\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        "items",
+        [
+          "retrieve",
+          "list"
+        ]
+      ],
+      "expected": [
+        "GET /items/ -> list",
+        "GET /items/{id}/ -> retrieve"
+      ],
+      "description": "a read-only API"
+    },
+    {
+      "input": [
+        "orders",
+        [
+          "destroy",
+          "partial_update",
+          "update",
+          "retrieve",
+          "create",
+          "list"
+        ]
+      ],
+      "expected": [
+        "GET /orders/ -> list",
+        "POST /orders/ -> create",
+        "GET /orders/{id}/ -> retrieve",
+        "PUT /orders/{id}/ -> update",
+        "PATCH /orders/{id}/ -> partial_update",
+        "DELETE /orders/{id}/ -> destroy"
+      ],
+      "description": "a full ModelViewSet"
+    },
+    {
+      "input": [
+        "items",
+        []
+      ],
+      "expected": [],
+      "description": "no actions"
+    },
+    {
+      "input": [
+        "items",
+        [
+          "publish",
+          "create"
+        ]
+      ],
+      "expected": [
+        "POST /items/ -> create"
+      ],
+      "description": "unknown action"
+    }
+  ],
+  "solutionCode": "def routes(prefix: str, actions: list) -> list:\n    table = [(\"list\", \"GET\", \"\"), (\"create\", \"POST\", \"\"), (\"retrieve\", \"GET\", \"{id}/\"), (\"update\", \"PUT\", \"{id}/\"),\n             (\"partial_update\", \"PATCH\", \"{id}/\"), (\"destroy\", \"DELETE\", \"{id}/\")]\n    return [f\"{method} /{prefix}/{rest} -> {action}\" for action, method, rest in table if action in actions]",
+  "hints": [
+    "Put the table in a list of tuples and loop over it.",
+    "Looping over the table, not over `actions`, gives the right order.",
+    "In an f-string, `{{id}}` prints `{id}`. Or keep that part in a normal string."
+  ],
+  "explanation": "`ReadOnlyModelViewSet` has only list and retrieve, so the router creates only two routes. The routes follow the actions."
+}

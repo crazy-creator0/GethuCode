@@ -2655,802 +2655,1504 @@ Prerequisites: Ch 6 (OOP), Ch 10 (SQL & ORM concepts), Ch 12 (FastAPI, for compa
 ## Chapter 21 — Django Fundamentals
 
 **Backend workshop** — Build small view helpers and start a local Django app. [Django view logic](./backend/index.html#21) · [Django library](./backend/index.html#shelf)
-<!-- STATUS: DONE -->
 
-### 21.1 Project & App Structure
-<!-- STATUS: DONE -->
+Concepts in this chapter: project and app, URLs, views, templates, forms, class-based views
 
-#### Lesson
+> [!story]
+> Kavi's tea stall is famous now. People call all day to ask "What is on the menu today?" Kavi wants a website that answers for them. FastAPI gave you a box of parts. Django gives you a house with the kitchen, doors and lights already installed. In this chapter you open the front door: an address goes in, a page comes out.
 
-Django separates a **project** (site-wide config) from **apps** (self-contained features). One project can contain many apps.
+In Chapters 21 to 24 you build one real project, **teashop**, step by step. Blocks marked "Run on your PC" are its files. The other Python blocks run right here and show what Django does inside.
 
-```bash
-pip install django --break-system-packages
-django-admin startproject canvasgallery
-cd canvasgallery
-python manage.py startapp canvases
-```
+### Lab 21.1 — Project & App Structure
 
-This generates:
-
-```
-canvasgallery/
-    manage.py
-    canvasgallery/
-        settings.py      # site-wide config: DB, installed apps, middleware
-        urls.py           # root URL routing
-        wsgi.py / asgi.py # deployment entry points
-    canvases/
-        models.py         # ORM models (like SQLAlchemy models in Ch 10)
-        views.py           # request handlers (like FastAPI route functions)
-        urls.py             # app-specific routes (you create this)
-        admin.py             # register models for the free admin UI
-```
-
-Register the app in `settings.py`:
-
-```python
-# canvasgallery/settings.py
-INSTALLED_APPS = [
-    "django.contrib.admin",
-    "django.contrib.auth",
-    "django.contrib.contenttypes",
-    "canvases",  # your app
-]
-```
-
-#### Exercise 21.1 — Scaffold the Canvas Gallery Project
-
-Create a Django project named `canvasgallery` with one app `canvases`. Register the app in `INSTALLED_APPS`. Run `python manage.py runserver` and confirm the default welcome page loads.
-
-<details>
-<summary>Solution</summary>
+Install Django in a virtual environment (Chapter 20), then create the project.
 
 ```bash
-django-admin startproject canvasgallery
-cd canvasgallery
-python manage.py startapp canvases
-```
-```python
-# canvasgallery/settings.py
-INSTALLED_APPS = [
-    "django.contrib.admin",
-    "django.contrib.auth",
-    "django.contrib.contenttypes",
-    "django.contrib.sessions",
-    "django.contrib.messages",
-    "django.contrib.staticfiles",
-    "canvases",
-]
-```
-```bash
+python -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+pip install django
+django-admin startproject teashop
+cd teashop
+python manage.py startapp menu
 python manage.py runserver
-# visit http://127.0.0.1:8000/
 ```
-</details>
+
+Open `http://127.0.0.1:8000/`. A page with a rocket means that it works.
+
+A **project** is the whole website. An **app** is one part of it, such as menu, orders or accounts. One project has many apps.
+
+| File | Its job | When you open it |
+|---|---|---|
+| `manage.py` | runs every command | you run it, you never edit it |
+| `teashop/settings.py` | database, installed apps, middleware | when you add an app or a package |
+| `teashop/urls.py` | the main list of addresses | when you add an app |
+| `menu/views.py` | functions that answer requests | every day |
+| `menu/models.py` | your tables (Chapter 22) | when the data changes |
+| `menu/admin.py` | the free admin pages (Chapter 22) | once for each model |
+| `menu/migrations/` | history of your tables | you read it, Django writes it |
+
+Django does not look into a folder until you tell it to. Add this line at the end of `settings.py`:
+
+```python local
+# teashop/settings.py (add)
+INSTALLED_APPS += ["menu"]
+```
+
+**What the settings mean.** You will meet these on the first day:
+
+| Setting | Meaning | On a real server |
+|---|---|---|
+| `DEBUG` | show the full error page | must be `False` |
+| `SECRET_KEY` | signs cookies and login sessions | read it from the environment |
+| `ALLOWED_HOSTS` | which domain names may be used | your domain |
+| `INSTALLED_APPS` | which apps are switched on | the same |
+| `DATABASES` | where the data is, SQLite at first | PostgreSQL in most companies |
+
+> [!mistake]
+> - `TemplateDoesNotExist` or `No changes detected` often means that the app is not in `INSTALLED_APPS`.
+> - Do not name a project `django` or `test`. Python then imports your folder instead of the real package.
+> - Two folders have the name `teashop`. The outer one has `manage.py`. Run commands there.
+
+> [!ivlothaan]
+> Project = the shop. App = one counter in it. `settings.py` is the list of counters that are open.
+
+> [!try]
+> Run `python manage.py startapp orders` and look at the files. Which of them are almost empty?
 
 ---
 
-### 21.2 URLs & Views
-<!-- STATUS: DONE -->
+### Lab 21.2 — URLs & Views
 
-#### Lesson
+A request always takes the same road: **address → URL pattern → view → response**.
 
-Django views come in two flavors. **Function-based views (FBVs)** are the direct FastAPI equivalent:
-
-```python local
-# canvases/views.py
-from django.http import JsonResponse
-
-def health_check(request):
-    return JsonResponse({"status": "ok"})
-
-def get_canvas(request, canvas_id):
-    if canvas_id < 1:
-        return JsonResponse({"detail": "Canvas not found"}, status=404)
-    return JsonResponse({"id": canvas_id})
+```text
+Browser asks for /menu/2/
+   ↓
+teashop/urls.py   "" → look in menu.urls
+   ↓
+menu/urls.py      "menu/<int:item_id>/" → item_detail
+   ↓
+menu/views.py     item_detail(request, item_id=2)
+   ↓
+Response          200 with the item, or 404
 ```
 
-**Class-based views (CBVs)** group related HTTP methods into one class — useful once a resource needs GET, POST, PUT, DELETE all handled together:
+A **view** is a function that takes a `request` and returns a response.
 
 ```python local
+# menu/views.py
+from django.http import Http404, HttpResponse, JsonResponse
+
+ITEMS = {1: {"name": "Tea", "price": 12}, 2: {"name": "Bun", "price": 20}}
+
+def home(request):
+    return HttpResponse("Welcome to Kavi's tea stall")
+
+def item_list(request):
+    limit = request.GET.get("max", "")
+    items = list(ITEMS.values())
+    if limit.isdigit():
+        items = [item for item in items if item["price"] <= int(limit)]
+    return JsonResponse({"items": items})
+
+def item_detail(request, item_id):
+    if item_id not in ITEMS:
+        raise Http404("No such item")
+    return JsonResponse(ITEMS[item_id])
+```
+
+Each app has its own address list. You create this file:
+
+```python local
+# menu/urls.py
+from django.urls import path
+from . import views
+
+urlpatterns = [
+    path("", views.home, name="home"),
+    path("menu/", views.item_list, name="item_list"),
+    path("menu/<int:item_id>/", views.item_detail, name="item_detail"),
+]
+```
+
+The project includes that list:
+
+```python local
+# teashop/urls.py
+from django.contrib import admin
+from django.urls import include, path
+
+urlpatterns = [
+    path("admin/", admin.site.urls),
+    path("", include("menu.urls")),
+]
+```
+
+Now try `/menu/`, `/menu/?max=15`, `/menu/2/` and `/menu/9/`.
+
+**What happens inside?** Django goes through the patterns from top to bottom and calls the first view that fits. Here is a small version that you can run:
+
+```python
+def home():
+    return "Welcome"
+
+def item_detail(item_id):
+    return f"Item number {item_id}"
+
+patterns = [("", home), ("menu/<int>/", item_detail)]
+
+def handle(path):
+    for pattern, view in patterns:
+        want, got = pattern.split("/"), path.split("/")
+        if len(want) != len(got):
+            continue
+        args = []
+        for p, piece in zip(want, got):
+            if p == "<int>" and piece.isdigit():
+                args.append(int(piece))
+            elif p != piece:
+                break
+        else:
+            return view(*args)
+    return "404 Not Found"
+
+print(handle(""))
+print(handle("menu/7/"))
+print(handle("menu/tea/"))
+```
+
+| What you need | Where it is |
+|---|---|
+| Part of the address, `/menu/2/` | view argument `item_id` |
+| Text after `?`, `/menu/?max=15` | `request.GET.get("max")` |
+| Form data | `request.POST.get("name")` |
+| JSON body | `json.loads(request.body)` |
+| GET or POST? | `request.method` |
+| Who is logged in? | `request.user` |
+
+| You return | The browser gets |
+|---|---|
+| `HttpResponse("text")` | 200 with text |
+| `JsonResponse({...})` | 200 with JSON |
+| `render(request, "x.html", {...})` | 200 with a page |
+| `redirect("item_list")` | 302, go to another page |
+| `raise Http404("...")` | 404 |
+
+> [!mistake]
+> - A view that returns nothing gives `didn't return an HttpResponse object. It returned None instead`. Look for an `if` branch without `return`.
+> - `path("/menu/", ...)` never matches. Leave out the first slash.
+> - `request.GET["max"]` crashes when `max` is missing. Use `.get()`.
+
+> [!tip] Use names, not addresses
+> `redirect("item_list")` uses the `name=` from `urls.py`. If the address changes later, your code still works.
+
+> [!ivlothaan]
+> `urls.py` answers "who handles this address?". The view answers "what do we send back?".
+
+> [!try]
+> Add the address `/menu/cheapest/`. Does it matter if you put it before or after `menu/<int:item_id>/`? Why not?
+
+**→ Challenge: Path Converter**
+
+**→ Challenge: Follow the Include**
+
+---
+
+### Lab 21.3 — Templates
+
+Text and JSON are for programs. People need pages. A **template** is an HTML file with empty places that Django fills in.
+
+Write the shared part of all pages once:
+
+```django
+<!-- menu/templates/menu/base.html -->
+<!doctype html>
+<title>{% block title %}Kavi's tea stall{% endblock %}</title>
+<nav><a href="{% url 'item_list' %}">Menu</a></nav>
+{% block content %}{% endblock %}
+```
+
+Each page fills the blocks:
+
+```django
+<!-- menu/templates/menu/item_list.html -->
+{% extends "menu/base.html" %}
+{% block content %}
+<h1>Menu ({{ items|length }})</h1>
+<ul>
+  {% for item in items %}
+    <li>{{ item.name|title }}: ₹{{ item.price }}{% if item.price < 15 %} (cheap){% endif %}</li>
+  {% empty %}
+    <li>Nothing today. Come back tomorrow.</li>
+  {% endfor %}
+</ul>
+{% endblock %}
+```
+
+The view gives the data to the template:
+
+```python local
+# menu/views.py
+from django.http import Http404, JsonResponse
+from django.shortcuts import redirect, render
+
+ITEMS = {1: {"name": "Tea", "price": 12}, 2: {"name": "Bun", "price": 20}}
+
+def home(request):
+    return redirect("item_list")
+
+def item_list(request):
+    return render(request, "menu/item_list.html", {"items": list(ITEMS.values())})
+
+def item_detail(request, item_id):
+    if item_id not in ITEMS:
+        raise Http404("No such item")
+    return JsonResponse(ITEMS[item_id])
+```
+
+| You write | It does |
+|---|---|
+| `{{ item.name }}` | prints a value: a dict key, an attribute or a method without arguments |
+| `{% if %}` `{% for %}` `{% empty %}` | logic |
+| `{% url 'item_detail' 2 %}` | builds an address from its name |
+| `{% extends %}` and `{% block %}` | shares one layout |
+| `{# note #}` | a comment that visitors never see |
+
+**Filters** change a value on its way out: `{{ name|title }}`, `{{ price|default:"free" }}`, `{{ items|length }}`, `{{ day|date:"d M Y" }}`.
+
+**Escaping: the safety belt.** What if a customer types a script as their name? Django changes `<` to `&lt;` in every `{{ }}`. The browser then shows the text and does not run it. Watch the difference:
+
+```python
+import html
+
+name = "<script>steal()</script>"
+print("Without escaping:", f"<p>Hi {name}</p>")
+print("Django sends:    ", f"<p>Hi {html.escape(name)}</p>")
+```
+
+> [!mistake]
+> - `{{ name|safe }}` switches the safety belt off. Never use it on text that a user typed.
+> - Django shows **nothing** for a wrong variable name. If a value is missing on the page, check the spelling in the view first.
+> - The folder is `menu/templates/menu/`, with `menu` twice. Without it, two apps with a `list.html` get mixed up.
+> - `{% if item.price<15 %}` is an error. Put spaces around the operator.
+
+> [!ivlothaan]
+> `{{ }}` prints. `{% %}` decides and repeats. The view brings the data, the template only shows it.
+
+> [!try]
+> Show the item number before each name. Inside a `{% for %}` loop, Django gives you `{{ forloop.counter }}`.
+
+**→ Challenge: Fill the Template**
+
+---
+
+### Lab 21.4 — Forms: Data From Strangers
+
+Everything a browser sends is text, and all of it can be wrong or dangerous. A **form** class checks it in one place.
+
+```python local
+# menu/forms.py
+from django import forms
+
+class ItemForm(forms.Form):
+    name = forms.CharField(max_length=20)
+    price = forms.IntegerField(min_value=1)
+
+    def clean_name(self):
+        name = self.cleaned_data["name"]
+        if name.lower() == "water":
+            raise forms.ValidationError("Water is free. Do not sell it.")
+        return name
+```
+
+One view does both jobs: it shows the empty form and it handles the sent one.
+
+```python local
+# menu/views.py (add)
+from .forms import ItemForm
+
+def item_new(request):
+    form = ItemForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        ITEMS[max(ITEMS) + 1] = form.cleaned_data
+        return redirect("item_list")
+    return render(request, "menu/item_new.html", {"form": form})
+```
+
+```django
+<!-- menu/templates/menu/item_new.html -->
+{% extends "menu/base.html" %}
+{% block content %}
+<form method="post">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button>Add to the menu</button>
+</form>
+{% endblock %}
+```
+
+```python local
+# menu/urls.py (add)
+urlpatterns += [path("menu/new/", views.item_new, name="item_new")]
+```
+
+Follow one request through `item_new`:
+
+| The visitor | `is_valid()` | The answer |
+|---|---|---|
+| opens the page (GET) | not asked | the empty form |
+| sends `name=Vada`, `price=ten` | `False` | the same page, their text kept, with a message beside `price` |
+| sends `name=Vada`, `price=10` | `True` | 302 redirect to the menu |
+
+**Why redirect after a good POST?** If you answer with a page, a refresh sends the form again and Kavi gets two Vadas. After a redirect, a refresh only loads the menu again.
+
+**What is `{% csrf_token %}`?** Another website could hide a form that posts to **your** site while you are logged in. Django puts a secret value in your forms and refuses a POST without it. Forget the tag and you get `403 Forbidden: CSRF verification failed`.
+
+```python
+import secrets
+
+session_secret = secrets.token_hex(8)
+
+def receive(form):
+    if not secrets.compare_digest(form.get("csrf", ""), session_secret):
+        return "403 Forbidden"
+    return "Saved " + form["name"]
+
+print(receive({"name": "Vada", "csrf": session_secret}))
+print(receive({"name": "Vada"}))
+```
+
+> [!mistake]
+> - Reading `request.POST["price"]` and trusting it. It is text and nobody checked it. Use `form.cleaned_data["price"]`, which is a checked `int`.
+> - Changing data in a GET view. Search engines and browsers open GET links on their own. Use POST for every change.
+> - Checking only in JavaScript. Anyone can send a request without your page.
+
+> [!ivlothaan]
+> `is_valid()` is the guard at the gate. `cleaned_data` is what the guard let in.
+
+> [!try]
+> Add `available = forms.BooleanField(required=False)`. What happens without `required=False` when the box is not ticked?
+
+**→ Challenge: Check the Form**
+
+---
+
+### Lab 21.5 — Class-Based Views
+
+When one address handles GET, POST and DELETE, a function fills up with `if request.method == ...`. A **class-based view** gives each method its own function.
+
+```python local
+# menu/views.py (add)
 from django.views import View
 
-class CanvasDetailView(View):
-    def get(self, request, canvas_id):
-        return JsonResponse({"id": canvas_id})
+class ItemApi(View):
+    def get(self, request, item_id):
+        if item_id not in ITEMS:
+            return JsonResponse({"error": "No such item"}, status=404)
+        return JsonResponse(ITEMS[item_id])
 
-    def delete(self, request, canvas_id):
-        return JsonResponse({"deleted": canvas_id})
-```
-
-Wire up URLs in two layers — app-level, then included from the project root:
-
-```python local
-# canvases/urls.py
-from django.urls import path
-from . import views
-
-urlpatterns = [
-    path("health/", views.health_check),
-    path("canvases/<int:canvas_id>/", views.get_canvas),
-]
+    def delete(self, request, item_id):
+        ITEMS.pop(item_id, None)
+        return JsonResponse({}, status=204)
 ```
 
 ```python local
-# canvasgallery/urls.py
-from django.urls import path, include
-
-urlpatterns = [
-    path("", include("canvases.urls")),
-]
+# menu/urls.py (add)
+urlpatterns += [path("api/menu/<int:item_id>/", views.ItemApi.as_view(), name="item_api")]
 ```
 
-Compare to FastAPI's `@app.get("/canvases/{canvas_id}")`: Django's `<int:canvas_id>` in the path converter does the same type conversion job as FastAPI's type hint.
+Inside, Django reads the method name and looks for a function with that name. That is all:
 
-#### Exercise 21.2 — Health & Canvas Routes
+```python
+class ItemApi:
+    def get(self, item_id):
+        return f"show {item_id}"
 
-Build `health_check` (returns `{"status": "ok"}`) and `get_canvas` (returns `{"id": canvas_id}`, 404 if `< 1`) as FBVs, wired through `canvases/urls.py` included into the project root.
+    def delete(self, item_id):
+        return f"remove {item_id}"
 
-<details>
-<summary>Solution</summary>
+def dispatch(view, method, *args):
+    handler = getattr(view, method.lower(), None)
+    return handler(*args) if handler else "405 Method Not Allowed"
 
-```python local
-# canvases/views.py
-from django.http import JsonResponse
-
-def health_check(request):
-    return JsonResponse({"status": "ok"})
-
-def get_canvas(request, canvas_id):
-    if canvas_id < 1:
-        return JsonResponse({"detail": "Canvas not found"}, status=404)
-    return JsonResponse({"id": canvas_id})
+print(dispatch(ItemApi(), "GET", 2))
+print(dispatch(ItemApi(), "DELETE", 2))
+print(dispatch(ItemApi(), "PUT", 2))
 ```
-```python local
-# canvases/urls.py
-from django.urls import path
-from . import views
 
-urlpatterns = [
-    path("health/", views.health_check),
-    path("canvases/<int:canvas_id>/", views.get_canvas),
-]
-```
-```python local
-# canvasgallery/urls.py
-from django.urls import path, include
-urlpatterns = [path("", include("canvases.urls"))]
-```
-</details>
+| Choose | When |
+|---|---|
+| Function view | one job, a form, something unusual |
+| `View` class | several methods on one address |
+| `ListView`, `DetailView`, `CreateView` | standard pages for a model (Chapter 22) |
+
+> [!mistake]
+> - `path("x/", ItemApi)` fails. Write `ItemApi.as_view()` with the brackets.
+> - Keeping data on `self` for the next request does not work. Django makes a new object for every request.
+
+> [!ivlothaan]
+> A class-based view is a class whose method names are HTTP method names.
+
+**→ Challenge: Class-Based View**
 
 ---
 
-### 21.3 Templates
-<!-- STATUS: DONE -->
+### Lab 21.6 — When It Breaks
 
-#### Lesson
+Django's yellow error page looks scary, but the answer is in its first two lines. Read them before you search the web.
 
-Django's template engine renders server-side HTML — no separate frontend build step needed for simple apps.
+| You see | Usual reason | Look here |
+|---|---|---|
+| 404 with a list of patterns | the address fits none of them | `urls.py`, the last slash |
+| 403 CSRF verification failed | no `{% csrf_token %}` in the form | the template |
+| 405 Method Not Allowed | the class has no such method | the view class |
+| `NoReverseMatch` | wrong `name` or missing argument in `{% url %}` | template and `urls.py` |
+| `TemplateDoesNotExist` | wrong folder, or the app is not installed | `settings.py` |
+| `ModuleNotFoundError` | virtual environment is off, or a spelling mistake | the terminal |
+| 500 and no details | `DEBUG = False` hides them | the server log |
 
-```python local
-# canvases/views.py
-from django.shortcuts import render
+`python manage.py check` finds many mistakes without starting the server.
 
-def gallery_page(request):
-    canvases = [{"title": "Sunset", "style": "abstract"}, {"title": "Ocean", "style": "realism"}]
-    return render(request, "canvases/gallery.html", {"canvases": canvases})
-```
+Now build the whole road yourself: address, method, form, answer.
 
-```html
-<!-- canvases/templates/canvases/gallery.html -->
-<h1>Canvas Gallery</h1>
-<ul>
-  {% for canvas in canvases %}
-    <li>{{ canvas.title }} — {{ canvas.style }}</li>
-  {% endfor %}
-</ul>
-```
-
-`{% %}` tags handle logic (loops, conditionals); `{{ }}` interpolates values. Templates auto-escape HTML by default — a key XSS defense (Ch 14) you get for free.
-
-#### Exercise 21.3 — Django Canvas Skeleton
-
-Add a `gallery_page` view rendering a hard-coded list of 3 canvases in a template, looping with `{% for %}` and showing "No canvases yet" if the list is empty (`{% empty %}`).
-
-<details>
-<summary>Solution</summary>
-
-```python
-def gallery_page(request):
-    canvases = [
-        {"title": "Sunset", "style": "abstract"},
-        {"title": "Ocean", "style": "realism"},
-        {"title": "Forest", "style": "impressionist"},
-    ]
-    return render(request, "canvases/gallery.html", {"canvases": canvases})
-```
-```html
-<h1>Canvas Gallery</h1>
-<ul>
-  {% for canvas in canvases %}
-    <li>{{ canvas.title }} — {{ canvas.style }}</li>
-  {% empty %}
-    <li>No canvases yet.</li>
-  {% endfor %}
-</ul>
-```
-</details>
-
-#### Challenges — Ch 21
-<!-- STATUS: DONE -->
-- [x] Project Scaffold — 21.1
-- [x] URL Router — 21.2
-- [x] Template Renderer — 21.3
-- [x] Django Canvas Skeleton — 21.3
+**→ Challenge: Kavi's Mini Django**
 
 ---
 
 ## Chapter 22 — Django Models & the ORM vs SQLAlchemy
 
 **Backend workshop** — Predict the result of each query and create a real model. [Model queries](./backend/index.html#22) · [Django library](./backend/index.html#shelf)
-<!-- STATUS: DONE -->
 
-### 22.1 Models & Migrations
-<!-- STATUS: DONE -->
+Concepts in this chapter: models, migrations, QuerySets, lookups, relationships, aggregation, admin
 
-#### Lesson
+> [!story]
+> Kavi adds Vada to the website, restarts the computer, and Vada is gone. The menu lived in a Python dict, and a dict dies with the program. Kavi needs a notebook that never forgets. In Django you describe the notebook as a class, and Django writes the SQL.
 
-Django models are declarative, like SQLAlchemy models from Ch 10 — but migrations are generated automatically from model changes, no separate Alembic step needed.
+### Lab 22.1 — Models & Migrations
+
+A **model** is a class for one table. Each attribute is a column. Each object is a row.
 
 ```python local
-# canvases/models.py
+# menu/models.py
 from django.db import models
 
-class Canvas(models.Model):
-    title = models.CharField(max_length=80)
-    width = models.PositiveIntegerField()
-    height = models.PositiveIntegerField()
-    style = models.CharField(max_length=40, default="abstract")
-    created_at = models.DateTimeField(auto_now_add=True)
+class Category(models.Model):
+    name = models.CharField(max_length=40, unique=True)
 
     def __str__(self):
-        return self.title
-```
+        return self.name
 
-```bash
-python manage.py makemigrations   # generates the migration file from model diff
-python manage.py migrate          # applies it to the database
-```
-
-**vs. SQLAlchemy (Ch 10):** SQLAlchemy separates model definition from migration generation (Alembic autogenerate diffs against the DB). Django bakes both into one workflow — faster to iterate, less explicit about what SQL actually runs. Trade-off: SQLAlchemy gives finer control over complex schema changes; Django's migrations are simpler for the 90% case.
-
-#### Exercise 22.1 — Canvas Model & Migration
-
-Define a `Canvas` model matching the fields above. Run `makemigrations` and `migrate`. Confirm the table exists via `python manage.py dbshell` or `python manage.py shell` + `Canvas.objects.create(...)`.
-
-<details>
-<summary>Solution</summary>
-
-```python local
-from django.db import models
-
-class Canvas(models.Model):
-    title = models.CharField(max_length=80)
-    width = models.PositiveIntegerField()
-    height = models.PositiveIntegerField()
-    style = models.CharField(max_length=40, default="abstract")
+class Item(models.Model):
+    name = models.CharField(max_length=20)
+    price = models.PositiveIntegerField()
+    category = models.ForeignKey(Category, on_delete=models.PROTECT, related_name="items")
+    available = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["name"]
+        constraints = [models.CheckConstraint(condition=models.Q(price__gte=1), name="price_at_least_1")]
+
+    def __str__(self):
+        return f"{self.name} (₹{self.price})"
 ```
+
+| Field | Use it for |
+|---|---|
+| `CharField(max_length=…)` | short text |
+| `TextField()` | long text |
+| `IntegerField`, `PositiveIntegerField` | whole numbers |
+| `DecimalField(max_digits=8, decimal_places=2)` | money with paise, never `FloatField` |
+| `BooleanField(default=…)` | yes or no |
+| `DateTimeField(auto_now_add=True)` | the time it was created |
+| `ForeignKey(Category, …)` | a link to one row of another table |
+| `ManyToManyField(Tag)` | links to many rows |
+
+**Two steps to change the database.** First Django writes a plan. Then it carries out the plan.
+
 ```bash
-python manage.py makemigrations canvases
-python manage.py migrate
-python manage.py shell
->>> from canvases.models import Canvas
->>> Canvas.objects.create(title="Sunset", width=200, height=100)
+python manage.py makemigrations   # compare the models with the last plan, write a new plan
+python manage.py sqlmigrate menu 0001   # show the SQL, changes nothing
+python manage.py migrate          # run the plans that have not run yet
 ```
-</details>
+
+A migration is a Python file. Commit it to Git, because your team and the server need the same plan. The comparison is simple:
+
+```python
+old = {"name": "char", "cost": "int"}
+new = {"name": "char", "price": "int", "available": "bool"}
+
+for field in old:
+    if field not in new:
+        print("Remove", field)
+for field in new:
+    if field not in old:
+        print("Add", field)
+```
+
+Look at `cost` and `price`. Maybe Kavi only renamed the field, but the comparison sees one removed and one added. Django asks "Was item.cost renamed to item.price?" Read that question. The wrong answer deletes the old prices.
+
+**null and blank.** They sound the same and are not:
+
+| Option | Who checks it | Meaning |
+|---|---|---|
+| `null=True` | the database | the column can be `NULL` |
+| `blank=True` | forms and admin | the user can leave it empty |
+
+For text use `blank=True` only. For numbers, dates and links use both.
+
+> [!mistake]
+> - `no such table: menu_item` means that you did not run `migrate`.
+> - A new field on a table with rows needs a `default` or `null=True`. What else could Django put in the old rows?
+> - Never edit a migration that already ran on the server. Make a new one.
+> - `Item(price=-5).save()` does not run the form checks. Rules that must always be true belong in the database, as `constraints`.
+
+> [!ivlothaan]
+> Class = table. Attribute = column. Object = row. `makemigrations` writes the plan, `migrate` does the work.
+
+**→ Challenge: Migration Planner**
 
 ---
 
-### 22.2 QuerySets & Relationships
-<!-- STATUS: DONE -->
+### Lab 22.2 — QuerySets & Relationships
 
-#### Lesson
-
-QuerySets are Django's ORM query builder — lazy, chainable, close cousin of SQLAlchemy's `select()`:
+`Item.objects` is the door to the table. Run `python manage.py shell` and paste these lines.
 
 ```python local
-Canvas.objects.all()
-Canvas.objects.filter(style="abstract")
-Canvas.objects.filter(width__gt=100).order_by("-created_at")
-Canvas.objects.get(id=1)          # raises DoesNotExist if missing
-Canvas.objects.filter(style="abstract").count()
+# try_queries.py
+from menu.models import Category, Item
+
+drinks = Category.objects.create(name="Drinks")
+snacks = Category.objects.create(name="Snacks")
+tea = Item.objects.create(name="Tea", price=12, category=drinks)
+Item.objects.create(name="Coffee", price=18, category=drinks)
+Item.objects.create(name="Bun", price=20, category=snacks, available=False)
+
+print(Item.objects.count())                          # 3
+print(Item.objects.get(name="Tea").price)            # 12
+print(Item.objects.filter(price__gte=15))            # Bun, Coffee
+print(Item.objects.exclude(available=False).order_by("-price").first())   # Coffee
+
+tea.price = 14
+tea.save()                                           # change one row
+Item.objects.filter(category=drinks).update(available=True)   # change many rows, one query
+Item.objects.filter(name="Old").delete()             # delete many rows
 ```
 
-Relationships mirror SQL foreign keys:
+| You want | Write | SQL |
+|---|---|---|
+| all rows | `.all()` | `SELECT …` |
+| rows that match | `.filter(price=12)` | `WHERE price = 12` |
+| at least, more, at most, less | `price__gte` `__gt` `__lte` `__lt` | `>=` `>` `<=` `<` |
+| contains, any case | `name__icontains="te"` | `LIKE '%te%'` |
+| one of | `name__in=["Tea", "Bun"]` | `IN (…)` |
+| empty | `category__isnull=True` | `IS NULL` |
+| through a link | `category__name="Drinks"` | `JOIN` |
+| sort, highest first | `.order_by("-price")` | `ORDER BY price DESC` |
+| first 5 | `[:5]` | `LIMIT 5` |
+
+**`get` or `filter`?** `get` returns **one object** and raises an error if there is none (`Item.DoesNotExist`) or more than one (`MultipleObjectsReturned`). `filter` always returns a QuerySet, maybe an empty one. In a view, `get_object_or_404(Item, id=item_id)` turns "none" into a clean 404.
+
+**OR and column maths.** Use `Q` for "or" and `F` for "the value in this row":
 
 ```python local
-class Artist(models.Model):
-    name = models.CharField(max_length=80)
+# try_queries.py (add)
+from django.db.models import F, Q
 
-class Canvas(models.Model):
-    title = models.CharField(max_length=80)
-    artist = models.ForeignKey(Artist, on_delete=models.CASCADE, related_name="canvases")
+cheap_or_snack = Item.objects.filter(Q(price__lt=15) | Q(category__name="Snacks"))
+Item.objects.update(price=F("price") + 1)   # the database adds 1, so two users cannot overwrite each other
+print(cheap_or_snack.count())
 ```
+
+**QuerySets are lazy.** Writing a query does not run it. It runs when you need the data: in a loop, `list()`, `len()`, `print()`, `.count()` or `.first()`.
+
+```python
+class QuerySet:
+    def __init__(self, rows, checks=()):
+        self.rows, self.checks = rows, checks
+
+    def filter(self, check):
+        print("  (no query yet)")
+        return QuerySet(self.rows, self.checks + (check,))
+
+    def __iter__(self):
+        print("  SELECT runs now!")
+        return iter([r for r in self.rows if all(c(r) for c in self.checks)])
+
+prices = QuerySet([12, 18, 20, 45])
+big = prices.filter(lambda p: p > 15)
+small_big = big.filter(lambda p: p < 40)
+print("asking for the data:")
+print(list(small_big))
+```
+
+**Follow the link in both directions.** `item.category` goes from child to parent. `category.items` goes back, thanks to `related_name="items"`.
 
 ```python local
-artist = Artist.objects.get(name="Alice")
-artist.canvases.all()          # reverse relation via related_name
-Canvas.objects.select_related("artist")   # avoids N+1 (see Ch 24.2)
+# try_queries.py (add)
+print(tea.category.name)                                   # Drinks
+print([item.name for item in drinks.items.all()])          # Coffee, Tea
+print(Item.objects.filter(category__name="Drinks").count())
 ```
 
-#### Exercise 22.2 — Artist/Canvas Relationship
+**What if the parent is deleted?** You must choose with `on_delete`:
 
-Add an `Artist` model with `name`. Add a `ForeignKey` from `Canvas` to `Artist`. Write a QuerySet that returns all canvases by artists named "Alice", ordered by newest first.
+| Rule | Meaning | Good for |
+|---|---|---|
+| `CASCADE` | delete the children too | lines of an order |
+| `PROTECT` | refuse to delete | things with history, such as our menu |
+| `SET_NULL` | keep the child, clear the link | extra information (needs `null=True`) |
 
-<details>
-<summary>Solution</summary>
+> [!mistake]
+> - `Item.objects.get(price=12)` crashes on the day when two items cost 12. Use `get` only with unique values.
+> - `item.category.name` in a loop runs one query per item. Chapter 24 fixes this.
+> - `if Item.objects.filter(…):` loads every row just to say yes. Use `.exists()`.
+> - A QuerySet is not changed by `.filter()`. Save the new one: `items = items.filter(…)`.
 
-```python local
-class Artist(models.Model):
-    name = models.CharField(max_length=80)
+> [!ivlothaan]
+> `filter` for many, `get` for one, two underscores for "how to compare" and "follow the link". Nothing runs until you look.
 
-class Canvas(models.Model):
-    title = models.CharField(max_length=80)
-    width = models.PositiveIntegerField()
-    height = models.PositiveIntegerField()
-    artist = models.ForeignKey(Artist, on_delete=models.CASCADE, related_name="canvases")
-    created_at = models.DateTimeField(auto_now_add=True)
-```
-```python local
-Canvas.objects.filter(artist__name="Alice").order_by("-created_at")
-```
-</details>
+> [!try]
+> Write one line: the names of the two cheapest available drinks. Then print `.query` of that QuerySet to see its SQL.
+
+**→ Challenge: Double Underscore Lookups**
+
+**→ Challenge: Lazy QuerySet**
+
+**→ Challenge: On Delete**
 
 ---
 
-### 22.3 Django Admin
-<!-- STATUS: DONE -->
+### Lab 22.3 — Django Admin
 
-#### Lesson
-
-Register a model and get a full CRUD UI for free — no view, template, or serializer code:
+Kavi wants to change prices without asking you. Register the models and Django builds the pages.
 
 ```python local
-# canvases/admin.py
+# menu/admin.py
 from django.contrib import admin
-from .models import Canvas, Artist
+from .models import Category, Item
 
-@admin.register(Canvas)
-class CanvasAdmin(admin.ModelAdmin):
-    list_display = ("title", "artist", "style", "created_at")
-    list_filter = ("style",)
-    search_fields = ("title",)
+@admin.register(Item)
+class ItemAdmin(admin.ModelAdmin):
+    list_display = ["name", "price", "category", "available"]
+    list_editable = ["price", "available"]
+    list_filter = ["category", "available"]
+    search_fields = ["name"]
+    list_select_related = ["category"]
 
-admin.site.register(Artist)
+admin.site.register(Category)
 ```
 
 ```bash
 python manage.py createsuperuser
 python manage.py runserver
-# visit /admin/
 ```
 
-This is one of Django's biggest wins over FastAPI: internal tools and quick data fixes need zero custom code.
+Open `/admin/` and log in. You have a list, search, filters, edit pages and a history of changes, without one line of HTML.
 
-#### Exercise 22.3 — Admin Console for Canvas Gallery
+> [!mistake]
+> - The admin is for your own team. It is not a page for customers.
+> - `PermissionDenied` for a colleague means that their user needs `is_staff` and permissions, not a superuser account.
+> - On a real server, use strong passwords and HTTPS. Everybody knows the address `/admin/`.
 
-Register `Canvas` and `Artist` in admin. Customize `CanvasAdmin` with `list_display` showing title, artist, style; add `list_filter` on style and `search_fields` on title. Create a superuser and confirm you can create/edit canvases through `/admin/`.
+> [!ivlothaan]
+> `list_display` picks the columns, `list_filter` adds the side menu, `search_fields` adds the search box.
 
-<details>
-<summary>Solution</summary>
+---
+
+### Lab 22.4 — Count, Group and Use It in Your Pages
+
+Let the database do the maths. It reads a million rows faster than Python can load them.
 
 ```python local
-from django.contrib import admin
-from .models import Canvas, Artist
+# try_queries.py (add)
+from django.db.models import Avg, Count, Max
 
-@admin.register(Canvas)
-class CanvasAdmin(admin.ModelAdmin):
-    list_display = ("title", "artist", "style", "created_at")
-    list_filter = ("style",)
-    search_fields = ("title",)
-
-admin.site.register(Artist)
+print(Item.objects.aggregate(Avg("price"), Max("price")))   # one answer for the whole table
+for category in Category.objects.annotate(count=Count("items")).order_by("-count"):
+    print(category.name, category.count)                    # one answer for each row
 ```
-</details>
 
-#### Challenges — Ch 22
-<!-- STATUS: DONE -->
-- [x] Model Migration — 22.1
-- [x] QuerySet Explorer — 22.2
-- [x] Admin Console — 22.3
-- [x] Django Data Layer — 22.1–22.3 combined
+`aggregate` ends the query and gives a dict. `annotate` adds a value to every row, like `GROUP BY`.
+
+**Now replace the dict in the website.** `ModelForm` builds the form from the model, so you write the rules once:
+
+```python local
+# menu/forms.py
+from django import forms
+from .models import Item
+
+class ItemForm(forms.ModelForm):
+    class Meta:
+        model = Item
+        fields = ["name", "price", "category"]
+```
+
+```python local
+# menu/views.py
+from django.shortcuts import get_object_or_404, redirect, render
+from .forms import ItemForm
+from .models import Item
+
+def item_list(request):
+    items = Item.objects.filter(available=True).select_related("category")
+    return render(request, "menu/item_list.html", {"items": items})
+
+def item_detail(request, item_id):
+    item = get_object_or_404(Item, id=item_id)
+    return render(request, "menu/item_list.html", {"items": [item]})
+
+def item_new(request):
+    form = ItemForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        return redirect("item_list")
+    return render(request, "menu/item_new.html", {"form": form})
+```
+
+```python local
+# menu/urls.py
+from django.urls import path
+from . import views
+
+urlpatterns = [
+    path("", views.item_list, name="home"),
+    path("menu/", views.item_list, name="item_list"),
+    path("menu/new/", views.item_new, name="item_new"),
+    path("menu/<int:item_id>/", views.item_detail, name="item_detail"),
+]
+```
+
+The templates did not change. That is why the view, the data and the page are separate.
+
+**Django ORM or SQLAlchemy (Chapter 10)?**
+
+| Question | Django ORM | SQLAlchemy |
+|---|---|---|
+| Works best in | Django | any Python program |
+| Migrations | built in | Alembic |
+| Save | `item.save()` | `session.add(item)`, then `commit()` |
+| Hard SQL | possible, sometimes awkward | very strong |
+| Start | fast | more to learn first |
+
+> [!mistake]
+> - `fields = "__all__"` also opens fields that you add later, such as `is_paid`. List the fields.
+> - `len(Item.objects.all())` loads the whole table. Use `.count()`.
+
+> [!ivlothaan]
+> `aggregate` = one number for all. `annotate` = one number for each. `ModelForm` = your model, as a form.
+
+**→ Challenge: Menu Report**
 
 ---
 
 ## Chapter 23 — Django REST Framework
 
 **Backend workshop** — Validate incoming data and test a local REST collection. [REST responses](./backend/index.html#23) · [Django library](./backend/index.html#shelf)
-<!-- STATUS: DONE -->
 
-### 23.1 Serializers vs Pydantic
-<!-- STATUS: DONE -->
+Concepts in this chapter: serializers, ViewSets, routers, tokens, permissions, filtering, paging
 
-#### Lesson
-
-DRF's `Serializer` does what a Pydantic model does in FastAPI (Ch 12.2): validate input, shape output.
+> [!story]
+> A delivery company wants to show Kavi's menu inside their phone app. A phone app does not need your HTML. It needs clean data, clear rules and honest status codes. That is an API, and Django REST Framework (DRF) builds it from the models you already have.
 
 ```bash
-pip install djangorestframework --break-system-packages
+pip install djangorestframework
 ```
 
 ```python local
-# canvases/serializers.py
+# teashop/settings.py (add)
+INSTALLED_APPS += ["rest_framework", "rest_framework.authtoken"]
+```
+
+### Lab 23.1 — Serializers vs Pydantic
+
+A **serializer** works in two directions. Going out, it turns an object into JSON. Coming in, it checks JSON and turns it into an object.
+
+```python local
+# menu/serializers.py
 from rest_framework import serializers
-from .models import Canvas
+from .models import Category, Item
 
-class CanvasSerializer(serializers.ModelSerializer):
+class ItemSerializer(serializers.ModelSerializer):
+    category = serializers.SlugRelatedField(slug_field="name", queryset=Category.objects.all())
+
     class Meta:
-        model = Canvas
-        fields = ["id", "title", "width", "height", "style", "created_at"]
+        model = Item
+        fields = ["id", "name", "price", "category", "available"]
 
-    def validate_width(self, value):
-        if value <= 0 or value > 500:
-            raise serializers.ValidationError("width must be between 1 and 500")
+    def validate_price(self, value):
+        if value > 500:
+            raise serializers.ValidationError("Nobody pays that for a snack.")
         return value
+
+    def validate(self, data):
+        if data.get("name", "").lower() == "water" and data.get("price", 0) > 0:
+            raise serializers.ValidationError("Water is free.")
+        return data
 ```
-
-`ModelSerializer` auto-generates fields from the model (like `CanvasCreate` mirroring your DB model in Ch 10/12). Custom `validate_<field>` methods are the DRF equivalent of Pydantic's `Field(gt=0, le=500)`.
-
-#### Exercise 23.1 — Canvas Serializer
-
-Build a `CanvasSerializer` with fields matching the model, plus a `validate_title` that rejects empty/whitespace-only titles.
-
-<details>
-<summary>Solution</summary>
 
 ```python local
-class CanvasSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = Canvas
-        fields = ["id", "title", "width", "height", "style", "created_at"]
+# try_serializer.py
+from menu.models import Category, Item
+from menu.serializers import ItemSerializer
 
-    def validate_title(self, value):
-        if not value.strip():
-            raise serializers.ValidationError("title cannot be empty")
-        return value
+Category.objects.get_or_create(name="Sweets")
+good = ItemSerializer(data={"name": "Laddu", "price": 25, "category": "Sweets"})
+print(good.is_valid())           # True
+item = good.save()
+print(ItemSerializer(item).data) # out: a dict, ready for JSON
+
+bad = ItemSerializer(data={"name": "", "price": "ten"})
+print(bad.is_valid())            # False
+print(bad.errors)                # one list of messages for each wrong field
 ```
-</details>
+
+The checks run in this order: type of each field, then `validate_<field>`, then `validate` for rules between fields.
+
+| Job | DRF | Pydantic (Chapter 12) |
+|---|---|---|
+| Describe the data | `ModelSerializer` from a model | `BaseModel` with type hints |
+| Rule for one field | `def validate_price` | `@field_validator("price")` |
+| Rule between fields | `def validate` | `@model_validator` |
+| Wrong data gives | 400 | 422 |
+| Can save to the database | yes, `.save()` | no, you write that part |
+
+See the two directions in plain Python:
+
+```python
+import json
+
+row = {"id": 7, "name": "Tea", "price": 12, "secret_cost": 4}
+
+def to_json(item, fields):
+    return json.dumps({f: item[f] for f in fields})
+
+def from_json(text, rules):
+    data, errors = json.loads(text), {}
+    for field, kind in rules.items():
+        if type(data.get(field)) is not kind:
+            errors[field] = [f"Must be {kind.__name__}."]
+    return errors or data
+
+print(to_json(row, ["id", "name", "price"]))
+print(from_json('{"name": "Bun", "price": "ten"}', {"name": str, "price": int}))
+```
+
+`secret_cost` never leaves the server, because it is not in the list of fields.
+
+> [!mistake]
+> - `fields = "__all__"` in an API sends every column to strangers, including the ones you add next year.
+> - Calling `.save()` or `.data` on bad input before `is_valid()` raises an error.
+> - Forgetting `return value` in `validate_price` saves `None`.
+
+> [!ivlothaan]
+> A serializer is a form for JSON. It checks what comes in and chooses what goes out.
+
+**→ Challenge: Serializer by Hand**
 
 ---
 
-### 23.2 ViewSets & Routers
-<!-- STATUS: DONE -->
+### Lab 23.2 — ViewSets & Routers
 
-#### Lesson
-
-A `ModelViewSet` gives you full CRUD (list, retrieve, create, update, delete) from one class — the DRF equivalent of writing all five FastAPI routes by hand:
+List, create, read, change, delete: every resource needs the same five jobs. A `ModelViewSet` has them all.
 
 ```python local
-# canvases/views.py
+# menu/api.py
 from rest_framework import viewsets
-from .models import Canvas
-from .serializers import CanvasSerializer
+from .models import Item
+from .serializers import ItemSerializer
 
-class CanvasViewSet(viewsets.ModelViewSet):
-    queryset = Canvas.objects.all()
-    serializer_class = CanvasSerializer
+class ItemViewSet(viewsets.ModelViewSet):
+    queryset = Item.objects.select_related("category")
+    serializer_class = ItemSerializer
 ```
 
 ```python local
-# canvasgallery/urls.py
+# teashop/urls.py
+from django.contrib import admin
+from django.urls import include, path
 from rest_framework.routers import DefaultRouter
-from canvases.views import CanvasViewSet
+from menu.api import ItemViewSet
 
 router = DefaultRouter()
-router.register("canvases", CanvasViewSet)
+router.register("items", ItemViewSet)
 
 urlpatterns = [
+    path("admin/", admin.site.urls),
     path("api/", include(router.urls)),
+    path("", include("menu.urls")),
 ]
 ```
 
-This auto-generates: `GET/POST /api/canvases/`, `GET/PUT/PATCH/DELETE /api/canvases/{id}/` — the exact route table you hand-wrote in Ch 12.1, generated from two classes.
+| Request | Action | Good answer |
+|---|---|---|
+| `GET /api/items/` | `list` | 200 |
+| `POST /api/items/` | `create` | 201 |
+| `GET /api/items/3/` | `retrieve` | 200 |
+| `PUT /api/items/3/` | `update` | 200, sends the whole item |
+| `PATCH /api/items/3/` | `partial_update` | 200, sends only the changes |
+| `DELETE /api/items/3/` | `destroy` | 204, no body |
 
-#### Exercise 23.2 — Full CRUD ViewSet
+Open `/api/items/` in the browser. DRF shows a page where you can try every request.
 
-Wire `CanvasViewSet` through a `DefaultRouter` at `/api/`. Confirm via `curl` or the browsable API that GET, POST, PUT, DELETE all work on `/api/canvases/`.
-
-<details>
-<summary>Solution</summary>
-
-```python local
-class CanvasViewSet(viewsets.ModelViewSet):
-    queryset = Canvas.objects.all()
-    serializer_class = CanvasSerializer
-```
-```python local
-router = DefaultRouter()
-router.register("canvases", CanvasViewSet)
-urlpatterns = [path("api/", include(router.urls))]
-```
 ```bash
-curl -X POST http://localhost:8000/api/canvases/ -d "title=Sunset&width=100&height=100"
-curl http://localhost:8000/api/canvases/
+curl http://127.0.0.1:8000/api/items/
+curl -X POST http://127.0.0.1:8000/api/items/ -H "Content-Type: application/json" -d '{"name": "Halwa", "price": 40, "category": "Sweets"}'
 ```
-</details>
+
+**PUT and PATCH are different.** PUT says "this is the whole new item". PATCH says "change only this".
+
+```python
+item = {"name": "Tea", "price": 12, "note": "extra ginger"}
+sent = {"price": 15}
+
+patched = {**item, **sent}
+defaults = {"note": ""}
+put = {**defaults, **sent}
+
+print("PATCH:", patched)
+print("PUT:  ", put, "<- name is missing, so DRF answers 400")
+```
+
+**Your own action.** Not every job is create or delete:
+
+```python local
+# menu/api.py
+from rest_framework import viewsets
+from rest_framework.decorators import action
+from rest_framework.response import Response
+from .models import Item
+from .serializers import ItemSerializer
+
+class ItemViewSet(viewsets.ModelViewSet):
+    queryset = Item.objects.select_related("category")
+    serializer_class = ItemSerializer
+
+    @action(detail=True, methods=["post"])
+    def sold_out(self, request, pk=None):
+        item = self.get_object()
+        item.available = False
+        item.save(update_fields=["available"])
+        return Response(self.get_serializer(item).data)
+```
+
+The router adds `POST /api/items/3/sold_out/` for you.
+
+> [!mistake]
+> - Without `Content-Type: application/json`, `curl -d` sends a form, not JSON.
+> - A POST to `/api/items` without the last slash fails. Django cannot redirect a POST and keep its data.
+> - `ModelViewSet` also creates DELETE. If nobody should delete, use `ReadOnlyModelViewSet` or pick the mixins you need.
+
+> [!ivlothaan]
+> ViewSet = the jobs. Router = the addresses. Serializer = the data. Three small pieces, one full API.
+
+**→ Challenge: Router Table**
+
+**→ Challenge: PUT or PATCH**
 
 ---
 
-### 23.3 Authentication & Permissions
-<!-- STATUS: DONE -->
+### Lab 23.3 — Authentication & Permissions
 
-#### Lesson
+At this moment, anyone on the internet can delete Kavi's menu. Two questions protect it:
 
-DRF permission classes are the ViewSet-level equivalent of FastAPI's `Depends(require_api_key)` from Ch 12.2:
-
-```python local
-from rest_framework.permissions import IsAuthenticatedOrReadOnly
-
-class CanvasViewSet(viewsets.ModelViewSet):
-    queryset = Canvas.objects.all()
-    serializer_class = CanvasSerializer
-    permission_classes = [IsAuthenticatedOrReadOnly]
-```
-
-This means: anyone can GET, only authenticated users can POST/PUT/DELETE. For token-based auth:
-
-```python
-# settings.py
-REST_FRAMEWORK = {
-    "DEFAULT_AUTHENTICATION_CLASSES": [
-        "rest_framework.authentication.TokenAuthentication",
-    ],
-}
-```
-
-```bash
-python manage.py drf_create_token <username>
-curl -H "Authorization: Token abc123..." -X POST http://localhost:8000/api/canvases/ ...
-```
-
-#### Exercise 23.3 — Locked-Down Canvas API
-
-Add `IsAuthenticatedOrReadOnly` to `CanvasViewSet`. Enable `TokenAuthentication`. Confirm GET works without a token, but POST returns 401 without one and 201 with a valid token.
-
-<details>
-<summary>Solution</summary>
+1. **Authentication:** who are you? If the token is wrong → **401**
+2. **Permission:** may you do this? If not → **403**
 
 ```python local
-# settings.py
-INSTALLED_APPS += ["rest_framework.authtoken"]
+# teashop/settings.py (add)
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": ["rest_framework.authentication.TokenAuthentication"],
+    "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticatedOrReadOnly"],
+    "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
+    "PAGE_SIZE": 20,
+    "DEFAULT_THROTTLE_CLASSES": ["rest_framework.throttling.AnonRateThrottle"],
+    "DEFAULT_THROTTLE_RATES": {"anon": "100/hour"},
 }
 ```
-```python local
-from rest_framework.permissions import IsAuthenticatedOrReadOnly
 
-class CanvasViewSet(viewsets.ModelViewSet):
-    queryset = Canvas.objects.all()
-    serializer_class = CanvasSerializer
-    permission_classes = [IsAuthenticatedOrReadOnly]
+Make a token for a user that exists, for example the superuser `kavi` from 22.3:
+
+```bash
+python manage.py migrate
+python manage.py drf_create_token kavi
+curl -X DELETE http://127.0.0.1:8000/api/items/3/ -H "Authorization: Token PASTE_THE_TOKEN"
 ```
-</details>
 
-#### Challenges — Ch 23
-<!-- STATUS: DONE -->
-- [x] Serializer Lab — 23.1
-- [x] ViewSet Router — 23.2
-- [x] API Guard — 23.3
-- [x] DRF Canvas API — 23.1–23.3 combined
+| Permission class | Who can read | Who can write |
+|---|---|---|
+| `AllowAny` (the default!) | everyone | everyone |
+| `IsAuthenticated` | logged in | logged in |
+| `IsAuthenticatedOrReadOnly` | everyone | logged in |
+| `IsAdminUser` | staff | staff |
+| `DjangoModelPermissions` | logged in | users with that permission |
+
+**Your own rule.** Only staff can delete:
+
+```python local
+# menu/permissions.py
+from rest_framework.permissions import BasePermission
+
+class OnlyStaffDeletes(BasePermission):
+    message = "Ask Kavi to delete this."
+
+    def has_permission(self, request, view):
+        return request.method != "DELETE" or request.user.is_staff
+```
+
+```python local
+# menu/api.py (add)
+from rest_framework.permissions import IsAuthenticatedOrReadOnly
+from .permissions import OnlyStaffDeletes
+
+ItemViewSet.permission_classes = [IsAuthenticatedOrReadOnly, OnlyStaffDeletes]
+```
+
+Normally you write `permission_classes = [...]` inside the class, under `serializer_class`. **Every** class in the list must say yes.
+
+The order matters. Follow four visitors through the gate:
+
+```python
+users = {"k1": ("kavi", True), "m1": ("meena", False)}
+
+def gate(method, token):
+    if token and token not in users:
+        return 401, "bad token"
+    if method == "GET":
+        return 200, "open to all"
+    if not token:
+        return 401, "log in first"
+    name, staff = users[token]
+    if method == "DELETE" and not staff:
+        return 403, f"{name} may not delete"
+    return 200, f"{name} is allowed"
+
+print(gate("GET", None))
+print(gate("POST", None))
+print(gate("DELETE", "m1"))
+print(gate("DELETE", "k1"))
+```
+
+| Kind of login | Good for |
+|---|---|
+| Session cookie | your own website, same domain |
+| `TokenAuthentication` | scripts and simple apps, the token does not expire |
+| JWT (Chapter 14), with a package | phone apps, short tokens that expire |
+
+> [!mistake]
+> - Leaving the default permission. `AllowAny` is not a safe start. Set the default in `settings.py`, then open what must be public.
+> - Hiding a button in the app is not security. Check on the server.
+> - Checking only "is logged in" when each user may see only their own orders. Filter the data in `get_queryset()`: `return Order.objects.filter(user=self.request.user)`.
+> - Tokens in Git or in a URL. Both are copied and logged.
+
+> [!ivlothaan]
+> 401: I do not know you. 403: I know you, and no.
+
+**→ Challenge: Who Is Asking?**
+
+---
+
+### Lab 23.4 — Search, Pages and Your Own API
+
+A list with 10,000 items helps nobody. With `PAGE_SIZE` set, every list answers in pages:
+
+```text
+{"count": 45, "next": "http://…/api/items/?page=3", "previous": "http://…/api/items/?page=1", "results": [ … 20 items … ]}
+```
+
+Add search and sorting:
+
+```python local
+# menu/api.py (add)
+from rest_framework.filters import OrderingFilter, SearchFilter
+
+ItemViewSet.filter_backends = [SearchFilter, OrderingFilter]
+ItemViewSet.search_fields = ["name", "category__name"]
+ItemViewSet.ordering_fields = ["price", "name"]
+```
+
+Now `/api/items/?search=tea&ordering=-price&page=1` works. As before, you normally write these three lines inside the class.
+
+| Good API habit | Why |
+|---|---|
+| Plural nouns, `/items/`, not `/getItem` | the method already says what to do |
+| The right status code | clients read the number first |
+| Pages from day one | adding them later breaks clients |
+| A version, `/api/v1/` | you can change v2 without breaking phones |
+
+You have seen every piece. Write the whole API with plain Python once, and DRF will never be magic again.
+
+**→ Challenge: Menu API**
 
 ---
 
 ## Chapter 24 — Django Advanced
 
 **Backend workshop** — Follow a request through middleware and reason about database commits. [Django application behavior](./backend/index.html#24) · [Django library](./backend/index.html#shelf)
-<!-- STATUS: DONE -->
 
-### 24.1 Middleware & Signals
-<!-- STATUS: DONE -->
+Concepts in this chapter: middleware, signals, N+1 queries, transactions, tests, deployment checks
 
-#### Lesson
+> [!story]
+> A food blogger shares Kavi's site. Yesterday 20 people came, today 20,000. The menu page takes nine seconds, two people buy the last Bun, and nobody knows what is slow. This chapter is about the day your app becomes popular.
 
-**Middleware** wraps every request/response — the Django equivalent of a FastAPI middleware or a chained `Depends()` applied globally:
+### Lab 24.1 — Middleware & Signals
 
-```python
-# canvases/middleware.py
+**Middleware** wraps every request, like the layers of an onion. The request goes in through each layer. The response comes out through the same layers in reverse.
+
+```python local
+# menu/middleware.py
+import logging
 import time
+
+logger = logging.getLogger("teashop")
 
 class TimingMiddleware:
     def __init__(self, get_response):
         self.get_response = get_response
 
     def __call__(self, request):
-        start = time.time()
+        start = time.perf_counter()
         response = self.get_response(request)
-        response["X-Response-Time"] = str(time.time() - start)
+        ms = (time.perf_counter() - start) * 1000
+        response["X-Response-Time"] = f"{ms:.1f}ms"
+        if ms > 500:
+            logger.warning("Slow page %s: %.0f ms", request.path, ms)
         return response
 ```
 
-```python
-# settings.py
-MIDDLEWARE = [
-    # ...defaults...
-    "canvases.middleware.TimingMiddleware",
-]
+```python local
+# teashop/settings.py (add)
+MIDDLEWARE.insert(0, "menu.middleware.TimingMiddleware")
 ```
 
-**Signals** let code react to model events without coupling — e.g., logging every time a Canvas is created:
+See the onion:
+
+```python
+def view(request):
+    print("    view runs")
+    return "page"
+
+def layer(name, get_response):
+    def middleware(request):
+        print("in: ", name)
+        response = get_response(request)
+        print("out:", name)
+        return response
+    return middleware
+
+app = layer("timing", layer("login", view))
+print(app("/menu/"))
+```
+
+The first name in `MIDDLEWARE` is the outer layer. If a layer returns early, nothing inside it runs. The login check uses that.
+
+| Built-in middleware | Its job |
+|---|---|
+| `SecurityMiddleware` | HTTPS and safe headers |
+| `SessionMiddleware` | remembers a visitor |
+| `CsrfViewMiddleware` | checks the form token |
+| `AuthenticationMiddleware` | sets `request.user` (needs the session, so it comes later) |
+
+**Signals** let one part announce something and other parts listen.
 
 ```python local
-# canvases/signals.py
+# menu/signals.py
+import logging
 from django.db.models.signals import post_save
 from django.dispatch import receiver
-from .models import Canvas
+from .models import Item
 
-@receiver(post_save, sender=Canvas)
-def log_canvas_created(sender, instance, created, **kwargs):
+logger = logging.getLogger("teashop")
+
+@receiver(post_save, sender=Item)
+def announce_item(sender, instance, created, **kwargs):
     if created:
-        print(f"New canvas created: {instance.title}")
+        logger.info("New on the menu: %s", instance.name)
 ```
 
-#### Exercise 24.1 — Timing Middleware + Creation Signal
-
-Build `TimingMiddleware` that adds an `X-Response-Time` header. Build a `post_save` signal on `Canvas` that logs `"Canvas created: {title}"` only on creation (not updates).
-
-<details>
-<summary>Solution</summary>
-
-See lesson code above — both snippets are the complete solution. Remember to register the middleware in `settings.py` and connect signals in `apps.py`'s `ready()` method:
+The file must be imported once, when the app starts:
 
 ```python local
-# canvases/apps.py
-class CanvasesConfig(AppConfig):
+# menu/apps.py
+from django.apps import AppConfig
+
+class MenuConfig(AppConfig):
+    default_auto_field = "django.db.models.BigAutoField"
+    name = "menu"
+
     def ready(self):
-        import canvases.signals
+        from . import signals  # noqa: F401
 ```
-</details>
+
+> [!mistake]
+> - Forgetting `if created:`. `post_save` also runs on every update.
+> - Using signals for the main work. The next person reads `item.save()` and cannot see that it also sends an email. When you own both sides, call a function.
+> - `.update()` and `bulk_create()` do **not** send `post_save`.
+
+> [!ivlothaan]
+> Middleware = something for every request. Signal = "this happened, whoever cares may listen".
+
+**→ Challenge: Login Middleware**
+
+**→ Challenge: Signal Board**
 
 ---
 
-### 24.2 Async Views & ORM Performance
-<!-- STATUS: DONE -->
+### Lab 24.2 — Async Views & ORM Performance
 
-#### Lesson
+Most slow Django pages have one reason: **too many queries**. Look at this innocent loop:
 
-Django supports `async def` views since 4.1, mirroring Ch 13's async patterns:
+```python local
+# try_queries_24.py
+from django.db import connection
+from django.test.utils import CaptureQueriesContext
+from menu.models import Category, Item
+
+def count(queryset):
+    with CaptureQueriesContext(connection) as queries:
+        for item in queryset:
+            item.category.name
+    return len(queries)
+
+print(count(Item.objects.all()))                       # 1 + one for every item
+print(count(Item.objects.select_related("category")))  # 1
+```
+
+This is the **N+1 problem**: 1 query for the list and N more for the links. With 5 test rows you never notice it. Count it here:
 
 ```python
-async def health_check(request):
-    return JsonResponse({"status": "ok"})
+queries = 0
+
+def ask(sql):
+    global queries
+    queries += 1
+
+def slow_page(n):
+    ask("SELECT * FROM item")
+    for _ in range(n):
+        ask("SELECT * FROM category WHERE id = ?")
+
+def fast_page(n):
+    ask("SELECT * FROM item JOIN category ...")
+
+for n in (5, 100, 5000):
+    queries = 0
+    slow_page(n)
+    slow = queries
+    queries = 0
+    fast_page(n)
+    print(f"{n} items: {slow} queries or {queries}")
 ```
 
-The bigger issue in Django apps is the **N+1 query problem** — looping over a QuerySet and hitting the DB again per item:
+| The link | Use | What it does |
+|---|---|---|
+| to **one** row (`ForeignKey`) | `select_related("category")` | one query with a JOIN |
+| to **many** rows (`category.items`) | `prefetch_related("items")` | one more query for all of them |
+
+**More ways to make it fast, in the order to try them**
+
+1. Count the queries. The package `django-debug-toolbar` shows them on the page.
+2. Add `select_related` or `prefetch_related`.
+3. Add an index to columns that you filter or sort by: `indexes = [models.Index(fields=["price"])]`.
+4. Load less: pages, `.only("name", "price")`, `.values("name")`.
+5. Cache the finished answer (Chapter 17).
+
+**Async views.** `async def` views help when a view **waits** for other services. They do not make a slow query faster.
 
 ```python local
-# BAD: 1 query for canvases + N queries for each artist
-for canvas in Canvas.objects.all():
-    print(canvas.artist.name)   # separate query every iteration
+# menu/async_views.py
+import asyncio
+from django.http import JsonResponse
+from .models import Item
 
-# GOOD: 1 query total, artist data joined in
-for canvas in Canvas.objects.select_related("artist"):
-    print(canvas.artist.name)   # no extra query
+async def fetch_price(shop):
+    await asyncio.sleep(0.1)          # stands for a call to another server
+    return shop, 12
+
+async def dashboard(request):
+    prices = await asyncio.gather(*(fetch_price(s) for s in ("A", "B", "C")))   # 0.1 s, not 0.3 s
+    return JsonResponse({"prices": dict(prices), "items": await Item.objects.acount()})
 ```
 
-`select_related` (for ForeignKey/OneToOne — SQL JOIN) and `prefetch_related` (for ManyToMany/reverse FK — separate batched query) are Django's answer to the same N+1 problem SQLAlchemy solves with `joinedload`/`selectinload` (Ch 10).
+> [!mistake]
+> - `prefetch_related("items")` and then `category.items.filter(...)` asks the database again for each category. Filter with `Prefetch(...)` or in Python.
+> - `Item.objects.count()` inside `async def` raises `SynchronousOnlyOperation`. Use the methods that start with `a`: `acount`, `aget`, `asave`.
+> - Making things faster without measuring first. Usually the slow part is somewhere else.
 
-#### Exercise 24.2 — Fix the N+1
+> [!ivlothaan]
+> One row: `select_related`. Many rows: `prefetch_related`. A loop with a dot-dot inside it, `item.category.name`: count the queries.
 
-Given `Canvas.objects.all()` looped with `.artist.name` access inside, rewrite it using `select_related` to collapse it to one query. Verify with `django.db.connection.queries` (in DEBUG mode) that the query count drops.
-
-<details>
-<summary>Solution</summary>
-
-```python local
-from django.db import connection, reset_queries
-from django.conf import settings
-settings.DEBUG = True
-
-reset_queries()
-canvases = list(Canvas.objects.select_related("artist"))
-for c in canvases:
-    _ = c.artist.name
-print(len(connection.queries))  # should be 1, not 1 + N
-```
-</details>
+**→ Challenge: Count the Queries**
 
 ---
 
-### 24.3 Testing Django vs pytest
-<!-- STATUS: DONE -->
+### Lab 24.3 — Transactions: Two People, One Bun
 
-#### Lesson
+Two people press "Buy" in the same second. Both requests read "1 left", both sell it, and the stock is wrong. A second danger: the money is taken, then the program crashes before the order is saved.
 
-Django ships `django.test.TestCase` (built on `unittest`), but `pytest-django` lets you use the pytest style from Ch 11:
+```python local
+# menu/services.py
+from django.db import transaction
+from .models import Item
+
+class SoldOut(Exception):
+    pass
+
+def sell_last(item_id):
+    with transaction.atomic():
+        item = Item.objects.select_for_update().get(id=item_id)
+        if not item.available:
+            raise SoldOut(item.name)
+        item.available = False
+        item.save(update_fields=["available"])
+        transaction.on_commit(lambda: print("Send the receipt for", item.name))
+```
+
+| Tool | What it promises |
+|---|---|
+| `transaction.atomic()` | everything inside is saved, or nothing |
+| `select_for_update()` | the second buyer waits until the first is finished (PostgreSQL and MySQL. SQLite ignores it) |
+| `transaction.on_commit(...)` | emails and jobs start only after the data is really saved |
+| `F("stock") - 1` | the database does the maths, so no update is lost |
+
+Here is "all or nothing" in plain Python:
+
+```python
+stock = {"tea": 3, "bun": 1}
+
+def buy(order):
+    before = dict(stock)
+    try:
+        for item, qty in order.items():
+            if stock[item] < qty:
+                raise ValueError(f"not enough {item}")
+            stock[item] -= qty
+        return "saved"
+    except ValueError as error:
+        stock.clear()
+        stock.update(before)
+        return f"rolled back: {error}"
+
+print(buy({"tea": 2, "bun": 5}), stock)
+print(buy({"tea": 2, "bun": 1}), stock)
+```
+
+In the first order the tea was already taken from the stock. The rollback put it back.
+
+> [!mistake]
+> - Catching the exception **inside** `atomic()`. Django then sees no error and saves half of the work. Put `try` outside the `with` block.
+> - Sending an email inside the transaction. If it rolls back, the email is already gone. Use `on_commit`.
+> - Calling a slow service while you hold a lock. Everybody else waits.
+
+> [!ivlothaan]
+> `atomic` = all or nothing. `select_for_update` = one at a time. `on_commit` = tell people only when it is true.
+
+**→ Challenge: All or Nothing**
+
+---
+
+### Lab 24.4 — Testing Django vs pytest
+
+A test client sends requests to your site without a server or a browser. Each test starts with an empty test database, and your real data is never touched.
+
+```python local
+# menu/tests.py
+from django.contrib.auth import get_user_model
+from django.test import TestCase
+from rest_framework.test import APIClient
+from .models import Category, Item
+
+class MenuTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.drinks = Category.objects.create(name="Drinks")
+        cls.tea = Item.objects.create(name="Tea", price=12, category=cls.drinks)
+
+    def test_page_shows_the_item(self):
+        self.assertContains(self.client.get("/menu/"), "Tea")
+
+    def test_missing_item_is_404(self):
+        self.assertEqual(self.client.get("/menu/999/").status_code, 404)
+
+    def test_bad_form_saves_nothing(self):
+        response = self.client.post("/menu/new/", {"name": "", "price": "ten"})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(Item.objects.count(), 1)
+
+    def test_list_uses_one_query(self):
+        Item.objects.create(name="Coffee", price=18, category=self.drinks)
+        with self.assertNumQueries(1):
+            self.client.get("/menu/")
+
+    def test_only_logged_in_users_can_add(self):
+        api, data = APIClient(), {"name": "Bun", "price": 20, "category": "Drinks"}
+        self.assertEqual(api.post("/api/items/", data, format="json").status_code, 401)
+        api.force_authenticate(get_user_model()(username="meena"))
+        self.assertEqual(api.post("/api/items/", data, format="json").status_code, 201)
+```
 
 ```bash
-pip install pytest-django --break-system-packages
+python manage.py test
 ```
 
-```python local
-# test_canvases.py
-import pytest
-from canvases.models import Canvas, Artist
+`assertNumQueries(1)` is a guard: if somebody removes `select_related` next year, this test fails.
 
-@pytest.mark.django_db
-def test_create_canvas():
-    artist = Artist.objects.create(name="Alice")
-    canvas = Canvas.objects.create(title="Sunset", width=100, height=100, artist=artist)
-    assert canvas.id is not None
-    assert canvas.artist.name == "Alice"
+| Question | Django `TestCase` | `pytest-django` |
+|---|---|---|
+| Install | nothing | `pip install pytest-django` |
+| Check | `self.assertEqual(a, b)` | `assert a == b` |
+| Database | always on | mark the test with `@pytest.mark.django_db` |
+| Shared data | `setUpTestData` | fixtures (Chapter 11) |
 
-@pytest.mark.django_db
-def test_canvas_api_create(client):
-    response = client.post("/api/canvases/", {"title": "Ocean", "width": 100, "height": 100})
-    assert response.status_code in (201, 401)  # 401 if auth required, per 23.3
+Both are good. Use the one your team already has.
+
+**What should you test?** The normal case, wrong input, a missing item, somebody without permission, and every bug you ever fixed.
+
+> [!mistake]
+> - Testing that Django works, for example that `save()` saves. Test **your** rules.
+> - Tests that need each other's data. Each test must pass alone.
+
+> [!ivlothaan]
+> Send a request, look at the status, look at the database. Most Django tests are these three lines.
+
+---
+
+### Lab 24.5 — Before You Go Live
+
+Run this command and read every warning:
+
+```bash
+python manage.py check --deploy
 ```
 
-`@pytest.mark.django_db` gives each test a clean, rolled-back transaction — same isolation guarantee as Ch 11's fixtures, without writing them yourself.
-
-#### Exercise 24.3 — Django Test Suite
-
-Write pytest-django tests for: creating a `Canvas` directly via the ORM, retrieving it via `Canvas.objects.get`, and hitting the `/api/canvases/` endpoint from Ch 23.2 with the Django test `client`.
-
-<details>
-<summary>Solution</summary>
-
-```python local
-import pytest
-from canvases.models import Canvas, Artist
-
-@pytest.mark.django_db
-def test_create_and_retrieve():
-    artist = Artist.objects.create(name="Alice")
-    Canvas.objects.create(title="Sunset", width=100, height=100, artist=artist)
-    fetched = Canvas.objects.get(title="Sunset")
-    assert fetched.width == 100
-
-@pytest.mark.django_db
-def test_api_list(client):
-    response = client.get("/api/canvases/")
-    assert response.status_code == 200
-```
-</details>
+| Check | Why |
+|---|---|
+| `DEBUG = False` | the error page shows your settings to strangers |
+| `SECRET_KEY` from the environment | whoever has it can log in as anyone |
+| `ALLOWED_HOSTS` has your domain | otherwise every page answers 400 |
+| PostgreSQL, not SQLite | many people write at the same time |
+| `python manage.py migrate` on each release | new code needs the new tables |
+| `python manage.py collectstatic` | Django does not serve CSS files when `DEBUG` is off |
+| gunicorn or uvicorn | `runserver` is only for your own computer |
+| `SECURE_SSL_REDIRECT`, secure cookies | passwords travel only over HTTPS |
 
 ---
 
 ### Animlab: Decision Matrix — FastAPI vs Django
-<!-- STATUS: DONE -->
 
-| | FastAPI | Django |
+| Question | FastAPI | Django |
 |---|---|---|
-| Best for | High-perf APIs, microservices, async-heavy I/O | Full-featured monoliths, content-heavy sites, fast internal tooling |
-| Validation | Pydantic (Ch 12.2) | DRF Serializers (Ch 23.1) |
-| ORM | SQLAlchemy — explicit, flexible (Ch 10) | Django ORM — batteries-included, less boilerplate |
-| Admin UI | None built-in | Free, auto-generated (Ch 22.3) |
-| Async | Native from the start | Supported since 4.1, still maturing |
-| Learning curve | Lower to start, more to assemble yourself | Higher to start, more included out of the box |
-| Speed to MVP | Fast for pure APIs | Fast for apps needing auth + admin + templates day one |
+| Best for | APIs, small services, much waiting on other services | full products with users, pages and an admin |
+| Checks data with | Pydantic (Chapter 12) | forms and DRF serializers |
+| Database | you choose, often SQLAlchemy | Django ORM, built in |
+| Admin pages | none | free (22.3) |
+| Login and users | you add them | built in |
+| Async | from the start | possible, but many packages are not async |
+| First week | faster for one API | faster for a whole product |
 
-**Rule of thumb:** choose FastAPI when you're building a lean API or need max async performance; choose Django when you want auth, admin, and an ORM working together immediately with minimal setup — especially for internal tools or content-driven apps.
+**Rule of thumb:** a lean API or many slow calls to other services → FastAPI. Users, admin, forms and a database on day one → Django. Many companies use both.
 
-#### Challenges — Ch 24
-<!-- STATUS: DONE -->
-- [x] Middleware & Signals — 24.1
-- [x] Async & N+1 Fix — 24.2
-- [x] Django Test Suite — 24.3
-- [x] Stack Decision — Decision Matrix above
-
----
-
-### Unit 6 Summary
-
-You now have a full Django "Canvas Gallery" app with: project/app structure, FBV routes, templates (Ch 21); models, migrations, relationships, and a working admin console (Ch 22); a DRF `ModelViewSet` with token auth (Ch 23); and middleware, signals, N+1-safe QuerySets, and a pytest-django test suite (Ch 24) — the same product you built in FastAPI across Ch 12, 15–18, now on the other major Python web stack.
-
-Continue to Polyglot or explore Data Science, which is available after Foundations.
+You now have a Django site with pages and forms (21), a database and admin (22), a protected API (23), and the tools for a busy day (24). Continue to Polyglot, or explore Data Science.
 
 ---
 

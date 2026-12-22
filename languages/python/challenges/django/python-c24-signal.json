@@ -1,0 +1,146 @@
+{
+  "id": "python-c24-signal",
+  "track": "python-pt3",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "signals",
+    "observer pattern",
+    "callbacks"
+  ],
+  "title": "Signal Board",
+  "whyMatters": "Signals connect parts that should not know each other: save an order, and the stock and email code hear about it.",
+  "prompt": "Write a class `Signal`:\n\n- `connect(func)`: add a receiver. Connecting the same function again changes nothing.\n- `disconnect(func)`: remove it. Return `True` if it was connected, otherwise `False`.\n- `send(**data)`: call every receiver with the data, in the order they were connected. Return the list of their results. If a receiver raises an exception, put its message (`str(error)`) in the list and continue with the next receiver.\n\n`board` is ready. It connects three receivers by name.\n\nExample: `board([[\"connect\", \"stock\"], [\"send\", \"Tea\"]])` → `[[\"stock: Tea\"]]`.",
+  "functionSignature": "def board(steps: list) -> list:",
+  "starterCode": "class Signal:\n    # your code here\n    pass\n\n# This part is ready: three receivers and a board that uses your class.\ndef stock(item):\n    return \"stock: \" + item\n\ndef email(item):\n    return \"email: \" + item\n\ndef broken(item):\n    raise ValueError(\"printer is off\")\n\ndef board(steps: list) -> list:\n    receivers = {\"stock\": stock, \"email\": email, \"broken\": broken}\n    signal = Signal()\n    out = []\n    for action, value in steps:\n        if action == \"send\":\n            out.append(signal.send(item=value))\n        elif action == \"disconnect\":\n            out.append(signal.disconnect(receivers[value]))\n        else:\n            signal.connect(receivers[value])\n    return out",
+  "testCases": [
+    {
+      "input": [
+        [
+          [
+            "connect",
+            "stock"
+          ],
+          [
+            "send",
+            "Tea"
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          "stock: Tea"
+        ]
+      ],
+      "description": "one receiver"
+    },
+    {
+      "input": [
+        [
+          [
+            "send",
+            "Tea"
+          ]
+        ]
+      ],
+      "expected": [
+        []
+      ],
+      "description": "nobody is listening"
+    },
+    {
+      "input": [
+        [
+          [
+            "connect",
+            "email"
+          ],
+          [
+            "connect",
+            "stock"
+          ],
+          [
+            "connect",
+            "email"
+          ],
+          [
+            "send",
+            "Bun"
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          "email: Bun",
+          "stock: Bun"
+        ]
+      ],
+      "description": "order kept, no duplicates"
+    },
+    {
+      "input": [
+        [
+          [
+            "connect",
+            "stock"
+          ],
+          [
+            "connect",
+            "broken"
+          ],
+          [
+            "connect",
+            "email"
+          ],
+          [
+            "send",
+            "Bun"
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          "stock: Bun",
+          "printer is off",
+          "email: Bun"
+        ]
+      ],
+      "description": "one failure does not stop the others"
+    },
+    {
+      "input": [
+        [
+          [
+            "connect",
+            "stock"
+          ],
+          [
+            "disconnect",
+            "stock"
+          ],
+          [
+            "disconnect",
+            "stock"
+          ],
+          [
+            "send",
+            "Tea"
+          ]
+        ]
+      ],
+      "expected": [
+        true,
+        false,
+        []
+      ],
+      "description": "disconnect"
+    }
+  ],
+  "solutionCode": "class Signal:\n    def __init__(self):\n        self.receivers = []\n\n    def connect(self, func):\n        if func not in self.receivers:\n            self.receivers.append(func)\n\n    def disconnect(self, func):\n        if func not in self.receivers:\n            return False\n        self.receivers.remove(func)\n        return True\n\n    def send(self, **data):\n        results = []\n        for func in self.receivers:\n            try:\n                results.append(func(**data))\n            except Exception as error:\n                results.append(str(error))\n        return results\n\ndef stock(item):\n    return \"stock: \" + item\n\ndef email(item):\n    return \"email: \" + item\n\ndef broken(item):\n    raise ValueError(\"printer is off\")\n\ndef board(steps: list) -> list:\n    receivers = {\"stock\": stock, \"email\": email, \"broken\": broken}\n    signal = Signal()\n    out = []\n    for action, value in steps:\n        if action == \"send\":\n            out.append(signal.send(item=value))\n        elif action == \"disconnect\":\n            out.append(signal.disconnect(receivers[value]))\n        else:\n            signal.connect(receivers[value])\n    return out",
+  "hints": [
+    "Functions are values. Keep them in a list.",
+    "`func(**data)` passes the named values on.",
+    "Put `try` and `except` inside the loop, around one call."
+  ],
+  "explanation": "This is the observer pattern. Your `send` works like `send_robust` in Django: the plain `send` stops at the first error."
+}

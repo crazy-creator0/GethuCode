@@ -1,0 +1,170 @@
+{
+  "id": "python-c24-atomic",
+  "track": "python-pt3",
+  "type": "code",
+  "difficulty": "medium-hard",
+  "concepts": [
+    "transactions",
+    "atomic",
+    "rollback"
+  ],
+  "title": "All or Nothing",
+  "whyMatters": "Money taken but no order saved is the worst bug a shop can have. Transactions make it impossible.",
+  "prompt": "Write `place_orders(stock, orders)`. `stock` maps an item to how many are left. Each order is a dict from item to quantity.\n\nHandle orders one by one, like `with transaction.atomic():` around each order:\n\n- if every item exists and has enough stock, take the quantities and add `True` to the results\n- otherwise that order changes **nothing**, and you add `False`\n- a failed order does not affect the others\n\nReturn `[results, stock]`. Do not change the dict you were given.\n\nExample: `place_orders({\"tea\": 3, \"bun\": 1}, [{\"tea\": 1, \"bun\": 2}, {\"tea\": 2}])` → `[[False, True], {\"tea\": 1, \"bun\": 1}]`.",
+  "functionSignature": "def place_orders(stock: dict, orders: list) -> list:",
+  "starterCode": "def place_orders(stock: dict, orders: list) -> list:\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        {
+          "tea": 3,
+          "bun": 1
+        },
+        [
+          {
+            "tea": 1,
+            "bun": 2
+          },
+          {
+            "tea": 2
+          }
+        ]
+      ],
+      "expected": [
+        [
+          false,
+          true
+        ],
+        {
+          "tea": 1,
+          "bun": 1
+        }
+      ],
+      "description": "the first order is rolled back"
+    },
+    {
+      "input": [
+        {
+          "tea": 3
+        },
+        [
+          {
+            "tea": 3
+          },
+          {
+            "tea": 1
+          }
+        ]
+      ],
+      "expected": [
+        [
+          true,
+          false
+        ],
+        {
+          "tea": 0
+        }
+      ],
+      "description": "exactly enough, then nothing left"
+    },
+    {
+      "input": [
+        {
+          "tea": 3
+        },
+        [
+          {
+            "cake": 1
+          }
+        ]
+      ],
+      "expected": [
+        [
+          false
+        ],
+        {
+          "tea": 3
+        }
+      ],
+      "description": "unknown item"
+    },
+    {
+      "input": [
+        {
+          "tea": 3
+        },
+        []
+      ],
+      "expected": [
+        [],
+        {
+          "tea": 3
+        }
+      ],
+      "description": "no orders"
+    },
+    {
+      "input": [
+        {
+          "a": 5,
+          "b": 0,
+          "c": 5
+        },
+        [
+          {
+            "a": 1,
+            "c": 1,
+            "b": 1
+          },
+          {
+            "a": 5
+          }
+        ]
+      ],
+      "expected": [
+        [
+          false,
+          true
+        ],
+        {
+          "a": 0,
+          "b": 0,
+          "c": 5
+        }
+      ],
+      "description": "the last item fails, so the first two come back"
+    },
+    {
+      "input": [
+        {
+          "tea": 1
+        },
+        [
+          {
+            "cake": 0
+          },
+          {
+            "tea": 0
+          }
+        ]
+      ],
+      "expected": [
+        [
+          false,
+          true
+        ],
+        {
+          "tea": 1
+        }
+      ],
+      "description": "quantity 0 of an unknown item still fails"
+    }
+  ],
+  "solutionCode": "def place_orders(stock: dict, orders: list) -> list:\n    stock = dict(stock)\n    results = []\n    for order in orders:\n        attempt = dict(stock)\n        for item, qty in order.items():\n            if item not in attempt or attempt[item] < qty:\n                results.append(False)\n                break\n            attempt[item] -= qty\n        else:\n            stock = attempt\n            results.append(True)\n    return [results, stock]",
+  "hints": [
+    "Work on a copy, and keep the copy only if the whole order works.",
+    "`for ... else`: the `else` part runs only when there was no `break`.",
+    "Or check all items first with `all(...)`, then subtract."
+  ],
+  "explanation": "A transaction is this copy, done by the database: either every change is kept, or none is. Checking everything before the first change gives the same result."
+}

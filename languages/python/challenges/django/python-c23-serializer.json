@@ -1,0 +1,159 @@
+{
+  "id": "python-c23-serializer",
+  "track": "python-pt3",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "serializers",
+    "validation",
+    "json"
+  ],
+  "title": "Serializer by Hand",
+  "whyMatters": "APIs receive JSON from strangers. The serializer decides what gets in and explains what does not.",
+  "prompt": "Write `serialize(data)` which checks JSON for a new menu item, as a DRF serializer does. Here values have real types, not only text.\n\n- `name`: required text. Missing → `\"This field is required.\"` Not a `str` → `\"Not a valid string.\"` Empty after removing spaces → `\"This field may not be blank.\"`\n- `price`: required. Missing → `\"This field is required.\"` Not an `int` (and `True`/`False` do not count) → `\"A valid integer is required.\"` Below 1 → `\"Must be at least 1.\"`\n- `available`: optional, `True` when missing. Not a `bool` → `\"Must be a valid boolean.\"`\n\nIgnore every other key, for example `id`. Return `[400, errors]`, where each wrong field maps to a list with its message, or `[201, clean]` with the three fields and the name without outer spaces.\n\nExample: `serialize({\"id\": 99, \"name\": \"Tea\", \"price\": 12})` → `[201, {\"name\": \"Tea\", \"price\": 12, \"available\": True}]`.",
+  "functionSignature": "def serialize(data: dict) -> list:",
+  "starterCode": "def serialize(data: dict) -> list:\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        {
+          "id": 99,
+          "name": "Tea",
+          "price": 12
+        }
+      ],
+      "expected": [
+        201,
+        {
+          "name": "Tea",
+          "price": 12,
+          "available": true
+        }
+      ],
+      "description": "extra id is ignored"
+    },
+    {
+      "input": [
+        {}
+      ],
+      "expected": [
+        400,
+        {
+          "name": [
+            "This field is required."
+          ],
+          "price": [
+            "This field is required."
+          ]
+        }
+      ],
+      "description": "nothing sent"
+    },
+    {
+      "input": [
+        {
+          "name": " Bun ",
+          "price": 1,
+          "available": false
+        }
+      ],
+      "expected": [
+        201,
+        {
+          "name": "Bun",
+          "price": 1,
+          "available": false
+        }
+      ],
+      "description": "spaces removed, False stays False"
+    },
+    {
+      "input": [
+        {
+          "name": "  ",
+          "price": 0
+        }
+      ],
+      "expected": [
+        400,
+        {
+          "name": [
+            "This field may not be blank."
+          ],
+          "price": [
+            "Must be at least 1."
+          ]
+        }
+      ],
+      "description": "blank name, price too low"
+    },
+    {
+      "input": [
+        {
+          "name": 5,
+          "price": true
+        }
+      ],
+      "expected": [
+        400,
+        {
+          "name": [
+            "Not a valid string."
+          ],
+          "price": [
+            "A valid integer is required."
+          ]
+        }
+      ],
+      "description": "wrong types"
+    },
+    {
+      "input": [
+        {
+          "name": "Tea",
+          "price": "12",
+          "available": "yes"
+        }
+      ],
+      "expected": [
+        400,
+        {
+          "price": [
+            "A valid integer is required."
+          ],
+          "available": [
+            "Must be a valid boolean."
+          ]
+        }
+      ],
+      "description": "text instead of int and bool"
+    },
+    {
+      "input": [
+        {
+          "name": null,
+          "price": null
+        }
+      ],
+      "expected": [
+        400,
+        {
+          "name": [
+            "Not a valid string."
+          ],
+          "price": [
+            "A valid integer is required."
+          ]
+        }
+      ],
+      "description": "null is not missing"
+    }
+  ],
+  "solutionCode": "def serialize(data: dict) -> list:\n    errors = {}\n    name = data.get(\"name\")\n    price = data.get(\"price\")\n    available = data.get(\"available\", True)\n    if \"name\" not in data:\n        errors[\"name\"] = [\"This field is required.\"]\n    elif not isinstance(name, str):\n        errors[\"name\"] = [\"Not a valid string.\"]\n    elif not name.strip():\n        errors[\"name\"] = [\"This field may not be blank.\"]\n    if \"price\" not in data:\n        errors[\"price\"] = [\"This field is required.\"]\n    elif type(price) is not int:\n        errors[\"price\"] = [\"A valid integer is required.\"]\n    elif price < 1:\n        errors[\"price\"] = [\"Must be at least 1.\"]\n    if type(available) is not bool:\n        errors[\"available\"] = [\"Must be a valid boolean.\"]\n    if errors:\n        return [400, errors]\n    return [201, {\"name\": name.strip(), \"price\": price, \"available\": available}]",
+  "hints": [
+    "Check in this order for each field: missing, wrong type, wrong value.",
+    "`isinstance(True, int)` is `True` in Python. Use `type(price) is not int`.",
+    "Use `\"name\" not in data` to find a missing key. `None` was sent, so it is a type problem."
+  ],
+  "explanation": "Status 400 tells the client that the request is wrong, and the dict tells which field to fix. Ignoring unknown keys stops a client from choosing its own `id`."
+}

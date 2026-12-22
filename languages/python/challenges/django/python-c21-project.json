@@ -1,0 +1,360 @@
+{
+  "id": "python-c21-project",
+  "track": "python-pt3",
+  "type": "code",
+  "difficulty": "hard",
+  "concepts": [
+    "django request cycle",
+    "routing",
+    "forms",
+    "project"
+  ],
+  "title": "Kavi's Mini Django",
+  "whyMatters": "If you can build the whole path from address to page once, no framework will confuse you again.",
+  "prompt": "Chapter project. Put the whole chapter together in one function: `site(requests)`.\n\nThe menu starts as `{1: [\"Tea\", 12], 2: [\"Bun\", 20]}`. The next new item gets id 3. Handle the requests in order. Each one is `[method, path, data]`. Return a list of `[status, body]`.\n\n- `GET /menu/` → 200 and all item names in id order, joined with `\", \"`\n- `GET /menu/<id>/` → 200 and `\"Tea: ₹12\"`, or 404 and `\"No such item\"`\n- `POST /menu/` with `data` → `name` (spaces removed, not empty) and `price` (digits `0` to `9` only, at least 1).\n  - correct → save it, then 302 and the new address, for example `\"/menu/3/\"`\n  - wrong → 400 and the wrong field names in the order name, price, joined with `\", \"`\n- a known address with another method → 405 and `\"Not allowed\"`\n- any other address → 404 and `\"Not found\"`\n\nAn `<id>` is digits `0` to `9` only. Escape names with `html.escape` whenever you show them.\n\nExample: `site([[\"GET\", \"/menu/\", {}]])` → `[[200, \"Tea, Bun\"]]`.",
+  "functionSignature": "def site(requests: list) -> list:",
+  "starterCode": "def site(requests: list) -> list:\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          [
+            "GET",
+            "/menu/",
+            {}
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          200,
+          "Tea, Bun"
+        ]
+      ],
+      "description": "the list"
+    },
+    {
+      "input": [
+        [
+          [
+            "GET",
+            "/menu/2/",
+            {}
+          ],
+          [
+            "GET",
+            "/menu/9/",
+            {}
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          200,
+          "Bun: ₹20"
+        ],
+        [
+          404,
+          "No such item"
+        ]
+      ],
+      "description": "one item, missing item"
+    },
+    {
+      "input": [
+        [
+          [
+            "POST",
+            "/menu/",
+            {
+              "name": " Vada ",
+              "price": "10"
+            }
+          ],
+          [
+            "GET",
+            "/menu/3/",
+            {}
+          ],
+          [
+            "GET",
+            "/menu/",
+            {}
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          302,
+          "/menu/3/"
+        ],
+        [
+          200,
+          "Vada: ₹10"
+        ],
+        [
+          200,
+          "Tea, Bun, Vada"
+        ]
+      ],
+      "description": "add, then see it"
+    },
+    {
+      "input": [
+        [
+          [
+            "POST",
+            "/menu/",
+            {}
+          ],
+          [
+            "POST",
+            "/menu/",
+            {
+              "name": "Bun",
+              "price": "0"
+            }
+          ],
+          [
+            "GET",
+            "/menu/",
+            {}
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          400,
+          "name, price"
+        ],
+        [
+          400,
+          "price"
+        ],
+        [
+          200,
+          "Tea, Bun"
+        ]
+      ],
+      "description": "bad forms save nothing"
+    },
+    {
+      "input": [
+        [
+          [
+            "DELETE",
+            "/menu/",
+            {}
+          ],
+          [
+            "POST",
+            "/menu/1/",
+            {}
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          405,
+          "Not allowed"
+        ],
+        [
+          405,
+          "Not allowed"
+        ]
+      ],
+      "description": "wrong methods"
+    },
+    {
+      "input": [
+        [
+          [
+            "GET",
+            "/",
+            {}
+          ],
+          [
+            "GET",
+            "/menu",
+            {}
+          ],
+          [
+            "GET",
+            "/menu/tea/",
+            {}
+          ],
+          [
+            "GET",
+            "/menu/1/edit/",
+            {}
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          404,
+          "Not found"
+        ],
+        [
+          404,
+          "Not found"
+        ],
+        [
+          404,
+          "Not found"
+        ],
+        [
+          404,
+          "Not found"
+        ]
+      ],
+      "description": "unknown addresses"
+    },
+    {
+      "input": [
+        [
+          [
+            "POST",
+            "/menu/",
+            {
+              "name": "<b>Bun</b>",
+              "price": "5"
+            }
+          ],
+          [
+            "GET",
+            "/menu/3/",
+            {}
+          ],
+          [
+            "GET",
+            "/menu/",
+            {}
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          302,
+          "/menu/3/"
+        ],
+        [
+          200,
+          "&lt;b&gt;Bun&lt;/b&gt;: ₹5"
+        ],
+        [
+          200,
+          "Tea, Bun, &lt;b&gt;Bun&lt;/b&gt;"
+        ]
+      ],
+      "description": "names are escaped"
+    },
+    {
+      "input": [
+        [
+          [
+            "POST",
+            "/menu/",
+            {
+              "name": "Mint",
+              "price": " 1 "
+            }
+          ],
+          [
+            "GET",
+            "/menu/3/",
+            {}
+          ],
+          [
+            "GET",
+            "/menu/1/",
+            {}
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          302,
+          "/menu/3/"
+        ],
+        [
+          200,
+          "Mint: ₹1"
+        ],
+        [
+          200,
+          "Tea: ₹12"
+        ]
+      ],
+      "description": "the lowest price, with spaces"
+    },
+    {
+      "input": [
+        [
+          [
+            "GET",
+            "/shop/1/",
+            {}
+          ],
+          [
+            "GET",
+            "/menu/²/",
+            {}
+          ],
+          [
+            "GET",
+            "/menu/1/x",
+            {}
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          404,
+          "Not found"
+        ],
+        [
+          404,
+          "Not found"
+        ],
+        [
+          404,
+          "Not found"
+        ]
+      ],
+      "description": "nearly right addresses"
+    },
+    {
+      "input": [
+        []
+      ],
+      "expected": [],
+      "description": "no requests"
+    },
+    {
+      "input": [
+        [
+          [
+            "PUT",
+            "/nothing/",
+            {}
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          404,
+          "Not found"
+        ]
+      ],
+      "description": "unknown address beats wrong method"
+    }
+  ],
+  "solutionCode": "import html\n\ndef number(text):\n    return int(text) if text.isascii() and text.isdigit() else None\n\ndef site(requests: list) -> list:\n    menu = {1: [\"Tea\", 12], 2: [\"Bun\", 20]}\n\n    def item_list(method, data):\n        if method == \"GET\":\n            return [200, \", \".join(html.escape(name) for name, _ in menu.values())]\n        if method != \"POST\":\n            return [405, \"Not allowed\"]\n        name = data.get(\"name\", \"\").strip()\n        price = number(data.get(\"price\", \"\").strip())\n        wrong = [] if name else [\"name\"]\n        if not price:\n            wrong.append(\"price\")\n        if wrong:\n            return [400, \", \".join(wrong)]\n        new_id = max(menu) + 1\n        menu[new_id] = [name, price]\n        return [302, f\"/menu/{new_id}/\"]\n\n    def item_detail(method, item_id):\n        if method != \"GET\":\n            return [405, \"Not allowed\"]\n        if item_id not in menu:\n            return [404, \"No such item\"]\n        name, price = menu[item_id]\n        return [200, f\"{html.escape(name)}: ₹{price}\"]\n\n    out = []\n    for method, path, data in requests:\n        pieces = path.split(\"/\")\n        if path == \"/menu/\":\n            out.append(item_list(method, data))\n        elif len(pieces) == 4 and pieces[0] == pieces[3] == \"\" and pieces[1] == \"menu\" and number(pieces[2]) is not None:\n            out.append(item_detail(method, number(pieces[2])))\n        else:\n            out.append([404, \"Not found\"])\n    return out",
+  "hints": [
+    "Write one small function per page: `item_list` and `item_detail`. Then write the loop that picks one.",
+    "Store the name as it was typed. Escape it only when you build a page.",
+    "Split the path on `/`. `\"/menu/2/\"` gives `[\"\", \"menu\", \"2\", \"\"]`."
+  ],
+  "explanation": "You wrote the request cycle: find the view from the address, check the method, check the data, change the store, answer. After a good POST, Django sites also answer with a redirect so that a page refresh does not send the form twice."
+}

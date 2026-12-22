@@ -1,0 +1,129 @@
+{
+  "id": "python-c22-ondelete",
+  "track": "python-pt3",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "django models",
+    "foreign keys",
+    "on_delete"
+  ],
+  "title": "On Delete",
+  "whyMatters": "One wrong `on_delete` and removing a category also removes every order that ever used it.",
+  "prompt": "Write `delete_category(category, items, rule)`. `items` is a list of `[name, category]`. Show what happens to them when the category is deleted:\n\n- `\"CASCADE\"`: items in that category are deleted too\n- `\"PROTECT\"`: if any item uses the category, nothing is deleted. Return the text `\"ProtectedError\"`\n- `\"SET_NULL\"`: items stay, and their category becomes `None`\n\nReturn the items that are left, in order. Do not change the lists you were given.\n\nExample: `delete_category(\"Snacks\", [[\"Tea\", \"Drinks\"], [\"Bun\", \"Snacks\"]], \"CASCADE\")` → `[[\"Tea\", \"Drinks\"]]`.",
+  "functionSignature": "def delete_category(category: str, items: list, rule: str) -> list | str:",
+  "starterCode": "def delete_category(category: str, items: list, rule: str) -> list | str:\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        "Snacks",
+        [
+          [
+            "Tea",
+            "Drinks"
+          ],
+          [
+            "Bun",
+            "Snacks"
+          ]
+        ],
+        "CASCADE"
+      ],
+      "expected": [
+        [
+          "Tea",
+          "Drinks"
+        ]
+      ],
+      "description": "items go too"
+    },
+    {
+      "input": [
+        "Snacks",
+        [
+          [
+            "Tea",
+            "Drinks"
+          ],
+          [
+            "Bun",
+            "Snacks"
+          ]
+        ],
+        "PROTECT"
+      ],
+      "expected": "ProtectedError",
+      "description": "blocked"
+    },
+    {
+      "input": [
+        "Sweets",
+        [
+          [
+            "Tea",
+            "Drinks"
+          ]
+        ],
+        "PROTECT"
+      ],
+      "expected": [
+        [
+          "Tea",
+          "Drinks"
+        ]
+      ],
+      "description": "not used, so allowed"
+    },
+    {
+      "input": [
+        "Snacks",
+        [
+          [
+            "Tea",
+            "Drinks"
+          ],
+          [
+            "Bun",
+            "Snacks"
+          ],
+          [
+            "Old",
+            null
+          ]
+        ],
+        "SET_NULL"
+      ],
+      "expected": [
+        [
+          "Tea",
+          "Drinks"
+        ],
+        [
+          "Bun",
+          null
+        ],
+        [
+          "Old",
+          null
+        ]
+      ],
+      "description": "items stay without a category"
+    },
+    {
+      "input": [
+        "Snacks",
+        [],
+        "CASCADE"
+      ],
+      "expected": [],
+      "description": "no items"
+    }
+  ],
+  "solutionCode": "def delete_category(category: str, items: list, rule: str) -> list | str:\n    if rule == \"CASCADE\":\n        return [item for item in items if item[1] != category]\n    if rule == \"PROTECT\":\n        if any(item[1] == category for item in items):\n            return \"ProtectedError\"\n        return items\n    return [[name, None if cat == category else cat] for name, cat in items]",
+  "hints": [
+    "Three rules, three branches.",
+    "`any(...)` answers \"does at least one item use it?\".",
+    "For `SET_NULL`, build new pairs. Do not change the old ones."
+  ],
+  "explanation": "Use CASCADE when the child has no meaning alone (lines of an order), PROTECT for records you must keep, and SET_NULL when the link is only extra information. SET_NULL also needs `null=True` on the field."
+}

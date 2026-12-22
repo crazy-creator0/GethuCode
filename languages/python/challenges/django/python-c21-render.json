@@ -1,0 +1,95 @@
+{
+  "id": "python-c21-render",
+  "track": "python-pt3",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "django templates",
+    "html escaping",
+    "security"
+  ],
+  "title": "Fill the Template",
+  "whyMatters": "Printing user text without escaping lets an attacker run a script in every visitor's browser. Templates prevent this for you.",
+  "prompt": "Write a tiny template engine: `render(template, context)`.\n\nReplace every `{{ name }}` with the value of `name` from `context`. Spaces inside the braces are optional. A name that is not in `context` becomes empty text, as in Django.\n\nMake every value safe first: turn it into text, then use `html.escape`.\n\nExample: `render(\"<p>{{ item }}</p>\", {\"item\": \"Tea & Bun\"})` → `\"<p>Tea &amp; Bun</p>\"`.",
+  "functionSignature": "def render(template: str, context: dict) -> str:",
+  "starterCode": "import html\nimport re\n\ndef render(template: str, context: dict) -> str:\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        "<p>{{ item }}</p>",
+        {
+          "item": "Tea & Bun"
+        }
+      ],
+      "expected": "<p>Tea &amp; Bun</p>",
+      "description": "one value, escaped"
+    },
+    {
+      "input": [
+        "{{a}}-{{ b }}",
+        {
+          "a": 1,
+          "b": 2
+        }
+      ],
+      "expected": "1-2",
+      "description": "with and without spaces"
+    },
+    {
+      "input": [
+        "Hi {{ name }}!",
+        {}
+      ],
+      "expected": "Hi !",
+      "description": "missing name"
+    },
+    {
+      "input": [
+        "<b>{{ note }}</b>",
+        {
+          "note": "<script>steal()</script>"
+        }
+      ],
+      "expected": "<b>&lt;script&gt;steal()&lt;/script&gt;</b>",
+      "description": "a script stays plain text"
+    },
+    {
+      "input": [
+        "{{ x }} {{ x }}",
+        {
+          "x": 0
+        }
+      ],
+      "expected": "0 0",
+      "description": "zero is still a value"
+    },
+    {
+      "input": [
+        "No values here",
+        {
+          "x": 1
+        }
+      ],
+      "expected": "No values here",
+      "description": "nothing to replace"
+    },
+    {
+      "input": [
+        "{{ a }}",
+        {
+          "a": "{{ b }}",
+          "b": "secret"
+        }
+      ],
+      "expected": "{{ b }}",
+      "description": "text from a user is never treated as a template"
+    }
+  ],
+  "solutionCode": "import html\nimport re\n\ndef render(template: str, context: dict) -> str:\n    def value(found):\n        return html.escape(str(context.get(found[1], \"\")))\n    return re.sub(r\"\\{\\{\\s*(\\w+)\\s*\\}\\}\", value, template)",
+  "hints": [
+    "`re.sub(pattern, function, text)` calls your function for each match.",
+    "The pattern `\\{\\{\\s*(\\w+)\\s*\\}\\}` finds the braces and captures the name.",
+    "Inside the function: `html.escape(str(context.get(found[1], \"\")))`."
+  ],
+  "explanation": "One pass over the template replaces each tag once, so a value that looks like a tag stays plain text. Escaping happens to values only, never to the template itself."
+}

@@ -1,0 +1,120 @@
+{
+  "id": "python-c23-token",
+  "track": "python-pt3",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "authentication",
+    "permissions",
+    "status codes"
+  ],
+  "title": "Who Is Asking?",
+  "whyMatters": "401 and 403 look alike, but one means \"log in\" and the other means \"you may not\". Mixing them up confuses every client.",
+  "prompt": "Write `check(method, header, tokens, owner)` for one menu item. `tokens` maps a token to a user name. `owner` is the user who created the item.\n\n1. `header` is the `Authorization` header. The right form is `\"Token abc123\"`: the word `Token`, one space, the key. `\"\"` means that no header was sent.\n2. A header that was sent but has the wrong form or an unknown key → 401 for every method.\n3. `GET`, `HEAD` and `OPTIONS` are open to everyone → 200.\n4. Other methods without a header → 401.\n5. Other methods by a user who is not the owner → 403.\n6. Otherwise → 200.\n\nReturn the status number.\n\nExample: `check(\"DELETE\", \"Token k1\", {\"k1\": \"kavi\"}, \"kavi\")` → 200.",
+  "functionSignature": "def check(method: str, header: str, tokens: dict, owner: str) -> int:",
+  "starterCode": "def check(method: str, header: str, tokens: dict, owner: str) -> int:\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        "DELETE",
+        "Token k1",
+        {
+          "k1": "kavi"
+        },
+        "kavi"
+      ],
+      "expected": 200,
+      "description": "the owner"
+    },
+    {
+      "input": [
+        "GET",
+        "",
+        {},
+        "kavi"
+      ],
+      "expected": 200,
+      "description": "anyone can read"
+    },
+    {
+      "input": [
+        "POST",
+        "",
+        {
+          "k1": "kavi"
+        },
+        "kavi"
+      ],
+      "expected": 401,
+      "description": "write without a token"
+    },
+    {
+      "input": [
+        "PUT",
+        "Token k2",
+        {
+          "k1": "kavi",
+          "k2": "meena"
+        },
+        "kavi"
+      ],
+      "expected": 403,
+      "description": "known user, not the owner"
+    },
+    {
+      "input": [
+        "GET",
+        "Token wrong",
+        {
+          "k1": "kavi"
+        },
+        "kavi"
+      ],
+      "expected": 401,
+      "description": "a bad token fails even for reading"
+    },
+    {
+      "input": [
+        "DELETE",
+        "Bearer k1",
+        {
+          "k1": "kavi"
+        },
+        "kavi"
+      ],
+      "expected": 401,
+      "description": "wrong word"
+    },
+    {
+      "input": [
+        "DELETE",
+        "Token",
+        {
+          "k1": "kavi"
+        },
+        "kavi"
+      ],
+      "expected": 401,
+      "description": "no key"
+    },
+    {
+      "input": [
+        "DELETE",
+        "Token k1 x",
+        {
+          "k1": "kavi"
+        },
+        "kavi"
+      ],
+      "expected": 401,
+      "description": "too many parts"
+    }
+  ],
+  "solutionCode": "def check(method: str, header: str, tokens: dict, owner: str) -> int:\n    user = None\n    if header:\n        parts = header.split(\" \")\n        if len(parts) != 2 or parts[0] != \"Token\" or parts[1] not in tokens:\n            return 401\n        user = tokens[parts[1]]\n    if method in (\"GET\", \"HEAD\", \"OPTIONS\"):\n        return 200\n    if user is None:\n        return 401\n    return 200 if user == owner else 403",
+  "hints": [
+    "First find out who it is. Then decide what they may do.",
+    "Keep `user = None` when no header was sent.",
+    "Return 401 for a bad header before you look at the method."
+  ],
+  "explanation": "Authentication answers \"who are you?\" and fails with 401. Permission answers \"may you do this?\" and fails with 403. DRF runs them in the same order."
+}

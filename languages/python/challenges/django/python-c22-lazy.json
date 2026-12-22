@@ -1,0 +1,208 @@
+{
+  "id": "python-c22-lazy",
+  "track": "python-pt3",
+  "type": "code",
+  "difficulty": "hard",
+  "concepts": [
+    "django orm",
+    "lazy evaluation",
+    "classes"
+  ],
+  "title": "Lazy QuerySet",
+  "whyMatters": "Knowing when the database is really asked is the difference between 1 query and 1,000.",
+  "prompt": "A QuerySet does not touch the database until you need the data, and it remembers the result. Write the class `QuerySet`.\n\n- `QuerySet(db, limit=None)`: `db` is a function. Calling `db()` runs one query and returns a list of numbers. Creating a QuerySet must **not** call it.\n- `.below(n)`: returns a **new** QuerySet that keeps only numbers smaller than `n`. No query. The old QuerySet is unchanged. Calling it twice keeps the smaller limit.\n- `.all()`: returns the list. The first call runs the query, later calls on the **same** QuerySet use the remembered list.\n\n`run` is ready. It returns the results and how many queries were made.\n\nExample: `run([5, 1, 9], [\"below 6\", \"all\", \"all\"])` → `[[[5, 1], [5, 1]], 1]`.",
+  "functionSignature": "def run(numbers: list, steps: list) -> list:",
+  "starterCode": "class QuerySet:\n    # your code here\n    pass\n\n# This part is ready: it counts the queries your class makes.\ndef run(numbers: list, steps: list) -> list:\n    queries = []\n\n    def db():\n        queries.append(\"SELECT\")\n        return list(numbers)\n\n    first = current = QuerySet(db)\n    out = []\n    for step in steps:\n        if step == \"all\":\n            out.append(list(current.all()))\n        elif step == \"first all\":\n            out.append(list(first.all()))\n        else:\n            current = current.below(int(step.split()[1]))\n    return [out, len(queries)]",
+  "testCases": [
+    {
+      "input": [
+        [
+          5,
+          1,
+          9
+        ],
+        [
+          "below 6",
+          "all",
+          "all"
+        ]
+      ],
+      "expected": [
+        [
+          [
+            5,
+            1
+          ],
+          [
+            5,
+            1
+          ]
+        ],
+        1
+      ],
+      "description": "one query, used twice"
+    },
+    {
+      "input": [
+        [
+          5,
+          1,
+          9
+        ],
+        [
+          "below 6",
+          "below 3"
+        ]
+      ],
+      "expected": [
+        [],
+        0
+      ],
+      "description": "nobody asked for data: 0 queries"
+    },
+    {
+      "input": [
+        [
+          5,
+          1,
+          9
+        ],
+        [
+          "all"
+        ]
+      ],
+      "expected": [
+        [
+          [
+            5,
+            1,
+            9
+          ]
+        ],
+        1
+      ],
+      "description": "no limit"
+    },
+    {
+      "input": [
+        [
+          5,
+          1,
+          7,
+          6
+        ],
+        [
+          "below 6",
+          "below 8",
+          "all"
+        ]
+      ],
+      "expected": [
+        [
+          [
+            5,
+            1
+          ]
+        ],
+        1
+      ],
+      "description": "the smaller limit stays"
+    },
+    {
+      "input": [
+        [
+          5,
+          1,
+          7
+        ],
+        [
+          "below 8",
+          "below 5",
+          "all"
+        ]
+      ],
+      "expected": [
+        [
+          [
+            1
+          ]
+        ],
+        1
+      ],
+      "description": "a new smaller limit"
+    },
+    {
+      "input": [
+        [
+          5,
+          1,
+          9
+        ],
+        [
+          "below 2",
+          "all",
+          "first all"
+        ]
+      ],
+      "expected": [
+        [
+          [
+            1
+          ],
+          [
+            5,
+            1,
+            9
+          ]
+        ],
+        2
+      ],
+      "description": "the first QuerySet is unchanged"
+    },
+    {
+      "input": [
+        [],
+        [
+          "all",
+          "all"
+        ]
+      ],
+      "expected": [
+        [
+          [],
+          []
+        ],
+        1
+      ],
+      "description": "an empty result is remembered too"
+    },
+    {
+      "input": [
+        [
+          5,
+          1
+        ],
+        [
+          "below 0",
+          "all",
+          "all"
+        ]
+      ],
+      "expected": [
+        [
+          [],
+          []
+        ],
+        1
+      ],
+      "description": "a limit of 0"
+    }
+  ],
+  "solutionCode": "class QuerySet:\n    def __init__(self, db, limit=None):\n        self.db = db\n        self.limit = limit\n        self.cache = None\n\n    def below(self, n):\n        limit = n if self.limit is None else min(n, self.limit)\n        return QuerySet(self.db, limit)\n\n    def all(self):\n        if self.cache is None:\n            self.cache = [x for x in self.db() if self.limit is None or x < self.limit]\n        return self.cache\n\ndef run(numbers: list, steps: list) -> list:\n    queries = []\n\n    def db():\n        queries.append(\"SELECT\")\n        return list(numbers)\n\n    first = current = QuerySet(db)\n    out = []\n    for step in steps:\n        if step == \"all\":\n            out.append(list(current.all()))\n        elif step == \"first all\":\n            out.append(list(first.all()))\n        else:\n            current = current.below(int(step.split()[1]))\n    return [out, len(queries)]",
+  "hints": [
+    "Save `db` and `limit` in `__init__`, and set `self.cache = None`.",
+    "`below` must return `QuerySet(self.db, new_limit)`. Do not change `self`.",
+    "Check `self.cache is None`, not `not self.cache`. An empty list is also a result."
+  ],
+  "explanation": "Chaining builds a description of the query. Only `.all()` here (or a loop, `list()`, `len()` in Django) runs it. Each new QuerySet has its own memory."
+}
