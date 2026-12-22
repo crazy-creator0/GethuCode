@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { Buffer } from 'node:buffer';
 import { readFileSync } from 'node:fs';
 import { preview } from 'vite';
+import { verifyWorkshop } from './backend-workshop.mjs';
 
 // Opening a lab must not finish it; its exercises or the learner do. The header lines up with the page.
 async function verifyLabs(page, firstSolved) {
@@ -66,6 +67,7 @@ export async function verifyRelease(browser) {
   const origin = 'http://127.0.0.1:4191/GethuCode/';
   const first = JSON.parse(readFileSync('languages/python/challenges/basics/python-c1-print.json', 'utf8'));
   try {
+    await verifyWorkshop(browser, origin);
     for (const width of [1366, 390, 320]) {
       const page = await browser.newPage({ viewport: { width, height: 800 } });
       const errors = [];

@@ -10,6 +10,8 @@ Chapter 13 explains when to use `async def` and how to avoid blocking other requ
 
 ## Chapter 13 — Async Programming
 
+**Backend workshop** — Follow the event loop, then try two scheduled tasks in your editor. [Visual guides](./backend/index.html#flow)
+
 Concepts in this chapter: `asyncio`, `async`/`await`, `async for`, `async with`, `asyncio.gather`, `TaskGroup`, `timeout`, `to_thread`, `Semaphore`
 
 ### Lab 13.1 — async/await Basics
@@ -588,6 +590,8 @@ Five problems, easy to hard. Try each one from a blank editor before you open a 
 
 ## Chapter 13B — WebSockets & Real-Time
 
+**Backend workshop** — Practise heartbeat and reconnect logic, then build a WebSocket server. [Live connections](./backend/index.html#13b) · [Live classroom board](./backend/index.html#socket)
+
 Concepts in this chapter: `websockets`, async message handling, broadcast pattern, connection lifecycle
 
 ### Lab 13B.1 — WebSocket Server
@@ -739,6 +743,8 @@ Generate both stubs from the same proto file. On localhost, create two canvases 
 ---
 
 ## Chapter 14 — Security
+
+**Backend workshop** — Follow a member from sign-in to an ownership check. Select Sign-in and permissions. [Visual guides](./backend/index.html#flow)
 
 Concepts in this chapter: SQL injection prevention, input validation, SSRF prevention, secret management, dependency auditing, CSP, CORS
 
@@ -1288,6 +1294,8 @@ Five problems, easy to hard. Try each one from a blank editor before you open a 
 
 ## Chapter 15 — Production & DevOps
 
+**Backend workshop** — Implement latency reporting with environment settings and JSON logs. [Service health monitor](./backend/index.html#health)
+
 Concepts in this chapter: `logging.dictConfig`, structured JSON logging, `pydantic-settings`, `pyproject.toml`, Docker multi-stage, GitHub Actions, profiling (`cProfile`, `timeit`)
 
 ### Lab 15.1 — Structured Logging
@@ -1537,6 +1545,8 @@ Package the entire canvas system as a production service. Structured JSON loggin
 **→ Challenge: Chapter 15 Knowledge Check — Logging & Observability**
 
 ## Chapter 16 — Fullstack Bridge: Frontend Meets Backend
+
+**Backend workshop** — Send an order, inspect the response and change the quantity. [HTTP simulator](./backend/index.html#http) · [Build the local API](./backend/index.html#orders)
 
 This chapter brings the frontend and backend together. Your Python backend serves data; a frontend (HTML/JS) consumes it. You build both sides and the bridge between them — then the remaining chapters layer on caching, API design, observability, and tooling to take the service to production scale.
 
@@ -2105,6 +2115,8 @@ Five problems, easy to hard. Try each one from a blank editor before you open a 
 
 ## Chapter 17 — Caching & Background Jobs
 
+**Backend workshop** — Experiment with expiry and retries before starting a real worker thread. [Caches and workers](./backend/index.html#17) · [Background report queue](./backend/index.html#jobs)
+
 Concepts in this chapter: `functools.lru_cache`, Redis basics, cache-aside pattern, cache invalidation, `BackgroundTasks` (FastAPI), Celery task queues, idempotency
 
 ### Lab 17.1 — In-Process Caching
@@ -2226,6 +2238,8 @@ Prime the cache for two fictional users. Add one canvas for the first user. Veri
 ---
 
 ## Chapter 18 — API Design at Scale
+
+**Backend workshop** — Practise cursor pagination, conditional reads and conflict handling. [API contracts](./backend/index.html#18)
 
 Concepts in this chapter: limit/offset pagination, cursor pagination, API versioning, OpenAPI customization, rate limiting, idempotency keys
 
@@ -2357,6 +2371,8 @@ Test a versioned gallery route with a two-item page size. Verify a retried creat
 
 ## Chapter 19 — Observability & Monitoring
 
+**Backend workshop** — Turn raw events into useful metrics, then expose a health endpoint. [Signals and logs](./backend/index.html#19) · [Service health monitor](./backend/index.html#health)
+
 Concepts in this chapter: liveness/readiness probes, Prometheus metrics, OpenTelemetry tracing, structured error tracking
 
 ### Lab 19.1 — Health & Readiness Probes
@@ -2457,6 +2473,8 @@ Stop a simulated dependency and issue a request. Collect a failing readiness res
 ---
 
 ## Chapter 20 — Environments, Packaging & Tooling
+
+**Backend workshop** — Check configuration precedence and dependency order. [Runtime settings](./backend/index.html#20)
 
 Concepts in this chapter: `venv`, `uv`/`poetry`, `ruff`, `mypy` configuration, `pre-commit`, dependency pinning, `.env` management
 
@@ -2635,6 +2653,8 @@ Prerequisites: Ch 6 (OOP), Ch 10 (SQL & ORM concepts), Ch 12 (FastAPI, for compa
 ---
 
 ## Chapter 21 — Django Fundamentals
+
+**Backend workshop** — Build small view helpers and start a local Django app. [Django view logic](./backend/index.html#21) · [Django library](./backend/index.html#shelf)
 <!-- STATUS: DONE -->
 
 ### 21.1 Project & App Structure
@@ -2872,6 +2892,8 @@ def gallery_page(request):
 ---
 
 ## Chapter 22 — Django Models & the ORM vs SQLAlchemy
+
+**Backend workshop** — Predict the result of each query and create a real model. [Model queries](./backend/index.html#22) · [Django library](./backend/index.html#shelf)
 <!-- STATUS: DONE -->
 
 ### 22.1 Models & Migrations
@@ -3048,6 +3070,8 @@ admin.site.register(Artist)
 ---
 
 ## Chapter 23 — Django REST Framework
+
+**Backend workshop** — Validate incoming data and test a local REST collection. [REST responses](./backend/index.html#23) · [Django library](./backend/index.html#shelf)
 <!-- STATUS: DONE -->
 
 ### 23.1 Serializers vs Pydantic
@@ -3225,6 +3249,8 @@ class CanvasViewSet(viewsets.ModelViewSet):
 ---
 
 ## Chapter 24 — Django Advanced
+
+**Backend workshop** — Follow a request through middleware and reason about database commits. [Django application behavior](./backend/index.html#24) · [Django library](./backend/index.html#shelf)
 <!-- STATUS: DONE -->
 
 ### 24.1 Middleware & Signals
