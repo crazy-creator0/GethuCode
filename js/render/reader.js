@@ -1,3 +1,4 @@
+import { assistEditor } from './editorAssist.js';
 import { esc, renderApp, updateSidebarChapters } from './layout.js';
 import { renderLessonSummary } from './lessonSummary.js';
 import { escHtml } from '../utils/dom.js';
@@ -1607,6 +1608,7 @@ function showWatchModal(lesson, chapter) {
 
   // Populate code editor with starter code
   codeEditor.value = demo.starterCode || '';
+  assistEditor(codeEditor, lessonId.startsWith('python') ? 'python' : 'web');
 
   // Build interactive controls
   propsContainer.innerHTML = '';
@@ -4002,6 +4004,7 @@ function initPreviewsIn(container) {
       if (!id) return;
       let langMatch = (codeEl.className || '').match(/lang-(\w+)/);
       let lang = langMatch ? langMatch[1] : '';
+      assistEditor(codeEl, lang, codeEl.closest('.live-code-block')?.querySelector('.code-block-header'));
       window.updateTutorialPreview(id, lang); // render initial preview from code block content
       codeEl.addEventListener('input', function () {
         // For Java alone, do not auto-run on keystroke so the user must click "Run"
@@ -4042,6 +4045,7 @@ function initPreviewsIn(container) {
         let original = codeEl.dataset.original;
         if (!original) return;
         codeEl.innerHTML = syntaxHighlight(original, lang);
+        codeEl.dispatchEvent(new Event('editorreset'));
         window.updateTutorialPreview(target, lang);
       });
     });
