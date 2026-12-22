@@ -2109,6 +2109,8 @@ Build a register that a librarian can save, reopen and query for overdue books o
 
 ## Chapter 10 — SQL & Databases
 
+**Backend workshop** — Use SQLite in the browser to inspect a join and roll back a price change. [SQL playground](./backend/index.html#sql)
+
 Concepts in this chapter: `sqlite3`, parameterized queries, transactions, SQLAlchemy Core, SQLAlchemy ORM, Alembic migrations
 
 ### Lab 10.1 — SQLite: Embedded Database
@@ -3258,6 +3260,8 @@ Eight problems, easy to hard. Try each one from a blank editor before you open a
 **→ Challenge: Chapter 11 Knowledge Check — Testing with Pytest**
 
 ## Chapter 12 — Web APIs with FastAPI
+
+**Backend workshop** — Build a FastAPI checkout on your computer. Compare each step with the reference code after trying it. [Tea stall API](./backend/index.html#orders)
 <!-- STATUS: DONE -->
 
 **Unit 4 — Web & Async**

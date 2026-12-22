@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { Buffer } from 'node:buffer';
 import { readFileSync } from 'node:fs';
 import { preview } from 'vite';
+import { verifyWorkshop } from './backend-workshop.mjs';
 
 // Serve only dist, mounted under the repository path used by GitHub Pages.
 export async function verifyRelease(browser) {
@@ -12,6 +13,7 @@ export async function verifyRelease(browser) {
   const origin = 'http://127.0.0.1:4191/GethuCode/';
   const first = JSON.parse(readFileSync('languages/python/challenges/basics/python-c1-print.json', 'utf8'));
   try {
+    await verifyWorkshop(browser, origin);
     for (const width of [1366, 390, 320]) {
       const page = await browser.newPage({ viewport: { width, height: 800 } });
       const errors = [];
