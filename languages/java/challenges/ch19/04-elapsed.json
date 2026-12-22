@@ -1,0 +1,48 @@
+{
+  "id": "java-c19-elapsed",
+  "track": "java",
+  "type": "code",
+  "difficulty": "hard",
+  "concepts": [
+    "tracing",
+    "correlation"
+  ],
+  "title": "Trace Pairs",
+  "whyMatters": "Chronological events alternate start then finish for each ID.",
+  "prompt": "Chronological events alternate start then finish for each ID. Return the sum of completed durations. Ignore unmatched starts. Times and total fit int.\n\nExample: `elapsed(new String[]{\"x\", \"x\"}, new int[]{2, 6})` returns `4`.",
+  "functionSignature": "static int elapsed(String[] ids, int[] times)",
+  "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int elapsed(String[] ids, int[] times) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "elapsed(new String[]{\"x\", \"x\"}, new int[]{2, 6})",
+      "description": "Typical input",
+      "expected": "4"
+    },
+    {
+      "call": "elapsed(new String[]{}, new int[]{})",
+      "description": "Lower bound",
+      "expected": "0"
+    },
+    {
+      "call": "elapsed(new String[]{\"a\"}, new int[]{1})",
+      "description": "Single case",
+      "expected": "0"
+    },
+    {
+      "call": "elapsed(new String[]{\"a\", \"a\"}, new int[]{0, 0})",
+      "description": "At the boundary",
+      "expected": "0"
+    },
+    {
+      "call": "elapsed(new String[]{\"a\", \"b\", \"b\", \"a\", \"a\"}, new int[]{0, 1, 4, 6, 9})",
+      "description": "Counterexample",
+      "expected": "9"
+    }
+  ],
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int elapsed(String[] ids, int[] times) {\n        Map<String,Integer> start=new HashMap<>();\n        int sum=0;\n        for(int i=0;i<ids.length;i++){\n            Integer t=start.remove(ids[i]);\n            if(t==null) start.put(ids[i],times[i]); else sum+=times[i]-t;\n        }\n        return sum;\n    }\n}",
+  "hints": [
+    "Pair events by ID.",
+    "Remove a completed start immediately."
+  ],
+  "explanation": "Remove a completed start immediately. A later event with the same name can begin another span."
+}

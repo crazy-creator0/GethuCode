@@ -2,28 +2,24 @@
   "id": "java-kc-c12",
   "track": "java",
   "type": "mcq",
-  "title": "Knowledge Check (Chapter 12)",
+  "title": "Chapter 12 Knowledge Check — Web APIs with Spring Boot",
   "concepts": [
     "knowledge-check"
   ],
-  "prompt": "Which method starts a Stream pipeline from a List?",
+  "prompt": "What describes a successfully created order?",
   "options": [
     {
-      "text": ".stream()",
+      "text": "201 Created",
       "correct": true
     },
     {
-      "text": ".start()",
+      "text": "404 Not Found",
       "correct": false
     },
     {
-      "text": ".pipeline()",
-      "correct": false
-    },
-    {
-      "text": ".map()",
+      "text": "409 Conflict",
       "correct": false
     }
   ],
-  "explanation": "The .stream() method on a Collection creates a sequential Stream."
+  "explanation": "201 indicates creation. A stock conflict is a separate outcome."
 }

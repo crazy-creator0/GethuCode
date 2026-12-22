@@ -1,0 +1,53 @@
+{
+  "id": "java-c10-unique",
+  "track": "java",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "primary keys",
+    "sets"
+  ],
+  "title": "Unique Keys",
+  "whyMatters": "A table requires distinct positive IDs.",
+  "prompt": "A table requires distinct positive IDs. Return whether all rows satisfy the rule.\n\nExample: `unique(new int[]{3, 8})` returns `true`.",
+  "functionSignature": "static boolean unique(int[] ids)",
+  "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static boolean unique(int[] ids) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "unique(new int[]{3, 8})",
+      "description": "Typical input",
+      "expected": "true"
+    },
+    {
+      "call": "unique(new int[]{})",
+      "description": "Lower bound",
+      "expected": "true"
+    },
+    {
+      "call": "unique(new int[]{1})",
+      "description": "Single case",
+      "expected": "true"
+    },
+    {
+      "call": "unique(new int[]{0})",
+      "description": "At the boundary",
+      "expected": "false"
+    },
+    {
+      "call": "unique(new int[]{1, 2, 1})",
+      "description": "Counterexample",
+      "expected": "false"
+    },
+    {
+      "call": "unique(new int[]{-2})",
+      "description": "Extra check",
+      "expected": "false"
+    }
+  ],
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static boolean unique(int[] ids) {\n        Set<Integer> seen=new HashSet<>();\n        for(int x:ids) if(x<=0 || !seen.add(x)) return false;\n        return true;\n    }\n}",
+  "hints": [
+    "Use the return value of add.",
+    "A set refuses the second occurrence."
+  ],
+  "explanation": "A set refuses the second occurrence. Also enforce the positive domain."
+}

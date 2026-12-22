@@ -1,0 +1,48 @@
+{
+  "id": "java-c6-wallet",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "encapsulation",
+    "state"
+  ],
+  "title": "Wallet Drawer",
+  "whyMatters": "Use the supplied Purse to pay costs in order.",
+  "prompt": "Use the supplied Purse to pay costs in order. Reject negative or unaffordable costs and return remaining cash.\n\nExample: `wallet(8, new int[]{3, 2})` returns `3`.",
+  "functionSignature": "static int wallet(int start, int[] costs)",
+  "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static class Purse { private int cash; Purse(int n){cash=n;} void pay(int n){if(n>=0 && n<=cash) cash-=n;} int left(){return cash;} }\n\n    static int wallet(int start, int[] costs) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "wallet(8, new int[]{3, 2})",
+      "description": "Typical input",
+      "expected": "3"
+    },
+    {
+      "call": "wallet(0, new int[]{})",
+      "description": "Lower bound",
+      "expected": "0"
+    },
+    {
+      "call": "wallet(2, new int[]{1})",
+      "description": "Single case",
+      "expected": "1"
+    },
+    {
+      "call": "wallet(2, new int[]{2})",
+      "description": "At the boundary",
+      "expected": "0"
+    },
+    {
+      "call": "wallet(5, new int[]{7, -2, 3})",
+      "description": "Counterexample",
+      "expected": "2"
+    }
+  ],
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static class Purse { private int cash; Purse(int n){cash=n;} void pay(int n){if(n>=0 && n<=cash) cash-=n;} int left(){return cash;} }\n\n    static int wallet(int start, int[] costs) {\n        Purse p=new Purse(start);\n        for(int cost:costs) p.pay(cost);\n        return p.left();\n    }\n}",
+  "hints": [
+    "Let the object own its balance.",
+    "Use a single instance for the whole sequence."
+  ],
+  "explanation": "Use a single instance for the whole sequence. Recreating it would lose earlier payments."
+}

@@ -1,0 +1,48 @@
+{
+  "id": "java-c16-merge",
+  "track": "java",
+  "type": "code",
+  "difficulty": "hard",
+  "concepts": [
+    "pagination",
+    "ordered sets"
+  ],
+  "title": "Spot the Bug: Merge Pages",
+  "whyMatters": "Combine two pages of IDs without duplicates.",
+  "prompt": "Repair the supplied implementation. Combine two pages of IDs without duplicates. Keep first appearance across both pages and return a list string.\n\nExample: `merge(new int[]{1, 2}, new int[]{2, 3})` returns `\"[1, 2, 3]\"`.",
+  "functionSignature": "static String merge(int[] existing, int[] next)",
+  "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static String merge(int[] existing, int[] next) {\n        Set<Integer> result=new TreeSet<>();\n        for(int id:existing) result.add(id);\n        for(int id:next) result.add(id);\n        return result.toString();\n    }\n}",
+  "testCases": [
+    {
+      "call": "merge(new int[]{1, 2}, new int[]{2, 3})",
+      "description": "Typical input",
+      "expected": "\"[1, 2, 3]\""
+    },
+    {
+      "call": "merge(new int[]{}, new int[]{})",
+      "description": "Lower bound",
+      "expected": "\"[]\""
+    },
+    {
+      "call": "merge(new int[]{}, new int[]{1})",
+      "description": "Single case",
+      "expected": "\"[1]\""
+    },
+    {
+      "call": "merge(new int[]{1}, new int[]{1})",
+      "description": "At the boundary",
+      "expected": "\"[1]\""
+    },
+    {
+      "call": "merge(new int[]{3, 1, 3}, new int[]{2, 1, 9})",
+      "description": "Counterexample",
+      "expected": "\"[3, 1, 2, 9]\""
+    }
+  ],
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static String merge(int[] existing, int[] next) {\n        Set<Integer> result=new LinkedHashSet<>();\n        for(int id:existing) result.add(id);\n        for(int id:next) result.add(id);\n        return result.toString();\n    }\n}",
+  "hints": [
+    "Sorted order would change the feed.",
+    "A linked set remembers first appearance."
+  ],
+  "explanation": "A linked set remembers first appearance. Repeated IDs do not move."
+}

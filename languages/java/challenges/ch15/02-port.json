@@ -1,0 +1,53 @@
+{
+  "id": "java-c15-port",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "configuration",
+    "parsing"
+  ],
+  "title": "Spot the Bug: Environment Port",
+  "whyMatters": "Trim text and parse with Integer.parseInt.",
+  "prompt": "Repair the supplied implementation. Trim text and parse with Integer.parseInt. Use 8080 for a failed conversion or a value outside 1 through 65535.\n\nExample: `port(\" 9000 \")` returns `9000`.",
+  "functionSignature": "static int port(String raw)",
+  "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int port(String raw) {\n        try {\n            int p=Integer.parseInt(raw.trim());\n            return p>=1 && p<65535?p:8080;\n        } catch(NumberFormatException e){return 8080;}\n    }\n}",
+  "testCases": [
+    {
+      "call": "port(\" 9000 \")",
+      "description": "Typical input",
+      "expected": "9000"
+    },
+    {
+      "call": "port(\"\")",
+      "description": "Lower bound",
+      "expected": "8080"
+    },
+    {
+      "call": "port(\"1\")",
+      "description": "Single case",
+      "expected": "1"
+    },
+    {
+      "call": "port(\"65535\")",
+      "description": "At the boundary",
+      "expected": "65535"
+    },
+    {
+      "call": "port(\"65536\")",
+      "description": "Counterexample",
+      "expected": "8080"
+    },
+    {
+      "call": "port(\"oops\")",
+      "description": "Extra check",
+      "expected": "8080"
+    }
+  ],
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int port(String raw) {\n        try {\n            int p=Integer.parseInt(raw.trim());\n            return p>=1 && p<=65535?p:8080;\n        } catch(NumberFormatException e){return 8080;}\n    }\n}",
+  "hints": [
+    "Parsing alone does not establish range.",
+    "Check both ends after conversion."
+  ],
+  "explanation": "Check both ends after conversion. Use the same fallback for bad syntax and bad range."
+}

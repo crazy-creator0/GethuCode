@@ -1,0 +1,47 @@
+{
+  "id": "java-c4c-below",
+  "track": "java",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "binary search"
+  ],
+  "title": "Spot the Bug: Count Below",
+  "whyMatters": "The price board is sorted ascending.",
+  "prompt": "Repair the supplied implementation. The price board is sorted ascending. Count entries strictly below x with binary search.\n\nExample: `below(new int[]{1, 3, 4}, 4)` returns `2`.",
+  "functionSignature": "static int below(int[] sorted, int x)",
+  "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int below(int[] sorted, int x) {\n        int lo=0, hi=sorted.length;\n        while (lo<hi) {\n            int mid=lo+(hi-lo)/2;\n            if (sorted[mid]<=x) lo=mid+1;\n            else hi=mid;\n        }\n        return lo;\n    }\n}",
+  "testCases": [
+    {
+      "call": "below(new int[]{1, 3, 4}, 4)",
+      "description": "Typical input",
+      "expected": "2"
+    },
+    {
+      "call": "below(new int[]{}, 1)",
+      "description": "Lower bound",
+      "expected": "0"
+    },
+    {
+      "call": "below(new int[]{2}, 1)",
+      "description": "Single case",
+      "expected": "0"
+    },
+    {
+      "call": "below(new int[]{2}, 2)",
+      "description": "At the boundary",
+      "expected": "0"
+    },
+    {
+      "call": "below(new int[]{1, 2, 2, 5}, 2)",
+      "description": "Counterexample",
+      "expected": "1"
+    }
+  ],
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int below(int[] sorted, int x) {\n        int lo=0, hi=sorted.length;\n        while (lo<hi) {\n            int mid=lo+(hi-lo)/2;\n            if (sorted[mid]<x) lo=mid+1;\n            else hi=mid;\n        }\n        return lo;\n    }\n}",
+  "hints": [
+    "Find the first disallowed entry.",
+    "Keep the search interval half open."
+  ],
+  "explanation": "Keep the search interval half open. Equal prices belong on the right side."
+}

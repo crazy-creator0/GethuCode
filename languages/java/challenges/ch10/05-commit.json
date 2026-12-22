@@ -1,0 +1,48 @@
+{
+  "id": "java-c10-commit",
+  "track": "java",
+  "type": "code",
+  "difficulty": "hard",
+  "concepts": [
+    "transactions",
+    "rollback"
+  ],
+  "title": "Stock Transaction",
+  "whyMatters": "Apply signed inventory changes in order.",
+  "prompt": "Apply signed inventory changes in order. If any intermediate total drops below zero return the original stock, otherwise return final stock. All totals fit int.\n\nExample: `commit(5, new int[]{-2, 1})` returns `4`.",
+  "functionSignature": "static int commit(int initial, int[] changes)",
+  "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int commit(int initial, int[] changes) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "commit(5, new int[]{-2, 1})",
+      "description": "Typical input",
+      "expected": "4"
+    },
+    {
+      "call": "commit(0, new int[]{})",
+      "description": "Lower bound",
+      "expected": "0"
+    },
+    {
+      "call": "commit(1, new int[]{2})",
+      "description": "Single case",
+      "expected": "3"
+    },
+    {
+      "call": "commit(4, new int[]{-4})",
+      "description": "At the boundary",
+      "expected": "0"
+    },
+    {
+      "call": "commit(2, new int[]{3, -6, 8})",
+      "description": "Counterexample",
+      "expected": "2"
+    }
+  ],
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int commit(int initial, int[] changes) {\n        int now=initial;\n        for(int delta:changes){\n            now+=delta;\n            if(now<0) return initial;\n        }\n        return now;\n    }\n}",
+  "hints": [
+    "Keep the starting snapshot.",
+    "Only publish a balance once the entire batch succeeds."
+  ],
+  "explanation": "Only publish a balance once the entire batch succeeds. A later deposit cannot rescue a failed transaction."
+}

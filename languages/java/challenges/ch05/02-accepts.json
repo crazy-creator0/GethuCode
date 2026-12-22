@@ -1,0 +1,48 @@
+{
+  "id": "java-c5-accepts",
+  "track": "java",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "predicate",
+    "boundary"
+  ],
+  "title": "Spot the Bug: Fragile Limit",
+  "whyMatters": "The fragile desk accepts only positive weights at most limit.",
+  "prompt": "Repair the supplied implementation. The fragile desk accepts only positive weights at most limit. Return whether a parcel qualifies.\n\nExample: `accepts(3, 5)` returns `true`.",
+  "functionSignature": "static boolean accepts(int weight, int limit)",
+  "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static boolean accepts(int weight, int limit) {\n        return weight>0 && weight<limit;\n    }\n}",
+  "testCases": [
+    {
+      "call": "accepts(3, 5)",
+      "description": "Typical input",
+      "expected": "true"
+    },
+    {
+      "call": "accepts(0, 2)",
+      "description": "Lower bound",
+      "expected": "false"
+    },
+    {
+      "call": "accepts(1, 1)",
+      "description": "Single case",
+      "expected": "true"
+    },
+    {
+      "call": "accepts(5, 5)",
+      "description": "At the boundary",
+      "expected": "true"
+    },
+    {
+      "call": "accepts(-1, 5)",
+      "description": "Counterexample",
+      "expected": "false"
+    }
+  ],
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static boolean accepts(int weight, int limit) {\n        return weight>0 && weight<=limit;\n    }\n}",
+  "hints": [
+    "Check both endpoints.",
+    "Zero fails the lower bound."
+  ],
+  "explanation": "Zero fails the lower bound. The upper limit itself is valid."
+}

@@ -1,0 +1,63 @@
+{
+  "id": "java-c18-mastery",
+  "track": "java",
+  "type": "code",
+  "difficulty": "hard",
+  "concepts": [
+    "transactions",
+    "idempotency",
+    "retries"
+  ],
+  "title": "Independent Project — Last Parcel",
+  "whyMatters": "One item costs 1250 paise.",
+  "prompt": "One item costs 1250 paise. For each pair of parallel entries, trim its key. Append X for blank keys or nonpositive quantities, R for a successful key repeated with its original quantity, C for the same successful key with a changed positive quantity, S for insufficient stock and A for an accepted purchase. Check retries before stock. Failures reserve nothing. Return the letters, remaining stock and total paise separated by slashes. Stock starts nonnegative.\n\nExample: `checkout(5, new String[]{\"a\", \"b\"}, new int[]{2, 1})` returns `\"AA/2/3750\"`.",
+  "functionSignature": "static String checkout(int stock, String[] keys, int[] quantities)",
+  "assessment": true,
+  "level": "mastery",
+  "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static String checkout(int stock, String[] keys, int[] quantities) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "checkout(5, new String[]{\"a\", \"b\"}, new int[]{2, 1})",
+      "description": "Typical input",
+      "expected": "\"AA/2/3750\""
+    },
+    {
+      "call": "checkout(0, new String[]{}, new int[]{})",
+      "description": "Lower bound",
+      "expected": "\"/0/0\""
+    },
+    {
+      "call": "checkout(1, new String[]{\"a\"}, new int[]{1})",
+      "description": "Single case",
+      "expected": "\"A/0/1250\""
+    },
+    {
+      "call": "checkout(1, new String[]{\"x\", \"y\"}, new int[]{1, 1})",
+      "description": "At the boundary",
+      "expected": "\"AS/0/1250\""
+    },
+    {
+      "call": "checkout(1, new String[]{\"a\", \" a \", \"a\"}, new int[]{1, 1, 2})",
+      "description": "Counterexample",
+      "expected": "\"ARC/0/1250\""
+    },
+    {
+      "call": "checkout(2, new String[]{\"x\", \"x\"}, new int[]{3, 2})",
+      "description": "Extra check",
+      "expected": "\"SA/0/2500\""
+    },
+    {
+      "call": "checkout(3, new String[]{\" \", \"y\", \"y\"}, new int[]{2, -1, 2})",
+      "description": "Repeated action",
+      "expected": "\"XXA/1/2500\""
+    },
+    {
+      "call": "checkout(3000000, new String[]{\"x\"}, new int[]{3000000})",
+      "description": "Mixed events",
+      "expected": "\"A/0/3750000000\""
+    }
+  ],
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static String checkout(int stock, String[] keys, int[] quantities) {\n        Map<String,Integer> sold=new HashMap<>();\n        StringBuilder log=new StringBuilder();\n        long total=0;\n        for(int i=0;i<keys.length;i++){\n            String key=keys[i].trim();\n            int q=quantities[i];\n            if(key.isEmpty() || q<=0) log.append(\"X\");\n            else if(sold.containsKey(key)) log.append(sold.get(key)==q?\"R\":\"C\");\n            else if(q>stock) log.append(\"S\");\n            else {\n                stock-=q;\n                sold.put(key,q);\n                total+=1250L*q;\n                log.append(\"A\");\n            }\n        }\n        return log+\"/\"+stock+\"/\"+total;\n    }\n}",
+  "hints": [],
+  "explanation": "Keep only successful requests. An accepted key has a permanent quantity even when no stock remains."
+}

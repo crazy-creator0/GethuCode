@@ -2,28 +2,24 @@
   "id": "java-kc-c9",
   "track": "java",
   "type": "mcq",
-  "title": "Knowledge Check (Chapter 9)",
+  "title": "Chapter 9 Knowledge Check — I/O, Files & CLI",
   "concepts": [
     "knowledge-check"
   ],
-  "prompt": "Which feature was introduced to replace complex switch statements with a more concise syntax?",
+  "prompt": "What does the negative split limit preserve?",
   "options": [
     {
-      "text": "Switch Expressions",
+      "text": "Trailing empty fields",
       "correct": true
     },
     {
-      "text": "Pattern Matching",
+      "text": "Only the first match",
       "correct": false
     },
     {
-      "text": "Records",
-      "correct": false
-    },
-    {
-      "text": "Lambdas",
+      "text": "All quoted CSV rules",
       "correct": false
     }
   ],
-  "explanation": "Switch expressions (introduced in Java 12/14) allow switch to return a value using arrow syntax."
+  "explanation": "The usual split discards trailing empty fields. A negative limit keeps them."
 }

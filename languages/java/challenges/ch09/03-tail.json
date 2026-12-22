@@ -1,0 +1,48 @@
+{
+  "id": "java-c9-tail",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "files",
+    "slicing"
+  ],
+  "title": "Log Tail",
+  "whyMatters": "Return up to the last n log lines joined by a slash in original order.",
+  "prompt": "Return up to the last n log lines joined by a slash in original order. A nonpositive n returns empty text.\n\nExample: `tail(new String[]{\"x\", \"y\", \"z\"}, 2)` returns `\"y/z\"`.",
+  "functionSignature": "static String tail(String[] lines, int n)",
+  "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static String tail(String[] lines, int n) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "tail(new String[]{\"x\", \"y\", \"z\"}, 2)",
+      "description": "Typical input",
+      "expected": "\"y/z\""
+    },
+    {
+      "call": "tail(new String[]{}, 3)",
+      "description": "Lower bound",
+      "expected": "\"\""
+    },
+    {
+      "call": "tail(new String[]{\"z\"}, 7)",
+      "description": "Single case",
+      "expected": "\"z\""
+    },
+    {
+      "call": "tail(new String[]{\"x\"}, 0)",
+      "description": "At the boundary",
+      "expected": "\"\""
+    },
+    {
+      "call": "tail(new String[]{\"\", \"b\", \"\"}, 3)",
+      "description": "Counterexample",
+      "expected": "\"/b/\""
+    }
+  ],
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static String tail(String[] lines, int n) {\n        if(n<=0) return \"\";\n        return String.join(\"/\",Arrays.copyOfRange(lines,Math.max(0,lines.length-n),lines.length));\n    }\n}",
+  "hints": [
+    "Clamp the starting index.",
+    "Copy a suffix in forward order."
+  ],
+  "explanation": "Copy a suffix in forward order. Joining retains empty fields."
+}

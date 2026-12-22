@@ -1,0 +1,48 @@
+{
+  "id": "java-c7-reverse-pairs",
+  "track": "java",
+  "type": "code",
+  "difficulty": "hard",
+  "concepts": [
+    "generic methods",
+    "immutability"
+  ],
+  "title": "Pair Reversal",
+  "whyMatters": "Return a new list with each consecutive pair reversed.",
+  "prompt": "Return a new list with each consecutive pair reversed. Keep an odd final item and accept immutable input.\n\nExample: `reversePairs(List.of(1,2,3,4))` returns `[2, 1, 4, 3]`.",
+  "functionSignature": "static <T> List<T> reversePairs(List<T> input)",
+  "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static <T> List<T> reversePairs(List<T> input) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "reversePairs(List.of(1,2,3,4))",
+      "description": "Typical input",
+      "expected": "[2, 1, 4, 3]"
+    },
+    {
+      "call": "reversePairs(List.of())",
+      "description": "Lower bound",
+      "expected": "[]"
+    },
+    {
+      "call": "reversePairs(List.of(\"x\"))",
+      "description": "Single case",
+      "expected": "[\"x\"]"
+    },
+    {
+      "call": "reversePairs(List.of(\"a\",\"b\"))",
+      "description": "At the boundary",
+      "expected": "[\"b\", \"a\"]"
+    },
+    {
+      "call": "reversePairs(Arrays.asList(1,null,3))",
+      "description": "Counterexample",
+      "expected": "[null, 1, 3]"
+    }
+  ],
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static <T> List<T> reversePairs(List<T> input) {\n        List<T> out=new ArrayList<>();\n        for(int i=0;i<input.size();i+=2){\n            if(i+1<input.size()) out.add(input.get(i+1));\n            out.add(input.get(i));\n        }\n        return out;\n    }\n}",
+  "hints": [
+    "Advance two indices per turn.",
+    "Append the second item first when present."
+  ],
+  "explanation": "Append the second item first when present. A separate result works for immutable lists."
+}

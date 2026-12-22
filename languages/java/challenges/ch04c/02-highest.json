@@ -1,0 +1,47 @@
+{
+  "id": "java-c4c-highest",
+  "track": "java",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "linear search"
+  ],
+  "title": "Last Locker",
+  "whyMatters": "Locker IDs are nonnegative.",
+  "prompt": "Locker IDs are nonnegative. Return the largest ID or -1 if there are none.\n\nExample: `highest(new int[]{3, 9, 4})` returns `9`.",
+  "functionSignature": "static int highest(int[] ids)",
+  "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int highest(int[] ids) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "highest(new int[]{3, 9, 4})",
+      "description": "Typical input",
+      "expected": "9"
+    },
+    {
+      "call": "highest(new int[]{})",
+      "description": "Lower bound",
+      "expected": "-1"
+    },
+    {
+      "call": "highest(new int[]{1})",
+      "description": "Single case",
+      "expected": "1"
+    },
+    {
+      "call": "highest(new int[]{0})",
+      "description": "At the boundary",
+      "expected": "0"
+    },
+    {
+      "call": "highest(new int[]{8, 2, 1})",
+      "description": "Counterexample",
+      "expected": "8"
+    }
+  ],
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int highest(int[] ids) {\n        int best = -1;\n        for (int id : ids) best = Math.max(id,best);\n        return best;\n    }\n}",
+  "hints": [
+    "Start below all valid IDs.",
+    "Use a running maximum."
+  ],
+  "explanation": "Use a running maximum. The starting value also covers an empty input."
+}

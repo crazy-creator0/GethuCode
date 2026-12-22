@@ -1,0 +1,48 @@
+{
+  "id": "java-c4b-layers",
+  "track": "java",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "recursion",
+    "base case"
+  ],
+  "title": "Unpack the Crates",
+  "whyMatters": "Selvi opens one crate at a time.",
+  "prompt": "Selvi opens one crate at a time. Recursively count how many openings take a nonnegative number of crates down to zero.\n\nExample: `layers(5)` returns `5`.",
+  "functionSignature": "static int layers(int boxes)",
+  "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int layers(int boxes) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "layers(5)",
+      "description": "Typical input",
+      "expected": "5"
+    },
+    {
+      "call": "layers(0)",
+      "description": "Lower bound",
+      "expected": "0"
+    },
+    {
+      "call": "layers(1)",
+      "description": "Single case",
+      "expected": "1"
+    },
+    {
+      "call": "layers(2)",
+      "description": "At the boundary",
+      "expected": "2"
+    },
+    {
+      "call": "layers(17)",
+      "description": "Counterexample",
+      "expected": "17"
+    }
+  ],
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int layers(int boxes) {\n        if (boxes == 0) return 0;\n        return 1 + layers(boxes - 1);\n    }\n}",
+  "hints": [
+    "What happens without a crate?",
+    "Count the current crate once."
+  ],
+  "explanation": "Count the current crate once. The next call handles exactly one fewer."
+}

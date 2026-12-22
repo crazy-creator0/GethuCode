@@ -13,7 +13,7 @@ export function pythonLessonOrder() {
     load(id) {
       if (id !== '\0' + moduleId) return;
       const order = {};
-      for (const lesson of LESSONS.filter(l => l.id.startsWith('python-'))) {
+      for (const lesson of LESSONS.filter(l => l.id === 'java' || l.id.startsWith('python-'))) {
         const file = path.resolve(lesson.path);
         this.addWatchFile(file);
         const md = fs.readFileSync(file, 'utf8');

@@ -2,28 +2,24 @@
   "id": "java-kc-c7",
   "track": "java",
   "type": "mcq",
-  "title": "Knowledge Check (Chapter 7)",
+  "title": "Chapter 7 Knowledge Check — Type System",
   "concepts": [
     "knowledge-check"
   ],
-  "prompt": "Which logical operator represents 'AND'?",
+  "prompt": "What is the benefit of List<Integer> over a raw List?",
   "options": [
     {
-      "text": "&&",
+      "text": "The list becomes immutable",
+      "correct": false
+    },
+    {
+      "text": "The compiler checks inserted values",
       "correct": true
     },
     {
-      "text": "||",
-      "correct": false
-    },
-    {
-      "text": "!",
-      "correct": false
-    },
-    {
-      "text": "&",
+      "text": "It automatically sorts numbers",
       "correct": false
     }
   ],
-  "explanation": "The && operator is the logical AND operator in Java."
+  "explanation": "The element type is part of the compile-time contract. Mutability depends on the implementation."
 }

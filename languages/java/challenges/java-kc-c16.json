@@ -2,28 +2,24 @@
   "id": "java-kc-c16",
   "track": "java",
   "type": "mcq",
-  "title": "Knowledge Check (Chapter 16)",
+  "title": "Chapter 16 Knowledge Check — Fullstack Bridge: Frontend Meets Backend",
   "concepts": [
     "knowledge-check"
   ],
-  "prompt": "What does the 'extends' keyword do?",
+  "prompt": "Which browser rule governs whether a different origin may read a response?",
   "options": [
     {
-      "text": "Inherits from a class",
+      "text": "JDBC",
+      "correct": false
+    },
+    {
+      "text": "A database constraint",
+      "correct": false
+    },
+    {
+      "text": "CORS",
       "correct": true
-    },
-    {
-      "text": "Implements an interface",
-      "correct": false
-    },
-    {
-      "text": "Creates a generic type",
-      "correct": false
-    },
-    {
-      "text": "Throws an exception",
-      "correct": false
     }
   ],
-  "explanation": "The 'extends' keyword is used to inherit from a superclass."
+  "explanation": "CORS controls cross-origin browser access. Server authorization is still required."
 }

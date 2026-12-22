@@ -1,0 +1,47 @@
+{
+  "id": "java-c11-combinations",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "parameterized tests"
+  ],
+  "title": "Parameter Matrix",
+  "whyMatters": "Count pairs for a test matrix using every distinct size and distinct speed once..",
+  "prompt": "Count pairs for a test matrix using every distinct size and distinct speed once.\n\nExample: `combinations(new int[]{1, 2}, new int[]{3, 4})` returns `4`.",
+  "functionSignature": "static int combinations(int[] sizes, int[] speeds)",
+  "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int combinations(int[] sizes, int[] speeds) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "combinations(new int[]{1, 2}, new int[]{3, 4})",
+      "description": "Typical input",
+      "expected": "4"
+    },
+    {
+      "call": "combinations(new int[]{}, new int[]{})",
+      "description": "Lower bound",
+      "expected": "0"
+    },
+    {
+      "call": "combinations(new int[]{2}, new int[]{1})",
+      "description": "Single case",
+      "expected": "1"
+    },
+    {
+      "call": "combinations(new int[]{3}, new int[]{})",
+      "description": "At the boundary",
+      "expected": "0"
+    },
+    {
+      "call": "combinations(new int[]{1, 1, 2}, new int[]{1, 1})",
+      "description": "Counterexample",
+      "expected": "2"
+    }
+  ],
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int combinations(int[] sizes, int[] speeds) {\n        Set<Integer> a=new HashSet<>(), b=new HashSet<>();\n        for(int x:sizes) a.add(x);\n        for(int x:speeds) b.add(x);\n        return a.size()*b.size();\n    }\n}",
+  "hints": [
+    "Treat dimensions independently.",
+    "Count unique inputs on each axis."
+  ],
+  "explanation": "Count unique inputs on each axis. Their product counts all parameter pairs."
+}

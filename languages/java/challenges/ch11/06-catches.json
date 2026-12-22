@@ -1,0 +1,47 @@
+{
+  "id": "java-c11-catches",
+  "track": "java",
+  "type": "code",
+  "difficulty": "hard",
+  "concepts": [
+    "mutation testing"
+  ],
+  "title": "Boundary Detector",
+  "whyMatters": "The intended rule accepts nonnegative values strictly below limit.",
+  "prompt": "The intended rule accepts nonnegative values strictly below limit. Count test cases distinguishing it from a version accepting limit too. Keep duplicate cases.\n\nExample: `catches(new int[]{0, 4, 5}, 5)` returns `1`.",
+  "functionSignature": "static int catches(int[] cases, int limit)",
+  "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int catches(int[] cases, int limit) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "catches(new int[]{0, 4, 5}, 5)",
+      "description": "Typical input",
+      "expected": "1"
+    },
+    {
+      "call": "catches(new int[]{}, 0)",
+      "description": "Lower bound",
+      "expected": "0"
+    },
+    {
+      "call": "catches(new int[]{1}, 1)",
+      "description": "Single case",
+      "expected": "1"
+    },
+    {
+      "call": "catches(new int[]{-1}, -1)",
+      "description": "At the boundary",
+      "expected": "0"
+    },
+    {
+      "call": "catches(new int[]{2, 2, 3}, 2)",
+      "description": "Counterexample",
+      "expected": "2"
+    }
+  ],
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int catches(int[] cases, int limit) {\n        int count=0;\n        for(int n:cases){\n            boolean correct=n>=0 && n<limit;\n            boolean changed=n>=0 && n<=limit;\n            if(correct!=changed) count++;\n        }\n        return count;\n    }\n}",
+  "hints": [
+    "Run both rules on each value.",
+    "Count disagreements rather than ordinary failures."
+  ],
+  "explanation": "Count disagreements rather than ordinary failures. A negative limit still excludes every input."
+}

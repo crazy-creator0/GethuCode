@@ -1,0 +1,47 @@
+{
+  "id": "java-c5-total",
+  "track": "java",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "varargs"
+  ],
+  "title": "Rush Surcharge",
+  "whyMatters": "Charge one fee for a nonempty consignment plus all its prices.",
+  "prompt": "Charge one fee for a nonempty consignment plus all its prices. An empty consignment costs zero.\n\nExample: `total(3, 5, 8)` returns `16`.",
+  "functionSignature": "static int total(int fee, int... prices)",
+  "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int total(int fee, int... prices) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "total(3, 5, 8)",
+      "description": "Typical input",
+      "expected": "16"
+    },
+    {
+      "call": "total(2)",
+      "description": "Lower bound",
+      "expected": "0"
+    },
+    {
+      "call": "total(4, 2)",
+      "description": "Single case",
+      "expected": "6"
+    },
+    {
+      "call": "total(2, 0)",
+      "description": "At the boundary",
+      "expected": "2"
+    },
+    {
+      "call": "total(5, 1, 1, 1)",
+      "description": "Counterexample",
+      "expected": "8"
+    }
+  ],
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int total(int fee, int... prices) {\n        int sum=prices.length==0?0:fee;\n        for(int p:prices) sum+=p;\n        return sum;\n    }\n}",
+  "hints": [
+    "Separate fee from items.",
+    "A varargs parameter behaves like an array."
+  ],
+  "explanation": "A varargs parameter behaves like an array. Charge the fee once."
+}

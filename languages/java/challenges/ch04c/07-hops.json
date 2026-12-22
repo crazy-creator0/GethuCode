@@ -1,0 +1,53 @@
+{
+  "id": "java-c4c-hops",
+  "track": "java",
+  "type": "code",
+  "difficulty": "hard",
+  "concepts": [
+    "graphs",
+    "cycle detection"
+  ],
+  "title": "Relay Hops",
+  "whyMatters": "Each depot points to another index or -1.",
+  "prompt": "Each depot points to another index or -1. Count visited depots until -1, or return -1 for a cycle. Start may also be -1.\n\nExample: `hops(new int[]{1, 2, -1}, 0)` returns `3`.",
+  "functionSignature": "static int hops(int[] next, int start)",
+  "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int hops(int[] next, int start) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "hops(new int[]{1, 2, -1}, 0)",
+      "description": "Typical input",
+      "expected": "3"
+    },
+    {
+      "call": "hops(new int[]{}, -1)",
+      "description": "Lower bound",
+      "expected": "0"
+    },
+    {
+      "call": "hops(new int[]{-1}, 0)",
+      "description": "Single case",
+      "expected": "1"
+    },
+    {
+      "call": "hops(new int[]{0}, 0)",
+      "description": "At the boundary",
+      "expected": "-1"
+    },
+    {
+      "call": "hops(new int[]{2, -1, 3, 2}, 0)",
+      "description": "Counterexample",
+      "expected": "-1"
+    },
+    {
+      "call": "hops(new int[]{0, -1}, 1)",
+      "description": "Extra check",
+      "expected": "1"
+    }
+  ],
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int hops(int[] next, int start) {\n        boolean[] seen=new boolean[next.length];\n        int count=0;\n        while(start!=-1){\n            if(seen[start]) return -1;\n            seen[start]=true;\n            count++;\n            start=next[start];\n        }\n        return count;\n    }\n}",
+  "hints": [
+    "Only reachable loops matter.",
+    "Mark each index before following its outgoing edge."
+  ],
+  "explanation": "Mark each index before following its outgoing edge. A second visit proves a cycle."
+}

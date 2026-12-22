@@ -1,0 +1,48 @@
+{
+  "id": "java-c19-ready",
+  "track": "java",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "readiness",
+    "dependencies"
+  ],
+  "title": "Readiness Gate",
+  "whyMatters": "The service needs its database and queue.",
+  "prompt": "The service needs its database and queue. An optional dashboard failure cannot block readiness. Return the readiness flag.\n\nExample: `ready(true, true, true)` returns `true`.",
+  "functionSignature": "static boolean ready(boolean db, boolean queue, boolean optional)",
+  "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static boolean ready(boolean db, boolean queue, boolean optional) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "ready(true, true, true)",
+      "description": "Typical input",
+      "expected": "true"
+    },
+    {
+      "call": "ready(false, false, false)",
+      "description": "Lower bound",
+      "expected": "false"
+    },
+    {
+      "call": "ready(true, false, true)",
+      "description": "Single case",
+      "expected": "false"
+    },
+    {
+      "call": "ready(true, true, false)",
+      "description": "At the boundary",
+      "expected": "true"
+    },
+    {
+      "call": "ready(false, true, true)",
+      "description": "Counterexample",
+      "expected": "false"
+    }
+  ],
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static boolean ready(boolean db, boolean queue, boolean optional) {\n        return db && queue;\n    }\n}",
+  "hints": [
+    "Which services are required?.",
+    "Combine required dependencies with AND."
+  ],
+  "explanation": "Combine required dependencies with AND. Ignore the optional one."
+}

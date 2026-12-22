@@ -39,7 +39,7 @@ function ensureLoaded() {
     const rank = new Map(titles.map((title, i) => [title, i]));
     const slots = [];
     loadedChallenges.forEach((c, i) => {
-      if (c.track === track && c.id.startsWith('python-')) slots.push(i);
+      if (c.track === track && c.id.startsWith(id === 'java' ? 'java-' : 'python-')) slots.push(i);
     });
     const items = slots.map(i => loadedChallenges[i]);
     items.sort((a, b) => (rank.get(a.title) ?? titles.length) - (rank.get(b.title) ?? titles.length));

@@ -2688,12 +2688,241 @@ This one compiles without a complaint and crashes when it runs. Read the message
 
 **→ Challenge: Chapter 4 Knowledge Check — Lambdas and Streams**
 
+## Chapter 4B — Recursion and Backtracking
+
+> [!story] A smaller stack of parcels
+> Selvi needs the weight of a stack. An assistant can weigh the top box and ask someone else for the weight of everything below it.
+
+Concepts in this chapter: base cases, the call stack, smaller subproblems, memoization and backtracking
+
+### Lab 4B.0 — A smaller stack of parcels
+
+Predict the output before pressing **Run**. Each call owns its own index. At the end of the array there is nothing left to weigh, so return zero. Earlier calls wait for a number, then add their own weight on the way back.
+
+```java
+static int weigh(int[] kg, int i) {
+    if (i == kg.length) return 0;
+    int rest = weigh(kg, i + 1);
+    return kg[i] + rest;
+}
+int[] kg = {2, 5, 1};
+System.out.println(weigh(kg, 0));
+```
+
+**Check your prediction.** The program prints `8`. Start at index 1 instead. Which addition disappears?
+
+### Lab 4B.1 — Draw the call stack
+
+Write one row on paper every time a method begins. A return hands a value to the row immediately above. For the weights in the demo, the deepest call sees index 3. It returns zero without touching the array.
+
+| Index | Waiting calculation | Returns |
+|---|---|---|
+| 3 | No more boxes | 0 |
+| 2 | 1 + 0 | 1 |
+| 1 | 5 + 1 | 6 |
+| 0 | 2 + 6 | 8 |
+
+A call must get closer to a stopping condition. Otherwise each unfinished call holds another stack frame until the JVM runs out of stack space. A loop is a safer choice for a million items.
+
+### Lab 4B.2 — Choose or skip
+
+Can you make exactly seven kilograms from weights 6, 4 and 3? Choosing the largest first gets stuck. Instead, split the question into two smaller ones. Either use the next parcel and reduce the target or skip it. Both choices move past the parcel.
+
+```java
+static boolean possible(int[] boxes, int i, int left) {
+    if (left == 0) return true;
+    if (i == boxes.length || left < 0) return false;
+    boolean take = possible(boxes, i + 1, left - boxes[i]);
+    return take || possible(boxes, i + 1, left);
+}
+System.out.println(possible(new int[]{6, 4, 3}, 0, 7));
+```
+
+Trace the branch that skips 6. The answer is true because 4 and 3 fit exactly. The negative check assumes nonnegative weights. Change the target to 8 and explain why one parcel cannot be used twice.
+
+### Lab 4B.3 — Save a result for later
+
+A shift can end with a one-hour or a three-hour job. To count the schedules for six hours, count the ways to fill five and three hours. Both branches eventually ask about the same smaller shifts.
+
+**Memoization** stores a result the first time a recursive call solves a subproblem. **Tabulation** builds the same answers from the bottom up.
+
+```java
+int[] ways = new int[7];
+ways[0] = 1;
+for (int h = 1; h < ways.length; h++) {
+    ways[h] = ways[h - 1];
+    if (h >= 3) ways[h] += ways[h - 3];
+}
+System.out.println(ways[6]);
+```
+
+The empty schedule is one valid choice. With that starting value the result is 6. Replace it with zero and trace how the error spreads.
+
+### Lab 4B.9 — Independent practice
+
+Start with a blank method. Run the smallest input first, then explain what changes at the boundary. For a repair, predict which test fails before editing.
+
+#### Go deeper: Practice ladder
+
+**→ Challenge: Unpack the Crates**
+
+**→ Challenge: Strip the Label**
+
+**→ Challenge: Spot the Bug: Parcel Stamp Count**
+
+**→ Challenge: Recursive Audit**
+
+**→ Challenge: Mirror Checkpoints**
+
+**→ Challenge: Shared Bundle Size**
+
+**→ Challenge: Timetable Splits**
+
+**→ Challenge: Exact Cargo**
+
+---
+
+**→ Challenge: Chapter 4B Knowledge Check — Recursion and Backtracking**
+
+## Chapter 4C — Sorting, Searching and Graphs
+
+> [!story] Find the first expensive parcel
+> The price board is already sorted. Selvi wants the first position charging at least 30, even when several prices tie.
+
+Concepts in this chapter: Big-O, binary search, two pointers, sliding windows, sets and graph traversal
+
+### Lab 4C.0 — Find the first expensive parcel
+
+Predict the output before pressing **Run**. Keep possible positions in [lo, hi). A low middle price rules out every earlier position. A qualifying middle price might be the first, so keep it as the upper boundary.
+
+```java
+int[] prices = {10, 30, 30, 60};
+int lo = 0;
+int hi = prices.length;
+while (lo < hi) {
+    int mid = lo + (hi - lo) / 2;
+    if (prices[mid] < 30) lo = mid + 1;
+    else hi = mid;
+}
+System.out.println(lo);
+```
+
+**Check your prediction.** The program prints `1`. Change 30 in the comparison to 61. The result should be the length. Explain why no array access uses that index.
+
+### Lab 4C.1 — Count the work
+
+Big-O describes how work grows with input size. A linear scan of 1,024 prices might compare all 1,024 values. A binary search cuts the remaining range roughly in half each time. Sorting first costs work too. Sort once when many searches will reuse the order.
+
+| Task | Approach | Typical time |
+|---|---|---|
+| Inspect every parcel | Single loop | O(n) |
+| Search a sorted board | Binary search | O(log n) |
+| Sort objects by price | Comparison sort | O(n log n) |
+| Compare every pair | Nested loops | O(n²) |
+
+```java
+int[] arrival = {8, 1, 6, 3};
+int[] ordered = arrival.clone();
+Arrays.sort(ordered);
+System.out.println(Arrays.toString(ordered));
+System.out.println(Arrays.toString(arrival));
+```
+
+The original starts with 8. Remove the clone and predict the first value on both lines. Assigning an array variable copies a reference.
+
+### Lab 4C.2 — Narrow a pair search
+
+For sorted weights 1, 3, 5, 9 and a target of 8, the largest and smallest add to 10. No partner for 9 can make 8. Move the right pointer. Next, 1 and 5 are too small, so move the left pointer. Now 3 and 5 fit.
+
+**Try it.** Trace target 6. Stop when the indices meet, because a parcel cannot be its own partner.
+
+### Lab 4C.3 — Slide a window
+
+The cold room logs one reading per hour. When a two-hour window moves, one reading leaves and one arrives. Subtract the outgoing reading and add the incoming one.
+
+```java
+int[] readings = {4, 1, 2, 8};
+int sum = readings[0] + readings[1];
+System.out.println(sum);
+for (int i = 2; i < readings.length; i++) {
+    sum += readings[i] - readings[i - 2];
+    System.out.println(sum);
+}
+```
+
+The totals are 5, 3 and 10. Adapt this to a three-hour window. Decide what to return if the data is shorter than the requested window.
+
+### Lab 4C.4 — Visit each depot once
+
+Routes can form a tree when each new depot has just one parent and there are no cycles. General graphs may have multiple paths back to the same depot. Breadth-first search uses a queue to explore one hop at a time.
+
+```java
+int[][] links = {{1, 2}, {2}, {0, 3}, {}};
+Queue<Integer> queue = new ArrayDeque<>();
+Set<Integer> seen = new HashSet<>();
+queue.add(0);
+seen.add(0);
+while (!queue.isEmpty()) {
+    int here = queue.remove();
+    System.out.println(here);
+    for (int next : links[here]) {
+        if (seen.add(next)) queue.add(next);
+    }
+}
+```
+
+Expect 0, 1, 2, 3. Marking on discovery prevents duplicate entries. Draw the edge from 2 back to 0 and explain why it cannot start an infinite loop. With adjacency lists, each reachable vertex and outgoing edge is processed once.
+
+### Lab 4C.9 — Independent practice
+
+Start with a blank method. Run the smallest input first, then explain what changes at the boundary. For a repair, predict which test fails before editing.
+
+#### Go deeper: Practice ladder
+
+**→ Challenge: Dispatch Order**
+
+**→ Challenge: Last Locker**
+
+**→ Challenge: Spot the Bug: Count Below**
+
+**→ Challenge: Paired Parcels**
+
+**→ Challenge: Cold Storage**
+
+**→ Challenge: First Shared Stop**
+
+**→ Challenge: Relay Hops**
+
+**→ Challenge: Crate Capacity**
+
+---
+
+**→ Challenge: Chapter 4C Knowledge Check — Sorting, Searching and Graphs**
+
 ## Chapter 5 — Methods: Advanced Techniques
 
-> [!tip] From here on, the older style
-> Chapters 5 to 20 are still being rebuilt with small labs and exercises like Chapters 1 to 4. You can read them already. Boxes marked **Run on your PC** need a bigger project around them.
+> [!story] Hand over a pricing rule
+> Two branches charge different amounts per kilogram. Selvi wants one billing loop that can use either branch's rule.
 
 Concepts in this chapter: varargs, method overloading, functional interfaces, lambda closures (effectively final), `@FunctionalInterface`, default methods
+
+### Lab 5.0 — Hand over a pricing rule
+
+Predict the output before pressing **Run**. IntUnaryOperator takes one int and returns one int. The rule remembers the rate when it is created. Reassigning that captured local variable would break the effectively-final requirement.
+
+```java
+int rate = 3;
+IntUnaryOperator price = kg -> kg * rate;
+int total = 0;
+for (int kg : new int[]{2, 4}) {
+    total += price.applyAsInt(kg);
+}
+System.out.println(total);
+```
+
+**Check your prediction.** The program prints `18`. Replace the rule with a flat fee plus weight. Why does adding the fee inside the loop matter?
+
+---
 
 ### Lab 5.1 — Lambdas Capture (Effectively Final)
 
@@ -2794,9 +3023,49 @@ Each wrapper transforms the output differently — one adds a border, one repeat
 
 ---
 
+### Lab 5.9 — Independent practice
+
+Start with a blank method. Run the smallest input first, then explain what changes at the boundary. For a repair, predict which test fails before editing.
+
+#### Go deeper: Practice ladder
+
+**→ Challenge: Rush Surcharge**
+
+**→ Challenge: Spot the Bug: Fragile Limit**
+
+**→ Challenge: Adjust All**
+
+**→ Challenge: Zone Rule**
+
+**→ Challenge: Price Pipeline Java**
+
+**→ Challenge: Counter Factory**
+
+---
+
+**→ Challenge: Chapter 5 Knowledge Check — Methods: Advanced Techniques**
+
 ## Chapter 6 — OOP: Classes & Objects
 
+> [!story] Separate desks, separate balances
+> A clerk accidentally put both desk labels on the same cash drawer. Selvi needs to see which changes are shared.
+
 Concepts in this chapter: `class`, constructors, `this`, encapsulation (getters/setters), `equals`/`hashCode`/`toString`, inheritance, `super`, records, interfaces
+
+### Lab 6.0 — Separate desks, separate balances
+
+Predict the output before pressing **Run**. An object variable stores a reference. Copying the reference makes a second way to reach the same object. Constructing a new object creates separate state.
+
+```java
+List<Integer> first = new ArrayList<>();
+List<Integer> second = first;
+second.add(20);
+System.out.println(first.size());
+```
+
+**Check your prediction.** The program prints `1`. Replace first on the second line with new ArrayList<>() and predict the new size.
+
+---
 
 ### Lab 6.1 — Classes: Blueprints for Objects
 
@@ -2905,9 +3174,50 @@ record Stats(int strength, int agility, int intellect) {}
 
 ---
 
+### Lab 6.9 — Independent practice
+
+Start with a blank method. Run the smallest input first, then explain what changes at the boundary. For a repair, predict which test fails before editing.
+
+#### Go deeper: Practice ladder
+
+**→ Challenge: Parcel Accessor**
+
+**→ Challenge: Spot the Bug: Same Address**
+
+**→ Challenge: Wallet Drawer**
+
+**→ Challenge: Fare Override**
+
+**→ Challenge: Spot the Bug: Two Counters**
+
+**→ Challenge: Parcel Lockers**
+
+---
+
+**→ Challenge: Chapter 6 Knowledge Check — OOP: Classes & Objects**
+
 ## Chapter 7 — Type System
 
+> [!story] Choose the right box
+> Selvi stores parcel numbers and customer names on different shelves. Swapping their labels would make billing unreliable.
+
 Concepts in this chapter: generics (`<T>`), bounded type parameters, wildcards (`? extends`/`? super`), sealed interfaces, `var` inference, `Optional` as a type
+
+### Lab 7.0 — Choose the right box
+
+Predict the output before pressing **Run**. A type parameter is a placeholder chosen at the call site. The same method can return a String for one caller and an Integer for another without an unchecked cast.
+
+```java
+static <T> T choose(T left, T right, boolean first) {
+    return first ? left : right;
+}
+String label = choose("North", "South", false);
+System.out.println(label);
+```
+
+**Check your prediction.** The program prints `South`. Try two integers instead. Assign the result to an Integer before printing it.
+
+---
 
 ### Lab 7.1 — Java Was Always Statically Typed
 
@@ -3000,9 +3310,55 @@ record Full() implements ConfigStyle {}
 
 ---
 
+### Lab 7.9 — Independent practice
+
+Start with a blank method. Run the smallest input first, then explain what changes at the boundary. For a repair, predict which test fails before editing.
+
+#### Go deeper: Practice ladder
+
+**→ Challenge: Typed Default**
+
+**→ Challenge: Safe Cast**
+
+**→ Challenge: Bounded Sum**
+
+**→ Challenge: Last Nonempty Box**
+
+**→ Challenge: Mixed Payment Types**
+
+**→ Challenge: Pair Reversal**
+
+---
+
+**→ Challenge: Chapter 7 Knowledge Check — Type System**
+
 ## Chapter 8 — Error Handling & Logging
 
+> [!story] Keep the import running
+> One parcel label is unreadable. Selvi still needs the valid weights after the damaged entry.
+
 Concepts in this chapter: `try`/`catch`/`finally`, checked vs unchecked exceptions, custom exceptions, try-with-resources, SLF4J logging, MDC (correlation IDs)
+
+### Lab 8.0 — Keep the import running
+
+Predict the output before pressing **Run**. The position of try determines how much work is abandoned when parsing fails. Catch only the conversion error inside the loop so the next row still runs.
+
+```java
+String[] labels = {"4", "bad", "6"};
+int total = 0;
+for (String label : labels) {
+    try {
+        total += Integer.parseInt(label);
+    } catch (NumberFormatException e) {
+        continue;
+    }
+}
+System.out.println(total);
+```
+
+**Check your prediction.** The program prints `10`. Replace bad with -3. Parsing accepts it. Where would a nonnegative weight rule belong?
+
+---
 
 ### Lab 8.1 — Exceptions: Graceful Failure
 
@@ -3098,9 +3454,48 @@ static List<Result> processBatch(List<Item> items) {
 
 ---
 
+### Lab 8.9 — Independent practice
+
+Start with a blank method. Run the smallest input first, then explain what changes at the boundary. For a repair, predict which test fails before editing.
+
+#### Go deeper: Practice ladder
+
+**→ Challenge: Read a Token**
+
+**→ Challenge: Spot the Bug: Missing Row**
+
+**→ Challenge: Error Receipt**
+
+**→ Challenge: Recover a Batch**
+
+**→ Challenge: Deepest Cause**
+
+**→ Challenge: Failure Bursts**
+
+---
+
+**→ Challenge: Chapter 8 Knowledge Check — Error Handling & Logging**
+
 ## Chapter 9 — I/O, Files & CLI
 
+> [!story] Preserve empty fields
+> A clerk exports three columns but sometimes leaves the last one blank. Selvi needs to distinguish a blank phone number from a missing column.
+
 Concepts in this chapter: `java.nio.file.Path`/`Files`, `Scanner`, Jackson (CSV/JSON), `java.util.regex`, `picocli` (CLI args)
+
+### Lab 9.0 — Preserve empty fields
+
+Predict the output before pressing **Run**. String.split accepts a regex and a limit. A negative limit retains trailing empty fields. This shortcut is for unquoted data only. A comma inside quoted CSV needs a real parser.
+
+```java
+String row = "A7,Salem,";
+String[] parts = row.split(",", -1);
+System.out.println(parts.length);
+```
+
+**Check your prediction.** The program prints `3`. Remove the negative limit. Compare the widths before using parts[2].
+
+---
 
 ### Lab 9.1 — Paths & File I/O with `java.nio.file`
 
@@ -3178,9 +3573,53 @@ static String explore(String path, String pattern) {
 
 ---
 
+### Lab 9.9 — Independent practice
+
+Start with a blank method. Run the smallest input first, then explain what changes at the boundary. For a repair, predict which test fails before editing.
+
+#### Go deeper: Practice ladder
+
+**→ Challenge: File Extension**
+
+**→ Challenge: Read Flags**
+
+**→ Challenge: Log Tail**
+
+**→ Challenge: Spot the Bug: Field Width**
+
+**→ Challenge: Last Option**
+
+**→ Challenge: Quoted Column Count**
+
+---
+
+**→ Challenge: Chapter 9 Knowledge Check — I/O, Files & CLI**
+
 ## Chapter 10 — SQL & Databases
 
+> [!story] All or nothing
+> A bulk dispatch has two withdrawals. The second one is too large, so Selvi must keep the original stock.
+
 Concepts in this chapter: JDBC, `PreparedStatement`, transactions, Spring Data JPA / Hibernate, Flyway migrations
+
+### Lab 10.0 — All or nothing
+
+Predict the output before pressing **Run**. This in-memory model uses a trial balance. In a database use a transaction, commit only after every operation succeeds and roll back on failure. A transaction also needs concurrency control when buyers compete.
+
+```java
+int stock = 5;
+int trial = stock;
+for (int demand : new int[]{2, 4}) {
+    trial -= demand;
+    if (trial < 0) break;
+}
+if (trial >= 0) stock = trial;
+System.out.println(stock);
+```
+
+**Check your prediction.** The program prints `5`. Change 4 to 3. Verify that selling the last item succeeds.
+
+---
 
 ### Lab 10.1 — JDBC: The Raw Connection
 
@@ -3270,9 +3709,51 @@ mvn flyway:info
 
 ---
 
+### Lab 10.9 — Independent practice
+
+Start with a blank method. Run the smallest input first, then explain what changes at the boundary. For a repair, predict which test fails before editing.
+
+#### Go deeper: Practice ladder
+
+**→ Challenge: Bind Slots**
+
+**→ Challenge: Unique Keys**
+
+**→ Challenge: Spot the Bug: Foreign Key Check**
+
+**→ Challenge: Join Cardinality**
+
+**→ Challenge: Stock Transaction**
+
+**→ Challenge: Revision Race**
+
+---
+
+**→ Challenge: Chapter 10 Knowledge Check — SQL & Databases**
+
 ## Chapter 11 — Testing
 
+> [!story] Catch an off-by-one error
+> The depot promises free delivery at 500 paise. A developer accidentally required more than 500.
+
 Concepts in this chapter: JUnit 5, `@Test`, `@ParameterizedTest`, Mockito mocks, AssertJ assertions, JaCoCo coverage
+
+### Lab 11.0 — Catch an off-by-one error
+
+Predict the output before pressing **Run**. A test is most useful where two plausible implementations disagree. Expected values here come from the written policy, independently of the method being checked.
+
+```java
+int[] bills = {499, 500, 501};
+for (int bill : bills) {
+    boolean policy = bill >= 500;
+    boolean actual = bill > 500;
+    if (actual != policy) System.out.println(bill);
+}
+```
+
+**Check your prediction.** The program prints `500`. Repair the operator. Explain why testing only 501 gave false confidence.
+
+---
 
 ### Lab 11.1 — JUnit 5 Basics
 
@@ -3369,9 +3850,57 @@ void canvasInvariant(@ForAll @StringLength(min = 1, max = 30) String word) {
 
 ---
 
+### Lab 11.9 — Independent practice
+
+Start with a blank method. Run the smallest input first, then explain what changes at the boundary. For a repair, predict which test fails before editing.
+
+#### Go deeper: Practice ladder
+
+**→ Challenge: First Failing Case**
+
+**→ Challenge: Spot the Bug: Tolerance Band**
+
+**→ Challenge: Parameter Matrix**
+
+**→ Challenge: Mock Sequence**
+
+**→ Challenge: Flaky Runs**
+
+**→ Challenge: Boundary Detector**
+
+---
+
+**→ Challenge: Chapter 11 Knowledge Check — Testing**
+
+### Independent assessment — Parcel Audit
+
+Audit an import of id:paise rows. Require exactly two fields, a nonblank trimmed id and a trimmed positive int amount. Keep only the first valid row per case-sensitive id. Count all other rows as rejected. Return accepted count, long total and rejected count joined with slashes. Work without hints and test a failure followed by a valid retry.
+
+**→ Challenge: Independent Project — Parcel Audit**
+
 ## Chapter 12 — Web APIs with Spring Boot
 
+> [!story] From a request to a receipt
+> Selvi wants the checkout button to explain why a parcel could not be booked.
+
 Concepts in this chapter: `@RestController`, `@RequestBody`, dependency injection (`@Autowired`/constructor injection), `@Async`, filters/interceptors, embedded Tomcat
+
+### Lab 12.0 — From a request to a receipt
+
+Predict the output before pressing **Run**. Separate HTTP transport from the business decision. A malformed quantity and a valid request that conflicts with inventory need different responses. Only a successful creation earns 201.
+
+```java
+int quantity = 3;
+int stock = 2;
+int status = 201;
+if (quantity <= 0) status = 400;
+else if (quantity > stock) status = 409;
+System.out.println(status);
+```
+
+**Check your prediction.** The program prints `409`. Try zero, then the exact stock. Move this decision into a method before connecting a controller.
+
+---
 
 ### Lab 12.1 — First API Endpoint
 
@@ -3469,9 +3998,48 @@ class CanvasApiTest {
 
 ---
 
+### Lab 12.9 — Independent practice
+
+Start with a blank method. Run the smallest input first, then explain what changes at the boundary. For a repair, predict which test fails before editing.
+
+#### Go deeper: Practice ladder
+
+**→ Challenge: Status Mapper**
+
+**→ Challenge: Spot the Bug: New Order**
+
+**→ Challenge: Page Request**
+
+**→ Challenge: Deduplicated Checkout**
+
+---
+
+**→ Challenge: Chapter 12 Knowledge Check — Web APIs with Spring Boot**
+
 ## Chapter 13 — Concurrency
 
+> [!story] Two workers share a queue
+> The first clerk needs six minutes. The second clerk is free after only two minutes and can take the third job.
+
 Concepts in this chapter: `Thread`, `ExecutorService`, `CompletableFuture`, `Future.get(timeout)`, virtual threads (Java 21), `Semaphore`
+
+### Lab 13.0 — Two workers share a queue
+
+Predict the output before pressing **Run**. Use two finish times to model workers. Always assign the next job to the earlier finish. This deterministic model explains scheduling without relying on thread timing.
+
+```java
+int a = 0;
+int b = 0;
+for (int job : new int[]{6, 2, 3}) {
+    if (a <= b) a += job;
+    else b += job;
+}
+System.out.println(Math.max(a, b));
+```
+
+**Check your prediction.** The program prints `6`. Change the middle job to 5 and trace both finish times. Compare with one worker.
+
+---
 
 ### Lab 13.1 — Threads & CompletableFuture Basics
 
@@ -3557,9 +4125,49 @@ List<String> renderGallery(List<String> words) {
 
 ---
 
+### Lab 13.9 — Independent practice
+
+Start with a blank method. Run the smallest input first, then explain what changes at the boundary. For a repair, predict which test fails before editing.
+
+#### Go deeper: Practice ladder
+
+**→ Challenge: Parallel Clock**
+
+**→ Challenge: Spot the Bug: Deadline Misses**
+
+**→ Challenge: Completion Order**
+
+**→ Challenge: Worker Pool**
+
+---
+
+**→ Challenge: Chapter 13 Knowledge Check — Concurrency**
+
 ## Chapter 13B — WebSockets & Real-Time
 
+> [!story] Reconnect without gaps
+> A delivery board loses its connection after event 3. It later receives events 5 and 4 out of order.
+
 Concepts in this chapter: Spring `WebSocketHandler`, session management, broadcast pattern, connection lifecycle
+
+### Lab 13B.0 — Reconnect without gaps
+
+Predict the output before pressing **Run**. An acknowledgement is a promise that every earlier sequence arrived. Buffer later frames and advance only while the next number is available.
+
+```java
+Set<Integer> pending = new HashSet<>();
+int ack = 3;
+pending.add(5);
+pending.add(4);
+while (pending.remove(ack + 1)) {
+    ack++;
+}
+System.out.println(ack);
+```
+
+**Check your prediction.** The program prints `5`. Remove the arrival of 4. Why must the server keep frame 5 available?
+
+---
 
 ### Lab 13B.1 — WebSocket Server
 
@@ -3621,9 +4229,46 @@ class ChatHandler extends TextWebSocketHandler {
 
 ---
 
+### Lab 13B.9 — Independent practice
+
+Start with a blank method. Run the smallest input first, then explain what changes at the boundary. For a repair, predict which test fails before editing.
+
+#### Go deeper: Practice ladder
+
+**→ Challenge: Frame Kind**
+
+**→ Challenge: Room Members**
+
+**→ Challenge: Spot the Bug: Replay Frames**
+
+**→ Challenge: Contiguous Ack**
+
+---
+
+**→ Challenge: Chapter 13B Knowledge Check — WebSockets & Real-Time**
+
 ## Chapter 14 — Security
 
+> [!story] Who owns the receipt?
+> A customer signs in and asks for a receipt that belongs to another account.
+
 Concepts in this chapter: SQL injection prevention, Bean Validation, path traversal prevention, secret management, dependency auditing, Spring Security + JWT
+
+### Lab 14.0 — Who owns the receipt?
+
+Predict the output before pressing **Run**. Authentication establishes an identity. Authorization makes a decision about an action on a particular resource. Use the owner stored on the server and the identity from the signed-in session.
+
+```java
+int actor = 8;
+int owner = 9;
+boolean admin = false;
+boolean allowed = actor > 0 && (actor == owner || admin);
+System.out.println(allowed);
+```
+
+**Check your prediction.** The program prints `false`. Try actor zero and admin true. Check that an unsigned request still fails.
+
+---
 
 ### Lab 14.1 — Injection Prevention
 
@@ -3729,9 +4374,48 @@ class PasswordService {
 
 ---
 
+### Lab 14.9 — Independent practice
+
+Start with a blank method. Run the smallest input first, then explain what changes at the boundary. For a repair, predict which test fails before editing.
+
+#### Go deeper: Practice ladder
+
+**→ Challenge: Private Receipt**
+
+**→ Challenge: Allowed Domain**
+
+**→ Challenge: Public Fields**
+
+**→ Challenge: Approval Matrix**
+
+---
+
+**→ Challenge: Chapter 14 Knowledge Check — Security**
+
 ## Chapter 15 — Production & DevOps
 
+> [!story] Rebuild only what changed
+> A new release changes application code while dependencies remain the same.
+
 Concepts in this chapter: Maven/Gradle build lifecycle, Docker multi-stage builds, GitHub Actions CI/CD, `application.yml` profiles, JVM tuning
+
+### Lab 15.0 — Rebuild only what changed
+
+Predict the output before pressing **Run**. Container image layers depend on earlier layers. Reusing the same dependency step saves work only when its inputs and parent layers still match.
+
+```java
+String[] old = {"base","deps","v1"};
+String[] next = {"base","deps","v2"};
+int same = 0;
+while (same < next.length && old[same].equals(next[same])) {
+    same++;
+}
+System.out.println(next.length - same);
+```
+
+**Check your prediction.** The program prints `1`. Change the base layer and leave later names unchanged. Count the rebuilt layers again.
+
+---
 
 ### Lab 15.1 — Build Lifecycle
 
@@ -3816,9 +4500,47 @@ services:
 
 ---
 
+### Lab 15.9 — Independent practice
+
+Start with a blank method. Run the smallest input first, then explain what changes at the boundary. For a repair, predict which test fails before editing.
+
+#### Go deeper: Practice ladder
+
+**→ Challenge: Build Stage**
+
+**→ Challenge: Spot the Bug: Environment Port**
+
+**→ Challenge: Image Layers**
+
+**→ Challenge: Safe Rollout**
+
+---
+
+**→ Challenge: Chapter 15 Knowledge Check — Production & DevOps**
+
 ## Chapter 16 — Fullstack Bridge: Frontend Meets Backend
 
+> [!story] The slow reply arrives last
+> A student searches for a parcel twice. The first request finishes after the second.
+
 Concepts in this chapter: CORS configuration, serving static frontend assets, `fetch`-to-Spring-Boot communication, structured error responses
+
+### Lab 16.0 — The slow reply arrives last
+
+Predict the output before pressing **Run**. Store a request ID when issuing a search. Accept the matching response and ignore older results so a late reply cannot replace the current display.
+
+```java
+int latest = 2;
+String display = "waiting";
+for (int id : new int[]{2, 1}) {
+    if (id == latest) display = "result " + id;
+}
+System.out.println(display);
+```
+
+**Check your prediction.** The program prints `result 2`. Remove the ID check. Notice which response wins now.
+
+---
 
 ### Lab 16.1 — CORS Configuration
 
@@ -3878,9 +4600,50 @@ if (!response.ok) {
 
 ---
 
+### Lab 16.9 — Independent practice
+
+Start with a blank method. Run the smallest input first, then explain what changes at the boundary. For a repair, predict which test fails before editing.
+
+#### Go deeper: Practice ladder
+
+**→ Challenge: Response Screen**
+
+**→ Challenge: Form Labels**
+
+**→ Challenge: Search Replies**
+
+**→ Challenge: Spot the Bug: Merge Pages**
+
+---
+
+**→ Challenge: Chapter 16 Knowledge Check — Fullstack Bridge: Frontend Meets Backend**
+
 ## Chapter 17 — Caching & Background Jobs
 
+> [!story] Expire a cached quote
+> A price is cached for five seconds. Customers request it just before and exactly at expiry.
+
 Concepts in this chapter: Spring's `@Cacheable`, Caffeine (in-process cache), Redis (distributed cache), `@Async`, Spring's `TaskExecutor`, idempotency
+
+### Lab 17.0 — Expire a cached quote
+
+Predict the output before pressing **Run**. Treat time as an input for repeatable tests. Hits reuse the value until the expiry instant. Decide explicitly whether a hit should extend the lifetime.
+
+```java
+int expires = -1;
+int loads = 0;
+for (int now : new int[]{0, 4, 5}) {
+    if (now >= expires) {
+        expires = now + 5;
+        loads++;
+    }
+}
+System.out.println(loads);
+```
+
+**Check your prediction.** The program prints `2`. Move the expiry assignment outside the if block. How does that change the policy?
+
+---
 
 ### Lab 17.1 — In-Process Caching with Caffeine
 
@@ -3988,9 +4751,47 @@ ResponseEntity<Canvas> createCanvas(@RequestBody CanvasRequest req) {
 
 ---
 
+### Lab 17.9 — Independent practice
+
+Start with a blank method. Run the smallest input first, then explain what changes at the boundary. For a repair, predict which test fails before editing.
+
+#### Go deeper: Practice ladder
+
+**→ Challenge: Valid Cache**
+
+**→ Challenge: Queue Cleanup**
+
+**→ Challenge: Spot the Bug: Retry Budget**
+
+**→ Challenge: Least Recent**
+
+---
+
+**→ Challenge: Chapter 17 Knowledge Check — Caching & Background Jobs**
+
 ## Chapter 18 — API Design at Scale
 
+> [!story] A checkout retry
+> The network drops just after a purchase. The customer presses the button again.
+
 Concepts in this chapter: `Pageable`/pagination, API versioning, rate limiting (Bucket4j), idempotency keys
+
+### Lab 18.0 — A checkout retry
+
+Predict the output before pressing **Run**. Treat an idempotency key as the identity of one operation. A repeated key must be compared with its original payload. A real service persists keys and results atomically.
+
+```java
+Set<String> keys = new HashSet<>();
+int orders = 0;
+for (String key : new String[]{"A","A","B"}) {
+    if (keys.add(key)) orders++;
+}
+System.out.println(orders);
+```
+
+**Check your prediction.** The program prints `2`. Replace the set with a list and compare the result of add. Why does it change?
+
+---
 
 ### Lab 18.1 — Pagination
 
@@ -4109,9 +4910,51 @@ Page<Canvas> listCanvasesV2(Pageable pageable, @AuthenticationPrincipal User use
 
 ---
 
+### Lab 18.9 — Independent practice
+
+Start with a blank method. Run the smallest input first, then explain what changes at the boundary. For a repair, predict which test fails before editing.
+
+#### Go deeper: Practice ladder
+
+**→ Challenge: Spot the Bug: Next Cursor**
+
+**→ Challenge: Version Negotiation**
+
+**→ Challenge: Fixed Minute**
+
+**→ Challenge: Replay Conflict**
+
+---
+
+**→ Challenge: Chapter 18 Knowledge Check — API Design at Scale**
+
+### Independent assessment — Last Parcel
+
+One item costs 1250 paise. For each pair of parallel entries, trim its key. Append X for blank keys or nonpositive quantities, R for a successful key repeated with its original quantity, C for the same successful key with a changed positive quantity, S for insufficient stock and A for an accepted purchase. Check retries before stock. Failures reserve nothing. Return the letters, remaining stock and total paise separated by slashes. Stock starts nonnegative. Work without hints and test a failure followed by a valid retry.
+
+**→ Challenge: Independent Project — Last Parcel**
+
 ## Chapter 19 — Observability & Monitoring
 
+> [!story] An average hides a delay
+> Most requests finish in ten milliseconds. One customer waits much longer.
+
 Concepts in this chapter: Spring Boot Actuator (`/health`, `/ready`), Micrometer + Prometheus metrics, distributed tracing (Micrometer Tracing)
+
+### Lab 19.0 — An average hides a delay
+
+Predict the output before pressing **Run**. Summaries answer different questions. A maximum reveals the slowest request, while a percentile reports the cutoff for a chosen fraction. Always state the sample size and time window.
+
+```java
+int[] times = {10,10,10,970};
+int total = 0;
+for (int t : times) total += t;
+System.out.println(total / times.length);
+```
+
+**Check your prediction.** The program prints `250`. Change 970 to 10. Compare the change in the mean with what the first three customers saw.
+
+---
 
 ### Lab 19.1 — Health & Readiness Probes
 
@@ -4226,9 +5069,46 @@ class ReadinessCheck implements HealthIndicator {
 
 ---
 
+### Lab 19.9 — Independent practice
+
+Start with a blank method. Run the smallest input first, then explain what changes at the boundary. For a repair, predict which test fails before editing.
+
+#### Go deeper: Practice ladder
+
+**→ Challenge: Readiness Gate**
+
+**→ Challenge: Spot the Bug: Error Percentage**
+
+**→ Challenge: P95 Snapshot**
+
+**→ Challenge: Trace Pairs**
+
+---
+
+**→ Challenge: Chapter 19 Knowledge Check — Observability & Monitoring**
+
 ## Chapter 20 — Environments, Packaging & Tooling
 
+> [!story] Build in dependency order
+> The shipping service needs a shared library. A second service needs the same library but can build alongside the first service.
+
 Concepts in this chapter: Maven/Gradle, SDKMAN (JDK version management), Checkstyle/SpotBugs, `pre-commit`/Git hooks, dependency management (`dependencyManagement`/BOMs)
+
+### Lab 20.0 — Build in dependency order
+
+Predict the output before pressing **Run**. A build graph has prerequisites. A module can begin only after its dependencies have finished. Independent branches can proceed together. A cycle leaves no legal next step.
+
+```java
+int library = 2;
+int api = 4;
+int worker = 3;
+int elapsed = library + Math.max(api, worker);
+System.out.println(elapsed);
+```
+
+**Check your prediction.** The program prints `6`. Add a one-minute packaging task that waits for both services. Compare elapsed time with a sequential build.
+
+---
 
 ### Lab 20.1 — Build Tools & JDK Versions
 
@@ -4308,3 +5188,85 @@ Package a complete setup so any new contributor can clone the repo and be produc
 ./mvnw clean install
 # → downloads the exact Maven version, builds, runs Spotless + SpotBugs + tests
 ```
+
+### Lab 20.9 — Independent practice
+
+Start with a blank method. Run the smallest input first, then explain what changes at the boundary. For a repair, predict which test fails before editing.
+
+#### Go deeper: Practice ladder
+
+**→ Challenge: JDK Floor**
+
+**→ Challenge: Profile Choice**
+
+**→ Challenge: Release Comparator**
+
+**→ Challenge: Build Dependencies**
+
+---
+
+**→ Challenge: Chapter 20 Knowledge Check — Environments, Packaging & Tooling**
+
+### Lab 20.10 — Local shop, validate an order
+
+Download the [Java shop starter (ZIP)](./java/shop.zip), unzip it and open a terminal in the folder with `Shop.java`. Use a JDK 21 installation. Check with `java -version`. The starter includes the server and tests. Work on your own PC. The site does not receive your orders.
+
+Run `java Shop.java 1`. The first assertion should fail because the starter returns zero for two units. Replace TODO 1 in `quantity` with a rule accepting exactly one digit from 1 through 9. Reject spaces, signs and leading zeros with 0. Run the same command again. Expect `PASS step 1`.
+
+#### Go deeper: Check your code
+
+```java local
+if (!text.matches("[1-9]")) return 0;
+return Integer.parseInt(text);
+```
+
+---
+
+### Lab 20.11 — Reserve stock
+
+Replace TODO 2 in `reserve`. Return 400 for a nonpositive amount and 409 if there is too little stock. Otherwise subtract the amount once and return 201. Start with five. After requests for two, four and three, predict the remaining stock after each request.
+
+Run `java Shop.java 2`. Expect `PASS step 2`. If the exact-fit check fails, inspect whether the rejected request changed stock.
+
+#### Go deeper: Check your code
+
+```java local
+if (n <= 0) return 400;
+if (n > stock) return 409;
+stock -= n;
+return 201;
+```
+
+The balances are 3, 3 and 0.
+
+---
+
+### Lab 20.12 — Handle a retry over HTTP
+
+A reply gets lost after the order succeeds. A retry with the same key and quantity should return 200 even when the shelf is now empty. Reusing a successful key for another quantity returns 409. Reject missing or blank keys and invalid quantities with 400. Only store successful purchases.
+
+Replace TODO 3 in `checkout`. Run `java Shop.java 3`. Expect `PASS step 3`. The test starts a temporary local server and sends real requests, checking both status and stock.
+
+Run `java Shop.java serve` to keep it running. In another terminal run `curl -i -H "Order-Key: a" -d "2" http://127.0.0.1:8080/orders` twice (use `curl.exe` in Windows PowerShell). Expect 201 then 200, both with `stock=3`. Stop with Ctrl+C. This single-process demo forgets its orders on restart. For a durable service, describe how to commit stock and the order key in one database transaction.
+
+#### Go deeper: Check your code
+
+```java local
+int n = quantity(text);
+if (key == null || key.isBlank() || n == 0) return 400;
+Integer previous = orders.get(key);
+if (previous != null) return previous == n ? 200 : 409;
+int status = reserve(n);
+if (status == 201) orders.put(key, n);
+return status;
+```
+
+Keep the method synchronized so a second checkout cannot run between looking up a key and recording it.
+
+---
+
+### Independent assessment — Release Monitor
+
+Each service begins healthy. Parallel arrays give a service name and its HTTP response in time order. Two consecutive 5xx responses for the same service open an incident. More 5xx responses keep it open. Any other response resets that service. Return the total incidents opened, a slash and a sorted set of services still in an incident. Other services never interrupt a streak. Work without hints and test a failure followed by a valid retry.
+
+**→ Challenge: Independent Project — Release Monitor**

@@ -1,0 +1,47 @@
+{
+  "id": "java-c10-orphans",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "foreign keys"
+  ],
+  "title": "Spot the Bug: Foreign Key Check",
+  "whyMatters": "Count child references with no matching parent.",
+  "prompt": "Repair the supplied implementation. Count child references with no matching parent. Ignore -1 meaning unassigned. Count repeated invalid rows separately.\n\nExample: `orphans(new int[]{1, 2}, new int[]{2, 3})` returns `1`.",
+  "functionSignature": "static int orphans(int[] parents, int[] refs)",
+  "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int orphans(int[] parents, int[] refs) {\n        Set<Integer> keys=new HashSet<>();\n        for(int p:parents) keys.add(p);\n        int count=0;\n        for(int r:refs) if(!keys.contains(r)) count++;\n        return count;\n    }\n}",
+  "testCases": [
+    {
+      "call": "orphans(new int[]{1, 2}, new int[]{2, 3})",
+      "description": "Typical input",
+      "expected": "1"
+    },
+    {
+      "call": "orphans(new int[]{}, new int[]{})",
+      "description": "Lower bound",
+      "expected": "0"
+    },
+    {
+      "call": "orphans(new int[]{1}, new int[]{1})",
+      "description": "Single case",
+      "expected": "0"
+    },
+    {
+      "call": "orphans(new int[]{}, new int[]{-1})",
+      "description": "At the boundary",
+      "expected": "0"
+    },
+    {
+      "call": "orphans(new int[]{1}, new int[]{2, 2, -1})",
+      "description": "Counterexample",
+      "expected": "2"
+    }
+  ],
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int orphans(int[] parents, int[] refs) {\n        Set<Integer> keys=new HashSet<>();\n        for(int p:parents) keys.add(p);\n        int count=0;\n        for(int r:refs) if(r!=-1 && !keys.contains(r)) count++;\n        return count;\n    }\n}",
+  "hints": [
+    "Index parent IDs once.",
+    "Check each child against the index."
+  ],
+  "explanation": "Check each child against the index. Exclude the sentinel before counting."
+}

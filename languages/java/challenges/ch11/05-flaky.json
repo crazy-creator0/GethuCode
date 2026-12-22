@@ -1,0 +1,48 @@
+{
+  "id": "java-c11-flaky",
+  "track": "java",
+  "type": "code",
+  "difficulty": "hard",
+  "concepts": [
+    "test stability",
+    "maps"
+  ],
+  "title": "Flaky Runs",
+  "whyMatters": "Given parallel arrays count distinct tests with both pass and fail outcomes..",
+  "prompt": "Given parallel arrays count distinct tests with both pass and fail outcomes.\n\nExample: `flaky(new String[]{\"a\", \"a\"}, new boolean[]{true,false})` returns `1`.",
+  "functionSignature": "static int flaky(String[] names, boolean[] passed)",
+  "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int flaky(String[] names, boolean[] passed) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "flaky(new String[]{\"a\", \"a\"}, new boolean[]{true,false})",
+      "description": "Typical input",
+      "expected": "1"
+    },
+    {
+      "call": "flaky(new String[]{}, new boolean[]{})",
+      "description": "Lower bound",
+      "expected": "0"
+    },
+    {
+      "call": "flaky(new String[]{\"a\"}, new boolean[]{false})",
+      "description": "Single case",
+      "expected": "0"
+    },
+    {
+      "call": "flaky(new String[]{\"a\", \"a\"}, new boolean[]{true,true})",
+      "description": "At the boundary",
+      "expected": "0"
+    },
+    {
+      "call": "flaky(new String[]{\"a\", \"b\", \"a\", \"b\"}, new boolean[]{true,false,false,true})",
+      "description": "Counterexample",
+      "expected": "2"
+    }
+  ],
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int flaky(String[] names, boolean[] passed) {\n        Set<String> good=new HashSet<>(), bad=new HashSet<>();\n        for(int i=0;i<names.length;i++) (passed[i]?good:bad).add(names[i]);\n        good.retainAll(bad);\n        return good.size();\n    }\n}",
+  "hints": [
+    "A failure alone is insufficient.",
+    "Build separate pass and fail sets."
+  ],
+  "explanation": "Build separate pass and fail sets. Their intersection identifies unstable tests."
+}

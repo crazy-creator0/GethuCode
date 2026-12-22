@@ -1,0 +1,52 @@
+{
+  "id": "java-c8-token",
+  "track": "java",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "NumberFormatException"
+  ],
+  "title": "Read a Token",
+  "whyMatters": "A scanner reads a signed decimal integer.",
+  "prompt": "A scanner reads a signed decimal integer. Trim surrounding spaces and return -1 if parsing fails.\n\nExample: `token(\" 42 \")` returns `42`.",
+  "functionSignature": "static int token(String text)",
+  "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int token(String text) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "token(\" 42 \")",
+      "description": "Typical input",
+      "expected": "42"
+    },
+    {
+      "call": "token(\"\")",
+      "description": "Lower bound",
+      "expected": "-1"
+    },
+    {
+      "call": "token(\"7\")",
+      "description": "Single case",
+      "expected": "7"
+    },
+    {
+      "call": "token(\"0\")",
+      "description": "At the boundary",
+      "expected": "0"
+    },
+    {
+      "call": "token(\"2147483648\")",
+      "description": "Counterexample",
+      "expected": "-1"
+    },
+    {
+      "call": "token(\"4.2\")",
+      "description": "Extra check",
+      "expected": "-1"
+    }
+  ],
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int token(String text) {\n        try { return Integer.parseInt(text.trim()); }\n        catch(NumberFormatException e){ return -1; }\n    }\n}",
+  "hints": [
+    "Use the integer parser.",
+    "Catch the specific conversion failure."
+  ],
+  "explanation": "Catch the specific conversion failure. Overflow also fails parsing."
+}

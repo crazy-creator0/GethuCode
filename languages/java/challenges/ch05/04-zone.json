@@ -1,0 +1,47 @@
+{
+  "id": "java-c5-zone",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "closures"
+  ],
+  "title": "Zone Rule",
+  "whyMatters": "Return a rule accepting zone numbers from lo inclusive to hi exclusive.",
+  "prompt": "Return a rule accepting zone numbers from lo inclusive to hi exclusive. Reversed ranges accept nothing.\n\nExample: `zone(2, 6).test(3)` returns `true`.",
+  "functionSignature": "static IntPredicate zone(int lo, int hi)",
+  "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static IntPredicate zone(int lo, int hi) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "zone(2, 6).test(3)",
+      "description": "Typical input",
+      "expected": "true"
+    },
+    {
+      "call": "zone(0, 0).test(0)",
+      "description": "Lower bound",
+      "expected": "false"
+    },
+    {
+      "call": "zone(3, 4).test(3)",
+      "description": "Single case",
+      "expected": "true"
+    },
+    {
+      "call": "zone(1, 3).test(3)",
+      "description": "At the boundary",
+      "expected": "false"
+    },
+    {
+      "call": "zone(5, 1).test(2)",
+      "description": "Counterexample",
+      "expected": "false"
+    }
+  ],
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static IntPredicate zone(int lo, int hi) {\n        return n -> n>=lo && n<hi;\n    }\n}",
+  "hints": [
+    "Capture the limits.",
+    "The returned lambda remembers both arguments."
+  ],
+  "explanation": "The returned lambda remembers both arguments. Test the exclusive end carefully."
+}

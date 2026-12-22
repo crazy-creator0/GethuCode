@@ -1,0 +1,47 @@
+{
+  "id": "java-c16-latest",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "race conditions"
+  ],
+  "title": "Search Replies",
+  "whyMatters": "Parallel arrays list search responses in arrival order.",
+  "prompt": "Parallel arrays list search responses in arrival order. Return the first response matching current request ID. Return pending if absent.\n\nExample: `latest(2, new int[]{1, 2}, new String[]{\"old\", \"new\"})` returns `\"new\"`.",
+  "functionSignature": "static String latest(int current, int[] ids, String[] data)",
+  "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static String latest(int current, int[] ids, String[] data) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "latest(2, new int[]{1, 2}, new String[]{\"old\", \"new\"})",
+      "description": "Typical input",
+      "expected": "\"new\""
+    },
+    {
+      "call": "latest(1, new int[]{}, new String[]{})",
+      "description": "Lower bound",
+      "expected": "\"pending\""
+    },
+    {
+      "call": "latest(1, new int[]{1}, new String[]{\"ok\"})",
+      "description": "Single case",
+      "expected": "\"ok\""
+    },
+    {
+      "call": "latest(0, new int[]{1}, new String[]{\"no\"})",
+      "description": "At the boundary",
+      "expected": "\"pending\""
+    },
+    {
+      "call": "latest(1, new int[]{1, 1}, new String[]{\"first\", \"again\"})",
+      "description": "Counterexample",
+      "expected": "\"first\""
+    }
+  ],
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static String latest(int current, int[] ids, String[] data) {\n        for(int i=0;i<ids.length;i++) if(ids[i]==current) return data[i];\n        return \"pending\";\n    }\n}",
+  "hints": [
+    "Match identity before displaying.",
+    "A late stale response is ignored."
+  ],
+  "explanation": "A late stale response is ignored. Returning immediately prevents duplicate updates."
+}

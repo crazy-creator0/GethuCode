@@ -1,0 +1,63 @@
+{
+  "id": "java-c20-mastery",
+  "track": "java",
+  "type": "code",
+  "difficulty": "hard",
+  "concepts": [
+    "monitoring",
+    "state transitions",
+    "maps"
+  ],
+  "title": "Independent Project — Release Monitor",
+  "whyMatters": "Each service begins healthy.",
+  "prompt": "Each service begins healthy. Parallel arrays give a service name and its HTTP response in time order. Two consecutive 5xx responses for the same service open an incident. More 5xx responses keep it open. Any other response resets that service. Return the total incidents opened, a slash and a sorted set of services still in an incident. Other services never interrupt a streak.\n\nExample: `report(new String[]{\"api\", \"api\", \"db\"}, new int[]{500, 503, 200})` returns `\"1/[api]\"`.",
+  "functionSignature": "static String report(String[] services, int[] codes)",
+  "assessment": true,
+  "level": "mastery",
+  "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static String report(String[] services, int[] codes) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "report(new String[]{\"api\", \"api\", \"db\"}, new int[]{500, 503, 200})",
+      "description": "Typical input",
+      "expected": "\"1/[api]\""
+    },
+    {
+      "call": "report(new String[]{}, new int[]{})",
+      "description": "Lower bound",
+      "expected": "\"0/[]\""
+    },
+    {
+      "call": "report(new String[]{\"x\"}, new int[]{501})",
+      "description": "Single case",
+      "expected": "\"0/[]\""
+    },
+    {
+      "call": "report(new String[]{\"x\", \"x\"}, new int[]{500, 599})",
+      "description": "At the boundary",
+      "expected": "\"1/[x]\""
+    },
+    {
+      "call": "report(new String[]{\"a\", \"a\", \"a\"}, new int[]{500, 500, 501})",
+      "description": "Counterexample",
+      "expected": "\"1/[a]\""
+    },
+    {
+      "call": "report(new String[]{\"z\", \"a\", \"z\", \"a\"}, new int[]{500, 501, 501, 502})",
+      "description": "Extra check",
+      "expected": "\"2/[a, z]\""
+    },
+    {
+      "call": "report(new String[]{\"a\", \"a\", \"a\", \"a\", \"a\"}, new int[]{500, 500, 404, 503, 503})",
+      "description": "Repeated action",
+      "expected": "\"2/[a]\""
+    },
+    {
+      "call": "report(new String[]{\"a\", \"a\", \"a\"}, new int[]{500, 500, 200})",
+      "description": "Mixed events",
+      "expected": "\"1/[]\""
+    }
+  ],
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static String report(String[] services, int[] codes) {\n        int count=0;\n        Map<String,Integer> streak=new HashMap<>();\n        Set<String> open=new TreeSet<>();\n        for(int i=0;i<services.length;i++){\n            String key=services[i];\n            if(codes[i]>=500 && codes[i]<600){\n                int n=streak.getOrDefault(key,0)+1;\n                streak.put(key,n);\n                if(n==2){count++; open.add(key);}\n            } else {\n                streak.remove(key);\n                open.remove(key);\n            }\n        }\n        return count+\"/\"+open;\n    }\n}",
+  "hints": [],
+  "explanation": "Count only the transition into an incident. Store current streaks by service and keep open names sorted."
+}

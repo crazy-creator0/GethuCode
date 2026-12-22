@@ -8,17 +8,28 @@ on:
       - 'js/engine/java/**'
       - 'js/render/javademo.js'
       - 'scripts/*java*.mjs'
+      - 'scripts/java/**'
+      - 'public/java/**'
       - 'package-lock.json'
       - '.github/workflows/java-runtime.yml'
 
 jobs:
+  shop:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: node scripts/check_java_shop.mjs
   java:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
-        part: ['1/2', '2/2']
+        part: ['1/4', '2/4', '3/4', '4/4']
     steps:
       - uses: actions/checkout@v4
       # The Java compiler is WebAssembly with garbage collection, which needs Node 22 or newer.

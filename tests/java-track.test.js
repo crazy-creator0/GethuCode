@@ -1,4 +1,6 @@
 import { describe, it, expect } from 'vitest';
+import { getLanguageChallenges } from '../js/data/challengeLoader.js';
+import { trackMastery, masteryConfig } from '../js/render/mastery.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { wrapProgram, instrument, tokenize } from '../js/engine/java/instrument.js';
@@ -12,11 +14,12 @@ const all = fs.readdirSync(root, { recursive: true }).filter(f => f.endsWith('.j
   .map(f => JSON.parse(fs.readFileSync(path.join(root, f), 'utf8')));
 const code = all.filter(c => c.type === 'code');
 const md = fs.readFileSync('languages/java/lesson/tutorial.md', 'utf8').replace(/\r\n/g, '\n');
-const rebuilt = md.slice(0, md.indexOf('## Chapter 5 '));
+const chapters = md.split(/^## Chapter /m).slice(1);
+const byNumber = Object.fromEntries(chapters.map(ch => [ch.split(' ')[0].toLowerCase(), ch]));
 
 describe('Java exercises', () => {
   it('are all playable, with unique ids and titles', () => {
-    expect(code.length).toBe(66);
+    expect(code.length).toBe(167);
     expect(new Set(all.map(c => c.id)).size).toBe(all.length);
     expect(new Set(all.map(c => c.title)).size).toBe(all.length);
     for (const c of all) expect(isPlayableChallenge(c), c.id).toBe(true);
@@ -36,7 +39,9 @@ describe('Java exercises', () => {
         expect(typeof (t.expected ?? t.stdout), `${c.id} ${t.description}`).toBe('string');
         expect(t.description, c.id).toBeTruthy();
       }
-      expect(c.hints.length, c.id).toBeGreaterThanOrEqual(1);
+      if (c.assessment) expect(c.hints, c.id).toEqual([]);
+      else expect(c.hints.length, c.id).toBeGreaterThanOrEqual(1);
+      if (!/^java-c[1-4]-/.test(c.id)) expect(c.testCases.length, c.id).toBeGreaterThanOrEqual(c.assessment ? 8 : 5);
       expect(c.explanation, c.id).toBeTruthy();
     }
   });
@@ -46,27 +51,40 @@ describe('Java lessons', () => {
   const links = [...md.matchAll(/\*\*→ Challenge: (.+?)\*\*/g)].map(m => m[1]);
 
   it('link only to exercises that exist, and to every coding exercise once', () => {
+    expect(getLanguageChallenges('java').map(c => c.title)).toEqual(links);
     const titles = new Set(all.map(c => c.title));
     expect(links.filter(t => !titles.has(t))).toEqual([]);
     for (const c of code) expect(links.filter(t => t === c.title).length, c.title).toBe(1);
   });
 
   it('put each exercise into its own chapter', () => {
-    const chapters = rebuilt.split(/^## Chapter /m).slice(1);
-    for (const c of code) {
-      const n = Number(/^java-c(\d+)-/.exec(c.id)[1]);
-      expect(chapters[n - 1].includes(`Challenge: ${c.title}**`), c.title).toBe(true);
+    expect(chapters).toHaveLength(23);
+    expect(all).toHaveLength(190);
+    for (const c of all) {
+      const n = /^java-(?:kc-)?c(\d+[bc]?)/.exec(c.id)[1];
+      expect(byNumber[n].includes(`Challenge: ${c.title}**`), c.title).toBe(true);
     }
   });
 
   it('tell the story once per chapter and have no empty table cells', () => {
-    expect(rebuilt.match(/^> \[!story\]/gm).length).toBe(4);
-    const prose = rebuilt.replace(/^```[\s\S]*?^```/gm, '');
+    for (const ch of chapters) expect(ch.match(/^> \[!story\]/gm).length).toBe(1);
+    const prose = md.replace(/^```[\s\S]*?^```/gm, '');
     expect(prose.split('\n').filter(l => /^\|.*\|\s*\|/.test(l.replace(/\\\|/g, '')))).toEqual([]);
   });
 
   it('have a demo for each rebuilt chapter', () => {
-    expect(Object.keys(JAVA_DEMOS)).toEqual(['1', '2', '3', '4']);
+    expect(Object.keys(JAVA_DEMOS).sort()).toEqual(Object.keys(byNumber).sort());
+  });
+
+  it('requires all three projects and balanced practice for mastery', () => {
+    const cfg = masteryConfig('java');
+    for (const c of all) expect(cfg.skills.filter(skill => skill.test(c)), c.id).toHaveLength(1);
+    const score = passed => trackMastery(all, passed, cfg.capstone, 'java');
+    expect(score(() => true)).toMatchObject({ overall: 100, mastered: true });
+    expect(score(id => !id.includes('-mastery'))).toMatchObject({ overall: 85, mastered: false });
+    expect(score(id => !/^java-c4[bc]-/.test(id)).mastered).toBe(false);
+    expect(all.filter(c => c.assessment)).toHaveLength(3);
+    for (const c of all.filter(c => c.assessment)) expect(score(id => id !== c.id).next.id).toBe(c.id);
   });
 });
 

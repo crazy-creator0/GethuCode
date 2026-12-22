@@ -1,0 +1,53 @@
+{
+  "id": "java-c8-receipt",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "exceptions",
+    "validation"
+  ],
+  "title": "Error Receipt",
+  "whyMatters": "Return invalid for text that Integer.parseInt rejects, negative for a negative integer, otherwise ok..",
+  "prompt": "Return invalid for text that Integer.parseInt rejects, negative for a negative integer, otherwise ok.\n\nExample: `receipt(\"12\")` returns `\"ok\"`.",
+  "functionSignature": "static String receipt(String raw)",
+  "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static String receipt(String raw) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "receipt(\"12\")",
+      "description": "Typical input",
+      "expected": "\"ok\""
+    },
+    {
+      "call": "receipt(\"\")",
+      "description": "Lower bound",
+      "expected": "\"invalid\""
+    },
+    {
+      "call": "receipt(\"1\")",
+      "description": "Single case",
+      "expected": "\"ok\""
+    },
+    {
+      "call": "receipt(\"0\")",
+      "description": "At the boundary",
+      "expected": "\"ok\""
+    },
+    {
+      "call": "receipt(\"-3\")",
+      "description": "Counterexample",
+      "expected": "\"negative\""
+    },
+    {
+      "call": "receipt(\" 2\")",
+      "description": "Extra check",
+      "expected": "\"invalid\""
+    }
+  ],
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static String receipt(String raw) {\n        try { return Integer.parseInt(raw)<0?\"negative\":\"ok\"; }\n        catch(NumberFormatException e){return \"invalid\";}\n    }\n}",
+  "hints": [
+    "Parsing and business rules are distinct.",
+    "Parse in the try block."
+  ],
+  "explanation": "Parse in the try block. Classify valid negative values separately."
+}

@@ -1,0 +1,53 @@
+{
+  "id": "java-c9-suffix",
+  "track": "java",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "paths",
+    "strings"
+  ],
+  "title": "File Extension",
+  "whyMatters": "A filename has no directories.",
+  "prompt": "A filename has no directories. Return text after its final dot, or empty if only a leading dot or no dot appears.\n\nExample: `suffix(\"box.csv\")` returns `\"csv\"`.",
+  "functionSignature": "static String suffix(String file)",
+  "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static String suffix(String file) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "suffix(\"box.csv\")",
+      "description": "Typical input",
+      "expected": "\"csv\""
+    },
+    {
+      "call": "suffix(\"\")",
+      "description": "Lower bound",
+      "expected": "\"\""
+    },
+    {
+      "call": "suffix(\"a\")",
+      "description": "Single case",
+      "expected": "\"\""
+    },
+    {
+      "call": "suffix(\".env\")",
+      "description": "At the boundary",
+      "expected": "\"\""
+    },
+    {
+      "call": "suffix(\"a.tar.gz\")",
+      "description": "Counterexample",
+      "expected": "\"gz\""
+    },
+    {
+      "call": "suffix(\"a.\")",
+      "description": "Extra check",
+      "expected": "\"\""
+    }
+  ],
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static String suffix(String file) {\n        int i=file.lastIndexOf('.');\n        return i<=0?\"\":file.substring(i+1);\n    }\n}",
+  "hints": [
+    "Find the final dot.",
+    "A leading dot marks a hidden file."
+  ],
+  "explanation": "A leading dot marks a hidden file. Earlier extensions stay in the base name."
+}

@@ -1,0 +1,47 @@
+{
+  "id": "java-c6-destination",
+  "track": "java",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "records"
+  ],
+  "title": "Parcel Accessor",
+  "whyMatters": "Turn the supplied Parcel into a label.",
+  "prompt": "Turn the supplied Parcel into a label. Return city followed by a slash and kg.\n\nExample: `destination(\"Ooty\", 4)` returns `\"Ooty/4\"`.",
+  "functionSignature": "static String destination(String city, int kg)",
+  "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    record Parcel(String city, int kg) {}\n\n    static String destination(String city, int kg) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "destination(\"Ooty\", 4)",
+      "description": "Typical input",
+      "expected": "\"Ooty/4\""
+    },
+    {
+      "call": "destination(\"\", 0)",
+      "description": "Lower bound",
+      "expected": "\"/0\""
+    },
+    {
+      "call": "destination(\"A\", 1)",
+      "description": "Single case",
+      "expected": "\"A/1\""
+    },
+    {
+      "call": "destination(\"Goa\", 0)",
+      "description": "At the boundary",
+      "expected": "\"Goa/0\""
+    },
+    {
+      "call": "destination(\"New Town\", 12)",
+      "description": "Counterexample",
+      "expected": "\"New Town/12\""
+    }
+  ],
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    record Parcel(String city, int kg) {}\n\n    static String destination(String city, int kg) {\n        Parcel p=new Parcel(city,kg);\n        return p.city()+\"/\"+p.kg();\n    }\n}",
+  "hints": [
+    "Construct the record first.",
+    "Record accessors use the component name."
+  ],
+  "explanation": "Record accessors use the component name. Join both values with a slash."
+}

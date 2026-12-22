@@ -2,28 +2,24 @@
   "id": "java-kc-c15",
   "track": "java",
   "type": "mcq",
-  "title": "Knowledge Check (Chapter 15)",
+  "title": "Chapter 15 Knowledge Check — Production & DevOps",
   "concepts": [
     "knowledge-check"
   ],
-  "prompt": "What is the scope of a lambda expression's captured variables?",
+  "prompt": "Why copy a build manifest before frequently changing source files?",
   "options": [
     {
-      "text": "Effectively final",
+      "text": "To skip tests automatically",
+      "correct": false
+    },
+    {
+      "text": "To reuse dependency layers when only source changes",
       "correct": true
     },
     {
-      "text": "Mutable",
-      "correct": false
-    },
-    {
-      "text": "Global",
-      "correct": false
-    },
-    {
-      "text": "Private",
+      "text": "To change the JDK version",
       "correct": false
     }
   ],
-  "explanation": "Local variables referenced from a lambda expression must be final or effectively final."
+  "explanation": "An unchanged dependency layer can be reused. Changes earlier in the build invalidate later cached steps."
 }

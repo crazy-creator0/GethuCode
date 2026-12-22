@@ -1,0 +1,48 @@
+{
+  "id": "java-c13b-kind",
+  "track": "java",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "WebSockets",
+    "protocol"
+  ],
+  "title": "Frame Kind",
+  "whyMatters": "Trim a classroom frame.",
+  "prompt": "Trim a classroom frame. Return empty for blank text, pong for exactly ping and message otherwise.\n\nExample: `kind(\"hello\")` returns `\"message\"`.",
+  "functionSignature": "static String kind(String body)",
+  "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static String kind(String body) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "kind(\"hello\")",
+      "description": "Typical input",
+      "expected": "\"message\""
+    },
+    {
+      "call": "kind(\"\")",
+      "description": "Lower bound",
+      "expected": "\"empty\""
+    },
+    {
+      "call": "kind(\"a\")",
+      "description": "Single case",
+      "expected": "\"message\""
+    },
+    {
+      "call": "kind(\" ping \")",
+      "description": "At the boundary",
+      "expected": "\"pong\""
+    },
+    {
+      "call": "kind(\"PING\")",
+      "description": "Counterexample",
+      "expected": "\"message\""
+    }
+  ],
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static String kind(String body) {\n        String s=body.trim();\n        if(s.isEmpty()) return \"empty\";\n        return s.equals(\"ping\")?\"pong\":\"message\";\n    }\n}",
+  "hints": [
+    "Trim before comparing.",
+    "Treat the control word separately."
+  ],
+  "explanation": "Treat the control word separately. Ordinary messages keep their own category."
+}

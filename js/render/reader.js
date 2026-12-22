@@ -2650,102 +2650,25 @@ let QUIZ_DATA = {
       answer: 1,
       explanation: "An Optional may be empty. orElse gives your fallback, while get() crashes on an empty box."
     },
-    {
-      after: 5, q: "In Java, strings are immutable. What does this mean?",
-      options: ["Their value cannot be changed after creation", "They cannot be concatenated", "They cannot contain numbers", "They are passed by value"],
-      answer: 0,
-      explanation: "Immutable means the object's state cannot be modified after it is created. String concatenation creates a new String object."
-    },
-    {
-      after: 6, q: "What is the return type of a method that returns nothing?",
-      options: ["void", "null", "empty", "None"],
-      answer: 0,
-      explanation: "The 'void' keyword indicates that a method does not return a value."
-    },
-    {
-      after: 7, q: "Which logical operator represents 'AND'?",
-      options: ["&&", "||", "!", "&"],
-      answer: 0,
-      explanation: "The && operator is the logical AND operator in Java."
-    },
-    {
-      after: 8, q: "How do you start a standard 'for' loop?",
-      options: ["for (int i = 0; i < 10; i++)", "for (i in 1..10)", "for i = 1 to 10", "for int i = 0 to 10"],
-      answer: 0,
-      explanation: "The standard C-style for loop consists of initialization, condition, and increment."
-    },
-    {
-      after: 9, q: "Which feature was introduced to replace complex switch statements with a more concise syntax?",
-      options: ["Switch Expressions", "Pattern Matching", "Records", "Lambdas"],
-      answer: 0,
-      explanation: "Switch expressions (introduced in Java 12/14) allow switch to return a value using arrow syntax."
-    },
-    {
-      after: 10, q: "Which collection type guarantees uniqueness?",
-      options: ["Set", "List", "Array", "Map"],
-      answer: 0,
-      explanation: "A Set is a collection that contains no duplicate elements."
-    },
-    {
-      after: 11, q: "What is a Java Record?",
-      options: ["A transparent carrier for immutable data", "A database connection object", "A type of exception", "A file I/O class"],
-      answer: 0,
-      explanation: "Records provide a compact syntax for declaring classes which are transparent carriers for immutable data."
-    },
-    {
-      after: 12, q: "Which method starts a Stream pipeline from a List?",
-      options: [".stream()", ".start()", ".pipeline()", ".map()"],
-      answer: 0,
-      explanation: "The .stream() method on a Collection creates a sequential Stream."
-    },
-    {
-      after: 13, q: "Which Stream operation reduces the stream to a single value?",
-      options: [".reduce()", ".map()", ".filter()", ".collect()"],
-      answer: 0,
-      explanation: "The .reduce() operation applies a binary operator to combine elements into a single result."
-    },
-    {
-      after: 14, q: "How do you convert a Stream back into a List?",
-      options: [".toList()", ".asList()", ".collectList()", ".toArray()"],
-      answer: 0,
-      explanation: "In modern Java, .toList() is a convenient terminal operation to collect a Stream into an unmodifiable List."
-    },
-    {
-      after: 15, q: "What is the scope of a lambda expression's captured variables?",
-      options: ["Effectively final", "Mutable", "Global", "Private"],
-      answer: 0,
-      explanation: "Local variables referenced from a lambda expression must be final or effectively final."
-    },
-    {
-      after: 16, q: "What does the 'extends' keyword do?",
-      options: ["Inherits from a class", "Implements an interface", "Creates a generic type", "Throws an exception"],
-      answer: 0,
-      explanation: "The 'extends' keyword is used to inherit from a superclass."
-    },
-    {
-      after: 17, q: "How do you catch multiple exception types in a single catch block?",
-      options: ["catch (ExceptionA | ExceptionB e)", "catch (ExceptionA, ExceptionB e)", "catch (ExceptionA or ExceptionB e)", "catch (ExceptionA && ExceptionB e)"],
-      answer: 0,
-      explanation: "Java 7 introduced multi-catch using the pipe (|) symbol."
-    },
-    {
-      after: 18, q: "Which class is used in modern Java for Path manipulation?",
-      options: ["java.nio.file.Path", "java.io.File", "java.lang.Path", "java.util.File"],
-      answer: 0,
-      explanation: "java.nio.file.Path is the modern interface for representing file system paths."
-    },
-    {
-      after: 19, q: "What is JDBC used for?",
-      options: ["Connecting to relational databases", "Parsing JSON", "Handling HTTP requests", "Writing unit tests"],
-      answer: 0,
-      explanation: "Java Database Connectivity (JDBC) is the API for connecting and executing queries against databases."
-    },
-    {
-      after: 20, q: "Which annotation marks a method as a test in JUnit?",
-      options: ["@Test", "@TestCase", "@Run", "@Verify"],
-      answer: 0,
-      explanation: "@Test is the JUnit annotation used to identify a method as a test method."
-    },
+    {"after":5,"q":"Why does the recursive call use i + 1?","options":["It moves closer to the base case","It shares one index across calls","It sorts the array"],"answer":0,"explanation":"One fewer parcel remains on each call. Returning at the array length prevents an invalid read."},
+    {"after":6,"q":"What must be true for this binary search?","options":["All prices differ","Prices are sorted ascending","Length is even"],"answer":1,"explanation":"Discarding half the range depends on sorted order. Duplicates are allowed."},
+    {"after":7,"q":"What can a Java lambda capture from its method?","options":["Only static fields","Only strings","A local whose value is never reassigned"],"answer":2,"explanation":"A local can be final or effectively final. Reading a captured variable does not reassign it."},
+    {"after":8,"q":"What does assigning one object variable to another copy?","options":["A reference","Every field recursively","Only public fields"],"answer":0,"explanation":"Both variables can point to one object. A mutation through either reference becomes visible to the other."},
+    {"after":9,"q":"What is the benefit of List<Integer> over a raw List?","options":["The list becomes immutable","The compiler checks inserted values","It automatically sorts numbers"],"answer":1,"explanation":"The element type is part of the compile-time contract. Mutability depends on the implementation."},
+    {"after":10,"q":"Why catch NumberFormatException inside the loop?","options":["The parser accepts any text","It retries the bad line automatically","Later rows can still run"],"answer":2,"explanation":"Catching inside the loop limits recovery to one conversion. A catch around the entire loop exits the loop."},
+    {"after":11,"q":"What does the negative split limit preserve?","options":["Trailing empty fields","Only the first match","All quoted CSV rules"],"answer":0,"explanation":"The usual split discards trailing empty fields. A negative limit keeps them."},
+    {"after":12,"q":"Which JDBC operation undoes uncommitted changes?","options":["commit()","rollback()","executeQuery()"],"answer":1,"explanation":"With auto-commit disabled, rollback discards pending changes on the connection. A commit makes them permanent."},
+    {"after":13,"q":"Which input distinguishes x > 8 from x >= 8?","options":["7","9","8"],"answer":2,"explanation":"Both versions agree on either side. Only the boundary exposes this mutation."},
+    {"after":14,"q":"What describes a successfully created order?","options":["201 Created","404 Not Found","409 Conflict"],"answer":0,"explanation":"201 indicates creation. A stock conflict is a separate outcome."},
+    {"after":15,"q":"What does CompletableFuture.allOf wait for?","options":["Only the fastest future","All supplied futures to complete","The first submitted task to start"],"answer":1,"explanation":"The combined future completes after all inputs complete. Individual results remain on their own futures."},
+    {"after":16,"q":"If 3 is acknowledged and only 5 arrives, what is the new contiguous acknowledgement?","options":["4","5","3"],"answer":2,"explanation":"Sequence 4 is missing. A later sequence alone cannot confirm delivery of earlier data."},
+    {"after":17,"q":"Which check decides whether a signed-in user may read a particular order?","options":["Authorization","JSON serialization","Pagination"],"answer":0,"explanation":"Authorization checks the actor against the resource and action. A valid session only establishes identity."},
+    {"after":18,"q":"Why copy a build manifest before frequently changing source files?","options":["To skip tests automatically","To reuse dependency layers when only source changes","To change the JDK version"],"answer":1,"explanation":"An unchanged dependency layer can be reused. Changes earlier in the build invalidate later cached steps."},
+    {"after":19,"q":"Which browser rule governs whether a different origin may read a response?","options":["JDBC","A database constraint","CORS"],"answer":2,"explanation":"CORS controls cross-origin browser access. Server authorization is still required."},
+    {"after":20,"q":"Which operation does a cache miss usually require?","options":["Read the source of truth","Delete the source data","Restart the worker"],"answer":0,"explanation":"A miss requires a fresh lookup. Store the result if the cache policy allows it."},
+    {"after":21,"q":"What should a repeated successful checkout with the same key and payload do?","options":["Charge again","Return the saved result","Create a second order"],"answer":1,"explanation":"Replaying the saved outcome lets clients retry without repeating a side effect."},
+    {"after":22,"q":"A readiness probe fails while a dependency is down. What should routing do?","options":["Delete its data","Treat every request as successful","Stop sending new traffic to that instance"],"answer":2,"explanation":"Readiness indicates whether the instance can serve traffic. Liveness concerns whether the process can recover."},
+    {"after":23,"q":"Why commit a Maven wrapper with a project?","options":["To run a consistent Maven version","To replace the JDK","To store private credentials"],"answer":0,"explanation":"The wrapper selects a build tool version. The project still needs an appropriate Java runtime."}
   ],
   php: [
     {

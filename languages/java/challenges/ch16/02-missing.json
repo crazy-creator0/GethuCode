@@ -1,0 +1,47 @@
+{
+  "id": "java-c16-missing",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "form validation"
+  ],
+  "title": "Form Labels",
+  "whyMatters": "List blank fields in name then city order as a list string.",
+  "prompt": "List blank fields in name then city order as a list string. Use trim before checking.\n\nExample: `missing(\"Ana\", \"\")` returns `\"[city]\"`.",
+  "functionSignature": "static String missing(String name, String city)",
+  "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static String missing(String name, String city) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "missing(\"Ana\", \"\")",
+      "description": "Typical input",
+      "expected": "\"[city]\""
+    },
+    {
+      "call": "missing(\"\", \"\")",
+      "description": "Lower bound",
+      "expected": "\"[name, city]\""
+    },
+    {
+      "call": "missing(\"A\", \"B\")",
+      "description": "Single case",
+      "expected": "\"[]\""
+    },
+    {
+      "call": "missing(\" \", \"x\")",
+      "description": "At the boundary",
+      "expected": "\"[name]\""
+    },
+    {
+      "call": "missing(\" A \", \"  \")",
+      "description": "Counterexample",
+      "expected": "\"[city]\""
+    }
+  ],
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static String missing(String name, String city) {\n        List<String> errors=new ArrayList<>();\n        if(name.trim().isEmpty()) errors.add(\"name\");\n        if(city.trim().isEmpty()) errors.add(\"city\");\n        return errors.toString();\n    }\n}",
+  "hints": [
+    "Collect all errors.",
+    "Use independent checks so both fields can fail."
+  ],
+  "explanation": "Use independent checks so both fields can fail. Append in form order."
+}

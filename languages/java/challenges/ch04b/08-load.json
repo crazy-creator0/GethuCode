@@ -1,0 +1,53 @@
+{
+  "id": "java-c4b-load",
+  "track": "java",
+  "type": "code",
+  "difficulty": "hard",
+  "concepts": [
+    "backtracking",
+    "recursion"
+  ],
+  "title": "Exact Cargo",
+  "whyMatters": "Select some of the positive parcel weights from index i onwards to hit target exactly.",
+  "prompt": "Select some of the positive parcel weights from index i onwards to hit target exactly. A parcel can be used once. A zero target needs no parcels. At most 14 parcels.\n\nExample: `load(new int[]{6, 4, 3}, 0, 7)` returns `true`.",
+  "functionSignature": "static boolean load(int[] weights, int i, int target)",
+  "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static boolean load(int[] weights, int i, int target) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "load(new int[]{6, 4, 3}, 0, 7)",
+      "description": "Typical input",
+      "expected": "true"
+    },
+    {
+      "call": "load(new int[]{}, 0, 0)",
+      "description": "Lower bound",
+      "expected": "true"
+    },
+    {
+      "call": "load(new int[]{3}, 0, 6)",
+      "description": "Single case",
+      "expected": "false"
+    },
+    {
+      "call": "load(new int[]{4}, 1, 4)",
+      "description": "At the boundary",
+      "expected": "false"
+    },
+    {
+      "call": "load(new int[]{8, 2, 5, 1}, 1, 8)",
+      "description": "Counterexample",
+      "expected": "true"
+    },
+    {
+      "call": "load(new int[]{}, 0, 2)",
+      "description": "Extra check",
+      "expected": "false"
+    }
+  ],
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static boolean load(int[] weights, int i, int target) {\n        if (target == 0) return true;\n        if (target < 0 || i == weights.length) return false;\n        return load(weights,i+1,target-weights[i]) || load(weights,i+1,target);\n    }\n}",
+  "hints": [
+    "Try both decisions for the current parcel.",
+    "Advance the index on both branches."
+  ],
+  "explanation": "Advance the index on both branches. Checking success first allows the last parcel to complete the load."
+}

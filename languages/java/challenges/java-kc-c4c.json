@@ -1,0 +1,25 @@
+{
+  "id": "java-kc-c4c",
+  "track": "java",
+  "type": "mcq",
+  "title": "Chapter 4C Knowledge Check — Sorting, Searching and Graphs",
+  "concepts": [
+    "knowledge-check"
+  ],
+  "prompt": "What must be true for this binary search?",
+  "options": [
+    {
+      "text": "All prices differ",
+      "correct": false
+    },
+    {
+      "text": "Prices are sorted ascending",
+      "correct": true
+    },
+    {
+      "text": "Length is even",
+      "correct": false
+    }
+  ],
+  "explanation": "Discarding half the range depends on sorted order. Duplicates are allowed."
+}

@@ -203,11 +203,11 @@ const ALL_TRACKS = [
     id: 'java', name: 'Java / Spring', branch: 'advanced', tier: 3, deps: [],
     subsumes: ['sql', 'testing', 'devops', 'security'],
     context: {
-      analogy: 'Java is the industrial scaffold — heavy, proven, and built to hold up skyscrapers. It powers the backend of most large enterprises on earth.',
-      why: 'You know TypeScript. Java\'s type system is its closest compiled-language cousin. Spring Boot is the dominant enterprise framework — 70% of Fortune 500 backends run Java.',
-      connects: 'Your TypeScript types map directly to Java interfaces and generics. Your OOP knowledge from TypeScript classes transfers. Spring is the React of Java — DI, annotations, MVC.',
-      leadsTo: 'Next: SQL + Testing + DevOps. Java + Spring + JPA + JUnit + Maven = professional enterprise stack.',
-      realWorld: 'Java: Amazon, Google (Android, backend), Netflix, LinkedIn, every major bank'
+      analogy: 'Follow a parcel from a single label to a complete order service.',
+      why: 'Start with your first program and build up to collections, algorithms, testing and web APIs.',
+      connects: 'No prior programming required. Run exercises in the browser and use JDK 21 for the local shop.',
+      leadsTo: 'Explore Spring Boot, SQL, testing and deployment.',
+      realWorld: 'Order processing, inventory systems and web services'
     }
   },
   {

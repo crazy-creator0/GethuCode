@@ -2,28 +2,24 @@
   "id": "java-kc-c19",
   "track": "java",
   "type": "mcq",
-  "title": "Knowledge Check (Chapter 19)",
+  "title": "Chapter 19 Knowledge Check — Observability & Monitoring",
   "concepts": [
     "knowledge-check"
   ],
-  "prompt": "What is JDBC used for?",
+  "prompt": "A readiness probe fails while a dependency is down. What should routing do?",
   "options": [
     {
-      "text": "Connecting to relational databases",
+      "text": "Delete its data",
+      "correct": false
+    },
+    {
+      "text": "Treat every request as successful",
+      "correct": false
+    },
+    {
+      "text": "Stop sending new traffic to that instance",
       "correct": true
-    },
-    {
-      "text": "Parsing JSON",
-      "correct": false
-    },
-    {
-      "text": "Handling HTTP requests",
-      "correct": false
-    },
-    {
-      "text": "Writing unit tests",
-      "correct": false
     }
   ],
-  "explanation": "Java Database Connectivity (JDBC) is the API for connecting and executing queries against databases."
+  "explanation": "Readiness indicates whether the instance can serve traffic. Liveness concerns whether the process can recover."
 }

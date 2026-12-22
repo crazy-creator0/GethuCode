@@ -1,0 +1,48 @@
+{
+  "id": "java-c18-rejected",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "rate limiting",
+    "windows"
+  ],
+  "title": "Fixed Minute",
+  "whyMatters": "Times are sorted nonnegative seconds.",
+  "prompt": "Times are sorted nonnegative seconds. Allow limit requests per clock minute starting at zero. Return rejected count. Limit is nonnegative.\n\nExample: `rejected(new int[]{1, 2, 3}, 2)` returns `1`.",
+  "functionSignature": "static int rejected(int[] times, int limit)",
+  "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int rejected(int[] times, int limit) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "rejected(new int[]{1, 2, 3}, 2)",
+      "description": "Typical input",
+      "expected": "1"
+    },
+    {
+      "call": "rejected(new int[]{}, 3)",
+      "description": "Lower bound",
+      "expected": "0"
+    },
+    {
+      "call": "rejected(new int[]{0}, 0)",
+      "description": "Single case",
+      "expected": "1"
+    },
+    {
+      "call": "rejected(new int[]{59, 60}, 1)",
+      "description": "At the boundary",
+      "expected": "0"
+    },
+    {
+      "call": "rejected(new int[]{0, 0, 60, 60, 120}, 1)",
+      "description": "Counterexample",
+      "expected": "2"
+    }
+  ],
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int rejected(int[] times, int limit) {\n        int minute=-1, used=0, denied=0;\n        for(int t:times){\n            if(t/60!=minute){minute=t/60; used=0;}\n            if(++used>limit) denied++;\n        }\n        return denied;\n    }\n}",
+  "hints": [
+    "Bucket by integer division.",
+    "Reset on each new minute."
+  ],
+  "explanation": "Reset on each new minute. Repeated timestamps are separate requests."
+}

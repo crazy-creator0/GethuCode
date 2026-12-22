@@ -1,0 +1,47 @@
+{
+  "id": "java-c8-cause",
+  "track": "java",
+  "type": "code",
+  "difficulty": "hard",
+  "concepts": [
+    "exception chaining"
+  ],
+  "title": "Deepest Cause",
+  "whyMatters": "Start with an IllegalArgumentException whose message is input.",
+  "prompt": "Start with an IllegalArgumentException whose message is input. Wrap it depth times in RuntimeException with message layer. Walk the cause chain and return the root message plus a slash and the number of wrappers.\n\nExample: `cause(3)` returns `\"input/3\"`.",
+  "functionSignature": "static String cause(int depth)",
+  "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static String cause(int depth) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "cause(3)",
+      "description": "Typical input",
+      "expected": "\"input/3\""
+    },
+    {
+      "call": "cause(0)",
+      "description": "Lower bound",
+      "expected": "\"input/0\""
+    },
+    {
+      "call": "cause(1)",
+      "description": "Single case",
+      "expected": "\"input/1\""
+    },
+    {
+      "call": "cause(2)",
+      "description": "At the boundary",
+      "expected": "\"input/2\""
+    },
+    {
+      "call": "cause(7)",
+      "description": "Counterexample",
+      "expected": "\"input/7\""
+    }
+  ],
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static String cause(int depth) {\n        Throwable e=new IllegalArgumentException(\"input\");\n        for(int i=0;i<depth;i++) e=new RuntimeException(\"layer\",e);\n        int n=0;\n        while(e.getCause()!=null){e=e.getCause(); n++;}\n        return e.getMessage()+\"/\"+n;\n    }\n}",
+  "hints": [
+    "Stop one link before null.",
+    "Each wrapper stores the previous exception."
+  ],
+  "explanation": "Each wrapper stores the previous exception. Count traversed links rather than all nodes."
+}

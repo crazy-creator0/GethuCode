@@ -2,28 +2,24 @@
   "id": "java-kc-c13",
   "track": "java",
   "type": "mcq",
-  "title": "Knowledge Check (Chapter 13)",
+  "title": "Chapter 13 Knowledge Check — Concurrency",
   "concepts": [
     "knowledge-check"
   ],
-  "prompt": "Which Stream operation reduces the stream to a single value?",
+  "prompt": "What does CompletableFuture.allOf wait for?",
   "options": [
     {
-      "text": ".reduce()",
+      "text": "Only the fastest future",
+      "correct": false
+    },
+    {
+      "text": "All supplied futures to complete",
       "correct": true
     },
     {
-      "text": ".map()",
-      "correct": false
-    },
-    {
-      "text": ".filter()",
-      "correct": false
-    },
-    {
-      "text": ".collect()",
+      "text": "The first submitted task to start",
       "correct": false
     }
   ],
-  "explanation": "The .reduce() operation applies a binary operator to combine elements into a single result."
+  "explanation": "The combined future completes after all inputs complete. Individual results remain on their own futures."
 }

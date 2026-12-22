@@ -1,0 +1,53 @@
+{
+  "id": "java-c12-offset",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "pagination",
+    "validation"
+  ],
+  "title": "Page Request",
+  "whyMatters": "Return a zero-based row offset for one-based page and size in 1 through 100.",
+  "prompt": "Return a zero-based row offset for one-based page and size in 1 through 100. Only size has an upper bound. Return -1 for invalid requests.\n\nExample: `offset(3, 10)` returns `20`.",
+  "functionSignature": "static long offset(int page, int size)",
+  "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static long offset(int page, int size) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "offset(3, 10)",
+      "description": "Typical input",
+      "expected": "20"
+    },
+    {
+      "call": "offset(0, 5)",
+      "description": "Lower bound",
+      "expected": "-1"
+    },
+    {
+      "call": "offset(1, 1)",
+      "description": "Single case",
+      "expected": "0"
+    },
+    {
+      "call": "offset(2, 100)",
+      "description": "At the boundary",
+      "expected": "100"
+    },
+    {
+      "call": "offset(2147483647, 100)",
+      "description": "Counterexample",
+      "expected": "214748364600"
+    },
+    {
+      "call": "offset(2, 101)",
+      "description": "Extra check",
+      "expected": "-1"
+    }
+  ],
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static long offset(int page, int size) {\n        if(page<1 || size<1 || size>100) return -1;\n        return (long)(page-1)*size;\n    }\n}",
+  "hints": [
+    "Count complete earlier pages.",
+    "Subtract one before multiplying."
+  ],
+  "explanation": "Subtract one before multiplying. Promote to long before the product."
+}
