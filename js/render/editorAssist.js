@@ -7,9 +7,13 @@ export function pythonContext(text) {
   const stack = [];
   let lastCode = '';
   let quote = '',
+    quoteLine = 1,
     comment = false,
     line = 1,
     warning = '';
+  const unclosed = () => {
+    warning ||= `Line ${quoteLine} · missing ${quote}`;
+  };
   for (let i = 0; i < text.length; i++) {
     const c = text[i];
     if (!comment && !quote && c !== '#' && !/\s/.test(c)) lastCode = c;
@@ -17,17 +21,23 @@ export function pythonContext(text) {
       lastCode = '';
       line++;
       comment = false;
-      if (quote.length === 1) quote = '';
+      if (quote.length === 1) {
+        unclosed();
+        quote = '';
+      }
     } else if (comment) continue;
     else if (quote) {
-      if (c === '\\' && text[i + 1] !== '\n') i++;
-      else if (text.startsWith(quote, i)) {
+      if (c === '\\') {
+        if (text[i + 1] === '\n') line++;
+        i++;
+      } else if (text.startsWith(quote, i)) {
         i += quote.length - 1;
         quote = '';
       }
     } else if (c === '#') comment = true;
     else if (quotes.includes(c)) {
       quote = text.startsWith(c.repeat(3), i) ? c.repeat(3) : c;
+      quoteLine = line;
       i += quote.length - 1;
     } else if (pairs[c]) stack.push({ close: pairs[c], line });
     else if (')]}'.includes(c)) {
@@ -37,6 +47,7 @@ export function pythonContext(text) {
       }
     }
   }
+  if (quote) unclosed();
   const last = stack.at(-1);
   if (!warning && last) warning = `Line ${last.line} · missing ${last.close}`;
   return { quote, comment, warning, lastCode };
@@ -96,6 +107,8 @@ export function editForKey(text, start, end, key, python, shift = false) {
   const context = python ? pythonContext(before) : {};
   if (context.comment || context.quote?.length === 3) return null;
   if (context.quote && context.quote !== key) return null;
+  // The third quote opens a docstring; pairing it would leave one quote too many at the end.
+  if (python && quotes.includes(key) && !context.quote && before.endsWith(key + key)) return null;
   if (key === next && !'([{'.includes(key)) return replace('', start + 1);
   if (!pairs[key] || context.quote || (next && !/[\s)\]},;:]/.test(next))) return null;
   if (quotes.includes(key) && /[\w\\]/.test(prev || '') && !(python && /(?:^|\W)(?:[frbu]|rf|fr|rb|br)$/i.test(line)))
