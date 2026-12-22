@@ -44,8 +44,7 @@ problem("Partial Feed",
         "import asyncio\nasync def parse(x):\n    return int(x)\nvalues = await asyncio.gather(*(parse(x) for x in raw), return_exceptions=True)\nreturn [None if isinstance(x,Exception) else x for x in values]",
         [['2','bad','3'],[],['1'],[''],['-1','1.5','0']],
         "Collect failures with successful results.",
-        "Enable return_exceptions to keep all positions. Replace exceptions only after gathering.",
-        extend=("import asyncio\nasync def parse(x):\n    return int(x)\nreturn await asyncio.gather(*(parse(x) for x in raw))", "handles valid inputs only"))
+        "Enable return_exceptions to keep all positions. Replace exceptions only after gathering.")
 
 problem("Deadline Board",
         'Every network call needs a time limit so that users are not left waiting.', "deadlines(delays, limit)", "asyncio, timeouts",
@@ -94,8 +93,7 @@ problem("Class Notices",
         "return [title for title,group in rows if group is None or group == user]",
         [('A',[['Open',None],['Exam','A'],['Lab','B']]),(None,[]),('B',[['x','B']]),(None,[['y',None],['x','A']]),('A',[['a','AA'],['b','A']])],
         "Check audience equality.",
-        "A public notice has no group restriction. All other groups require an exact match.",
-        extend=("return [t for t,g in rows if g is None]", "shows public notices only"))
+        "A public notice has no group restriction. All other groups require an exact match.")
 
 problem("Field Errors",
         'People fix a form faster when all the mistakes are shown at once.', "field_errors(data)", "schema validation, error reporting",
@@ -146,8 +144,7 @@ problem("Compact Events",
         "import json\nreturn [json.dumps({'path':p,'status':s}, sort_keys=True, separators=(',',':'), ensure_ascii=False) for p,s in rows]",
         [[['/tea',200],['/cup',404]],[],[['/',204]],[['',500]],[['/é"',400],['/a\nb',201]]],
         "Use the JSON encoder for escaping.",
-        "Specify compact separators and Unicode output. The encoder escapes embedded line breaks safely.",
-        extend=("return [p for p,s in rows]", "exports only paths"))
+        "Specify compact separators and Unicode output. The encoder escapes embedded line breaks safely.")
 
 problem("Restart Budget",
         'Servers that keep restarting need a person, and this rule raises the alarm.', "restart(times, window)", "monitoring, sliding window",
@@ -197,8 +194,7 @@ problem("Page Envelope",
         "end = start+size\nreturn {'items':items[start:end], 'next':end if end < len(items) else None}",
         [([1,2,3],0,2),([],0,1),([1],0,2),([1,2],0,2),([1,2],4,1)],
         "Check for an item past the page.",
-        "The slice end is exclusive. An end equal to the length means there is no next page.",
-        extend=("return {'items':items[start:start+size]}", "returns only page contents"))
+        "The slice end is exclusive. An end equal to the length means there is no next page.")
 
 problem("Request Patches",
         "Sending only the changes avoids overwriting someone else's edits.", "changes(before, after)", "JSON, partial updates",

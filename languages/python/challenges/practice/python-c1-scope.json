@@ -12,7 +12,7 @@
   "whyMatters": "Counters and running totals that live inside a function (click counters, rate limiters, decorators) use nonlocal.",
   "prompt": "Write `running_totals(amounts)` that returns the running total after each amount.\n\nInside it, make an inner function `add(x)` that updates an outer variable `total` with `nonlocal` and returns the new total. Call `add` for each amount.\n\nExample: `running_totals([120, 45, 300])` → `[120, 165, 465]`.",
   "functionSignature": "def running_totals(amounts: list) -> list:",
-  "starterCode": "def running_totals(amounts: list) -> list:\n    total = 0\n    def add(x):\n        total = x\n        return total\n    return [add(a) for a in amounts]",
+  "starterCode": "def running_totals(amounts: list) -> list:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [

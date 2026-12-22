@@ -9,9 +9,9 @@
   ],
   "title": "Notebook Bytes",
   "whyMatters": "Tamil letters take more than one byte, which matters for file size and limits.",
-  "prompt": "A notebook stores one UTF-8 line per entry.\n\nThe starter code solves a simpler task: it counts characters with line endings. Change it to follow the new rule.\n\nReturn the file size in bytes. Every entry, even the last, is followed by one newline byte.\n\nExample: `byte_count(['tea', 'cup'])` → `8`",
+  "prompt": "A notebook stores one UTF-8 line per entry.\n\nReturn the file size in bytes. Every entry, even the last, is followed by one newline byte.\n\nExample: `byte_count(['tea', 'cup'])` → `8`",
   "functionSignature": "def byte_count(lines: list) -> int:",
-  "starterCode": "def byte_count(lines: list) -> int:\n    return sum(len(line)+1 for line in lines)",
+  "starterCode": "def byte_count(lines: list) -> int:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [

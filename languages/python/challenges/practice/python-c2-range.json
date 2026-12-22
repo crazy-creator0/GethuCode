@@ -12,7 +12,7 @@
   "whyMatters": "Counting down (timers, countdowns, reverse order) needs the third, negative argument of range.",
   "prompt": "Write `countdown(start, step)` that returns a list counting down from `start`, going down by `step` each time, and **stopping before 0**. Use `range` with a negative step.\n\nExamples: `countdown(10, 3)` → `[10, 7, 4, 1]`, `countdown(5, 1)` → `[5, 4, 3, 2, 1]`.",
   "functionSignature": "def countdown(start: int, step: int) -> list:",
-  "starterCode": "def countdown(start: int, step: int) -> list:\n    out = []\n    for n in range(start):\n        out.append(n)\n    return out",
+  "starterCode": "def countdown(start: int, step: int) -> list:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [

@@ -9,9 +9,9 @@
   ],
   "title": "Student Tickets",
   "whyMatters": "Overriding one method lets you add a new type without touching old code.",
-  "prompt": "Student tickets cost half the standard fare rounded down.\n\nThe starter code solves a simpler task: it charges everyone full fare. Change it to follow the new rule.\n\nFor `[fare, is_student]` rows use a subclass override to return the total due.\n\nExample: `tickets([[7, True], [3, False]])` → `6`",
+  "prompt": "Student tickets cost half the standard fare rounded down.\n\nFor `[fare, is_student]` rows use a subclass override to return the total due.\n\nExample: `tickets([[7, True], [3, False]])` → `6`",
   "functionSignature": "def tickets(rows: list) -> int:",
-  "starterCode": "def tickets(rows: list) -> int:\n    return sum(f for f, flag in rows)",
+  "starterCode": "def tickets(rows: list) -> int:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [

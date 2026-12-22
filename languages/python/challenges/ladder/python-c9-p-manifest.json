@@ -9,9 +9,9 @@
   ],
   "title": "Manifest Patch",
   "whyMatters": "Config files and APIs send only the changes, with null meaning delete.",
-  "prompt": "A kiosk receives a sequence of JSON object patches.\n\nThe starter code solves a simpler task: it merges without deletion. Change it to follow the new rule.\n\nMerge decoded objects in order. Null deletes a key if present. Return the final dictionary.\n\nExample: `manifest(['{\"a\":1}', '{\"b\":2}'])` → `{'a': 1, 'b': 2}`",
+  "prompt": "A kiosk receives a sequence of JSON object patches.\n\nMerge decoded objects in order. Null deletes a key if present. Return the final dictionary.\n\nExample: `manifest(['{\"a\":1}', '{\"b\":2}'])` → `{'a': 1, 'b': 2}`",
   "functionSignature": "def manifest(texts: list) -> dict:",
-  "starterCode": "def manifest(texts: list) -> dict:\n    import json\n    out = {}\n    for t in texts:\n        out.update(json.loads(t))\n    return out",
+  "starterCode": "def manifest(texts: list) -> dict:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [

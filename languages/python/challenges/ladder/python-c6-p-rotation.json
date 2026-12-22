@@ -9,9 +9,9 @@
   ],
   "title": "Volunteer Rotation",
   "whyMatters": "Custom iterators power playlists, duty rosters and paged results.",
-  "prompt": "An assembly rotates volunteers without consecutive repeats.\n\nThe starter code solves a simpler task: it cycles without skipping repeats. Change it to follow the new rule.\n\nGo through the names again and again, skipping a name that equals the one just chosen. Return the first `n` turns. Stop early if every remaining name would be a repeat.\n\nExample: `rotation(['a', 'b'], 5)` → `['a', 'b', 'a', 'b', 'a']`",
+  "prompt": "An assembly rotates volunteers without consecutive repeats.\n\nGo through the names again and again, skipping a name that equals the one just chosen. Return the first `n` turns. Stop early if every remaining name would be a repeat.\n\nExample: `rotation(['a', 'b'], 5)` → `['a', 'b', 'a', 'b', 'a']`",
   "functionSignature": "def rotation(names: list, n: int) -> list:",
-  "starterCode": "def rotation(names: list, n: int) -> list:\n    from itertools import cycle, islice\n    return list(islice(cycle(names), n))",
+  "starterCode": "def rotation(names: list, n: int) -> list:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [

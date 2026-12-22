@@ -13,7 +13,7 @@
   "whyMatters": "Counting files by type under a folder is the first step of backups, clean-up scripts and upload checks.",
   "prompt": "Write `folder_report(paths)`. `paths` is a list of file paths such as `\"orders/2026/a.csv\"`.\n\n1. Make a temporary folder with `tempfile.mkdtemp()` and create every file inside it (make the folders with `os.makedirs(..., exist_ok=True)`).\n2. Walk the folder with `os.walk` and count the files by extension (`os.path.splitext`). A file with no extension counts under `\"\"`.\n3. Delete the folder with `shutil.rmtree` and return the counts as a dict.\n\nExample: `folder_report([\"a.csv\", \"x/b.csv\", \"x/y/notes.txt\"])` → `{\".csv\": 2, \".txt\": 1}`.",
   "functionSignature": "def folder_report(paths: list) -> dict:",
-  "starterCode": "import os, tempfile\n\ndef folder_report(paths: list) -> dict:\n    base = tempfile.mkdtemp()\n    counts = {}\n    for name in os.listdir(base):\n        ext = os.path.splitext(name)[1]\n        counts[ext] = counts.get(ext, 0) + 1\n    return counts",
+  "starterCode": "import os, tempfile\n\ndef folder_report(paths: list) -> dict:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [

@@ -12,7 +12,7 @@
   "whyMatters": "Decision trees are easy to explain to non-programmers and are the building block of random forests and gradient boosting.",
   "prompt": "Write `check_orders(X, y, new_orders)` that trains `DecisionTreeClassifier(max_depth=2, random_state=0)` on `X` (each row: `[items, phone_verified]`) and labels `y` (1 = fake), then returns the predictions for `new_orders` as a list of ints.\n\nExample: with the lesson data, `[[11, 0], [2, 1]]` → `[1, 0]`.",
   "functionSignature": "def check_orders(X: list, y: list, new_orders: list) -> list:",
-  "starterCode": "def check_orders(X: list, y: list, new_orders: list) -> list:\n    return [1 if items > 10 else 0 for items, verified in new_orders]",
+  "starterCode": "def check_orders(X: list, y: list, new_orders: list) -> list:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [

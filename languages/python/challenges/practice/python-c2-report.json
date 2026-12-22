@@ -13,7 +13,7 @@
   "whyMatters": "Total, count and biggest are the three loop patterns behind every report and dashboard.",
   "prompt": "Write `bill_report(bills, limit)` that loops over the bills **once** and returns a list `[total, big_count, biggest]`:\n- `total`: all bills added up\n- `big_count`: how many bills are **more than** `limit`\n- `biggest`: the biggest bill\n\nFor an empty list return `[0, 0, 0]`. Do not use `sum()` or `max()`; write the patterns yourself.\n\nExample: `bill_report([36, 120, 15, 48, 210], 100)` → `[429, 2, 210]`.",
   "functionSignature": "def bill_report(bills: list, limit: int) -> list:",
-  "starterCode": "def bill_report(bills: list, limit: int) -> list:\n    total = 0\n    big_count = 0\n    biggest = 0\n    for bill in bills:\n        total = 0\n        total = total + bill\n    return [total, big_count, biggest]",
+  "starterCode": "def bill_report(bills: list, limit: int) -> list:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [

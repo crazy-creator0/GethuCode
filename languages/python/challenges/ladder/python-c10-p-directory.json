@@ -9,9 +9,9 @@
   ],
   "title": "Depot Directory",
   "whyMatters": "Dropdown lists and filters come from distinct values in a table.",
-  "prompt": "Shipments repeat [depot, units] records.\n\nThe starter code solves a simpler task: it lists every depot occurrence. Change it to follow the new rule.\n\nUse SQLite to list distinct depots as one-column rows in ascending binary order.\n\nExample: `directory([['z', 2], ['a', 1]])` → `[['a'], ['z']]`",
+  "prompt": "Shipments repeat [depot, units] records.\n\nUse SQLite to list distinct depots as one-column rows in ascending binary order.\n\nExample: `directory([['z', 2], ['a', 1]])` → `[['a'], ['z']]`",
   "functionSignature": "def directory(rows: list) -> list:",
-  "starterCode": "def directory(rows: list) -> list:\n    return [[k] for k,v in sorted(rows)]",
+  "starterCode": "def directory(rows: list) -> list:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [

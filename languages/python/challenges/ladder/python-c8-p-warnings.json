@@ -9,9 +9,9 @@
   ],
   "title": "Message Threshold",
   "whyMatters": "Teams set log levels so that real problems are not buried in noise.",
-  "prompt": "An operator wants only serious log messages.\n\nThe starter code solves a simpler task: it reports only errors. Change it to follow the new rule.\n\nReturn message texts from `[level, text]` rows whose level is `WARNING`, `ERROR` or `CRITICAL`, in order. Other levels are ignored.\n\nExample: `warnings([['INFO', 'a'], ['ERROR', 'b']])` → `['b']`",
+  "prompt": "An operator wants only serious log messages.\n\nReturn message texts from `[level, text]` rows whose level is `WARNING`, `ERROR` or `CRITICAL`, in order. Other levels are ignored.\n\nExample: `warnings([['INFO', 'a'], ['ERROR', 'b']])` → `['b']`",
   "functionSignature": "def warnings(rows: list) -> list:",
-  "starterCode": "def warnings(rows: list) -> list:\n    return [m for l,m in rows if l == 'ERROR']",
+  "starterCode": "def warnings(rows: list) -> list:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [

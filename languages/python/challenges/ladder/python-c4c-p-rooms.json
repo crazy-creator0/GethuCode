@@ -9,9 +9,9 @@
   ],
   "title": "Room Turnover",
   "whyMatters": "This tells a school or hospital how many rooms it really needs.",
-  "prompt": "Study rooms can be reused at the exact minute a session ends.\n\nThe starter code solves a simpler task: it assigns a separate room to every booking. Change it to follow the new rule.\n\nReturn the minimum rooms needed for unordered `[start, end]` sessions of positive duration.\n\nExample: `rooms([[0, 4], [1, 2], [5, 6]])` → `2`",
+  "prompt": "Study rooms can be reused at the exact minute a session ends.\n\nReturn the minimum rooms needed for unordered `[start, end]` sessions of positive duration.\n\nExample: `rooms([[0, 4], [1, 2], [5, 6]])` → `2`",
   "functionSignature": "def rooms(slots: list) -> int:",
-  "starterCode": "def rooms(slots: list) -> int:\n    return len(slots)",
+  "starterCode": "def rooms(slots: list) -> int:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [

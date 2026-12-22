@@ -12,7 +12,7 @@
   "whyMatters": "Binary search is how databases and indexes find one row among millions in a few steps.",
   "prompt": "Write `binary_search(items, target)` for a **sorted** list. Return the position of `target`, or `-1` if it is not there. Use `low`, `high` and `mid`, throwing away half the list each step (no `.index()`).",
   "functionSignature": "def binary_search(items: list, target: int) -> int:",
-  "starterCode": "def binary_search(items: list, target: int) -> int:\n    low = 0\n    high = len(items) - 1\n    # while low <= high: look at the middle\n    return -1",
+  "starterCode": "def binary_search(items: list, target: int) -> int:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [

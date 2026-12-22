@@ -9,9 +9,9 @@
   ],
   "title": "Distinct Podium",
   "whyMatters": "Rank lists must decide how ties are treated before cutting to the top three.",
-  "prompt": "A school displays the three highest distinct scores.\n\nThe starter code solves a simpler task: it allows tied scores to occupy multiple places. Change it to follow the new rule.\n\nReturn up to three distinct scores descending.\n\nExample: `podium([1, 4, 2, 3])` → `[4, 3, 2]`",
+  "prompt": "A school displays the three highest distinct scores.\n\nReturn up to three distinct scores descending.\n\nExample: `podium([1, 4, 2, 3])` → `[4, 3, 2]`",
   "functionSignature": "def podium(scores: list) -> list:",
-  "starterCode": "def podium(scores: list) -> list:\n    return sorted(scores, reverse=True)[:3]",
+  "starterCode": "def podium(scores: list) -> list:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [

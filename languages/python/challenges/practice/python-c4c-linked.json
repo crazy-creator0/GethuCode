@@ -12,7 +12,7 @@
   "whyMatters": "Reversing a linked list is one of the most asked interview questions: it tests whether you can move pointers without losing data.",
   "prompt": "A `Node` class is given. Write `reverse_queue(names)` that:\n1. builds a linked list from `names` (first name at the head)\n2. reverses it **by changing the `next` pointers** (no `reversed`, no slicing)\n3. walks the reversed list and returns the names as a Python list.\n\nExample: `reverse_queue([\"Ravi\", \"Meena\", \"Arun\"])` → `[\"Arun\", \"Meena\", \"Ravi\"]`.",
   "functionSignature": "def reverse_queue(names: list) -> list:",
-  "starterCode": "class Node:\n    def __init__(self, value, next=None):\n        self.value = value\n        self.next = next\n\ndef reverse_queue(names: list) -> list:\n    head = None\n    for name in reversed(names):\n        head = Node(name, head)\n    prev = None\n    while head:\n        head.next = prev\n        prev = head\n        head = head.next\n    out = []\n    while prev:\n        out.append(prev.value)\n        prev = prev.next\n    return out",
+  "starterCode": "class Node:\n    def __init__(self, value, next=None):\n        self.value = value\n        self.next = next\n\ndef reverse_queue(names: list) -> list:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [

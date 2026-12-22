@@ -13,7 +13,7 @@
   "whyMatters": "Updating settings, carts and price lists without damaging the original is a daily job in real apps.",
   "prompt": "Write `update_menu(menu, changes, remove)` that returns a **new** menu dict:\n1. start from a copy of `menu` (do not change the original),\n2. apply `changes` (a dict of new or changed prices),\n3. remove every item named in the `remove` list. Items that are not on the menu should not crash.\n\nExample: `update_menu({\"tea\": 12, \"vada\": 10}, {\"tea\": 13, \"bun\": 8}, [\"vada\", \"juice\"])` → `{\"tea\": 13, \"bun\": 8}`.",
   "functionSignature": "def update_menu(menu: dict, changes: dict, remove: list) -> dict:",
-  "starterCode": "def update_menu(menu: dict, changes: dict, remove: list) -> dict:\n    new = menu\n    for item in remove:\n        del new[item]\n    return new",
+  "starterCode": "def update_menu(menu: dict, changes: dict, remove: list) -> dict:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [

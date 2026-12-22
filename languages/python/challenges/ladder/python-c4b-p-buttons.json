@@ -9,9 +9,9 @@
   ],
   "title": "Hidden Buttons",
   "whyMatters": "Searching nested data is needed for menus, comments and JSON.",
-  "prompt": "A craft box mixes button colours and smaller lists.\n\nThe starter code solves a simpler task: it counts only outer buttons. Change it to follow the new rule.\n\nCount exact matches of the text key at any nesting depth.\n\nExample: `buttons(['r', ['r', 'b']], 'r')` → `2`",
+  "prompt": "A craft box mixes button colours and smaller lists.\n\nCount exact matches of the text key at any nesting depth.\n\nExample: `buttons(['r', ['r', 'b']], 'r')` → `2`",
   "functionSignature": "def buttons(tree: list, key: str) -> int:",
-  "starterCode": "def buttons(tree: list, key: str) -> int:\n    return tree.count(key)",
+  "starterCode": "def buttons(tree: list, key: str) -> int:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [

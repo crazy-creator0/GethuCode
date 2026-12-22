@@ -13,7 +13,7 @@
   "whyMatters": "Game rules stored in a dict instead of a long if-chain are easier to read, test and extend.",
   "prompt": "Mini project. Write `rps(rounds)` where each round is `[move1, move2]` and moves are `\"rock\"`, `\"paper\"` or `\"scissors\"`. Rock beats scissors, scissors beats paper, paper beats rock.\n\nReturn `[player1_wins, player2_wins, draws]`. Skip any round with an unknown move.\n\nExample: `rps([[\"rock\", \"scissors\"], [\"paper\", \"scissors\"], [\"rock\", \"rock\"]])` → `[1, 1, 1]`.",
   "functionSignature": "def rps(rounds: list) -> list:",
-  "starterCode": "def rps(rounds: list) -> list:\n    p1 = p2 = draws = 0\n    for a, b in rounds:\n        if a == b:\n            draws += 1\n        elif a == \"rock\":\n            p1 += 1\n        else:\n            p2 += 1\n    return [p1, p2, draws]",
+  "starterCode": "def rps(rounds: list) -> list:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [

@@ -114,6 +114,10 @@ async function verifyAssessmentFlow(page) {
   const run = page.locator(`#runBtn_${project.id}`);
   assert.equal(await editor.inputValue(), project.starterCode);
   await run.click();
+  await page.getByText('This is still the starter code').waitFor(); // nothing written yet, so no test runs
+  assert.equal(await page.locator('.test-result-row').count(), 0);
+  await editor.fill(project.starterCode + '\n# first try');
+  await run.click();
   await page.locator('.test-summary.some-fail').waitFor({ timeout: 90000 });
   assert.equal(await page.locator('.hint-ladder button, .hint-solution').count(), 0);
   await editor.fill(project.solutionCode);

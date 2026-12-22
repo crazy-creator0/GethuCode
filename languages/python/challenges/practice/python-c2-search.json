@@ -13,7 +13,7 @@
   "whyMatters": "\"Find the first one that matches, then stop\" is how search boxes, validators and schedulers work.",
   "prompt": "Write `first_big(bills, limit)` that returns the **position** (index) of the first bill that is more than `limit`. If no bill is bigger, return `-1`. Stop looking as soon as you find it.\n\nExample: `first_big([36, 120, 15, 210], 100)` → `1`.",
   "functionSignature": "def first_big(bills: list, limit: int) -> int:",
-  "starterCode": "def first_big(bills: list, limit: int) -> int:\n    found = -1\n    for i, bill in enumerate(bills):\n        if bill > limit:\n            found = i\n    return found",
+  "starterCode": "def first_big(bills: list, limit: int) -> int:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [

@@ -13,7 +13,7 @@
   "whyMatters": "A bank account is the classic object: private state that only changes through rules you control.",
   "prompt": "Mini project. Write a class `Account` with a balance that starts at 0 and methods:\n- `deposit(amount)`: adds a positive amount and returns the new balance. A zero or negative amount returns `\"Invalid amount\"` and changes nothing.\n- `withdraw(amount)`: takes money out and returns the new balance. If the amount is more than the balance return `\"Insufficient funds\"`; a zero or negative amount returns `\"Invalid amount\"`.\n- `balance()`: returns the balance.\n\nThen write `bank(ops)` that makes one `Account`, runs each operation and returns the list of results. Each operation is a list like `[\"deposit\", 100]`, `[\"withdraw\", 30]` or `[\"balance\"]`.\n\nExample: `bank([[\"deposit\", 100], [\"withdraw\", 30], [\"withdraw\", 500], [\"balance\"]])` → `[100, 70, \"Insufficient funds\", 70]`.",
   "functionSignature": "def bank(ops: list) -> list:",
-  "starterCode": "class Account:\n    def __init__(self):\n        self._balance = 0\n\n    def deposit(self, amount):\n        self._balance += amount\n        return self._balance\n\n    def withdraw(self, amount):\n        self._balance -= amount\n        return self._balance\n\n    def balance(self):\n        return self._balance\n\ndef bank(ops: list) -> list:\n    acct = Account()\n    return [getattr(acct, op[0])(*op[1:]) for op in ops]",
+  "starterCode": "class Account:\n    # your code here\n    pass\n\n# This part is ready: it calls your methods by name.\ndef bank(ops: list) -> list:\n    acct = Account()\n    return [getattr(acct, op[0])(*op[1:]) for op in ops]",
   "testCases": [
     {
       "input": [

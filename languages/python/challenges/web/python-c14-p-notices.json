@@ -9,9 +9,9 @@
   ],
   "title": "Class Notices",
   "whyMatters": "Every query must return only what this user is allowed to see.",
-  "prompt": "A school shows notices to their intended audience.\n\nThe starter code solves a simpler task: it shows public notices only. Change it to follow the new rule.\n\nUser is a class name or `None` for a guest. Each `[title, audience]` is public when audience is `None`. Return public and matching titles in order.\n\nExample: `notices('A', [['Open', None], ['Exam', 'A'], ['Lab', 'B']])` → `['Open', 'Exam']`",
+  "prompt": "A school shows notices to their intended audience.\n\nUser is a class name or `None` for a guest. Each `[title, audience]` is public when audience is `None`. Return public and matching titles in order.\n\nExample: `notices('A', [['Open', None], ['Exam', 'A'], ['Lab', 'B']])` → `['Open', 'Exam']`",
   "functionSignature": "def notices(user: str | None, rows: list) -> list:",
-  "starterCode": "def notices(user: str | None, rows: list) -> list:\n    return [t for t,g in rows if g is None]",
+  "starterCode": "def notices(user: str | None, rows: list) -> list:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [

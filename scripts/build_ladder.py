@@ -49,8 +49,7 @@ problem('Shelf Stamp',
         'Labels, invoices and ids are cleaned and padded to a fixed width before printing.', 'stamp(code)', 'string methods, padding',
         'Library spine codes must fit a small stamp.', 'Strip surrounding spaces, uppercase the code and pad on the left with dots to at least four characters.',
         "return code.strip().upper().rjust(4, '.')", [' ab ', '', 'c', 'ABCD', ' abcde '],
-        'Clean before measuring.', 'Use rjust with a dot fill. It leaves longer codes intact.',
-        extend=('return code.strip().upper()', 'only cleans the code'))
+        'Clean before measuring.', 'Use rjust with a dot fill. It leaves longer codes intact.')
 
 problem('Bell Display',
         'Every timer, bus board and video player turns plain minutes into a clock.', 'bell(minutes)', 'modulo, formatting',
@@ -76,8 +75,7 @@ problem('Ribbon Join',
         'Joining file paths or URL parts without doubled separators is a daily bug fix.', 'join_ribbon(left, right)', 'strings, suffixes',
         'The craft stall joins two printed ribbons with one dash.', 'Remove all trailing dashes from left and leading dashes from right before joining. Always include the joining dash.',
         "return left.rstrip('-') + '-' + right.lstrip('-')", [('a-', '-b'), ('', ''), ('a', ''), ('--', '--'), ('-a---', '--b-')],
-        'Clean only the touching ends.', 'Use opposite strip directions. This preserves decoration at the outer ends.',
-        extend=("return left + '-' + right", 'joins plain ribbons'))
+        'Clean only the touching ends.', 'Use opposite strip directions. This preserves decoration at the outer ends.')
 
 problem('Overlap Meter',
         'Calendars use this one formula to find clashing meetings and bookings.', 'overlap(a, b, c, d)', 'intervals, min and max',
@@ -125,8 +123,7 @@ problem('Gate Passes',
         'Age limits, discounts and tax slabs all depend on getting both ends of a range right.', 'passes(ages)', 'conditions, counting',
         'Museum day passes cover ages six through fifteen.', 'Count ages in that inclusive band.',
         'return sum(1 for age in ages if 6 <= age <= 15)', [[4, 9, 17], [], [8], [6, 15], [5, 16]],
-        'There are two limits.', 'Chain both inclusive comparisons. Each matching age contributes one.',
-        extend=('return sum(1 for age in ages if age >= 6)', 'checks only the minimum age'))
+        'There are two limits.', 'Chain both inclusive comparisons. Each matching age contributes one.')
 
 problem('Battery Walk',
         'Game health, stock and volume controls all need a value that stays inside its limits.', 'battery(changes)', 'loops, clamping',
@@ -173,8 +170,7 @@ while length > 1:
     length = (length + 1) // 2
     steps += 1
 return steps""", [7, 0, 1, 2, 9],
-        'An odd flap adds one unit before halving.', 'Stop once length is at most one. Adding one before floor division rounds up.',
-        extend=('steps = 0\nwhile length > 1:\n    length //= 2\n    steps += 1\nreturn steps', 'rounds down at each fold'))
+        'An odd flap adds one unit before halving.', 'Stop once length is at most one. Adding one before floor division rounds up.')
 
 problem('Awning Repairs',
         'Greedy covering is used to place cameras, Wi-Fi points and repair crews cheaply.', 'patch(roof)', 'greedy, while',
@@ -228,7 +224,6 @@ problem('Chalk Exchange',
         'Two schools exchange only colours that one side lacks.', 'List sorted distinct colours found in exactly one inventory.',
         'return sorted(set(a) ^ set(b))', [(['red','blue'],['red','tan']), ([],[]), ([],['a']), (['a'],['a']), (['z','z'],['b'])],
         'Shared colours must disappear.', 'Use symmetric difference. Repeated colours collapse before comparison.',
-        extend=('return sorted(set(a) | set(b))', 'lists all colours'),
         more=[((['teal', 'red', 'pink'], ['gold', 'blue', 'red']), 'Several colours to sort')])
 
 problem('Lost and Found',
@@ -258,8 +253,7 @@ problem('Roll Call Gaps',
         'A teacher checks for missing roll numbers between those seen.', 'List the integers missing between the smallest and largest ID, in ascending order. Empty input gives `[]`.',
         'seen = set(ids)\nreturn [i for i in range(min(seen), max(seen)) if i not in seen] if seen else []',
         [[2,5], [], [7], [1,2], [5,2,2,4]],
-        'Find both ends first.', 'Check membership in a set. The minimum need not be one.',
-        extend=('return [i for i in range(1, max(ids)) if i not in ids] if ids else []', 'assumes numbering starts at one'))
+        'Find both ends first.', 'Check membership in a set. The minimum need not be one.')
 
 problem('Exact Fare Queue',
         'Cash counters and vending machines must keep the right notes for the next customer.', 'fares(notes)', 'greedy, counting',
@@ -327,8 +321,7 @@ problem('Even Seats',
         'Flattening nested rows is needed for almost every JSON response.', 'seats(rows)', 'nested comprehension, filtering',
         'The usher reads even seat numbers across rows.', 'Return even numbers in row order, including zero.',
         'return [x for row in rows for x in row if x % 2 == 0]', [[[1,2],[4]],[],[[2]],[[]],[[0],[-2,3]]],
-        'Write the outer loop first.', 'Filter after visiting each number. Zero also has remainder zero.',
-        extend=('return [x for row in rows for x in row]', 'lists all seats'))
+        'Write the outer loop first.', 'Filter after visiting each number. Zero also has remainder zero.')
 
 problem('First Loud Sample',
         'Stopping at the first match saves time on long logs and recordings.', 'loud(samples, limit)', 'next, generator expression',
@@ -354,8 +347,7 @@ problem('Short Reading List',
         'A teacher selects the first few short words.', 'Return the first n words of length at most four, preserving order. n is nonnegative.',
         'from itertools import islice\nreturn list(islice((w for w in words if len(w) <= 4), n))',
         [(['apple','red','tree'],2),([],3),(['a'],1),(['four'],0),(['large','books','go'],1)],
-        'Filter before limiting.', 'Slice the filtered stream with islice. Rejected words do not consume a place.',
-        extend=('return words[:n]', 'takes words of any length'))
+        'Filter before limiting.', 'Slice the filtered stream with islice. Rejected words do not consume a place.')
 
 problem('Ragged Attendance',
         'Real tables have missing cells, and plain zip would silently drop data.', 'columns(rows)', 'zip_longest, filtering',
@@ -396,8 +388,7 @@ problem('Paper Halves',
         'Halving explains why binary search needs only a few steps on huge data.', 'cuts(n)', 'recursion, division',
         'A printer keeps the smaller half of a stack after each cut.', 'Use recursion to list the stack sizes from `n` down to 1, halving and rounding down each time. Return `[]` for zero.',
         'return [n] + cuts(n//2) if n else []', [12,0,1,2,15],
-        'Keep the current size too.', 'Recurse on the whole quotient. Concatenate the current size before the smaller history.',
-        extend=('return [n] if n else []', 'reports only the starting size'))
+        'Keep the current size too.', 'Recurse on the whole quotient. Concatenate the current size before the smaller history.')
 
 problem('Folder Weight',
         'Disk usage tools add up folders inside folders exactly like this.', 'weight(tree)', 'tree recursion, dictionaries',
@@ -434,8 +425,7 @@ problem('Hidden Buttons',
         'A craft box mixes button colours and smaller lists.', 'Count exact matches of the text key at any nesting depth.',
         'return sum(buttons(x, key) if isinstance(x, list) else int(x == key) for x in tree)',
         [(['r',['r','b']],'r'),([],'a'),(['a'],'a'),([[]],''),([['aa',['a','a']]],'a')],
-        'Distinguish a list from a colour.', 'Recurse only on lists. Text comparisons count whole colours, never substrings.',
-        extend=('return tree.count(key)', 'counts only outer buttons'))
+        'Distinguish a list from a colour.', 'Recurse only on lists. Text comparisons count whole colours, never substrings.')
 
 problem('No Adjacent Stalls',
         'Choosing the best set under a rule is the start of dynamic programming.', 'profit(values)', 'memoization, recursion',
@@ -491,8 +481,7 @@ problem('Distinct Podium',
         'Rank lists must decide how ties are treated before cutting to the top three.', 'podium(scores)', 'sorting, sets',
         'A school displays the three highest distinct scores.', 'Return up to three distinct scores descending.',
         'return sorted(set(scores), reverse=True)[:3]', [[1,4,2,3],[],[1],[0,0],[9,9,8,7]],
-        'Discard ties before truncating.', 'Sort the set in descending order. A short slice also works with fewer than three scores.',
-        extend=('return sorted(scores, reverse=True)[:3]', 'allows tied scores to occupy multiple places'))
+        'Discard ties before truncating.', 'Sort the set in descending order. A short slice also works with fewer than three scores.')
 
 problem('Fare Band Count',
         'Price filters on big sorted lists stay fast with binary search.', 'band(prices, lo, hi)', 'binary search, bounds',
@@ -537,7 +526,6 @@ for start, end in sorted(slots):
 return len(ends)""",
         [[[0,4],[1,2],[5,6]],[],[[1,2]],[[1,3],[3,4]],[[2,6],[1,5],[1,3],[3,4]]],
         'Reuse the room that finishes earliest.', 'Keep one end time per allocated room. Allocate another only if no room is available.',
-        extend=('return len(slots)', 'assigns a separate room to every booking'),
         more=[([[5, 6], [0, 4], [4, 5]], 'Bookings out of order')])
 
 problem('Depot Transfers',
@@ -625,8 +613,7 @@ problem("Round Trip Fees",
         "def fare(price, *, fee, discount):\n    return max(0, price-discount) + fee\nreturn [fare(p, fee=fee, discount=discount) for p in prices]",
         [([7,12],2,3),([],2,1),([1],2,0),([3],1,3),([1,8],3,6)],
         "Keep the fee outside the discount.",
-        "Clamp the discounted amount before adding the fee. Keyword arguments keep both adjustments distinct.",
-        extend=("return [p + fee for p in prices]", "only adds the fee"))
+        "Clamp the discounted amount before adding the fee. Keyword arguments keep both adjustments distinct.")
 
 problem("Signboard Pipeline",
         'Data pipelines and image filters run a list of functions in order.', "pipeline(text, steps)", "first-class functions, composition",
@@ -712,8 +699,7 @@ problem("Student Tickets",
         "class Ticket:\n    def price(self, fare):\n        return fare\nclass Student(Ticket):\n    def price(self, fare):\n        return fare // 2\nreturn sum((Student() if flag else Ticket()).price(f) for f, flag in rows)",
         [[[7,True],[3,False]],[],[[2,True]],[[0,False]],[[1,True],[1,True]]],
         "Choose the ticket class first.",
-        "Override only the fare calculation. Round each student ticket before summing.",
-        extend=("return sum(f for f, flag in rows)", "charges everyone full fare"))
+        "Override only the fare calculation. Round each student ticket before summing.")
 
 problem("Clock Addition",
         'Dates, money and vectors in Python support + through the same method.', "clock_add(times)", "operator overloading, modulo",
@@ -740,8 +726,7 @@ problem("Volunteer Rotation",
         "class Roster:\n    def __iter__(self):\n        if not names:\n            return\n        last = None\n        while True:\n            changed = False\n            for name in names:\n                if name != last:\n                    yield name\n                    last = name\n                    changed = True\n            if not changed:\n                return\nfrom itertools import islice\nreturn list(islice(Roster(), n))",
         [(['a','b'],5),([],2),(['x'],3),(['x','y'],0),(['a','b','a'],5)],
         "Detect a pass with no new output.",
-        "Keep the previous name across cycle boundaries. A full silent cycle means every remaining choice repeats.",
-        extend=("from itertools import cycle, islice\nreturn list(islice(cycle(names), n))", "cycles without skipping repeats"))
+        "Keep the previous name across cycle boundaries. A full silent cycle means every remaining choice repeats.")
 
 
 chapter = 8
@@ -780,8 +765,7 @@ problem("Message Threshold",
         "import logging\nreturn [msg for level,msg in rows if logging.getLevelNamesMapping().get(level, 0) >= logging.WARNING and level in ('WARNING','ERROR','CRITICAL')]",
         [[['INFO','a'],['ERROR','b']],[],[['WARNING','w']],[['DEBUG','d']],[['CRITICAL','x'],['WARN','y']]],
         "Use the standard severity numbers.",
-        "Include the threshold itself. Restrict names to the requested spellings to exclude aliases.",
-        extend=("return [m for l,m in rows if l == 'ERROR']", "reports only errors"))
+        "Include the threshold itself. Restrict names to the requested spellings to exclude aliases.")
 
 problem("Invalid Row Numbers",
         'Users can fix their file only if you tell them which rows are wrong.', "invalid(rows)", "validation, exceptions",
@@ -849,8 +833,7 @@ problem("Notebook Bytes",
         "return sum(len(line.encode('utf-8')) + 1 for line in lines)",
         [['tea','cup'],[],['a'],[''],['é','தமிழ்']],
         "Measure after encoding.",
-        "Count encoded bytes per entry. Add one for each LF terminator.",
-        extend=("return sum(len(line)+1 for line in lines)", "counts characters with line endings"))
+        "Count encoded bytes per entry. Add one for each LF terminator.")
 
 problem("CSV Name Column",
         'Splitting on commas breaks on quoted names, so real imports use the csv module.', "csv_names(text)", "CSV, StringIO",
@@ -868,8 +851,7 @@ problem("Manifest Patch",
         "import json\nout = {}\nfor text in texts:\n    for k,v in json.loads(text).items():\n        if v is None:\n            out.pop(k,None)\n        else:\n            out[k] = v\nreturn out",
         [['{"a":1}','{"b":2}'],[],['{"a":1}'],['{"z":null}'],['{"a":1}','{"a":null,"b":0}']],
         "Handle deletion separately.",
-        "Decode each patch in sequence. Test for None explicitly to keep zero values.",
-        extend=("import json\nout = {}\nfor t in texts:\n    out.update(json.loads(t))\nreturn out", "merges without deletion"))
+        "Decode each patch in sequence. Test for None explicitly to keep zero values.")
 
 problem("Folder Quotas",
         'Storage reports group files by folder to find who uses the most space.', "quotas(rows)", "pathlib, aggregation",
@@ -926,8 +908,7 @@ problem("Depot Directory",
         "import sqlite3\nfrom contextlib import closing\nwith closing(sqlite3.connect(':memory:')) as db:\n    db.execute('CREATE TABLE log(name TEXT, units INTEGER)')\n    db.executemany('INSERT INTO log VALUES (?, ?)', rows)\n    return db.execute(\"SELECT DISTINCT name FROM log ORDER BY name\").fetchall()",
         [[['z',2],['a',1]],[],[['a',1]],[['',0]],[['A',1],['a',1],['A',2]]],
         "Deduplicate in the query.",
-        "Select distinct names only. Sorting by name uses the default binary collation.",
-        extend=("return [[k] for k,v in sorted(rows)]", "lists every depot occurrence"))
+        "Select distinct names only. Sorting by name uses the default binary collation.")
 
 problem("Branch Surplus",
         'Filtering after grouping is how you find profitable branches or loyal customers.', "surplus(rows)", "SQLite, HAVING",
@@ -1003,8 +984,7 @@ problem("Test Name Filter",
         "return [n for n in names if n.startswith('test_')]",
         [['test_a','helper'],[],['test_x'],['test'],['my_test_x','Test_a','test_']],
         "Check the beginning of each name.",
-        "Use startswith for an exact prefix. Embedded markers cannot qualify.",
-        extend=("return [n for n in names if 'test_' in n]", "matches the marker anywhere"))
+        "Use startswith for an exact prefix. Embedded markers cannot qualify.")
 
 problem("Flaky Reports",
         'A test that sometimes fails makes a team stop trusting all of its tests.', "flaky(rows)", "test stability, sets",
@@ -1022,8 +1002,7 @@ problem("Mock Call Order",
         "it = iter(actual)\nreturn all(name in it for name in wanted)",
         [(['a','b','c'],['a','c']),([],[]),(['x'],['x']),([],['x']),(['a','b'],['a','a'])],
         "Share one forward cursor.",
-        "Membership consumes the iterator through each match. Later searches cannot reuse an earlier call.",
-        extend=("return not wanted or wanted[0] in actual", "checks only the first requested call"))
+        "Membership consumes the iterator through each match. Later searches cannot reuse an earlier call.")
 
 problem("Boundary Suite",
         'Most bugs sit at the edge of a range, so good testers check both sides of it.', "boundaries(ranges)", "boundary testing, parametrization",
@@ -1066,8 +1045,7 @@ problem("Safe Sensor Band",
         "import numpy as np\nreturn np.clip(values, low, high).tolist()",
         [([-2,3,9],0,7),([],0,1),([1],1,2),([2,3],2,2),([-9,-3],-5,-1)],
         "Apply both bounds together.",
-        "Clip replaces values outside the interval. It keeps the input order.",
-        extend=("import numpy as np\nreturn np.maximum(values, low).tolist()", "only enforces a lower limit"))
+        "Clip replaces values outside the interval. It keeps the input order.")
 
 problem("Passing Lanes",
         'Masks answer how many values match a rule without writing a loop.', "lanes(rows)", "NumPy, masks",
@@ -1106,8 +1084,7 @@ problem("Blank Towns",
         "import pandas as pd\nreturn pd.Series(values,dtype='string').str.strip().replace('', 'Unknown').fillna('Unknown').tolist()",
         [[' Chennai ',None],[],['Town'],[''],['  ','A B',None]],
         "Blank text and missing values differ.",
-        "Strip whitespace before checking for empty strings. Fill missing entries separately.",
-        extend=("import pandas as pd\nreturn pd.Series(values,dtype='string').fillna('Unknown').tolist()", "only fills null values"))
+        "Strip whitespace before checking for empty strings. Fill missing entries separately.")
 
 problem("Valid Marks",
         'Mixed text and numbers are the most common problem in spreadsheet imports.', "marks(values)", "pandas, numeric conversion",
@@ -1156,8 +1133,7 @@ problem("Price Lookup Join",
         "import pandas as pd\na = pd.DataFrame(items,columns=['item'])\nb = pd.DataFrame(prices,columns=['item','price']).astype({'price': float})\nreturn a.merge(b,how='left',on='item').fillna({'price': 0}).values.tolist()",
         [(['b','a'],[['a',1],['b',2]]),([],[]),(['x'],[['x',3]]),(['x'],[]),(['z','b','z'],[['b',4]])],
         "Start from scans, not the price table.",
-        "A left join retains unmatched scans. Fill missing prices after the join.",
-        extend=("import pandas as pd\nreturn pd.DataFrame(items,columns=['item']).merge(pd.DataFrame(prices,columns=['item','price']),on='item').values.tolist()", "omits unknown items"))
+        "A left join retains unmatched scans. Fill missing prices after the join.")
 
 problem("Monthly High Days",
         'Shops plan staff around the busiest day of each month.', "high_days(rows)", "pandas, time series",

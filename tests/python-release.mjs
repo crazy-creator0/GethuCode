@@ -44,6 +44,7 @@ async function verifyOffline(page, first) {
   const before = await attempts();
   await page.reload();
   await page.locator('[data-review]').click();
+  await page.locator(`#codeEditor_${first.id}`).fill(first.starterCode + '\n# first try');
   await page.locator(`#runBtn_${first.id}`).click();
   await page.locator('.engine-note').waitFor({ timeout: 30000 });
   assert.equal(await attempts(), before);

@@ -9,9 +9,9 @@
   ],
   "title": "Paper Halves",
   "whyMatters": "Halving explains why binary search needs only a few steps on huge data.",
-  "prompt": "A printer keeps the smaller half of a stack after each cut.\n\nThe starter code solves a simpler task: it reports only the starting size. Change it to follow the new rule.\n\nUse recursion to list the stack sizes from `n` down to 1, halving and rounding down each time. Return `[]` for zero.\n\nExample: `cuts(12)` → `[12, 6, 3, 1]`",
+  "prompt": "A printer keeps the smaller half of a stack after each cut.\n\nUse recursion to list the stack sizes from `n` down to 1, halving and rounding down each time. Return `[]` for zero.\n\nExample: `cuts(12)` → `[12, 6, 3, 1]`",
   "functionSignature": "def cuts(n: int) -> list:",
-  "starterCode": "def cuts(n: int) -> list:\n    return [n] if n else []",
+  "starterCode": "def cuts(n: int) -> list:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [

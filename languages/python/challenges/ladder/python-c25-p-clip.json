@@ -9,9 +9,9 @@
   ],
   "title": "Safe Sensor Band",
   "whyMatters": "Clipping outliers keeps one bad reading from ruining a chart or model.",
-  "prompt": "A weather station limits extreme readings.\n\nThe starter code solves a simpler task: it only enforces a lower limit. Change it to follow the new rule.\n\nUse NumPy to clamp each value to the inclusive interval from low to high and return a list.\n\nExample: `clip([-2, 3, 9], 0, 7)` → `[0, 3, 7]`",
+  "prompt": "A weather station limits extreme readings.\n\nUse NumPy to clamp each value to the inclusive interval from low to high and return a list.\n\nExample: `clip([-2, 3, 9], 0, 7)` → `[0, 3, 7]`",
   "functionSignature": "def clip(values: list, low: int, high: int) -> list:",
-  "starterCode": "def clip(values: list, low: int, high: int) -> list:\n    import numpy as np\n    return np.maximum(values, low).tolist()",
+  "starterCode": "def clip(values: list, low: int, high: int) -> list:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [

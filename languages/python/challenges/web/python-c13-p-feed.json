@@ -9,9 +9,9 @@
   ],
   "title": "Partial Feed",
   "whyMatters": "One failed service should not blank out the whole dashboard.",
-  "prompt": "A dashboard must survive malformed numeric feeds.\n\nThe starter code solves a simpler task: it handles valid inputs only. Change it to follow the new rule.\n\nConvert each string with int in a separate coroutine. Use gather to return integers or `None` at failed positions.\n\nExample: `feed(['2', 'bad', '3'])` → `[2, None, 3]`",
+  "prompt": "A dashboard must survive malformed numeric feeds.\n\nConvert each string with int in a separate coroutine. Use gather to return integers or `None` at failed positions.\n\nExample: `feed(['2', 'bad', '3'])` → `[2, None, 3]`",
   "functionSignature": "async def feed(raw: list) -> list:",
-  "starterCode": "async def feed(raw: list) -> list:\n    import asyncio\n    async def parse(x):\n        return int(x)\n    return await asyncio.gather(*(parse(x) for x in raw))",
+  "starterCode": "async def feed(raw: list) -> list:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [

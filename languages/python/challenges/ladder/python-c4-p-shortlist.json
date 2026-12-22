@@ -9,9 +9,9 @@
   ],
   "title": "Short Reading List",
   "whyMatters": "Search pages show only the first few matches, so filter first and limit second.",
-  "prompt": "A teacher selects the first few short words.\n\nThe starter code solves a simpler task: it takes words of any length. Change it to follow the new rule.\n\nReturn the first n words of length at most four, preserving order. n is nonnegative.\n\nExample: `shortlist(['apple', 'red', 'tree'], 2)` → `['red', 'tree']`",
+  "prompt": "A teacher selects the first few short words.\n\nReturn the first n words of length at most four, preserving order. n is nonnegative.\n\nExample: `shortlist(['apple', 'red', 'tree'], 2)` → `['red', 'tree']`",
   "functionSignature": "def shortlist(words: list, n: int) -> list:",
-  "starterCode": "def shortlist(words: list, n: int) -> list:\n    return words[:n]",
+  "starterCode": "def shortlist(words: list, n: int) -> list:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [

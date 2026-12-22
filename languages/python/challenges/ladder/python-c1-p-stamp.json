@@ -9,9 +9,9 @@
   ],
   "title": "Shelf Stamp",
   "whyMatters": "Labels, invoices and ids are cleaned and padded to a fixed width before printing.",
-  "prompt": "Library spine codes must fit a small stamp.\n\nThe starter code solves a simpler task: it only cleans the code. Change it to follow the new rule.\n\nStrip surrounding spaces, uppercase the code and pad on the left with dots to at least four characters.\n\nExample: `stamp(' ab ')` → `'..AB'`",
+  "prompt": "Library spine codes must fit a small stamp.\n\nStrip surrounding spaces, uppercase the code and pad on the left with dots to at least four characters.\n\nExample: `stamp(' ab ')` → `'..AB'`",
   "functionSignature": "def stamp(code: str) -> str:",
-  "starterCode": "def stamp(code: str) -> str:\n    return code.strip().upper()",
+  "starterCode": "def stamp(code: str) -> str:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [

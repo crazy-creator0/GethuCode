@@ -13,7 +13,7 @@
   "whyMatters": "The standard library already has tested maths. Knowing what to import saves writing and debugging your own.",
   "prompt": "Write `shop_stats(bills)` that returns `[average, median, most_common, average_rounded_up]` using the `statistics` and `math` modules:\n- average: `statistics.mean`, rounded to 2 decimals with `round`\n- median: `statistics.median`\n- most common: `statistics.mode`\n- average rounded up: `math.ceil` of the mean\n\nFor an empty list return `[0, 0, 0, 0]`.\n\nExample: `shop_stats([120, 45, 120, 300])` → `[146.25, 120.0, 120, 147]`.",
   "functionSignature": "def shop_stats(bills: list) -> list:",
-  "starterCode": "def shop_stats(bills: list) -> list:\n    avg = sum(bills) / len(bills)\n    return [avg, bills[len(bills) // 2], bills[0], int(avg)]",
+  "starterCode": "def shop_stats(bills: list) -> list:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [

@@ -9,9 +9,9 @@
   ],
   "title": "Chalk Exchange",
   "whyMatters": "Finding what only one side has is how two lists or folders are synced.",
-  "prompt": "Two schools exchange only colours that one side lacks.\n\nThe starter code solves a simpler task: it lists all colours. Change it to follow the new rule.\n\nList sorted distinct colours found in exactly one inventory.\n\nExample: `exchange(['red', 'blue'], ['red', 'tan'])` → `['blue', 'tan']`",
+  "prompt": "Two schools exchange only colours that one side lacks.\n\nList sorted distinct colours found in exactly one inventory.\n\nExample: `exchange(['red', 'blue'], ['red', 'tan'])` → `['blue', 'tan']`",
   "functionSignature": "def exchange(a: list, b: list) -> list:",
-  "starterCode": "def exchange(a: list, b: list) -> list:\n    return sorted(set(a) | set(b))",
+  "starterCode": "def exchange(a: list, b: list) -> list:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [

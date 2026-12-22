@@ -13,7 +13,7 @@
   "whyMatters": "Custom iterators let a class be used in for loops, list(), sum() and every other tool that loops.",
   "prompt": "Write a class `TokenRange(start, stop, step)` that is an **iterator**: it gives `start`, `start + step`, ... and **includes** `stop` if it lands on it. Give it `__iter__` (return `self`) and `__next__` (raise `StopIteration` when the next value is past `stop`).\n\nThen write `tokens(start, stop, step)` that returns `list(TokenRange(start, stop, step))`.\n\nExample: `tokens(101, 107, 2)` → `[101, 103, 105, 107]`.",
   "functionSignature": "def tokens(start: int, stop: int, step: int) -> list:",
-  "starterCode": "class TokenRange:\n    def __init__(self, start, stop, step):\n        self.current = start\n        self.stop = stop\n\n    def __iter__(self):\n        return self\n\n    def __next__(self):\n        if self.current >= self.stop:\n            raise StopIteration\n        value = self.current\n        self.current += 1\n        return value\n\ndef tokens(start: int, stop: int, step: int) -> list:\n    return list(TokenRange(start, stop, step))",
+  "starterCode": "class TokenRange:\n    # your code here\n    pass\n\ndef tokens(start: int, stop: int, step: int) -> list:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [

@@ -1,3 +1,4 @@
+import { isUntouchedStarter } from '../data/challengeHealth.js';
 import { optionOrder } from '../utils/options.js';
 import { domPageDoc } from '../engine/htmlgrader.js';
 import { esc, renderApp } from './layout.js';
@@ -441,8 +442,6 @@ function renderCodeEditorSplit(splitLayout, challenge, isCompleted, leftPane) {
     updateLivePreview(challenge.id, ta.value);
     const rBtn = document.getElementById('runBtn_' + challenge.id);
     if (rBtn) rBtn.onclick = function () {
-      rBtn.disabled = true;
-      rBtn.textContent = 'Running...';
       handleCodeSubmit(challenge, document.getElementById(editorId).value);
     };
   }, 0);
@@ -903,6 +902,11 @@ function handleCodeSubmit(challenge, code) {
     showToast('Write some code before running tests.');
     return;
   }
+  if (isUntouchedStarter(challenge, code)) {
+    // Some starters already satisfy a test or two, which looks like progress nobody made.
+    showToast('This is still the starter code. Write your part first, then run the tests.');
+    return;
+  }
 
   const trackId = challenge.track;
 
@@ -914,6 +918,10 @@ function handleCodeSubmit(challenge, code) {
     renderApp();
     return;
   }
+
+  // Only now: the early returns above must leave the button usable.
+  const runBtn = document.getElementById('runBtn_' + challenge.id);
+  if (runBtn) { runBtn.disabled = true; runBtn.innerHTML = 'Running...'; }
 
   executeChallenge(challenge, code).then(function (result) {
     if (result.engineError) {

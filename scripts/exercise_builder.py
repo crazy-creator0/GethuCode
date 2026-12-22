@@ -41,7 +41,7 @@ def typed_signature(sig, tests):
 
 
 def add_problem(SPECS, chapter, levels, title, why, signature, skills, story, rule, body, cases, direction, detail,
-            *, fix=None, extend=None, level=None, more=()):
+            *, fix=None, level=None, more=()):
     """Cases are in example, empty, singleton, boundary, regression order.
 
     `more` adds (case, description) pairs after those.
@@ -60,9 +60,6 @@ def add_problem(SPECS, chapter, levels, title, why, signature, skills, story, ru
         assert old in body
         starter = body.replace(old, new)
         mode = 'The starter code has a bug. Fix it.\n\n'
-    if extend:
-        starter, before = extend
-        mode = f'The starter code solves a simpler task: it {before}. Change it to follow the new rule.\n\n'
     tests = [(list(x) if isinstance(x, tuple) else [x], label)
              for x, label in zip(cases, ['Example', 'Empty or zero', 'Single item', 'Boundary', 'Trap'], strict=True)]
     tests += [(list(x) if isinstance(x, tuple) else [x], label) for x, label in more]
@@ -93,14 +90,19 @@ async def main(root, specs, track, folder):
         exec(s['starter'], ns2)
         tests = []
         starter_ok = True
+        given = 0
         for inp, desc in s['tests']:
             exp = await evaluate(ns[name], inp)
             tests.append({'input': inp, 'expected': exp, 'description': desc})
             try:
                 if await evaluate(ns2[name], inp) != exp: starter_ok = False
+                elif exp is not None: given += 1
             except Exception:
                 starter_ok = False
         assert not starter_ok, s['id'] + ': starter passes'
+        # Only a "fix the bug" starter may pass some tests. Everyone else starts from zero.
+        assert not given or 'The starter code has a bug' in s['prompt'] or s.get('assessment'), \
+            f"{s['id']}: starter already passes {given} tests"
         if s.get('typed'):
             typed = typed_signature(s['sig'], tests)
             for key in ('starter', 'sol'):
