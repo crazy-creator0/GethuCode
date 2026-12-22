@@ -1,0 +1,733 @@
+{
+  "13b": {
+    "title": "Live connections",
+    "focus": "Work through the messages a WebSocket handler receives.",
+    "steps": [
+      {
+        "title": "Room names",
+        "brief": "Return the room in /live/<room>. Require one nonempty segment without extra slashes. Return None for other paths.",
+        "code": "def room(path):\n    parts = path.split('/')\n    if len(parts) == 3 and parts[:2] == ['', 'live'] and parts[2]:\n        return parts[2]\n    return None",
+        "file": "task_01.py",
+        "sample": "room('/live/art') → 'art'\nroom('') → None",
+        "action": "Replace"
+      },
+      {
+        "title": "Join and leave",
+        "brief": "Each [action, name] is join or leave. Return sorted connected names. Repeated actions are harmless.",
+        "code": "def online(events):\n    members = set()\n    for action, name in events:\n        if action == 'join':\n            members.add(name)\n        else:\n            members.discard(name)\n    return sorted(members)",
+        "file": "task_02.py",
+        "sample": "online([['join', 'Jo'], ['leave', 'Jo']]) → []\nonline([]) → []",
+        "action": "Replace"
+      },
+      {
+        "title": "Fan out a message",
+        "brief": "A dictionary maps connected names to rooms. Return sorted names in the sender's room, excluding the sender. An unknown sender reaches nobody.",
+        "code": "def recipients(rooms, sender):\n    if sender not in rooms:\n        return []\n    return sorted(n for n,r in rooms.items() if n != sender and r == rooms[sender])",
+        "file": "task_03.py",
+        "sample": "recipients({'a': 1, 'b': 1, 'c': 2}, 'a') → ['b']\nrecipients({}, 'a') → []",
+        "action": "Replace"
+      },
+      {
+        "title": "Heartbeat watch",
+        "brief": "Given last heartbeat seconds by client, list sorted names silent for strictly more than limit seconds.",
+        "code": "def stale(last, now, limit):\n    return sorted(k for k,t in last.items() if now-t > limit)",
+        "file": "task_04.py",
+        "sample": "stale({'a': 1, 'b': 8}, 10, 5) → ['a']\nstale({}, 0, 0) → []",
+        "action": "Replace"
+      },
+      {
+        "title": "Reconnect replay",
+        "brief": "Frames are [integer sequence, text]. Return those after the acknowledged sequence in sequence order. On a duplicate sequence keep its first text.",
+        "code": "def replay(frames, after):\n    first = {}\n    for seq, text in frames:\n        if seq > after:\n            first.setdefault(seq, text)\n    return [[n, first[n]] for n in sorted(first)]",
+        "file": "task_05.py",
+        "sample": "replay([[2, 'a'], [3, 'b']], 1) → [[2, 'a'], [3, 'b']]\nreplay([], 0) → []",
+        "action": "Replace"
+      }
+    ]
+  },
+  "17": {
+    "title": "Caches and workers",
+    "focus": "Model expiry, job queues and safe retries with a virtual clock.",
+    "steps": [
+      {
+        "title": "Cache scope",
+        "brief": "Return a compact JSON array string containing team and item in order, with no separator spaces. Keep Unicode literal so separator characters inside names cannot collide.",
+        "code": "def key(team, item):\n    import json\n    return json.dumps([team,item], separators=(',', ':'), ensure_ascii=False)",
+        "file": "task_01.py",
+        "sample": "key('tea', '1') → '[\"tea\",\"1\"]'\nkey('', '') → '[\"\",\"\"]'",
+        "action": "Replace"
+      },
+      {
+        "title": "Expiry clock",
+        "brief": "Return whole seconds left on a cached value. All inputs are integer seconds and now is at least saved. Never return negative time.",
+        "code": "def remaining(saved, ttl, now):\n    return max(0, saved + ttl - now)",
+        "file": "task_02.py",
+        "sample": "remaining(4, 10, 7) → 7\nremaining(0, 0, 0) → 0",
+        "action": "Replace"
+      },
+      {
+        "title": "Read through",
+        "brief": "Return [value, source] using source 'cache' if key exists, otherwise 'origin' with fresh. Cached null and zero count as hits.",
+        "code": "def read(cache, key, fresh):\n    if key in cache:\n        return [cache[key], 'cache']\n    return [fresh, 'origin']",
+        "file": "task_03.py",
+        "sample": "read({'a': 4}, 'a', 2) → [4, 'cache']\nread({}, 'b', 0) → [0, 'origin']",
+        "action": "Replace"
+      },
+      {
+        "title": "Purge a namespace",
+        "brief": "Remove keys starting with team followed by a colon. Preserve order and other teams with similar names.",
+        "code": "def purge(keys, team):\n    return [k for k in keys if not k.startswith(team + ':')]",
+        "file": "task_04.py",
+        "sample": "purge(['a:1', 'b:1'], 'a') → ['b:1']\npurge([], 'a') → []",
+        "action": "Replace"
+      },
+      {
+        "title": "Pending jobs",
+        "brief": "Return distinct job IDs in arrival order, skipping completed IDs.",
+        "code": "def pending(jobs, done):\n    finished = set(done)\n    return [j for j in dict.fromkeys(jobs) if j not in finished]",
+        "file": "task_05.py",
+        "sample": "pending([2, 3, 4], [3]) → [2, 4]\npending([], []) → []",
+        "action": "Replace"
+      },
+      {
+        "title": "Worker leases",
+        "brief": "Rows are [job, lease_end]. None means never claimed. Return the first available job in queue order, including leases ending now, or None.",
+        "code": "def claim(rows, now):\n    for job, end in rows:\n        if end is None or end <= now:\n            return job\n    return None",
+        "file": "task_06.py",
+        "sample": "claim([['a', 6], ['b', 1]], 4) → 'b'\nclaim([], 0) → None",
+        "action": "Replace"
+      },
+      {
+        "title": "Retry destination",
+        "brief": "For [job, failure count] rows return a dictionary with retry and dead lists in input order. The limit is the first count sent to dead.",
+        "code": "def route(failures, limit):\n    out = {'retry': [], 'dead': []}\n    for job, count in failures:\n        out['dead' if count >= limit else 'retry'].append(job)\n    return out",
+        "file": "task_07.py",
+        "sample": "route([['a', 1], ['b', 4]], 3) → {'retry': ['a'], 'dead': ['b']}\nroute([], 1) → {'retry': [], 'dead': []}",
+        "action": "Replace"
+      },
+      {
+        "title": "Coalesce loads",
+        "brief": "Chronological [second, key] reads miss on first access and at or after expiry. A miss stores the value for ttl seconds. Hits never refresh it. Return miss rows.",
+        "code": "def misses(requests, ttl):\n    expires = {}\n    out = []\n    for t,k in requests:\n        if k not in expires or expires[k] <= t:\n            out.append([t,k])\n            expires[k] = t + ttl\n    return out",
+        "file": "task_08.py",
+        "sample": "misses([[0, 'a'], [2, 'a']], 3) → [[0, 'a']]\nmisses([], 1) → []",
+        "action": "Replace"
+      }
+    ]
+  },
+  "18": {
+    "title": "API contracts",
+    "focus": "Design predictable resource URLs, filters, versions and retries.",
+    "steps": [
+      {
+        "title": "Resource path",
+        "brief": "Return /items/ followed by one URL-encoded segment. Encode slashes and use percent escapes for spaces.",
+        "code": "def path(name):\n    from urllib.parse import quote\n    return '/items/' + quote(name, safe='')",
+        "file": "task_01.py",
+        "sample": "path('tea cup') → '/items/tea%20cup'\npath('') → '/items/'",
+        "action": "Replace"
+      },
+      {
+        "title": "Query lists",
+        "brief": "Parse a query string without the question mark into a dictionary of lists. Keep blank values and repeated fields.",
+        "code": "def params(query):\n    from urllib.parse import parse_qs\n    return parse_qs(query, keep_blank_values=True)",
+        "file": "task_02.py",
+        "sample": "params('a=1&b=2') → {'a': ['1'], 'b': ['2']}\nparams('') → {}",
+        "action": "Replace"
+      },
+      {
+        "title": "Version choice",
+        "brief": "Return the largest shared integer API version or None if there is no match.",
+        "code": "def version(client, server):\n    return max(set(client).intersection(server), default=None)",
+        "file": "task_03.py",
+        "sample": "version([1, 2], [2, 3]) → 2\nversion([], []) → None",
+        "action": "Replace"
+      },
+      {
+        "title": "Fields projection",
+        "brief": "Return one dictionary per record retaining only requested keys that exist. Keep explicit nulls.",
+        "code": "def project(rows, fields):\n    return [{k:r[k] for k in fields if k in r} for r in rows]",
+        "file": "task_04.py",
+        "sample": "project([{'a': 1, 'b': 2}], ['b']) → [{'b': 2}]\nproject([], []) → []",
+        "action": "Replace"
+      },
+      {
+        "title": "Conditional read",
+        "brief": "Given a current quoted entity tag and an If-None-Match value, return 304 on * or an exact comma-separated tag match after trimming. Otherwise return 200. Tags contain no commas.",
+        "code": "def status(tag, header):\n    options = [v.strip() for v in header.split(',')]\n    return 304 if '*' in options or tag in options else 200",
+        "file": "task_05.py",
+        "sample": "status('\"a\"', '\"b\", \"a\"') → 304\nstatus('\"a\"', '') → 200",
+        "action": "Replace"
+      },
+      {
+        "title": "Write conflict",
+        "brief": "Each proposed edit supplies its expected integer revision. Accept only exact matches and increment current after success. Return [final revision, accepted booleans].",
+        "code": "def revision(current, edits):\n    accepted = []\n    for rev in edits:\n        accepted.append(rev == current)\n        if rev == current:\n            current += 1\n    return [current, accepted]",
+        "file": "task_06.py",
+        "sample": "revision(2, [2, 3]) → [4, [True, True]]\nrevision(0, []) → [0, []]",
+        "action": "Replace"
+      },
+      {
+        "title": "Cursor window",
+        "brief": "Rows are unique [timestamp, id] pairs. Return up to limit rows in ascending pair order strictly after cursor. None starts at the beginning.",
+        "code": "def window(rows, cursor, limit):\n    return [r for r in sorted(rows) if cursor is None or r > cursor][:limit]",
+        "file": "task_07.py",
+        "sample": "window([[3, 1], [1, 2]], None, 1) → [[1, 2]]\nwindow([], None, 2) → []",
+        "action": "Replace"
+      },
+      {
+        "title": "Rate window",
+        "brief": "At each ascending request second t accept only if fewer than limit previous accepted times are in (t-span, t]. Count duplicates separately. Return booleans. Span is positive.",
+        "code": "def allowed(times, limit, span):\n    from collections import deque\n    q = deque()\n    out = []\n    for t in times:\n        while q and q[0] <= t-span:\n            q.popleft()\n        out.append(len(q) < limit)\n        if out[-1]:\n            q.append(t)\n    return out",
+        "file": "task_08.py",
+        "sample": "allowed([0, 1, 2, 6], 2, 5) → [True, True, False, True]\nallowed([], 1, 1) → []",
+        "action": "Replace"
+      }
+    ]
+  },
+  "19": {
+    "title": "Signals and logs",
+    "focus": "Turn event streams into useful reports for an operator.",
+    "steps": [
+      {
+        "title": "Status buckets",
+        "brief": "Count HTTP codes by family, using text keys like 2xx. Ignore integers outside 100–599.",
+        "code": "def buckets(codes):\n    from collections import Counter\n    return dict(Counter(f'{c//100}xx' for c in codes if 100 <= c <= 599))",
+        "file": "task_01.py",
+        "sample": "buckets([201, 204, 502]) → {'2xx': 2, '5xx': 1}\nbuckets([]) → {}",
+        "action": "Replace"
+      },
+      {
+        "title": "Public log fields",
+        "brief": "Keep only request_id, path and ms on each log dictionary, omitting missing keys. Return the cleaned rows.",
+        "code": "def public(rows):\n    return [{k:v for k,v in r.items() if k in ('request_id','path','ms')} for r in rows]",
+        "file": "task_02.py",
+        "sample": "public([{'path': '/', 'note': 'x'}]) → [{'path': '/'}]\npublic([]) → []",
+        "action": "Replace"
+      },
+      {
+        "title": "Slow paths",
+        "brief": "Return sorted unique paths where at least one [path, duration] reaches threshold milliseconds.",
+        "code": "def slow(rows, threshold):\n    return sorted({p for p,d in rows if d >= threshold})",
+        "file": "task_03.py",
+        "sample": "slow([['a', 5], ['b', 1]], 3) → ['a']\nslow([], 1) → []",
+        "action": "Replace"
+      },
+      {
+        "title": "Nearest-rank latency",
+        "brief": "Return the value at one-based rank ceil(p × count / 100) after sorting. p ranges from 1 to 100. Empty input gives None.",
+        "code": "def percentile(values, p):\n    from math import ceil\n    return sorted(values)[ceil(p*len(values)/100)-1] if values else None",
+        "file": "task_04.py",
+        "sample": "percentile([8, 1, 4], 50) → 4\npercentile([], 95) → None",
+        "action": "Replace"
+      },
+      {
+        "title": "Trace durations",
+        "brief": "Time-ordered [id, kind, ms] events use start and end. Pair each end with the latest unmatched start of that id, then forget the start. Return [id, elapsed] in completion order. Ignore unmatched ends.",
+        "code": "def durations(events):\n    starts = {}\n    out = []\n    for key, kind, t in events:\n        if kind == 'start':\n            starts[key] = t\n        elif key in starts:\n            out.append([key,t-starts.pop(key)])\n    return out",
+        "file": "task_05.py",
+        "sample": "durations([[1, 'start', 2], [1, 'end', 7]]) → [[1, 5]]\ndurations([]) → []",
+        "action": "Replace"
+      },
+      {
+        "title": "Incident intervals",
+        "brief": "True means an unhealthy probe. Return [start, stop] for each consecutive unhealthy run of at least two probes. Use zero-based positions and an exclusive stop.",
+        "code": "def incidents(flags):\n    out = []\n    start = 0\n    for i, bad in enumerate(flags + [False]):\n        if not bad:\n            if i-start >= 2:\n                out.append([start,i])\n            start = i+1\n    return out",
+        "file": "task_06.py",
+        "sample": "incidents([False, True, True, False]) → [[1, 3]]\nincidents([]) → []",
+        "action": "Replace"
+      }
+    ]
+  },
+  "20": {
+    "title": "Runtime settings",
+    "focus": "Build predictable configuration and package checks without touching your environment.",
+    "steps": [
+      {
+        "title": "Layer settings",
+        "brief": "Merge dictionaries with command options overriding environment values and environment overriding defaults. Ignore None at every layer.",
+        "code": "def settings(defaults, env, cli):\n    return {k:v for source in (defaults, env, cli) for k,v in source.items() if v is not None}",
+        "file": "task_01.py",
+        "sample": "settings({'p': 1}, {'p': 2}, {'p': 3}) → {'p': 3}\nsettings({}, {}, {}) → {}",
+        "action": "Replace"
+      },
+      {
+        "title": "Port parser",
+        "brief": "Accept ASCII digit strings for ports 1 through 65535. Return the integer, otherwise None. Leading zeroes are allowed.",
+        "code": "def port(text):\n    if not (text.isascii() and text.isdigit()):\n        return None\n    digits = text.lstrip('0')\n    if digits and len(digits) <= 5 and int(digits) <= 65535:\n        return int(digits)\n    return None",
+        "file": "task_02.py",
+        "sample": "port('8080') → 8080\nport('') → None",
+        "action": "Replace"
+      },
+      {
+        "title": "Package spelling",
+        "brief": "Lowercase a distribution name and replace each run of dots, underscores or hyphens with one hyphen.",
+        "code": "def package(name):\n    import re\n    return re.sub(r'[-_.]+', '-', name.lower())",
+        "file": "task_03.py",
+        "sample": "package('Tea_Tools') → 'tea-tools'\npackage('') → ''",
+        "action": "Replace"
+      },
+      {
+        "title": "Release ordering",
+        "brief": "Sort dot-separated integer versions in ascending numeric order. Missing trailing components count as zero. Keep input order on ties.",
+        "code": "def releases(tags):\n    def key(tag):\n        nums = list(map(int, tag.split('.')))\n        while nums and nums[-1] == 0:\n            nums.pop()\n        return nums\n    return sorted(tags,key=key)",
+        "file": "task_04.py",
+        "sample": "releases(['2.0', '1.10', '1.3']) → ['1.3', '1.10', '2.0']\nreleases([]) → []",
+        "action": "Replace"
+      },
+      {
+        "title": "Dependency rounds",
+        "brief": "Each package maps to a list of prerequisite names in the graph. Return sorted groups that can install together in successive rounds. Return None for any cycle.",
+        "code": "def rounds(graph):\n    done = set()\n    out = []\n    while len(done) < len(graph):\n        ready = sorted(k for k,v in graph.items() if k not in done and set(v) <= done)\n        if not ready:\n            return None\n        out.append(ready)\n        done.update(ready)\n    return out",
+        "file": "task_05.py",
+        "sample": "rounds({'b': ['a'], 'a': []}) → [['a'], ['b']]\nrounds({}) → []",
+        "action": "Replace"
+      }
+    ]
+  },
+  "21": {
+    "title": "Django view logic",
+    "focus": "Practise plain Python helpers before wiring them into a Django application.",
+    "steps": [
+      {
+        "title": "Template context",
+        "brief": "Return a dictionary with greeting set to Hello, followed by one space and the trimmed name. Blank input uses Guest.",
+        "code": "def context(name):\n    return {'greeting': 'Hello, ' + (name.strip() or 'Guest')}",
+        "file": "task_01.py",
+        "sample": "context(' Jo ') → {'greeting': 'Hello, Jo'}\ncontext('') → {'greeting': 'Hello, Guest'}",
+        "action": "Replace"
+      },
+      {
+        "title": "Trailing slash",
+        "brief": "For a local path with optional query, ensure exactly one trailing slash before the query. Empty path becomes /. Keep query text unchanged.",
+        "code": "def canonical(url):\n    path, sep, query = url.partition('?')\n    return path.rstrip('/') + '/' + sep + query",
+        "file": "task_02.py",
+        "sample": "canonical('/shop?q=1') → '/shop/?q=1'\ncanonical('') → '/'",
+        "action": "Replace"
+      },
+      {
+        "title": "Detail route",
+        "brief": "Match /books/<ASCII digits>/ exactly. Return the captured digits as text, including leading zeros, or None.",
+        "code": "def detail(path):\n    import re\n    match = re.fullmatch(r'/books/([0-9]+)/', path)\n    return match[1] if match else None",
+        "file": "task_03.py",
+        "sample": "detail('/books/12/') → '12'\ndetail('') → None",
+        "action": "Replace"
+      },
+      {
+        "title": "Method dispatch",
+        "brief": "Map upper-case method names to handler labels. Return the direct label, falling back from HEAD to GET, otherwise return '405'.",
+        "code": "def dispatch(method, views):\n    if method == 'HEAD' and method not in views:\n        method = 'GET'\n    return views.get(method, '405')",
+        "file": "task_04.py",
+        "sample": "dispatch('GET', {'GET': 'index'}) → 'index'\ndispatch('GET', {}) → '405'",
+        "action": "Replace"
+      },
+      {
+        "title": "Form cleanup",
+        "brief": "For string fields trim values and omit empty results. Lowercase email only. Return the cleaned dictionary.",
+        "code": "def clean(fields):\n    out = {}\n    for k,v in fields.items():\n        text = v.strip()\n        if text:\n            out[k] = text.lower() if k == 'email' else text\n    return out",
+        "file": "task_05.py",
+        "sample": "clean({'name': ' Jo ', 'email': 'A@B'}) → {'name': 'Jo', 'email': 'a@b'}\nclean({}) → {}",
+        "action": "Replace"
+      },
+      {
+        "title": "Flash inbox",
+        "brief": "Return a dictionary with shown and remaining lists, consuming at most limit messages from the front. Limit is nonnegative.",
+        "code": "def consume(messages, limit):\n    return {'shown':messages[:limit], 'remaining':messages[limit:]}",
+        "file": "task_06.py",
+        "sample": "consume(['a', 'b'], 1) → {'shown': ['a'], 'remaining': ['b']}\nconsume([], 1) → {'shown': [], 'remaining': []}",
+        "action": "Replace"
+      },
+      {
+        "title": "Template lookup",
+        "brief": "Try candidate names in order, checking every folder list for each name. Return [name, zero-based folder index] on first match or None.",
+        "code": "def template(candidates, folders):\n    for name in candidates:\n        for i,folder in enumerate(folders):\n            if name in folder:\n                return [name,i]\n    return None",
+        "file": "task_07.py",
+        "sample": "template(['x', 'y'], [['y']]) → ['y', 0]\ntemplate([], []) → None",
+        "action": "Replace"
+      },
+      {
+        "title": "Slug collisions",
+        "brief": "For ASCII titles lowercase and join runs of letters or digits with hyphens. Use item for empty results. Add -2, -3 and so on until each slug is unused, including earlier generated suffixes.",
+        "code": "def slugs(titles):\n    import re\n    out = []\n    used = set()\n    for text in titles:\n        base = '-'.join(re.findall('[a-z0-9]+',text.lower())) or 'item'\n        value = base\n        n = 2\n        while value in used:\n            value = f'{base}-{n}'\n            n += 1\n        used.add(value)\n        out.append(value)\n    return out",
+        "file": "task_08.py",
+        "sample": "slugs(['Blue sky', 'Blue Sky']) → ['blue-sky', 'blue-sky-2']\nslugs([]) → []",
+        "action": "Replace"
+      }
+    ]
+  },
+  "22": {
+    "title": "Model queries",
+    "focus": "Predict the rows a query should return before writing ORM expressions.",
+    "steps": [
+      {
+        "title": "Published only",
+        "brief": "Return IDs from [id, published boolean] rows where the flag is true, preserving order.",
+        "code": "def published(rows):\n    return [key for key, flag in rows if flag]",
+        "file": "task_01.py",
+        "sample": "published([[3, True], [1, False]]) → [3]\npublished([]) → []",
+        "action": "Replace"
+      },
+      {
+        "title": "Case-insensitive lookup",
+        "brief": "Return names containing the term using Unicode casefold on both sides. Keep original spellings and order.",
+        "code": "def matching(names, term):\n    return [n for n in names if term.casefold() in n.casefold()]",
+        "file": "task_02.py",
+        "sample": "matching(['Tea', 'Coffee'], 'TE') → ['Tea']\nmatching([], 'a') → []",
+        "action": "Replace"
+      },
+      {
+        "title": "Foreign keys",
+        "brief": "List child IDs whose parent is unknown in [child, parent] rows. None is allowed as no parent. Preserve order.",
+        "code": "def orphans(ids, rows):\n    known = set(ids)\n    return [c for c,p in rows if p is not None and p not in known]",
+        "file": "task_03.py",
+        "sample": "orphans([1], [[7, 2], [8, 1]]) → [7]\norphans([], []) → []",
+        "action": "Replace"
+      },
+      {
+        "title": "Unique pairs",
+        "brief": "Report zero-based row numbers that repeat an earlier [school, roll] combination. Report all later occurrences.",
+        "code": "def conflicts(rows):\n    seen = set()\n    out = []\n    for i,row in enumerate(rows):\n        pair = tuple(row)\n        if pair in seen:\n            out.append(i)\n        seen.add(pair)\n    return out",
+        "file": "task_04.py",
+        "sample": "conflicts([['A', 1], ['A', 1]]) → [1]\nconflicts([]) → []",
+        "action": "Replace"
+      },
+      {
+        "title": "Rank shelves",
+        "brief": "Given [id, likes] sort by likes descending and id ascending, returning IDs only.",
+        "code": "def shelves(rows):\n    return [k for k,n in sorted(rows,key=lambda row:(-row[1],row[0]))]",
+        "file": "task_05.py",
+        "sample": "shelves([[1, 2], [3, 4]]) → [3, 1]\nshelves([]) → []",
+        "action": "Replace"
+      },
+      {
+        "title": "Annotate writers",
+        "brief": "For each writer ID in order return [writer, book count]. Books contain writer IDs. Include zero counts.",
+        "code": "def counts(writers, books):\n    from collections import Counter\n    totals = Counter(books)\n    return [[w,totals[w]] for w in writers]",
+        "file": "task_06.py",
+        "sample": "counts([1, 2], [1, 1]) → [[1, 2], [2, 0]]\ncounts([], []) → []",
+        "action": "Replace"
+      },
+      {
+        "title": "Prefetch tags",
+        "brief": "Group [post, tag] links by post in one pass. For each requested post return its tag list in first-seen order without duplicates. Missing posts get [].",
+        "code": "def tags(ids, links):\n    index = {}\n    for post, tag in links:\n        index.setdefault(post, {})[tag] = True\n    return [list(index.get(p, {})) for p in ids]",
+        "file": "task_07.py",
+        "sample": "tags([1, 2], [[1, 'a'], [2, 'b']]) → [['a'], ['b']]\ntags([], []) → []",
+        "action": "Replace"
+      },
+      {
+        "title": "Cascade preview",
+        "brief": "Edges are [parent, child]. Return sorted IDs deleted with root, including root. Follow descendants and visit shared children and cycles only once.",
+        "code": "def cascade(root, edges):\n    children = {}\n    for a,b in edges:\n        children.setdefault(a, []).append(b)\n    stack, seen = [root], set()\n    while stack:\n        node = stack.pop()\n        if node not in seen:\n            seen.add(node)\n            stack.extend(children.get(node, []))\n    return sorted(seen)",
+        "file": "task_08.py",
+        "sample": "cascade(1, [[1, 2], [2, 3]]) → [1, 2, 3]\ncascade(0, []) → [0]",
+        "action": "Replace"
+      }
+    ]
+  },
+  "23": {
+    "title": "REST responses",
+    "focus": "Specify serializer rules and collection responses for a small library API.",
+    "steps": [
+      {
+        "title": "Read-only fields",
+        "brief": "Keep only title and pages for a write operation. Return a new dictionary, ignoring id and all other fields.",
+        "code": "def writable(data):\n    return {k:data[k] for k in ('title','pages') if k in data}",
+        "file": "task_01.py",
+        "sample": "writable({'id': 1, 'title': 'A'}) → {'title': 'A'}\nwritable({}) → {}",
+        "action": "Replace"
+      },
+      {
+        "title": "Required fields",
+        "brief": "On full writes list absent keys in title, pages order. A present null counts as supplied. Partial writes require no keys.",
+        "code": "def missing(data, partial):\n    return [] if partial else [k for k in ('title','pages') if k not in data]",
+        "file": "task_02.py",
+        "sample": "missing({'title': 'X'}, False) → ['pages']\nmissing({}, False) → ['title', 'pages']",
+        "action": "Replace"
+      },
+      {
+        "title": "Pages validator",
+        "brief": "Return True only for actual integers between 1 and 5000 inclusive. Exclude booleans.",
+        "code": "def valid_pages(value):\n    return type(value) is int and 1 <= value <= 5000",
+        "file": "task_03.py",
+        "sample": "valid_pages(120) → True\nvalid_pages(None) → False",
+        "action": "Replace"
+      },
+      {
+        "title": "View permissions",
+        "brief": "GET and HEAD are public. PUT and DELETE require a matching non-null user and owner. Deny all other methods.",
+        "code": "def permit(method, owner, user):\n    if method in ('GET','HEAD'):\n        return True\n    return method in ('PUT','DELETE') and user is not None and user == owner",
+        "file": "task_04.py",
+        "sample": "permit('PUT', 1, 1) → True\npermit('GET', None, None) → True",
+        "action": "Replace"
+      },
+      {
+        "title": "Serializer errors",
+        "brief": "Convert [index, field, message] rows to a dictionary keyed by index as text, then field, then a list of messages in arrival order.",
+        "code": "def errors(rows):\n    out = {}\n    for i,k,msg in rows:\n        out.setdefault(str(i),{}).setdefault(k,[]).append(msg)\n    return out",
+        "file": "task_05.py",
+        "sample": "errors([[0, 'a', 'missing'], [1, 'b', 'short']]) → {'0': {'a': ['missing']}, '1': {'b': ['short']}}\nerrors([]) → {}",
+        "action": "Replace"
+      },
+      {
+        "title": "Best format",
+        "brief": "Choose the first supported response type in client order. Accept application/json or text/csv literally. */* selects application/json. No match gives None.",
+        "code": "def format_for(types):\n    for t in types:\n        if t == '*/*':\n            return 'application/json'\n        if t in ('application/json','text/csv'):\n            return t\n    return None",
+        "file": "task_06.py",
+        "sample": "format_for(['text/plain', 'text/csv']) → 'text/csv'\nformat_for([]) → None",
+        "action": "Replace"
+      },
+      {
+        "title": "Offset links",
+        "brief": "Return [previous offset, next offset] or None per unavailable direction. Offset is nonnegative, size positive. Clamp previous to zero. Next must point inside count.",
+        "code": "def links(count, offset, size):\n    prev = max(0,offset-size) if offset else None\n    nxt = offset+size\n    return [prev, nxt if nxt < count else None]",
+        "file": "task_07.py",
+        "sample": "links(25, 10, 10) → [0, 20]\nlinks(0, 0, 5) → [None, None]",
+        "action": "Replace"
+      },
+      {
+        "title": "Atomic bulk edit",
+        "brief": "Records map text IDs to titles. Patches are [id, new title] pairs. Return an updated copy only if every ID exists, no ID repeats and every trimmed title is nonempty. Otherwise return the original records unchanged.",
+        "code": "def edit(records, patches):\n    result = records.copy()\n    seen = set()\n    for key,title in patches:\n        if key not in records or key in seen or not title.strip():\n            return records\n        seen.add(key)\n        result[key] = title.strip()\n    return result",
+        "file": "task_08.py",
+        "sample": "edit({'a': 'x'}, [['a', ' y ']]) → {'a': 'y'}\nedit({}, []) → {}",
+        "action": "Replace"
+      }
+    ]
+  },
+  "24": {
+    "title": "Django application behavior",
+    "focus": "Reason about middleware, transactions and query costs across a complete request.",
+    "steps": [
+      {
+        "title": "Middleware order",
+        "brief": "Return in:<name> labels in request order, then view, then out:<name> labels in reverse order.",
+        "code": "def trace(names):\n    return ['in:'+n for n in names] + ['view'] + ['out:'+n for n in reversed(names)]",
+        "file": "task_01.py",
+        "sample": "trace(['log', 'time']) → ['in:log', 'in:time', 'view', 'out:time', 'out:log']\ntrace([]) → ['view']",
+        "action": "Replace"
+      },
+      {
+        "title": "Skip paths",
+        "brief": "Exclude exactly /health and the /static/ subtree from request tracking. Return all other paths unchanged in order.",
+        "code": "def tracked(paths):\n    return [p for p in paths if p != '/health' and not p.startswith('/static/')]",
+        "file": "task_02.py",
+        "sample": "tracked(['/', '/health']) → ['/']\ntracked([]) → []",
+        "action": "Replace"
+      },
+      {
+        "title": "Query budget",
+        "brief": "Rows are [view, count]. Return sorted views whose combined query count exceeds the inclusive limit.",
+        "code": "def over_budget(rows, limit):\n    totals = {}\n    for name,n in rows:\n        totals[name] = totals.get(name,0)+n\n    return sorted(k for k,v in totals.items() if v > limit)",
+        "file": "task_03.py",
+        "sample": "over_budget([['a', 4], ['b', 1]], 2) → ['a']\nover_budget([], 0) → []",
+        "action": "Replace"
+      },
+      {
+        "title": "Created signal",
+        "brief": "Each save is [id, created, raw]. List IDs with created true and raw false in input order. Keep multiple genuine creations.",
+        "code": "def notify(events):\n    return [k for k,created,raw in events if created and not raw]",
+        "file": "task_04.py",
+        "sample": "notify([[1, True, False], [2, False, False]]) → [1]\nnotify([]) → []",
+        "action": "Replace"
+      },
+      {
+        "title": "Commit hooks",
+        "brief": "Each string other than commit or rollback queues a callback name. Commit emits queued names in order and clears the queue. Rollback discards them. Return emitted names only.",
+        "code": "def hooks(events):\n    pending, out = [], []\n    for e in events:\n        if e == 'commit':\n            out.extend(pending)\n            pending.clear()\n        elif e == 'rollback':\n            pending.clear()\n        else:\n            pending.append(e)\n    return out",
+        "file": "task_05.py",
+        "sample": "hooks(['a', 'b', 'commit']) → ['a', 'b']\nhooks([]) → []",
+        "action": "Replace"
+      },
+      {
+        "title": "Locale cache",
+        "brief": "Keys are [post id, locale, version]. Return all keys except those for the given post, in input order, across every locale and version.",
+        "code": "def invalidate(keys, post):\n    return [row for row in keys if row[0] != post]",
+        "file": "task_06.py",
+        "sample": "invalidate([[1, 'ta', 1], [2, 'en', 1]], 1) → [[2, 'en', 1]]\ninvalidate([], 1) → []",
+        "action": "Replace"
+      },
+      {
+        "title": "Request waterfall",
+        "brief": "Layers have unique names. Append enter:<name> until the stop layer responds, inclusive. If no layer matches append view. Then append leave:<name> in reverse for entered layers only. Return the labels.",
+        "code": "def waterfall(layers, stop):\n    entered, out = [], []\n    for name in layers:\n        entered.append(name)\n        out.append('enter:'+name)\n        if name == stop:\n            break\n    else:\n        out.append('view')\n    return out + ['leave:'+n for n in reversed(entered)]",
+        "file": "task_07.py",
+        "sample": "waterfall(['a', 'b', 'c'], 'b') → ['enter:a', 'enter:b', 'leave:b', 'leave:a']\nwaterfall([], None) → ['view']",
+        "action": "Replace"
+      },
+      {
+        "title": "Nested savepoints",
+        "brief": "A valid nested event stream uses begin, commit and rollback plus change names. Inner commits merge into their parent. Rollback removes that level. Return names surviving outer commits in order. Ignore unfinished transactions. All changes occur inside transactions.",
+        "code": "def committed(events):\n    stack = [[]]\n    for event in events:\n        if event == 'begin':\n            stack.append([])\n        elif event == 'commit':\n            changes = stack.pop()\n            stack[-1].extend(changes)\n        elif event == 'rollback':\n            stack.pop()\n        else:\n            stack[-1].append(event)\n    return stack[0]",
+        "file": "task_08.py",
+        "sample": "committed(['begin', 'x', 'commit']) → ['x']\ncommitted([]) → []",
+        "action": "Replace"
+      }
+    ]
+  },
+  "orders": {
+    "title": "Tea stall API",
+    "focus": "Build a FastAPI checkout with persistent SQLite stock.",
+    "steps": [
+      {
+        "title": "Create the stock table",
+        "file": "store.py",
+        "brief": "Define connect(path). Open SQLite, create stock(id INTEGER PRIMARY KEY, units INTEGER NOT NULL) if missing, seed row 1 with five units just once, commit and return the connection.",
+        "code": "import sqlite3\n\ndef connect(path):\n    db = sqlite3.connect(path)\n    db.execute(\"CREATE TABLE IF NOT EXISTS stock(id INTEGER PRIMARY KEY, units INTEGER NOT NULL)\")\n    db.execute(\"INSERT OR IGNORE INTO stock VALUES (1, 5)\")\n    db.commit()\n    return db",
+        "sample": "A new connection starts with 5 units. After saving 4, reopening still gives 4.",
+        "action": "Replace"
+      },
+      {
+        "title": "Reserve atomically",
+        "file": "store.py",
+        "brief": "Add reserve(db, quantity). Reject nonpositive amounts. Use one conditional UPDATE to deduct only when sufficient stock exists. Commit the transaction and return a boolean.",
+        "code": "def reserve(db, quantity):\n    if quantity <= 0:\n        return False\n    with db:\n        cursor = db.execute(\n            \"UPDATE stock SET units=units-? WHERE id=1 AND units>=?\",\n            (quantity, quantity))\n    return cursor.rowcount == 1",
+        "sample": "From 5 units, requests for 4, 2, 1, 1 give True, False, True, False.",
+        "action": "Append to"
+      },
+      {
+        "title": "Serve two routes",
+        "file": "app.py",
+        "brief": "Create FastAPI app. GET /stock returns units. POST /orders accepts a strict positive integer quantity, returns 201 with total_paise at 1250 per unit, 409 when unavailable and 422 for invalid input. Open shop.db per request and close it.",
+        "code": "from contextlib import closing\nfrom fastapi import FastAPI, HTTPException\nfrom pydantic import BaseModel, Field\nfrom store import connect, reserve\n\napp = FastAPI()\n\nclass Order(BaseModel):\n    quantity: int = Field(strict=True, gt=0)\n\n@app.get(\"/stock\")\ndef stock():\n    with closing(connect(\"shop.db\")) as db:\n        return {\"units\": db.execute(\"SELECT units FROM stock WHERE id=1\").fetchone()[0]}\n\n@app.post(\"/orders\", status_code=201)\ndef order(data: Order):\n    with closing(connect(\"shop.db\")) as db:\n        if not reserve(db, data.quantity):\n            raise HTTPException(409, \"Insufficient stock\")\n    return {\"total_paise\": 1250 * data.quantity}",
+        "sample": "POST /orders with {\"quantity\": 5} gives 201 and {\"total_paise\": 6250}. A second purchase gives 409.",
+        "action": "Replace"
+      }
+    ],
+    "run": "python -m uvicorn app:app --host 127.0.0.1 --port 8000",
+    "tryIt": "Open http://127.0.0.1:8000/docs and send POST /orders with quantity 2. GET /stock should fall from 5 to 3 on a fresh database. Restart and check again.",
+    "install": true
+  },
+  "socket": {
+    "title": "Live classroom board",
+    "focus": "Exchange messages over an actual WebSocket and preserve sequence numbers per connection.",
+    "steps": [
+      {
+        "title": "Validate a frame",
+        "file": "frames.py",
+        "brief": "Write frame(seq, text). Trim text. Return a dictionary with seq and text, or only error set to 'blank' for whitespace.",
+        "code": "def frame(seq, text):\n    text = text.strip()\n    return {\"seq\": seq, \"text\": text} if text else {\"error\": \"blank\"}",
+        "sample": "frame(7, ' hi ') returns {'seq': 7, 'text': 'hi'}.",
+        "action": "Replace"
+      },
+      {
+        "title": "Keep a socket open",
+        "file": "app.py",
+        "brief": "Create FastAPI app with WebSocket /board. Accept connections, receive text until disconnect, and send frame results as JSON. Start each connection at 1. Count only valid messages.",
+        "code": "from fastapi import FastAPI, WebSocket, WebSocketDisconnect\nfrom frames import frame\n\napp = FastAPI()\n\n@app.websocket(\"/board\")\nasync def board(ws: WebSocket):\n    await ws.accept()\n    seq = 1\n    try:\n        while True:\n            payload = frame(seq, await ws.receive_text())\n            await ws.send_json(payload)\n            if \"seq\" in payload:\n                seq += 1\n    except WebSocketDisconnect:\n        return",
+        "sample": "Send one, a blank, then two. The valid replies have sequence numbers 1 and 2.",
+        "action": "Replace"
+      },
+      {
+        "title": "Write the client",
+        "file": "client.py",
+        "brief": "Write exchange(ws) for a synchronous WebSocket. Send hello then ready, decoding each JSON reply before sending the next message. Return the replies. When run directly, connect to ws://127.0.0.1:8000/board and print them.",
+        "code": "import json\nfrom websockets.sync.client import connect\n\ndef exchange(ws):\n    replies = []\n    for text in (\"hello\", \"ready\"):\n        ws.send(text)\n        replies.append(json.loads(ws.recv()))\n    return replies\n\nif __name__ == \"__main__\":\n    with connect(\"ws://127.0.0.1:8000/board\") as ws:\n        print(exchange(ws))",
+        "sample": "[{'seq': 1, 'text': 'hello'}, {'seq': 2, 'text': 'ready'}]",
+        "action": "Replace"
+      }
+    ],
+    "run": "python -m uvicorn app:app --host 127.0.0.1 --port 8000",
+    "tryIt": "Keep the server running. In another activated terminal in the same folder run python client.py. Expect two numbered messages.",
+    "install": true
+  },
+  "jobs": {
+    "title": "Background report queue",
+    "focus": "Use a queue, worker thread and expiring cache to build reports once.",
+    "steps": [
+      {
+        "title": "Collect fresh work",
+        "file": "worker.py",
+        "brief": "Implement schedule(events, ttl). Given chronological [second, name] requests, return a list of names that need builds. Requests before expiry reuse the earlier build. A hit never extends the expiry.",
+        "code": "def schedule(events, ttl):\n    expires = {}\n    work = []\n    for t, name in events:\n        if name not in expires or t >= expires[name]:\n            work.append(name)\n            expires[name] = t + ttl\n    return work",
+        "sample": "Requests for tea at seconds 0, 2 and 5 with TTL 5 produce two jobs.",
+        "action": "Replace"
+      },
+      {
+        "title": "Consume jobs safely",
+        "file": "worker.py",
+        "brief": "Implement consume(queue, build, results). Process names until None. Append the build return value, or 'failed' on ValueError. Call task_done for every item including the stop signal.",
+        "code": "def consume(queue, build, results):\n    while True:\n        name = queue.get()\n        try:\n            if name is None:\n                return\n            results.append(build(name))\n        except ValueError:\n            results.append(\"failed\")\n        finally:\n            queue.task_done()",
+        "sample": "With int as the builder, '1', 'x', '2' give [1, 'failed', 2].",
+        "action": "Append to"
+      },
+      {
+        "title": "Run a background thread",
+        "file": "worker.py",
+        "brief": "Write run(events, ttl, build). Start a worker thread using consume. Enqueue scheduled jobs then None, wait for completion and return the list. When run directly print the uppercased report names for tea at seconds 0, 2 and 5 with TTL 5.",
+        "code": "from queue import Queue\nfrom threading import Thread\n\ndef run(events, ttl, build):\n    q, results = Queue(), []\n    thread = Thread(target=consume, args=(q, build, results))\n    thread.start()\n    for name in schedule(events, ttl):\n        q.put(name)\n    q.put(None)\n    q.join()\n    thread.join()\n    return results\n\nif __name__ == \"__main__\":\n    print(run([(0,\"tea\"),(2,\"tea\"),(5,\"tea\")], 5, str.upper))",
+        "sample": "['TEA', 'TEA']",
+        "action": "Append to"
+      }
+    ],
+    "run": "python worker.py",
+    "tryIt": "Expect two builds from three requests. Change the final timestamp to 4 and check how the cache changes.",
+    "install": false
+  },
+  "health": {
+    "title": "Service health monitor",
+    "focus": "Read runtime configuration, calculate latency and expose an HTTP health report.",
+    "steps": [
+      {
+        "title": "Read a threshold",
+        "file": "metrics.py",
+        "brief": "Implement threshold(env). Parse MAX_MS as a positive whole number, defaulting to 250 if missing. Raise ValueError for invalid values.",
+        "code": "def threshold(env):\n    value = int(env.get(\"MAX_MS\", \"250\"))\n    if value <= 0:\n        raise ValueError(\"Use a positive MAX_MS\")\n    return value",
+        "sample": "An empty environment selects 250 ms. MAX_MS=0 raises ValueError.",
+        "action": "Replace"
+      },
+      {
+        "title": "Summarize probes",
+        "file": "metrics.py",
+        "brief": "Implement summary(values, limit) returning count, p95 at nearest rank and healthy (p95 at most limit). No samples means p95 None and unhealthy.",
+        "code": "import math\n\ndef summary(values, limit):\n    n = len(values)\n    p95 = sorted(values)[math.ceil(n * .95)-1] if n else None\n    return {\"count\": n, \"p95\": p95, \"healthy\": bool(n and p95 <= limit)}",
+        "sample": "For 1 through 20 with limit 19, p95 is 19 and healthy is True.",
+        "action": "Append to"
+      },
+      {
+        "title": "Publish and log",
+        "file": "app.py",
+        "brief": "Build a FastAPI GET /health route receiving repeated integer ms query parameters. Return summary with status 200 if healthy, otherwise 503. Print the same dictionary as a JSON line.",
+        "code": "import json\nimport os\nfrom fastapi import FastAPI, Query\nfrom fastapi.responses import JSONResponse\nfrom metrics import summary, threshold\n\napp = FastAPI()\n\n@app.get(\"/health\")\ndef health(ms: list[int] = Query(default=[])):\n    data = summary(ms, threshold(os.environ))\n    print(json.dumps(data))\n    return JSONResponse(data, status_code=200 if data[\"healthy\"] else 503)",
+        "sample": "With MAX_MS=20, GET /health?ms=20&ms=30 returns 503 and logs {\"count\": 2, \"p95\": 30, \"healthy\": false}.",
+        "action": "Replace"
+      }
+    ],
+    "run": "python -m uvicorn app:app --host 127.0.0.1 --port 8000",
+    "tryIt": "Open http://127.0.0.1:8000/health?ms=20&ms=400 and inspect the response. Set MAX_MS to 500 in the terminal environment, restart and compare.",
+    "install": true
+  },
+  "shelf": {
+    "title": "Django library",
+    "focus": "Build a real model, serializer and REST collection on a local SQLite database.",
+    "steps": [
+      {
+        "title": "Model a book",
+        "file": "shelf/models.py",
+        "brief": "In the supplied shelf app, define a Django Book model with a unique title (CharField, max_length 80) and pages (PositiveIntegerField). The checks build an isolated database. Generate migrations in the final run step.",
+        "code": "from django.db import models\n\nclass Book(models.Model):\n    title = models.CharField(max_length=80, unique=True)\n    pages = models.PositiveIntegerField()",
+        "sample": "Saving Orbit succeeds once. Saving the same title twice raises IntegrityError.",
+        "action": "Replace"
+      },
+      {
+        "title": "Validate incoming books",
+        "file": "shelf/serializers.py",
+        "brief": "Create BookSerializer as a ModelSerializer exposing only id, title and pages. Make id read-only and require at least one page.",
+        "code": "from rest_framework import serializers\nfrom .models import Book\n\nclass BookSerializer(serializers.ModelSerializer):\n    pages = serializers.IntegerField(min_value=1)\n\n    class Meta:\n        model = Book\n        fields = [\"id\", \"title\", \"pages\"]\n        read_only_fields = [\"id\"]",
+        "sample": "Zero pages fails validation. A supplied id of 99 is ignored.",
+        "action": "Replace"
+      },
+      {
+        "title": "List and create",
+        "file": "urls.py",
+        "brief": "Replace the temporary routes with a DRF ListCreateAPIView at /books/. Order by title. Use BookSerializer for validation and representation. This demo is local only.",
+        "code": "from django.urls import path\nfrom rest_framework.generics import ListCreateAPIView\nfrom shelf.models import Book\nfrom shelf.serializers import BookSerializer\n\nclass Books(ListCreateAPIView):\n    queryset = Book.objects.order_by(\"title\")\n    serializer_class = BookSerializer\n\nurlpatterns = [path(\"books/\", Books.as_view())]",
+        "sample": "Two valid posts give 201. The repeated title gives 400. GET returns Apple before Zed.",
+        "action": "Replace"
+      }
+    ],
+    "run": "python manage.py makemigrations shelf\npython manage.py migrate\npython manage.py runserver 127.0.0.1:8000",
+    "tryIt": "Open http://127.0.0.1:8000/books/ for the collection. In another terminal run python manage.py shell -c \"from shelf.models import Book; Book.objects.create(title='Orbit', pages=42)\" and refresh. Check that Orbit appears.",
+    "install": true
+  }
+}
