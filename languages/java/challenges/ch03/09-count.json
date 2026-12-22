@@ -31,7 +31,7 @@
     },
     {
       "call": "perCity(List.of(\"Theni\", \"Salem\", \"Ooty\", \"Karur\", \"Erode\", \"Madurai\")).toString()",
-      "description": "the order is real",
+      "description": "the order is right too",
       "expected": "\"{Erode=1, Karur=1, Madurai=1, Ooty=1, Salem=1, Theni=1}\""
     }
   ],

@@ -30,7 +30,7 @@
     },
     {
       "call": "bags(List.of(\"Zoe\", \"anu\", \"Raj\", \"Mani\", \"Divya\", \"ravi\")).toString()",
-      "description": "the order is real",
+      "description": "the order is right too",
       "expected": "\"{D=[Divya], M=[Mani], R=[Raj], Z=[Zoe], a=[anu], r=[ravi]}\""
     }
   ],

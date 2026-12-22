@@ -37,7 +37,7 @@
     {
       "setup": "Set<String> many = Set.of(\"Theni\", \"Salem\", \"Ooty\", \"Karur\", \"Erode\", \"Madurai\");",
       "call": "both(many, many).toString()",
-      "description": "the order is real",
+      "description": "the order is right too",
       "expected": "\"[Erode, Karur, Madurai, Ooty, Salem, Theni]\""
     }
   ],

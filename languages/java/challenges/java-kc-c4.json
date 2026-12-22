@@ -2,28 +2,28 @@
   "id": "java-kc-c4",
   "track": "java",
   "type": "mcq",
-  "title": "Knowledge Check (Chapter 4)",
+  "title": "Chapter 4 Knowledge Check — Lambdas and Streams",
   "concepts": [
     "knowledge-check"
   ],
-  "prompt": "Which operator is used to find the remainder of a division?",
+  "prompt": "What does `List.of(1, 2, 3).stream().filter(x -> x > 1).map(x -> x * 10).toList()` give?",
   "options": [
     {
-      "text": "%",
+      "text": "[20, 30]",
       "correct": true
     },
     {
-      "text": "/",
+      "text": "[10, 20, 30]",
       "correct": false
     },
     {
-      "text": "//",
+      "text": "[2, 3]",
       "correct": false
     },
     {
-      "text": "mod",
+      "text": "[20]",
       "correct": false
     }
   ],
-  "explanation": "The modulo operator (%) returns the remainder of a division operation."
+  "explanation": "`filter` keeps 2 and 3, then `map` turns them into 20 and 30."
 }

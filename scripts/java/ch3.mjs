@@ -79,7 +79,7 @@ export default [
     why: 'Counting by key gives you top products, error reports and word clouds.',
     prompt: 'Count how many parcels go to each city. Return a map from city to count, **sorted by city name**.\n\nExample: `perCity(List.of("Salem", "Erode", "Salem"))` returns `{Erode=1, Salem=2}`',
     imp: U, m: 'static Map<String, Integer> perCity(List<String> cities)', body: 'Map<String, Integer> counts = new TreeMap<>();\nfor (String city : cities) {\n    counts.merge(city, 1, Integer::sum);\n}\nreturn counts;',
-    tests: [['perCity(List.of("Salem", "Erode", "Salem"))', 'the example'], ['perCity(List.of())', 'no parcels'], ['perCity(List.of("b", "a", "c", "a"))', 'sorted by name'], { call: 'perCity(List.of("Theni", "Salem", "Ooty", "Karur", "Erode", "Madurai")).toString()', d: 'the order is real' }],
+    tests: [['perCity(List.of("Salem", "Erode", "Salem"))', 'the example'], ['perCity(List.of())', 'no parcels'], ['perCity(List.of("b", "a", "c", "a"))', 'sorted by name'], { call: 'perCity(List.of("Theni", "Salem", "Ooty", "Karur", "Erode", "Madurai")).toString()', d: 'the order is right too' }],
     hints: ['A `TreeMap` keeps its keys sorted.', '`counts.put(city, counts.getOrDefault(city, 0) + 1);` or, shorter, `counts.merge(city, 1, Integer::sum);`'],
     expl: 'merge puts 1 for a new key, and for a known key it adds 1 to the old value.'
   },
@@ -88,7 +88,7 @@ export default [
     why: 'Grouping rows by a key is what SQL GROUP BY does, and you need it in code all the time.',
     prompt: 'Put the names into bags by their first letter. Return a sorted map (`TreeMap`) from the letter (as text) to the list of names, in the order they came.\n\nExample: `bags(List.of("Raj", "Anbu", "Ravi"))` returns `{A=[Anbu], R=[Raj, Ravi]}`',
     imp: U, m: 'static Map<String, List<String>> bags(List<String> names)', body: 'Map<String, List<String>> out = new TreeMap<>();\nfor (String name : names) {\n    String key = name.substring(0, 1);\n    out.computeIfAbsent(key, k -> new ArrayList<>()).add(name);\n}\nreturn out;',
-    tests: [['bags(List.of("Raj", "Anbu", "Ravi"))', 'the example'], ['bags(List.of())', 'no names'], ['bags(List.of("a", "A"))', 'capitals are different bags'], { call: 'bags(List.of("Zoe", "anu", "Raj", "Mani", "Divya", "ravi")).toString()', d: 'the order is real' }],
+    tests: [['bags(List.of("Raj", "Anbu", "Ravi"))', 'the example'], ['bags(List.of())', 'no names'], ['bags(List.of("a", "A"))', 'capitals are different bags'], { call: 'bags(List.of("Zoe", "anu", "Raj", "Mani", "Divya", "ravi")).toString()', d: 'the order is right too' }],
     hints: ['For a new letter you need a new empty list first.', '`out.computeIfAbsent(key, k -> new ArrayList<>())` gives you the list, new or old. Then `.add(name)`.'],
     expl: 'computeIfAbsent makes the list only when the key is new, and always hands back the list in the map.'
   },
@@ -115,7 +115,7 @@ export default [
     why: 'Mutual friends, shared tags and matching skills are all the overlap of two sets.',
     prompt: 'Two counters wrote down which cities they served. Return the cities that are in **both** sets, sorted (`TreeSet`). Do not change the two sets you got.\n\nExample: `both(Set.of("Salem", "Erode"), Set.of("Erode", "Ooty"))` returns `[Erode]`',
     imp: U, m: 'static Set<String> both(Set<String> a, Set<String> b)', body: 'Set<String> out = new TreeSet<>(a);\nout.retainAll(b);\nreturn out;',
-    tests: [['both(Set.of("Salem", "Erode"), Set.of("Erode", "Ooty"))', 'the example'], ['both(Set.of("a"), Set.of("b"))', 'nothing shared'], ['both(Set.of(), Set.of("b"))', 'one is empty'], { setup: 'Set<String> a = new HashSet<>(Set.of("x", "y")); both(a, Set.of("x"));', call: 'a', d: 'the first set did not change' }, { setup: 'Set<String> many = Set.of("Theni", "Salem", "Ooty", "Karur", "Erode", "Madurai");', call: 'both(many, many).toString()', d: 'the order is real' }],
+    tests: [['both(Set.of("Salem", "Erode"), Set.of("Erode", "Ooty"))', 'the example'], ['both(Set.of("a"), Set.of("b"))', 'nothing shared'], ['both(Set.of(), Set.of("b"))', 'one is empty'], { setup: 'Set<String> a = new HashSet<>(Set.of("x", "y")); both(a, Set.of("x"));', call: 'a', d: 'the first set did not change' }, { setup: 'Set<String> many = Set.of("Theni", "Salem", "Ooty", "Karur", "Erode", "Madurai");', call: 'both(many, many).toString()', d: 'the order is right too' }],
     hints: ['Copy the first set: `new TreeSet<>(a)`.', '`retainAll(b)` keeps only what is also in b.'],
     expl: 'retainAll changes the set it is called on, so it must run on a copy.'
   },

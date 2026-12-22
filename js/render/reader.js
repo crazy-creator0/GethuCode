@@ -2579,28 +2579,76 @@ function makeProgressRing(pct) {
 let QUIZ_DATA = {
   java: [
     {
-      after: 1, q: "Which symbol is used for an end-of-statement in Java?",
-      options: [";", ".", ":", ","],
-      answer: 0,
-      explanation: "Java requires a semicolon (;) at the end of every statement."
+      after: 1, q: "What does this print?\n\n```java\nString a = \"A7\";\nString b = new String(\"A7\");\nSystem.out.println(a == b);\nSystem.out.println(a.equals(b));\n```",
+      options: ["true, then true", "true, then false", "false, then true", "It does not compile"],
+      answer: 2,
+      explanation: "== asks whether it is the same object, equals asks whether it is the same text. Compare text with equals."
     },
     {
-      after: 2, q: "Which data type is used to store text?",
-      options: ["String", "int", "char", "Text"],
+      after: 1, q: "What is `(int) 9.99`?",
+      options: ["9", "10", "9.99", "It does not compile"],
       answer: 0,
-      explanation: "String is used to store text in Java."
+      explanation: "A cast to int cuts the decimals off. It does not round. For rounding use Math.round."
     },
     {
-      after: 3, q: "What does the `.getClass().getSimpleName()` method do?",
-      options: ["Returns the short name of the class", "Gets the memory address", "Returns the package name", "Fails to compile"],
-      answer: 0,
-      explanation: "It returns the simple (non-packaged) name of the underlying class of an object."
+      after: 1, q: "When does Java find the mistake in `int n = \"twelve\";`?",
+      options: ["When that line runs", "Before the program starts", "When n is printed", "Never"],
+      answer: 1,
+      explanation: "The compiler checks all types first. Nothing runs until every promise about types is kept."
     },
     {
-      after: 4, q: "Which operator is used to find the remainder of a division?",
-      options: ["%", "/", "//", "mod"],
+      after: 2, q: "What does this print?\n\n```java\nint kg = 3;\nif (kg <= 25) {\n    System.out.println(\"large\");\n} else if (kg <= 5) {\n    System.out.println(\"small\");\n}\n```",
+      options: ["small", "large and small", "nothing", "large"],
+      answer: 3,
+      explanation: "The first question that fits wins. 3 <= 25 is true, so the second question is never asked. Put the narrow case first."
+    },
+    {
+      after: 2, q: "Which part of `for (int i = 0; i < 5; i++)` runs after every lap?",
+      options: ["int i = 0", "i++", "i < 5", "All three"],
+      answer: 1,
+      explanation: "The start runs once, the question before each lap, and the step after each lap."
+    },
+    {
+      after: 2, q: "Why is `n > 0 && 100 / n > 5` safe when n is 0?",
+      options: ["Java stops at the first false", "100 / 0 is 0 in Java", "&& asks the right side first", "It is not safe"],
       answer: 0,
-      explanation: "The modulo operator (%) returns the remainder of a division operation."
+      explanation: "With && Java stops as soon as the answer is clear. n > 0 is false, so 100 / n is never worked out."
+    },
+    {
+      after: 3, q: "What happens?\n\n```java\nint[] a = {1, 2, 3};\nint[] b = a;\nb[0] = 99;\nSystem.out.println(a[0]);\n```",
+      options: ["It prints 1", "It prints 0", "It prints 99", "It crashes"],
+      answer: 2,
+      explanation: "b = a does not copy the array. Both names point to the same one. Use Arrays.copyOf for a real copy."
+    },
+    {
+      after: 3, q: "The key \"glue\" is not in the map. What does `stock.getOrDefault(\"glue\", 0)` give?",
+      options: ["null", "It crashes", "\"glue\"", "0"],
+      answer: 3,
+      explanation: "getOrDefault gives the second value when the key is missing. A plain get would give null."
+    },
+    {
+      after: 3, q: "You ask \"have I seen this name before?\" a million times. What do you use?",
+      options: ["ArrayList", "HashSet", "An array", "String"],
+      answer: 1,
+      explanation: "A HashSet finds a value in one step. A list has to look at every item."
+    },
+    {
+      after: 4, q: "What is the difference between `map` and `filter`?",
+      options: ["map changes each item, filter keeps or drops it", "map keeps or drops, filter changes", "There is no difference", "filter sorts the items"],
+      answer: 0,
+      explanation: "filter asks a yes or no question. map turns every item into something else, so the number of items stays the same."
+    },
+    {
+      after: 4, q: "What does `list.stream().filter(x -> x > 1);` print or return on its own?",
+      options: ["A new list", "The filtered items are printed", "Nothing happens without an end operation", "It changes the list"],
+      answer: 2,
+      explanation: "A stream is lazy. It starts to work only when an end operation such as toList(), count() or forEach asks for a result."
+    },
+    {
+      after: 4, q: "A search may find nothing. Which way is safe?",
+      options: ["result.get()", "result.orElse(0)", "result == null", "(int) result"],
+      answer: 1,
+      explanation: "An Optional may be empty. orElse gives your fallback, while get() crashes on an empty box."
     },
     {
       after: 5, q: "In Java, strings are immutable. What does this mean?",
@@ -3406,6 +3454,15 @@ let QUIZ_DATA = {
   ]
 };
 
+/** Question text of a quiz: ```fences become code boxes, `ticks` become inline code. */
+function quizQuestion(q) {
+  return String(q).split(/```(?:\w+)?\n([\s\S]*?)\n?```/).map(function (part, i) {
+    if (i % 2) return '<pre class="quiz-code"><code>' + escHtml(part) + '</code></pre>';
+    if (!part.trim()) return '';
+    return '<p class="quiz-question">' + escHtml(part.trim()).replace(/`([^`]+)`/g, '<code>$1</code>') + '</p>';
+  }).join('');
+}
+
 // ==================== INLINE QUIZ RENDER ====================
 // Renders a single MCQ quiz card. Correct = confetti + XP. Wrong = explanation.
 function renderInlineQuiz(lessonId, quizItem, quizIdx) {
@@ -3423,7 +3480,7 @@ function renderInlineQuiz(lessonId, quizItem, quizIdx) {
 
   quizEl.innerHTML =
     '<div class="quiz-header"><span class="quiz-badge">🧠 Knowledge Check</span></div>' +
-    '<p class="quiz-question">' + escHtml(quizItem.q) + '</p>' +
+    quizQuestion(quizItem.q) +
     '<div class="quiz-options">' + optionsHtml + '</div>' +
     '<div class="quiz-feedback" style="display:none"></div>';
 
@@ -3816,7 +3873,7 @@ function parseMarkdownBlock(md, lessonId, chapterNum) {
             '<button class="code-copy-btn" data-target="' + id + '" data-lang="' + localLang + '" title="Copy code">📋</button></div>' +
             '<div class="code-block-body"><pre><code id="' + id + '" class="lang-pylocal" contenteditable="false" spellcheck="false">' +
             syntaxHighlight(lcode, localLang) + '</code></pre></div>' +
-            '<div class="code-local-note">Read it here. This example needs a real server or package (see the imports), so copy it and run it on your computer' + (localLang === 'java' ? '.' : ' with <code>pip install</code> + <code>python</code>.') + '</div>' +
+            '<div class="code-local-note">' + (localLang === 'java' ? 'Read it here. This is a piece of a bigger program or it needs extra packages, so it runs on your computer and not on this page.' : 'Read it here. This example needs a real server or package (see the imports), so copy it and run it on your computer with <code>pip install</code> + <code>python</code>.') + '</div>' +
             '</div>');
           codeBuf = ''; codeLang = ''; inCode = false;
           i++; continue;
@@ -4379,7 +4436,7 @@ function renderChapterPage(chapter, chapters, lesson, nextLesson, goToChapter, l
     if (!isPyLesson || trackChallenges(lesson.id).length) {
       addDestination('🏋️ Start Challenges', null, lesson.id, true);
     }
-    if (isPyLesson) {
+    if (isPyLesson && lesson.id !== 'java') {
       for (const track of nextPythonTracks(STATE, lesson.id)) {
         addDestination('Next: ' + track.name.replace(/^Python: /, '') + ' →', track.id, null);
       }

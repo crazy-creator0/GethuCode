@@ -2,28 +2,28 @@
   "id": "java-kc-c2",
   "track": "java",
   "type": "mcq",
-  "title": "Knowledge Check (Chapter 2)",
+  "title": "Chapter 2 Knowledge Check — Decisions and Loops",
   "concepts": [
     "knowledge-check"
   ],
-  "prompt": "Which data type is used to store text?",
+  "prompt": "How often does this loop run? `for (int i = 0; i < 5; i += 2)`",
   "options": [
     {
-      "text": "String",
+      "text": "3 times",
       "correct": true
     },
     {
-      "text": "int",
+      "text": "5 times",
       "correct": false
     },
     {
-      "text": "char",
+      "text": "2 times",
       "correct": false
     },
     {
-      "text": "Text",
+      "text": "It never ends",
       "correct": false
     }
   ],
-  "explanation": "String is used to store text in Java."
+  "explanation": "`i` is 0, then 2, then 4. The next value is 6, and `6 < 5` is false, so the loop ends after 3 laps."
 }
