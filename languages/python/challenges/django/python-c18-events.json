@@ -1,0 +1,291 @@
+{
+  "id": "python-c18-events",
+  "track": "python-pt3",
+  "type": "code",
+  "difficulty": "hard",
+  "concepts": [
+    "idempotency",
+    "state machine",
+    "payments"
+  ],
+  "title": "Payment Events",
+  "whyMatters": "Events come twice, late and in the wrong order. The money must still be right.",
+  "prompt": "Write `settle(orders, events)`. `orders` maps an order to its price in paise. Each event is `[event_id, kind, order, amount]`. All orders start as `\"new\"`.\n\n- an event ID that was seen before changes nothing\n- an unknown order, or another amount than the price → add the event ID to the list of problems, and change nothing else\n- `\"captured\"` → a new or failed order becomes `\"paid\"`\n- `\"failed\"` → a new order becomes `\"failed\"`. A paid order stays paid\n- `\"refunded\"` → a paid order becomes `\"refunded\"`. If the order is not paid, that is a problem too\n- a refunded order never changes again\n- other kinds are ignored, also when the order or amount is strange\n\nReturn `[statuses, problems]`: a dict from order to status, and the list of event IDs.",
+  "functionSignature": "def settle(orders: dict, events: list) -> list:",
+  "starterCode": "def settle(orders: dict, events: list) -> list:\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        {
+          "o1": 24000
+        },
+        [
+          [
+            "e1",
+            "captured",
+            "o1",
+            24000
+          ],
+          [
+            "e1",
+            "captured",
+            "o1",
+            24000
+          ]
+        ]
+      ],
+      "expected": [
+        {
+          "o1": "paid"
+        },
+        []
+      ],
+      "description": "sent twice"
+    },
+    {
+      "input": [
+        {
+          "o1": 24000
+        },
+        [
+          [
+            "e2",
+            "captured",
+            "o1",
+            24000
+          ],
+          [
+            "e1",
+            "failed",
+            "o1",
+            24000
+          ]
+        ]
+      ],
+      "expected": [
+        {
+          "o1": "paid"
+        },
+        []
+      ],
+      "description": "an old failure comes late"
+    },
+    {
+      "input": [
+        {
+          "o1": 24000
+        },
+        [
+          [
+            "e1",
+            "failed",
+            "o1",
+            24000
+          ],
+          [
+            "e2",
+            "captured",
+            "o1",
+            24000
+          ]
+        ]
+      ],
+      "expected": [
+        {
+          "o1": "paid"
+        },
+        []
+      ],
+      "description": "the second try works"
+    },
+    {
+      "input": [
+        {
+          "o1": 24000
+        },
+        [
+          [
+            "e1",
+            "captured",
+            "o1",
+            100
+          ],
+          [
+            "e1",
+            "captured",
+            "o1",
+            100
+          ]
+        ]
+      ],
+      "expected": [
+        {
+          "o1": "new"
+        },
+        [
+          "e1"
+        ]
+      ],
+      "description": "wrong amount, noted once"
+    },
+    {
+      "input": [
+        {
+          "o1": 500
+        },
+        [
+          [
+            "e1",
+            "captured",
+            "o9",
+            500
+          ]
+        ]
+      ],
+      "expected": [
+        {
+          "o1": "new"
+        },
+        [
+          "e1"
+        ]
+      ],
+      "description": "unknown order"
+    },
+    {
+      "input": [
+        {
+          "o1": 500,
+          "o2": 700
+        },
+        [
+          [
+            "e1",
+            "captured",
+            "o1",
+            500
+          ],
+          [
+            "e2",
+            "refunded",
+            "o1",
+            500
+          ],
+          [
+            "e3",
+            "captured",
+            "o1",
+            500
+          ],
+          [
+            "e4",
+            "failed",
+            "o1",
+            500
+          ]
+        ]
+      ],
+      "expected": [
+        {
+          "o1": "refunded",
+          "o2": "new"
+        },
+        []
+      ],
+      "description": "refunded is the end"
+    },
+    {
+      "input": [
+        {
+          "o1": 500
+        },
+        [
+          [
+            "e1",
+            "refunded",
+            "o1",
+            500
+          ]
+        ]
+      ],
+      "expected": [
+        {
+          "o1": "new"
+        },
+        [
+          "e1"
+        ]
+      ],
+      "description": "refund without payment"
+    },
+    {
+      "input": [
+        {
+          "o1": 500
+        },
+        [
+          [
+            "e1",
+            "created",
+            "o9",
+            1
+          ],
+          [
+            "e2",
+            "failed",
+            "o1",
+            500
+          ]
+        ]
+      ],
+      "expected": [
+        {
+          "o1": "failed"
+        },
+        []
+      ],
+      "description": "other kinds are ignored"
+    },
+    {
+      "input": [
+        {
+          "o1": 500
+        },
+        [
+          [
+            "e1",
+            "captured",
+            "o1",
+            500
+          ],
+          [
+            "e2",
+            "refunded",
+            "o1",
+            500
+          ],
+          [
+            "e3",
+            "refunded",
+            "o1",
+            500
+          ]
+        ]
+      ],
+      "expected": [
+        {
+          "o1": "refunded"
+        },
+        []
+      ],
+      "description": "a second refund changes nothing"
+    }
+  ],
+  "solutionCode": "def settle(orders: dict, events: list) -> list:\n    status = {order: \"new\" for order in orders}\n    seen, problems = set(), []\n    for ident, kind, order, amount in events:\n        if ident in seen or kind not in (\"captured\", \"failed\", \"refunded\"):\n            continue\n        seen.add(ident)\n        if orders.get(order) != amount:\n            problems.append(ident)\n        elif status[order] == \"refunded\":\n            continue\n        elif kind == \"captured\":\n            status[order] = \"paid\"\n        elif kind == \"failed\":\n            if status[order] == \"new\":\n                status[order] = \"failed\"\n        elif status[order] == \"paid\":\n            status[order] = \"refunded\"\n        else:\n            problems.append(ident)\n    return [status, problems]",
+  "hints": [
+    "Keep a set of event IDs.",
+    "Check the kind first, then the order and the amount, then the status.",
+    "`orders.get(order) != amount` covers the unknown order too."
+  ],
+  "explanation": "The status only moves forward. That is why the order in which events arrive does not matter much."
+}

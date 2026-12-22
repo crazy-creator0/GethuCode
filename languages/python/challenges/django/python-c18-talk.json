@@ -1,0 +1,193 @@
+{
+  "id": "python-c18-talk",
+  "track": "python-pt3",
+  "type": "code",
+  "difficulty": "medium-hard",
+  "concepts": [
+    "ai models",
+    "tokens",
+    "lists"
+  ],
+  "title": "Fit the Talk",
+  "whyMatters": "Every chat app has to decide what the model may forget.",
+  "prompt": "A model reads only a limited number of tokens. Write `fit(messages, limit)` that returns the newest part of a talk that fits.\n\n`messages` is a list of `[role, text]`. A text costs 1 token for each 4 characters, rounded **up**, plus 3 for the message itself.\n\n- keep whole messages from the end, as many as fit in `limit` together\n- the first one you keep must be from the `\"user\"`. If it is not, drop messages from the front until it is\n- nothing fits → `[]`\n\nDo not change the list you were given.",
+  "functionSignature": "def fit(messages: list, limit: int) -> list:",
+  "starterCode": "def fit(messages: list, limit: int) -> list:\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          [
+            "user",
+            "I am Ravi."
+          ],
+          [
+            "assistant",
+            "Hello!"
+          ],
+          [
+            "user",
+            "My name?"
+          ]
+        ],
+        11
+      ],
+      "expected": [
+        [
+          "user",
+          "My name?"
+        ]
+      ],
+      "description": "the oldest is dropped, then the assistant"
+    },
+    {
+      "input": [
+        [
+          [
+            "user",
+            "I am Ravi."
+          ],
+          [
+            "assistant",
+            "Hello!"
+          ],
+          [
+            "user",
+            "My name?"
+          ]
+        ],
+        16
+      ],
+      "expected": [
+        [
+          "user",
+          "I am Ravi."
+        ],
+        [
+          "assistant",
+          "Hello!"
+        ],
+        [
+          "user",
+          "My name?"
+        ]
+      ],
+      "description": "all of it fits exactly"
+    },
+    {
+      "input": [
+        [
+          [
+            "user",
+            "I am Ravi."
+          ],
+          [
+            "assistant",
+            "Hello!"
+          ],
+          [
+            "user",
+            "My name?"
+          ]
+        ],
+        15
+      ],
+      "expected": [
+        [
+          "user",
+          "My name?"
+        ]
+      ],
+      "description": "one token too few"
+    },
+    {
+      "input": [
+        [
+          [
+            "user",
+            "A very long question about tea"
+          ]
+        ],
+        5
+      ],
+      "expected": [],
+      "description": "nothing fits"
+    },
+    {
+      "input": [
+        [],
+        100
+      ],
+      "expected": [],
+      "description": "no talk"
+    },
+    {
+      "input": [
+        [
+          [
+            "user",
+            "abcd"
+          ],
+          [
+            "user",
+            "abcde"
+          ]
+        ],
+        5
+      ],
+      "expected": [
+        [
+          "user",
+          "abcde"
+        ]
+      ],
+      "description": "exactly the last one"
+    },
+    {
+      "input": [
+        [
+          [
+            "user",
+            "abcde"
+          ]
+        ],
+        4
+      ],
+      "expected": [],
+      "description": "5 characters are 2 tokens"
+    },
+    {
+      "input": [
+        [
+          [
+            "user",
+            "a"
+          ],
+          [
+            "assistant",
+            "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          ],
+          [
+            "user",
+            "c"
+          ]
+        ],
+        12
+      ],
+      "expected": [
+        [
+          "user",
+          "c"
+        ]
+      ],
+      "description": "no jumping over a long one"
+    }
+  ],
+  "solutionCode": "def fit(messages: list, limit: int) -> list:\n    kept = []\n    for role, text in reversed(messages):\n        limit -= (len(text) + 3) // 4 + 3\n        if limit < 0:\n            break\n        kept.append([role, text])\n    kept.reverse()\n    while kept and kept[0][0] != \"user\":\n        kept.pop(0)\n    return kept",
+  "hints": [
+    "Go through the list from the end with `reversed`.",
+    "Rounding up: `(n + 3) // 4`.",
+    "Stop at the first message that does not fit. Do not jump over it."
+  ],
+  "explanation": "A talk with holes confuses the model, so you cut only from the front. Real apps also keep a short summary of the part they drop."
+}

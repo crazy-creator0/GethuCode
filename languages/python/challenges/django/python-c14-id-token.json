@@ -1,0 +1,162 @@
+{
+  "id": "python-c14-id-token",
+  "track": "python-pt3",
+  "type": "code",
+  "difficulty": "medium-hard",
+  "concepts": [
+    "openid connect",
+    "validation",
+    "security"
+  ],
+  "title": "Is This Token For Us",
+  "whyMatters": "A real token for another app must not open your app. This check has been forgotten by big companies.",
+  "prompt": "The signature of an ID token is already checked. Write `who(claims, app, nonce, now)` that checks the facts and returns the person's `sub`, or the **first** problem in this order:\n\n1. `iss` is not `https://accounts.google.com` or `accounts.google.com` → `\"issuer\"`\n2. `aud` is not our `app` → `\"audience\"`\n3. `exp` is not later than `now` → `\"expired\"`\n4. `nonce` is different from ours → `\"nonce\"`\n5. `sub` is missing or empty → `\"subject\"`\n\nAny claim can be missing. That counts as wrong, and must not crash.",
+  "functionSignature": "def who(claims: dict, app: str, nonce: str, now: int) -> str:",
+  "starterCode": "def who(claims: dict, app: str, nonce: str, now: int) -> str:\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        {
+          "iss": "https://accounts.google.com",
+          "aud": "shop",
+          "exp": 200,
+          "nonce": "n1",
+          "sub": "109"
+        },
+        "shop",
+        "n1",
+        100
+      ],
+      "expected": "109",
+      "description": "a good token"
+    },
+    {
+      "input": [
+        {
+          "iss": "accounts.google.com",
+          "aud": "shop",
+          "exp": 101,
+          "nonce": "n1",
+          "sub": "7"
+        },
+        "shop",
+        "n1",
+        100
+      ],
+      "expected": "7",
+      "description": "the short name of Google"
+    },
+    {
+      "input": [
+        {
+          "iss": "https://accounts.google.com.evil.example",
+          "aud": "shop",
+          "exp": 200,
+          "nonce": "n1",
+          "sub": "109"
+        },
+        "shop",
+        "n1",
+        100
+      ],
+      "expected": "issuer",
+      "description": "looks like Google"
+    },
+    {
+      "input": [
+        {
+          "iss": "https://accounts.google.com",
+          "aud": "game",
+          "exp": 50,
+          "nonce": "n1",
+          "sub": "109"
+        },
+        "shop",
+        "n1",
+        100
+      ],
+      "expected": "audience",
+      "description": "for another app, and old"
+    },
+    {
+      "input": [
+        {
+          "iss": "https://accounts.google.com",
+          "aud": "shop",
+          "exp": 100,
+          "nonce": "n1",
+          "sub": "109"
+        },
+        "shop",
+        "n1",
+        100
+      ],
+      "expected": "expired",
+      "description": "ends exactly now"
+    },
+    {
+      "input": [
+        {
+          "iss": "https://accounts.google.com",
+          "aud": "shop",
+          "exp": 200,
+          "nonce": "old",
+          "sub": "109"
+        },
+        "shop",
+        "n1",
+        100
+      ],
+      "expected": "nonce",
+      "description": "used before"
+    },
+    {
+      "input": [
+        {
+          "iss": "https://accounts.google.com",
+          "aud": "shop",
+          "exp": 200,
+          "nonce": "n1",
+          "email": "a@b.c"
+        },
+        "shop",
+        "n1",
+        100
+      ],
+      "expected": "subject",
+      "description": "only an email"
+    },
+    {
+      "input": [
+        {
+          "iss": "https://accounts.google.com",
+          "aud": "shop",
+          "nonce": "n1",
+          "sub": "1"
+        },
+        "shop",
+        "n1",
+        100
+      ],
+      "expected": "expired",
+      "description": "no end time"
+    },
+    {
+      "input": [
+        {},
+        "shop",
+        "n1",
+        100
+      ],
+      "expected": "issuer",
+      "description": "an empty token"
+    }
+  ],
+  "solutionCode": "def who(claims: dict, app: str, nonce: str, now: int) -> str:\n    if claims.get(\"iss\") not in (\"https://accounts.google.com\", \"accounts.google.com\"):\n        return \"issuer\"\n    if claims.get(\"aud\") != app:\n        return \"audience\"\n    if claims.get(\"exp\", 0) <= now:\n        return \"expired\"\n    if claims.get(\"nonce\") != nonce:\n        return \"nonce\"\n    return claims.get(\"sub\") or \"subject\"",
+  "hints": [
+    "Use `claims.get(...)`, so a missing claim gives `None`.",
+    "Do not use `in` or `startswith` on the text of `iss`. Compare the whole text.",
+    "Write one `if` for each rule, in the given order."
+  ],
+  "explanation": "Each rule stops one attack: a false issuer, a token made for another app, an old token, and a token that was already used."
+}

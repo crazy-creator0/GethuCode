@@ -85,7 +85,7 @@ describe('Python mastery', () => {
       'html-01': { pass: true, history: [{ ts: now, ok: true }] }
     };
     const state = { progress, langPref: 'python' };
-    expect(languageStats(state, 'python')).toMatchObject({ total: 409, passed: 2 });
+    expect(languageStats(state, 'python')).toMatchObject({ total: 418, passed: 2 });
     const stats = pythonActivity(state, now);
     expect(stats.tried).toBe(4);
     expect(stats.periods).toEqual([{ attempts: 2, passed: 1 }, { attempts: 1, passed: 0 }]);
@@ -156,7 +156,7 @@ describe('Python mastery', () => {
           old.progress[c.id] = { pass: true, attempts: 2, history: [{ ok: false }, { ok: true }] };
         }
       }
-      expect(Object.keys(old.progress)).toHaveLength(392);
+      expect(Object.keys(old.progress)).toHaveLength(401);
       localStorage.setItem(STORAGE_KEY, JSON.stringify(old));
       const loaded = loadProgress();
       expect(nextPythonTracks(loaded)).toEqual([]);
@@ -611,7 +611,7 @@ describe('React track', () => {
 describe('Python lesson examples', () => {
   it('marks server-only examples as "python local" so no Run button crashes', async () => {
     const fs = await import('fs');
-    const serverOnly = /^\s*(?:from|import)\s+(fastapi|django|rest_framework|redis|celery|grpc|websockets|jose|pydantic_settings|prometheus_client|prometheus_fastapi_instrumentator|opentelemetry|strawberry|pymongo|hypothesis|openpyxl)\b/m;
+    const serverOnly = /^\s*(?:from|import)\s+(fastapi|django|authlib|starlette|anthropic|PIL|rest_framework|redis|celery|grpc|websockets|jose|pydantic_settings|prometheus_client|prometheus_fastapi_instrumentator|opentelemetry|strawberry|pymongo|hypothesis|openpyxl)\b/m;
     for (const f of ['foundation', 'core', 'extras', 'web-apis']) {
       const md = fs.readFileSync(`languages/python/lesson/lessons/${f}.md`, 'utf8').replace(/\r/g, '');
       const runnable = [...md.matchAll(/^```python\n([\s\S]*?)^```/gm)].map(m => m[1]);

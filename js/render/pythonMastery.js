@@ -37,7 +37,7 @@ export const pythonRubrics = {
     ['async', 'Async programming', 20, /^python-c13-/],
     ['security', 'Security', 15, /^python-c14-/],
     ['deployment', 'Deployment', 10, /^python-c15-/],
-    ['integration', 'Frontend integration', 10, /^python-c16-/],
+    ['integration', 'Connecting services', 10, /^python-c1[678]-/],
     ['django', 'Django', 20, /^python-c2[1-4]-/],
     ['knowledge', 'Knowledge checks', 10, /^python-kc-/]
   ]),
