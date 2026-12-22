@@ -164,6 +164,17 @@ export function renderChallenge(track, chs, challenge) {
       showToast('No knowledge check questions available for this track');
     }
   };
+  if (VIEW.fromLesson && VIEW.fromLesson === track.id) {
+    const lab = document.createElement('button');
+    lab.type = 'button';
+    lab.className = 'btn outline back-to-lab';
+    lab.textContent = '← Back to the lab';
+    lab.onclick = function () {
+      Object.assign(VIEW, { lessonId: track.id, trackId: null, challengeId: null, chapterIdx: null, fromLesson: null });
+      renderApp();
+    };
+    crumb.prepend(lab);
+  }
   if (track.parent === 'python' && challenge.assessment) {
     const back = document.createElement('button');
     back.type = 'button';

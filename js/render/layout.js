@@ -75,7 +75,10 @@ export function renderApp(){
     const app = document.getElementById('app');
     const mainPanel = document.getElementById('mainPanel');
     const lessonContent = document.getElementById('lessonContentArea');
-    SCROLL_POSITIONS.mainPanel = mainPanel ? mainPanel.scrollTop : 0;
+    // Keep the scroll position when the same page is drawn again; a new page starts at the top.
+    const page = [VIEW.lessonId, VIEW.trackId, VIEW.challengeId, !!VIEW.showingPlayground].join('|');
+    SCROLL_POSITIONS.mainPanel = mainPanel && page === SCROLL_POSITIONS.page ? mainPanel.scrollTop : 0;
+    SCROLL_POSITIONS.page = page;
     SCROLL_POSITIONS.lessonContent = lessonContent ? lessonContent.scrollTop : 0;
 
     document.querySelectorAll('.overlay').forEach(function(el){ el.remove(); });

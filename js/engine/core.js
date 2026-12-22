@@ -82,7 +82,7 @@ export function isTrackComplete(state, trackId) {
   return chs.length > 0 && chs.every(c => isChallengePassed(state, c.id));
 }
 
-/** Every non-optional challenge passed (items with level 'mastery' are optional for unlocking). */
+/** Every non-optional challenge passed (items with level 'mastery' are optional). */
 export function isTrackCoreComplete(state, trackId) {
   const chs = trackChallenges(trackId).filter(c => c.level !== 'mastery');
   return chs.length > 0 && chs.every(c => isChallengePassed(state, c.id));
@@ -113,27 +113,25 @@ export function nextPythonTracks(state, fromId) {
     return t.id === 'python-extras' ? 3 : 2;
   };
   return TRACKS.filter(t => t.parent === 'python' && t.id !== fromId &&
-    trackChallenges(t.id).length && isUnlocked(state, t.id) && !isTrackCoreComplete(state, t.id))
+    trackChallenges(t.id).length && isReady(state, t.id) && !isTrackCoreComplete(state, t.id))
     .sort((a, b) => rank(a) - rank(b));
 }
 
-/** Returns true if the given track is unlocked in state. */
-export function isUnlocked(state, trackId) {
+/**
+ * Every track is open to everyone. This says whether the learner has finished what comes before it,
+ * so the app can recommend an order and show a "do this first" note. It never blocks anything.
+ */
+export function isReady(state, trackId) {
   if (BYPASS) return true;
   const track = TRACKS.find(t => t.id === trackId);
   if (!track) return false;
   const deps = trackDependencies(state, track);
   if (deps.length === 0) return true;
   // A track with no exercises can never be "complete", so it must not block the path:
-  // it counts as passed once the learner can reach it.
-  // Optional "mastery" projects and capstones don't gate the next track.
-  const passed = d => isTrackCoreComplete(state, d) || (trackChallenges(d).length === 0 && guard(d, () => isUnlocked(state, d)));
+  // it counts as passed once the learner is ready for it.
+  // Optional "mastery" projects and capstones are not needed for the next track.
+  const passed = d => isTrackCoreComplete(state, d) || (trackChallenges(d).length === 0 && guard(d, () => isReady(state, d)));
   return deps.every(dep => Array.isArray(dep) ? dep.some(passed) : passed(dep));
-}
-
-/** Returns true if the capstone track is unlocked (all 4 core tracks complete). */
-export function isCapstoneUnlocked(state) {
-  return isTrackComplete(state, 'security');
 }
 
 /** Return { passed, total, tracked } counts for the entire app. */
@@ -173,7 +171,7 @@ export function pythonActivity(state, now = Date.now()) {
     }
     if (rec.pass || !rec.attempts) continue;
     const track = TRACKS.find(t => t.parent === 'python' && trackChallenges(t.id).some(item => item.id === c.id))?.id || c.track;
-    if (isUnlocked(state, track)) review.push({ track, id: c.id, title: c.title, attempts: rec.attempts, time: rec.lastAttemptAt || 0 });
+    review.push({ track, id: c.id, title: c.title, attempts: rec.attempts, time: rec.lastAttemptAt || 0 });
   }
   review.sort((a, b) => b.attempts - a.attempts || b.time - a.time);
   return { tried, periods, review: review.slice(0, 3) };
@@ -201,11 +199,11 @@ export function checkTierUnlocks(state) {
   [2, 3, 4].forEach(tier => {
     if (!state.unlockedTiers[tier]) {
       const tierTracks = TRACKS.filter(t => t.tier === tier);
-      const anyUnlocked = tierTracks.some(t => isUnlocked(state, t.id));
+      const anyUnlocked = tierTracks.some(t => isReady(state, t.id));
       if (anyUnlocked) {
         state.unlockedTiers[tier] = true;
         if (!silent && typeof showToast === 'function') {
-          showToast('🎉 Tier ' + tier + ' Unlocked!');
+          showToast('🎉 You are ready for tier ' + tier + '!');
         }
       }
     }

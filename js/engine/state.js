@@ -27,6 +27,8 @@ export function defaultState(){
     unlockedTiers: { 1: true },
     lessonXp: 0,
     progress: {},
+    labs: {},               // lessonId → { labId: true } (labs marked as done, see labs.js)
+    lastLab: {},            // lessonId → labId (where to continue)
     testPhase: {},
     testAnswers: {},
     testShuffle: {},

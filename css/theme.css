@@ -91,7 +91,6 @@ h1, h2, h3, .hero-title, .chapter-title, .lesson-main-title, .challenge-title { 
 .tree-track { font-size: 14.5px; min-height: 40px; border-radius: 10px; }
 .tree-track.lesson-row { font-size: 14px; }
 .tree-track.active, .tree-track.lesson-row.active { background: var(--accent-dim); color: var(--text); font-weight: 600; }
-.tree-track.locked { opacity: .55; }
 .track-count, .section-count { font-size: 12px; }
 .ring-label, .ring-frac { font-size: 13px; }
 
@@ -281,8 +280,6 @@ h1, h2, h3, .hero-title, .chapter-title, .lesson-main-title, .challenge-title { 
 .gc-now .gc-stage-card { border: 2px solid var(--brand); }
 .gc-now .gc-tag { background: var(--accent-dim); color: var(--accent); }
 .gc-done .gc-dot { background: var(--accent-dim); border-color: var(--brand); color: var(--accent); }
-.gc-locked .gc-stage-card { background: transparent; }
-.gc-locked .gc-stage-name { color: var(--text-muted); }
 
 /* Chapter heading: pill + big title (beats older, more specific rules) */
 .chapter-header-card .chapter-number { display: inline-block; width: auto; }
@@ -368,17 +365,16 @@ h1, h2, h3, .hero-title, .chapter-title, .lesson-main-title, .challenge-title { 
 .lab-steps { position: sticky; top: 0; z-index: 5; display: flex; gap: 8px; overflow-x: auto; padding: 12px 2px; margin: 0 0 6px; background: var(--bg); scrollbar-width: thin; }
 .lab-pill { flex: none; border: 1.5px solid var(--border); background: var(--surface); color: var(--text); border-radius: 999px; padding: 8px 14px; font: 600 14px/1 var(--sans); cursor: pointer; transition: background .15s, border-color .15s, color .15s; }
 .lab-pill:hover { border-color: var(--run, #12B886); }
-.lab-pill.seen { background: #E7F7EF; border-color: #9ADBBE; color: #0B6B4A; }
-.lab-pill.seen::before { content: '✓ '; }
+.lab-pill.done { background: #E7F7EF; border-color: #9ADBBE; color: #0B6B4A; }
 .lab-pill.active { background: #0B6B4A; border-color: #0B6B4A; color: #fff; box-shadow: 0 4px 12px rgba(11,107,74,.25); }
-[data-theme="dark"] .lab-pill.seen { background: #12291F; border-color: #2B5C45; color: #8EE3BB; }
+[data-theme="dark"] .lab-pill.done { background: #12291F; border-color: #2B5C45; color: #8EE3BB; }
 .lab-count { font-size: 14px; color: var(--text-dim); margin: 0 0 18px; }
 .lab-count b { color: var(--text); }
 .lab-panel { animation: labIn .25s ease; }
 .lab-panel[hidden] { display: none !important; }
 @keyframes labIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 .lab-panel > .section-heading { margin-top: 4px; font-size: 28px; line-height: 1.25; }
-.lab-foot { display: flex; align-items: stretch; gap: 12px; margin: 34px 0 8px; padding-top: 22px; border-top: 1px dashed var(--border); }
+.lab-foot { display: flex; align-items: stretch; gap: 12px; margin: 14px 0 8px; }
 .lab-back { border: 1.5px solid var(--border); background: var(--surface); color: var(--text); border-radius: 14px; padding: 0 18px; font: 600 15px var(--sans); cursor: pointer; }
 .lab-next { flex: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; border: 0; border-radius: 14px; padding: 14px 20px; background: #0B6B4A; color: #fff; cursor: pointer; text-align: left; box-shadow: 0 6px 18px rgba(11,107,74,.25); transition: transform .12s; }
 .lab-next:hover { transform: translateY(-1px); }
@@ -689,7 +685,6 @@ details.go-deeper[open] > summary { border-bottom: 1px solid var(--border); }
 .ls-chip-lang { font-size: 14px; padding: 7px 14px; }
 .ls-soon { margin: 10px 0 0; font-size: 13.5px; color: var(--text-muted); }
 .ls-track-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 0 12px; }
-.ls-lock { font-size: 13.5px; color: var(--text-muted); }
 .ls-page .ls-lang-title { border: 0; padding: 0; margin: 0 0 4px; }
 .rm-langs { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin: 0 0 16px; }
 .rm-langs-label { font-weight: 600; color: var(--text-muted); font-size: 14px; }
@@ -697,3 +692,73 @@ details.go-deeper[open] > summary { border-bottom: 1px solid var(--border); }
 .rm-lang:hover { border-color: var(--accent); }
 .rm-lang.on { border-color: var(--accent); background: var(--accent); color: #fff; }
 .rm-note { text-align: center; font-size: 13.5px; color: var(--text-muted); margin: -6px auto 16px; max-width: 640px; }
+
+/* ---------- Lab progress ---------- */
+.lab-status { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin: 34px 0 0; padding: 14px 18px; border: 1.5px solid var(--border); border-radius: 14px; background: var(--surface); font-size: 15.5px; line-height: 1.45; }
+.lab-status .ls-text { flex: 1 1 240px; }
+.lab-status.done { border-color: var(--pass); background: var(--pass-dim); }
+.lab-mark, .lab-undo { min-height: 44px; border-radius: 12px; padding: 0 18px; font: 700 15px var(--sans); cursor: pointer; }
+.lab-mark { border: 0; background: var(--run); color: var(--brand-ink); }
+.lab-undo { border: 1.5px solid var(--border); background: transparent; color: var(--text-muted); font-weight: 600; }
+.lab-done.open { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; background: var(--surface-hover); color: var(--text); }
+[data-theme="dark"] .lab-done.open { background: var(--surface-hover); color: var(--text); }
+.lab-done.open button { min-height: 36px; border: 1.5px solid var(--border); border-radius: 999px; padding: 0 14px; background: var(--surface); color: var(--text); font: 600 14px var(--sans); cursor: pointer; }
+.toc-list a { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.sidebar-chapter .ch-title { flex: 1; min-width: 0; }
+.ch-mark { flex: none; font: 600 12px/1.4 var(--sans); color: var(--text-dim); font-variant-numeric: tabular-nums; }
+.ch-mark.done { color: var(--pass); font-weight: 800; }
+.hud-labs { font-size: 14px; font-weight: 600; color: var(--text-muted); white-space: nowrap; }
+.ready-note { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0 0 18px; padding: 12px 14px 12px 18px; border-radius: 14px; background: var(--tip-bg); color: var(--text); font-size: 15px; line-height: 1.5; text-align: left; }
+.ready-note .rn-text { flex: 1 1 300px; }
+.rn-go, .rn-close { min-height: 40px; border-radius: 10px; font: 600 14px var(--sans); cursor: pointer; }
+.rn-go { border: 1.5px solid var(--tip); background: var(--surface); color: var(--text); padding: 0 14px; }
+.rn-close { border: 0; background: transparent; color: var(--text-dim); width: 40px; }
+
+/* ---------- One page column, shared by the header and every page ----------
+   --page is the widest the content gets, --gutter the space at the screen edge.
+   Full-width bars pad with --edge, so what is inside them lines up with the page. */
+:root {
+  --page: 1180px;
+  --gutter: 24px;
+  --edge: max(var(--gutter), calc((100% - var(--page)) / 2));
+}
+@media (max-width: 760px) { :root { --gutter: 16px; } }
+@media (min-width: 1800px) { :root { --page: 1360px; --read-size: 18.5px; } }
+@media (min-width: 2400px) { :root { --page: 1560px; --read-size: 20px; } }
+
+.topbar, .lesson-hud { padding-left: var(--edge); padding-right: var(--edge); }
+/* The code editor uses the whole window, so its header does too. */
+.topbar:has(~ .main-layout .split-mode) { padding-left: 20px; padding-right: 20px; }
+.panel { padding: 28px var(--edge) 80px; }
+.panel-inner, .gc-home, .rm, .ls-page { max-width: none; }
+.gc-home, .rm, .ls-page { width: 100%; padding: 0 0 40px; }
+.lesson-hero { max-width: none; margin: 24px var(--edge) 0; }
+.lesson-context-banner { max-width: none; width: auto; margin: 16px var(--edge) 0; }
+.lesson-body { max-width: none; padding: 28px var(--edge) 80px; }
+.lesson-content-wrap { padding-left: 0; }
+.chapter-content-inner { max-width: none; }
+.chapter-page.has-animlab { border-left: 0; padding-left: 0; margin-left: 0; }
+
+@media (min-width: 1100px) {
+  /* Room for a Contents column: chapters and their progress stay in view. */
+  .lesson-body { gap: 32px; }
+  .lesson-toc-wrap, .lesson-body.toc-open .lesson-toc-wrap { display: block; width: 272px !important; padding-right: 0 !important; opacity: 1; overflow-y: auto; top: 88px; max-height: calc(100vh - 170px); }
+  .cpb-toc-btn[data-toc] { display: none; }
+}
+@media (max-width: 1099px) {
+  /* The Contents button opens the list above the chapter. */
+  .lesson-body { flex-direction: column; gap: 0; }
+  .lesson-toc-wrap { display: none; }
+  .lesson-body.toc-open .lesson-toc-wrap { display: block; scroll-margin-top: 96px; position: static; width: 100% !important; max-height: none; padding: 0 0 20px !important; }
+  .lesson-content-wrap { width: 100%; }
+}
+@media (max-width: 760px) {
+  .panel { padding-top: 16px; }
+  .lesson-hero { margin-top: 12px; }
+  .lesson-body { padding-top: 16px; }
+  .hud-lesson-name, .xp-display { display: none; }
+}
+.toc-item.toc-animlab a { color: var(--text-muted); }
+.toc-item.toc-animlab a.toc-active { color: var(--text); }
+.rm-sub { text-wrap: balance; }
+.back-to-lab { margin-right: 12px; }

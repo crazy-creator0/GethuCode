@@ -4,8 +4,8 @@ import { trapFocus, releaseFocus } from '../utils/focus.js';
 import { VIEW } from '../engine/view-state.js';
 import { STATE } from '../engine/app-context.js';
 import { saveProgress } from '../engine/state.js';
-import { pythonActivity, isChallengePassed, isTrackCoreComplete, trackStats, isCapstoneUnlocked,
-         trackChallenges, isUnlocked, getNextTracks, nextPythonTracks, trackDependencies,
+import { pythonActivity, isChallengePassed, isTrackCoreComplete, trackStats, 
+         trackChallenges, getNextTracks, nextPythonTracks,
          scheduleKnowledgeCheck, getKnowledgeCheckStats, isKnowledgeCheckComplete } from '../engine/core.js';
 import { renderCapstone } from './capstone.js';
 import { renderLesson, buildPythonPreview } from './reader.js';
@@ -15,6 +15,8 @@ import { trackMastery, masteryCardHtml, masteryConfig } from './mastery.js';
 import { openCodeLab, isCodeLabComplete } from './codelab.js';
 import { renderApp } from './layout.js';
 import { renderRoadmap, currentGoal } from './roadmap.js';
+import { readyNote } from './readyNote.js';
+import { labCounts } from '../engine/labs.js';
 
 function langMeta(id){
   return LANGUAGES.find(l => l.id === id) || LANGUAGES[0];
@@ -24,7 +26,7 @@ function langMeta(id){
 const PY_MAP_TEXT = {
   'python-foundation': 'print, loops, lists, dicts, recursion, sorting. Told as one story: Kavi\'s tea kadai.',
   'python-core': 'Files, errors, classes, testing. Code that real teams write.',
-  'python-extras': 'NumPy and Pandas: turn messy tables into answers. Opens right after Foundations.',
+  'python-extras': 'NumPy and Pandas: turn messy tables into answers. Good right after Foundations.',
   'python-web': 'Build a backend that other apps can talk to.',
   'python-polyglot': 'See the same ideas in other languages.'
 };
@@ -38,13 +40,13 @@ function renderPythonHome(){
   const rows = ids.map(function(id, i){
     const t = TRACKS.find(function(x){ return x.id === id; });
     const st = trackStats(STATE, id);
-    const open = isUnlocked(STATE, id);
     const done = isTrackCoreComplete(STATE, id);
-    const score = open ? trackMastery(trackChallenges(id), key => isChallengePassed(STATE, key), null, id) : null;
-    let state = done ? 'done' : (open ? 'open' : 'locked');
+    const score = trackMastery(trackChallenges(id), key => isChallengePassed(STATE, key), null, id);
+    const labs = labCounts(STATE, id);
+    let state = done ? 'done' : 'open';
     if (current === t) state = 'now';
     const name = t.name.replace(/^Python:\s*/, '');
-    const tag = state === 'now' ? 'You are here' : state === 'done' ? 'Practice complete' : state === 'open' ? 'Open' : 'Locked';
+    const tag = state === 'now' ? 'You are here' : state === 'done' ? 'Practice complete' : 'Open';
     const mark = state === 'done' ? '✓' : String(i + 1);
     return '<li class="gc-stage gc-' + state + '">' +
       '<span class="gc-dot" aria-hidden="true">' + mark + '</span>' +
@@ -55,9 +57,9 @@ function renderPythonHome(){
         '</div>' +
         '<div class="gc-stage-side">' +
           (score ? `<span class="gc-count">${score.mastered ? '🏆 Mastered' : 'Mastery'} · ${score.overall}%</span>` : '') +
+          (labs ? '<span class="gc-count">' + labs.done + ' of ' + labs.total + ' labs</span>' : '') +
           (st.total ? '<span class="gc-count">' + st.passed + ' of ' + st.total + ' challenges</span>' : '') +
-          (state === 'locked' ? '' :
-            '<button class="gc-btn gc-btn-ghost" data-lesson="' + id + '">Read</button>' +
+          ('<button class="gc-btn gc-btn-ghost" data-lesson="' + id + '">Read</button>' +
             (st.total ? '<button class="gc-btn gc-btn-ghost" data-track="' + id + '">Challenges</button>' : '')) +
         '</div>' +
       '</div></li>';
@@ -90,7 +92,7 @@ function renderPythonHome(){
       '</div>' +
     '</section>' +
     activity + '<section class="gc-map" aria-label="Your Python map">' +
-      '<h2 class="gc-h2">Your Python map <span>Foundations opens both Core and Data Science. Core leads to Web &amp; APIs, then Polyglot.</span></h2>' +
+      '<h2 class="gc-h2">Your Python map <span>Everything is open. The best order: Foundations, then Core or Data Science, then Web &amp; APIs.</span></h2>' +
       '<ol class="gc-stages">' + rows +
       '</ol>' +
       '<button class="gc-btn gc-btn-ghost" data-lesson="python-summarizer">Open visual reference</button>' +
@@ -207,16 +209,6 @@ function renderEmptyState(){
   return div;
 }
 
-function renderLockedState(track){
-  const lsDiv = document.createElement('div');
-  lsDiv.className = 'locked-state';
-  const name = id => TRACKS.find(t => t.id === id)?.name || id;
-  const depNames = trackDependencies(STATE, track).map(dep =>
-    Array.isArray(dep) ? dep.map(name).join(' or ') : name(dep)).join(', ');
-  lsDiv.innerHTML = '<div class="glyph">🔒</div><div>' + escHtml(track.name) + ' unlocks after you complete: ' + escHtml(depNames) + '</div>';
-  return lsDiv;
-}
-
 function renderComingSoon(track){
   const soonDiv = document.createElement('div');
   soonDiv.className = 'empty-state';
@@ -330,6 +322,9 @@ function renderTrackOverview(track, chs) {
       }, 120);
     }
   }
+
+  const note = readyNote(track.id);
+  if (note) div.appendChild(note);
 
   // ── Connectivity banner
   const banner = renderConnectivityBanner(track);
@@ -670,9 +665,7 @@ export function renderPanel(){
   if (VIEW.lessonId){
     panel.style.padding = '0';
     panel.style.overflowY = 'auto';
-    const lessonTrack = TRACKS.find(t => t.parent === 'python' && t.id === VIEW.lessonId);
-    panel.appendChild(lessonTrack && !isUnlocked(STATE, lessonTrack.id)
-      ? renderLockedState(lessonTrack) : renderLesson(VIEW.lessonId));
+    panel.appendChild(renderLesson(VIEW.lessonId));
     return panel;
   }
 
@@ -693,22 +686,12 @@ export function renderPanel(){
   }
 
   if (VIEW.trackId === '__capstone__'){
-    if (!isCapstoneUnlocked(STATE)){
-      inner.appendChild(renderLockedState({ name:'The Capstone', deps:['security'] }));
-    } else {
-      inner.appendChild(renderCapstone());
-    }
+    inner.appendChild(renderCapstone());
     panel.appendChild(inner);
     return panel;
   }
 
   const track = TRACKS.find(function(t){ return t.id === VIEW.trackId; });
-  if (!isUnlocked(STATE, track.id)){
-    inner.appendChild(renderLockedState(track));
-    panel.appendChild(inner);
-    return panel;
-  }
-
   const chs = trackChallenges(track.id);
   if (chs.length === 0){
     inner.appendChild(renderComingSoon(track));

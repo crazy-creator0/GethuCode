@@ -9,9 +9,6 @@ import { escHtml } from '../utils/dom.js';
 import { VIEW } from '../engine/view-state.js';
 import { SUMMARY_PARTS, SUMMARY_BRIDGE, findSummaryChapter, summaryIds } from '../data/lessonSummary.js';
 import { itemStats } from '../data/roadmap.js';
-import { STATE } from '../engine/app-context.js';
-import { isUnlocked } from '../engine/core.js';
-import { TRACKS } from '../data/constants.js';
 import { renderApp } from './layout.js';
 
 // Tracks whose exercise ids carry no chapter number (node, java, php, sql) show progress per track only.
@@ -70,21 +67,14 @@ function chapterCard(track, c) {
     '</div></details>';
 }
 
-function lockNames(trackId) {
-  const t = TRACKS.find(x => x.id === trackId);
-  return ((t && t.deps) || []).map(function (d) { const dt = TRACKS.find(x => x.id === d); return dt ? dt.name : d; }).join(', ');
-}
-
 function trackSection(track) {
   const ts = trackStats(track), passed = ts.passed, total = ts.total;
   const pct = total ? Math.round(100 * passed / total) : 0;
-  const locked = total > 0 && !isUnlocked(STATE, track.track);
   return '<section class="ls-track" id="' + summaryIds.track(track) + '" data-lesson="' + escHtml(track.lesson) + '">' +
     '<header class="ls-track-head"><h3 class="ls-track-title">' + escHtml(track.title) + '</h3>' +
       '<span class="ls-track-meta">' + track.chapters.length + ' chapters' + (total ? ' · ' + passed + ' / ' + total + ' exercises done' : '') + '</span></header>' +
     '<p class="ls-track-why">' + escHtml(track.why) + '</p>' +
-    (track.chapterProgress === false && total ? '<div class="ls-track-actions"><button type="button" class="ls-btn" data-ls-practice="' + escHtml(track.track) + '">🏋️ Practice (' + total + ' exercises)</button>' +
-      (locked ? '<span class="ls-lock">🔒 Reading is open. Practice unlocks after: ' + escHtml(lockNames(track.track)) + '.</span>' : '') + '</div>' : '') +
+    (track.chapterProgress === false && total ? '<div class="ls-track-actions"><button type="button" class="ls-btn" data-ls-practice="' + escHtml(track.track) + '">🏋️ Practice (' + total + ' exercises)</button></div>' : '') +
     (total ? '<div class="ls-bar" role="img" aria-label="' + pct + '% of exercises done"><span style="width:' + pct + '%"></span></div>' : '') +
     '<div class="ls-chapters">' + track.chapters.map(c => chapterCard(track, c)).join('') + '</div>' +
   '</section>';

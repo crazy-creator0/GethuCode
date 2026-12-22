@@ -3,6 +3,25 @@ import { Buffer } from 'node:buffer';
 import { readFileSync } from 'node:fs';
 import { preview } from 'vite';
 
+// Opening a lab must not finish it; its exercises or the learner do. The header lines up with the page.
+async function verifyLabs(page, firstSolved) {
+  const labs = page.locator('#lessonLabCount');
+  const before = firstSolved ? 1 : 0;
+  const pills = page.locator('.lab-pill');
+  for (const i of [2, 3, 1]) await pills.nth(i).click();
+  assert.match(await labs.innerText(), new RegExp(`^${before} of \\d+ labs$`));
+  assert.equal(await page.locator('.lab-pill.done').count(), before);
+  await page.locator('.lab-panel:not([hidden]) .lab-mark').click(); // Lab 1.1 has no exercises
+  assert.match(await labs.innerText(), new RegExp(`^${before + 1} of`));
+  const edges = await page.evaluate(() => ['.mobile-nav-toggle', '.hud-back-btn', '.lesson-hero', '.lesson-body > div:not([hidden])']
+    .map(s => [...document.querySelectorAll(s)].find(n => n.offsetWidth)).map(n => Math.round(n.getBoundingClientRect().left)));
+  assert.equal(new Set(edges).size, 1, `Header and content start at ${edges.join(', ')}px`);
+  await page.reload();
+  await page.locator('.gc-hero [data-lesson]').click();
+  await page.waitForSelector('.chapter-page');
+  assert.match(await labs.innerText(), new RegExp(`^${before + 1} of`));
+}
+
 // Serve only dist, mounted under the repository path used by GitHub Pages.
 export async function verifyRelease(browser) {
   const server = await preview({
@@ -66,6 +85,8 @@ export async function verifyRelease(browser) {
       await page.reload();
       await page.locator('.gc-hero [data-lesson]').click();
       await page.waitForSelector('.chapter-page');
+      await verifyLabs(page, width === 390);
+      await checkWidth();
       assert.deepEqual(errors, []);
       await page.close();
       console.log(`Production Python smoke test passed at ${width}px`);
