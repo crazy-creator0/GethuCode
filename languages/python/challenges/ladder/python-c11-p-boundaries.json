@@ -8,10 +8,10 @@
     "parametrization"
   ],
   "title": "Boundary Suite",
-  "whyMatters": "A teacher generates tests for inclusive integer bands.",
-  "prompt": "A teacher generates tests for inclusive integer bands.\n\nFor each [low, high] include both endpoints and the immediately outside value at each end. Return sorted unique cases.\n\nExample: boundaries([[2, 4], [7, 8]]) → [1, 2, 4, 5, 6, 7, 8, 9]",
-  "functionSignature": "def boundaries(ranges):",
-  "starterCode": "def boundaries(ranges):\n    pass",
+  "whyMatters": "Most bugs sit at the edge of a range, so good testers check both sides of it.",
+  "prompt": "A teacher generates tests for inclusive integer bands.\n\nFor each `[low, high]` test four values: `low - 1`, `low`, `high` and `high + 1`. Return all the test values sorted, without repeats.\n\nExample: `boundaries([[2, 4], [7, 8]])` → `[1, 2, 4, 5, 6, 7, 8, 9]`",
+  "functionSignature": "def boundaries(ranges: list) -> list:",
+  "starterCode": "def boundaries(ranges: list) -> list:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [
@@ -102,10 +102,11 @@
       "description": "Trap"
     }
   ],
-  "solutionCode": "def boundaries(ranges):\n    return sorted({x for a,b in ranges for x in (a-1,a,b,b+1)})",
+  "solutionCode": "def boundaries(ranges: list) -> list:\n    return sorted({x for a,b in ranges for x in (a-1,a,b,b+1)})",
   "hints": [
     "Include invalid neighbours too.",
     "Generate four values per interval."
   ],
-  "explanation": "Generate four values per interval. A set removes overlaps before sorting."
+  "explanation": "Generate four values per interval. A set removes overlaps before sorting.",
+  "level": "mastery"
 }

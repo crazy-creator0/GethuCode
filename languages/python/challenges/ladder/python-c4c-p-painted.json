@@ -8,10 +8,10 @@
     "sorting"
   ],
   "title": "Painted Fence",
-  "whyMatters": "Painters cover fence sections from start to end in metres.",
-  "prompt": "Painters cover fence sections from start to end in metres.\n\nReturn total length covered at least once by unordered [start, end] intervals with start at most end.\n\nExample: painted([[1, 4], [2, 6]]) → 5",
-  "functionSignature": "def painted(spans):",
-  "starterCode": "def painted(spans):\n    pass",
+  "whyMatters": "Merging ranges gives true busy time in calendars and call centres.",
+  "prompt": "Painters cover fence sections from start to end in metres.\n\nReturn the total length that is painted at least once. The `[start, end]` spans come in any order and may overlap. Count an overlap only once.\n\nExample: `painted([[1, 4], [2, 6]])` → `5`",
+  "functionSignature": "def painted(spans: list) -> int:",
+  "starterCode": "def painted(spans: list) -> int:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [
@@ -79,12 +79,29 @@
       ],
       "expected": 11,
       "description": "Trap"
+    },
+    {
+      "input": [
+        [
+          [
+            5,
+            6
+          ],
+          [
+            0,
+            2
+          ]
+        ]
+      ],
+      "expected": 3,
+      "description": "Gap between spans"
     }
   ],
-  "solutionCode": "def painted(spans):\n    end = None\n    length = 0\n    for a, b in sorted(spans):\n        start = a if end is None else max(a, end)\n        length += max(0, b-start)\n        end = max(start, b)\n    return length",
+  "solutionCode": "def painted(spans: list) -> int:\n    end = None\n    length = 0\n    for a, b in sorted(spans):\n        start = a if end is None else max(a, end)\n        length += max(0, b-start)\n        end = max(start, b)\n    return length",
   "hints": [
     "Work left to right.",
     "Add only the portion past the furthest painted point."
   ],
-  "explanation": "Add only the portion past the furthest painted point. Nested intervals must never move that point backwards."
+  "explanation": "Add only the portion past the furthest painted point. Nested intervals must never move that point backwards.",
+  "level": "mastery"
 }

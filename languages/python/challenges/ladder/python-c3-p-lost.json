@@ -8,10 +8,10 @@
     "updates"
   ],
   "title": "Lost and Found",
-  "whyMatters": "The office records found items and later claims.",
-  "prompt": "The office records found items and later claims.\n\nEach [item, owner] with a text owner stores or updates that item. None removes it if present. Return final records.\n\nExample: lost([['bag', 'A'], ['hat', 'B'], ['bag', None]]) → {'hat': 'B'}",
-  "functionSignature": "def lost(events):",
-  "starterCode": "def lost(events):\n    pass",
+  "whyMatters": "Apps replay add, update and remove events to work out the current state.",
+  "prompt": "The office records found items and later claims.\n\nEach `[item, owner]` with a text owner stores or updates that item. `None` removes it if present. Return final records.\n\nExample: `lost([['bag', 'A'], ['hat', 'B'], ['bag', None]])` → `{'hat': 'B'}`",
+  "functionSignature": "def lost(events: list) -> dict:",
+  "starterCode": "def lost(events: list) -> dict:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [
@@ -87,10 +87,11 @@
       "description": "Trap"
     }
   ],
-  "solutionCode": "def lost(events):\n    items = {}\n    for key, owner in events:\n        if owner is None:\n            items.pop(key, None)\n        else:\n            items[key] = owner\n    return items",
+  "solutionCode": "def lost(events: list) -> dict:\n    items = {}\n    for key, owner in events:\n        if owner is None:\n            items.pop(key, None)\n        else:\n            items[key] = owner\n    return items",
   "hints": [
     "Check for None specifically.",
     "Use pop with a default."
   ],
-  "explanation": "Use pop with a default. Removing a missing item then causes no error."
+  "explanation": "Use pop with a default. Removing a missing item then causes no error.",
+  "level": "mastery"
 }

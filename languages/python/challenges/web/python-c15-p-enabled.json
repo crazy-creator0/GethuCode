@@ -8,10 +8,10 @@
     "parsing"
   ],
   "title": "Feature Switch",
-  "whyMatters": "A deployment reads an optional text flag.",
-  "prompt": "A deployment reads an optional text flag.\n\nRepair the starter. Return True only for yes, true or 1 ignoring case and surrounding whitespace. None means disabled.\n\nExample: enabled(' YES ') → True",
-  "functionSignature": "def enabled(value):",
-  "starterCode": "def enabled(value):\n    return (value or '').lower() in ('yes','true','1')",
+  "whyMatters": "Settings arrive as text, and the text \"false\" must not switch a feature on.",
+  "prompt": "A deployment reads an optional text flag.\n\nThe starter code has a bug. Fix it.\n\nReturn `True` only for `yes`, `true` or `1`, ignoring case and surrounding whitespace. `None` means disabled.\n\nExample: `enabled(' YES ')` → `True`",
+  "functionSignature": "def enabled(value: str | None) -> bool:",
+  "starterCode": "def enabled(value: str | None) -> bool:\n    return (value or '').lower() in ('yes','true','1')",
   "testCases": [
     {
       "input": [
@@ -49,10 +49,11 @@
       "description": "Trap"
     }
   ],
-  "solutionCode": "def enabled(value):\n    return (value or '').strip().lower() in ('yes','true','1')",
+  "solutionCode": "def enabled(value: str | None) -> bool:\n    return (value or '').strip().lower() in ('yes','true','1')",
   "hints": [
     "Normalize before matching.",
     "Default missing text to the empty string."
   ],
-  "explanation": "Default missing text to the empty string. Compare whole values to avoid accepting partial matches."
+  "explanation": "Default missing text to the empty string. Compare whole values to avoid accepting partial matches.",
+  "level": "mastery"
 }

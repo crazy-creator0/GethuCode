@@ -8,10 +8,10 @@
     "bounds"
   ],
   "title": "Fare Band Count",
-  "whyMatters": "A bus depot checks its ascending fare list.",
-  "prompt": "A bus depot checks its ascending fare list.\n\nCount prices between lo and hi inclusive using binary search. Reversed limits give zero.\n\nExample: band([1, 2, 4, 6], 2, 5) → 2",
-  "functionSignature": "def band(prices, lo, hi):",
-  "starterCode": "def band(prices, lo, hi):\n    pass",
+  "whyMatters": "Price filters on big sorted lists stay fast with binary search.",
+  "prompt": "A bus depot checks its ascending fare list.\n\nCount prices between lo and hi inclusive using binary search. Reversed limits give zero.\n\nExample: `band([1, 2, 4, 6], 2, 5)` → `2`",
+  "functionSignature": "def band(prices: list, lo: int, hi: int) -> int:",
+  "starterCode": "def band(prices: list, lo: int, hi: int) -> int:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [
@@ -73,10 +73,11 @@
       "description": "Trap"
     }
   ],
-  "solutionCode": "def band(prices, lo, hi):\n    from bisect import bisect_left, bisect_right\n    return max(0, bisect_right(prices, hi) - bisect_left(prices, lo))",
+  "solutionCode": "def band(prices: list, lo: int, hi: int) -> int:\n    from bisect import bisect_left, bisect_right\n    return max(0, bisect_right(prices, hi) - bisect_left(prices, lo))",
   "hints": [
     "Find the first accepted and first excluded positions.",
     "Use the right edge for the upper limit."
   ],
-  "explanation": "Use the right edge for the upper limit. Clamp negative differences for reversed limits."
+  "explanation": "Use the right edge for the upper limit. Clamp negative differences for reversed limits.",
+  "level": "mastery"
 }

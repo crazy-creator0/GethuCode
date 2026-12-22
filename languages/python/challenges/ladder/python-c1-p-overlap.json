@@ -8,10 +8,10 @@
     "min and max"
   ],
   "title": "Overlap Meter",
-  "whyMatters": "Two classrooms share a projector during overlapping bookings.",
-  "prompt": "Two classrooms share a projector during overlapping bookings.\n\nBookings run from a to b and c to d in minutes, with end at or after start. Return shared minutes, never negative.\n\nExample: overlap(2, 8, 5, 10) → 3",
-  "functionSignature": "def overlap(a, b, c, d):",
-  "starterCode": "def overlap(a, b, c, d):\n    pass",
+  "whyMatters": "Calendars use this one formula to find clashing meetings and bookings.",
+  "prompt": "Two classrooms share a projector during overlapping bookings.\n\nOne booking runs from minute `a` to minute `b`, the other from `c` to `d`. An end is never before its start. Return how many minutes they share, or 0 if they do not overlap.\n\nExample: `overlap(2, 8, 5, 10)` → `3`",
+  "functionSignature": "def overlap(a: int, b: int, c: int, d: int) -> int:",
+  "starterCode": "def overlap(a: int, b: int, c: int, d: int) -> int:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [
@@ -64,10 +64,11 @@
       "description": "Trap"
     }
   ],
-  "solutionCode": "def overlap(a, b, c, d):\n    return max(0, min(b, d) - max(a, c))",
+  "solutionCode": "def overlap(a: int, b: int, c: int, d: int) -> int:\n    return max(0, min(b, d) - max(a, c))",
   "hints": [
     "Find the later start.",
     "Subtract the later start from the earlier end."
   ],
-  "explanation": "Subtract the later start from the earlier end. Clamping at zero handles separated intervals."
+  "explanation": "Subtract the later start from the earlier end. Clamping at zero handles separated intervals.",
+  "level": "mastery"
 }

@@ -8,10 +8,10 @@
     "formatting"
   ],
   "title": "Bell Display",
-  "whyMatters": "The school bell uses a repeating 24-hour clock.",
-  "prompt": "The school bell uses a repeating 24-hour clock.\n\nReturn signed minutes from midnight as HH:MM, wrapping across days.\n\nExample: bell(95) → '01:35'",
-  "functionSignature": "def bell(minutes):",
-  "starterCode": "def bell(minutes):\n    pass",
+  "whyMatters": "Every timer, bus board and video player turns plain minutes into a clock.",
+  "prompt": "The school bell uses a repeating 24-hour clock.\n\nReturn signed minutes from midnight as `HH:MM`, wrapping across days.\n\nExample: `bell(95)` → `'01:35'`",
+  "functionSignature": "def bell(minutes: int) -> str:",
+  "starterCode": "def bell(minutes: int) -> str:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [
@@ -47,12 +47,20 @@
       ],
       "expected": "23:59",
       "description": "Trap"
+    },
+    {
+      "input": [
+        719
+      ],
+      "expected": "11:59",
+      "description": "Last minute before noon"
     }
   ],
-  "solutionCode": "def bell(minutes):\n    return f\"{minutes // 60 % 24:02d}:{minutes % 60:02d}\"",
+  "solutionCode": "def bell(minutes: int) -> str:\n    return f\"{minutes // 60 % 24:02d}:{minutes % 60:02d}\"",
   "hints": [
     "Wrap hours and minutes separately.",
     "Use floor division for whole hours."
   ],
-  "explanation": "Use floor division for whole hours. Positive moduli keep both fields in range even before midnight."
+  "explanation": "Use floor division for whole hours. Positive moduli keep both fields in range even before midnight.",
+  "level": "mastery"
 }

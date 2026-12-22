@@ -8,10 +8,10 @@
     "precedence"
   ],
   "title": "Team File Access",
-  "whyMatters": "A school drive protects archived and private documents.",
-  "prompt": "A school drive protects archived and private documents.\n\nActor is [name, team, role] or None. Files are [id, owner, team, archived]. Guests see nothing. Owners see their own files including archives. Editors also see unarchived files on their own team. Return visible IDs in order.\n\nExample: access(['a', 'red', 'editor'], [[1, 'b', 'red', False], [2, 'a', 'blue', True]]) → [1, 2]",
-  "functionSignature": "def access(actor, files):",
-  "starterCode": "def access(actor, files):\n    pass",
+  "whyMatters": "Broken access control is one of the most common security holes on the web.",
+  "prompt": "A school drive protects archived and private documents.\n\nActor is `[name, team, role]` or `None`. Files are `[id, owner, team, archived]`. Guests see nothing. Owners see their own files including archives. Editors also see unarchived files on their own team. Return visible IDs in order.\n\nExample: `access(['a', 'red', 'editor'], [[1, 'b', 'red', False], [2, 'a', 'blue', True]])` → `[1, 2]`",
+  "functionSignature": "def access(actor: list | None, files: list) -> list:",
+  "starterCode": "def access(actor: list | None, files: list) -> list:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [
@@ -117,12 +117,40 @@
         3
       ],
       "description": "Trap"
+    },
+    {
+      "input": [
+        [
+          "a",
+          "red",
+          "reader"
+        ],
+        [
+          [
+            1,
+            "b",
+            "red",
+            false
+          ],
+          [
+            2,
+            "a",
+            "red",
+            true
+          ]
+        ]
+      ],
+      "expected": [
+        2
+      ],
+      "description": "Reader sees no team files"
     }
   ],
-  "solutionCode": "def access(actor, files):\n    if actor is None:\n        return []\n    name,team,role = actor\n    return [fid for fid,owner,group,archived in files if owner == name or (role == 'editor' and team == group and not archived)]",
+  "solutionCode": "def access(actor: list | None, files: list) -> list:\n    if actor is None:\n        return []\n    name,team,role = actor\n    return [fid for fid,owner,group,archived in files if owner == name or (role == 'editor' and team == group and not archived)]",
   "hints": [
     "Separate ownership from editorial rights.",
     "Return early for guests."
   ],
-  "explanation": "Return early for guests. Apply team and archive restrictions together only to the editor path."
+  "explanation": "Return early for guests. Apply team and archive restrictions together only to the editor path.",
+  "level": "mastery"
 }

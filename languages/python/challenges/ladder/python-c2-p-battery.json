@@ -8,10 +8,10 @@
     "clamping"
   ],
   "title": "Battery Walk",
-  "whyMatters": "A solar lamp starts empty and stores at most ten units.",
-  "prompt": "A solar lamp starts empty and stores at most ten units.\n\nApply signed changes in order, keeping charge between zero and ten after every change. Return final charge.\n\nExample: battery([5, -2]) → 3",
-  "functionSignature": "def battery(changes):",
-  "starterCode": "def battery(changes):\n    pass",
+  "whyMatters": "Game health, stock and volume controls all need a value that stays inside its limits.",
+  "prompt": "A solar lamp starts empty and stores at most ten units.\n\nAdd each change in order (a negative change uses power). After every change keep the charge between 0 and 10. Return the final charge.\n\nExample: `battery([5, -2])` → `3`",
+  "functionSignature": "def battery(changes: list) -> int:",
+  "starterCode": "def battery(changes: list) -> int:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [
@@ -58,12 +58,23 @@
       ],
       "expected": 3,
       "description": "Trap"
+    },
+    {
+      "input": [
+        [
+          12,
+          -1
+        ]
+      ],
+      "expected": 9,
+      "description": "Overflow by a little"
     }
   ],
-  "solutionCode": "def battery(changes):\n    charge = 0\n    for change in changes:\n        charge = min(10, max(0, charge + change))\n    return charge",
+  "solutionCode": "def battery(changes: list) -> int:\n    charge = 0\n    for change in changes:\n        charge = min(10, max(0, charge + change))\n    return charge",
   "hints": [
     "Overflow is lost immediately.",
     "Clamp inside the loop."
   ],
-  "explanation": "Clamp inside the loop. A later withdrawal cannot recover discarded energy."
+  "explanation": "Clamp inside the loop. A later withdrawal cannot recover discarded energy.",
+  "level": "mastery"
 }

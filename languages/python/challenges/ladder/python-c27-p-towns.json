@@ -8,10 +8,10 @@
     "missing data"
   ],
   "title": "Blank Towns",
-  "whyMatters": "A registration desk normalizes town names.",
-  "prompt": "A registration desk normalizes town names.\n\nThe starter only fills null values. Extend it. Use pandas to trim text, replacing null or blank entries with Unknown. Return a list.\n\nExample: towns([' Chennai ', None]) → ['Chennai', 'Unknown']",
-  "functionSignature": "def towns(values):",
-  "starterCode": "def towns(values):\n    import pandas as pd\n    return pd.Series(values,dtype='string').fillna('Unknown').tolist()",
+  "whyMatters": "Forms hold spaces, blanks and nulls, and all of them mean the value is missing.",
+  "prompt": "A registration desk normalizes town names.\n\nThe starter code solves a simpler task: it only fills null values. Change it to follow the new rule.\n\nUse pandas to trim text, replacing null or blank entries with Unknown. Return a list.\n\nExample: `towns([' Chennai ', None])` → `['Chennai', 'Unknown']`",
+  "functionSignature": "def towns(values: list) -> list:",
+  "starterCode": "def towns(values: list) -> list:\n    import pandas as pd\n    return pd.Series(values,dtype='string').fillna('Unknown').tolist()",
   "testCases": [
     {
       "input": [
@@ -71,10 +71,11 @@
       "description": "Trap"
     }
   ],
-  "solutionCode": "def towns(values):\n    import pandas as pd\n    return pd.Series(values,dtype='string').str.strip().replace('', 'Unknown').fillna('Unknown').tolist()",
+  "solutionCode": "def towns(values: list) -> list:\n    import pandas as pd\n    return pd.Series(values,dtype='string').str.strip().replace('', 'Unknown').fillna('Unknown').tolist()",
   "hints": [
     "Blank text and missing values differ.",
     "Strip whitespace before checking for empty strings."
   ],
-  "explanation": "Strip whitespace before checking for empty strings. Fill missing entries separately."
+  "explanation": "Strip whitespace before checking for empty strings. Fill missing entries separately.",
+  "level": "mastery"
 }

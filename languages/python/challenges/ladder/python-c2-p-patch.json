@@ -8,10 +8,10 @@
     "while"
   ],
   "title": "Awning Repairs",
-  "whyMatters": "Each awning patch covers three consecutive positions starting at a leak.",
-  "prompt": "Each awning patch covers three consecutive positions starting at a leak.\n\nReturn the fewest patches to cover all X marks in a string of dots and Xs. Patches may hang past the right edge.\n\nExample: patch('.XX.X') → 2",
-  "functionSignature": "def patch(roof):",
-  "starterCode": "def patch(roof):\n    pass",
+  "whyMatters": "Greedy covering is used to place cameras, Wi-Fi points and repair crews cheaply.",
+  "prompt": "Each awning patch covers three consecutive positions starting at a leak.\n\nReturn the fewest patches to cover all X marks in a string of dots and Xs. Patches may hang past the right edge.\n\nExample: `patch('.XX.X')` → `2`",
+  "functionSignature": "def patch(roof: str) -> int:",
+  "starterCode": "def patch(roof: str) -> int:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [
@@ -49,10 +49,11 @@
       "description": "Trap"
     }
   ],
-  "solutionCode": "def patch(roof):\n    i = count = 0\n    while i < len(roof):\n        if roof[i] == 'X':\n            count += 1\n            i += 3\n        else:\n            i += 1\n    return count",
+  "solutionCode": "def patch(roof: str) -> int:\n    i = count = 0\n    while i < len(roof):\n        if roof[i] == 'X':\n            count += 1\n            i += 3\n        else:\n            i += 1\n    return count",
   "hints": [
     "Start at the leftmost uncovered leak.",
     "Skip three positions after each patch."
   ],
-  "explanation": "Skip three positions after each patch. Starting any earlier cannot cover more future leaks."
+  "explanation": "Skip three positions after each patch. Starting any earlier cannot cover more future leaks.",
+  "level": "mastery"
 }

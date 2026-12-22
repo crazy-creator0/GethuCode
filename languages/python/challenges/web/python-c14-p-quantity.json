@@ -8,10 +8,10 @@
     "types"
   ],
   "title": "Strict Quantity",
-  "whyMatters": "An order endpoint accepts whole quantities only.",
-  "prompt": "An order endpoint accepts whole quantities only.\n\nRepair the starter. Return True only for actual integers from 1 through 50, excluding booleans and text.\n\nExample: quantity(12) → True",
-  "functionSignature": "def quantity(value):",
-  "starterCode": "def quantity(value):\n    return isinstance(value, int) and 1 <= value <= 50",
+  "whyMatters": "A server must check types itself because anyone can send any JSON.",
+  "prompt": "An order endpoint accepts whole quantities only.\n\nThe starter code has a bug. Fix it.\n\nReturn `True` only for actual integers from 1 through 50, excluding booleans and text.\n\nExample: `quantity(12)` → `True`",
+  "functionSignature": "def quantity(value) -> bool:",
+  "starterCode": "def quantity(value) -> bool:\n    return isinstance(value, int) and 1 <= value <= 50",
   "testCases": [
     {
       "input": [
@@ -47,12 +47,34 @@
       ],
       "expected": false,
       "description": "Trap"
+    },
+    {
+      "input": [
+        0
+      ],
+      "expected": false,
+      "description": "Just below the range"
+    },
+    {
+      "input": [
+        51
+      ],
+      "expected": false,
+      "description": "Just above the range"
+    },
+    {
+      "input": [
+        "12"
+      ],
+      "expected": false,
+      "description": "Number as text"
     }
   ],
-  "solutionCode": "def quantity(value):\n    return type(value) is int and 1 <= value <= 50",
+  "solutionCode": "def quantity(value) -> bool:\n    return type(value) is int and 1 <= value <= 50",
   "hints": [
     "Boolean values can look like integers.",
     "Check the exact type before the numeric range."
   ],
-  "explanation": "Check the exact type before the numeric range. This also prevents coercing text."
+  "explanation": "Check the exact type before the numeric range. This also prevents coercing text.",
+  "level": "mastery"
 }

@@ -8,10 +8,10 @@
     "sets"
   ],
   "title": "Flaky Reports",
-  "whyMatters": "The school runs named tests multiple times.",
-  "prompt": "The school runs named tests multiple times.\n\nGiven [name, passed boolean] rows return sorted names with both pass and failure outcomes.\n\nExample: flaky([['a', True], ['a', False]]) → ['a']",
-  "functionSignature": "def flaky(rows):",
-  "starterCode": "def flaky(rows):\n    pass",
+  "whyMatters": "A test that sometimes fails makes a team stop trusting all of its tests.",
+  "prompt": "The school runs named tests multiple times.\n\nGiven `[name, passed boolean]` rows return sorted names with both pass and failure outcomes.\n\nExample: `flaky([['a', True], ['a', False]])` → `['a']`",
+  "functionSignature": "def flaky(rows: list) -> list:",
+  "starterCode": "def flaky(rows: list) -> list:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [
@@ -94,10 +94,11 @@
       "description": "Trap"
     }
   ],
-  "solutionCode": "def flaky(rows):\n    seen = {}\n    for key, passed in rows:\n        seen.setdefault(key,set()).add(passed)\n    return sorted(k for k,v in seen.items() if len(v)==2)",
+  "solutionCode": "def flaky(rows: list) -> list:\n    seen = {}\n    for key, passed in rows:\n        seen.setdefault(key,set()).add(passed)\n    return sorted(k for k,v in seen.items() if len(v)==2)",
   "hints": [
     "Collect unique outcomes.",
     "A set distinguishes repeated results from changes."
   ],
-  "explanation": "A set distinguishes repeated results from changes. Two distinct booleans prove inconsistency."
+  "explanation": "A set distinguishes repeated results from changes. Two distinct booleans prove inconsistency.",
+  "level": "mastery"
 }

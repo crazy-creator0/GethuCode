@@ -8,10 +8,10 @@
     "properties"
   ],
   "title": "Bus Plate",
-  "whyMatters": "A fleet board needs consistent registration labels.",
-  "prompt": "A fleet board needs consistent registration labels.\n\nUse a property to return each label stripped and uppercase, retaining order.\n\nExample: plates([' ab ', 'c']) → ['AB', 'C']",
-  "functionSignature": "def plates(names):",
-  "starterCode": "def plates(names):\n    pass",
+  "whyMatters": "A property gives clean values while the original input stays available.",
+  "prompt": "A fleet board needs consistent registration labels.\n\nUse a property to return each label stripped and uppercase, retaining order.\n\nExample: `plates([' ab ', 'c'])` → `['AB', 'C']`",
+  "functionSignature": "def plates(names: list) -> list:",
+  "starterCode": "def plates(names: list) -> list:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [
@@ -69,10 +69,11 @@
       "description": "Trap"
     }
   ],
-  "solutionCode": "def plates(names):\n    class Plate:\n        def __init__(self, raw):\n            self.raw = raw\n        @property\n        def label(self):\n            return self.raw.strip().upper()\n    return [Plate(n).label for n in names]",
+  "solutionCode": "def plates(names: list) -> list:\n    class Plate:\n        def __init__(self, raw):\n            self.raw = raw\n        @property\n        def label(self):\n            return self.raw.strip().upper()\n    return [Plate(n).label for n in names]",
   "hints": [
     "Keep original text on each object.",
     "Compute the label on property access."
   ],
-  "explanation": "Compute the label on property access. Strip affects only outer whitespace."
+  "explanation": "Compute the label on property access. Strip affects only outer whitespace.",
+  "level": "mastery"
 }

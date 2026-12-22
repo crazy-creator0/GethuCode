@@ -8,10 +8,10 @@
     "map"
   ],
   "title": "Parcel Surcharge",
-  "whyMatters": "A courier applies the same fee to each parcel.",
-  "prompt": "A courier applies the same fee to each parcel.\n\nUse a local function capturing fee to return each price plus fee in order.\n\nExample: surcharge([3, 5], 2) → [5, 7]",
-  "functionSignature": "def surcharge(prices, fee):",
-  "starterCode": "def surcharge(prices, fee):\n    pass",
+  "whyMatters": "A small function that remembers a setting avoids passing it around everywhere.",
+  "prompt": "A courier applies the same fee to each parcel.\n\nWrite an inner function that remembers `fee`. Use it to return each price plus the fee, in order.\n\nExample: `surcharge([3, 5], 2)` → `[5, 7]`",
+  "functionSignature": "def surcharge(prices: list, fee: int) -> list:",
+  "starterCode": "def surcharge(prices: list, fee: int) -> list:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [
@@ -74,10 +74,11 @@
       "description": "Trap"
     }
   ],
-  "solutionCode": "def surcharge(prices, fee):\n    def add(price):\n        return price + fee\n    return list(map(add, prices))",
+  "solutionCode": "def surcharge(prices: list, fee: int) -> list:\n    def add(price):\n        return price + fee\n    return list(map(add, prices))",
   "hints": [
     "Capture the fixed charge.",
     "Define the helper inside the outer function."
   ],
-  "explanation": "Define the helper inside the outer function. Map calls it separately for each price."
+  "explanation": "Define the helper inside the outer function. Map calls it separately for each price.",
+  "level": "mastery"
 }

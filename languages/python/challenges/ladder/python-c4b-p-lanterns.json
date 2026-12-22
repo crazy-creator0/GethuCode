@@ -8,10 +8,10 @@
     "recursion"
   ],
   "title": "Balanced Lanterns",
-  "whyMatters": "A parade opens and closes lantern pairs.",
-  "prompt": "A parade opens and closes lantern pairs.\n\nList all strings of n plus signs and n minus signs where no prefix has more minuses than pluses. Try plus first. Zero pairs gives one empty string.\n\nExample: lanterns(2) → ['++--', '+-+-']",
-  "functionSignature": "def lanterns(n):",
-  "starterCode": "def lanterns(n):\n    pass",
+  "whyMatters": "Building only valid answers is how puzzle solvers avoid wasted work.",
+  "prompt": "A parade opens and closes lantern pairs.\n\n`+` opens a pair and `-` closes one. List every string with `n` of each where no lantern closes before it opens. Try `+` before `-` at each step, which gives the order. For `n` = 0 return one empty string.\n\nExample: `lanterns(2)` → `['++--', '+-+-']`",
+  "functionSignature": "def lanterns(n: int) -> list:",
+  "starterCode": "def lanterns(n: int) -> list:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [
@@ -77,10 +77,11 @@
       "description": "Trap"
     }
   ],
-  "solutionCode": "def lanterns(n):\n    out = []\n    def visit(text, plus, minus):\n        if minus == n:\n            out.append(text)\n        if plus < n:\n            visit(text + '+', plus+1, minus)\n        if minus < plus:\n            visit(text + '-', plus, minus+1)\n    visit('', 0, 0)\n    return out",
+  "solutionCode": "def lanterns(n: int) -> list:\n    out = []\n    def visit(text, plus, minus):\n        if minus == n:\n            out.append(text)\n        if plus < n:\n            visit(text + '+', plus+1, minus)\n        if minus < plus:\n            visit(text + '-', plus, minus+1)\n    visit('', 0, 0)\n    return out",
   "hints": [
     "Reject illegal prefixes immediately.",
     "Only close when an open pair exists."
   ],
-  "explanation": "Only close when an open pair exists. Exploring plus first determines the output order."
+  "explanation": "Only close when an open pair exists. Exploring plus first determines the output order.",
+  "level": "mastery"
 }

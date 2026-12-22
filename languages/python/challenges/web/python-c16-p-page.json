@@ -8,10 +8,10 @@
     "JSON"
   ],
   "title": "Page Envelope",
-  "whyMatters": "A list endpoint returns a slice and a continuation offset.",
-  "prompt": "A list endpoint returns a slice and a continuation offset.\n\nThe starter returns only page contents. Extend it. For nonnegative start and positive size return a dictionary with items set to the requested slice and next set to start plus size only if more items remain, else None.\n\nExample: page([1, 2, 3], 0, 2) → {'items': [1, 2], 'next': 2}",
-  "functionSignature": "def page(items, start, size):",
-  "starterCode": "def page(items, start, size):\n    return {'items':items[start:start+size]}",
+  "whyMatters": "Long lists are sent page by page, and the client must know when to stop.",
+  "prompt": "A list endpoint returns a slice and a continuation offset.\n\nThe starter code solves a simpler task: it returns only page contents. Change it to follow the new rule.\n\nFor nonnegative start and positive size return a dictionary. `items` is the page that begins at `start`. `next` is `start + size` if more items remain, else `None`.\n\nExample: `page([1, 2, 3], 0, 2)` → `{'items': [1, 2], 'next': 2}`",
+  "functionSignature": "def page(items: list, start: int, size: int) -> dict:",
+  "starterCode": "def page(items: list, start: int, size: int) -> dict:\n    return {'items':items[start:start+size]}",
   "testCases": [
     {
       "input": [
@@ -94,10 +94,11 @@
       "description": "Trap"
     }
   ],
-  "solutionCode": "def page(items, start, size):\n    end = start+size\n    return {'items':items[start:end], 'next':end if end < len(items) else None}",
+  "solutionCode": "def page(items: list, start: int, size: int) -> dict:\n    end = start+size\n    return {'items':items[start:end], 'next':end if end < len(items) else None}",
   "hints": [
     "Check for an item past the page.",
     "The slice end is exclusive."
   ],
-  "explanation": "The slice end is exclusive. An end equal to the length means there is no next page."
+  "explanation": "The slice end is exclusive. An end equal to the length means there is no next page.",
+  "level": "mastery"
 }

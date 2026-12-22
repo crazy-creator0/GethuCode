@@ -8,10 +8,10 @@
     "rounding"
   ],
   "title": "Fold the Banner",
-  "whyMatters": "A banner folds in half until it fits a one-unit box.",
-  "prompt": "A banner folds in half until it fits a one-unit box.\n\nThe starter rounds down at each fold. Extend it. Return folds needed for a nonnegative integer length. Round up after every fold.\n\nExample: fold(7) → 3",
-  "functionSignature": "def fold(length):",
-  "starterCode": "def fold(length):\n    steps = 0\n    while length > 1:\n        length //= 2\n        steps += 1\n    return steps",
+  "whyMatters": "Halving until done is the idea behind binary search and image resizing.",
+  "prompt": "A banner folds in half until it fits a one-unit box.\n\nThe starter code solves a simpler task: it rounds down at each fold. Change it to follow the new rule.\n\nReturn how many folds bring `length` down to 1 or less. Each fold halves the length and rounds up, so 7 becomes 4.\n\nExample: `fold(7)` → `3`",
+  "functionSignature": "def fold(length: int) -> int:",
+  "starterCode": "def fold(length: int) -> int:\n    steps = 0\n    while length > 1:\n        length //= 2\n        steps += 1\n    return steps",
   "testCases": [
     {
       "input": [
@@ -49,10 +49,11 @@
       "description": "Trap"
     }
   ],
-  "solutionCode": "def fold(length):\n    steps = 0\n    while length > 1:\n        length = (length + 1) // 2\n        steps += 1\n    return steps",
+  "solutionCode": "def fold(length: int) -> int:\n    steps = 0\n    while length > 1:\n        length = (length + 1) // 2\n        steps += 1\n    return steps",
   "hints": [
     "An odd flap adds one unit before halving.",
     "Stop once length is at most one."
   ],
-  "explanation": "Stop once length is at most one. Adding one before floor division rounds up."
+  "explanation": "Stop once length is at most one. Adding one before floor division rounds up.",
+  "level": "mastery"
 }

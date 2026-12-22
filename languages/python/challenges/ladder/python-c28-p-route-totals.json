@@ -8,10 +8,10 @@
     "groupby"
   ],
   "title": "Bus Route Totals",
-  "whyMatters": "The depot totals [route, riders] entries.",
-  "prompt": "The depot totals [route, riders] entries.\n\nRepair the starter. Use pandas to return [route, total] rows in first-seen route order.\n\nExample: route_totals([['b', 2], ['a', 4], ['b', 1]]) → [['b', 3], ['a', 4]]",
-  "functionSignature": "def route_totals(rows):",
-  "starterCode": "def route_totals(rows):\n    import pandas as pd\n    df = pd.DataFrame(rows,columns=['route','riders'])\n    return df.groupby('route',sort=True,as_index=False).sum().values.tolist()",
+  "whyMatters": "Group and sum is the most used operation in data analysis.",
+  "prompt": "The depot totals [route, riders] entries.\n\nThe starter code has a bug. Fix it.\n\nUse pandas to return `[route, total]` rows in first-seen route order.\n\nExample: `route_totals([['b', 2], ['a', 4], ['b', 1]])` → `[['b', 3], ['a', 4]]`",
+  "functionSignature": "def route_totals(rows: list) -> list:",
+  "starterCode": "def route_totals(rows: list) -> list:\n    import pandas as pd\n    df = pd.DataFrame(rows,columns=['route','riders'])\n    return df.groupby('route',sort=True,as_index=False).sum().values.tolist()",
   "testCases": [
     {
       "input": [
@@ -109,10 +109,11 @@
       "description": "Trap"
     }
   ],
-  "solutionCode": "def route_totals(rows):\n    import pandas as pd\n    df = pd.DataFrame(rows,columns=['route','riders'])\n    return df.groupby('route',sort=False,as_index=False).sum().values.tolist()",
+  "solutionCode": "def route_totals(rows: list) -> list:\n    import pandas as pd\n    df = pd.DataFrame(rows,columns=['route','riders'])\n    return df.groupby('route',sort=False,as_index=False).sum().values.tolist()",
   "hints": [
     "Keep the input group order.",
     "Disable key sorting when grouping."
   ],
-  "explanation": "Disable key sorting when grouping. A regular column keeps route names in the output."
+  "explanation": "Disable key sorting when grouping. A regular column keeps route names in the output.",
+  "level": "mastery"
 }

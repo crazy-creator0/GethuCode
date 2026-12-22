@@ -8,10 +8,10 @@
     "HTTP status"
   ],
   "title": "Health Rollup",
-  "whyMatters": "A dashboard counts healthy responses.",
-  "prompt": "A dashboard counts healthy responses.\n\nReturn how many integer status codes are in the 200 through 299 range.\n\nExample: health([200, 404, 204]) → 2",
-  "functionSignature": "def health(codes):",
-  "starterCode": "def health(codes):\n    pass",
+  "whyMatters": "Uptime dashboards are built by counting status codes.",
+  "prompt": "A dashboard counts healthy responses.\n\nReturn how many integer status codes are in the 200 through 299 range.\n\nExample: `health([200, 404, 204])` → `2`",
+  "functionSignature": "def health(codes: list) -> int:",
+  "starterCode": "def health(codes: list) -> int:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [
@@ -64,10 +64,11 @@
       "description": "Trap"
     }
   ],
-  "solutionCode": "def health(codes):\n    return sum(200 <= code < 300 for code in codes)",
+  "solutionCode": "def health(codes: list) -> int:\n    return sum(200 <= code < 300 for code in codes)",
   "hints": [
     "Use a half-open interval.",
     "Include 200 and stop before 300."
   ],
-  "explanation": "Include 200 and stop before 300. Each true comparison adds one."
+  "explanation": "Include 200 and stop before 300. Each true comparison adds one.",
+  "level": "mastery"
 }

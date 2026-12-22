@@ -20,9 +20,32 @@ def norm(v):
 
 
 
-def add_problem(SPECS, chapter, levels, title, signature, skills, story, rule, body, cases, direction, detail,
-            *, fix=None, extend=None, level=None):
-    """Cases are in example, empty, singleton, boundary, regression order."""
+def type_hint(values):
+    """Annotation covering these JSON values, or None when they are too mixed to help."""
+    names = {type(v).__name__ for v in values if v is not None}
+    if names == {'int', 'float'}:
+        names = {'float'}
+    if not names or len(names) > 2:
+        return None
+    return ' | '.join(sorted(names) + (['None'] if None in values else []))
+
+
+def typed_signature(sig, tests):
+    """Add type hints to a plain `def name(a, b):` line, read from the test inputs and results."""
+    head, params = sig[:-2].split('(')
+    columns = zip(*(t['input'] for t in tests))
+    hints = [(p.strip(), type_hint(list(c))) for p, c in zip(params.split(','), columns)]
+    result = type_hint([t['expected'] for t in tests])
+    return (head + '(' + ', '.join(f'{p}: {h}' if h else p for p, h in hints) + ')'
+            + (f' -> {result}' if result else '') + ':')
+
+
+def add_problem(SPECS, chapter, levels, title, why, signature, skills, story, rule, body, cases, direction, detail,
+            *, fix=None, extend=None, level=None, more=()):
+    """Cases are in example, empty, singleton, boundary, regression order.
+
+    `more` adds (case, description) pairs after those.
+    """
     name = signature.split('(')[0]
     sig = 'def ' + signature + ':'
 
@@ -31,25 +54,25 @@ def add_problem(SPECS, chapter, levels, title, signature, skills, story, rule, b
 
     sol = function(body)
     mode = ''
-    starter = 'pass'
+    starter = '# your code here\npass'
     if fix:
         old, new = fix
         assert old in body
         starter = body.replace(old, new)
-        mode = 'Repair the starter. '
+        mode = 'The starter code has a bug. Fix it.\n\n'
     if extend:
         starter, before = extend
-        mode = f'The starter {before}. Extend it. '
+        mode = f'The starter code solves a simpler task: it {before}. Change it to follow the new rule.\n\n'
     tests = [(list(x) if isinstance(x, tuple) else [x], label)
-             for x, label in zip(cases, ['Example', 'Empty or zero', 'Single item', 'Boundary', 'Trap', 'Large input'])]
-    assert len(tests) == len(cases) >= 5
+             for x, label in zip(cases, ['Example', 'Empty or zero', 'Single item', 'Boundary', 'Trap'], strict=True)]
+    tests += [(list(x) if isinstance(x, tuple) else [x], label) for x, label in more]
     args = json.loads(json.dumps(tests[0][0]))
     call = name + '(' + ', '.join(map(repr, args)) + ')'
-    prompt = f'{story}\n\n{mode}{rule}\n\nExample: {call!s} → '
+    prompt = f'{story}\n\n{mode}{rule}\n\nExample: `{call}` → '
     SPECS.append(dict(id=f'python-c{chapter}-p-' + name.replace('_', '-'),
                       title=title, difficulty=level or levels[len(SPECS) % len(levels)],
-                      concepts=skills.split(', '), why=story, prompt=prompt, sig=sig,
-                      example=True, starter=function(starter), sol=sol, tests=tests,
+                      concepts=skills.split(', '), why=why, prompt=prompt, sig=sig,
+                      example=True, typed=True, optional=True, starter=function(starter), sol=sol, tests=tests,
                       hints=[direction, detail.split('. ')[0] + '.'], expl=detail))
 
 
@@ -78,6 +101,12 @@ async def main(root, specs, track, folder):
             except Exception:
                 starter_ok = False
         assert not starter_ok, s['id'] + ': starter passes'
+        if s.get('typed'):
+            typed = typed_signature(s['sig'], tests)
+            for key in ('starter', 'sol'):
+                assert s[key].startswith(s['sig'])
+                s[key] = typed + s[key][len(s['sig']):]
+            s['sig'] = typed
         c = {
             'id': s['id'], 'track': track, 'type': 'code', 'difficulty': s['difficulty'],
             'concepts': s['concepts'], 'title': s['title'], 'whyMatters': s['why'], 'prompt': s['prompt'],
@@ -87,7 +116,12 @@ async def main(root, specs, track, folder):
         if 'assessment' in s:
             c['assessment'] = s['assessment']
         if s.get('example'):
-            c['prompt'] += repr(tests[0]['expected'])
-        open(os.path.join(out_dir, s['id'] + '.json'), 'w', encoding='utf-8').write(json.dumps(c, ensure_ascii=False, indent=2) + '\n')
+            c['prompt'] += '`' + repr(tests[0]['expected']) + '`'
+        if s.get('optional'):
+            c['level'] = 'mastery'  # practice that never blocks the next track
+        text = json.dumps(c, ensure_ascii=False, indent=2)
+        # Keep long number lists (size tests) on one line instead of thousands.
+        text = re.sub(r'\[\s*(-?\d+(?:,\s*-?\d+){49,})\s*\]', lambda m: '[' + re.sub(r'\s+', '', m[1]) + ']', text)
+        open(os.path.join(out_dir, s['id'] + '.json'), 'w', encoding='utf-8').write(text + '\n')
         print(s['id'], json.dumps(tests[0]['expected'])[:110])
 

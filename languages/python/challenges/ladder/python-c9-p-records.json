@@ -8,10 +8,10 @@
     "recovery"
   ],
   "title": "Last Valid Record",
-  "whyMatters": "A device writes one JSON value per line.",
-  "prompt": "A device writes one JSON value per line.\n\nKeep objects with a string id only, ignoring malformed lines. Return the latest object per id in first appearance order.\n\nExample: records('{\"id\":\"a\"}\\nbad\\n{\"id\":\"b\"}') → [{'id': 'a'}, {'id': 'b'}]",
-  "functionSignature": "def records(text):",
-  "starterCode": "def records(text):\n    pass",
+  "whyMatters": "Event logs keep every version, and readers want the latest good one.",
+  "prompt": "A device writes one JSON value per line.\n\nKeep objects with a string id only, ignoring malformed lines. Return the latest object per id in first appearance order.\n\nExample: `records('{\"id\":\"a\"}\\nbad\\n{\"id\":\"b\"}')` → `[{'id': 'a'}, {'id': 'b'}]`",
+  "functionSignature": "def records(text: str) -> list:",
+  "starterCode": "def records(text: str) -> list:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [
@@ -68,10 +68,11 @@
       "description": "Trap"
     }
   ],
-  "solutionCode": "def records(text):\n    import json\n    rows = {}\n    for line in text.splitlines():\n        try:\n            obj = json.loads(line)\n        except ValueError:\n            continue\n        if isinstance(obj,dict) and isinstance(obj.get('id'),str):\n            rows[obj['id']] = obj\n    return list(rows.values())",
+  "solutionCode": "def records(text: str) -> list:\n    import json\n    rows = {}\n    for line in text.splitlines():\n        try:\n            obj = json.loads(line)\n        except ValueError:\n            continue\n        if isinstance(obj,dict) and isinstance(obj.get('id'),str):\n            rows[obj['id']] = obj\n    return list(rows.values())",
   "hints": [
     "Overwrite without reordering.",
     "Use an insertion ordered dictionary."
   ],
-  "explanation": "Use an insertion ordered dictionary. Validate shape before accessing the identifier."
+  "explanation": "Use an insertion ordered dictionary. Validate shape before accessing the identifier.",
+  "level": "mastery"
 }

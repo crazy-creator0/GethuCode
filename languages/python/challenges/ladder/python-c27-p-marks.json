@@ -8,10 +8,10 @@
     "numeric conversion"
   ],
   "title": "Valid Marks",
-  "whyMatters": "A school imports mixed mark strings.",
-  "prompt": "A school imports mixed mark strings.\n\nRepair the starter. Use pandas to return numeric values between 0 and 100 inclusive in input order. Ignore invalid entries.\n\nExample: marks(['2', 'x', '88']) → [2.0, 88.0]",
-  "functionSignature": "def marks(values):",
-  "starterCode": "def marks(values):\n    import pandas as pd\n    s = pd.to_numeric(pd.Series(values,dtype=object),errors='coerce')\n    return s[s.between(1,100)].tolist()",
+  "whyMatters": "Mixed text and numbers are the most common problem in spreadsheet imports.",
+  "prompt": "A school imports mixed mark strings.\n\nThe starter code has a bug. Fix it.\n\nUse pandas to return numeric values between 0 and 100 inclusive in input order. Ignore invalid entries.\n\nExample: `marks(['2', 'x', '88'])` → `[2.0, 88.0]`",
+  "functionSignature": "def marks(values: list) -> list:",
+  "starterCode": "def marks(values: list) -> list:\n    import pandas as pd\n    s = pd.to_numeric(pd.Series(values,dtype=object),errors='coerce')\n    return s[s.between(1,100)].tolist()",
   "testCases": [
     {
       "input": [
@@ -73,10 +73,11 @@
       "description": "Trap"
     }
   ],
-  "solutionCode": "def marks(values):\n    import pandas as pd\n    s = pd.to_numeric(pd.Series(values,dtype=object),errors='coerce')\n    return s[s.between(0,100)].tolist()",
+  "solutionCode": "def marks(values: list) -> list:\n    import pandas as pd\n    s = pd.to_numeric(pd.Series(values,dtype=object),errors='coerce')\n    return s[s.between(0,100)].tolist()",
   "hints": [
     "Coerce invalid cells to missing.",
     "Use between on the converted series."
   ],
-  "explanation": "Use between on the converted series. Missing cells fail the range filter."
+  "explanation": "Use between on the converted series. Missing cells fail the range filter.",
+  "level": "mastery"
 }

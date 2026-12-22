@@ -8,10 +8,10 @@
     "state"
   ],
   "title": "Log Bursts",
-  "whyMatters": "A dispatcher suppresses repeated alerts within a short burst.",
-  "prompt": "A dispatcher suppresses repeated alerts within a short burst.\n\nFor chronological [second, message] rows accept a message only if at least five seconds have elapsed since its last accepted copy. Return accepted rows.\n\nExample: bursts([[0, 'a'], [2, 'a'], [3, 'b']]) → [[0, 'a'], [3, 'b']]",
-  "functionSignature": "def bursts(rows):",
-  "starterCode": "def bursts(rows):\n    pass",
+  "whyMatters": "Alert tools limit repeats so that people do not ignore them.",
+  "prompt": "A dispatcher suppresses repeated alerts within a short burst.\n\nFor chronological `[second, message]` rows accept a message only if at least five seconds have elapsed since its last accepted copy. Return accepted rows.\n\nExample: `bursts([[0, 'a'], [2, 'a'], [3, 'b']])` → `[[0, 'a'], [3, 'b']]`",
+  "functionSignature": "def bursts(rows: list) -> list:",
+  "starterCode": "def bursts(rows: list) -> list:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [
@@ -127,12 +127,42 @@
         ]
       ],
       "description": "Trap"
+    },
+    {
+      "input": [
+        [
+          [
+            0,
+            "a"
+          ],
+          [
+            4,
+            "a"
+          ],
+          [
+            5,
+            "a"
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          0,
+          "a"
+        ],
+        [
+          5,
+          "a"
+        ]
+      ],
+      "description": "One second too early"
     }
   ],
-  "solutionCode": "def bursts(rows):\n    last = {}\n    out = []\n    for t,msg in rows:\n        if msg not in last or t-last[msg] >= 5:\n            out.append([t,msg])\n            last[msg] = t\n    return out",
+  "solutionCode": "def bursts(rows: list) -> list:\n    last = {}\n    out = []\n    for t,msg in rows:\n        if msg not in last or t-last[msg] >= 5:\n            out.append([t,msg])\n            last[msg] = t\n    return out",
   "hints": [
     "Store accepted times by message.",
     "Update timestamps only when emitting a row."
   ],
-  "explanation": "Update timestamps only when emitting a row. A suppressed copy must not extend the quiet period."
+  "explanation": "Update timestamps only when emitting a row. A suppressed copy must not extend the quiet period.",
+  "level": "mastery"
 }

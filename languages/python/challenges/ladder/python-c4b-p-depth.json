@@ -8,10 +8,10 @@
     "nesting"
   ],
   "title": "Box Depth",
-  "whyMatters": "A parcel is a text label or a list of parcels.",
-  "prompt": "A parcel is a text label or a list of parcels.\n\nRepair the starter. Return maximum list nesting depth recursively. A label has depth zero and an empty list has depth one.\n\nExample: depth([['a'], 'b']) → 2",
-  "functionSignature": "def depth(box):",
-  "starterCode": "def depth(box):\n    if isinstance(box, str):\n        return 0\n    return 1 + max((depth(x) for x in box), default=-1)",
+  "whyMatters": "Editors and JSON tools measure nesting to warn about data that is too deep.",
+  "prompt": "A parcel is a text label or a list of parcels.\n\nThe starter code has a bug. Fix it.\n\nReturn maximum list nesting depth recursively. A label has depth zero and an empty list has depth one.\n\nExample: `depth([['a'], 'b'])` → `2`",
+  "functionSignature": "def depth(box: list | str) -> int:",
+  "starterCode": "def depth(box: list | str) -> int:\n    if isinstance(box, str):\n        return 0\n    return 1 + max((depth(x) for x in box), default=-1)",
   "testCases": [
     {
       "input": [
@@ -63,10 +63,11 @@
       "description": "Trap"
     }
   ],
-  "solutionCode": "def depth(box):\n    if isinstance(box, str):\n        return 0\n    return 1 + max((depth(x) for x in box), default=0)",
+  "solutionCode": "def depth(box: list | str) -> int:\n    if isinstance(box, str):\n        return 0\n    return 1 + max((depth(x) for x in box), default=0)",
   "hints": [
     "Only lists add a level.",
     "Use zero as the default child depth."
   ],
-  "explanation": "Use zero as the default child depth. Take the maximum to follow the deepest branch."
+  "explanation": "Use zero as the default child depth. Take the maximum to follow the deepest branch.",
+  "level": "mastery"
 }

@@ -2103,8 +2103,6 @@ Build a register that a librarian can save, reopen and query for overdue books o
 | Persistence | On reload, save to JSON and reconstruct the register before processing the next event. |
 | Report | Return paid fees and active overdue rows in book ID order. |
 
-#### Go deeper: Practice ladder
-
 **→ Challenge: Library Due-Date Tracker**
 
 ---
@@ -4004,8 +4002,6 @@ Build the data layer behind a checkout button. Handle a second click, a competin
 | Checkout | Record each successful key once. Failed attempts may be retried. |
 | Refund | Restore items and reverse the charge once without freeing the key. |
 | Report | Return remaining stock, order records and net revenue in integer paise. |
-
-#### Go deeper: Practice ladder
 
 **→ Challenge: Kavi's Shop Backend (data layer)**
 

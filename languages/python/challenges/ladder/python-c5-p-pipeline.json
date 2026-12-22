@@ -8,10 +8,10 @@
     "composition"
   ],
   "title": "Signboard Pipeline",
-  "whyMatters": "A sign printer applies commands in the supplied order.",
-  "prompt": "A sign printer applies commands in the supplied order.\n\nRepair the starter. Apply trim for surrounding whitespace, upper for uppercase and double for duplication. Return final text.\n\nExample: pipeline(' a ', ['trim', 'double']) → 'aa'",
-  "functionSignature": "def pipeline(text, steps):",
-  "starterCode": "def pipeline(text, steps):\n    ops = {'trim': str.strip, 'upper': str.upper, 'double': lambda s: s}\n    for step in steps:\n        text = ops[step](text)\n    return text",
+  "whyMatters": "Data pipelines and image filters run a list of functions in order.",
+  "prompt": "A sign printer applies commands in the supplied order.\n\nThe starter code has a bug. Fix it.\n\nEach step is `trim` (remove spaces at both ends), `upper` (uppercase) or `double` (write the text twice). Return the final text.\n\nExample: `pipeline(' a ', ['trim', 'double'])` → `'aa'`",
+  "functionSignature": "def pipeline(text: str, steps: list) -> str:",
+  "starterCode": "def pipeline(text: str, steps: list) -> str:\n    ops = {'trim': str.strip, 'upper': str.upper, 'double': lambda s: s}\n    for step in steps:\n        text = ops[step](text)\n    return text",
   "testCases": [
     {
       "input": [
@@ -62,10 +62,11 @@
       "description": "Trap"
     }
   ],
-  "solutionCode": "def pipeline(text, steps):\n    ops = {'trim': str.strip, 'upper': str.upper, 'double': lambda s: s+s}\n    for step in steps:\n        text = ops[step](text)\n    return text",
+  "solutionCode": "def pipeline(text: str, steps: list) -> str:\n    ops = {'trim': str.strip, 'upper': str.upper, 'double': lambda s: s+s}\n    for step in steps:\n        text = ops[step](text)\n    return text",
   "hints": [
     "Store callables by command name.",
     "Look up each function and pass the previous result."
   ],
-  "explanation": "Look up each function and pass the previous result. Order changes where spaces survive."
+  "explanation": "Look up each function and pass the previous result. Order changes where spaces survive.",
+  "level": "mastery"
 }

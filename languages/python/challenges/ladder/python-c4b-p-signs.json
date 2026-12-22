@@ -8,10 +8,10 @@
     "alternating signs"
   ],
   "title": "Nested Sign",
-  "whyMatters": "A puzzle board flips the sign at each nested list.",
-  "prompt": "A puzzle board flips the sign at each nested list.\n\nRepair the starter. Add integers directly in the outer list and negate each sublist total recursively.\n\nExample: signs([4, [2, 1]]) → 1",
-  "functionSignature": "def signs(tree):",
-  "starterCode": "def signs(tree):\n    return sum(x if isinstance(x, int) else signs(x) for x in tree)",
+  "whyMatters": "Calculators evaluate brackets inside brackets with the same idea.",
+  "prompt": "A puzzle board flips the sign at each nested list.\n\nThe starter code has a bug. Fix it.\n\nAdd the numbers in the outer list. Subtract the total of each inner list, which follows the same rule for its own inner lists.\n\nExample: `signs([4, [2, 1]])` → `1`",
+  "functionSignature": "def signs(tree: list) -> int:",
+  "starterCode": "def signs(tree: list) -> int:\n    return sum(x if isinstance(x, int) else signs(x) for x in tree)",
   "testCases": [
     {
       "input": [
@@ -68,10 +68,11 @@
       "description": "Trap"
     }
   ],
-  "solutionCode": "def signs(tree):\n    return sum(x if isinstance(x, int) else -signs(x) for x in tree)",
+  "solutionCode": "def signs(tree: list) -> int:\n    return sum(x if isinstance(x, int) else -signs(x) for x in tree)",
   "hints": [
     "Let each child compute its own total.",
     "Negate once per nested list."
   ],
-  "explanation": "Negate once per nested list. Two levels of negation restore the original sign."
+  "explanation": "Negate once per nested list. Two levels of negation restore the original sign.",
+  "level": "mastery"
 }

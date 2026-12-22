@@ -8,10 +8,10 @@
     "instance methods"
   ],
   "title": "Ink Cartridge",
-  "whyMatters": "A school printer starts with ten ink units.",
-  "prompt": "A school printer starts with ten ink units.\n\nRepair the starter. Model a cartridge that spends one unit per page with a floor of zero. Return remaining ink after all nonnegative jobs.\n\nExample: ink([2, 5]) → 3",
-  "functionSignature": "def ink(pages):",
-  "starterCode": "def ink(pages):\n    class Cartridge:\n        def __init__(self):\n            self.left = 10\n        def print_job(self, size):\n            self.left = self.left-size\n    cart = Cartridge()\n    for size in pages:\n        cart.print_job(size)\n    return cart.left",
+  "whyMatters": "An object that protects its own limits keeps bugs out of the rest of the program.",
+  "prompt": "A school printer starts with ten ink units.\n\nThe starter code has a bug. Fix it.\n\nModel a cartridge that spends one unit per page with a floor of zero. Return remaining ink after all nonnegative jobs.\n\nExample: `ink([2, 5])` → `3`",
+  "functionSignature": "def ink(pages: list) -> int:",
+  "starterCode": "def ink(pages: list) -> int:\n    class Cartridge:\n        def __init__(self):\n            self.left = 10\n        def print_job(self, size):\n            self.left = self.left-size\n    cart = Cartridge()\n    for size in pages:\n        cart.print_job(size)\n    return cart.left",
   "testCases": [
     {
       "input": [
@@ -59,10 +59,11 @@
       "description": "Trap"
     }
   ],
-  "solutionCode": "def ink(pages):\n    class Cartridge:\n        def __init__(self):\n            self.left = 10\n        def print_job(self, size):\n            self.left = max(0, self.left-size)\n    cart = Cartridge()\n    for size in pages:\n        cart.print_job(size)\n    return cart.left",
+  "solutionCode": "def ink(pages: list) -> int:\n    class Cartridge:\n        def __init__(self):\n            self.left = 10\n        def print_job(self, size):\n            self.left = max(0, self.left-size)\n    cart = Cartridge()\n    for size in pages:\n        cart.print_job(size)\n    return cart.left",
   "hints": [
     "Put remaining ink on the instance.",
     "Update the same object for every job."
   ],
-  "explanation": "Update the same object for every job. Clamp at zero to represent an exhausted cartridge."
+  "explanation": "Update the same object for every job. Clamp at zero to represent an exhausted cartridge.",
+  "level": "mastery"
 }

@@ -8,10 +8,10 @@
     "strings"
   ],
   "title": "Search Payload",
-  "whyMatters": "A search box sends a query only for nonblank text.",
-  "prompt": "A search box sends a query only for nonblank text.\n\nReturn a dictionary with q set to trimmed text, or an empty dictionary for blank text.\n\nExample: payload(' tea ') → {'q': 'tea'}",
-  "functionSignature": "def payload(text):",
-  "starterCode": "def payload(text):\n    pass",
+  "whyMatters": "Skipping blank searches saves needless server calls.",
+  "prompt": "A search box sends a query only for nonblank text.\n\nReturn a dictionary with q set to trimmed text, or an empty dictionary for blank text.\n\nExample: `payload(' tea ')` → `{'q': 'tea'}`",
+  "functionSignature": "def payload(text: str) -> dict:",
+  "starterCode": "def payload(text: str) -> dict:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [
@@ -55,10 +55,11 @@
       "description": "Trap"
     }
   ],
-  "solutionCode": "def payload(text):\n    return {'q':text.strip()} if text.strip() else {}",
+  "solutionCode": "def payload(text: str) -> dict:\n    return {'q':text.strip()} if text.strip() else {}",
   "hints": [
     "Trim only the edges.",
     "Test the trimmed string before creating a key."
   ],
-  "explanation": "Test the trimmed string before creating a key. Inner spaces remain intact."
+  "explanation": "Test the trimmed string before creating a key. Inner spaces remain intact.",
+  "level": "mastery"
 }

@@ -8,10 +8,10 @@
     "equality"
   ],
   "title": "Hidden Buttons",
-  "whyMatters": "A craft box mixes button colours and smaller lists.",
-  "prompt": "A craft box mixes button colours and smaller lists.\n\nThe starter counts only outer buttons. Extend it. Count exact matches of the text key at any nesting depth.\n\nExample: buttons(['r', ['r', 'b']], 'r') → 2",
-  "functionSignature": "def buttons(tree, key):",
-  "starterCode": "def buttons(tree, key):\n    return tree.count(key)",
+  "whyMatters": "Searching nested data is needed for menus, comments and JSON.",
+  "prompt": "A craft box mixes button colours and smaller lists.\n\nThe starter code solves a simpler task: it counts only outer buttons. Change it to follow the new rule.\n\nCount exact matches of the text key at any nesting depth.\n\nExample: `buttons(['r', ['r', 'b']], 'r')` → `2`",
+  "functionSignature": "def buttons(tree: list, key: str) -> int:",
+  "starterCode": "def buttons(tree: list, key: str) -> int:\n    return tree.count(key)",
   "testCases": [
     {
       "input": [
@@ -72,10 +72,11 @@
       "description": "Trap"
     }
   ],
-  "solutionCode": "def buttons(tree, key):\n    return sum(buttons(x, key) if isinstance(x, list) else int(x == key) for x in tree)",
+  "solutionCode": "def buttons(tree: list, key: str) -> int:\n    return sum(buttons(x, key) if isinstance(x, list) else int(x == key) for x in tree)",
   "hints": [
     "Distinguish a list from a colour.",
     "Recurse only on lists."
   ],
-  "explanation": "Recurse only on lists. Text comparisons count whole colours, never substrings."
+  "explanation": "Recurse only on lists. Text comparisons count whole colours, never substrings.",
+  "level": "mastery"
 }

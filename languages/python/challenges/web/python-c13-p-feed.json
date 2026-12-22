@@ -8,10 +8,10 @@
     "exception isolation"
   ],
   "title": "Partial Feed",
-  "whyMatters": "A dashboard must survive malformed numeric feeds.",
-  "prompt": "A dashboard must survive malformed numeric feeds.\n\nThe starter handles valid inputs only. Extend it. Convert each string with int in a separate coroutine. Use gather to return integers or None at failed positions.\n\nExample: feed(['2', 'bad', '3']) → [2, None, 3]",
-  "functionSignature": "async def feed(raw):",
-  "starterCode": "async def feed(raw):\n    import asyncio\n    async def parse(x):\n        return int(x)\n    return await asyncio.gather(*(parse(x) for x in raw))",
+  "whyMatters": "One failed service should not blank out the whole dashboard.",
+  "prompt": "A dashboard must survive malformed numeric feeds.\n\nThe starter code solves a simpler task: it handles valid inputs only. Change it to follow the new rule.\n\nConvert each string with int in a separate coroutine. Use gather to return integers or `None` at failed positions.\n\nExample: `feed(['2', 'bad', '3'])` → `[2, None, 3]`",
+  "functionSignature": "async def feed(raw: list) -> list:",
+  "starterCode": "async def feed(raw: list) -> list:\n    import asyncio\n    async def parse(x):\n        return int(x)\n    return await asyncio.gather(*(parse(x) for x in raw))",
   "testCases": [
     {
       "input": [
@@ -73,10 +73,11 @@
       "description": "Trap"
     }
   ],
-  "solutionCode": "async def feed(raw):\n    import asyncio\n    async def parse(x):\n        return int(x)\n    values = await asyncio.gather(*(parse(x) for x in raw), return_exceptions=True)\n    return [None if isinstance(x,Exception) else x for x in values]",
+  "solutionCode": "async def feed(raw: list) -> list:\n    import asyncio\n    async def parse(x):\n        return int(x)\n    values = await asyncio.gather(*(parse(x) for x in raw), return_exceptions=True)\n    return [None if isinstance(x,Exception) else x for x in values]",
   "hints": [
     "Collect failures with successful results.",
     "Enable return_exceptions to keep all positions."
   ],
-  "explanation": "Enable return_exceptions to keep all positions. Replace exceptions only after gathering."
+  "explanation": "Enable return_exceptions to keep all positions. Replace exceptions only after gathering.",
+  "level": "mastery"
 }

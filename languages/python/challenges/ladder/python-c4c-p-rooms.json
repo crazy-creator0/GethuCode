@@ -8,10 +8,10 @@
     "sorting"
   ],
   "title": "Room Turnover",
-  "whyMatters": "Study rooms can be reused at the exact minute a session ends.",
-  "prompt": "Study rooms can be reused at the exact minute a session ends.\n\nThe starter assigns a separate room to every booking. Extend it. Return the minimum rooms needed for unordered [start, end] sessions of positive duration.\n\nExample: rooms([[0, 4], [1, 2], [5, 6]]) → 2",
-  "functionSignature": "def rooms(slots):",
-  "starterCode": "def rooms(slots):\n    return len(slots)",
+  "whyMatters": "This tells a school or hospital how many rooms it really needs.",
+  "prompt": "Study rooms can be reused at the exact minute a session ends.\n\nThe starter code solves a simpler task: it assigns a separate room to every booking. Change it to follow the new rule.\n\nReturn the minimum rooms needed for unordered `[start, end]` sessions of positive duration.\n\nExample: `rooms([[0, 4], [1, 2], [5, 6]])` → `2`",
+  "functionSignature": "def rooms(slots: list) -> int:",
+  "starterCode": "def rooms(slots: list) -> int:\n    return len(slots)",
   "testCases": [
     {
       "input": [
@@ -91,12 +91,33 @@
       ],
       "expected": 3,
       "description": "Trap"
+    },
+    {
+      "input": [
+        [
+          [
+            5,
+            6
+          ],
+          [
+            0,
+            4
+          ],
+          [
+            4,
+            5
+          ]
+        ]
+      ],
+      "expected": 1,
+      "description": "Bookings out of order"
     }
   ],
-  "solutionCode": "def rooms(slots):\n    import heapq\n    ends = []\n    for start, end in sorted(slots):\n        if ends and ends[0] <= start:\n            heapq.heappop(ends)\n        heapq.heappush(ends, end)\n    return len(ends)",
+  "solutionCode": "def rooms(slots: list) -> int:\n    import heapq\n    ends = []\n    for start, end in sorted(slots):\n        if ends and ends[0] <= start:\n            heapq.heappop(ends)\n        heapq.heappush(ends, end)\n    return len(ends)",
   "hints": [
     "Reuse the room that finishes earliest.",
     "Keep one end time per allocated room."
   ],
-  "explanation": "Keep one end time per allocated room. Allocate another only if no room is available."
+  "explanation": "Keep one end time per allocated room. Allocate another only if no room is available.",
+  "level": "mastery"
 }

@@ -8,10 +8,10 @@
     "time series"
   ],
   "title": "Monthly High Days",
-  "whyMatters": "A stall selects each month's busiest day.",
-  "prompt": "A stall selects each month's busiest day.\n\nUse pandas to sum [ISO date, count] by day then return [date, total] for the highest day per calendar month in chronological order. Earliest date wins ties.\n\nExample: high_days([['2025-01-02', 4], ['2025-02-01', 2]]) → [['2025-01-02', 4], ['2025-02-01', 2]]",
-  "functionSignature": "def high_days(rows):",
-  "starterCode": "def high_days(rows):\n    pass",
+  "whyMatters": "Shops plan staff around the busiest day of each month.",
+  "prompt": "A stall selects each month's busiest day.\n\nUse pandas to sum `[ISO date, count]` by day then return `[date, total]` for the highest day per calendar month in chronological order. Earliest date wins ties.\n\nExample: `high_days([['2025-01-02', 4], ['2025-02-01', 2]])` → `[['2025-01-02', 4], ['2025-02-01', 2]]`",
+  "functionSignature": "def high_days(rows: list) -> list:",
+  "starterCode": "def high_days(rows: list) -> list:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [
@@ -113,10 +113,11 @@
       "description": "Trap"
     }
   ],
-  "solutionCode": "def high_days(rows):\n    import pandas as pd\n    if not rows:\n        return []\n    df = pd.DataFrame(rows,columns=['date','count'])\n    daily = df.groupby('date')['count'].sum()\n    best = daily.groupby(daily.index.str[:7]).idxmax()\n    return [[d,int(daily[d])] for d in best]",
+  "solutionCode": "def high_days(rows: list) -> list:\n    import pandas as pd\n    if not rows:\n        return []\n    df = pd.DataFrame(rows,columns=['date','count'])\n    daily = df.groupby('date')['count'].sum()\n    best = daily.groupby(daily.index.str[:7]).idxmax()\n    return [[d,int(daily[d])] for d in best]",
   "hints": [
     "Aggregate before selecting a winner.",
     "Group sorted day totals by year and month."
   ],
-  "explanation": "Group sorted day totals by year and month. The first maximum then resolves ties to the earliest day."
+  "explanation": "Group sorted day totals by year and month. The first maximum then resolves ties to the earliest day.",
+  "level": "mastery"
 }

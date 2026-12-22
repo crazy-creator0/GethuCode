@@ -8,10 +8,10 @@
     "packing"
   ],
   "title": "Chalk Packs",
-  "whyMatters": "A teacher seals chalk in packs of twelve.",
-  "prompt": "A teacher seals chalk in packs of twelve.\n\nReturn the number of complete packs.\n\nExample: chalk(26) → 2",
-  "functionSignature": "def chalk(sticks):",
-  "starterCode": "def chalk(sticks):\n    pass",
+  "whyMatters": "Counting full boxes, pages or batches is floor division in every stock system.",
+  "prompt": "A teacher seals chalk in packs of twelve.\n\nReturn the number of complete packs.\n\nExample: `chalk(26)` → `2`",
+  "functionSignature": "def chalk(sticks: int) -> int:",
+  "starterCode": "def chalk(sticks: int) -> int:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [
@@ -49,10 +49,11 @@
       "description": "Trap"
     }
   ],
-  "solutionCode": "def chalk(sticks):\n    return sticks // 12",
+  "solutionCode": "def chalk(sticks: int) -> int:\n    return sticks // 12",
   "hints": [
     "Ignore any leftovers.",
     "Divide by the pack size with //."
   ],
-  "explanation": "Divide by the pack size with //. The quotient counts only full packs."
+  "explanation": "Divide by the pack size with //. The quotient counts only full packs.",
+  "level": "mastery"
 }

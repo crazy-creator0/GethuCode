@@ -8,10 +8,10 @@
     "clipping"
   ],
   "title": "Safe Sensor Band",
-  "whyMatters": "A weather station limits extreme readings.",
-  "prompt": "A weather station limits extreme readings.\n\nThe starter only enforces a lower limit. Extend it. Use NumPy to clamp each value to the inclusive interval from low to high and return a list.\n\nExample: clip([-2, 3, 9], 0, 7) → [0, 3, 7]",
-  "functionSignature": "def clip(values, low, high):",
-  "starterCode": "def clip(values, low, high):\n    import numpy as np\n    return np.maximum(values, low).tolist()",
+  "whyMatters": "Clipping outliers keeps one bad reading from ruining a chart or model.",
+  "prompt": "A weather station limits extreme readings.\n\nThe starter code solves a simpler task: it only enforces a lower limit. Change it to follow the new rule.\n\nUse NumPy to clamp each value to the inclusive interval from low to high and return a list.\n\nExample: `clip([-2, 3, 9], 0, 7)` → `[0, 3, 7]`",
+  "functionSignature": "def clip(values: list, low: int, high: int) -> list:",
+  "starterCode": "def clip(values: list, low: int, high: int) -> list:\n    import numpy as np\n    return np.maximum(values, low).tolist()",
   "testCases": [
     {
       "input": [
@@ -83,10 +83,11 @@
       "description": "Trap"
     }
   ],
-  "solutionCode": "def clip(values, low, high):\n    import numpy as np\n    return np.clip(values, low, high).tolist()",
+  "solutionCode": "def clip(values: list, low: int, high: int) -> list:\n    import numpy as np\n    return np.clip(values, low, high).tolist()",
   "hints": [
     "Apply both bounds together.",
     "Clip replaces values outside the interval."
   ],
-  "explanation": "Clip replaces values outside the interval. It keeps the input order."
+  "explanation": "Clip replaces values outside the interval. It keeps the input order.",
+  "level": "mastery"
 }

@@ -8,10 +8,10 @@
     "generators"
   ],
   "title": "Short Reading List",
-  "whyMatters": "A teacher selects the first few short words.",
-  "prompt": "A teacher selects the first few short words.\n\nThe starter takes words of any length. Extend it. Return the first n words of length at most four, preserving order. n is nonnegative.\n\nExample: shortlist(['apple', 'red', 'tree'], 2) → ['red', 'tree']",
-  "functionSignature": "def shortlist(words, n):",
-  "starterCode": "def shortlist(words, n):\n    return words[:n]",
+  "whyMatters": "Search pages show only the first few matches, so filter first and limit second.",
+  "prompt": "A teacher selects the first few short words.\n\nThe starter code solves a simpler task: it takes words of any length. Change it to follow the new rule.\n\nReturn the first n words of length at most four, preserving order. n is nonnegative.\n\nExample: `shortlist(['apple', 'red', 'tree'], 2)` → `['red', 'tree']`",
+  "functionSignature": "def shortlist(words: list, n: int) -> list:",
+  "starterCode": "def shortlist(words: list, n: int) -> list:\n    return words[:n]",
   "testCases": [
     {
       "input": [
@@ -73,10 +73,11 @@
       "description": "Trap"
     }
   ],
-  "solutionCode": "def shortlist(words, n):\n    from itertools import islice\n    return list(islice((w for w in words if len(w) <= 4), n))",
+  "solutionCode": "def shortlist(words: list, n: int) -> list:\n    from itertools import islice\n    return list(islice((w for w in words if len(w) <= 4), n))",
   "hints": [
     "Filter before limiting.",
     "Slice the filtered stream with islice."
   ],
-  "explanation": "Slice the filtered stream with islice. Rejected words do not consume a place."
+  "explanation": "Slice the filtered stream with islice. Rejected words do not consume a place.",
+  "level": "mastery"
 }

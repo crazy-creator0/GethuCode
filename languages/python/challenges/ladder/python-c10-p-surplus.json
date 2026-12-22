@@ -8,10 +8,10 @@
     "HAVING"
   ],
   "title": "Branch Surplus",
-  "whyMatters": "Branches log signed [name, units] changes.",
-  "prompt": "Branches log signed [name, units] changes.\n\nRepair the starter. Use SQLite to return [name, net units] only for branches with positive net, sorted by name.\n\nExample: surplus([['a', 4], ['a', -1], ['b', 2]]) → [['a', 3], ['b', 2]]",
-  "functionSignature": "def surplus(rows):",
-  "starterCode": "def surplus(rows):\n    import sqlite3\n    from contextlib import closing\n    with closing(sqlite3.connect(':memory:')) as db:\n        db.execute('CREATE TABLE log(name TEXT, units INTEGER)')\n        db.executemany('INSERT INTO log VALUES (?, ?)', rows)\n        return db.execute(\"SELECT name, SUM(units) FROM log GROUP BY name HAVING SUM(units) >= 0 ORDER BY name\").fetchall()",
+  "whyMatters": "Filtering after grouping is how you find profitable branches or loyal customers.",
+  "prompt": "Branches log signed [name, units] changes.\n\nThe starter code has a bug. Fix it.\n\nUse SQLite to return `[name, net units]` only for branches with positive net, sorted by name.\n\nExample: `surplus([['a', 4], ['a', -1], ['b', 2]])` → `[['a', 3], ['b', 2]]`",
+  "functionSignature": "def surplus(rows: list) -> list:",
+  "starterCode": "def surplus(rows: list) -> list:\n    import sqlite3\n    from contextlib import closing\n    with closing(sqlite3.connect(':memory:')) as db:\n        db.execute('CREATE TABLE log(name TEXT, units INTEGER)')\n        db.executemany('INSERT INTO log VALUES (?, ?)', rows)\n        return db.execute(\"SELECT name, SUM(units) FROM log GROUP BY name HAVING SUM(units) >= 0 ORDER BY name\").fetchall()",
   "testCases": [
     {
       "input": [
@@ -94,10 +94,11 @@
       "description": "Trap"
     }
   ],
-  "solutionCode": "def surplus(rows):\n    import sqlite3\n    from contextlib import closing\n    with closing(sqlite3.connect(':memory:')) as db:\n        db.execute('CREATE TABLE log(name TEXT, units INTEGER)')\n        db.executemany('INSERT INTO log VALUES (?, ?)', rows)\n        return db.execute(\"SELECT name, SUM(units) FROM log GROUP BY name HAVING SUM(units) > 0 ORDER BY name\").fetchall()",
+  "solutionCode": "def surplus(rows: list) -> list:\n    import sqlite3\n    from contextlib import closing\n    with closing(sqlite3.connect(':memory:')) as db:\n        db.execute('CREATE TABLE log(name TEXT, units INTEGER)')\n        db.executemany('INSERT INTO log VALUES (?, ?)', rows)\n        return db.execute(\"SELECT name, SUM(units) FROM log GROUP BY name HAVING SUM(units) > 0 ORDER BY name\").fetchall()",
   "hints": [
     "Filter groups after summing.",
     "HAVING checks each net balance."
   ],
-  "explanation": "HAVING checks each net balance. Filtering rows earlier would hide debits."
+  "explanation": "HAVING checks each net balance. Filtering rows earlier would hide debits.",
+  "level": "mastery"
 }

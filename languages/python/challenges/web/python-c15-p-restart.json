@@ -8,10 +8,10 @@
     "sliding window"
   ],
   "title": "Restart Budget",
-  "whyMatters": "A supervisor flags three restarts within a time window.",
-  "prompt": "A supervisor flags three restarts within a time window.\n\nGiven ascending seconds, return the earliest timestamp with at least three events in the inclusive last window seconds, or None. Count simultaneous events separately.\n\nExample: restart([1, 2, 4, 9], 4) → 4",
-  "functionSignature": "def restart(times, window):",
-  "starterCode": "def restart(times, window):\n    pass",
+  "whyMatters": "Servers that keep restarting need a person, and this rule raises the alarm.",
+  "prompt": "A supervisor flags three restarts within a time window.\n\n`times` holds restart times in seconds, in ascending order. Return the first time at which three restarts have happened within `window` seconds, counting both ends. Return `None` if that never happens. Restarts at the same second count separately.\n\nExample: `restart([1, 2, 4, 9], 4)` → `4`",
+  "functionSignature": "def restart(times: list, window: int) -> int | None:",
+  "starterCode": "def restart(times: list, window: int) -> int | None:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [
@@ -67,12 +67,26 @@
       ],
       "expected": 2,
       "description": "Trap"
+    },
+    {
+      "input": [
+        [
+          0,
+          10,
+          11,
+          30
+        ],
+        5
+      ],
+      "expected": null,
+      "description": "Two close restarts are not three"
     }
   ],
-  "solutionCode": "def restart(times, window):\n    for i in range(2,len(times)):\n        if times[i]-times[i-2] <= window:\n            return times[i]\n    return None",
+  "solutionCode": "def restart(times: list, window: int) -> int | None:\n    for i in range(2,len(times)):\n        if times[i]-times[i-2] <= window:\n            return times[i]\n    return None",
   "hints": [
     "Check the third most recent event.",
     "Three consecutive times suffice for the earliest match."
   ],
-  "explanation": "Three consecutive times suffice for the earliest match. Equality includes the left boundary."
+  "explanation": "Three consecutive times suffice for the earliest match. Equality includes the left boundary.",
+  "level": "mastery"
 }

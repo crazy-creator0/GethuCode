@@ -8,10 +8,10 @@
     "integers"
   ],
   "title": "Numeric Tags",
-  "whyMatters": "A depot prints tags like B12 and A2.",
-  "prompt": "A depot prints tags like B12 and A2.\n\nEach tag has one letter and a decimal number. Sort by number ascending, retaining input order for equal numbers.\n\nExample: tags(['B12', 'A2']) → ['A2', 'B12']",
-  "functionSignature": "def tags(labels):",
-  "starterCode": "def tags(labels):\n    pass",
+  "whyMatters": "Text sorting puts 10 before 2, a bug seen in many file lists.",
+  "prompt": "A depot prints tags like B12 and A2.\n\nEach tag has one letter and a decimal number. Sort by number ascending, retaining input order for equal numbers.\n\nExample: `tags(['B12', 'A2'])` → `['A2', 'B12']`",
+  "functionSignature": "def tags(labels: list) -> list:",
+  "starterCode": "def tags(labels: list) -> list:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [
@@ -73,10 +73,11 @@
       "description": "Trap"
     }
   ],
-  "solutionCode": "def tags(labels):\n    return sorted(labels, key=lambda x: int(x[1:]))",
+  "solutionCode": "def tags(labels: list) -> list:\n    return sorted(labels, key=lambda x: int(x[1:]))",
   "hints": [
     "Skip the first character.",
     "Convert the suffix to an integer."
   ],
-  "explanation": "Convert the suffix to an integer. Numeric comparison ignores leading zeroes."
+  "explanation": "Convert the suffix to an integer. Numeric comparison ignores leading zeroes.",
+  "level": "mastery"
 }

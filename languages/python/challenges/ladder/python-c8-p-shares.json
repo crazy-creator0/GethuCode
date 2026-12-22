@@ -8,10 +8,10 @@
     "recovery"
   ],
   "title": "Share Errors",
-  "whyMatters": "A lunch ledger divides snacks among tables.",
-  "prompt": "A lunch ledger divides snacks among tables.\n\nReturn floor quotients for [snacks, people] pairs, using None on division by zero.\n\nExample: shares([[7, 2], [1, 0]]) → [3, None]",
-  "functionSignature": "def shares(rows):",
-  "starterCode": "def shares(rows):\n    pass",
+  "whyMatters": "Handling each failure on its own keeps the good results.",
+  "prompt": "A lunch ledger divides snacks among tables.\n\nReturn floor quotients for `[snacks, people]` pairs, using `None` on division by zero.\n\nExample: `shares([[7, 2], [1, 0]])` → `[3, None]`",
+  "functionSignature": "def shares(rows: list) -> list:",
+  "starterCode": "def shares(rows: list) -> list:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [
@@ -87,10 +87,11 @@
       "description": "Trap"
     }
   ],
-  "solutionCode": "def shares(rows):\n    out = []\n    for a,b in rows:\n        try:\n            out.append(a//b)\n        except ZeroDivisionError:\n            out.append(None)\n    return out",
+  "solutionCode": "def shares(rows: list) -> list:\n    out = []\n    for a,b in rows:\n        try:\n            out.append(a//b)\n        except ZeroDivisionError:\n            out.append(None)\n    return out",
   "hints": [
     "Handle each division separately.",
     "Use floor division inside try."
   ],
-  "explanation": "Use floor division inside try. Preserve a slot for failed calculations."
+  "explanation": "Use floor division inside try. Preserve a slot for failed calculations.",
+  "level": "mastery"
 }

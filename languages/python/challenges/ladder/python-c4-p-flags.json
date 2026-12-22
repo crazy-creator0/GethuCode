@@ -8,10 +8,10 @@
     "booleans"
   ],
   "title": "Stock Flags",
-  "whyMatters": "A stall marks goods that can be sold.",
-  "prompt": "A stall marks goods that can be sold.\n\nRepair the starter. Map every product to True for positive stock and False otherwise.\n\nExample: flags({'a': 2, 'b': -1}) → {'a': True, 'b': False}",
-  "functionSignature": "def flags(stock):",
-  "starterCode": "def flags(stock):\n    return {k: v >= 0 for k, v in stock.items()}",
+  "whyMatters": "Turning numbers into yes or no flags is how a shop page decides what to show.",
+  "prompt": "A stall marks goods that can be sold.\n\nThe starter code has a bug. Fix it.\n\nMap every product to `True` for positive stock and `False` otherwise.\n\nExample: `flags({'a': 2, 'b': -1})` → `{'a': True, 'b': False}`",
+  "functionSignature": "def flags(stock: dict) -> dict:",
+  "starterCode": "def flags(stock: dict) -> dict:\n    return {k: v >= 0 for k, v in stock.items()}",
   "testCases": [
     {
       "input": [
@@ -69,10 +69,11 @@
       "description": "Trap"
     }
   ],
-  "solutionCode": "def flags(stock):\n    return {k: v > 0 for k, v in stock.items()}",
+  "solutionCode": "def flags(stock: dict) -> dict:\n    return {k: v > 0 for k, v in stock.items()}",
   "hints": [
     "Keep all keys.",
     "Compare every count with zero."
   ],
-  "explanation": "Compare every count with zero. Equality means no stock."
+  "explanation": "Compare every count with zero. Equality means no stock.",
+  "level": "mastery"
 }

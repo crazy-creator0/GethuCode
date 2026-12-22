@@ -8,10 +8,10 @@
     "masks"
   ],
   "title": "Passing Lanes",
-  "whyMatters": "Each lane records a rectangular row of race times.",
-  "prompt": "Each lane records a rectangular row of race times.\n\nRepair the starter. Count positive times at most 60 per row using NumPy. Return a list.\n\nExample: lanes([[4, 61], [0, 5]]) → [1, 1]",
-  "functionSignature": "def lanes(rows):",
-  "starterCode": "def lanes(rows):\n    import numpy as np\n    if not rows:\n        return []\n    a = np.asarray(rows)\n    return ((a > 0) & (a < 60)).sum(axis=1).tolist()",
+  "whyMatters": "Masks answer how many values match a rule without writing a loop.",
+  "prompt": "Each lane records a rectangular row of race times.\n\nThe starter code has a bug. Fix it.\n\nCount positive times at most 60 per row using NumPy. Return a list.\n\nExample: `lanes([[4, 61], [0, 5]])` → `[1, 1]`",
+  "functionSignature": "def lanes(rows: list) -> list:",
+  "starterCode": "def lanes(rows: list) -> list:\n    import numpy as np\n    if not rows:\n        return []\n    a = np.asarray(rows)\n    return ((a > 0) & (a < 60)).sum(axis=1).tolist()",
   "testCases": [
     {
       "input": [
@@ -87,10 +87,11 @@
       "description": "Trap"
     }
   ],
-  "solutionCode": "def lanes(rows):\n    import numpy as np\n    if not rows:\n        return []\n    a = np.asarray(rows)\n    return ((a > 0) & (a <= 60)).sum(axis=1).tolist()",
+  "solutionCode": "def lanes(rows: list) -> list:\n    import numpy as np\n    if not rows:\n        return []\n    a = np.asarray(rows)\n    return ((a > 0) & (a <= 60)).sum(axis=1).tolist()",
   "hints": [
     "Combine two boolean masks.",
     "Sum the mask across columns."
   ],
-  "explanation": "Sum the mask across columns. Zero represents no valid time."
+  "explanation": "Sum the mask across columns. Zero represents no valid time.",
+  "level": "mastery"
 }

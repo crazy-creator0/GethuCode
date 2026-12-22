@@ -8,10 +8,10 @@
     "padding"
   ],
   "title": "Shelf Stamp",
-  "whyMatters": "Library spine codes must fit a small stamp.",
-  "prompt": "Library spine codes must fit a small stamp.\n\nThe starter only cleans the code. Extend it. Strip surrounding spaces, uppercase the code and pad on the left with dots to at least four characters.\n\nExample: stamp(' ab ') → '..AB'",
-  "functionSignature": "def stamp(code):",
-  "starterCode": "def stamp(code):\n    return code.strip().upper()",
+  "whyMatters": "Labels, invoices and ids are cleaned and padded to a fixed width before printing.",
+  "prompt": "Library spine codes must fit a small stamp.\n\nThe starter code solves a simpler task: it only cleans the code. Change it to follow the new rule.\n\nStrip surrounding spaces, uppercase the code and pad on the left with dots to at least four characters.\n\nExample: `stamp(' ab ')` → `'..AB'`",
+  "functionSignature": "def stamp(code: str) -> str:",
+  "starterCode": "def stamp(code: str) -> str:\n    return code.strip().upper()",
   "testCases": [
     {
       "input": [
@@ -49,10 +49,11 @@
       "description": "Trap"
     }
   ],
-  "solutionCode": "def stamp(code):\n    return code.strip().upper().rjust(4, '.')",
+  "solutionCode": "def stamp(code: str) -> str:\n    return code.strip().upper().rjust(4, '.')",
   "hints": [
     "Clean before measuring.",
     "Use rjust with a dot fill."
   ],
-  "explanation": "Use rjust with a dot fill. It leaves longer codes intact."
+  "explanation": "Use rjust with a dot fill. It leaves longer codes intact.",
+  "level": "mastery"
 }

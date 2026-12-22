@@ -8,10 +8,10 @@
     "comprehensions"
   ],
   "title": "Price Neighbours",
-  "whyMatters": "The canteen compares each price to the previous day.",
-  "prompt": "The canteen compares each price to the previous day.\n\nRepair the starter. Return consecutive differences, later minus earlier.\n\nExample: deltas([3, 6, 4]) → [3, -2]",
-  "functionSignature": "def deltas(prices):",
-  "starterCode": "def deltas(prices):\n    return [a-b for a, b in zip(prices, prices[1:])]",
+  "whyMatters": "Day-to-day change is the first number people ask for in sales and stock charts.",
+  "prompt": "The canteen compares each price to the previous day.\n\nThe starter code has a bug. Fix it.\n\nReturn consecutive differences, later minus earlier.\n\nExample: `deltas([3, 6, 4])` → `[3, -2]`",
+  "functionSignature": "def deltas(prices: list) -> list:",
+  "starterCode": "def deltas(prices: list) -> list:\n    return [a-b for a, b in zip(prices, prices[1:])]",
   "testCases": [
     {
       "input": [
@@ -70,10 +70,11 @@
       "description": "Trap"
     }
   ],
-  "solutionCode": "def deltas(prices):\n    return [b-a for a, b in zip(prices, prices[1:])]",
+  "solutionCode": "def deltas(prices: list) -> list:\n    return [b-a for a, b in zip(prices, prices[1:])]",
   "hints": [
     "Offset one copy by a day.",
     "Zip the original with its tail."
   ],
-  "explanation": "Zip the original with its tail. Each pair contains an earlier and a later price."
+  "explanation": "Zip the original with its tail. Each pair contains an earlier and a later price.",
+  "level": "mastery"
 }

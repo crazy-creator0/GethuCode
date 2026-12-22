@@ -8,10 +8,10 @@
     "lists"
   ],
   "title": "Parcel Undo",
-  "whyMatters": "A dispatch clerk can undo the latest parcel scan.",
-  "prompt": "A dispatch clerk can undo the latest parcel scan.\n\nRepair the starter. Append each parcel name except ! which removes the latest remaining name if any. Return remaining names in scan order.\n\nExample: undo(['a', 'b', '!']) → ['a']",
-  "functionSignature": "def undo(events):",
-  "starterCode": "def undo(events):\n    stack = []\n    for e in events:\n        if e != '!':\n            stack.append(e)\n        elif stack:\n            stack.pop(0)\n    return stack",
+  "whyMatters": "Undo in every editor is a stack: the last action comes off first.",
+  "prompt": "A dispatch clerk can undo the latest parcel scan.\n\nThe starter code has a bug. Fix it.\n\nAppend each parcel name except ! which removes the latest remaining name if any. Return remaining names in scan order.\n\nExample: `undo(['a', 'b', '!'])` → `['a']`",
+  "functionSignature": "def undo(events: list) -> list:",
+  "starterCode": "def undo(events: list) -> list:\n    stack = []\n    for e in events:\n        if e != '!':\n            stack.append(e)\n        elif stack:\n            stack.pop(0)\n    return stack",
   "testCases": [
     {
       "input": [
@@ -71,10 +71,11 @@
       "description": "Trap"
     }
   ],
-  "solutionCode": "def undo(events):\n    stack = []\n    for e in events:\n        if e != '!':\n            stack.append(e)\n        elif stack:\n            stack.pop()\n    return stack",
+  "solutionCode": "def undo(events: list) -> list:\n    stack = []\n    for e in events:\n        if e != '!':\n            stack.append(e)\n        elif stack:\n            stack.pop()\n    return stack",
   "hints": [
     "Which end holds the newest scan?",
     "Pop from the end of the list."
   ],
-  "explanation": "Pop from the end of the list. Check that the stack has entries first."
+  "explanation": "Pop from the end of the list. Check that the stack has entries first.",
+  "level": "mastery"
 }

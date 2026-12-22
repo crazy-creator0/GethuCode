@@ -8,10 +8,10 @@
     "equality"
   ],
   "title": "Mismatch Positions",
-  "whyMatters": "A test report compares pairs of integer results.",
-  "prompt": "A test report compares pairs of integer results.\n\nList zero-based positions of [actual, expected] pairs with unequal values.\n\nExample: mismatches([[1, 2], [2, 2]]) → [0]",
-  "functionSignature": "def mismatches(pairs):",
-  "starterCode": "def mismatches(pairs):\n    pass",
+  "whyMatters": "A useful test report says exactly which cases failed.",
+  "prompt": "A test report compares pairs of integer results.\n\nList zero-based positions of `[actual, expected]` pairs with unequal values.\n\nExample: `mismatches([[1, 2], [2, 2]])` → `[0]`",
+  "functionSignature": "def mismatches(pairs: list) -> list:",
+  "starterCode": "def mismatches(pairs: list) -> list:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [
@@ -82,10 +82,11 @@
       "description": "Trap"
     }
   ],
-  "solutionCode": "def mismatches(pairs):\n    return [i for i,(a,b) in enumerate(pairs) if a != b]",
+  "solutionCode": "def mismatches(pairs: list) -> list:\n    return [i for i,(a,b) in enumerate(pairs) if a != b]",
   "hints": [
     "Keep the case number.",
     "Enumerate each pair before comparing."
   ],
-  "explanation": "Enumerate each pair before comparing. Equal values never enter the report."
+  "explanation": "Enumerate each pair before comparing. Equal values never enter the report.",
+  "level": "mastery"
 }

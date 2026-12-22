@@ -8,10 +8,10 @@
     "coverage"
   ],
   "title": "Mutation Survivors",
-  "whyMatters": "A class compares original results with named variants.",
-  "prompt": "A class compares original results with named variants.\n\nEach run is [original integer, dictionary of variant results]. Return sorted distinct names tested at least once and never different. Ignore unlisted variants.\n\nExample: survivors(['a', 'b'], [[1, {'a': 1, 'b': 2}]]) → ['a']",
-  "functionSignature": "def survivors(names, runs):",
-  "starterCode": "def survivors(names, runs):\n    pass",
+  "whyMatters": "If a broken version still passes, the tests are too weak.",
+  "prompt": "A class compares original results with named variants.\n\nEach run is `[original integer, dictionary of variant results]`. A variant survives if it was tested at least once and always matched the original. Return the survivors from `names`, sorted, without repeats. Ignore variants that are not in `names`.\n\nExample: `survivors(['a', 'b'], [[1, {'a': 1, 'b': 2}]])` → `['a']`",
+  "functionSignature": "def survivors(names: list, runs: list) -> list:",
+  "starterCode": "def survivors(names: list, runs: list) -> list:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [
@@ -95,12 +95,40 @@
       ],
       "expected": [],
       "description": "Trap"
+    },
+    {
+      "input": [
+        [
+          "swap",
+          "drop",
+          "add",
+          "flip"
+        ],
+        [
+          [
+            1,
+            {
+              "swap": 1,
+              "drop": 1,
+              "add": 1,
+              "flip": 0
+            }
+          ]
+        ]
+      ],
+      "expected": [
+        "add",
+        "drop",
+        "swap"
+      ],
+      "description": "Several survivors to sort"
     }
   ],
-  "solutionCode": "def survivors(names, runs):\n    tested = set()\n    killed = set()\n    for value, results in runs:\n        tested.update(results)\n        killed.update(k for k,v in results.items() if v != value)\n    return sorted((set(names) & tested) - killed)",
+  "solutionCode": "def survivors(names: list, runs: list) -> list:\n    tested = set()\n    killed = set()\n    for value, results in runs:\n        tested.update(results)\n        killed.update(k for k,v in results.items() if v != value)\n    return sorted((set(names) & tested) - killed)",
   "hints": [
     "Track coverage separately from failures.",
     "Intersect requested names with tested names."
   ],
-  "explanation": "Intersect requested names with tested names. One mismatch excludes a variant forever."
+  "explanation": "Intersect requested names with tested names. One mismatch excludes a variant forever.",
+  "level": "mastery"
 }

@@ -8,10 +8,10 @@
     "recursion"
   ],
   "title": "No Adjacent Stalls",
-  "whyMatters": "A vendor rents nonadjacent stalls along a road.",
-  "prompt": "A vendor rents nonadjacent stalls along a road.\n\nReturn the largest total profit from any selection of nonadjacent positions. Skipping every stall is allowed.\n\nExample: profit([3, 5, 3]) → 6",
-  "functionSignature": "def profit(values):",
-  "starterCode": "def profit(values):\n    pass",
+  "whyMatters": "Choosing the best set under a rule is the start of dynamic programming.",
+  "prompt": "A vendor rents nonadjacent stalls along a road.\n\nChoose any stalls as long as no two are next to each other. Return the largest total profit. Choosing none gives 0. There can be 60 stalls, so do not solve the same part twice.\n\nExample: `profit([3, 5, 3])` → `6`",
+  "functionSignature": "def profit(values: list) -> int:",
+  "starterCode": "def profit(values: list) -> int:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [
@@ -61,12 +61,20 @@
       ],
       "expected": 8,
       "description": "Trap"
+    },
+    {
+      "input": [
+        [1,8,4,11,7,3,10,6,2,9,5,1,8,4,11,7,3,10,6,2,9,5,1,8,4,11,7,3,10,6,2,9,5,1,8,4,11,7,3,10,6,2,9,5,1,8,4,11,7,3,10,6,2,9,5,1,8,4,11,7]
+      ],
+      "expected": 209,
+      "description": "Large input: 60 stalls"
     }
   ],
-  "solutionCode": "def profit(values):\n    from functools import cache\n    @cache\n    def best(i):\n        if i >= len(values):\n            return 0\n        return max(best(i+1), values[i] + best(i+2))\n    return best(0)",
+  "solutionCode": "def profit(values: list) -> int:\n    from functools import cache\n    @cache\n    def best(i):\n        if i >= len(values):\n            return 0\n        return max(best(i+1), values[i] + best(i+2))\n    return best(0)",
   "hints": [
     "Compare skipping and renting.",
     "Renting forces the next index to be skipped."
   ],
-  "explanation": "Renting forces the next index to be skipped. Cache each suffix result to avoid solving it twice."
+  "explanation": "Renting forces the next index to be skipped. Cache each suffix result to avoid solving it twice.",
+  "level": "mastery"
 }

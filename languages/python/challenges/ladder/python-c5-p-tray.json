@@ -8,10 +8,10 @@
     "unpacking"
   ],
   "title": "Tray Total",
-  "whyMatters": "A cashier sends a list to a variadic till helper.",
-  "prompt": "A cashier sends a list to a variadic till helper.\n\nUnpack the list into a local helper accepting any number of prices and return their sum including refunds.\n\nExample: tray([2, 4]) → 6",
-  "functionSignature": "def tray(values):",
-  "starterCode": "def tray(values):\n    pass",
+  "whyMatters": "Helpers such as print and max accept any number of values with the same star syntax.",
+  "prompt": "A cashier sends a list to a variadic till helper.\n\nUnpack the list into a local helper accepting any number of prices and return their sum including refunds.\n\nExample: `tray([2, 4])` → `6`",
+  "functionSignature": "def tray(values: list) -> int:",
+  "starterCode": "def tray(values: list) -> int:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [
@@ -60,10 +60,11 @@
       "description": "Trap"
     }
   ],
-  "solutionCode": "def tray(values):\n    def total(*prices):\n        return sum(prices)\n    return total(*values)",
+  "solutionCode": "def tray(values: list) -> int:\n    def total(*prices):\n        return sum(prices)\n    return total(*values)",
   "hints": [
     "Try a starred call.",
     "Collect positional arguments in a tuple."
   ],
-  "explanation": "Collect positional arguments in a tuple. Summing the tuple also handles an empty tray."
+  "explanation": "Collect positional arguments in a tuple. Summing the tuple also handles an empty tray.",
+  "level": "mastery"
 }

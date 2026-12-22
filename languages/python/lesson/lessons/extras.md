@@ -1598,8 +1598,6 @@ Turn a CSV export into a class report and a correction list that the school offi
 | Analysis | Use pandas to report count, mean to two decimals and passes at 40 or above by class. |
 | Output | Sort by class and retain rejected record numbers with their first reason in file order. |
 
-#### Go deeper: Practice ladder
-
 **→ Challenge: School Results Analyzer**
 
 ---

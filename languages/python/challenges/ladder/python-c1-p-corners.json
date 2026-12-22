@@ -8,10 +8,10 @@
     "strings"
   ],
   "title": "Badge Corners",
-  "whyMatters": "The art club prints the two ends of each badge together.",
-  "prompt": "The art club prints the two ends of each badge together.\n\nReturn the first and last characters joined, doubling a lone character and leaving empty text empty.\n\nExample: corners('Kavi') → 'Ki'",
-  "functionSignature": "def corners(label):",
-  "starterCode": "def corners(label):\n    pass",
+  "whyMatters": "Slices never crash on short text, so they are the safe way to read the ends of user input.",
+  "prompt": "The art club prints the two ends of each badge together.\n\nReturn the first and last characters joined. For a single character return it twice. For empty text return empty text.\n\nExample: `corners('Kavi')` → `'Ki'`",
+  "functionSignature": "def corners(label: str) -> str:",
+  "starterCode": "def corners(label: str) -> str:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [
@@ -49,10 +49,11 @@
       "description": "Trap"
     }
   ],
-  "solutionCode": "def corners(label):\n    return label[:1] + label[-1:]",
+  "solutionCode": "def corners(label: str) -> str:\n    return label[:1] + label[-1:]",
   "hints": [
     "Try slices instead of indexing.",
     "Take one character from each end."
   ],
-  "explanation": "Take one character from each end. Both slices safely return empty text on an empty badge."
+  "explanation": "Take one character from each end. Both slices safely return empty text on an empty badge.",
+  "level": "mastery"
 }

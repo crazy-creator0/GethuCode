@@ -8,10 +8,10 @@
     "parsing"
   ],
   "title": "Broken Meter Lines",
-  "whyMatters": "A meter exports whole numbers mixed with damaged text.",
-  "prompt": "A meter exports whole numbers mixed with damaged text.\n\nConvert strings with int and return the successful values in order, skipping invalid strings.\n\nExample: meters(['2', 'x', '4']) → [2, 4]",
-  "functionSignature": "def meters(lines):",
-  "starterCode": "def meters(lines):\n    pass",
+  "whyMatters": "One damaged line should never stop a whole import.",
+  "prompt": "A meter exports whole numbers mixed with damaged text.\n\nConvert strings with int and return the successful values in order, skipping invalid strings.\n\nExample: `meters(['2', 'x', '4'])` → `[2, 4]`",
+  "functionSignature": "def meters(lines: list) -> list:",
+  "starterCode": "def meters(lines: list) -> list:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [
@@ -69,10 +69,11 @@
       "description": "Trap"
     }
   ],
-  "solutionCode": "def meters(lines):\n    out = []\n    for line in lines:\n        try:\n            out.append(int(line))\n        except ValueError:\n            continue\n    return out",
+  "solutionCode": "def meters(lines: list) -> list:\n    out = []\n    for line in lines:\n        try:\n            out.append(int(line))\n        except ValueError:\n            continue\n    return out",
   "hints": [
     "Catch the conversion error.",
     "Wrap only the conversion and append."
   ],
-  "explanation": "Wrap only the conversion and append. Continue after bad rows so later readings survive."
+  "explanation": "Wrap only the conversion and append. Continue after bad rows so later readings survive.",
+  "level": "mastery"
 }

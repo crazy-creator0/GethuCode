@@ -8,10 +8,10 @@
     "updates"
   ],
   "title": "Manifest Patch",
-  "whyMatters": "A kiosk receives a sequence of JSON object patches.",
-  "prompt": "A kiosk receives a sequence of JSON object patches.\n\nThe starter merges without deletion. Extend it. Merge decoded objects in order. Null deletes a key if present. Return the final dictionary.\n\nExample: manifest(['{\"a\":1}', '{\"b\":2}']) → {'a': 1, 'b': 2}",
-  "functionSignature": "def manifest(texts):",
-  "starterCode": "def manifest(texts):\n    import json\n    out = {}\n    for t in texts:\n        out.update(json.loads(t))\n    return out",
+  "whyMatters": "Config files and APIs send only the changes, with null meaning delete.",
+  "prompt": "A kiosk receives a sequence of JSON object patches.\n\nThe starter code solves a simpler task: it merges without deletion. Change it to follow the new rule.\n\nMerge decoded objects in order. Null deletes a key if present. Return the final dictionary.\n\nExample: `manifest(['{\"a\":1}', '{\"b\":2}'])` → `{'a': 1, 'b': 2}`",
+  "functionSignature": "def manifest(texts: list) -> dict:",
+  "starterCode": "def manifest(texts: list) -> dict:\n    import json\n    out = {}\n    for t in texts:\n        out.update(json.loads(t))\n    return out",
   "testCases": [
     {
       "input": [
@@ -66,10 +66,11 @@
       "description": "Trap"
     }
   ],
-  "solutionCode": "def manifest(texts):\n    import json\n    out = {}\n    for text in texts:\n        for k,v in json.loads(text).items():\n            if v is None:\n                out.pop(k,None)\n            else:\n                out[k] = v\n    return out",
+  "solutionCode": "def manifest(texts: list) -> dict:\n    import json\n    out = {}\n    for text in texts:\n        for k,v in json.loads(text).items():\n            if v is None:\n                out.pop(k,None)\n            else:\n                out[k] = v\n    return out",
   "hints": [
     "Handle deletion separately.",
     "Decode each patch in sequence."
   ],
-  "explanation": "Decode each patch in sequence. Test for None explicitly to keep zero values."
+  "explanation": "Decode each patch in sequence. Test for None explicitly to keep zero values.",
+  "level": "mastery"
 }

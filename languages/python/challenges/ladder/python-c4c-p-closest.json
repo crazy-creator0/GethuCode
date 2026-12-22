@@ -8,10 +8,10 @@
     "tie breaking"
   ],
   "title": "Closest Bell",
-  "whyMatters": "A rehearsal starts at the nearest scheduled bell.",
-  "prompt": "A rehearsal starts at the nearest scheduled bell.\n\nRepair the starter. Given ascending times, return the closest time to target, earlier on ties, or None if empty.\n\nExample: closest([1, 6, 9], 5) → 6",
-  "functionSignature": "def closest(times, target):",
-  "starterCode": "def closest(times, target):\n    from bisect import bisect_left\n    i = bisect_left(times, target)\n    return min(times[max(0, i-1):i+1], key=lambda t: (abs(t-target), -t), default=None)",
+  "whyMatters": "Bus apps and calendars find the nearest time from a sorted list.",
+  "prompt": "A rehearsal starts at the nearest scheduled bell.\n\nThe starter code has a bug. Fix it.\n\nGiven ascending times, return the closest time to target, earlier on ties, or `None` if empty.\n\nExample: `closest([1, 6, 9], 5)` → `6`",
+  "functionSignature": "def closest(times: list, target: int) -> int | None:",
+  "starterCode": "def closest(times: list, target: int) -> int | None:\n    from bisect import bisect_left\n    i = bisect_left(times, target)\n    return min(times[max(0, i-1):i+1], key=lambda t: (abs(t-target), -t), default=None)",
   "testCases": [
     {
       "input": [
@@ -66,10 +66,11 @@
       "description": "Trap"
     }
   ],
-  "solutionCode": "def closest(times, target):\n    from bisect import bisect_left\n    i = bisect_left(times, target)\n    return min(times[max(0, i-1):i+1], key=lambda t: (abs(t-target), t), default=None)",
+  "solutionCode": "def closest(times: list, target: int) -> int | None:\n    from bisect import bisect_left\n    i = bisect_left(times, target)\n    return min(times[max(0, i-1):i+1], key=lambda t: (abs(t-target), t), default=None)",
   "hints": [
     "Inspect neighbours of the insertion point.",
     "Compare distance first and time second."
   ],
-  "explanation": "Compare distance first and time second. Clamp the slice start so it cannot wrap."
+  "explanation": "Compare distance first and time second. Clamp the slice start so it cannot wrap.",
+  "level": "mastery"
 }

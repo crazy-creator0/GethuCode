@@ -8,10 +8,10 @@
     "aggregation"
   ],
   "title": "Folder Quotas",
-  "whyMatters": "A file server charges storage to immediate folders.",
-  "prompt": "A file server charges storage to immediate folders.\n\nFor [relative POSIX file path, bytes] pairs sum bytes by full parent path, using . for root.\n\nExample: quotas([['a/x', 1], ['a/y', 3]]) → {'a': 4}",
-  "functionSignature": "def quotas(rows):",
-  "starterCode": "def quotas(rows):\n    pass",
+  "whyMatters": "Storage reports group files by folder to find who uses the most space.",
+  "prompt": "A file server charges storage to immediate folders.\n\nFor `[relative POSIX file path, bytes]` pairs sum bytes by full parent path, using `.` for files with no folder.\n\nExample: `quotas([['a/x', 1], ['a/y', 3]])` → `{'a': 4}`",
+  "functionSignature": "def quotas(rows: list) -> dict:",
+  "starterCode": "def quotas(rows: list) -> dict:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [
@@ -86,10 +86,11 @@
       "description": "Trap"
     }
   ],
-  "solutionCode": "def quotas(rows):\n    from pathlib import PurePosixPath\n    out = {}\n    for path,n in rows:\n        parent = str(PurePosixPath(path).parent)\n        out[parent] = out.get(parent,0)+n\n    return out",
+  "solutionCode": "def quotas(rows: list) -> dict:\n    from pathlib import PurePosixPath\n    out = {}\n    for path,n in rows:\n        parent = str(PurePosixPath(path).parent)\n        out[parent] = out.get(parent,0)+n\n    return out",
   "hints": [
     "Keep the whole parent path.",
     "Convert the parent to a string."
   ],
-  "explanation": "Convert the parent to a string. This keeps equal folder names under different roots separate."
+  "explanation": "Convert the parent to a string. This keeps equal folder names under different roots separate.",
+  "level": "mastery"
 }

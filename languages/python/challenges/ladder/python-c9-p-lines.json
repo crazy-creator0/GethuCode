@@ -8,10 +8,10 @@
     "splitlines"
   ],
   "title": "Reading Lines",
-  "whyMatters": "A reader tracks physical lines in a manuscript.",
-  "prompt": "A reader tracks physical lines in a manuscript.\n\nReturn line texts without newline characters, preserving empty lines but adding no extra line after a final newline.\n\nExample: lines('a\\nb\\n') → ['a', 'b']",
-  "functionSignature": "def lines(text):",
-  "starterCode": "def lines(text):\n    pass",
+  "whyMatters": "Files from Windows and Linux end lines differently, and your code must read both.",
+  "prompt": "A reader tracks physical lines in a manuscript.\n\nReturn line texts without newline characters, preserving empty lines but adding no extra line after a final newline.\n\nExample: `lines('a\\nb\\n')` → `['a', 'b']`",
+  "functionSignature": "def lines(text: str) -> list:",
+  "starterCode": "def lines(text: str) -> list:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [
@@ -60,10 +60,11 @@
       "description": "Trap"
     }
   ],
-  "solutionCode": "def lines(text):\n    return text.splitlines()",
+  "solutionCode": "def lines(text: str) -> list:\n    return text.splitlines()",
   "hints": [
     "Consider multiple newline formats.",
     "Use splitlines for universal boundaries."
   ],
-  "explanation": "Use splitlines for universal boundaries. A final terminator closes the current line."
+  "explanation": "Use splitlines for universal boundaries. A final terminator closes the current line.",
+  "level": "mastery"
 }

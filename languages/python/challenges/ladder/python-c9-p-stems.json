@@ -8,10 +8,10 @@
     "file names"
   ],
   "title": "Archive Stems",
-  "whyMatters": "A library indexes filenames without the final extension.",
-  "prompt": "A library indexes filenames without the final extension.\n\nRepair the starter. Return each POSIX file stem, keeping earlier suffixes.\n\nExample: stems(['a/b.txt', 'x.pdf']) → ['b', 'x']",
-  "functionSignature": "def stems(paths):",
-  "starterCode": "def stems(paths):\n    from pathlib import PurePosixPath\n    return [PurePosixPath(p).name.split('.')[0] for p in paths]",
+  "whyMatters": "File names with several dots break simple splitting, so use a path tool.",
+  "prompt": "A library indexes filenames without the final extension.\n\nThe starter code has a bug. Fix it.\n\nReturn each POSIX file stem, keeping earlier suffixes.\n\nExample: `stems(['a/b.txt', 'x.pdf'])` → `['b', 'x']`",
+  "functionSignature": "def stems(paths: list) -> list:",
+  "starterCode": "def stems(paths: list) -> list:\n    from pathlib import PurePosixPath\n    return [PurePosixPath(p).name.split('.')[0] for p in paths]",
   "testCases": [
     {
       "input": [
@@ -67,10 +67,11 @@
       "description": "Trap"
     }
   ],
-  "solutionCode": "def stems(paths):\n    from pathlib import PurePosixPath\n    return [PurePosixPath(p).stem for p in paths]",
+  "solutionCode": "def stems(paths: list) -> list:\n    from pathlib import PurePosixPath\n    return [PurePosixPath(p).stem for p in paths]",
   "hints": [
     "Use path components.",
     "The stem omits only the last suffix."
   ],
-  "explanation": "The stem omits only the last suffix. Leading dots on hidden names stay intact."
+  "explanation": "The stem omits only the last suffix. Leading dots on hidden names stay intact.",
+  "level": "mastery"
 }
