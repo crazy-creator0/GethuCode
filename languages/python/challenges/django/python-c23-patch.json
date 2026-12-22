@@ -1,0 +1,163 @@
+{
+  "id": "python-c23-patch",
+  "track": "python-pt3",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "rest",
+    "put and patch",
+    "partial update"
+  ],
+  "title": "PUT or PATCH",
+  "whyMatters": "Apps lose user data when a PATCH is treated like a PUT. Interviewers love this question.",
+  "prompt": "Write `update(item, method, data)` for an item with the fields `name`, `price` and `note`. `name` and `price` are required. `note` has the default `\"\"`.\n\n- `PUT` replaces the whole item. If a required field is missing, return `[400, missing]` with the missing names in the order name, price. A missing `note` becomes `\"\"`.\n- `PATCH` changes only the fields that were sent.\n\nIgnore unknown fields and keep the item's own `id`. Return `[200, new_item]` and do not change the original.\n\nExample: `update({\"id\": 1, \"name\": \"Tea\", \"price\": 12, \"note\": \"hot\"}, \"PATCH\", {\"price\": 15})` → `[200, {\"id\": 1, \"name\": \"Tea\", \"price\": 15, \"note\": \"hot\"}]`.",
+  "functionSignature": "def update(item: dict, method: str, data: dict) -> list:",
+  "starterCode": "def update(item: dict, method: str, data: dict) -> list:\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        {
+          "id": 1,
+          "name": "Tea",
+          "price": 12,
+          "note": "hot"
+        },
+        "PATCH",
+        {
+          "price": 15
+        }
+      ],
+      "expected": [
+        200,
+        {
+          "id": 1,
+          "name": "Tea",
+          "price": 15,
+          "note": "hot"
+        }
+      ],
+      "description": "patch one field"
+    },
+    {
+      "input": [
+        {
+          "id": 1,
+          "name": "Tea",
+          "price": 12,
+          "note": "hot"
+        },
+        "PUT",
+        {
+          "price": 15
+        }
+      ],
+      "expected": [
+        400,
+        [
+          "name"
+        ]
+      ],
+      "description": "put needs every required field"
+    },
+    {
+      "input": [
+        {
+          "id": 1,
+          "name": "Tea",
+          "price": 12,
+          "note": "hot"
+        },
+        "PUT",
+        {
+          "name": "Chai",
+          "price": 15
+        }
+      ],
+      "expected": [
+        200,
+        {
+          "id": 1,
+          "note": "",
+          "name": "Chai",
+          "price": 15
+        }
+      ],
+      "description": "put resets the note"
+    },
+    {
+      "input": [
+        {
+          "id": 1,
+          "name": "Tea",
+          "price": 12,
+          "note": "hot"
+        },
+        "PATCH",
+        {}
+      ],
+      "expected": [
+        200,
+        {
+          "id": 1,
+          "name": "Tea",
+          "price": 12,
+          "note": "hot"
+        }
+      ],
+      "description": "an empty patch changes nothing"
+    },
+    {
+      "input": [
+        {
+          "id": 1,
+          "name": "Tea",
+          "price": 12,
+          "note": "hot"
+        },
+        "PATCH",
+        {
+          "id": 7,
+          "color": "red",
+          "note": ""
+        }
+      ],
+      "expected": [
+        200,
+        {
+          "id": 1,
+          "name": "Tea",
+          "price": 12,
+          "note": ""
+        }
+      ],
+      "description": "id and unknown fields are ignored"
+    },
+    {
+      "input": [
+        {
+          "id": 2,
+          "name": "Bun",
+          "price": 20,
+          "note": ""
+        },
+        "PUT",
+        {}
+      ],
+      "expected": [
+        400,
+        [
+          "name",
+          "price"
+        ]
+      ],
+      "description": "nothing sent"
+    }
+  ],
+  "solutionCode": "def update(item: dict, method: str, data: dict) -> list:\n    sent = {k: data[k] for k in (\"name\", \"price\", \"note\") if k in data}\n    if method == \"PATCH\":\n        return [200, {**item, **sent}]\n    missing = [k for k in (\"name\", \"price\") if k not in sent]\n    if missing:\n        return [400, missing]\n    return [200, {\"id\": item[\"id\"], \"note\": \"\", **sent}]",
+  "hints": [
+    "First keep only the three known fields that were sent.",
+    "PATCH: old item, then the sent fields on top. `{**item, **sent}`.",
+    "PUT: start from the defaults, not from the old item."
+  ],
+  "explanation": "PUT means \"this is the whole new version\". PATCH means \"change only this\". In DRF that is `partial=True`."
+}

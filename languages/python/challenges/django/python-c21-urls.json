@@ -1,0 +1,86 @@
+{
+  "id": "python-c21-urls",
+  "track": "python-pt3",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "django urls",
+    "path converters",
+    "parsing"
+  ],
+  "title": "Path Converter",
+  "whyMatters": "When a page gives 404, the reason is usually here: the pattern and the address do not match piece by piece.",
+  "prompt": "Build the part of Django that reads an address. Write `match(pattern, path)`.\n\n- A pattern piece like `<int:item_id>` accepts one piece made of digits `0` to `9` only, and gives an `int`.\n- `<str:name>` accepts any one non-empty piece, and gives text.\n- Every other piece must be exactly the same.\n\nReturn a dict of the captured values, or the text `\"404\"` when the address does not match. A match with nothing captured is `{}`.\n\nExample: `match(\"menu/<int:item_id>/\", \"menu/12/\")` → `{\"item_id\": 12}`.",
+  "functionSignature": "def match(pattern: str, path: str) -> dict | str:",
+  "starterCode": "def match(pattern: str, path: str) -> dict | str:\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        "menu/<int:item_id>/",
+        "menu/12/"
+      ],
+      "expected": {
+        "item_id": 12
+      },
+      "description": "an id in the address"
+    },
+    {
+      "input": [
+        "menu/",
+        "menu/"
+      ],
+      "expected": {},
+      "description": "nothing to capture"
+    },
+    {
+      "input": [
+        "menu/<int:item_id>/",
+        "menu/tea/"
+      ],
+      "expected": "404",
+      "description": "text where a number is needed"
+    },
+    {
+      "input": [
+        "menu/<int:item_id>/",
+        "menu/12"
+      ],
+      "expected": "404",
+      "description": "missing last slash"
+    },
+    {
+      "input": [
+        "shop/<str:town>/<int:page>/",
+        "shop/chennai/3/"
+      ],
+      "expected": {
+        "town": "chennai",
+        "page": 3
+      },
+      "description": "two captures"
+    },
+    {
+      "input": [
+        "shop/<str:town>/",
+        "shop//"
+      ],
+      "expected": "404",
+      "description": "empty piece"
+    },
+    {
+      "input": [
+        "menu/<int:item_id>/",
+        "menu/-4/"
+      ],
+      "expected": "404",
+      "description": "a minus sign is not a digit"
+    }
+  ],
+  "solutionCode": "def match(pattern: str, path: str) -> dict | str:\n    want, got = pattern.split(\"/\"), path.split(\"/\")\n    if len(want) != len(got):\n        return \"404\"\n    found = {}\n    for p, piece in zip(want, got):\n        if not (p.startswith(\"<\") and p.endswith(\">\")):\n            if p != piece:\n                return \"404\"\n            continue\n        kind, name = p[1:-1].split(\":\")\n        if kind == \"int\":\n            if not (piece.isascii() and piece.isdigit()):\n                return \"404\"\n            found[name] = int(piece)\n        elif piece:\n            found[name] = piece\n        else:\n            return \"404\"\n    return found",
+  "hints": [
+    "Split both texts on `/` and compare them piece by piece.",
+    "Different number of pieces means no match. That also handles the missing last slash.",
+    "For `<int:item_id>`: `kind, name = p[1:-1].split(\":\")`."
+  ],
+  "explanation": "Django does the same job: it checks each `path()` pattern, converts the pieces, and passes them to your view as named arguments."
+}

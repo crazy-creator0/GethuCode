@@ -1,0 +1,265 @@
+{
+  "id": "python-c22-lookups",
+  "track": "python-pt3",
+  "type": "code",
+  "difficulty": "medium-hard",
+  "concepts": [
+    "django orm",
+    "filter",
+    "field lookups"
+  ],
+  "title": "Double Underscore Lookups",
+  "whyMatters": "`price__gte=20` is the most used piece of Django ORM. Build it once and you will never forget it.",
+  "prompt": "Write `filter_rows(rows, lookups)`. `rows` is a list of dicts. `lookups` is a dict like the keyword arguments of `.filter()`. Keep the rows that pass **every** lookup, in the same order.\n\n- `\"name\"` or `\"name__exact\"`: equal\n- `\"price__gt\"`, `\"price__gte\"`, `\"price__lt\"`, `\"price__lte\"`: compare\n- `\"name__in\"`: the value is in the given list\n- `\"name__icontains\"`: the text contains the given text, ignoring upper and lower case\n\nA row whose value is `None` never passes a compare or `icontains` lookup.\n\nExample: with rows Tea 12 and Bun 20, `{\"price__gte\": 15}` keeps Bun.",
+  "functionSignature": "def filter_rows(rows: list, lookups: dict) -> list:",
+  "starterCode": "def filter_rows(rows: list, lookups: dict) -> list:\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          {
+            "name": "Tea",
+            "price": 12
+          },
+          {
+            "name": "Bun",
+            "price": 20
+          }
+        ],
+        {
+          "price__gte": 15
+        }
+      ],
+      "expected": [
+        {
+          "name": "Bun",
+          "price": 20
+        }
+      ],
+      "description": "at least 15"
+    },
+    {
+      "input": [
+        [
+          {
+            "name": "Tea",
+            "price": 12
+          }
+        ],
+        {}
+      ],
+      "expected": [
+        {
+          "name": "Tea",
+          "price": 12
+        }
+      ],
+      "description": "no lookups keeps every row"
+    },
+    {
+      "input": [
+        [],
+        {
+          "price": 1
+        }
+      ],
+      "expected": [],
+      "description": "no rows"
+    },
+    {
+      "input": [
+        [
+          {
+            "name": "Tea",
+            "price": 12
+          },
+          {
+            "name": "Green tea",
+            "price": 25
+          },
+          {
+            "name": "Bun",
+            "price": 25
+          }
+        ],
+        {
+          "name__icontains": "TEA",
+          "price__gt": 12
+        }
+      ],
+      "expected": [
+        {
+          "name": "Green tea",
+          "price": 25
+        }
+      ],
+      "description": "both must pass"
+    },
+    {
+      "input": [
+        [
+          {
+            "name": "Tea",
+            "price": null
+          },
+          {
+            "name": "Bun",
+            "price": 20
+          }
+        ],
+        {
+          "price__lt": 30
+        }
+      ],
+      "expected": [
+        {
+          "name": "Bun",
+          "price": 20
+        }
+      ],
+      "description": "None never passes a compare"
+    },
+    {
+      "input": [
+        [
+          {
+            "name": "Tea",
+            "price": null
+          },
+          {
+            "name": "Bun",
+            "price": 20
+          }
+        ],
+        {
+          "price": null
+        }
+      ],
+      "expected": [
+        {
+          "name": "Tea",
+          "price": null
+        }
+      ],
+      "description": "None can be equal"
+    },
+    {
+      "input": [
+        [
+          {
+            "name": "A",
+            "price": 5
+          },
+          {
+            "name": "B",
+            "price": 6
+          },
+          {
+            "name": "C",
+            "price": 7
+          }
+        ],
+        {
+          "price__lte": 6,
+          "name__in": [
+            "B",
+            "C"
+          ]
+        }
+      ],
+      "expected": [
+        {
+          "name": "B",
+          "price": 6
+        }
+      ],
+      "description": "in and lte"
+    },
+    {
+      "input": [
+        [
+          {
+            "name": "A",
+            "price": 5
+          },
+          {
+            "name": "B",
+            "price": 6
+          }
+        ],
+        {
+          "price__lt": 6
+        }
+      ],
+      "expected": [
+        {
+          "name": "A",
+          "price": 5
+        }
+      ],
+      "description": "lt does not include 6"
+    },
+    {
+      "input": [
+        [
+          {
+            "name": "A",
+            "price": 5
+          },
+          {
+            "name": "B",
+            "price": 6
+          }
+        ],
+        {
+          "price__gt": 5
+        }
+      ],
+      "expected": [
+        {
+          "name": "B",
+          "price": 6
+        }
+      ],
+      "description": "gt does not include 5"
+    },
+    {
+      "input": [
+        [
+          {
+            "name": "Tea",
+            "price": 12
+          },
+          {
+            "name": "BUN",
+            "price": 20
+          },
+          {
+            "name": "Bun",
+            "price": 21
+          }
+        ],
+        {
+          "name__icontains": "bun",
+          "name__exact": "BUN",
+          "price__gte": 20,
+          "price__lte": 20
+        }
+      ],
+      "expected": [
+        {
+          "name": "BUN",
+          "price": 20
+        }
+      ],
+      "description": "gte and lte include 20"
+    }
+  ],
+  "solutionCode": "def passes(value, kind, want):\n    if kind == \"exact\":\n        return value == want\n    if kind == \"in\":\n        return value in want\n    if value is None:\n        return False\n    if kind == \"icontains\":\n        return want.lower() in value.lower()\n    if kind == \"gt\":\n        return value > want\n    if kind == \"gte\":\n        return value >= want\n    if kind == \"lt\":\n        return value < want\n    return value <= want\n\ndef filter_rows(rows: list, lookups: dict) -> list:\n    out = []\n    for row in rows:\n        ok = True\n        for key, want in lookups.items():\n            field, _, kind = key.partition(\"__\")\n            if not passes(row[field], kind or \"exact\", want):\n                ok = False\n        if ok:\n            out.append(row)\n    return out",
+  "hints": [
+    "`\"price__gte\".partition(\"__\")` gives `(\"price\", \"__\", \"gte\")`. Without `__` the last part is empty.",
+    "Write a helper `passes(value, kind, want)` that answers for one lookup.",
+    "Handle `exact` and `in` first, then return `False` for `None`, then do the rest."
+  ],
+  "explanation": "Django turns the same names into SQL: `__gte` becomes `>=`, `__icontains` becomes a `LIKE` search. Lookups in one `.filter()` are joined with AND."
+}

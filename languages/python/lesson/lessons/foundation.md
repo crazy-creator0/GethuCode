@@ -261,7 +261,7 @@ Lab 1.4 used the maths operators. Python has a few more families. Each one answe
 | Logical | `and` `or` `not` | Are both true? Is one true? Is it false? |
 | Membership | `in` `not in` | Is this item inside that collection? |
 | Identity | `is` `is not` | Are these two names the **same object**? |
-| Assignment | `=` `+=` `-=` `*=` `//=` `%=` | Store or update a value |
+| Assignment | `=` `+=` `-=` `*=` `/=` and more | Store or update a value |
 | Walrus | `:=` | Store a value **and** use it in the same line |
 | Bitwise | `&` `\|` `^` `~` `<<` `>>` | Work on the 0s and 1s inside a whole number |
 
@@ -278,6 +278,15 @@ print(10 < total < 1000)
 ```
 
 The last line is a **chained comparison**: Python reads it as `10 < total and total < 1000`.
+
+All the answers of `and` and `or` in one table:
+
+| a | b | `a and b` | `a or b` |
+|---|---|---|---|
+| `True` | `True` | `True` | `True` |
+| `True` | `False` | `False` | `True` |
+| `False` | `True` | `False` | `True` |
+| `False` | `False` | `False` | `False` |
 
 **Short-circuit.** `and` stops at the first false part, `or` stops at the first true part. That is why the next line does not crash when the list is empty:
 
@@ -332,17 +341,7 @@ if (count := len(bills)) > 3:
     print("Busy day:", count, "bills")
 ```
 
-**Bitwise, in short.** You will meet these in flags, permissions and some DSA tricks. `n & 1` is 1 for odd numbers. `n << 1` doubles a number.
-
-```python
-n = 13
-print(bin(n))
-print(n & 1)
-print(n << 1, n >> 1)
-print(6 & 3, 6 | 3, 6 ^ 3)
-```
-
-**Which runs first? (precedence)** From first to last: `**`, then `*` `/` `//` `%`, then `+` `-`, then comparisons, then `not`, then `and`, then `or`. When unsure, add brackets.
+**Which runs first? (precedence)** From first to last: `**`, then the minus sign of a negative number, then `*` `/` `//` `%`, then `+` `-`, then comparisons (`==`, `<`, `in`, `is`), then `not`, then `and`, then `or`. When unsure, add brackets.
 
 ```python
 print(2 + 3 * 4)
@@ -366,13 +365,12 @@ print(keyword.iskeyword("class"), keyword.iskeyword("total"))
 | Is this coupon valid? | `code in valid_codes` |
 | Did the search find nothing? | `result is None` |
 | Read file lines until an empty one | `while (line := read()) != ""` |
-| User permissions stored as flags | `perms & WRITE` |
 
 > [!mistake]
 > - `if x = 5:` is a syntax error. Comparing needs `==`.
 > - `if a == 1 or 2:` is always true, because `2` on its own is truthy. Write `if a == 1 or a == 2:` or `if a in (1, 2):`.
 > - `[1, 2] is [1, 2]` is `False`. Use `==` to compare values.
-> - `^` is not "power". `2 ^ 3` is 1. Power is `2 ** 3`.
+> - `-2 ** 2` is `-4`, because the power runs before the minus sign. Write `(-2) ** 2` for 4.
 
 > [!ivlothaan]
 > Compare with `==` and friends, join with `and` / `or` / `not`, look inside with `in`, check `None` with `is`. Brackets settle every doubt.
@@ -381,6 +379,130 @@ print(keyword.iskeyword("class"), keyword.iskeyword("total"))
 > Without running it, predict `not 5 > 3 or 2 in [1, 2] and 4 < 1`. Then add brackets to show the order Python uses, and run both.
 
 **→ Challenge: Discount Gate**
+
+---
+
+### Lab 1.4C — Operators: Shortcuts, Text and Bits
+
+You know the main operators. This lab has the rest, so no symbol in real code can surprise you.
+
+**Every assignment shortcut.** `x OP= y` means `x = x OP y`. It works for each of these:
+
+| Shortcut | Same as | With `x = 10` |
+|---|---|---|
+| `x += 3` | `x = x + 3` | 13 |
+| `x -= 3` | `x = x - 3` | 7 |
+| `x *= 3` | `x = x * 3` | 30 |
+| `x /= 4` | `x = x / 4` | 2.5 |
+| `x //= 4` | `x = x // 4` | 2 |
+| `x %= 4` | `x = x % 4` | 2 |
+| `x **= 2` | `x = x ** 2` | 100 |
+
+```python
+bill = 500
+bill -= 100
+bill *= 1.1
+bill /= 4
+print(round(bill, 2))
+side = 5
+side **= 2
+print(side)
+```
+
+Python has no `x++`. Write `x += 1`.
+
+**Division with negative numbers.** `//` always goes **down** to the next whole number, and `%` gives the rest that fits it.
+
+```python
+print(7 // 2, 7 % 2)
+print(-7 // 2, -7 % 2)
+print(int(-7 / 2))
+print(-2 ** 2, (-2) ** 2)
+```
+
+**The same symbol, another job.** An operator looks at the types beside it. `+` adds numbers, but it joins text.
+
+```python
+print("tea" + "pot")
+print("-" * 20)
+print([1, 2] + [3])
+print([0] * 4)
+print({"tea": 12} | {"bun": 20})
+print({1, 2, 3} & {2, 3, 4})
+print({1, 2, 3} - {2, 3, 4})
+print("apple" < "banana", [1, 9] < [2, 0])
+```
+
+| Symbol | Numbers | Text and lists | Sets | Dicts |
+|---|---|---|---|---|
+| `+` | add | join | not allowed | not allowed |
+| `*` | multiply | repeat | not allowed | not allowed |
+| `-` | subtract | not allowed | in the first only | not allowed |
+| `&` | bits on in both | not allowed | in both | not allowed |
+| `\|` | bits on in any | not allowed | in any | merge |
+| `<` | smaller | compare from the left | is a part of | not allowed |
+
+You will use the set and dict versions in Chapter 3.
+
+**Bits.** A whole number is a row of switches, 0 or 1. `5` is `101`: the 4 switch is on, the 2 switch is off, the 1 switch is on.
+
+```python
+a, b = 6, 3
+print(f"a     {a:04b}")
+print(f"b     {b:04b}")
+print(f"a & b {a & b:04b}  on in both")
+print(f"a | b {a | b:04b}  on in at least one")
+print(f"a ^ b {a ^ b:04b}  on in exactly one")
+print(f"a<<1  {a << 1:04b}  move left: times 2")
+print(f"a>>1  {a >> 1:04b}  move right: half")
+print("~a   ", ~a, " every switch flipped: -a - 1")
+```
+
+**Where is that useful?** One number can hold many yes/no answers. These are called **flags**.
+
+```python
+VIEW, EDIT, REFUND = 1, 2, 4
+
+perms = VIEW | REFUND
+print(perms)
+print("can refund?", bool(perms & REFUND))
+print("can edit?", bool(perms & EDIT))
+perms |= EDIT
+print("after giving edit:", perms)
+perms &= ~REFUND
+print("after taking refund:", perms)
+perms ^= VIEW
+print("after flipping view:", perms)
+```
+
+The shortcuts exist for bits too: `&=`, `|=`, `^=`, `<<=`, `>>=`.
+
+**Symbols you will meet later**
+
+| Symbol | Where | Chapter |
+|---|---|---|
+| `x if ok else y` | choose one of two values | 2 |
+| `*items`, `**data` | unpack a list or dict | 4 and 5 |
+| `->` and `:` after a name | type hints | 7 |
+| `@name` above a `def` | decorator | 5 |
+| `a @ b` | matrix multiplication in NumPy | 26 |
+| `...` | "nothing here yet" | 6 |
+
+> [!mistake]
+> - `^` is not "power". `2 ^ 3` is 1. Power is `2 ** 3`.
+> - `&` is not `and`. `5 & 2` is 0, but `5 and 2` is 2. Use `and` for conditions.
+> - `"3" + 4` is a `TypeError`. Python does not guess. Write `int("3") + 4` or `"3" + str(4)`.
+> - `perms + REFUND` is wrong if REFUND is already on. `perms | REFUND` is always right.
+
+> [!ivlothaan]
+> Shortcut = change and save. The type decides what a symbol does. Bits are switches: `|` turns on, `& ~` turns off, `^` flips, `&` asks.
+
+> [!try]
+> Without running it, what is `12 & 10`? Write both numbers in bits first: `1100` and `1010`.
+
+**→ Challenge: Split the Bill**
+
+**→ Challenge: Permission Flags**
 
 ---
 

@@ -1,0 +1,166 @@
+{
+  "id": "python-c21-include",
+  "track": "python-pt3",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "django urls",
+    "include",
+    "recursion"
+  ],
+  "title": "Follow the Include",
+  "whyMatters": "Real projects have one urls.py per app. You must be able to follow an address through all of them.",
+  "prompt": "`routes` is a list like `urlpatterns`. Each entry is `[prefix, target]`:\n\n- when `target` is a **text**, it is a view name. It matches only if the whole remaining path equals `prefix`.\n- when `target` is a **list**, it is an `include()`. If the remaining path starts with `prefix`, cut the prefix off and search inside that list.\n\nTry entries from top to bottom. If an include finds nothing inside, go on to the next entry. Write `resolve(routes, path)` that returns the view name, or `\"404\"`.\n\nExample: `resolve([[\"\", \"home\"], [\"menu/\", [[\"\", \"item_list\"], [\"new/\", \"item_new\"]]]], \"menu/new/\")` → `\"item_new\"`.",
+  "functionSignature": "def resolve(routes: list, path: str) -> str:",
+  "starterCode": "def resolve(routes: list, path: str) -> str:\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          [
+            "",
+            "home"
+          ],
+          [
+            "menu/",
+            [
+              [
+                "",
+                "item_list"
+              ],
+              [
+                "new/",
+                "item_new"
+              ]
+            ]
+          ]
+        ],
+        "menu/new/"
+      ],
+      "expected": "item_new",
+      "description": "inside an include"
+    },
+    {
+      "input": [
+        [
+          [
+            "",
+            "home"
+          ],
+          [
+            "menu/",
+            [
+              [
+                "",
+                "item_list"
+              ]
+            ]
+          ]
+        ],
+        ""
+      ],
+      "expected": "home",
+      "description": "the home page"
+    },
+    {
+      "input": [
+        [
+          [
+            "menu/",
+            [
+              [
+                "",
+                "item_list"
+              ]
+            ]
+          ]
+        ],
+        "menu/old/"
+      ],
+      "expected": "404",
+      "description": "nothing matches"
+    },
+    {
+      "input": [
+        [
+          [
+            "a/",
+            [
+              [
+                "x/",
+                "first"
+              ]
+            ]
+          ],
+          [
+            "a/",
+            [
+              [
+                "y/",
+                "second"
+              ]
+            ]
+          ]
+        ],
+        "a/y/"
+      ],
+      "expected": "second",
+      "description": "keep looking after an include fails"
+    },
+    {
+      "input": [
+        [
+          [
+            "api/",
+            [
+              [
+                "v1/",
+                [
+                  [
+                    "items/",
+                    "api_items"
+                  ]
+                ]
+              ]
+            ]
+          ]
+        ],
+        "api/v1/items/"
+      ],
+      "expected": "api_items",
+      "description": "include inside an include"
+    },
+    {
+      "input": [
+        [
+          [
+            "menu/",
+            "one"
+          ],
+          [
+            "menu/",
+            "two"
+          ]
+        ],
+        "menu/"
+      ],
+      "expected": "one",
+      "description": "the first match wins"
+    },
+    {
+      "input": [
+        [],
+        "menu/"
+      ],
+      "expected": "404",
+      "description": "no routes"
+    }
+  ],
+  "solutionCode": "def resolve(routes: list, path: str) -> str:\n    for prefix, target in routes:\n        if isinstance(target, str):\n            if path == prefix:\n                return target\n        elif path.startswith(prefix):\n            found = resolve(target, path[len(prefix):])\n            if found != \"404\":\n                return found\n    return \"404\"",
+  "hints": [
+    "An include is the same problem again with a shorter path. That is recursion.",
+    "After the prefix matches, search with `path[len(prefix):]`.",
+    "Only return the inner answer if it is not `\"404\"`. Otherwise continue the loop."
+  ],
+  "explanation": "The order of `urlpatterns` matters because the first match wins. An include that finds nothing does not stop the search."
+}

@@ -1,0 +1,138 @@
+{
+  "id": "python-c21-view",
+  "track": "python-pt3",
+  "type": "code",
+  "difficulty": "medium-hard",
+  "concepts": [
+    "class-based views",
+    "getattr",
+    "http methods"
+  ],
+  "title": "Class-Based View",
+  "whyMatters": "Class-based views look like magic until you write the one method that makes them work.",
+  "prompt": "Django calls `dispatch` for every request to a class-based view. Write that part.\n\nWrite a class `View` with `dispatch(self, method, *args)`:\n\n- find the method of the object with the same name in lower case: `\"GET\"` → `self.get(*args)`\n- only `get`, `post`, `put`, `patch` and `delete` are allowed\n- if the class has no such method, return `[405, allowed]`, where `allowed` is the sorted list of upper-case methods the class **does** have\n\n`ItemView` and `serve` are ready. They use your class.\n\nExample: `serve([[\"GET\", 3], [\"PUT\", 3]])` → `[[200, \"item 3\"], [405, [\"DELETE\", \"GET\"]]]`.",
+  "functionSignature": "def serve(requests: list) -> list:",
+  "starterCode": "class View:\n    def dispatch(self, method, *args):\n        # your code here\n        pass\n\n# This part is ready: it uses your View class.\nclass ItemView(View):\n    secret = \"not a request method\"\n\n    def get(self, item_id):\n        return [200, f\"item {item_id}\"]\n\n    def delete(self, item_id):\n        return [204, \"\"]\n\ndef serve(requests: list) -> list:\n    return [ItemView().dispatch(method, item_id) for method, item_id in requests]",
+  "testCases": [
+    {
+      "input": [
+        [
+          [
+            "GET",
+            3
+          ],
+          [
+            "PUT",
+            3
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          200,
+          "item 3"
+        ],
+        [
+          405,
+          [
+            "DELETE",
+            "GET"
+          ]
+        ]
+      ],
+      "description": "found and not allowed"
+    },
+    {
+      "input": [
+        [
+          [
+            "DELETE",
+            1
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          204,
+          ""
+        ]
+      ],
+      "description": "delete works"
+    },
+    {
+      "input": [
+        [
+          [
+            "get",
+            9
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          200,
+          "item 9"
+        ]
+      ],
+      "description": "lower case works too"
+    },
+    {
+      "input": [
+        [
+          [
+            "SECRET",
+            1
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          405,
+          [
+            "DELETE",
+            "GET"
+          ]
+        ]
+      ],
+      "description": "other attributes are not request methods"
+    },
+    {
+      "input": [
+        [
+          [
+            "DISPATCH",
+            1
+          ],
+          [
+            "POST",
+            2
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          405,
+          [
+            "DELETE",
+            "GET"
+          ]
+        ],
+        [
+          405,
+          [
+            "DELETE",
+            "GET"
+          ]
+        ]
+      ],
+      "description": "dispatch itself is not a request method"
+    }
+  ],
+  "solutionCode": "class View:\n    names = [\"get\", \"post\", \"put\", \"patch\", \"delete\"]\n\n    def dispatch(self, method, *args):\n        name = method.lower()\n        if name in self.names and hasattr(self, name):\n            return getattr(self, name)(*args)\n        return [405, sorted(n.upper() for n in self.names if hasattr(self, n))]\n\nclass ItemView(View):\n    secret = \"not a request method\"\n\n    def get(self, item_id):\n        return [200, f\"item {item_id}\"]\n\n    def delete(self, item_id):\n        return [204, \"\"]\n\ndef serve(requests: list) -> list:\n    return [ItemView().dispatch(method, item_id) for method, item_id in requests]",
+  "hints": [
+    "`hasattr(self, \"get\")` tells you whether the object has that method.",
+    "`getattr(self, name)(*args)` finds the method by its name and calls it.",
+    "Keep a list of the five allowed names and check it first."
+  ],
+  "explanation": "`getattr` turns a text into a method. The list of allowed names matters: without it, a visitor could call any method of your class by its name."
+}

@@ -1,0 +1,75 @@
+{
+  "id": "python-c1-split",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "assignment operators",
+    "arithmetic operators",
+    "precedence"
+  ],
+  "title": "Split the Bill",
+  "whyMatters": "Order of work inside a formula decides who pays too much. Payment apps test exactly this.",
+  "prompt": "Friends share one bill. Write `each_pays(bill, coupon, tip_percent, friends)` that returns what one friend pays:\n\n1. take `coupon` rupees off the bill, but never go below 0\n2. add the tip: `tip_percent` percent of what is left\n3. share it equally between `friends`\n4. round to 2 decimals\n\nTry to use `-=`, `*=` and `/=`.\n\nExample: `each_pays(500, 100, 10, 4)` → 110.0, because 400 plus 10% is 440, and 440 / 4 is 110.",
+  "functionSignature": "def each_pays(bill: int, coupon: int, tip_percent: int, friends: int) -> float:",
+  "starterCode": "def each_pays(bill: int, coupon: int, tip_percent: int, friends: int) -> float:\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        500,
+        100,
+        10,
+        4
+      ],
+      "expected": 110.0,
+      "description": "coupon, tip and four friends"
+    },
+    {
+      "input": [
+        100,
+        0,
+        0,
+        3
+      ],
+      "expected": 33.33,
+      "description": "rounds to 2 decimals"
+    },
+    {
+      "input": [
+        50,
+        80,
+        10,
+        2
+      ],
+      "expected": 0.0,
+      "description": "coupon bigger than the bill"
+    },
+    {
+      "input": [
+        240,
+        0,
+        5,
+        1
+      ],
+      "expected": 252.0,
+      "description": "one friend pays it all"
+    },
+    {
+      "input": [
+        999,
+        99,
+        18,
+        7
+      ],
+      "expected": 151.71,
+      "description": "awkward numbers"
+    }
+  ],
+  "solutionCode": "def each_pays(bill: int, coupon: int, tip_percent: int, friends: int) -> float:\n    bill -= coupon\n    bill = max(bill, 0)\n    bill *= 1 + tip_percent / 100\n    bill /= friends\n    return round(bill, 2)",
+  "hints": [
+    "Do the steps in the order they are listed. The tip is on what is left after the coupon.",
+    "`max(bill, 0)` stops the bill from going below 0.",
+    "Adding 10 percent is the same as multiplying by `1 + 10 / 100`."
+  ],
+  "explanation": "Each shortcut updates the same name, so the steps read like the instructions. `*=` works on the whole value on its left, so there are no missing brackets."
+}

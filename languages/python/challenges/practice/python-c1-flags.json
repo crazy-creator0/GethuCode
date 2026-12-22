@@ -1,0 +1,88 @@
+{
+  "id": "python-c1-flags",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "easy-medium",
+  "concepts": [
+    "bitwise operators",
+    "flags",
+    "assignment operators"
+  ],
+  "title": "Permission Flags",
+  "whyMatters": "Linux file permissions, game states and database flags all store many yes/no answers in one number.",
+  "prompt": "Kavi gives each worker one number that holds all their permissions: `1` is view, `2` is edit, `4` is refund. A worker with `5` can view and refund (`1 + 4`).\n\nWrite `change(perms, give, take)` that returns the new number:\n\n1. switch **on** every bit in `give`\n2. then switch **off** every bit in `take`\n\nGiving a permission the worker already has, or taking one they do not have, changes nothing. Use bitwise operators.\n\nExamples: `change(1, 4, 0)` → 5, `change(7, 0, 2)` → 5, `change(1, 1, 4)` → 1.",
+  "functionSignature": "def change(perms: int, give: int, take: int) -> int:",
+  "starterCode": "def change(perms: int, give: int, take: int) -> int:\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        1,
+        4,
+        0
+      ],
+      "expected": 5,
+      "description": "give refund"
+    },
+    {
+      "input": [
+        7,
+        0,
+        2
+      ],
+      "expected": 5,
+      "description": "take edit away"
+    },
+    {
+      "input": [
+        1,
+        1,
+        4
+      ],
+      "expected": 1,
+      "description": "already has it, never had it"
+    },
+    {
+      "input": [
+        0,
+        6,
+        0
+      ],
+      "expected": 6,
+      "description": "start with nothing"
+    },
+    {
+      "input": [
+        3,
+        4,
+        4
+      ],
+      "expected": 3,
+      "description": "given and taken: ends off"
+    },
+    {
+      "input": [
+        7,
+        0,
+        7
+      ],
+      "expected": 0,
+      "description": "take everything"
+    },
+    {
+      "input": [
+        0,
+        0,
+        0
+      ],
+      "expected": 0,
+      "description": "no change"
+    }
+  ],
+  "solutionCode": "def change(perms: int, give: int, take: int) -> int:\n    perms |= give\n    perms &= ~take\n    return perms",
+  "hints": [
+    "`|` switches bits on. `&` keeps only the bits that are on in both numbers.",
+    "`~take` has every bit on except the ones in `take`.",
+    "Two lines: `perms |= give`, then `perms &= ~...`."
+  ],
+  "explanation": "`|=` adds bits and never adds the same bit twice, which is why plain `+` is wrong here. `& ~take` keeps every bit except the ones you want to remove."
+}

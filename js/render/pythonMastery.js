@@ -34,11 +34,12 @@ export const pythonRubrics = {
     ['ml', 'Machine learning', 13, /^python-(?:kc-)?c30(?:-|$)/]
   ]),
   'python-web': rubric('Web & APIs', '24', [
-    ['async', 'Async programming', 25, /^python-c13-/],
+    ['async', 'Async programming', 20, /^python-c13-/],
     ['security', 'Security', 15, /^python-c14-/],
-    ['deployment', 'Deployment', 15, /^python-c15-/],
-    ['integration', 'Frontend integration', 15, /^python-c16-/],
-    ['knowledge', 'Knowledge checks', 15, /^python-kc-/]
+    ['deployment', 'Deployment', 10, /^python-c15-/],
+    ['integration', 'Frontend integration', 10, /^python-c16-/],
+    ['django', 'Django', 20, /^python-c2[1-4]-/],
+    ['knowledge', 'Knowledge checks', 10, /^python-kc-/]
   ]),
   'python-polyglot': rubric('Polyglot', '14', [
     ['control', 'Control flow', 25, /-poly-01$/],

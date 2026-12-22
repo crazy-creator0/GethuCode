@@ -3754,7 +3754,8 @@ function parseMarkdownBlock(md, lessonId, chapterNum) {
     if (!inTable || !tableRows.length) return;
     let t = '<div class="reader-table-wrap"><table class="reader-table">';
     tableRows.forEach(function (row, ri) {
-      let cells = row.split('|').map(function (c) { return c.trim(); }).filter(Boolean);
+      // `\|` is a real bar inside a cell, not a cell border
+      let cells = row.replace(/\\\|/g, '\u0000').split('|').map(function (c) { return c.trim().replace(/\u0000/g, '|'); }).filter(Boolean);
       if (ri === 0) {
         // First row = header row → <thead>
         t += '<thead><tr>' + cells.map(function (c) { return '<th>' + parseInline(c) + '</th>'; }).join('') + '</tr></thead><tbody>';

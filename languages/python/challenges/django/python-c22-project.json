@@ -1,0 +1,180 @@
+{
+  "id": "python-c22-project",
+  "track": "python-pt3",
+  "type": "code",
+  "difficulty": "hard",
+  "concepts": [
+    "django orm",
+    "annotate",
+    "aggregate",
+    "project"
+  ],
+  "title": "Menu Report",
+  "whyMatters": "Dashboards are made of this: group, count, average, sort. In Django it is one QuerySet.",
+  "prompt": "Chapter project. Do in Python what this QuerySet does in the database: `Category.objects.annotate(count=Count(\"items\"), top=Max(\"items__price\")).filter(count__gte=n).order_by(\"-count\", \"name\")`.\n\nWrite `report(categories, items, n)`. `categories` is a list of names. `items` is a list of `[name, price, category]`.\n\nReturn one dict per category: `{\"name\": ..., \"count\": ..., \"top\": ...}`, where `top` is the highest price, or `None` if the category has no items.\n\n- keep only categories with at least `n` items\n- most items first, and equal counts in name order\n- ignore items whose category is `None` or not in `categories`\n\nExample: `report([\"Snacks\", \"Drinks\"], [[\"Tea\", 12, \"Drinks\"], [\"Coffee\", 18, \"Drinks\"], [\"Bun\", 20, \"Snacks\"]], 1)` → `[{\"name\": \"Drinks\", \"count\": 2, \"top\": 18}, {\"name\": \"Snacks\", \"count\": 1, \"top\": 20}]`.",
+  "functionSignature": "def report(categories: list, items: list, n: int) -> list:",
+  "starterCode": "def report(categories: list, items: list, n: int) -> list:\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          "Snacks",
+          "Drinks"
+        ],
+        [
+          [
+            "Tea",
+            12,
+            "Drinks"
+          ],
+          [
+            "Coffee",
+            18,
+            "Drinks"
+          ],
+          [
+            "Bun",
+            20,
+            "Snacks"
+          ]
+        ],
+        1
+      ],
+      "expected": [
+        {
+          "name": "Drinks",
+          "count": 2,
+          "top": 18
+        },
+        {
+          "name": "Snacks",
+          "count": 1,
+          "top": 20
+        }
+      ],
+      "description": "most items first"
+    },
+    {
+      "input": [
+        [
+          "Sweets"
+        ],
+        [],
+        0
+      ],
+      "expected": [
+        {
+          "name": "Sweets",
+          "count": 0,
+          "top": null
+        }
+      ],
+      "description": "an empty category still has a row"
+    },
+    {
+      "input": [
+        [
+          "Sweets"
+        ],
+        [],
+        1
+      ],
+      "expected": [],
+      "description": "filtered out"
+    },
+    {
+      "input": [
+        [
+          "B",
+          "A"
+        ],
+        [
+          [
+            "x",
+            1,
+            "B"
+          ],
+          [
+            "y",
+            2,
+            "A"
+          ]
+        ],
+        0
+      ],
+      "expected": [
+        {
+          "name": "A",
+          "count": 1,
+          "top": 2
+        },
+        {
+          "name": "B",
+          "count": 1,
+          "top": 1
+        }
+      ],
+      "description": "equal counts, name order"
+    },
+    {
+      "input": [
+        [
+          "A"
+        ],
+        [
+          [
+            "x",
+            5,
+            null
+          ],
+          [
+            "y",
+            6,
+            "Gone"
+          ],
+          [
+            "z",
+            3,
+            "A"
+          ],
+          [
+            "w",
+            9,
+            "A"
+          ]
+        ],
+        2
+      ],
+      "expected": [
+        {
+          "name": "A",
+          "count": 2,
+          "top": 9
+        }
+      ],
+      "description": "items without a known category"
+    },
+    {
+      "input": [
+        [],
+        [
+          [
+            "x",
+            5,
+            "A"
+          ]
+        ],
+        0
+      ],
+      "expected": [],
+      "description": "no categories"
+    }
+  ],
+  "solutionCode": "def report(categories: list, items: list, n: int) -> list:\n    prices = {name: [] for name in categories}\n    for _, price, category in items:\n        if category in prices:\n            prices[category].append(price)\n    rows = [{\"name\": name, \"count\": len(p), \"top\": max(p, default=None)}\n            for name, p in prices.items() if len(p) >= n]\n    return sorted(rows, key=lambda r: (-r[\"count\"], r[\"name\"]))",
+  "hints": [
+    "Start with a dict that has every category, even the empty ones.",
+    "`max(prices, default=None)` works for an empty list.",
+    "Sort with `key=lambda r: (-r[\"count\"], r[\"name\"])`."
+  ],
+  "explanation": "Starting from the categories keeps the empty ones, like a LEFT JOIN. Starting from the items would lose them."
+}
