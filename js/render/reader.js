@@ -2652,13 +2652,27 @@ let QUIZ_DATA = {
     },
     {"after":5,"q":"Why does the recursive call use i + 1?","options":["It moves closer to the base case","It shares one index across calls","It sorts the array"],"answer":0,"explanation":"One fewer parcel remains on each call. Returning at the array length prevents an invalid read."},
     {"after":6,"q":"What must be true for this binary search?","options":["All prices differ","Prices are sorted ascending","Length is even"],"answer":1,"explanation":"Discarding half the range depends on sorted order. Duplicates are allowed."},
-    {"after":7,"q":"What can a Java lambda capture from its method?","options":["Only static fields","Only strings","A local whose value is never reassigned"],"answer":2,"explanation":"A local can be final or effectively final. Reading a captured variable does not reassign it."},
-    {"after":8,"q":"What does assigning one object variable to another copy?","options":["A reference","Every field recursively","Only public fields"],"answer":0,"explanation":"Both variables can point to one object. A mutation through either reference becomes visible to the other."},
-    {"after":9,"q":"What is the benefit of List<Integer> over a raw List?","options":["The list becomes immutable","The compiler checks inserted values","It automatically sorts numbers"],"answer":1,"explanation":"The element type is part of the compile-time contract. Mutability depends on the implementation."},
-    {"after":10,"q":"Why catch NumberFormatException inside the loop?","options":["The parser accepts any text","It retries the bad line automatically","Later rows can still run"],"answer":2,"explanation":"Catching inside the loop limits recovery to one conversion. A catch around the entire loop exits the loop."},
-    {"after":11,"q":"What does the negative split limit preserve?","options":["Trailing empty fields","Only the first match","All quoted CSV rules"],"answer":0,"explanation":"The usual split discards trailing empty fields. A negative limit keeps them."},
-    {"after":12,"q":"Which JDBC operation undoes uncommitted changes?","options":["commit()","rollback()","executeQuery()"],"answer":1,"explanation":"With auto-commit disabled, rollback discards pending changes on the connection. A commit makes them permanent."},
-    {"after":13,"q":"Which input distinguishes x > 8 from x >= 8?","options":["7","9","8"],"answer":2,"explanation":"Both versions agree on either side. Only the boundary exposes this mutation."},
+    {"after":7,"q":"What does this print?\n\n```java\nstatic int f(int... n) { return n.length; }\nSystem.out.println(f());\n```","options":["It does not compile","null","0","1"],"answer":2,"explanation":"With no values, a varargs input is an empty array, not null."},
+    {"after":7,"q":"What does this print?\n\n```java\nIntUnaryOperator a = p -> p - 20;\nIntUnaryOperator b = p -> p * 2;\nSystem.out.println(a.andThen(b).applyAsInt(100));\n```","options":["160","180","80","200"],"answer":0,"explanation":"andThen runs a first: 100 - 20 is 80, and then 80 * 2 is 160. With compose it would be 180."},
+    {"after":7,"q":"Why does this not compile?\n\n```java\nint rate = 3;\nIntUnaryOperator p = kg -> kg * rate;\nrate = 5;\n```","options":["A lambda cannot use numbers","rate gets a second value","p needs a return","rate must be static"],"answer":1,"explanation":"A lambda copies the local variable, so the variable must keep its first value."},
+    {"after":8,"q":"What does this print?\n\n```java\nclass Drawer { int cash = 100; }\nDrawer a = new Drawer();\nDrawer b = a;\nb.cash = 5;\nSystem.out.println(a.cash);\n```","options":["100","0","It does not compile","5"],"answer":3,"explanation":"There is only one new, so there is one drawer with two names."},
+    {"after":8,"q":"A class has equals but no hashCode. What goes wrong?","options":["It does not compile","println stops working","A HashSet may not find an equal object","== returns true"],"answer":2,"explanation":"HashSet looks in the place that hashCode names. Two equal objects with different hash codes are searched for in different places."},
+    {"after":8,"q":"A Ticket variable holds a StudentTicket. Both classes have price(). Which one runs?","options":["The one in StudentTicket","The one in Ticket","Both","It does not compile"],"answer":0,"explanation":"The object decides, not the type of the variable. This is polymorphism."},
+    {"after":9,"q":"What does this print?\n\n```java\nObject o = null;\nSystem.out.println(o instanceof String);\n```","options":["It crashes","false","true","null"],"answer":1,"explanation":"null is never an instance of anything, so the question is safe."},
+    {"after":9,"q":"A method only reads numbers from a list. Which input accepts both a List<Integer> and a List<Double>?","options":["List<Number>","List<Object>","List<? super Number>","List<? extends Number>"],"answer":3,"explanation":"A List<Integer> is not a List<Number>. With ? extends Number, the list may hold any kind of Number, and you can read from it."},
+    {"after":9,"q":"Why leave out default in a switch over a sealed type?","options":["The compiler can then point at a missing case","It is faster","default is not allowed","It saves memory"],"answer":0,"explanation":"The compiler knows all the kinds. A default would hide a new one that you forgot to handle."},
+    {"after":10,"q":"What does this print?\n\n```java\ntry {\n    System.out.print(\"A\");\n    Integer.parseInt(\"4x\");\n    System.out.print(\"B\");\n} catch (NumberFormatException e) {\n    System.out.print(\"C\");\n} finally {\n    System.out.print(\"D\");\n}\n```","options":["ABCD","ACD","AC","AD"],"answer":1,"explanation":"parseInt fails, so B is skipped. The catch prints C, and finally always runs."},
+    {"after":10,"q":"Where do you start reading a long stack trace?","options":["At the first line","At the last \"Caused by\"","In the middle","At the line with the longest name"],"answer":1,"explanation":"The last \"Caused by\" is the real problem. From there, look for the first line with your own file name."},
+    {"after":10,"q":"Which problem is worth trying again automatically?","options":["The text \"4x\" is not a number","The weight is negative","The network did not answer","A name is null"],"answer":2,"explanation":"Only a problem that can fix itself is worth another try. A wrong input is still wrong the fifth time."},
+    {"after":11,"q":"The file already has ten lines. What does Files.writeString(p, \"hi\") do?","options":["Adds hi at the end","Throws an error","Adds hi at the start","Replaces everything with hi"],"answer":3,"explanation":"writeString replaces the file. To add to the end, hand in StandardOpenOption.APPEND."},
+    {"after":11,"q":"What is \"a.b\".split(\".\").length?","options":["0","2","1","3"],"answer":0,"explanation":"In a regular expression the dot means any character, so everything is a border and only empty pieces are left. Write split(\"\\\\.\")."},
+    {"after":11,"q":"You need to count the ERROR lines in a 5 GB log. What fits?","options":["Files.readString","Files.readAllLines","Files.lines inside try ( ... )","new Scanner(args[0])"],"answer":2,"explanation":"Files.lines reads line by line, so the file does not have to fit into memory. The try closes it."},
+    {"after":12,"q":"What protects a query against SQL injection?","options":["Removing quotes by hand","A PreparedStatement with ? and setString","A longer password","An index"],"answer":1,"explanation":"The database receives the SQL and the value separately, so the value can never become a command."},
+    {"after":12,"q":"UPDATE ... WHERE id = 7 AND version = 1 changes 0 rows. What is the likely reason?","options":["Someone saved the row before you","The database is full","The table has no index","The connection is too slow"],"answer":0,"explanation":"The version has moved on, so somebody was faster. Read the row again and decide."},
+    {"after":12,"q":"You load 100 customers and then ask each one for its parcels. How many queries run?","options":["1","2","100","101"],"answer":3,"explanation":"One query for the list and one for each customer. This is the N+1 problem. One query with a join fixes it."},
+    {"after":13,"q":"The rule says \"free from 500 rupees\". Which three values test it best?","options":["0, 100, 1000","499, 500, 501","500, 500, 500","1, 2, 3"],"answer":1,"explanation":"Bugs live at the edges, so test the limit, one below and one above."},
+    {"after":13,"q":"All lines of a method ran during the tests. What does this prove?","options":["The method is correct","The tests are good","Only that the lines ran","That there are no edge cases"],"answer":2,"explanation":"Coverage shows what was not tested. It does not say whether the answers were checked."},
+    {"after":13,"q":"Why does assertThrows take a lambda?","options":["Because it must run the code itself and catch the error","Because lambdas are faster","To skip the test","To hide the message"],"answer":0,"explanation":"If you called the method directly, the exception would fly past before assertThrows could look at it."},
     {"after":14,"q":"What describes a successfully created order?","options":["201 Created","404 Not Found","409 Conflict"],"answer":0,"explanation":"201 indicates creation. A stock conflict is a separate outcome."},
     {"after":15,"q":"What does CompletableFuture.allOf wait for?","options":["Only the fastest future","All supplied futures to complete","The first submitted task to start"],"answer":1,"explanation":"The combined future completes after all inputs complete. Individual results remain on their own futures."},
     {"after":16,"q":"If 3 is acknowledged and only 5 arrives, what is the new contiguous acknowledgement?","options":["4","5","3"],"answer":2,"explanation":"Sequence 4 is missing. A later sequence alone cannot confirm delivery of earlier data."},
@@ -3644,6 +3658,11 @@ function unitOf(lessonId) {
   return LESSONS.find(l => l.id === lessonId)?.unit || 'Chapter';
 }
 
+/** The number a chapter gives itself, such as 4B. Its position is only a fallback, because 4B and 4C shift the count. */
+export function chapterLabel(title, position) {
+  return (/^Chapter (\d+[A-Z]?)\b/.exec(title) || [])[1] || String(position);
+}
+
 /** Links such as #lab/python-core/10/10.3 open that lab. Without the last part they open the chapter. */
 function bindLabLinks(root) {
   root.querySelectorAll('a[href^="#lab/"]').forEach(function (a) {
@@ -3917,7 +3936,7 @@ function parseMarkdownBlock(md, lessonId, chapterNum) {
         // H2 = chapter heading — shown as styled chapter header card
         out.push(
           '<div class="chapter-header-card">' +
-          '<span class="chapter-number">' + unitOf(lessonId) + ' ' + chapterNum + '</span>' +
+          '<span class="chapter-number">' + unitOf(lessonId) + ' ' + chapterLabel(text, chapterNum) + '</span>' +
           '<h2 class="chapter-title">' + parseInline(text) + '</h2>' +
           '</div>'
         );
@@ -4276,7 +4295,7 @@ function renderChapterPage(chapter, chapters, lesson, nextLesson, goToChapter, l
   watchWrap.style.cssText = 'margin:20px 0;text-align:center';
   let watchBtn = document.createElement('button');
   watchBtn.className = 'btn outline btn-icon';
-  watchBtn.innerHTML = demoTitle ? ((isPyLesson || (htmlDemo && htmlDemo.js)) ? '🎬 Watch it run: ' : '🎬 Watch it build: ') + escHtml(demoTitle) : '🎬 Watch Chapter ' + chapter.num + ' — Animated Demo';
+  watchBtn.innerHTML = demoTitle ? ((isPyLesson || (htmlDemo && htmlDemo.js)) ? '🎬 Watch it run: ' : '🎬 Watch it build: ') + escHtml(demoTitle) : '🎬 Watch Chapter ' + chapterLabel(chapter.title, chapter.num) + ' — Animated Demo';
   watchBtn.style.cssText = 'padding:10px 24px;font-size:14px';
   watchBtn.onclick = openDemo;
   watchWrap.appendChild(watchBtn);
@@ -4305,7 +4324,7 @@ function renderChapterPage(chapter, chapters, lesson, nextLesson, goToChapter, l
   if (chapter.quizzes && chapter.quizzes.length > 0) {
     let quizSection = document.createElement('div');
     quizSection.className = 'chapter-quiz-section';
-    quizSection.innerHTML = '<div class="quiz-section-label">📝 Chapter ' + chapter.num + ' Quiz</div>';
+    quizSection.innerHTML = '<div class="quiz-section-label">📝 Chapter ' + chapterLabel(chapter.title, chapter.num) + ' Quiz</div>';
     chapter.quizzes.forEach(function (q, qi) {
       // Unique index = chapter index * 10 + local quiz index (avoids id collisions)
       let globalIdx = chapter.index * 10 + qi;

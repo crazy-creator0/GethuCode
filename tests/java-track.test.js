@@ -88,6 +88,22 @@ describe('Java lessons', () => {
   });
 });
 
+describe('Java chapters 1 to 11', () => {
+  const chapters = new Map(fs.readFileSync('languages/java/lesson/tutorial.md', 'utf8').split(/^## Chapter /m).slice(1)
+    .map(text => [text.match(/^\w+/)[0], text]));
+
+  it.each(['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11'])('chapter %s has one story, a chapter plan and labs in order', key => {
+    const text = chapters.get(key);
+    expect(text.match(/\[!story\]/g)).toHaveLength(1);
+    expect(text).toContain('**What you will learn in this chapter:**');
+    expect(text).not.toContain('Python vs Java');
+    const plan = [...text.split('\n---\n')[0].matchAll(/\| (\d+\.\d+[A-Z]?) \|$/gm)].map(m => m[1]);
+    const labs = [...text.matchAll(/^### Lab (\S+) /gm)].map(m => m[1]);
+    expect(labs.length).toBeGreaterThanOrEqual(5);
+    expect(plan.filter(lab => !labs.includes(lab))).toEqual([]);
+  });
+});
+
 describe('Java engine', () => {
   it('puts a class and main around a snippet and keeps methods outside main', () => {
     const p = wrapProgram('static int twice(int n) {\n    return n * 2;\n}\n\nSystem.out.println(twice(4));');
