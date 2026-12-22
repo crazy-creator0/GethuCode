@@ -79,11 +79,39 @@ function esc(s) {
   });
 }
 
-/** Placeholder shown before the learner presses Run. */
-export function pyVizPlaceholderDoc(message) {
+/**
+ * A message in the preview frame. `page: true` uses the page's own colours, for the large
+ * challenge pane, where an almost empty dark frame looks broken.
+ */
+function noticeDoc(html, opts, script) {
+  const light = opts && opts.page && document.documentElement.getAttribute('data-theme') !== 'dark';
   return '<!DOCTYPE html><html><head><meta charset="utf-8"><style>' + CSS +
-    '.ph{display:flex;align-items:center;gap:10px;padding:18px 14px;font-family:system-ui,sans-serif;color:#a9b1c3}.ph b{color:#35d999}</style></head><body>' +
-    '<div class="ph">' + (message || '<b>▶ Run</b> to run this code as real Python and watch it step by step.') + '</div></body></html>';
+    '.ph{padding:18px 16px;font:15px/1.5 system-ui,sans-serif;color:' + (light ? '#3F4652' : '#c3cad8') + '}.ph b{color:' + (light ? '#0B7A55' : '#35d999') + '}' +
+    '.ph button{display:block;margin-top:12px;min-height:44px;padding:0 18px;border:0;border-radius:12px;background:#12C487;color:#062A1C;font:700 15px system-ui,sans-serif;cursor:pointer}' +
+    '.ph small{display:block;overflow-wrap:anywhere;margin-top:4px;font-size:13px;opacity:.8}' +
+    '.spin{display:inline-block;width:14px;height:14px;margin-right:9px;vertical-align:-2px;border:2.5px solid rgba(128,140,160,.35);border-top-color:#12C487;border-radius:50%;animation:sp .8s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}' +
+    (opts && opts.page ? 'body{background:transparent}' : '') + '</style></head><body>' +
+    '<div class="ph" role="status">' + html + '</div><script>' + (script || '') +
+    ';function h(){parent.postMessage({gcVizHeight:document.querySelector(".ph").offsetHeight},"*")}h();addEventListener("resize",h);<\/script></body></html>';
+}
+
+/** Shown before the learner presses Run. */
+export function pyVizPlaceholderDoc(message, opts) {
+  return noticeDoc(message || '<b>▶ Run</b> to run this code as real Python and watch it step by step.', opts);
+}
+
+/** Shown while Python starts. The text changes when it takes long, so it never looks stuck. */
+export function pyVizLoadingDoc(opts) {
+  return noticeDoc('<span class="spin"></span><span id="m">Starting Python…</span><small id="s">The first run takes a few seconds.</small>', opts,
+    'function say(t,m,s){setTimeout(function(){document.getElementById("m").textContent=m;document.getElementById("s").textContent=s;h()},t)}' +
+    'say(8000,"Still loading Python…","The first time it downloads about 10 MB. After that it is quick.");' +
+    'say(25000,"Your internet looks slow…","Keep this page open. You can read on while it loads.")');
+}
+
+/** Python did not load: say so and offer another try (the frame's gcRetry runs it). */
+function failDoc(msg, opts) {
+  return noticeDoc('📡 <b>Python could not load.</b> Your code is fine and still here. Check your internet, then try again.<small>' + esc(msg) + '</small>' +
+    '<button type="button" onclick="parent.postMessage({gcVizRetry:true},\'*\')">↻ Try again</button>', opts);
 }
 
 /** Charts the program drew (matplotlib figures, sent back as PNG). */
@@ -97,6 +125,7 @@ function chartImages(images) {
 /** Full visualiser document for a finished trace. */
 export function pyVizDoc(code, result, opts) {
   opts = opts || {};
+  if (result.error && result.error.type === 'EngineError') return failDoc(result.error.msg, opts);
   const data = { code: code, steps: result.steps || [], output: result.output || '', error: result.error || null, help: ERROR_HELP, autoplay: !!opts.autoplay, speed: opts.speed || 0 };
   const json = JSON.stringify(data).replace(/</g, '\\u003c');
   return '<!DOCTYPE html><html><head><meta charset="utf-8"><style>' + CSS + '</style></head><body>' +
@@ -110,7 +139,8 @@ export function pyVizDoc(code, result, opts) {
     '<div class="pane"><div class="label">Memory (variables right now)</div><div id="mem"></div></div></div>' +
     '<div class="label" style="padding-top:8px">Output so far</div><pre class="out" id="out"></pre><div id="err"></div>' +
     chartImages(result.images) +
-    '<script>(' + vizMain.toString() + ')(' + json + ');<\/script></body></html>';
+    // If the player itself breaks, still show what the program printed.
+    '<script>try{(' + vizMain.toString() + ')(' + json + ');}catch(e){document.getElementById("story").textContent="The step view could not open. The output is below.";document.getElementById("out").textContent=' + JSON.stringify(data.output).replace(/</g, '\\u003c') + ';}<\/script></body></html>';
 }
 
 /** Runs inside the preview iframe. Must not reference anything outside itself. */
@@ -250,10 +280,12 @@ if (typeof window !== 'undefined' && typeof window.addEventListener === 'functio
   window.__gcVizHeight = true;
   window.addEventListener('message', function (e) {
     const h = e.data && e.data.gcVizHeight;
-    if (typeof h !== 'number' || !e.source) return;
+    const retry = !!(e.data && e.data.gcVizRetry);
+    if ((typeof h !== 'number' && !retry) || !e.source) return;
     const frames = document.getElementsByTagName('iframe');
     for (let k = 0; k < frames.length; k++) {
       if (frames[k].contentWindow === e.source) {
+        if (retry) { if (frames[k].gcRetry) frames[k].gcRetry(); return; }
         if (frames[k].dataset.vizFill === '1') return;
         frames[k].style.height = Math.min(Math.ceil(h) + 2, 1400) + 'px';
         return;

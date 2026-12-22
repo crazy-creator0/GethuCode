@@ -7,6 +7,6 @@ export const VIEW = {
   showingLangSettings: false,
   showingCapstoneResult: false,
   showingPicker: false,
-  fromLesson: null, // lesson whose lab opened the current challenge
+  labOf: null, // exercise id: open the lesson at the lab that holds it; consumed by renderLesson
   chapterIdx: null // set by sidebar chapter click; consumed by renderLesson
 };
