@@ -8,10 +8,10 @@
     "closures"
   ],
   "title": "Separate Tip Jars",
-  "whyMatters": "Each stall has its own running tip balance.",
-  "prompt": "Each stall has its own running tip balance.\n\nEach event is [stall, signed amount]. Use independent closures and return the updated balance after each event.\n\nExample: jars([['a', 3], ['b', 2], ['a', 1]]) → [3, 2, 4]",
-  "functionSignature": "def jars(events):",
-  "starterCode": "def jars(events):\n    pass",
+  "whyMatters": "Closures give each customer private state without a class.",
+  "prompt": "Each stall has its own running tip balance.\n\nEach event is `[stall, signed amount]`. Use independent closures and return the updated balance after each event.\n\nExample: `jars([['a', 3], ['b', 2], ['a', 1]])` → `[3, 2, 4]`",
+  "functionSignature": "def jars(events: list) -> list:",
+  "starterCode": "def jars(events: list) -> list:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [
@@ -97,10 +97,11 @@
       "description": "Trap"
     }
   ],
-  "solutionCode": "def jars(events):\n    def make():\n        balance = 0\n        def add(n):\n            nonlocal balance\n            balance += n\n            return balance\n        return add\n    jars_by_name = {}\n    out = []\n    for key, n in events:\n        if key not in jars_by_name:\n            jars_by_name[key] = make()\n        out.append(jars_by_name[key](n))\n    return out",
+  "solutionCode": "def jars(events: list) -> list:\n    def make():\n        balance = 0\n        def add(n):\n            nonlocal balance\n            balance += n\n            return balance\n        return add\n    jars_by_name = {}\n    out = []\n    for key, n in events:\n        if key not in jars_by_name:\n            jars_by_name[key] = make()\n        out.append(jars_by_name[key](n))\n    return out",
   "hints": [
     "Create one function per stall.",
     "Capture a separate balance per factory call."
   ],
-  "explanation": "Capture a separate balance per factory call. Reuse that function on later events."
+  "explanation": "Capture a separate balance per factory call. Reuse that function on later events.",
+  "level": "mastery"
 }

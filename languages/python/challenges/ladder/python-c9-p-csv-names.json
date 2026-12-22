@@ -8,10 +8,10 @@
     "StringIO"
   ],
   "title": "CSV Name Column",
-  "whyMatters": "A registration export contains name and town with no header.",
-  "prompt": "A registration export contains name and town with no header.\n\nReturn the first field of each nonblank CSV record, respecting quoted commas.\n\nExample: csv_names('Ana,Town\\nBo,City') → ['Ana', 'Bo']",
-  "functionSignature": "def csv_names(text):",
-  "starterCode": "def csv_names(text):\n    pass",
+  "whyMatters": "Splitting on commas breaks on quoted names, so real imports use the csv module.",
+  "prompt": "A registration export contains name and town with no header.\n\nReturn the first field of each nonblank CSV record, respecting quoted commas.\n\nExample: `csv_names('Ana,Town\\nBo,City')` → `['Ana', 'Bo']`",
+  "functionSignature": "def csv_names(text: str) -> list:",
+  "starterCode": "def csv_names(text: str) -> list:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [
@@ -57,10 +57,11 @@
       "description": "Trap"
     }
   ],
-  "solutionCode": "def csv_names(text):\n    import csv, io\n    return [row[0] for row in csv.reader(io.StringIO(text)) if row]",
+  "solutionCode": "def csv_names(text: str) -> list:\n    import csv, io\n    return [row[0] for row in csv.reader(io.StringIO(text)) if row]",
   "hints": [
     "Use a real CSV reader.",
     "Read the text through StringIO."
   ],
-  "explanation": "Read the text through StringIO. A blank record has no fields while quoted commas remain data."
+  "explanation": "Read the text through StringIO. A blank record has no fields while quoted commas remain data.",
+  "level": "mastery"
 }

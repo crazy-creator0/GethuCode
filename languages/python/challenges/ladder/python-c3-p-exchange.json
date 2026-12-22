@@ -8,10 +8,10 @@
     "symmetric difference"
   ],
   "title": "Chalk Exchange",
-  "whyMatters": "Two schools exchange only colours that one side lacks.",
-  "prompt": "Two schools exchange only colours that one side lacks.\n\nThe starter lists all colours. Extend it. List sorted distinct colours found in exactly one inventory.\n\nExample: exchange(['red', 'blue'], ['red', 'tan']) → ['blue', 'tan']",
-  "functionSignature": "def exchange(a, b):",
-  "starterCode": "def exchange(a, b):\n    return sorted(set(a) | set(b))",
+  "whyMatters": "Finding what only one side has is how two lists or folders are synced.",
+  "prompt": "Two schools exchange only colours that one side lacks.\n\nThe starter code solves a simpler task: it lists all colours. Change it to follow the new rule.\n\nList sorted distinct colours found in exactly one inventory.\n\nExample: `exchange(['red', 'blue'], ['red', 'tan'])` → `['blue', 'tan']`",
+  "functionSignature": "def exchange(a: list, b: list) -> list:",
+  "starterCode": "def exchange(a: list, b: list) -> list:\n    return sorted(set(a) | set(b))",
   "testCases": [
     {
       "input": [
@@ -77,12 +77,34 @@
         "z"
       ],
       "description": "Trap"
+    },
+    {
+      "input": [
+        [
+          "teal",
+          "red",
+          "pink"
+        ],
+        [
+          "gold",
+          "blue",
+          "red"
+        ]
+      ],
+      "expected": [
+        "blue",
+        "gold",
+        "pink",
+        "teal"
+      ],
+      "description": "Several colours to sort"
     }
   ],
-  "solutionCode": "def exchange(a, b):\n    return sorted(set(a) ^ set(b))",
+  "solutionCode": "def exchange(a: list, b: list) -> list:\n    return sorted(set(a) ^ set(b))",
   "hints": [
     "Shared colours must disappear.",
     "Use symmetric difference."
   ],
-  "explanation": "Use symmetric difference. Repeated colours collapse before comparison."
+  "explanation": "Use symmetric difference. Repeated colours collapse before comparison.",
+  "level": "mastery"
 }

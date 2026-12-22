@@ -8,10 +8,10 @@
     "generators"
   ],
   "title": "Shift Summaries",
-  "whyMatters": "A mill records [worker, units] in time order.",
-  "prompt": "A mill records [worker, units] in time order.\n\nReturn [worker, total] for each consecutive run of the same worker. A returning worker starts a new run.\n\nExample: shifts([['a', 2], ['a', 3], ['b', 1]]) → [['a', 5], ['b', 1]]",
-  "functionSignature": "def shifts(events):",
-  "starterCode": "def shifts(events):\n    pass",
+  "whyMatters": "Joining neighbouring entries is how call logs and work shifts are summarised.",
+  "prompt": "A mill records [worker, units] in time order.\n\nReturn `[worker, total]` for each consecutive run of the same worker. A returning worker starts a new run.\n\nExample: `shifts([['a', 2], ['a', 3], ['b', 1]])` → `[['a', 5], ['b', 1]]`",
+  "functionSignature": "def shifts(events: list) -> list:",
+  "starterCode": "def shifts(events: list) -> list:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [
@@ -117,10 +117,11 @@
       "description": "Trap"
     }
   ],
-  "solutionCode": "def shifts(events):\n    from itertools import groupby\n    return [[k, sum(v for _, v in run)] for k, run in groupby(events, key=lambda e: e[0])]",
+  "solutionCode": "def shifts(events: list) -> list:\n    from itertools import groupby\n    return [[k, sum(v for _, v in run)] for k, run in groupby(events, key=lambda e: e[0])]",
   "hints": [
     "Keep the time order.",
     "Group only adjacent equal keys."
   ],
-  "explanation": "Group only adjacent equal keys. Consume each run before advancing the outer iterator."
+  "explanation": "Group only adjacent equal keys. Consume each run before advancing the outer iterator.",
+  "level": "mastery"
 }

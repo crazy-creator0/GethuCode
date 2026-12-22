@@ -8,10 +8,10 @@
     "response shaping"
   ],
   "title": "Public Profile",
-  "whyMatters": "A class directory publishes only public profile fields.",
-  "prompt": "A class directory publishes only public profile fields.\n\nReturn only present display and avatar fields, preserving nulls and ignoring every other key.\n\nExample: profile({'display': 'Jo', 'private': 'x'}) → {'display': 'Jo'}",
-  "functionSignature": "def profile(record):",
-  "starterCode": "def profile(record):\n    pass",
+  "whyMatters": "Choosing what to show is safer than listing what to hide.",
+  "prompt": "A class directory publishes only public profile fields.\n\nReturn a dictionary with only the `display` and `avatar` fields. Leave out a field that is missing, but keep it if its value is `None`. Ignore every other key.\n\nExample: `profile({'display': 'Jo', 'private': 'x'})` → `{'display': 'Jo'}`",
+  "functionSignature": "def profile(record: dict) -> dict:",
+  "starterCode": "def profile(record: dict) -> dict:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [
@@ -68,10 +68,11 @@
       "description": "Trap"
     }
   ],
-  "solutionCode": "def profile(record):\n    return {k:record[k] for k in ('display','avatar') if k in record}",
+  "solutionCode": "def profile(record: dict) -> dict:\n    return {k:record[k] for k in ('display','avatar') if k in record}",
   "hints": [
     "Start with permitted keys.",
     "Check membership before reading a field."
   ],
-  "explanation": "Check membership before reading a field. A null value is different from an absent key."
+  "explanation": "Check membership before reading a field. A null value is different from an absent key.",
+  "level": "mastery"
 }

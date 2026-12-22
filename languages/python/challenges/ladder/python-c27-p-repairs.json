@@ -8,10 +8,10 @@
     "interpolation"
   ],
   "title": "Reading Repairs",
-  "whyMatters": "A lab fills gaps only between two real samples.",
-  "prompt": "A lab fills gaps only between two real samples.\n\nUse pandas to linearly interpolate internal None values by position. Leave leading and trailing gaps as None and return a list.\n\nExample: repairs([2, None, 6]) → [2.0, 4.0, 6.0]",
-  "functionSignature": "def repairs(values):",
-  "starterCode": "def repairs(values):\n    pass",
+  "whyMatters": "Small gaps can be estimated, but guessing beyond the known data misleads people.",
+  "prompt": "A lab fills gaps only between two real samples.\n\nUse pandas to fill each `None` between two known values with evenly spaced steps. Leave leading and trailing gaps as `None` and return a list.\n\nExample: `repairs([2, None, 6])` → `[2.0, 4.0, 6.0]`",
+  "functionSignature": "def repairs(values: list) -> list:",
+  "starterCode": "def repairs(values: list) -> list:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [
@@ -79,10 +79,11 @@
       "description": "Trap"
     }
   ],
-  "solutionCode": "def repairs(values):\n    import pandas as pd\n    s = pd.Series(values,dtype=float).interpolate(limit_area='inside')\n    return [None if pd.isna(v) else v for v in s]",
+  "solutionCode": "def repairs(values: list) -> list:\n    import pandas as pd\n    s = pd.Series(values,dtype=float).interpolate(limit_area='inside')\n    return [None if pd.isna(v) else v for v in s]",
   "hints": [
     "Leave unbounded gaps untouched.",
     "Restrict interpolation to the inside area."
   ],
-  "explanation": "Restrict interpolation to the inside area. Convert remaining missing values to Python None."
+  "explanation": "Restrict interpolation to the inside area. Convert remaining missing values to Python None.",
+  "level": "mastery"
 }

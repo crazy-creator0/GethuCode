@@ -8,10 +8,10 @@
     "partial updates"
   ],
   "title": "Request Patches",
-  "whyMatters": "An editor sends only changed fields.",
-  "prompt": "An editor sends only changed fields.\n\nReturn a shallow patch with new and changed keys from after, plus None for removed keys. Values are text or null. Explicit new nulls count.\n\nExample: changes({'a': 'x', 'b': 'y'}, {'a': 'z'}) → {'a': 'z', 'b': None}",
-  "functionSignature": "def changes(before, after):",
-  "starterCode": "def changes(before, after):\n    pass",
+  "whyMatters": "Sending only the changes avoids overwriting someone else's edits.",
+  "prompt": "An editor sends only changed fields.\n\nReturn a dictionary with each key of `after` that is new or has a new value, plus `None` for each key that was removed. A new key counts even if its value is `None`. Values are text or `None`.\n\nExample: `changes({'a': 'x', 'b': 'y'}, {'a': 'z'})` → `{'a': 'z', 'b': None}`",
+  "functionSignature": "def changes(before: dict, after: dict) -> dict:",
+  "starterCode": "def changes(before: dict, after: dict) -> dict:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [
@@ -77,10 +77,11 @@
       "description": "Trap"
     }
   ],
-  "solutionCode": "def changes(before, after):\n    patch = {k:v for k,v in after.items() if k not in before or before[k] != v}\n    patch.update({k:None for k in before if k not in after})\n    return patch",
+  "solutionCode": "def changes(before: dict, after: dict) -> dict:\n    patch = {k:v for k,v in after.items() if k not in before or before[k] != v}\n    patch.update({k:None for k in before if k not in after})\n    return patch",
   "hints": [
     "Test membership separately from value.",
     "Compare keys present in the new state first."
   ],
-  "explanation": "Compare keys present in the new state first. A second pass adds deletions without confusing missing fields with nulls."
+  "explanation": "Compare keys present in the new state first. A second pass adds deletions without confusing missing fields with nulls.",
+  "level": "mastery"
 }

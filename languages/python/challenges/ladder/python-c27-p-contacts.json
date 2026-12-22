@@ -8,10 +8,10 @@
     "deduplication"
   ],
   "title": "Latest Contact",
-  "whyMatters": "A club accepts updated contact details.",
-  "prompt": "A club accepts updated contact details.\n\nUse pandas on [name, phone] rows. Ignore missing and whitespace-only phones, trim valid phones and keep the last valid row per name in surviving row order.\n\nExample: contacts([['a', '1'], ['b', '2'], ['a', '3']]) → [['b', '2'], ['a', '3']]",
-  "functionSignature": "def contacts(rows):",
-  "starterCode": "def contacts(rows):\n    pass",
+  "whyMatters": "A blank update must not wipe out a good phone number.",
+  "prompt": "A club accepts updated contact details.\n\nUse pandas on `[name, phone]` rows. Ignore missing and whitespace-only phones, trim valid phones and keep the last valid row per name in surviving row order.\n\nExample: `contacts([['a', '1'], ['b', '2'], ['a', '3']])` → `[['b', '2'], ['a', '3']]`",
+  "functionSignature": "def contacts(rows: list) -> list:",
+  "starterCode": "def contacts(rows: list) -> list:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [
@@ -108,10 +108,11 @@
       "description": "Trap"
     }
   ],
-  "solutionCode": "def contacts(rows):\n    import pandas as pd\n    df = pd.DataFrame(rows,columns=['name','phone'])\n    df['phone'] = df.phone.astype('string').str.strip()\n    valid = df[df.phone.fillna('').ne('')]\n    return valid.drop_duplicates('name',keep='last').values.tolist()",
+  "solutionCode": "def contacts(rows: list) -> list:\n    import pandas as pd\n    df = pd.DataFrame(rows,columns=['name','phone'])\n    df['phone'] = df.phone.astype('string').str.strip()\n    valid = df[df.phone.fillna('').ne('')]\n    return valid.drop_duplicates('name',keep='last').values.tolist()",
   "hints": [
     "Filter before deduplication.",
     "Drop unusable numbers first."
   ],
-  "explanation": "Drop unusable numbers first. Keeping the last valid occurrence protects earlier contacts from blank updates."
+  "explanation": "Drop unusable numbers first. Keeping the last valid occurrence protects earlier contacts from blank updates.",
+  "level": "mastery"
 }

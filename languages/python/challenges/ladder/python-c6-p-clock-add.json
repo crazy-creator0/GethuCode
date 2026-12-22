@@ -8,10 +8,10 @@
     "modulo"
   ],
   "title": "Clock Addition",
-  "whyMatters": "A stage clock wraps after sixty minutes.",
-  "prompt": "A stage clock wraps after sixty minutes.\n\nUse an object with __add__ to accumulate signed minutes from zero. Return the final minute within the hour.\n\nExample: clock_add([55, 9]) → 4",
-  "functionSignature": "def clock_add(times):",
-  "starterCode": "def clock_add(times):\n    pass",
+  "whyMatters": "Dates, money and vectors in Python support + through the same method.",
+  "prompt": "A stage clock wraps after sixty minutes.\n\nUse an object with `__add__` to accumulate signed minutes from zero. Return the final minute within the hour.\n\nExample: `clock_add([55, 9])` → `4`",
+  "functionSignature": "def clock_add(times: list) -> int:",
+  "starterCode": "def clock_add(times: list) -> int:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [
@@ -59,10 +59,11 @@
       "description": "Trap"
     }
   ],
-  "solutionCode": "def clock_add(times):\n    class Dial:\n        def __init__(self, n):\n            self.minute = n % 60\n        def __add__(self, delta):\n            return Dial(self.minute + delta)\n    return sum(times, Dial(0)).minute",
+  "solutionCode": "def clock_add(times: list) -> int:\n    class Dial:\n        def __init__(self, n):\n            self.minute = n % 60\n        def __add__(self, delta):\n            return Dial(self.minute + delta)\n    return sum(times, Dial(0)).minute",
   "hints": [
     "Let addition return a new dial.",
     "Normalize inside the constructor."
   ],
-  "explanation": "Normalize inside the constructor. Every addition then produces a valid minute."
+  "explanation": "Normalize inside the constructor. Every addition then produces a valid minute.",
+  "level": "mastery"
 }

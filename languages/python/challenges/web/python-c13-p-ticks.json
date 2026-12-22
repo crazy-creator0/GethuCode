@@ -8,10 +8,10 @@
     "cooperative scheduling"
   ],
   "title": "Yielding Counter",
-  "whyMatters": "A status panel yields control after each label.",
-  "prompt": "A status panel yields control after each label.\n\nIn an async function append each label with its one-based position as [position, label], awaiting asyncio.sleep(0) after each append. Return the list.\n\nExample: ticks(['tea', 'bus']) → [[1, 'tea'], [2, 'bus']]",
-  "functionSignature": "async def ticks(labels):",
-  "starterCode": "async def ticks(labels):\n    pass",
+  "whyMatters": "Async programs stay responsive only when each task gives others a turn.",
+  "prompt": "A status panel yields control after each label.\n\nIn an async function append each label with its one-based position as `[position, label]`, awaiting `asyncio.sleep(0)` after each append. Return the list.\n\nExample: `ticks(['tea', 'bus'])` → `[[1, 'tea'], [2, 'bus']]`",
+  "functionSignature": "async def ticks(labels: list) -> list:",
+  "starterCode": "async def ticks(labels: list) -> list:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [
@@ -92,10 +92,11 @@
       "description": "Trap"
     }
   ],
-  "solutionCode": "async def ticks(labels):\n    import asyncio\n    out = []\n    for i,label in enumerate(labels,1):\n        out.append([i,label])\n        await asyncio.sleep(0)\n    return out",
+  "solutionCode": "async def ticks(labels: list) -> list:\n    import asyncio\n    out = []\n    for i,label in enumerate(labels,1):\n        out.append([i,label])\n        await asyncio.sleep(0)\n    return out",
   "hints": [
     "Yield without a wall-clock delay.",
     "Enumerate from one to avoid shifting positions."
   ],
-  "explanation": "Enumerate from one to avoid shifting positions. A zero sleep lets other tasks run."
+  "explanation": "Enumerate from one to avoid shifting positions. A zero sleep lets other tasks run.",
+  "level": "mastery"
 }

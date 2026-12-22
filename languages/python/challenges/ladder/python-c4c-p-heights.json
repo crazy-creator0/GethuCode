@@ -8,10 +8,10 @@
     "key functions"
   ],
   "title": "Height Queue",
-  "whyMatters": "A coach lines up [name, height] entries tallest first.",
-  "prompt": "A coach lines up [name, height] entries tallest first.\n\nReturn names in that order, keeping arrival order on ties.\n\nExample: heights([['A', 1], ['B', 2]]) → ['B', 'A']",
-  "functionSignature": "def heights(rows):",
-  "starterCode": "def heights(rows):\n    pass",
+  "whyMatters": "Leaderboards must keep a fair order when two people have the same score.",
+  "prompt": "A coach lines up [name, height] entries tallest first.\n\nReturn names in that order, keeping arrival order on ties.\n\nExample: `heights([['A', 1], ['B', 2]])` → `['B', 'A']`",
+  "functionSignature": "def heights(rows: list) -> list:",
+  "starterCode": "def heights(rows: list) -> list:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [
@@ -97,10 +97,11 @@
       "description": "Trap"
     }
   ],
-  "solutionCode": "def heights(rows):\n    return [name for name, h in sorted(rows, key=lambda r: -r[1])]",
+  "solutionCode": "def heights(rows: list) -> list:\n    return [name for name, h in sorted(rows, key=lambda r: -r[1])]",
   "hints": [
     "Use only height as the key.",
     "Negate height for descending order."
   ],
-  "explanation": "Negate height for descending order. Stable sorting preserves ties."
+  "explanation": "Negate height for descending order. Stable sorting preserves ties.",
+  "level": "mastery"
 }

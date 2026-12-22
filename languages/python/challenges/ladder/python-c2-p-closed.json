@@ -8,10 +8,10 @@
     "comparisons"
   ],
   "title": "Closed Stops",
-  "whyMatters": "A depot marks closed stops with X.",
-  "prompt": "A depot marks closed stops with X.\n\nCount uppercase X characters only.\n\nExample: closed('X.X') → 2",
-  "functionSignature": "def closed(flags):",
-  "starterCode": "def closed(flags):\n    pass",
+  "whyMatters": "Counting matches in a loop is the base of every report and dashboard.",
+  "prompt": "A depot marks closed stops with X.\n\nCount uppercase X characters only.\n\nExample: `closed('X.X')` → `2`",
+  "functionSignature": "def closed(flags: str) -> int:",
+  "starterCode": "def closed(flags: str) -> int:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [
@@ -49,10 +49,11 @@
       "description": "Trap"
     }
   ],
-  "solutionCode": "def closed(flags):\n    count = 0\n    for flag in flags:\n        if flag == 'X':\n            count += 1\n    return count",
+  "solutionCode": "def closed(flags: str) -> int:\n    count = 0\n    for flag in flags:\n        if flag == 'X':\n            count += 1\n    return count",
   "hints": [
     "Visit each marker.",
     "Increase a counter only on an exact match."
   ],
-  "explanation": "Increase a counter only on an exact match. Lowercase flags stay separate."
+  "explanation": "Increase a counter only on an exact match. Lowercase flags stay separate.",
+  "level": "mastery"
 }

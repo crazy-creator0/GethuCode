@@ -8,10 +8,10 @@
     "exceptions"
   ],
   "title": "Probe Attempts",
-  "whyMatters": "A weather probe sometimes times out.",
-  "prompt": "A weather probe sometimes times out.\n\nEach event is timeout, fatal or a reading string. Retry only timeouts up to retries extra times. Return the first reading or None on failure or exhaustion.\n\nExample: probe(['timeout', '4'], 1) → '4'",
-  "functionSignature": "def probe(events, retries):",
-  "starterCode": "def probe(events, retries):\n    pass",
+  "whyMatters": "Good programs retry a timeout but stop at once on a permanent error.",
+  "prompt": "A weather probe sometimes times out.\n\nEach event is the result of one attempt: `timeout`, `fatal` or a reading. After a timeout try again, at most `retries` extra times. Return the first reading. Return `None` on `fatal` or when the attempts run out.\n\nExample: `probe(['timeout', '4'], 1)` → `'4'`",
+  "functionSignature": "def probe(events: list, retries: int) -> str | None:",
+  "starterCode": "def probe(events: list, retries: int) -> str | None:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [
@@ -65,10 +65,11 @@
       "description": "Trap"
     }
   ],
-  "solutionCode": "def probe(events, retries):\n    for event in events[:retries+1]:\n        try:\n            if event == 'timeout':\n                raise TimeoutError\n            if event == 'fatal':\n                return None\n            return event\n        except TimeoutError:\n            continue\n    return None",
+  "solutionCode": "def probe(events: list, retries: int) -> str | None:\n    for event in events[:retries+1]:\n        try:\n            if event == 'timeout':\n                raise TimeoutError\n            if event == 'fatal':\n                return None\n            return event\n        except TimeoutError:\n            continue\n    return None",
   "hints": [
     "Include the initial attempt.",
     "Bound the processed prefix before retrying."
   ],
-  "explanation": "Bound the processed prefix before retrying. Fatal failures end the search immediately."
+  "explanation": "Bound the processed prefix before retrying. Fatal failures end the search immediately.",
+  "level": "mastery"
 }

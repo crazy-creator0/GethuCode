@@ -8,10 +8,10 @@
     "sets"
   ],
   "title": "Borrow Limit",
-  "whyMatters": "Library cards allow two distinct active books.",
-  "prompt": "Library cards allow two distinct active books.\n\nProcess [sign, book] pairs. Plus borrows if space remains and minus returns if held. Return sorted active titles.\n\nExample: borrow([['+', 'b'], ['+', 'a'], ['-', 'b']]) → ['a']",
-  "functionSignature": "def borrow(actions):",
-  "starterCode": "def borrow(actions):\n    pass",
+  "whyMatters": "Account and booking systems put their rules inside the object, not in every caller.",
+  "prompt": "Library cards allow two distinct active books.\n\nProcess `[sign, book]` pairs. `+` borrows the book if fewer than two are out, and `-` returns it if the card holds it. Return the titles still out, sorted.\n\nExample: `borrow([['+', 'b'], ['+', 'a'], ['-', 'b']])` → `['a']`",
+  "functionSignature": "def borrow(actions: list) -> list:",
+  "starterCode": "def borrow(actions: list) -> list:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [
@@ -94,12 +94,32 @@
         "b"
       ],
       "description": "Trap"
+    },
+    {
+      "input": [
+        [
+          [
+            "+",
+            "tamil"
+          ],
+          [
+            "+",
+            "maths"
+          ]
+        ]
+      ],
+      "expected": [
+        "maths",
+        "tamil"
+      ],
+      "description": "Two active books to sort"
     }
   ],
-  "solutionCode": "def borrow(actions):\n    class Card:\n        def __init__(self):\n            self.books = set()\n        def apply(self, sign, book):\n            if sign == '-':\n                self.books.discard(book)\n            elif len(self.books) < 2:\n                self.books.add(book)\n    card = Card()\n    for row in actions:\n        card.apply(*row)\n    return sorted(card.books)",
+  "solutionCode": "def borrow(actions: list) -> list:\n    class Card:\n        def __init__(self):\n            self.books = set()\n        def apply(self, sign, book):\n            if sign == '-':\n                self.books.discard(book)\n            elif len(self.books) < 2:\n                self.books.add(book)\n    card = Card()\n    for row in actions:\n        card.apply(*row)\n    return sorted(card.books)",
   "hints": [
     "Store distinct active books.",
     "Discard safely on return."
   ],
-  "explanation": "Discard safely on return. Only accept additions below capacity."
+  "explanation": "Discard safely on return. Only accept additions below capacity.",
+  "level": "mastery"
 }

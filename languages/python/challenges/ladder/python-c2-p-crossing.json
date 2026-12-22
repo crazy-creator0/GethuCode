@@ -8,10 +8,10 @@
     "early return"
   ],
   "title": "Queue Crossing",
-  "whyMatters": "A lunch hall counts arrivals by batch.",
-  "prompt": "A lunch hall counts arrivals by batch.\n\nRepair the starter. Return the first one-based batch where cumulative arrivals reach or exceed a positive target, or zero if never.\n\nExample: crossing([2, 4], 5) → 2",
-  "functionSignature": "def crossing(counts, target):",
-  "starterCode": "def crossing(counts, target):\n    total = 0\n    for i, count in enumerate(counts, 1):\n        total += count\n        if total > target:\n            return i\n    return 0",
+  "whyMatters": "Knowing when a running total first reaches a goal drives sales targets and alerts.",
+  "prompt": "A lunch hall counts arrivals by batch.\n\nThe starter code has a bug. Fix it.\n\nReturn the number of the first batch (counting from 1) where the running total reaches or passes `target`. Return 0 if it never does.\n\nExample: `crossing([2, 4], 5)` → `2`",
+  "functionSignature": "def crossing(counts: list, target: int) -> int:",
+  "starterCode": "def crossing(counts: list, target: int) -> int:\n    total = 0\n    for i, count in enumerate(counts, 1):\n        total += count\n        if total > target:\n            return i\n    return 0",
   "testCases": [
     {
       "input": [
@@ -62,12 +62,24 @@
       ],
       "expected": 1,
       "description": "Trap"
+    },
+    {
+      "input": [
+        [
+          3,
+          1
+        ],
+        4
+      ],
+      "expected": 2,
+      "description": "Target reached exactly on a later batch"
     }
   ],
-  "solutionCode": "def crossing(counts, target):\n    total = 0\n    for i, count in enumerate(counts, 1):\n        total += count\n        if total >= target:\n            return i\n    return 0",
+  "solutionCode": "def crossing(counts: list, target: int) -> int:\n    total = 0\n    for i, count in enumerate(counts, 1):\n        total += count\n        if total >= target:\n            return i\n    return 0",
   "hints": [
     "Stop as soon as the total qualifies.",
     "Enumerate from one."
   ],
-  "explanation": "Enumerate from one. Returning immediately preserves the first crossing."
+  "explanation": "Enumerate from one. Returning immediately preserves the first crossing.",
+  "level": "mastery"
 }

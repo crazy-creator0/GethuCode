@@ -8,10 +8,10 @@
     "suffixes"
   ],
   "title": "Ribbon Join",
-  "whyMatters": "The craft stall joins two printed ribbons with one dash.",
-  "prompt": "The craft stall joins two printed ribbons with one dash.\n\nThe starter joins plain ribbons. Extend it. Remove all trailing dashes from left and leading dashes from right before joining. Always include the joining dash.\n\nExample: join_ribbon('a-', '-b') → 'a-b'",
-  "functionSignature": "def join_ribbon(left, right):",
-  "starterCode": "def join_ribbon(left, right):\n    return left + '-' + right",
+  "whyMatters": "Joining file paths or URL parts without doubled separators is a daily bug fix.",
+  "prompt": "The craft stall joins two printed ribbons with one dash.\n\nThe starter code solves a simpler task: it joins plain ribbons. Change it to follow the new rule.\n\nRemove all trailing dashes from left and leading dashes from right before joining. Always include the joining dash.\n\nExample: `join_ribbon('a-', '-b')` → `'a-b'`",
+  "functionSignature": "def join_ribbon(left: str, right: str) -> str:",
+  "starterCode": "def join_ribbon(left: str, right: str) -> str:\n    return left + '-' + right",
   "testCases": [
     {
       "input": [
@@ -54,10 +54,11 @@
       "description": "Trap"
     }
   ],
-  "solutionCode": "def join_ribbon(left, right):\n    return left.rstrip('-') + '-' + right.lstrip('-')",
+  "solutionCode": "def join_ribbon(left: str, right: str) -> str:\n    return left.rstrip('-') + '-' + right.lstrip('-')",
   "hints": [
     "Clean only the touching ends.",
     "Use opposite strip directions."
   ],
-  "explanation": "Use opposite strip directions. This preserves decoration at the outer ends."
+  "explanation": "Use opposite strip directions. This preserves decoration at the outer ends.",
+  "level": "mastery"
 }

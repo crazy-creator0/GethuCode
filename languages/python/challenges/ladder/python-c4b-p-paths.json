@@ -8,10 +8,10 @@
     "recursion"
   ],
   "title": "Archive Paths",
-  "whyMatters": "An archive uses dictionaries for folders and None for files.",
-  "prompt": "An archive uses dictionaries for folders and None for files.\n\nList slash-separated file paths in dictionary insertion order, depth first. Empty folders contribute nothing.\n\nExample: paths({'a': {'b': None}, 'c': None}) → ['a/b', 'c']",
-  "functionSignature": "def paths(tree):",
-  "starterCode": "def paths(tree):\n    pass",
+  "whyMatters": "Zip tools and backup programs must list every file with its full path.",
+  "prompt": "An archive uses dictionaries for folders and None for files.\n\nList slash-separated file paths in dictionary insertion order, depth first. Empty folders contribute nothing.\n\nExample: `paths({'a': {'b': None}, 'c': None})` → `['a/b', 'c']`",
+  "functionSignature": "def paths(tree: dict) -> list:",
+  "starterCode": "def paths(tree: dict) -> list:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [
@@ -73,10 +73,11 @@
       "description": "Trap"
     }
   ],
-  "solutionCode": "def paths(tree):\n    out = []\n    for key, child in tree.items():\n        if child is None:\n            out.append(key)\n        else:\n            out.extend(key + '/' + p for p in paths(child))\n    return out",
+  "solutionCode": "def paths(tree: dict) -> list:\n    out = []\n    for key, child in tree.items():\n        if child is None:\n            out.append(key)\n        else:\n            out.extend(key + '/' + p for p in paths(child))\n    return out",
   "hints": [
     "A file ends a path.",
     "Prefix every child path with its folder."
   ],
-  "explanation": "Prefix every child path with its folder. Empty folders yield no child paths."
+  "explanation": "Prefix every child path with its folder. Empty folders yield no child paths.",
+  "level": "mastery"
 }

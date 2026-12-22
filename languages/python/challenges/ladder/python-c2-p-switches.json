@@ -8,10 +8,10 @@
     "iteration"
   ],
   "title": "Quiet Changes",
-  "whyMatters": "A radio emits A or B with dots for silence.",
-  "prompt": "A radio emits A or B with dots for silence.\n\nCount changes between letters after ignoring all dots.\n\nExample: switches('A.BA') → 2",
-  "functionSignature": "def switches(signal):",
-  "starterCode": "def switches(signal):\n    pass",
+  "whyMatters": "Counting real changes while skipping noise is how sensor and activity logs are read.",
+  "prompt": "A radio emits A or B with dots for silence.\n\nCount changes between letters after ignoring all dots.\n\nExample: `switches('A.BA')` → `2`",
+  "functionSignature": "def switches(signal: str) -> int:",
+  "starterCode": "def switches(signal: str) -> int:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [
@@ -49,10 +49,11 @@
       "description": "Trap"
     }
   ],
-  "solutionCode": "def switches(signal):\n    last = None\n    count = 0\n    for char in signal:\n        if char == '.':\n            continue\n        if last and last != char:\n            count += 1\n        last = char\n    return count",
+  "solutionCode": "def switches(signal: str) -> int:\n    last = None\n    count = 0\n    for char in signal:\n        if char == '.':\n            continue\n        if last and last != char:\n            count += 1\n        last = char\n    return count",
   "hints": [
     "Silence does not reset the radio.",
     "Skip dots before updating the previous letter."
   ],
-  "explanation": "Skip dots before updating the previous letter. The first letter establishes a baseline."
+  "explanation": "Skip dots before updating the previous letter. The first letter establishes a baseline.",
+  "level": "mastery"
 }

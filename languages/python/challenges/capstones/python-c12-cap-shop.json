@@ -9,10 +9,10 @@
     "inventory"
   ],
   "title": "Kavi's Shop Backend (data layer)",
-  "whyMatters": "Kavi needs one receipt per successful checkout even when a customer clicks twice.",
-  "prompt": "Kavi needs one receipt per successful checkout even when a customer clicks twice.\n\nProducts map names to [price in integer paise, stock]. Process events in order.\n\n- ['buy', key, cart] uses a string key and a dictionary of product quantities. Reject empty carts, unknown products, nonpositive or non-integer quantities (including booleans), and insufficient stock. Reject the entire order without reserving its key.\n- A successful buy deducts stock and records the total once. Ignore any later buy with the same key, even after refund.\n- ['refund', key] restores the entire order once. Ignore unknown or already refunded keys.\n\nReturn a dictionary with stock (remaining counts by product), orders (each successful key mapped to [original total, refunded boolean]) and net (unrefunded paise).\n\nExample: shop({'tea': [1250, 3], 'bun': [875, 2]}, [['buy', 'A', {'tea': 1, 'bun': 2}]]) → {'stock': {'tea': 2, 'bun': 0}, 'orders': {'A': [3000, False]}, 'net': 3000}",
-  "functionSignature": "def shop(products, events):",
-  "starterCode": "def shop(products, events):\n    pass",
+  "whyMatters": "Every online shop must survive double clicks, the last item in stock and refunds.",
+  "prompt": "Kavi needs one receipt per successful checkout even when a customer clicks twice.\n\n`products` maps each name to `[price in paise, stock]`. Process events in order.\n\n- `['buy', key, cart]` uses a string key and a dictionary of product quantities. Reject empty carts, unknown products, nonpositive or non-integer quantities (including booleans), and insufficient stock. Reject the entire order without reserving its key.\n- A successful buy deducts stock and records the total once. Ignore any later buy with the same key, even after refund.\n- `['refund', key]` restores the entire order once. Ignore unknown or already refunded keys.\n\nReturn a dictionary with `stock` (what is left of each product), `orders` (each successful key mapped to `[total, refunded]`, where refunded is `True` or `False`) and `net` (paise earned after refunds).\n\nExample: `shop({'tea': [1250, 3], 'bun': [875, 2]}, [['buy', 'A', {'tea': 1, 'bun': 2}]])` → `{'stock': {'tea': 2, 'bun': 0}, 'orders': {'A': [3000, False]}, 'net': 3000}`",
+  "functionSignature": "def shop(products: dict, events: list) -> dict:",
+  "starterCode": "def shop(products: dict, events: list) -> dict:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [
@@ -475,8 +475,9 @@
       "description": "Keep other receipt active"
     }
   ],
-  "solutionCode": "def shop(products, events):\n    stock = {item: row[1] for item, row in products.items()}\n    orders = {}\n    carts = {}\n    net = 0\n    for action, key, *args in events:\n        if action == 'refund':\n            if key not in orders or orders[key][1]:\n                continue\n            for item, qty in carts[key].items():\n                stock[item] += qty\n            orders[key][1] = True\n            net -= orders[key][0]\n            continue\n        cart = args[0]\n        if key in orders or not cart:\n            continue\n        if any(type(q) is not int or q <= 0 or q > stock.get(item, 0)\n               for item, q in cart.items()):\n            continue\n        total = sum(products[item][0] * q for item, q in cart.items())\n        for item, q in cart.items():\n            stock[item] -= q\n        orders[key] = [total, False]\n        carts[key] = cart\n        net += total\n    return {'stock': stock, 'orders': orders, 'net': net}",
+  "solutionCode": "def shop(products: dict, events: list) -> dict:\n    stock = {item: row[1] for item, row in products.items()}\n    orders = {}\n    carts = {}\n    net = 0\n    for action, key, *args in events:\n        if action == 'refund':\n            if key not in orders or orders[key][1]:\n                continue\n            for item, qty in carts[key].items():\n                stock[item] += qty\n            orders[key][1] = True\n            net -= orders[key][0]\n            continue\n        cart = args[0]\n        if key in orders or not cart:\n            continue\n        if any(type(q) is not int or q <= 0 or q > stock.get(item, 0)\n               for item, q in cart.items()):\n            continue\n        total = sum(products[item][0] * q for item, q in cart.items())\n        for item, q in cart.items():\n            stock[item] -= q\n        orders[key] = [total, False]\n        carts[key] = cart\n        net += total\n    return {'stock': stock, 'orders': orders, 'net': net}",
   "hints": [],
   "explanation": "Validate the whole cart before deducting anything. Preserve successful keys and their carts so a refund reverses exactly one sale without reopening its key.",
-  "assessment": false
+  "assessment": false,
+  "level": "mastery"
 }

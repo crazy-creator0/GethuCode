@@ -8,10 +8,10 @@
     "LRU cache"
   ],
   "title": "Receipt Cache",
-  "whyMatters": "A till caches receipts with a fixed nonnegative capacity.",
-  "prompt": "A till caches receipts with a fixed nonnegative capacity.\n\nCount cache hits in key order. Each access makes its key most recent and excess entries evict the least recent.\n\nExample: cache_hits(['a', 'b', 'a'], 2) → 1",
-  "functionSignature": "def cache_hits(keys, limit):",
-  "starterCode": "def cache_hits(keys, limit):\n    pass",
+  "whyMatters": "Browsers and databases use this rule to decide what to forget when memory is full.",
+  "prompt": "A till caches receipts with a fixed nonnegative capacity.\n\nLook up each key in order. A hit means the key is already in the cache. Every lookup stores the key and makes it the most recent. When the cache holds more than `limit` keys, drop the least recently used one. Return the number of hits.\n\nExample: `cache_hits(['a', 'b', 'a'], 2)` → `1`",
+  "functionSignature": "def cache_hits(keys: list, limit: int) -> int:",
+  "starterCode": "def cache_hits(keys: list, limit: int) -> int:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [
@@ -70,10 +70,11 @@
       "description": "Trap"
     }
   ],
-  "solutionCode": "def cache_hits(keys, limit):\n    from collections import OrderedDict\n    cache = OrderedDict()\n    def lookup(key):\n        hit = key in cache\n        cache[key] = True\n        cache.move_to_end(key)\n        if len(cache) > limit:\n            cache.popitem(last=False)\n        return hit\n    return sum(map(lookup, keys))",
+  "solutionCode": "def cache_hits(keys: list, limit: int) -> int:\n    from collections import OrderedDict\n    cache = OrderedDict()\n    def lookup(key):\n        hit = key in cache\n        cache[key] = True\n        cache.move_to_end(key)\n        if len(cache) > limit:\n            cache.popitem(last=False)\n        return hit\n    return sum(map(lookup, keys))",
   "hints": [
     "Refresh even on a hit.",
     "Move each accessed key to the end."
   ],
-  "explanation": "Move each accessed key to the end. Removing from the front then evicts the oldest access."
+  "explanation": "Move each accessed key to the end. Removing from the front then evicts the oldest access.",
+  "level": "mastery"
 }

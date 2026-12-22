@@ -8,10 +8,10 @@
     "argument parsing"
   ],
   "title": "Command Tail",
-  "whyMatters": "A backup command accepts repeated --skip flags.",
-  "prompt": "A backup command accepts repeated --skip flags.\n\nBefore a standalone -- each --skip consumes the next token as a name to exclude everywhere. After -- all tokens are names. Return remaining names in order including duplicates. Flags always have a value.\n\nExample: tail_args(['a', '--skip', 'a', 'b']) → ['b']",
-  "functionSignature": "def tail_args(args):",
-  "starterCode": "def tail_args(args):\n    pass",
+  "whyMatters": "Tools such as git use -- to separate options from file names.",
+  "prompt": "A backup command accepts repeated --skip flags.\n\n`--skip` takes the next token as a name to leave out everywhere. A lone `--` ends the flags, and every token after it is a name, even `--skip`. Return the names that are left in order, keeping duplicates. Every `--skip` before `--` has a value.\n\nExample: `tail_args(['a', '--skip', 'a', 'b'])` → `['b']`",
+  "functionSignature": "def tail_args(args: list) -> list:",
+  "starterCode": "def tail_args(args: list) -> list:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [
@@ -74,10 +74,11 @@
       "description": "Trap"
     }
   ],
-  "solutionCode": "def tail_args(args):\n    it = iter(args)\n    skip = set()\n    names = []\n    for token in it:\n        if token == '--':\n            names.extend(it)\n            break\n        if token == '--skip':\n            skip.add(next(it))\n        else:\n            names.append(token)\n    return [n for n in names if n not in skip]",
+  "solutionCode": "def tail_args(args: list) -> list:\n    it = iter(args)\n    skip = set()\n    names = []\n    for token in it:\n        if token == '--':\n            names.extend(it)\n            break\n        if token == '--skip':\n            skip.add(next(it))\n        else:\n            names.append(token)\n    return [n for n in names if n not in skip]",
   "hints": [
     "Consume flag arguments from one iterator.",
     "Collect exclusions before filtering."
   ],
-  "explanation": "Collect exclusions before filtering. The separator transfers the entire remaining iterator to the name list."
+  "explanation": "Collect exclusions before filtering. The separator transfers the entire remaining iterator to the name list.",
+  "level": "mastery"
 }

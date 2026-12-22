@@ -8,10 +8,10 @@
     "group shift"
   ],
   "title": "Prior Delivery",
-  "whyMatters": "Dispatchers compare each delivery to the previous one on its route.",
-  "prompt": "Dispatchers compare each delivery to the previous one on its route.\n\nUse pandas on [route, units] rows in time order. Return signed differences from the previous same-route delivery and None on first visits.\n\nExample: prior([['a', 2], ['a', 3]]) → [None, 1]",
-  "functionSignature": "def prior(rows):",
-  "starterCode": "def prior(rows):\n    pass",
+  "whyMatters": "Change since the last visit shows a trend faster than raw totals.",
+  "prompt": "Dispatchers compare each delivery to the previous one on its route.\n\nUse pandas on `[route, units]` rows in time order. Return signed differences from the previous same-route delivery and `None` on first visits.\n\nExample: `prior([['a', 2], ['a', 3]])` → `[None, 1]`",
+  "functionSignature": "def prior(rows: list) -> list:",
+  "starterCode": "def prior(rows: list) -> list:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [
@@ -97,10 +97,11 @@
       "description": "Trap"
     }
   ],
-  "solutionCode": "def prior(rows):\n    import pandas as pd\n    df = pd.DataFrame(rows,columns=['route','units'])\n    delta = df.groupby('route')['units'].diff()\n    return [None if pd.isna(v) else int(v) for v in delta]",
+  "solutionCode": "def prior(rows: list) -> list:\n    import pandas as pd\n    df = pd.DataFrame(rows,columns=['route','units'])\n    delta = df.groupby('route')['units'].diff()\n    return [None if pd.isna(v) else int(v) for v in delta]",
   "hints": [
     "Compare within groups only.",
     "Grouped diff respects the original row order."
   ],
-  "explanation": "Grouped diff respects the original row order. Missing differences identify first observations."
+  "explanation": "Grouped diff respects the original row order. Missing differences identify first observations.",
+  "level": "mastery"
 }

@@ -8,10 +8,10 @@
     "slicing"
   ],
   "title": "Desk Partners",
-  "whyMatters": "Students sit two per desk in arrival order.",
-  "prompt": "Students sit two per desk in arrival order.\n\nRepair the starter. Return lists of adjacent pairs, keeping an odd last student alone.\n\nExample: partners(['a', 'b', 'c']) → [['a', 'b'], ['c']]",
-  "functionSignature": "def partners(names):",
-  "starterCode": "def partners(names):\n    return [names[i:i+2] for i in range(0, len(names)-1, 2)]",
+  "whyMatters": "Splitting a list into small groups is how apps send data in batches.",
+  "prompt": "Students sit two per desk in arrival order.\n\nThe starter code has a bug. Fix it.\n\nReturn lists of adjacent pairs, keeping an odd last student alone.\n\nExample: `partners(['a', 'b', 'c'])` → `[['a', 'b'], ['c']]`",
+  "functionSignature": "def partners(names: list) -> list:",
+  "starterCode": "def partners(names: list) -> list:\n    return [names[i:i+2] for i in range(0, len(names)-1, 2)]",
   "testCases": [
     {
       "input": [
@@ -93,10 +93,11 @@
       "description": "Trap"
     }
   ],
-  "solutionCode": "def partners(names):\n    return [names[i:i+2] for i in range(0, len(names), 2)]",
+  "solutionCode": "def partners(names: list) -> list:\n    return [names[i:i+2] for i in range(0, len(names), 2)]",
   "hints": [
     "Step two places at a time.",
     "Slice up to two names per desk."
   ],
-  "explanation": "Slice up to two names per desk. Slices stop safely at the end."
+  "explanation": "Slice up to two names per desk. Slices stop safely at the end.",
+  "level": "mastery"
 }

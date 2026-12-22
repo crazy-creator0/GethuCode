@@ -8,10 +8,10 @@
     "lambda"
   ],
   "title": "Long Labels",
-  "whyMatters": "A press flags labels too wide for a slot.",
-  "prompt": "A press flags labels too wide for a slot.\n\nRepair the starter. Return words longer than size in order using filter.\n\nExample: long_labels(['x', 'tea'], 2) → ['tea']",
-  "functionSignature": "def long_labels(words, size):",
-  "starterCode": "def long_labels(words, size):\n    return list(filter(lambda w: len(w) >= size, words))",
+  "whyMatters": "Passing a rule into filter is the same idea behind sort keys and event handlers.",
+  "prompt": "A press flags labels too wide for a slot.\n\nThe starter code has a bug. Fix it.\n\nReturn words longer than size in order using filter.\n\nExample: `long_labels(['x', 'tea'], 2)` → `['tea']`",
+  "functionSignature": "def long_labels(words: list, size: int) -> list:",
+  "starterCode": "def long_labels(words: list, size: int) -> list:\n    return list(filter(lambda w: len(w) >= size, words))",
   "testCases": [
     {
       "input": [
@@ -72,10 +72,11 @@
       "description": "Trap"
     }
   ],
-  "solutionCode": "def long_labels(words, size):\n    return list(filter(lambda w: len(w) > size, words))",
+  "solutionCode": "def long_labels(words: list, size: int) -> list:\n    return list(filter(lambda w: len(w) > size, words))",
   "hints": [
     "Check the exact width limit.",
     "Use a strict comparison inside filter."
   ],
-  "explanation": "Use a strict comparison inside filter. Equal widths fit the slot."
+  "explanation": "Use a strict comparison inside filter. Equal widths fit the slot.",
+  "level": "mastery"
 }

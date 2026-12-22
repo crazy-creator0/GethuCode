@@ -8,10 +8,10 @@
     "overriding"
   ],
   "title": "Student Tickets",
-  "whyMatters": "Student tickets cost half the standard fare rounded down.",
-  "prompt": "Student tickets cost half the standard fare rounded down.\n\nThe starter charges everyone full fare. Extend it. For [fare, is_student] rows use a subclass override to return the total due.\n\nExample: tickets([[7, True], [3, False]]) → 6",
-  "functionSignature": "def tickets(rows):",
-  "starterCode": "def tickets(rows):\n    return sum(f for f, flag in rows)",
+  "whyMatters": "Overriding one method lets you add a new type without touching old code.",
+  "prompt": "Student tickets cost half the standard fare rounded down.\n\nThe starter code solves a simpler task: it charges everyone full fare. Change it to follow the new rule.\n\nFor `[fare, is_student]` rows use a subclass override to return the total due.\n\nExample: `tickets([[7, True], [3, False]])` → `6`",
+  "functionSignature": "def tickets(rows: list) -> int:",
+  "starterCode": "def tickets(rows: list) -> int:\n    return sum(f for f, flag in rows)",
   "testCases": [
     {
       "input": [
@@ -77,10 +77,11 @@
       "description": "Trap"
     }
   ],
-  "solutionCode": "def tickets(rows):\n    class Ticket:\n        def price(self, fare):\n            return fare\n    class Student(Ticket):\n        def price(self, fare):\n            return fare // 2\n    return sum((Student() if flag else Ticket()).price(f) for f, flag in rows)",
+  "solutionCode": "def tickets(rows: list) -> int:\n    class Ticket:\n        def price(self, fare):\n            return fare\n    class Student(Ticket):\n        def price(self, fare):\n            return fare // 2\n    return sum((Student() if flag else Ticket()).price(f) for f, flag in rows)",
   "hints": [
     "Choose the ticket class first.",
     "Override only the fare calculation."
   ],
-  "explanation": "Override only the fare calculation. Round each student ticket before summing."
+  "explanation": "Override only the fare calculation. Round each student ticket before summing.",
+  "level": "mastery"
 }

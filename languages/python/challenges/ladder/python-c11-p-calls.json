@@ -8,10 +8,10 @@
     "subsequences"
   ],
   "title": "Mock Call Order",
-  "whyMatters": "A test checks method names recorded by a fake service.",
-  "prompt": "A test checks method names recorded by a fake service.\n\nThe starter checks only the first requested call. Extend it. Return whether wanted appears in actual in order with gaps allowed. Each call may be used once.\n\nExample: calls(['a', 'b', 'c'], ['a', 'c']) → True",
-  "functionSignature": "def calls(actual, wanted):",
-  "starterCode": "def calls(actual, wanted):\n    return not wanted or wanted[0] in actual",
+  "whyMatters": "Some steps must happen in order, such as charge first and then ship.",
+  "prompt": "A test checks method names recorded by a fake service.\n\nThe starter code solves a simpler task: it checks only the first requested call. Change it to follow the new rule.\n\nReturn `True` if the names in `wanted` appear in `actual` in the same order. Other calls may come in between. Each recorded call can match only once.\n\nExample: `calls(['a', 'b', 'c'], ['a', 'c'])` → `True`",
+  "functionSignature": "def calls(actual: list, wanted: list) -> bool:",
+  "starterCode": "def calls(actual: list, wanted: list) -> bool:\n    return not wanted or wanted[0] in actual",
   "testCases": [
     {
       "input": [
@@ -73,10 +73,11 @@
       "description": "Trap"
     }
   ],
-  "solutionCode": "def calls(actual, wanted):\n    it = iter(actual)\n    return all(name in it for name in wanted)",
+  "solutionCode": "def calls(actual: list, wanted: list) -> bool:\n    it = iter(actual)\n    return all(name in it for name in wanted)",
   "hints": [
     "Share one forward cursor.",
     "Membership consumes the iterator through each match."
   ],
-  "explanation": "Membership consumes the iterator through each match. Later searches cannot reuse an earlier call."
+  "explanation": "Membership consumes the iterator through each match. Later searches cannot reuse an earlier call.",
+  "level": "mastery"
 }

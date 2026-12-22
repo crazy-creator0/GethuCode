@@ -129,6 +129,19 @@ describe('Python mastery', () => {
     expect(score([...boundary, projects[1]])).toMatchObject({ overall: 84, mastered: false });
   });
 
+  it('keeps the practice ladder and practice capstones optional for unlocking', async () => {
+    const { getAllChallenges } = await import('../js/data/challengeLoader.js');
+    const { defaultState } = await import('../js/engine/state.js');
+    const { isUnlocked } = await import('../js/engine/core.js');
+    const practice = c => /^python-c\w+-(p|cap)-/.test(c.id);
+    const items = getAllChallenges().filter(c => c.id.startsWith('python-'));
+    expect(items.filter(practice)).toHaveLength(143);
+    const state = defaultState();
+    state.langPref = 'python';
+    for (const c of items) if (!practice(c) && !c.assessment) state.progress[c.id] = { pass: true };
+    for (const id of PYTHON_SUB_TRACKS) expect(isUnlocked(state, id), id).toBe(true);
+  });
+
   it('keeps pre-assessment progress, unlocks, attempts and notes across a save and reload', async () => {
     const { defaultState, saveProgress, loadProgress, STORAGE_KEY } = await import('../js/engine/state.js');
     const { trackChallenges, nextPythonTracks, isUnlocked, isChallengePassed } = await import('../js/engine/core.js');

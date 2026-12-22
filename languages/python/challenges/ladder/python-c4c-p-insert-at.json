@@ -8,10 +8,10 @@
     "sorted lists"
   ],
   "title": "Queue Insertion",
-  "whyMatters": "New arrivals wait behind others with the same time.",
-  "prompt": "New arrivals wait behind others with the same time.\n\nRepair the starter. Return the zero-based insertion index after all equals in ascending times.\n\nExample: insert_at([1, 5], 3) → 1",
-  "functionSignature": "def insert_at(times, time):",
-  "starterCode": "def insert_at(times, time):\n    from bisect import bisect_left\n    return bisect_left(times, time)",
+  "whyMatters": "Keeping a list sorted while adding to it is cheaper than sorting again each time.",
+  "prompt": "New arrivals wait behind others with the same time.\n\nThe starter code has a bug. Fix it.\n\n`times` is in ascending order. Return the index where `time` should be inserted, after any equal times.\n\nExample: `insert_at([1, 5], 3)` → `1`",
+  "functionSignature": "def insert_at(times: list, time: int) -> int:",
+  "starterCode": "def insert_at(times: list, time: int) -> int:\n    from bisect import bisect_left\n    return bisect_left(times, time)",
   "testCases": [
     {
       "input": [
@@ -66,10 +66,11 @@
       "description": "Trap"
     }
   ],
-  "solutionCode": "def insert_at(times, time):\n    from bisect import bisect_right\n    return bisect_right(times, time)",
+  "solutionCode": "def insert_at(times: list, time: int) -> int:\n    from bisect import bisect_right\n    return bisect_right(times, time)",
   "hints": [
     "Choose the right edge of a tie.",
     "Use bisect_right for the upper bound."
   ],
-  "explanation": "Use bisect_right for the upper bound. The resulting index counts entries at or below time."
+  "explanation": "Use bisect_right for the upper bound. The resulting index counts entries at or below time.",
+  "level": "mastery"
 }

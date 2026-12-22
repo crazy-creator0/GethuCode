@@ -8,10 +8,10 @@
     "division"
   ],
   "title": "Paper Halves",
-  "whyMatters": "A printer keeps the smaller half of a stack after each cut.",
-  "prompt": "A printer keeps the smaller half of a stack after each cut.\n\nThe starter reports only the starting size. Extend it. Recursively list stack sizes from n down to one by halving and rounding down. Return [] for zero.\n\nExample: cuts(12) → [12, 6, 3, 1]",
-  "functionSignature": "def cuts(n):",
-  "starterCode": "def cuts(n):\n    return [n] if n else []",
+  "whyMatters": "Halving explains why binary search needs only a few steps on huge data.",
+  "prompt": "A printer keeps the smaller half of a stack after each cut.\n\nThe starter code solves a simpler task: it reports only the starting size. Change it to follow the new rule.\n\nUse recursion to list the stack sizes from `n` down to 1, halving and rounding down each time. Return `[]` for zero.\n\nExample: `cuts(12)` → `[12, 6, 3, 1]`",
+  "functionSignature": "def cuts(n: int) -> list:",
+  "starterCode": "def cuts(n: int) -> list:\n    return [n] if n else []",
   "testCases": [
     {
       "input": [
@@ -64,10 +64,11 @@
       "description": "Trap"
     }
   ],
-  "solutionCode": "def cuts(n):\n    return [n] + cuts(n//2) if n else []",
+  "solutionCode": "def cuts(n: int) -> list:\n    return [n] + cuts(n//2) if n else []",
   "hints": [
     "Keep the current size too.",
     "Recurse on the whole quotient."
   ],
-  "explanation": "Recurse on the whole quotient. Concatenate the current size before the smaller history."
+  "explanation": "Recurse on the whole quotient. Concatenate the current size before the smaller history.",
+  "level": "mastery"
 }

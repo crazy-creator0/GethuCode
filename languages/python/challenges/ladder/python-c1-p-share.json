@@ -8,10 +8,10 @@
     "comparisons"
   ],
   "title": "Paise Split",
-  "whyMatters": "A club shares a refund without losing odd paise.",
-  "prompt": "A club shares a refund without losing odd paise.\n\nSplit nonnegative paise evenly among positive people. Give one extra paise to each earliest person until exhausted. Return the share at the given valid one-based position.\n\nExample: share(11, 4, 2) → 3",
-  "functionSignature": "def share(paise, people, position):",
-  "starterCode": "def share(paise, people, position):\n    pass",
+  "whyMatters": "Bills must add up exactly, so the leftover paise have to go to someone.",
+  "prompt": "A club shares a refund without losing odd paise.\n\nSplit `paise` evenly among `people`. If some paise are left over, give one extra to each person from the front until they run out. Return the share of the person at `position`, where the first person is 1.\n\nExample: `share(11, 4, 2)` → `3`",
+  "functionSignature": "def share(paise: int, people: int, position: int) -> int:",
+  "starterCode": "def share(paise: int, people: int, position: int) -> int:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [
@@ -57,12 +57,31 @@
       ],
       "expected": 0,
       "description": "Trap"
+    },
+    {
+      "input": [
+        11,
+        4,
+        3
+      ],
+      "expected": 3,
+      "description": "Last person to get an extra paise"
+    },
+    {
+      "input": [
+        11,
+        4,
+        4
+      ],
+      "expected": 2,
+      "description": "First person without one"
     }
   ],
-  "solutionCode": "def share(paise, people, position):\n    return paise // people + (position <= paise % people)",
+  "solutionCode": "def share(paise: int, people: int, position: int) -> int:\n    return paise // people + (position <= paise % people)",
   "hints": [
     "Separate the base share and the leftovers.",
     "Compare position with the remainder."
   ],
-  "explanation": "Compare position with the remainder. A true comparison contributes exactly one extra paise."
+  "explanation": "Compare position with the remainder. A true comparison contributes exactly one extra paise.",
+  "level": "mastery"
 }

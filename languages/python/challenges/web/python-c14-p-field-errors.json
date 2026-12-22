@@ -8,10 +8,10 @@
     "error reporting"
   ],
   "title": "Field Errors",
-  "whyMatters": "A form reports all invalid fields together.",
-  "prompt": "A form reports all invalid fields together.\n\nReturn invalid field names in this order. name must be nonblank text and age must be an integer from 5 to 18 excluding booleans. Missing fields fail.\n\nExample: field_errors({'name': 'Jo', 'age': 11}) → []",
-  "functionSignature": "def field_errors(data):",
-  "starterCode": "def field_errors(data):\n    pass",
+  "whyMatters": "People fix a form faster when all the mistakes are shown at once.",
+  "prompt": "A form reports all invalid fields together.\n\nReturn the names of the invalid fields, `name` before `age`. `name` must be nonblank text and `age` must be an integer from 5 to 18 excluding booleans. Missing fields fail.\n\nExample: `field_errors({'name': 'Jo', 'age': 11})` → `[]`",
+  "functionSignature": "def field_errors(data: dict) -> list:",
+  "starterCode": "def field_errors(data: dict) -> list:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [
@@ -66,12 +66,59 @@
         "age"
       ],
       "description": "Trap"
+    },
+    {
+      "input": [
+        {
+          "name": "Jo",
+          "age": 5
+        }
+      ],
+      "expected": [],
+      "description": "Youngest allowed"
+    },
+    {
+      "input": [
+        {
+          "name": "Jo",
+          "age": 4
+        }
+      ],
+      "expected": [
+        "age"
+      ],
+      "description": "Too young"
+    },
+    {
+      "input": [
+        {
+          "name": "Jo",
+          "age": 19
+        }
+      ],
+      "expected": [
+        "age"
+      ],
+      "description": "Too old"
+    },
+    {
+      "input": [
+        {
+          "name": "Jo",
+          "age": true
+        }
+      ],
+      "expected": [
+        "age"
+      ],
+      "description": "Boolean age"
     }
   ],
-  "solutionCode": "def field_errors(data):\n    errors = []\n    name = data.get('name')\n    age = data.get('age')\n    if not isinstance(name,str) or not name.strip():\n        errors.append('name')\n    if type(age) is not int or not 5 <= age <= 18:\n        errors.append('age')\n    return errors",
+  "solutionCode": "def field_errors(data: dict) -> list:\n    errors = []\n    name = data.get('name')\n    age = data.get('age')\n    if not isinstance(name,str) or not name.strip():\n        errors.append('name')\n    if type(age) is not int or not 5 <= age <= 18:\n        errors.append('age')\n    return errors",
   "hints": [
     "Validate fields independently.",
     "Check type before using string or comparison operations."
   ],
-  "explanation": "Check type before using string or comparison operations. Append errors in schema order."
+  "explanation": "Check type before using string or comparison operations. Append errors in schema order.",
+  "level": "mastery"
 }

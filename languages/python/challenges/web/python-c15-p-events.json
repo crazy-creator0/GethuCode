@@ -8,10 +8,10 @@
     "structured logging"
   ],
   "title": "Compact Events",
-  "whyMatters": "An operator exports one compact JSON line per request.",
-  "prompt": "An operator exports one compact JSON line per request.\n\nThe starter exports only paths. Extend it. For [path, status] rows return a list of JSON strings with sorted keys path and status, no separator spaces and literal Unicode characters.\n\nExample: events([['/tea', 200], ['/cup', 404]]) → ['{\"path\":\"/tea\",\"status\":200}', '{\"path\":\"/cup\",\"status\":404}']",
-  "functionSignature": "def events(rows):",
-  "starterCode": "def events(rows):\n    return [p for p,s in rows]",
+  "whyMatters": "Log tools can search JSON lines but not free text.",
+  "prompt": "An operator exports one compact JSON line per request.\n\nThe starter code solves a simpler task: it exports only paths. Change it to follow the new rule.\n\nFor `[path, status]` rows return a list of JSON strings with sorted keys path and status, no separator spaces and literal Unicode characters.\n\nExample: `events([['/tea', 200], ['/cup', 404]])` → `['{\"path\":\"/tea\",\"status\":200}', '{\"path\":\"/cup\",\"status\":404}']`",
+  "functionSignature": "def events(rows: list) -> list:",
+  "starterCode": "def events(rows: list) -> list:\n    return [p for p,s in rows]",
   "testCases": [
     {
       "input": [
@@ -87,10 +87,11 @@
       "description": "Trap"
     }
   ],
-  "solutionCode": "def events(rows):\n    import json\n    return [json.dumps({'path':p,'status':s}, sort_keys=True, separators=(',',':'), ensure_ascii=False) for p,s in rows]",
+  "solutionCode": "def events(rows: list) -> list:\n    import json\n    return [json.dumps({'path':p,'status':s}, sort_keys=True, separators=(',',':'), ensure_ascii=False) for p,s in rows]",
   "hints": [
     "Use the JSON encoder for escaping.",
     "Specify compact separators and Unicode output."
   ],
-  "explanation": "Specify compact separators and Unicode output. The encoder escapes embedded line breaks safely."
+  "explanation": "Specify compact separators and Unicode output. The encoder escapes embedded line breaks safely.",
+  "level": "mastery"
 }

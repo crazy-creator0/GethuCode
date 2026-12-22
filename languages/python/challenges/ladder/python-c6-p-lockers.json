@@ -8,10 +8,10 @@
     "composition"
   ],
   "title": "Independent Lockers",
-  "whyMatters": "Students have individual lockers with undo buttons.",
-  "prompt": "Students have individual lockers with undo buttons.\n\nFor [student, item] rows store the item or pop the latest on None if possible. Return a dictionary of all seen students to remaining items in order.\n\nExample: lockers([['a', 'x'], ['b', 'y']]) → {'a': ['x'], 'b': ['y']}",
-  "functionSignature": "def lockers(events):",
-  "starterCode": "def lockers(events):\n    pass",
+  "whyMatters": "Sharing one list between objects by mistake is a classic Python bug.",
+  "prompt": "Students have individual lockers with undo buttons.\n\nEach `[student, item]` row stores the item in that student's locker. An item of `None` removes their latest item, if any. Return a dictionary from every student seen to their remaining items in order.\n\nExample: `lockers([['a', 'x'], ['b', 'y']])` → `{'a': ['x'], 'b': ['y']}`",
+  "functionSignature": "def lockers(events: list) -> dict:",
+  "starterCode": "def lockers(events: list) -> dict:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [
@@ -105,10 +105,11 @@
       "description": "Trap"
     }
   ],
-  "solutionCode": "def lockers(events):\n    class Locker:\n        def __init__(self):\n            self.items = []\n        def apply(self, item):\n            if item is not None:\n                self.items.append(item)\n            elif self.items:\n                self.items.pop()\n    boxes = {}\n    for name, item in events:\n        boxes.setdefault(name, Locker()).apply(item)\n    return {k: v.items for k,v in boxes.items()}",
+  "solutionCode": "def lockers(events: list) -> dict:\n    class Locker:\n        def __init__(self):\n            self.items = []\n        def apply(self, item):\n            if item is not None:\n                self.items.append(item)\n            elif self.items:\n                self.items.pop()\n    boxes = {}\n    for name, item in events:\n        boxes.setdefault(name, Locker()).apply(item)\n    return {k: v.items for k,v in boxes.items()}",
   "hints": [
     "Allocate a fresh list per locker.",
     "Initialize state on the instance."
   ],
-  "explanation": "Initialize state on the instance. A pop affects only the most recent item of that locker."
+  "explanation": "Initialize state on the instance. A pop affects only the most recent item of that locker.",
+  "level": "mastery"
 }

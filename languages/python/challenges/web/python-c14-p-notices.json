@@ -8,10 +8,10 @@
     "filtering"
   ],
   "title": "Class Notices",
-  "whyMatters": "A school shows notices to their intended audience.",
-  "prompt": "A school shows notices to their intended audience.\n\nThe starter shows public notices only. Extend it. User is a class name or None for a guest. Each [title, audience] is public when audience is None. Return public and matching titles in order.\n\nExample: notices('A', [['Open', None], ['Exam', 'A'], ['Lab', 'B']]) → ['Open', 'Exam']",
-  "functionSignature": "def notices(user, rows):",
-  "starterCode": "def notices(user, rows):\n    return [t for t,g in rows if g is None]",
+  "whyMatters": "Every query must return only what this user is allowed to see.",
+  "prompt": "A school shows notices to their intended audience.\n\nThe starter code solves a simpler task: it shows public notices only. Change it to follow the new rule.\n\nUser is a class name or `None` for a guest. Each `[title, audience]` is public when audience is `None`. Return public and matching titles in order.\n\nExample: `notices('A', [['Open', None], ['Exam', 'A'], ['Lab', 'B']])` → `['Open', 'Exam']`",
+  "functionSignature": "def notices(user: str | None, rows: list) -> list:",
+  "starterCode": "def notices(user: str | None, rows: list) -> list:\n    return [t for t,g in rows if g is None]",
   "testCases": [
     {
       "input": [
@@ -99,10 +99,11 @@
       "description": "Trap"
     }
   ],
-  "solutionCode": "def notices(user, rows):\n    return [title for title,group in rows if group is None or group == user]",
+  "solutionCode": "def notices(user: str | None, rows: list) -> list:\n    return [title for title,group in rows if group is None or group == user]",
   "hints": [
     "Check audience equality.",
     "A public notice has no group restriction."
   ],
-  "explanation": "A public notice has no group restriction. All other groups require an exact match."
+  "explanation": "A public notice has no group restriction. All other groups require an exact match.",
+  "level": "mastery"
 }

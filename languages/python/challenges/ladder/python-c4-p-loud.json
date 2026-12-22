@@ -8,10 +8,10 @@
     "generator expression"
   ],
   "title": "First Loud Sample",
-  "whyMatters": "A sound desk stops scanning at the first loud sample.",
-  "prompt": "A sound desk stops scanning at the first loud sample.\n\nReturn the first signed sample whose magnitude exceeds limit, or None.\n\nExample: loud([1, 4, 7], 3) → 4",
-  "functionSignature": "def loud(samples, limit):",
-  "starterCode": "def loud(samples, limit):\n    pass",
+  "whyMatters": "Stopping at the first match saves time on long logs and recordings.",
+  "prompt": "A sound desk stops scanning at the first loud sample.\n\nReturn the first sample whose size without its sign is greater than `limit`. Keep the sign in the answer. Return `None` if there is none.\n\nExample: `loud([1, 4, 7], 3)` → `4`",
+  "functionSignature": "def loud(samples: list, limit: int) -> int | None:",
+  "starterCode": "def loud(samples: list, limit: int) -> int | None:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [
@@ -65,10 +65,11 @@
       "description": "Trap"
     }
   ],
-  "solutionCode": "def loud(samples, limit):\n    return next((x for x in samples if abs(x) > limit), None)",
+  "solutionCode": "def loud(samples: list, limit: int) -> int | None:\n    return next((x for x in samples if abs(x) > limit), None)",
   "hints": [
     "Filter by magnitude but keep the sign.",
     "Pass a generator and default to next."
   ],
-  "explanation": "Pass a generator and default to next. It stops after the first match."
+  "explanation": "Pass a generator and default to next. It stops after the first match.",
+  "level": "mastery"
 }

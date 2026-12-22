@@ -8,10 +8,10 @@
     "cycling"
   ],
   "title": "Volunteer Rotation",
-  "whyMatters": "An assembly rotates volunteers without consecutive repeats.",
-  "prompt": "An assembly rotates volunteers without consecutive repeats.\n\nThe starter cycles without skipping repeats. Extend it. Cycle through names in order, skipping a name equal to the last output. Return up to n turns and stop when no different name exists.\n\nExample: rotation(['a', 'b'], 5) → ['a', 'b', 'a', 'b', 'a']",
-  "functionSignature": "def rotation(names, n):",
-  "starterCode": "def rotation(names, n):\n    from itertools import cycle, islice\n    return list(islice(cycle(names), n))",
+  "whyMatters": "Custom iterators power playlists, duty rosters and paged results.",
+  "prompt": "An assembly rotates volunteers without consecutive repeats.\n\nThe starter code solves a simpler task: it cycles without skipping repeats. Change it to follow the new rule.\n\nGo through the names again and again, skipping a name that equals the one just chosen. Return the first `n` turns. Stop early if every remaining name would be a repeat.\n\nExample: `rotation(['a', 'b'], 5)` → `['a', 'b', 'a', 'b', 'a']`",
+  "functionSignature": "def rotation(names: list, n: int) -> list:",
+  "starterCode": "def rotation(names: list, n: int) -> list:\n    from itertools import cycle, islice\n    return list(islice(cycle(names), n))",
   "testCases": [
     {
       "input": [
@@ -80,10 +80,11 @@
       "description": "Trap"
     }
   ],
-  "solutionCode": "def rotation(names, n):\n    class Roster:\n        def __iter__(self):\n            if not names:\n                return\n            last = None\n            while True:\n                changed = False\n                for name in names:\n                    if name != last:\n                        yield name\n                        last = name\n                        changed = True\n                if not changed:\n                    return\n    from itertools import islice\n    return list(islice(Roster(), n))",
+  "solutionCode": "def rotation(names: list, n: int) -> list:\n    class Roster:\n        def __iter__(self):\n            if not names:\n                return\n            last = None\n            while True:\n                changed = False\n                for name in names:\n                    if name != last:\n                        yield name\n                        last = name\n                        changed = True\n                if not changed:\n                    return\n    from itertools import islice\n    return list(islice(Roster(), n))",
   "hints": [
     "Detect a pass with no new output.",
     "Keep the previous name across cycle boundaries."
   ],
-  "explanation": "Keep the previous name across cycle boundaries. A full silent cycle means every remaining choice repeats."
+  "explanation": "Keep the previous name across cycle boundaries. A full silent cycle means every remaining choice repeats.",
+  "level": "mastery"
 }

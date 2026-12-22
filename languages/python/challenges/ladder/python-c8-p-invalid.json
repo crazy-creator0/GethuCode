@@ -8,10 +8,10 @@
     "exceptions"
   ],
   "title": "Invalid Row Numbers",
-  "whyMatters": "A clerk needs line numbers for rejected quantities.",
-  "prompt": "A clerk needs line numbers for rejected quantities.\n\nRepair the starter. List one-based positions where int conversion fails for text or None, or the converted value is negative.\n\nExample: invalid(['1', '-1', 'x']) → [2, 3]",
-  "functionSignature": "def invalid(rows):",
-  "starterCode": "def invalid(rows):\n    out = []\n    for i,x in enumerate(rows,1):\n        try:\n            if int(x) <= 0:\n                raise ValueError\n        except (TypeError, ValueError):\n            out.append(i)\n    return out",
+  "whyMatters": "Users can fix their file only if you tell them which rows are wrong.",
+  "prompt": "A clerk needs line numbers for rejected quantities.\n\nThe starter code has a bug. Fix it.\n\nList one-based positions where int conversion fails for text or `None`, or the converted value is negative.\n\nExample: `invalid(['1', '-1', 'x'])` → `[2, 3]`",
+  "functionSignature": "def invalid(rows: list) -> list:",
+  "starterCode": "def invalid(rows: list) -> list:\n    out = []\n    for i,x in enumerate(rows,1):\n        try:\n            if int(x) <= 0:\n                raise ValueError\n        except (TypeError, ValueError):\n            out.append(i)\n    return out",
   "testCases": [
     {
       "input": [
@@ -69,10 +69,11 @@
       "description": "Trap"
     }
   ],
-  "solutionCode": "def invalid(rows):\n    out = []\n    for i,x in enumerate(rows,1):\n        try:\n            if int(x) < 0:\n                raise ValueError\n        except (TypeError, ValueError):\n            out.append(i)\n    return out",
+  "solutionCode": "def invalid(rows: list) -> list:\n    out = []\n    for i,x in enumerate(rows,1):\n        try:\n            if int(x) < 0:\n                raise ValueError\n        except (TypeError, ValueError):\n            out.append(i)\n    return out",
   "hints": [
     "Both type and format can fail.",
     "Raise on a negative value inside the same try."
   ],
-  "explanation": "Raise on a negative value inside the same try. Both conversion errors lead to one rejection."
+  "explanation": "Raise on a negative value inside the same try. Both conversion errors lead to one rejection.",
+  "level": "mastery"
 }

@@ -8,10 +8,10 @@
     "dictionaries"
   ],
   "title": "Folder Weight",
-  "whyMatters": "A folder maps names to file sizes or nested folders.",
-  "prompt": "A folder maps names to file sizes or nested folders.\n\nSum all integer file sizes recursively except entries whose names start with a dot, including their entire subtrees.\n\nExample: weight({'a': 2, 'b': {'c': 3}}) → 5",
-  "functionSignature": "def weight(tree):",
-  "starterCode": "def weight(tree):\n    pass",
+  "whyMatters": "Disk usage tools add up folders inside folders exactly like this.",
+  "prompt": "A folder maps names to file sizes or nested folders.\n\nSum all integer file sizes recursively except entries whose names start with a dot, including their entire subtrees.\n\nExample: `weight({'a': 2, 'b': {'c': 3}})` → `5`",
+  "functionSignature": "def weight(tree: dict) -> int:",
+  "starterCode": "def weight(tree: dict) -> int:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [
@@ -66,10 +66,11 @@
       "description": "Trap"
     }
   ],
-  "solutionCode": "def weight(tree):\n    if isinstance(tree, int):\n        return tree\n    return sum(weight(v) for k, v in tree.items() if not k.startswith('.'))",
+  "solutionCode": "def weight(tree: dict) -> int:\n    if isinstance(tree, int):\n        return tree\n    return sum(weight(v) for k, v in tree.items() if not k.startswith('.'))",
   "hints": [
     "Prune before descending.",
     "Filter names at each folder."
   ],
-  "explanation": "Filter names at each folder. A visible integer contributes its own size."
+  "explanation": "Filter names at each folder. A visible integer contributes its own size.",
+  "level": "mastery"
 }

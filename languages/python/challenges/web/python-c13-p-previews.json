@@ -8,10 +8,10 @@
     "cancellation"
   ],
   "title": "Cancelled Previews",
-  "whyMatters": "A user closes selected image previews before loading begins.",
-  "prompt": "A user closes selected image previews before loading begins.\n\nSchedule one task per name, cancel the specified zero-based positions before yielding and return remaining names in order. Ignore invalid and repeated positions.\n\nExample: previews(['a', 'b', 'c'], [1]) → ['a', 'c']",
-  "functionSignature": "async def previews(names, cancelled):",
-  "starterCode": "async def previews(names, cancelled):\n    pass",
+  "whyMatters": "Cancelling work nobody needs saves data, battery and server cost.",
+  "prompt": "A user closes selected image previews before loading begins.\n\nSchedule one task per name, cancel the specified zero-based positions before yielding and return remaining names in order. Ignore invalid and repeated positions.\n\nExample: `previews(['a', 'b', 'c'], [1])` → `['a', 'c']`",
+  "functionSignature": "async def previews(names: list, cancelled: list) -> list:",
+  "starterCode": "async def previews(names: list, cancelled: list) -> list:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [
@@ -73,7 +73,7 @@
           0,
           0,
           -1,
-          9
+          3
         ]
       ],
       "expected": [
@@ -83,10 +83,11 @@
       "description": "Trap"
     }
   ],
-  "solutionCode": "async def previews(names, cancelled):\n    import asyncio\n    async def load(name):\n        await asyncio.sleep(0)\n        return name\n    tasks = [asyncio.create_task(load(n)) for n in names]\n    for i in set(cancelled):\n        if 0 <= i < len(tasks):\n            tasks[i].cancel()\n    results = await asyncio.gather(*tasks,return_exceptions=True)\n    return [v for v in results if not isinstance(v,asyncio.CancelledError)]",
+  "solutionCode": "async def previews(names: list, cancelled: list) -> list:\n    import asyncio\n    async def load(name):\n        await asyncio.sleep(0)\n        return name\n    tasks = [asyncio.create_task(load(n)) for n in names]\n    for i in set(cancelled):\n        if 0 <= i < len(tasks):\n            tasks[i].cancel()\n    results = await asyncio.gather(*tasks,return_exceptions=True)\n    return [v for v in results if not isinstance(v,asyncio.CancelledError)]",
   "hints": [
     "Cancel by position rather than name.",
     "Create all tasks before yielding."
   ],
-  "explanation": "Create all tasks before yielding. Gather cancelled results too and filter by the cancellation type."
+  "explanation": "Create all tasks before yielding. Gather cancelled results too and filter by the cancellation type.",
+  "level": "mastery"
 }

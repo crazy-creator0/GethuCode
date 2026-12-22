@@ -8,10 +8,10 @@
     "state"
   ],
   "title": "Stale Reply Guard",
-  "whyMatters": "Search responses may arrive after a newer request.",
-  "prompt": "Search responses may arrive after a newer request.\n\nEach [kind, integer request id, text] is a start or finish. Each start uses a fresh id, keeps the display and supersedes earlier requests. Only the first finish for the latest pending id updates it. Return displayed text after each event, initially empty.\n\nExample: replies([['start', 1, ''], ['finish', 1, 'tea']]) → ['', 'tea']",
-  "functionSignature": "def replies(events):",
-  "starterCode": "def replies(events):\n    pass",
+  "whyMatters": "Without this check, a slow old search can replace the newest results.",
+  "prompt": "Search responses may arrive after a newer request.\n\nEach event is `[kind, id, text]`, where kind is `start` or `finish`. A start always has a new id and makes older requests stale, but does not change the screen. A finish shows its text only if it is the first finish for the latest started id. The screen starts empty. Return the text on screen after each event.\n\nExample: `replies([['start', 1, ''], ['finish', 1, 'tea']])` → `['', 'tea']`",
+  "functionSignature": "def replies(events: list) -> list:",
+  "starterCode": "def replies(events: list) -> list:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [
@@ -123,10 +123,11 @@
       "description": "Trap"
     }
   ],
-  "solutionCode": "def replies(events):\n    pending = None\n    display = ''\n    out = []\n    for kind,key,text in events:\n        if kind == 'start':\n            pending = key\n        elif pending == key:\n            display = text\n            pending = None\n        out.append(display)\n    return out",
+  "solutionCode": "def replies(events: list) -> list:\n    pending = None\n    display = ''\n    out = []\n    for kind,key,text in events:\n        if kind == 'start':\n            pending = key\n        elif pending == key:\n            display = text\n            pending = None\n        out.append(display)\n    return out",
   "hints": [
     "Remember just the pending request.",
     "Starting overwrites the pending id."
   ],
-  "explanation": "Starting overwrites the pending id. Clearing it on success blocks repeated replies while preserving the display."
+  "explanation": "Starting overwrites the pending id. Clearing it on success blocks repeated replies while preserving the display.",
+  "level": "mastery"
 }

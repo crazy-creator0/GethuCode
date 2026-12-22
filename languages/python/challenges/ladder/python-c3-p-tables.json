@@ -8,10 +8,10 @@
     "transitive merging"
   ],
   "title": "Shared Lunch Tables",
-  "whyMatters": "Friends connected through any shared lunch group sit together.",
-  "prompt": "Friends connected through any shared lunch group sit together.\n\nGiven lists of names, return connected tables as sorted name lists sorted lexicographically. Ignore empty groups.\n\nExample: tables([['b', 'a'], ['z']]) → [['a', 'b'], ['z']]",
-  "functionSignature": "def tables(groups):",
-  "starterCode": "def tables(groups):\n    pass",
+  "whyMatters": "Grouping linked people or accounts is used in friend suggestions and fraud checks.",
+  "prompt": "Friends connected through any shared lunch group sit together.\n\nEach group is a list of names. Groups that share a name join into one table, and so do groups linked through another group. Return each table as a sorted list of names, with the tables sorted too. Ignore empty groups.\n\nExample: `tables([['b', 'a'], ['z']])` → `[['a', 'b'], ['z']]`",
+  "functionSignature": "def tables(groups: list) -> list:",
+  "starterCode": "def tables(groups: list) -> list:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [
@@ -93,12 +93,49 @@
         ]
       ],
       "description": "Trap"
+    },
+    {
+      "input": [
+        [
+          [
+            "z",
+            "y"
+          ],
+          [
+            "m"
+          ],
+          [
+            "b",
+            "c"
+          ],
+          [
+            "a",
+            "y"
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          "a",
+          "y",
+          "z"
+        ],
+        [
+          "b",
+          "c"
+        ],
+        [
+          "m"
+        ]
+      ],
+      "description": "Tables need sorting"
     }
   ],
-  "solutionCode": "def tables(groups):\n    tables = []\n    for group in groups:\n        joined = set(group)\n        separate = []\n        for table in tables:\n            if joined & table:\n                joined.update(table)\n            else:\n                separate.append(table)\n        tables = separate + ([joined] if joined else [])\n    return sorted(sorted(t) for t in tables)",
+  "solutionCode": "def tables(groups: list) -> list:\n    tables = []\n    for group in groups:\n        joined = set(group)\n        separate = []\n        for table in tables:\n            if joined & table:\n                joined.update(table)\n            else:\n                separate.append(table)\n        tables = separate + ([joined] if joined else [])\n    return sorted(sorted(t) for t in tables)",
   "hints": [
     "A new group may bridge several tables.",
     "Merge every table intersecting the new group."
   ],
-  "explanation": "Merge every table intersecting the new group. Existing tables are disjoint, so one scan suffices."
+  "explanation": "Merge every table intersecting the new group. Existing tables are disjoint, so one scan suffices.",
+  "level": "mastery"
 }

@@ -8,10 +8,10 @@
     "timeouts"
   ],
   "title": "Deadline Board",
-  "whyMatters": "An offline simulator measures request delays in virtual ticks.",
-  "prompt": "An offline simulator measures request delays in virtual ticks.\n\nUse coroutines and a nonnegative virtual tick limit. Return each delay if at most limit and timeout otherwise. Never wait in real time.\n\nExample: deadlines([1, 4, 2], 2) → [1, 'timeout', 2]",
-  "functionSignature": "async def deadlines(delays, limit):",
-  "starterCode": "async def deadlines(delays, limit):\n    pass",
+  "whyMatters": "Every network call needs a time limit so that users are not left waiting.",
+  "prompt": "An offline simulator measures request delays in virtual ticks.\n\nRun one coroutine per delay, where a tick is one `asyncio.sleep(0)`. Return the delay if it is at most `limit`, otherwise the text `timeout`. Never wait in real time.\n\nExample: `deadlines([1, 4, 2], 2)` → `[1, 'timeout', 2]`",
+  "functionSignature": "async def deadlines(delays: list, limit: int) -> list:",
+  "starterCode": "async def deadlines(delays: list, limit: int) -> list:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [
@@ -80,10 +80,11 @@
       "description": "Trap"
     }
   ],
-  "solutionCode": "async def deadlines(delays, limit):\n    import asyncio\n    async def run(delay):\n        for _ in range(min(delay, limit)):\n            await asyncio.sleep(0)\n        if delay > limit:\n            raise TimeoutError\n        return delay\n    results = await asyncio.gather(*(run(d) for d in delays), return_exceptions=True)\n    return ['timeout' if isinstance(x,TimeoutError) else x for x in results]",
+  "solutionCode": "async def deadlines(delays: list, limit: int) -> list:\n    import asyncio\n    async def run(delay):\n        for _ in range(min(delay, limit)):\n            await asyncio.sleep(0)\n        if delay > limit:\n            raise TimeoutError\n        return delay\n    results = await asyncio.gather(*(run(d) for d in delays), return_exceptions=True)\n    return ['timeout' if isinstance(x,TimeoutError) else x for x in results]",
   "hints": [
     "Separate virtual ticks from elapsed time.",
     "Count only ticks within budget."
   ],
-  "explanation": "Count only ticks within budget. Returning exceptions as results keeps slow jobs from hiding fast ones."
+  "explanation": "Count only ticks within budget. Returning exceptions as results keeps slow jobs from hiding fast ones.",
+  "level": "mastery"
 }

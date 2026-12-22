@@ -8,10 +8,10 @@
     "combinations"
   ],
   "title": "Poster Pairs",
-  "whyMatters": "The printer tests colour pairs from different swatches.",
-  "prompt": "The printer tests colour pairs from different swatches.\n\nList all two-position combinations in index order as pairs, retaining equal colours from different positions.\n\nExample: posters(['a', 'b', 'c']) → [['a', 'b'], ['a', 'c'], ['b', 'c']]",
-  "functionSignature": "def posters(colours):",
-  "starterCode": "def posters(colours):\n    pass",
+  "whyMatters": "Testing every pair is how teams check colours, medicines or features together.",
+  "prompt": "The printer tests colour pairs from different swatches.\n\nList every pair of two different positions, in list order. If a colour appears twice in the list, treat each copy as its own swatch.\n\nExample: `posters(['a', 'b', 'c'])` → `[['a', 'b'], ['a', 'c'], ['b', 'c']]`",
+  "functionSignature": "def posters(colours: list) -> list:",
+  "starterCode": "def posters(colours: list) -> list:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [
@@ -93,10 +93,11 @@
       "description": "Trap"
     }
   ],
-  "solutionCode": "def posters(colours):\n    from itertools import combinations\n    return list(combinations(colours, 2))",
+  "solutionCode": "def posters(colours: list) -> list:\n    from itertools import combinations\n    return list(combinations(colours, 2))",
   "hints": [
     "Choose positions without replacement.",
     "Use combinations of size two."
   ],
-  "explanation": "Use combinations of size two. Positions remain distinct even for identical values."
+  "explanation": "Use combinations of size two. Positions remain distinct even for identical values.",
+  "level": "mastery"
 }

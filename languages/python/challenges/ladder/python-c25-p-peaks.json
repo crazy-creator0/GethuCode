@@ -8,10 +8,10 @@
     "slicing"
   ],
   "title": "Neighbour Peaks",
-  "whyMatters": "A sound engineer marks isolated peaks.",
-  "prompt": "A sound engineer marks isolated peaks.\n\nUse NumPy to list zero-based interior positions strictly above both immediate neighbours. Ignore endpoints and plateaus.\n\nExample: peaks([1, 4, 2, 5, 3]) → [1, 3]",
-  "functionSignature": "def peaks(values):",
-  "starterCode": "def peaks(values):\n    pass",
+  "whyMatters": "Heartbeat, sound and sales peaks are found by comparing neighbours.",
+  "prompt": "A sound engineer marks isolated peaks.\n\nUse NumPy to list zero-based interior positions strictly above both immediate neighbours. Ignore endpoints and plateaus.\n\nExample: `peaks([1, 4, 2, 5, 3])` → `[1, 3]`",
+  "functionSignature": "def peaks(values: list) -> list:",
+  "starterCode": "def peaks(values: list) -> list:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [
@@ -70,10 +70,11 @@
       "description": "Trap"
     }
   ],
-  "solutionCode": "def peaks(values):\n    import numpy as np\n    a = np.asarray(values)\n    return (np.flatnonzero((a[1:-1]>a[:-2]) & (a[1:-1]>a[2:]))+1).tolist()",
+  "solutionCode": "def peaks(values: list) -> list:\n    import numpy as np\n    a = np.asarray(values)\n    return (np.flatnonzero((a[1:-1]>a[:-2]) & (a[1:-1]>a[2:]))+1).tolist()",
   "hints": [
     "Align three shifted views.",
     "Compare interior values to both neighbours at once."
   ],
-  "explanation": "Compare interior values to both neighbours at once. Add one to convert slice positions to original indices."
+  "explanation": "Compare interior values to both neighbours at once. Add one to convert slice positions to original indices.",
+  "level": "mastery"
 }

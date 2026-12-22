@@ -8,10 +8,10 @@
     "arithmetic"
   ],
   "title": "Spare Seats",
-  "whyMatters": "Eight riders fit in a school van.",
-  "prompt": "Eight riders fit in a school van.\n\nRepair the starter. Return unused seats if the school hires the minimum number of vans. Zero riders need no vans.\n\nExample: spares(13) → 3",
-  "functionSignature": "def spares(riders):",
-  "starterCode": "def spares(riders):\n    return riders % 8",
+  "whyMatters": "The distance to the next full group decides padding, free seats and leftover stock.",
+  "prompt": "Eight riders fit in a school van.\n\nThe starter code has a bug. Fix it.\n\nReturn unused seats if the school hires the minimum number of vans. Zero riders need no vans.\n\nExample: `spares(13)` → `3`",
+  "functionSignature": "def spares(riders: int) -> int:",
+  "starterCode": "def spares(riders: int) -> int:\n    return riders % 8",
   "testCases": [
     {
       "input": [
@@ -49,10 +49,11 @@
       "description": "Trap"
     }
   ],
-  "solutionCode": "def spares(riders):\n    return (-riders) % 8",
+  "solutionCode": "def spares(riders: int) -> int:\n    return (-riders) % 8",
   "hints": [
     "Full vans have no spare seats.",
     "Take the remainder of the negated count."
   ],
-  "explanation": "Take the remainder of the negated count. This measures the distance to the next multiple, including zero."
+  "explanation": "Take the remainder of the negated count. This measures the distance to the next multiple, including zero.",
+  "level": "mastery"
 }

@@ -8,10 +8,10 @@
     "strings"
   ],
   "title": "Depot Prefix",
-  "whyMatters": "Depot labels put a location before the first slash.",
-  "prompt": "Depot labels put a location before the first slash.\n\nReturn just that location, trimmed and lowercase. With no slash use the whole ticket.\n\nExample: depot(' Mad /7') → 'mad'",
-  "functionSignature": "def depot(ticket):",
-  "starterCode": "def depot(ticket):\n    pass",
+  "whyMatters": "Paths, codes and web addresses are often split only at the first separator.",
+  "prompt": "Depot labels put a location before the first slash.\n\nReturn just that location, trimmed and lowercase. With no slash use the whole ticket.\n\nExample: `depot(' Mad /7')` → `'mad'`",
+  "functionSignature": "def depot(ticket: str) -> str:",
+  "starterCode": "def depot(ticket: str) -> str:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [
@@ -49,10 +49,11 @@
       "description": "Trap"
     }
   ],
-  "solutionCode": "def depot(ticket):\n    return ticket.partition('/')[0].strip().lower()",
+  "solutionCode": "def depot(ticket: str) -> str:\n    return ticket.partition('/')[0].strip().lower()",
   "hints": [
     "Only one split matters.",
     "Partition at the first slash."
   ],
-  "explanation": "Partition at the first slash. The left part is always available, even without a separator."
+  "explanation": "Partition at the first slash. The left part is always available, even without a separator.",
+  "level": "mastery"
 }

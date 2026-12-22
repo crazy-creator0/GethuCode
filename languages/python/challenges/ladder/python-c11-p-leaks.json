@@ -8,10 +8,10 @@
     "lifecycle"
   ],
   "title": "Fixture Leaks",
-  "whyMatters": "A runner logs nested resource setup and teardown.",
-  "prompt": "A runner logs nested resource setup and teardown.\n\nEach [action, name] opens or closes a fixture. Close must match the latest open fixture. Return zero-based first bad close index, event count if opens remain, or -1 if balanced.\n\nExample: leaks([['open', 'a'], ['close', 'a']]) → -1",
-  "functionSignature": "def leaks(events):",
-  "starterCode": "def leaks(events):\n    pass",
+  "whyMatters": "Tests that forget to clean up make later tests fail for no clear reason.",
+  "prompt": "A runner logs nested resource setup and teardown.\n\nEach `[action, name]` opens or closes a fixture. A close must match the latest fixture still open. Return the index of the first bad close. If there is none but some fixtures stay open, return the number of events. If all is balanced, return -1.\n\nExample: `leaks([['open', 'a'], ['close', 'a']])` → `-1`",
+  "functionSignature": "def leaks(events: list) -> int:",
+  "starterCode": "def leaks(events: list) -> int:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [
@@ -85,10 +85,11 @@
       "description": "Trap"
     }
   ],
-  "solutionCode": "def leaks(events):\n    stack = []\n    for i,(action,name) in enumerate(events):\n        if action == 'open':\n            stack.append(name)\n        elif not stack or stack.pop() != name:\n            return i\n    return len(events) if stack else -1",
+  "solutionCode": "def leaks(events: list) -> int:\n    stack = []\n    for i,(action,name) in enumerate(events):\n        if action == 'open':\n            stack.append(name)\n        elif not stack or stack.pop() != name:\n            return i\n    return len(events) if stack else -1",
   "hints": [
     "Think of nested scopes.",
     "Check the top of a stack at each close."
   ],
-  "explanation": "Check the top of a stack at each close. Only after all events can you report leftover fixtures."
+  "explanation": "Check the top of a stack at each close. Only after all events can you report leftover fixtures.",
+  "level": "mastery"
 }

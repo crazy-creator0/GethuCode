@@ -8,10 +8,10 @@
     "join"
   ],
   "title": "Notice Initials",
-  "whyMatters": "Club notices use initials as a short label.",
-  "prompt": "Club notices use initials as a short label.\n\nJoin uppercase first letters of nonempty words in order.\n\nExample: initials(['red', 'Bus']) → 'RB'",
-  "functionSignature": "def initials(words):",
-  "starterCode": "def initials(words):\n    pass",
+  "whyMatters": "Avatars and short labels are built from initials, and real data has blank names.",
+  "prompt": "Club notices use initials as a short label.\n\nJoin uppercase first letters of nonempty words in order.\n\nExample: `initials(['red', 'Bus'])` → `'RB'`",
+  "functionSignature": "def initials(words: list) -> str:",
+  "starterCode": "def initials(words: list) -> str:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [
@@ -60,10 +60,11 @@
       "description": "Trap"
     }
   ],
-  "solutionCode": "def initials(words):\n    return ''.join(w[0].upper() for w in words if w)",
+  "solutionCode": "def initials(words: list) -> str:\n    return ''.join(w[0].upper() for w in words if w)",
   "hints": [
     "Skip empty words before indexing.",
     "Feed first letters directly to join."
   ],
-  "explanation": "Feed first letters directly to join. Repeated initials stay in order."
+  "explanation": "Feed first letters directly to join. Repeated initials stay in order.",
+  "level": "mastery"
 }

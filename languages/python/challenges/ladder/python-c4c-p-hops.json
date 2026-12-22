@@ -8,10 +8,10 @@
     "graphs"
   ],
   "title": "Depot Transfers",
-  "whyMatters": "A depot lists directed bus links as [from, to] pairs.",
-  "prompt": "A depot lists directed bus links as [from, to] pairs.\n\nReturn the fewest links from start to end, zero for identical stops and -1 if unreachable.\n\nExample: hops([['a', 'b'], ['b', 'c']], 'a', 'c') → 2",
-  "functionSignature": "def hops(edges, start, end):",
-  "starterCode": "def hops(edges, start, end):\n    pass",
+  "whyMatters": "Maps and social networks use this search to find the fewest steps.",
+  "prompt": "A depot lists directed bus links as [from, to] pairs.\n\nReturn the fewest links from start to end, zero for identical stops and -1 if unreachable.\n\nExample: `hops([['a', 'b'], ['b', 'c']], 'a', 'c')` → `2`",
+  "functionSignature": "def hops(edges: list, start: str, end: str) -> int:",
+  "starterCode": "def hops(edges: list, start: str, end: str) -> int:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [
@@ -88,12 +88,35 @@
       ],
       "expected": 1,
       "description": "Trap"
+    },
+    {
+      "input": [
+        [
+          [
+            "a",
+            "b"
+          ],
+          [
+            "b",
+            "c"
+          ],
+          [
+            "c",
+            "b"
+          ]
+        ],
+        "a",
+        "z"
+      ],
+      "expected": -1,
+      "description": "Loop with no way out"
     }
   ],
-  "solutionCode": "def hops(edges, start, end):\n    from collections import deque\n    links = {}\n    for a, b in edges:\n        links.setdefault(a, []).append(b)\n    queue = deque([(start, 0)])\n    seen = {start}\n    while queue:\n        stop, d = queue.popleft()\n        if stop == end:\n            return d\n        for nxt in links.get(stop, []):\n            if nxt not in seen:\n                seen.add(nxt)\n                queue.append((nxt, d+1))\n    return -1",
+  "solutionCode": "def hops(edges: list, start: str, end: str) -> int:\n    from collections import deque\n    links = {}\n    for a, b in edges:\n        links.setdefault(a, []).append(b)\n    queue = deque([(start, 0)])\n    seen = {start}\n    while queue:\n        stop, d = queue.popleft()\n        if stop == end:\n            return d\n        for nxt in links.get(stop, []):\n            if nxt not in seen:\n                seen.add(nxt)\n                queue.append((nxt, d+1))\n    return -1",
   "hints": [
     "Explore paths in increasing length.",
     "Use a queue and mark stops on discovery."
   ],
-  "explanation": "Use a queue and mark stops on discovery. This avoids cycles while keeping the first route shortest."
+  "explanation": "Use a queue and mark stops on discovery. This avoids cycles while keeping the first route shortest.",
+  "level": "mastery"
 }

@@ -8,10 +8,10 @@
     "left join"
   ],
   "title": "Price Lookup Join",
-  "whyMatters": "A stall looks up a price for every item scanned.",
-  "prompt": "A stall looks up a price for every item scanned.\n\nThe starter omits unknown items. Extend it. Use pandas to join item names with unique [item, price] rows. Return [item, price] in scan order, using zero for unknown items.\n\nExample: priced(['b', 'a'], [['a', 1], ['b', 2]]) → [['b', 2.0], ['a', 1.0]]",
-  "functionSignature": "def priced(items, prices):",
-  "starterCode": "def priced(items, prices):\n    import pandas as pd\n    return pd.DataFrame(items,columns=['item']).merge(pd.DataFrame(prices,columns=['item','price']),on='item').values.tolist()",
+  "whyMatters": "A left join keeps every sale even when the price list is incomplete.",
+  "prompt": "A stall looks up a price for every item scanned.\n\nThe starter code solves a simpler task: it omits unknown items. Change it to follow the new rule.\n\nUse pandas to join item names with unique `[item, price]` rows. Return `[item, price]` in scan order, using zero for unknown items.\n\nExample: `priced(['b', 'a'], [['a', 1], ['b', 2]])` → `[['b', 2.0], ['a', 1.0]]`",
+  "functionSignature": "def priced(items: list, prices: list) -> list:",
+  "starterCode": "def priced(items: list, prices: list) -> list:\n    import pandas as pd\n    return pd.DataFrame(items,columns=['item']).merge(pd.DataFrame(prices,columns=['item','price']),on='item').values.tolist()",
   "testCases": [
     {
       "input": [
@@ -116,10 +116,11 @@
       "description": "Trap"
     }
   ],
-  "solutionCode": "def priced(items, prices):\n    import pandas as pd\n    a = pd.DataFrame(items,columns=['item'])\n    b = pd.DataFrame(prices,columns=['item','price']).astype({'price': float})\n    return a.merge(b,how='left',on='item').fillna({'price': 0}).values.tolist()",
+  "solutionCode": "def priced(items: list, prices: list) -> list:\n    import pandas as pd\n    a = pd.DataFrame(items,columns=['item'])\n    b = pd.DataFrame(prices,columns=['item','price']).astype({'price': float})\n    return a.merge(b,how='left',on='item').fillna({'price': 0}).values.tolist()",
   "hints": [
     "Start from scans, not the price table.",
     "A left join retains unmatched scans."
   ],
-  "explanation": "A left join retains unmatched scans. Fill missing prices after the join."
+  "explanation": "A left join retains unmatched scans. Fill missing prices after the join.",
+  "level": "mastery"
 }

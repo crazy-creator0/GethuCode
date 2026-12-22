@@ -8,10 +8,10 @@
     "sets"
   ],
   "title": "Route Index",
-  "whyMatters": "Travellers need the bus lines serving each stop.",
-  "prompt": "Travellers need the bus lines serving each stop.\n\nGiven a list of stop lists, return a dictionary from stop to ascending one-based line numbers, once per line.\n\nExample: routes([['a', 'b'], ['b']]) → {'a': [1], 'b': [1, 2]}",
-  "functionSignature": "def routes(lines):",
-  "starterCode": "def routes(lines):\n    pass",
+  "whyMatters": "Search engines store the same kind of index: from a word to the pages that contain it.",
+  "prompt": "Travellers need the bus lines serving each stop.\n\nGiven a list of stop lists, return a dictionary from stop to ascending one-based line numbers, once per line.\n\nExample: `routes([['a', 'b'], ['b']])` → `{'a': [1], 'b': [1, 2]}`",
+  "functionSignature": "def routes(lines: list) -> dict:",
+  "starterCode": "def routes(lines: list) -> dict:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [
@@ -89,10 +89,11 @@
       "description": "Trap"
     }
   ],
-  "solutionCode": "def routes(lines):\n    index = {}\n    for number, stops in enumerate(lines, 1):\n        for stop in sorted(set(stops)):\n            index.setdefault(stop, []).append(number)\n    return index",
+  "solutionCode": "def routes(lines: list) -> dict:\n    index = {}\n    for number, stops in enumerate(lines, 1):\n        for stop in sorted(set(stops)):\n            index.setdefault(stop, []).append(number)\n    return index",
   "hints": [
     "Deduplicate within each line.",
     "Visit lines in numerical order."
   ],
-  "explanation": "Visit lines in numerical order. Each local set contributes a number only once."
+  "explanation": "Visit lines in numerical order. Each local set contributes a number only once.",
+  "level": "mastery"
 }

@@ -8,10 +8,10 @@
     "difference"
   ],
   "title": "Absent Monitors",
-  "whyMatters": "A school checks attendance against its monitor roster.",
-  "prompt": "A school checks attendance against its monitor roster.\n\nReturn sorted distinct roster names missing from present.\n\nExample: absent(['b', 'a'], ['a']) → ['b']",
-  "functionSignature": "def absent(roster, present):",
-  "starterCode": "def absent(roster, present):\n    pass",
+  "whyMatters": "Comparing who should be there with who is there is attendance, stock audit and access review.",
+  "prompt": "A school checks attendance against its monitor roster.\n\nReturn sorted distinct roster names missing from present.\n\nExample: `absent(['b', 'a'], ['a'])` → `['b']`",
+  "functionSignature": "def absent(roster: list, present: list) -> list:",
+  "starterCode": "def absent(roster: list, present: list) -> list:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [
@@ -74,12 +74,34 @@
         "b"
       ],
       "description": "Trap"
+    },
+    {
+      "input": [
+        [
+          "tara",
+          "mani",
+          "ravi",
+          "devi",
+          "anu"
+        ],
+        [
+          "ravi"
+        ]
+      ],
+      "expected": [
+        "anu",
+        "devi",
+        "mani",
+        "tara"
+      ],
+      "description": "Several names to sort"
     }
   ],
-  "solutionCode": "def absent(roster, present):\n    return sorted(set(roster) - set(present))",
+  "solutionCode": "def absent(roster: list, present: list) -> list:\n    return sorted(set(roster) - set(present))",
   "hints": [
     "Remove names from the roster.",
-    "Use set difference in roster order of operands."
+    "Turn both lists into sets and subtract present from roster."
   ],
-  "explanation": "Use set difference in roster order of operands. Sorting makes the result predictable."
+  "explanation": "Turn both lists into sets and subtract present from roster. Sorting makes the result predictable.",
+  "level": "mastery"
 }

@@ -8,10 +8,10 @@
     "loops"
   ],
   "title": "Every Third Bell",
-  "whyMatters": "Assembly uses a special bell every third minute.",
-  "prompt": "Assembly uses a special bell every third minute.\n\nList special minute numbers from 1 through n inclusive.\n\nExample: bells(10) → [3, 6, 9]",
-  "functionSignature": "def bells(n):",
-  "starterCode": "def bells(n):\n    pass",
+  "whyMatters": "Reminders, pagination and schedules all step through numbers at a fixed gap.",
+  "prompt": "Assembly uses a special bell every third minute.\n\nList special minute numbers from 1 through n inclusive.\n\nExample: `bells(10)` → `[3, 6, 9]`",
+  "functionSignature": "def bells(n: int) -> list:",
+  "starterCode": "def bells(n: int) -> list:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [
@@ -55,10 +55,11 @@
       "description": "Trap"
     }
   ],
-  "solutionCode": "def bells(n):\n    return list(range(3, n + 1, 3))",
+  "solutionCode": "def bells(n: int) -> list:\n    return list(range(3, n + 1, 3))",
   "hints": [
     "Choose a step of three.",
     "Start the range at three."
   ],
-  "explanation": "Start the range at three. Stop one past n to include a final bell."
+  "explanation": "Start the range at three. Stop one past n to include a final bell.",
+  "level": "mastery"
 }

@@ -8,10 +8,10 @@
     "state"
   ],
   "title": "Two Dry Days",
-  "whyMatters": "The groundskeeper reopens a field after two consecutive dry days.",
-  "prompt": "The groundskeeper reopens a field after two consecutive dry days.\n\nStart open. R closes the field immediately and D is dry. Count days ending closed, including rainy days.\n\nExample: dry('RDD') → 2",
-  "functionSignature": "def dry(rain):",
-  "starterCode": "def dry(rain):\n    pass",
+  "whyMatters": "Many alerts clear only after several good readings in a row, so the code must remember a streak.",
+  "prompt": "The groundskeeper reopens a field after two consecutive dry days.\n\nEach letter is one day: `R` is rain and `D` is dry. The field starts open. Rain closes it at once, and it reopens at the end of the second dry day in a row. Return how many days end with the field closed, counting rainy days.\n\nExample: `dry('RDD')` → `2`",
+  "functionSignature": "def dry(rain: str) -> int:",
+  "starterCode": "def dry(rain: str) -> int:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [
@@ -49,10 +49,11 @@
       "description": "Trap"
     }
   ],
-  "solutionCode": "def dry(rain):\n    closed_days = 0\n    streak = 2\n    for day in rain:\n        streak = 0 if day == 'R' else streak + 1\n        if streak < 2:\n            closed_days += 1\n    return closed_days",
+  "solutionCode": "def dry(rain: str) -> int:\n    closed_days = 0\n    streak = 2\n    for day in rain:\n        streak = 0 if day == 'R' else streak + 1\n        if streak < 2:\n            closed_days += 1\n    return closed_days",
   "hints": [
     "Track consecutive dry days.",
     "Initialize the streak at two for an open field."
   ],
-  "explanation": "Initialize the streak at two for an open field. Each rain resets it even during a closure."
+  "explanation": "Initialize the streak at two for an open field. Each rain resets it even during a closure.",
+  "level": "mastery"
 }

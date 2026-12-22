@@ -8,10 +8,10 @@
     "serialization"
   ],
   "title": "Notebook Bytes",
-  "whyMatters": "A notebook stores one UTF-8 line per entry.",
-  "prompt": "A notebook stores one UTF-8 line per entry.\n\nThe starter counts characters with line endings. Extend it. Return byte count with a single LF after every entry, even the last.\n\nExample: byte_count(['tea', 'cup']) → 8",
-  "functionSignature": "def byte_count(lines):",
-  "starterCode": "def byte_count(lines):\n    return sum(len(line)+1 for line in lines)",
+  "whyMatters": "Tamil letters take more than one byte, which matters for file size and limits.",
+  "prompt": "A notebook stores one UTF-8 line per entry.\n\nThe starter code solves a simpler task: it counts characters with line endings. Change it to follow the new rule.\n\nReturn the file size in bytes. Every entry, even the last, is followed by one newline byte.\n\nExample: `byte_count(['tea', 'cup'])` → `8`",
+  "functionSignature": "def byte_count(lines: list) -> int:",
+  "starterCode": "def byte_count(lines: list) -> int:\n    return sum(len(line)+1 for line in lines)",
   "testCases": [
     {
       "input": [
@@ -59,10 +59,11 @@
       "description": "Trap"
     }
   ],
-  "solutionCode": "def byte_count(lines):\n    return sum(len(line.encode('utf-8')) + 1 for line in lines)",
+  "solutionCode": "def byte_count(lines: list) -> int:\n    return sum(len(line.encode('utf-8')) + 1 for line in lines)",
   "hints": [
     "Measure after encoding.",
     "Count encoded bytes per entry."
   ],
-  "explanation": "Count encoded bytes per entry. Add one for each LF terminator."
+  "explanation": "Count encoded bytes per entry. Add one for each LF terminator.",
+  "level": "mastery"
 }

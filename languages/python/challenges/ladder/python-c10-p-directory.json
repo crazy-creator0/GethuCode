@@ -8,10 +8,10 @@
     "DISTINCT"
   ],
   "title": "Depot Directory",
-  "whyMatters": "Shipments repeat [depot, units] records.",
-  "prompt": "Shipments repeat [depot, units] records.\n\nThe starter lists every depot occurrence. Extend it. Use SQLite to list distinct depots as one-column rows in ascending binary order.\n\nExample: directory([['z', 2], ['a', 1]]) → [['a'], ['z']]",
-  "functionSignature": "def directory(rows):",
-  "starterCode": "def directory(rows):\n    return [[k] for k,v in sorted(rows)]",
+  "whyMatters": "Dropdown lists and filters come from distinct values in a table.",
+  "prompt": "Shipments repeat [depot, units] records.\n\nThe starter code solves a simpler task: it lists every depot occurrence. Change it to follow the new rule.\n\nUse SQLite to list distinct depots as one-column rows in ascending binary order.\n\nExample: `directory([['z', 2], ['a', 1]])` → `[['a'], ['z']]`",
+  "functionSignature": "def directory(rows: list) -> list:",
+  "starterCode": "def directory(rows: list) -> list:\n    return [[k] for k,v in sorted(rows)]",
   "testCases": [
     {
       "input": [
@@ -103,10 +103,11 @@
       "description": "Trap"
     }
   ],
-  "solutionCode": "def directory(rows):\n    import sqlite3\n    from contextlib import closing\n    with closing(sqlite3.connect(':memory:')) as db:\n        db.execute('CREATE TABLE log(name TEXT, units INTEGER)')\n        db.executemany('INSERT INTO log VALUES (?, ?)', rows)\n        return db.execute(\"SELECT DISTINCT name FROM log ORDER BY name\").fetchall()",
+  "solutionCode": "def directory(rows: list) -> list:\n    import sqlite3\n    from contextlib import closing\n    with closing(sqlite3.connect(':memory:')) as db:\n        db.execute('CREATE TABLE log(name TEXT, units INTEGER)')\n        db.executemany('INSERT INTO log VALUES (?, ?)', rows)\n        return db.execute(\"SELECT DISTINCT name FROM log ORDER BY name\").fetchall()",
   "hints": [
     "Deduplicate in the query.",
     "Select distinct names only."
   ],
-  "explanation": "Select distinct names only. Sorting by name uses the default binary collation."
+  "explanation": "Select distinct names only. Sorting by name uses the default binary collation.",
+  "level": "mastery"
 }

@@ -8,10 +8,10 @@
     "base case"
   ],
   "title": "Shrinking Flags",
-  "whyMatters": "A festival hangs flags two units shorter each time.",
-  "prompt": "A festival hangs flags two units shorter each time.\n\nRecursively list positive sizes starting at n and decreasing by two.\n\nExample: flags_down(6) → [6, 4, 2]",
-  "functionSignature": "def flags_down(n):",
-  "starterCode": "def flags_down(n):\n    pass",
+  "whyMatters": "A clear stopping rule is the first thing every recursive function needs.",
+  "prompt": "A festival hangs flags two units shorter each time.\n\nUse recursion to list the sizes from `n` down in steps of two. Stop before zero.\n\nExample: `flags_down(6)` → `[6, 4, 2]`",
+  "functionSignature": "def flags_down(n: int) -> list:",
+  "starterCode": "def flags_down(n: int) -> list:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [
@@ -62,10 +62,11 @@
       "description": "Trap"
     }
   ],
-  "solutionCode": "def flags_down(n):\n    return [] if n <= 0 else [n] + flags_down(n-2)",
+  "solutionCode": "def flags_down(n: int) -> list:\n    return [] if n <= 0 else [n] + flags_down(n-2)",
   "hints": [
     "Stop before appending zero.",
     "Handle nonpositive sizes first."
   ],
-  "explanation": "Handle nonpositive sizes first. The next call reduces the size by two."
+  "explanation": "Handle nonpositive sizes first. The next call reduces the size by two.",
+  "level": "mastery"
 }

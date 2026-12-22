@@ -8,10 +8,10 @@
     "gather"
   ],
   "title": "Receipt Jobs",
-  "whyMatters": "A kiosk validates receipts concurrently.",
-  "prompt": "A kiosk validates receipts concurrently.\n\nRepair the starter. Use gather with one coroutine per signed amount. Return paid for positive, free for zero and refund for negative as a list in input order.\n\nExample: jobs([1, -1, 0]) → ['paid', 'refund', 'free']",
-  "functionSignature": "async def jobs(amounts):",
-  "starterCode": "async def jobs(amounts):\n    import asyncio\n    async def status(n):\n        await asyncio.sleep(0)\n        return 'paid' if n >= 0 else 'free' if n == 0 else 'refund'\n    return await asyncio.gather(*(status(n) for n in amounts))",
+  "whyMatters": "Pages load faster when independent requests run together.",
+  "prompt": "A kiosk validates receipts concurrently.\n\nThe starter code has a bug. Fix it.\n\nUse gather with one coroutine per signed amount. Return a list in input order with `paid` for positive, `free` for zero and `refund` for negative.\n\nExample: `jobs([1, -1, 0])` → `['paid', 'refund', 'free']`",
+  "functionSignature": "async def jobs(amounts: list) -> list:",
+  "starterCode": "async def jobs(amounts: list) -> list:\n    import asyncio\n    async def status(n):\n        await asyncio.sleep(0)\n        return 'paid' if n >= 0 else 'free' if n == 0 else 'refund'\n    return await asyncio.gather(*(status(n) for n in amounts))",
   "testCases": [
     {
       "input": [
@@ -75,10 +75,11 @@
       "description": "Trap"
     }
   ],
-  "solutionCode": "async def jobs(amounts):\n    import asyncio\n    async def status(n):\n        await asyncio.sleep(0)\n        return 'paid' if n > 0 else 'free' if n == 0 else 'refund'\n    return await asyncio.gather(*(status(n) for n in amounts))",
+  "solutionCode": "async def jobs(amounts: list) -> list:\n    import asyncio\n    async def status(n):\n        await asyncio.sleep(0)\n        return 'paid' if n > 0 else 'free' if n == 0 else 'refund'\n    return await asyncio.gather(*(status(n) for n in amounts))",
   "hints": [
     "Give zero its own status.",
     "Gather returns results in submission order."
   ],
-  "explanation": "Gather returns results in submission order. Test zero separately from paid receipts."
+  "explanation": "Gather returns results in submission order. Test zero separately from paid receipts.",
+  "level": "mastery"
 }

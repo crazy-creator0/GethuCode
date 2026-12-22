@@ -3,15 +3,15 @@ import sys
 from exercise_builder import main
 
 
-def project(identifier, title, skills, why, signature, rules, solution, cases, explanation):
+def project(identifier, title, skills, why, story, signature, rules, solution, cases, explanation):
     assert len(cases) >= 8
     name = signature.split('(')[0]
     example = ', '.join(map(repr, cases[0][0]))
     return dict(id=identifier, title=title, difficulty='hard', concepts=skills,
                 assessment=False, hints=[], why=why, sig='def ' + signature + ':',
-                starter='def ' + signature + ':\n    pass', sol=solution.strip(),
-                prompt=f'{why}\n\n{rules}\n\nExample: {name}({example}) → ',
-                example=True, tests=cases, expl=explanation)
+                starter='def ' + signature + ':\n    # your code here\n    pass', sol=solution.strip(),
+                prompt=f'{story}\n\n{rules}\n\nExample: `{name}({example})` → ',
+                example=True, typed=True, optional=True, tests=cases, expl=explanation)
 
 
 tea = {'tea': [1250, 3], 'bun': [875, 2]}
@@ -24,15 +24,16 @@ second = ['buy', 'b', {'tea': 1}]
 shop = project(
     'python-c12-cap-shop', "Kavi's Shop Backend (data layer)",
     ['transactions', 'idempotency', 'inventory'],
+    'Every online shop must survive double clicks, the last item in stock and refunds.',
     'Kavi needs one receipt per successful checkout even when a customer clicks twice.',
     'shop(products, events)',
-    """Products map names to [price in integer paise, stock]. Process events in order.
+    """`products` maps each name to `[price in paise, stock]`. Process events in order.
 
-- ['buy', key, cart] uses a string key and a dictionary of product quantities. Reject empty carts, unknown products, nonpositive or non-integer quantities (including booleans), and insufficient stock. Reject the entire order without reserving its key.
+- `['buy', key, cart]` uses a string key and a dictionary of product quantities. Reject empty carts, unknown products, nonpositive or non-integer quantities (including booleans), and insufficient stock. Reject the entire order without reserving its key.
 - A successful buy deducts stock and records the total once. Ignore any later buy with the same key, even after refund.
-- ['refund', key] restores the entire order once. Ignore unknown or already refunded keys.
+- `['refund', key]` restores the entire order once. Ignore unknown or already refunded keys.
 
-Return a dictionary with stock (remaining counts by product), orders (each successful key mapped to [original total, refunded boolean]) and net (unrefunded paise).""",
+Return a dictionary with `stock` (what is left of each product), `orders` (each successful key mapped to `[total, refunded]`, where refunded is `True` or `False`) and `net` (paise earned after refunds).""",
     """
 def shop(products, events):
     stock = {item: row[1] for item, row in products.items()}
@@ -81,13 +82,14 @@ def shop(products, events):
 school = project(
     'python-c28-cap-school', 'School Results Analyzer',
     ['CSV', 'pandas', 'groupby', 'validation'],
+    'Most data jobs start like this: a messy file in, a clean report and an error list out.',
     'The school needs class reports and a list of rows the office must correct.',
     'school(text)',
-    """Read CSV text using standard comma and quote rules. Empty text is valid. Otherwise the first record is the header class,name,mark. Count records from 1 including that header and blank records. Trim fields.
+    """Read CSV text using standard comma and quote rules. Empty text is valid. Otherwise the first record is the header `class,name,mark`. Count records from 1 including that header and blank records. Trim fields.
 
-Reject each invalid record once with the first applicable reason: width (not three fields), class (empty class), name (empty student), mark (int conversion fails), range (outside 0 through 100). Keep repeated valid rows.
+Reject each invalid record once with the first applicable reason: `width` (not three fields), `class` (empty class), `name` (empty student), `mark` (not a whole number) or `range` (outside 0 to 100). Keep repeated valid rows.
 
-Use pandas to return a dictionary with classes and rejected. Classes are [class, count, mean rounded to two decimals with pandas, number scoring at least 40] sorted by class text. Rejections are [record number, reason] in input order.""",
+Use pandas to return a dictionary with `classes` and `rejected`. `classes` holds `[class, count, mean, passes]` rows sorted by class, with the mean rounded to two decimals by pandas and a pass being 40 or more. `rejected` holds `[record number, reason]` rows in input order.""",
     """
 def school(text):
     import csv
@@ -142,15 +144,16 @@ def school(text):
 library = project(
     'python-c9-cap-library', 'Library Due-Date Tracker',
     ['classes', 'datetime', 'JSON', 'persistence'],
+    'Subscriptions, rentals and loans all need due dates, late fees and saved state.',
     'The librarian needs a dated overdue report that still works after reopening a saved register.',
     'library(events, as_of)',
     """Model Member, Book and Loan classes. Events are chronological through as_of, with ISO dates YYYY-MM-DD and text IDs.
 
-- ['lend', member, book, date] registers the IDs and lends an available book for 14 days. Ignore attempts to lend an active book.
-- ['return', book, date] closes its active loan, if any. Charge 50 paise per calendar day strictly after the due date.
-- ['reload'] saves state to JSON and reconstructs it, including paid fees and active loans.
+- `['lend', member, book, date]` registers the IDs and lends an available book for 14 days. Ignore attempts to lend an active book.
+- `['return', book, date]` closes its active loan, if any. Charge 50 paise per calendar day strictly after the due date.
+- `['reload']` saves state to JSON and reconstructs it, including paid fees and active loans.
 
-Return a dictionary with paid (total returned-book fees in paise) and overdue (active loans strictly past due on as_of). Each overdue row is [book, member, due date as ISO text, days late, fee in paise], sorted by book ID.""",
+Return a dictionary with `paid` (total fees in paise from returned books) and `overdue` (books still out and past their due date on `as_of`). Each overdue row is `[book, member, due date, days late, fee in paise]`, sorted by book ID.""",
     """
 def library(events, as_of):
     import json

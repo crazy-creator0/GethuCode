@@ -8,10 +8,10 @@
     "fake clock"
   ],
   "title": "Retry Clock",
-  "whyMatters": "A test clock records retry times without sleeping.",
-  "prompt": "A test clock records retry times without sleeping.\n\nAttempt at second zero. Retry only 429 or 500–599 up to retries extra times with delays 1, 2, 4 and so on capped at cap seconds. Return [time, code] pairs for attempted codes only.\n\nExample: retry([503, 429, 200], 3, 5) → [[0, 503], [1, 429], [3, 200]]",
-  "functionSignature": "def retry(codes, retries, cap):",
-  "starterCode": "def retry(codes, retries, cap):\n    pass",
+  "whyMatters": "Waiting longer after each failure gives a busy server time to recover.",
+  "prompt": "A test clock records retry times without sleeping.\n\n`codes` lists the status each attempt would get. The first attempt is at second 0. Retry only after 429 or 500 to 599, at most `retries` extra times. Wait 1, 2, 4 and so on seconds before each retry, but never more than `cap`. Return a `[time, code]` pair for each attempt made.\n\nExample: `retry([503, 429, 200], 3, 5)` → `[[0, 503], [1, 429], [3, 200]]`",
+  "functionSignature": "def retry(codes: list, retries: int, cap: int) -> list:",
+  "starterCode": "def retry(codes: list, retries: int, cap: int) -> list:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [
@@ -112,12 +112,52 @@
         ]
       ],
       "description": "Trap"
+    },
+    {
+      "input": [
+        [
+          599,
+          499,
+          200
+        ],
+        3,
+        4
+      ],
+      "expected": [
+        [
+          0,
+          599
+        ],
+        [
+          1,
+          499
+        ]
+      ],
+      "description": "Highest retryable code"
+    },
+    {
+      "input": [
+        [
+          600,
+          200
+        ],
+        3,
+        4
+      ],
+      "expected": [
+        [
+          0,
+          600
+        ]
+      ],
+      "description": "Just above the 5xx range"
     }
   ],
-  "solutionCode": "def retry(codes, retries, cap):\n    now = 0\n    out = []\n    for i,code in enumerate(codes[:retries+1]):\n        out.append([now,code])\n        if code != 429 and not 500 <= code <= 599:\n            break\n        now += min(cap, 2**i)\n    return out",
+  "solutionCode": "def retry(codes: list, retries: int, cap: int) -> list:\n    now = 0\n    out = []\n    for i,code in enumerate(codes[:retries+1]):\n        out.append([now,code])\n        if code != 429 and not 500 <= code <= 599:\n            break\n        now += min(cap, 2**i)\n    return out",
   "hints": [
     "Separate the attempt from the next delay.",
     "Advance only after a retryable status."
   ],
-  "explanation": "Advance only after a retryable status. Cap each delay individually before adding it to the clock."
+  "explanation": "Advance only after a retryable status. Cap each delay individually before adding it to the clock.",
+  "level": "mastery"
 }

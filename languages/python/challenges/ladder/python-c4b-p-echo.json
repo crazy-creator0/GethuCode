@@ -8,10 +8,10 @@
     "strings"
   ],
   "title": "Echo Tunnel",
-  "whyMatters": "A tunnel echoes letters back in reverse after the original sound.",
-  "prompt": "A tunnel echoes letters back in reverse after the original sound.\n\nRecursively return the word followed by its reverse, including both middle copies.\n\nExample: echo('tea') → 'teaaet'",
-  "functionSignature": "def echo(word):",
-  "starterCode": "def echo(word):\n    pass",
+  "whyMatters": "Work done before and after the recursive call is the key to walking trees.",
+  "prompt": "A tunnel echoes letters back in reverse after the original sound.\n\nRecursively return the word followed by its reverse, including both middle copies.\n\nExample: `echo('tea')` → `'teaaet'`",
+  "functionSignature": "def echo(word: str) -> str:",
+  "starterCode": "def echo(word: str) -> str:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [
@@ -49,10 +49,11 @@
       "description": "Trap"
     }
   ],
-  "solutionCode": "def echo(word):\n    return word[0] + echo(word[1:]) + word[0] if word else \"\"",
+  "solutionCode": "def echo(word: str) -> str:\n    return word[0] + echo(word[1:]) + word[0] if word else \"\"",
   "hints": [
     "Surround the smaller echo.",
     "Put the first character at both ends."
   ],
-  "explanation": "Put the first character at both ends. The empty word contributes no sound."
+  "explanation": "Put the first character at both ends. The empty word contributes no sound.",
+  "level": "mastery"
 }

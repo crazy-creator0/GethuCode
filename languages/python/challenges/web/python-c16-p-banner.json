@@ -8,10 +8,10 @@
     "dictionaries"
   ],
   "title": "Response Banner",
-  "whyMatters": "A client displays a message after a save.",
-  "prompt": "A client displays a message after a save.\n\nRepair the starter. Return Saved when ok is exactly True. Otherwise return a nonempty error string or Try again if missing or empty.\n\nExample: banner({'ok': False, 'error': 'Busy'}) → 'Busy'",
-  "functionSignature": "def banner(reply):",
-  "starterCode": "def banner(reply):\n    if reply.get('ok') != False:\n        return 'Saved'\n    return reply.get('error') or 'Try again'",
+  "whyMatters": "Clear messages after a save tell people whether their work is safe.",
+  "prompt": "A client displays a message after a save.\n\nThe starter code has a bug. Fix it.\n\nReturn `Saved` when `ok` is exactly `True`. Otherwise return the `error` text, or `Try again` if it is missing or empty.\n\nExample: `banner({'ok': False, 'error': 'Busy'})` → `'Busy'`",
+  "functionSignature": "def banner(reply: dict) -> str:",
+  "starterCode": "def banner(reply: dict) -> str:\n    if reply.get('ok') != False:\n        return 'Saved'\n    return reply.get('error') or 'Try again'",
   "testCases": [
     {
       "input": [
@@ -59,10 +59,11 @@
       "description": "Trap"
     }
   ],
-  "solutionCode": "def banner(reply):\n    if reply.get('ok') is True:\n        return 'Saved'\n    return reply.get('error') or 'Try again'",
+  "solutionCode": "def banner(reply: dict) -> str:\n    if reply.get('ok') is True:\n        return 'Saved'\n    return reply.get('error') or 'Try again'",
   "hints": [
     "Check for an actual boolean.",
     "Use identity to check success."
   ],
-  "explanation": "Use identity to check success. Fall back when the error string is empty."
+  "explanation": "Use identity to check success. Fall back when the error string is empty.",
+  "level": "mastery"
 }

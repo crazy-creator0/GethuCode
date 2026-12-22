@@ -8,10 +8,10 @@
     "rollback"
   ],
   "title": "Transfer Rollback",
-  "whyMatters": "An office processes signed cash changes in batches.",
-  "prompt": "An office processes signed cash changes in batches.\n\nCommit a batch only if every intermediate balance stays nonnegative. Discard failed batches and continue. Return final balance.\n\nExample: transfer(5, [[2], [-9], [1]]) → 8",
-  "functionSignature": "def transfer(balance, batches):",
-  "starterCode": "def transfer(balance, batches):\n    pass",
+  "whyMatters": "Banks apply all of a transfer or none of it.",
+  "prompt": "An office processes signed cash changes in batches.\n\nApply a batch only if the balance never drops below zero at any step inside it. Otherwise undo the whole batch and go on to the next. Return the final balance.\n\nExample: `transfer(5, [[2], [-9], [1]])` → `8`",
+  "functionSignature": "def transfer(balance: int, batches: list) -> int:",
+  "starterCode": "def transfer(balance: int, batches: list) -> int:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [
@@ -81,10 +81,11 @@
       "description": "Trap"
     }
   ],
-  "solutionCode": "def transfer(balance, batches):\n    for batch in batches:\n        trial = balance\n        try:\n            for n in batch:\n                trial += n\n                if trial < 0:\n                    raise ValueError\n        except ValueError:\n            continue\n        balance = trial\n    return balance",
+  "solutionCode": "def transfer(balance: int, batches: list) -> int:\n    for batch in batches:\n        trial = balance\n        try:\n            for n in batch:\n                trial += n\n                if trial < 0:\n                    raise ValueError\n        except ValueError:\n            continue\n        balance = trial\n    return balance",
   "hints": [
     "Work on a temporary balance.",
     "Commit after the entire inner loop."
   ],
-  "explanation": "Commit after the entire inner loop. Failure skips that assignment even if later credits could compensate."
+  "explanation": "Commit after the entire inner loop. Failure skips that assignment even if later credits could compensate.",
+  "level": "mastery"
 }

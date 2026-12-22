@@ -8,10 +8,10 @@
     "severity levels"
   ],
   "title": "Message Threshold",
-  "whyMatters": "An operator wants only serious log messages.",
-  "prompt": "An operator wants only serious log messages.\n\nThe starter reports only errors. Extend it. Return message texts from [level, text] rows with WARNING, ERROR or CRITICAL, in order. Other levels are ignored.\n\nExample: warnings([['INFO', 'a'], ['ERROR', 'b']]) → ['b']",
-  "functionSignature": "def warnings(rows):",
-  "starterCode": "def warnings(rows):\n    return [m for l,m in rows if l == 'ERROR']",
+  "whyMatters": "Teams set log levels so that real problems are not buried in noise.",
+  "prompt": "An operator wants only serious log messages.\n\nThe starter code solves a simpler task: it reports only errors. Change it to follow the new rule.\n\nReturn message texts from `[level, text]` rows whose level is `WARNING`, `ERROR` or `CRITICAL`, in order. Other levels are ignored.\n\nExample: `warnings([['INFO', 'a'], ['ERROR', 'b']])` → `['b']`",
+  "functionSignature": "def warnings(rows: list) -> list:",
+  "starterCode": "def warnings(rows: list) -> list:\n    return [m for l,m in rows if l == 'ERROR']",
   "testCases": [
     {
       "input": [
@@ -83,10 +83,11 @@
       "description": "Trap"
     }
   ],
-  "solutionCode": "def warnings(rows):\n    import logging\n    return [msg for level,msg in rows if logging.getLevelNamesMapping().get(level, 0) >= logging.WARNING and level in ('WARNING','ERROR','CRITICAL')]",
+  "solutionCode": "def warnings(rows: list) -> list:\n    import logging\n    return [msg for level,msg in rows if logging.getLevelNamesMapping().get(level, 0) >= logging.WARNING and level in ('WARNING','ERROR','CRITICAL')]",
   "hints": [
     "Use the standard severity numbers.",
     "Include the threshold itself."
   ],
-  "explanation": "Include the threshold itself. Restrict names to the requested spellings to exclude aliases."
+  "explanation": "Include the threshold itself. Restrict names to the requested spellings to exclude aliases.",
+  "level": "mastery"
 }

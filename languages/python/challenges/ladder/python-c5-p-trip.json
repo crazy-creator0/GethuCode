@@ -8,10 +8,10 @@
     "functions"
   ],
   "title": "Round Trip Fees",
-  "whyMatters": "A bus office applies a flat discount before a booking fee.",
-  "prompt": "A bus office applies a flat discount before a booking fee.\n\nThe starter only adds the fee. Extend it. For each price deduct discount with a floor of zero then add fee using keyword-only options.\n\nExample: trip([7, 12], 2, 3) → [6, 11]",
-  "functionSignature": "def trip(prices, fee, discount):",
-  "starterCode": "def trip(prices, fee, discount):\n    return [p + fee for p in prices]",
+  "whyMatters": "Keyword-only options stop costly mix-ups such as swapping a fee and a discount.",
+  "prompt": "A bus office applies a flat discount before a booking fee.\n\nThe starter code solves a simpler task: it only adds the fee. Change it to follow the new rule.\n\nFor each price subtract `discount`, but never go below zero, then add `fee`. Try passing `fee` and `discount` to a helper as keyword-only options.\n\nExample: `trip([7, 12], 2, 3)` → `[6, 11]`",
+  "functionSignature": "def trip(prices: list, fee: int, discount: int) -> list:",
+  "starterCode": "def trip(prices: list, fee: int, discount: int) -> list:\n    return [p + fee for p in prices]",
   "testCases": [
     {
       "input": [
@@ -79,10 +79,11 @@
       "description": "Trap"
     }
   ],
-  "solutionCode": "def trip(prices, fee, discount):\n    def fare(price, *, fee, discount):\n        return max(0, price-discount) + fee\n    return [fare(p, fee=fee, discount=discount) for p in prices]",
+  "solutionCode": "def trip(prices: list, fee: int, discount: int) -> list:\n    def fare(price, *, fee, discount):\n        return max(0, price-discount) + fee\n    return [fare(p, fee=fee, discount=discount) for p in prices]",
   "hints": [
     "Keep the fee outside the discount.",
     "Clamp the discounted amount before adding the fee."
   ],
-  "explanation": "Clamp the discounted amount before adding the fee. Keyword arguments keep both adjustments distinct."
+  "explanation": "Clamp the discounted amount before adding the fee. Keyword arguments keep both adjustments distinct.",
+  "level": "mastery"
 }

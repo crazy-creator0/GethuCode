@@ -8,10 +8,10 @@
     "filtering"
   ],
   "title": "Even Seats",
-  "whyMatters": "The usher reads even seat numbers across rows.",
-  "prompt": "The usher reads even seat numbers across rows.\n\nThe starter lists all seats. Extend it. Return even numbers in row order, including zero.\n\nExample: seats([[1, 2], [4]]) → [2, 4]",
-  "functionSignature": "def seats(rows):",
-  "starterCode": "def seats(rows):\n    return [x for row in rows for x in row]",
+  "whyMatters": "Flattening nested rows is needed for almost every JSON response.",
+  "prompt": "The usher reads even seat numbers across rows.\n\nThe starter code solves a simpler task: it lists all seats. Change it to follow the new rule.\n\nReturn even numbers in row order, including zero.\n\nExample: `seats([[1, 2], [4]])` → `[2, 4]`",
+  "functionSignature": "def seats(rows: list) -> list:",
+  "starterCode": "def seats(rows: list) -> list:\n    return [x for row in rows for x in row]",
   "testCases": [
     {
       "input": [
@@ -79,10 +79,11 @@
       "description": "Trap"
     }
   ],
-  "solutionCode": "def seats(rows):\n    return [x for row in rows for x in row if x % 2 == 0]",
+  "solutionCode": "def seats(rows: list) -> list:\n    return [x for row in rows for x in row if x % 2 == 0]",
   "hints": [
     "Write the outer loop first.",
     "Filter after visiting each number."
   ],
-  "explanation": "Filter after visiting each number. Zero also has remainder zero."
+  "explanation": "Filter after visiting each number. Zero also has remainder zero.",
+  "level": "mastery"
 }

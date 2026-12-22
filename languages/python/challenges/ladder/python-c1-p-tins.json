@@ -8,10 +8,10 @@
     "integers"
   ],
   "title": "Paint Tins",
-  "whyMatters": "A mural crew buys whole tins of paint.",
-  "prompt": "A mural crew buys whole tins of paint.\n\nRepair the starter. Return the fewest tins for a nonnegative whole area and positive whole coverage per tin.\n\nExample: tins(23, 5) → 5",
-  "functionSignature": "def tins(area, coverage):",
-  "starterCode": "def tins(area, coverage):\n    return (area + coverage) // coverage",
+  "whyMatters": "Rounding up is how you count pages, delivery trips and boxes to buy.",
+  "prompt": "A mural crew buys whole tins of paint.\n\nThe starter code has a bug. Fix it.\n\nReturn the fewest tins for a nonnegative whole area and positive whole coverage per tin.\n\nExample: `tins(23, 5)` → `5`",
+  "functionSignature": "def tins(area: int, coverage: int) -> int:",
+  "starterCode": "def tins(area: int, coverage: int) -> int:\n    return (area + coverage) // coverage",
   "testCases": [
     {
       "input": [
@@ -54,10 +54,11 @@
       "description": "Trap"
     }
   ],
-  "solutionCode": "def tins(area, coverage):\n    return (area + coverage - 1) // coverage",
+  "solutionCode": "def tins(area: int, coverage: int) -> int:\n    return (area + coverage - 1) // coverage",
   "hints": [
     "Even a small remainder needs a tin.",
     "Add one less than a full tin before dividing."
   ],
-  "explanation": "Add one less than a full tin before dividing. Exact multiples stay in their original bucket."
+  "explanation": "Add one less than a full tin before dividing. Exact multiples stay in their original bucket.",
+  "level": "mastery"
 }

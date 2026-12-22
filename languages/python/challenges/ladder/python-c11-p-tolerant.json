@@ -8,10 +8,10 @@
     "absolute error"
   ],
   "title": "Tolerance Checks",
-  "whyMatters": "A scale tester permits an inclusive error margin.",
-  "prompt": "A scale tester permits an inclusive error margin.\n\nRepair the starter. Return one boolean per numeric pair indicating absolute difference at most the nonnegative tolerance.\n\nExample: tolerant([[4, 6], [9, 2]], 3) → [True, False]",
-  "functionSignature": "def tolerant(pairs, tolerance):",
-  "starterCode": "def tolerant(pairs, tolerance):\n    return [abs(a-b) < tolerance for a,b in pairs]",
+  "whyMatters": "Measured and decimal values are rarely exactly equal, so tests allow a margin.",
+  "prompt": "A scale tester permits an inclusive error margin.\n\nThe starter code has a bug. Fix it.\n\nReturn one boolean per numeric pair indicating absolute difference at most the nonnegative tolerance.\n\nExample: `tolerant([[4, 6], [9, 2]], 3)` → `[True, False]`",
+  "functionSignature": "def tolerant(pairs: list, tolerance: int) -> list:",
+  "starterCode": "def tolerant(pairs: list, tolerance: int) -> list:\n    return [abs(a-b) < tolerance for a,b in pairs]",
   "testCases": [
     {
       "input": [
@@ -87,10 +87,11 @@
       "description": "Trap"
     }
   ],
-  "solutionCode": "def tolerant(pairs, tolerance):\n    return [abs(a-b) <= tolerance for a,b in pairs]",
+  "solutionCode": "def tolerant(pairs: list, tolerance: int) -> list:\n    return [abs(a-b) <= tolerance for a,b in pairs]",
   "hints": [
     "Ignore error direction.",
     "Use absolute difference before comparison."
   ],
-  "explanation": "Use absolute difference before comparison. Equality with the limit passes."
+  "explanation": "Use absolute difference before comparison. Equality with the limit passes.",
+  "level": "mastery"
 }
