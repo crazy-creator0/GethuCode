@@ -7,38 +7,38 @@
     "bounds checks"
   ],
   "title": "Spot the Bug: Missing Row",
-  "whyMatters": "Return the requested zero-based row or missing for invalid positions..",
+  "whyMatters": "A clear answer for a bad position beats a crash page.",
   "prompt": "Repair the supplied implementation. Return the requested zero-based row or missing for invalid positions.\n\nExample: `row(new String[]{\"a\", \"b\"}, 1)` returns `\"b\"`.",
   "functionSignature": "static String row(String[] rows, int i)",
-  "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static String row(String[] rows, int i) {\n        if(i<=0 || i>=rows.length) return \"missing\";\n        return rows[i];\n    }\n}",
+  "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static String row(String[] rows, int i) {\n        if (i <= 0 || i >= rows.length) return \"missing\";\n        return rows[i];\n    }\n}",
   "testCases": [
     {
       "call": "row(new String[]{\"a\", \"b\"}, 1)",
-      "description": "Typical input",
+      "description": "row({\"a\", \"b\"}, 1)",
       "expected": "\"b\""
     },
     {
       "call": "row(new String[]{}, 0)",
-      "description": "Lower bound",
+      "description": "row({}, 0)",
       "expected": "\"missing\""
     },
     {
       "call": "row(new String[]{\"a\"}, 0)",
-      "description": "Single case",
+      "description": "row({\"a\"}, 0)",
       "expected": "\"a\""
     },
     {
       "call": "row(new String[]{\"a\"}, 1)",
-      "description": "At the boundary",
+      "description": "row({\"a\"}, 1)",
       "expected": "\"missing\""
     },
     {
       "call": "row(new String[]{\"x\"}, -1)",
-      "description": "Counterexample",
+      "description": "row({\"x\"}, -1)",
       "expected": "\"missing\""
     }
   ],
-  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static String row(String[] rows, int i) {\n        if(i<0 || i>=rows.length) return \"missing\";\n        return rows[i];\n    }\n}",
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static String row(String[] rows, int i) {\n        if (i < 0 || i >= rows.length) return \"missing\";\n        return rows[i];\n    }\n}",
   "hints": [
     "Check both invalid directions.",
     "Length itself is outside the array."

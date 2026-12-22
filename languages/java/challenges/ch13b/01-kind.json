@@ -8,38 +8,38 @@
     "protocol"
   ],
   "title": "Frame Kind",
-  "whyMatters": "Trim a classroom frame.",
+  "whyMatters": "Ping and pong tell a server that the other side is still there.",
   "prompt": "Trim a classroom frame. Return empty for blank text, pong for exactly ping and message otherwise.\n\nExample: `kind(\"hello\")` returns `\"message\"`.",
   "functionSignature": "static String kind(String body)",
   "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static String kind(String body) {\n        // Write your code here\n    }\n}",
   "testCases": [
     {
       "call": "kind(\"hello\")",
-      "description": "Typical input",
+      "description": "kind(\"hello\")",
       "expected": "\"message\""
     },
     {
       "call": "kind(\"\")",
-      "description": "Lower bound",
+      "description": "kind(\"\")",
       "expected": "\"empty\""
     },
     {
       "call": "kind(\"a\")",
-      "description": "Single case",
+      "description": "kind(\"a\")",
       "expected": "\"message\""
     },
     {
       "call": "kind(\" ping \")",
-      "description": "At the boundary",
+      "description": "kind(\" ping \")",
       "expected": "\"pong\""
     },
     {
       "call": "kind(\"PING\")",
-      "description": "Counterexample",
+      "description": "kind(\"PING\")",
       "expected": "\"message\""
     }
   ],
-  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static String kind(String body) {\n        String s=body.trim();\n        if(s.isEmpty()) return \"empty\";\n        return s.equals(\"ping\")?\"pong\":\"message\";\n    }\n}",
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static String kind(String body) {\n        String s = body.trim();\n        if (s.isEmpty()) return \"empty\";\n        return s.equals(\"ping\") ? \"pong\" : \"message\";\n    }\n}",
   "hints": [
     "Trim before comparing.",
     "Treat the control word separately."

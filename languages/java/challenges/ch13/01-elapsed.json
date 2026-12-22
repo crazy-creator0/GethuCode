@@ -8,38 +8,38 @@
     "critical path"
   ],
   "title": "Parallel Clock",
-  "whyMatters": "Independent jobs start together with unlimited workers.",
+  "whyMatters": "Calls that run side by side take as long as the slowest one.",
   "prompt": "Independent jobs start together with unlimited workers. Return elapsed time until the last finishes, or zero for no jobs. Durations are nonnegative.\n\nExample: `elapsed(new int[]{3, 8, 2})` returns `8`.",
   "functionSignature": "static int elapsed(int[] durations)",
   "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int elapsed(int[] durations) {\n        // Write your code here\n    }\n}",
   "testCases": [
     {
       "call": "elapsed(new int[]{3, 8, 2})",
-      "description": "Typical input",
+      "description": "elapsed({3, 8, 2})",
       "expected": "8"
     },
     {
       "call": "elapsed(new int[]{})",
-      "description": "Lower bound",
+      "description": "elapsed({})",
       "expected": "0"
     },
     {
       "call": "elapsed(new int[]{4})",
-      "description": "Single case",
+      "description": "elapsed({4})",
       "expected": "4"
     },
     {
       "call": "elapsed(new int[]{0})",
-      "description": "At the boundary",
+      "description": "elapsed({0})",
       "expected": "0"
     },
     {
       "call": "elapsed(new int[]{3, 3})",
-      "description": "Counterexample",
+      "description": "elapsed({3, 3})",
       "expected": "3"
     }
   ],
-  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int elapsed(int[] durations) {\n        int end=0;\n        for(int t:durations) end=Math.max(end,t);\n        return end;\n    }\n}",
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int elapsed(int[] durations) {\n        int end = 0;\n        for (int t : durations) end = Math.max(end, t);\n        return end;\n    }\n}",
   "hints": [
     "Find the critical path.",
     "Independent waits overlap."

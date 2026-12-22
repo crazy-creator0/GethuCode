@@ -7,7 +7,7 @@
     "stateful closure"
   ],
   "title": "Counter Factory",
-  "whyMatters": "Return an independent counter starting at start.",
+  "whyMatters": "Id generators and rate limiters remember their state in the same way.",
   "prompt": "Return an independent counter starting at start. Each getAsInt call returns the current number then moves by step. Tests compare successive calls.\n\nExample: `IntSupplier c=counter(3, 2); IntSupplier other=counter(3, 2); Arrays.asList(c.getAsInt(),c.getAsInt(),other.getAsInt(),c.getAsInt())` returns `[3, 5, 3, 7]`.",
   "functionSignature": "static IntSupplier counter(int start, int step)",
   "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static IntSupplier counter(int start, int step) {\n        // Write your code here\n    }\n}",
@@ -15,35 +15,35 @@
     {
       "setup": "IntSupplier c=counter(3, 2); IntSupplier other=counter(3, 2);",
       "call": "Arrays.asList(c.getAsInt(),c.getAsInt(),other.getAsInt(),c.getAsInt())",
-      "description": "Typical input",
+      "description": "counter(3, 2)",
       "expected": "[3, 5, 3, 7]"
     },
     {
       "setup": "IntSupplier c=counter(0, 0); IntSupplier other=counter(0, 0);",
       "call": "Arrays.asList(c.getAsInt(),c.getAsInt(),other.getAsInt(),c.getAsInt())",
-      "description": "Lower bound",
+      "description": "counter(0, 0)",
       "expected": "[0, 0, 0, 0]"
     },
     {
       "setup": "IntSupplier c=counter(1, 1); IntSupplier other=counter(1, 1);",
       "call": "Arrays.asList(c.getAsInt(),c.getAsInt(),other.getAsInt(),c.getAsInt())",
-      "description": "Single case",
+      "description": "counter(1, 1)",
       "expected": "[1, 2, 1, 3]"
     },
     {
       "setup": "IntSupplier c=counter(-1, 1); IntSupplier other=counter(-1, 1);",
       "call": "Arrays.asList(c.getAsInt(),c.getAsInt(),other.getAsInt(),c.getAsInt())",
-      "description": "At the boundary",
+      "description": "counter(-1, 1)",
       "expected": "[-1, 0, -1, 1]"
     },
     {
       "setup": "IntSupplier c=counter(4, -2); IntSupplier other=counter(4, -2);",
       "call": "Arrays.asList(c.getAsInt(),c.getAsInt(),other.getAsInt(),c.getAsInt())",
-      "description": "Counterexample",
+      "description": "counter(4, -2)",
       "expected": "[4, 2, 4, 0]"
     }
   ],
-  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static IntSupplier counter(int start, int step) {\n        int[] n={start};\n        return () -> { int current=n[0]; n[0]+=step; return current; };\n    }\n}",
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static IntSupplier counter(int start, int step) {\n        int[] n = {start};\n        return () -> {\n            int current = n[0];\n            n[0] += step;\n            return current;\n        };\n    }\n}",
   "hints": [
     "Store state outside the lambda.",
     "Capture one mutable box per factory call."

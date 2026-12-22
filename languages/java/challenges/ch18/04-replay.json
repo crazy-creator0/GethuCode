@@ -8,38 +8,38 @@
     "conflict detection"
   ],
   "title": "Replay Conflict",
-  "whyMatters": "For each parallel request pair append N for new, R for an identical retry or C for an existing key with a changed amount.",
+  "whyMatters": "Payment providers answer repeated requests exactly like this.",
   "prompt": "For each parallel request pair append N for new, R for an identical retry or C for an existing key with a changed amount. Keep original amounts.\n\nExample: `replay(new String[]{\"a\", \"b\"}, new int[]{3, 4})` returns `\"NN\"`.",
   "functionSignature": "static String replay(String[] ids, int[] amounts)",
   "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static String replay(String[] ids, int[] amounts) {\n        // Write your code here\n    }\n}",
   "testCases": [
     {
       "call": "replay(new String[]{\"a\", \"b\"}, new int[]{3, 4})",
-      "description": "Typical input",
+      "description": "replay({\"a\", \"b\"}, {3, 4})",
       "expected": "\"NN\""
     },
     {
       "call": "replay(new String[]{}, new int[]{})",
-      "description": "Lower bound",
+      "description": "replay({}, {})",
       "expected": "\"\""
     },
     {
       "call": "replay(new String[]{\"a\"}, new int[]{0})",
-      "description": "Single case",
+      "description": "replay({\"a\"}, {0})",
       "expected": "\"N\""
     },
     {
       "call": "replay(new String[]{\"a\", \"a\"}, new int[]{0, 0})",
-      "description": "At the boundary",
+      "description": "replay({\"a\", \"a\"}, {0, 0})",
       "expected": "\"NR\""
     },
     {
       "call": "replay(new String[]{\"b\", \"b\", \"b\"}, new int[]{500, 600, 500})",
-      "description": "Counterexample",
+      "description": "replay({\"b\", \"b\", \"b\"}, {500, 600, 500})",
       "expected": "\"NCR\""
     }
   ],
-  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static String replay(String[] ids, int[] amounts) {\n        Map<String,Integer> saved=new HashMap<>();\n        StringBuilder out=new StringBuilder();\n        for(int i=0;i<ids.length;i++){\n            Integer old=saved.putIfAbsent(ids[i],amounts[i]);\n            out.append(old==null?\"N\":old==amounts[i]?\"R\":\"C\");\n        }\n        return out.toString();\n    }\n}",
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static String replay(String[] ids, int[] amounts) {\n        Map<String, Integer> saved = new HashMap<>();\n        StringBuilder out = new StringBuilder();\n        for (int i = 0; i < ids.length; i++) {\n            Integer old = saved.putIfAbsent(ids[i], amounts[i]);\n            out.append(old == null ? \"N\" : old == amounts[i] ? \"R\" : \"C\");\n        }\n        return out.toString();\n    }\n}",
   "hints": [
     "Keep the original value on a conflict.",
     "A put-if-absent operation preserves the first amount."

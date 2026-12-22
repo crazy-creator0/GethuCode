@@ -7,38 +7,38 @@
     "timeouts"
   ],
   "title": "Spot the Bug: Deadline Misses",
-  "whyMatters": "Count jobs finishing strictly after a shared timeout.",
+  "whyMatters": "Timeouts keep one slow service from blocking everything.",
   "prompt": "Repair the supplied implementation. Count jobs finishing strictly after a shared timeout. Finishing exactly on time is allowed.\n\nExample: `late(new int[]{1, 5}, 3)` returns `1`.",
   "functionSignature": "static int late(int[] durations, int timeout)",
-  "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int late(int[] durations, int timeout) {\n        int count=0;\n        for(int t:durations) if(t>=timeout) count++;\n        return count;\n    }\n}",
+  "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int late(int[] durations, int timeout) {\n        int count = 0;\n        for (int t : durations) if (t >= timeout) count++;\n        return count;\n    }\n}",
   "testCases": [
     {
       "call": "late(new int[]{1, 5}, 3)",
-      "description": "Typical input",
+      "description": "late({1, 5}, 3)",
       "expected": "1"
     },
     {
       "call": "late(new int[]{}, 1)",
-      "description": "Lower bound",
+      "description": "late({}, 1)",
       "expected": "0"
     },
     {
       "call": "late(new int[]{2}, 1)",
-      "description": "Single case",
+      "description": "late({2}, 1)",
       "expected": "1"
     },
     {
       "call": "late(new int[]{0}, 0)",
-      "description": "At the boundary",
+      "description": "late({0}, 0)",
       "expected": "0"
     },
     {
       "call": "late(new int[]{3, 3, 4}, 3)",
-      "description": "Counterexample",
+      "description": "late({3, 3, 4}, 3)",
       "expected": "1"
     }
   ],
-  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int late(int[] durations, int timeout) {\n        int count=0;\n        for(int t:durations) if(t>timeout) count++;\n        return count;\n    }\n}",
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int late(int[] durations, int timeout) {\n        int count = 0;\n        for (int t : durations) if (t > timeout) count++;\n        return count;\n    }\n}",
   "hints": [
     "Check equality explicitly.",
     "Only a larger time is late."

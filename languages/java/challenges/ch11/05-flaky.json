@@ -8,38 +8,38 @@
     "maps"
   ],
   "title": "Flaky Runs",
-  "whyMatters": "Given parallel arrays count distinct tests with both pass and fail outcomes..",
+  "whyMatters": "A test that sometimes fails teaches a team to ignore all tests.",
   "prompt": "Given parallel arrays count distinct tests with both pass and fail outcomes.\n\nExample: `flaky(new String[]{\"a\", \"a\"}, new boolean[]{true,false})` returns `1`.",
   "functionSignature": "static int flaky(String[] names, boolean[] passed)",
   "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int flaky(String[] names, boolean[] passed) {\n        // Write your code here\n    }\n}",
   "testCases": [
     {
       "call": "flaky(new String[]{\"a\", \"a\"}, new boolean[]{true,false})",
-      "description": "Typical input",
+      "description": "flaky({\"a\", \"a\"}, {true,false})",
       "expected": "1"
     },
     {
       "call": "flaky(new String[]{}, new boolean[]{})",
-      "description": "Lower bound",
+      "description": "flaky({}, {})",
       "expected": "0"
     },
     {
       "call": "flaky(new String[]{\"a\"}, new boolean[]{false})",
-      "description": "Single case",
+      "description": "flaky({\"a\"}, {false})",
       "expected": "0"
     },
     {
       "call": "flaky(new String[]{\"a\", \"a\"}, new boolean[]{true,true})",
-      "description": "At the boundary",
+      "description": "flaky({\"a\", \"a\"}, {true,true})",
       "expected": "0"
     },
     {
       "call": "flaky(new String[]{\"a\", \"b\", \"a\", \"b\"}, new boolean[]{true,false,false,true})",
-      "description": "Counterexample",
+      "description": "flaky({\"a\", \"b\", \"a\", \"b\"}, {true,false,false,true})",
       "expected": "2"
     }
   ],
-  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int flaky(String[] names, boolean[] passed) {\n        Set<String> good=new HashSet<>(), bad=new HashSet<>();\n        for(int i=0;i<names.length;i++) (passed[i]?good:bad).add(names[i]);\n        good.retainAll(bad);\n        return good.size();\n    }\n}",
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int flaky(String[] names, boolean[] passed) {\n        Set<String> good = new HashSet<>(), bad = new HashSet<>();\n        for (int i = 0; i < names.length; i++) (passed[i] ? good : bad).add(names[i]);\n        good.retainAll(bad);\n        return good.size();\n    }\n}",
   "hints": [
     "A failure alone is insufficient.",
     "Build separate pass and fail sets."

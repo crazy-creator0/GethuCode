@@ -7,38 +7,38 @@
     "CLI parsing"
   ],
   "title": "Read Flags",
-  "whyMatters": "Return true for an exact --quiet flag before the first standalone -- separator..",
+  "whyMatters": "Every command line tool you use parses flags like this.",
   "prompt": "Return true for an exact --quiet flag before the first standalone -- separator.\n\nExample: `quiet(new String[]{\"run\", \"--quiet\"})` returns `true`.",
   "functionSignature": "static boolean quiet(String[] argv)",
   "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static boolean quiet(String[] argv) {\n        // Write your code here\n    }\n}",
   "testCases": [
     {
       "call": "quiet(new String[]{\"run\", \"--quiet\"})",
-      "description": "Typical input",
+      "description": "quiet({\"run\", \"--quiet\"})",
       "expected": "true"
     },
     {
       "call": "quiet(new String[]{})",
-      "description": "Lower bound",
+      "description": "quiet({})",
       "expected": "false"
     },
     {
       "call": "quiet(new String[]{\"--quiet\"})",
-      "description": "Single case",
+      "description": "quiet({\"--quiet\"})",
       "expected": "true"
     },
     {
       "call": "quiet(new String[]{\"--\", \"--quiet\"})",
-      "description": "At the boundary",
+      "description": "quiet({\"--\", \"--quiet\"})",
       "expected": "false"
     },
     {
       "call": "quiet(new String[]{\"--quietly\"})",
-      "description": "Counterexample",
+      "description": "quiet({\"--quietly\"})",
       "expected": "false"
     }
   ],
-  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static boolean quiet(String[] argv) {\n        for(String arg:argv){\n            if(arg.equals(\"--\")) break;\n            if(arg.equals(\"--quiet\")) return true;\n        }\n        return false;\n    }\n}",
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static boolean quiet(String[] argv) {\n        for (String arg : argv) {\n            if (arg.equals(\"--\")) break;\n            if (arg.equals(\"--quiet\")) return true;\n        }\n        return false;\n    }\n}",
   "hints": [
     "Options have an endpoint.",
     "Stop interpreting flags at the separator."

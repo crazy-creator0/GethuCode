@@ -8,38 +8,43 @@
     "validation"
   ],
   "title": "Deduplicated Checkout",
-  "whyMatters": "Parallel arrays contain request keys and integer paise.",
+  "whyMatters": "A double click must not charge the customer twice.",
   "prompt": "Parallel arrays contain request keys and integer paise. Ignore blank keys and nonpositive prices. Sum only the first valid price per trimmed key as a long.\n\nExample: `charges(new String[]{\"x\", \"y\"}, new int[]{20, 40})` returns `60`.",
   "functionSignature": "static long charges(String[] ids, int[] prices)",
   "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static long charges(String[] ids, int[] prices) {\n        // Write your code here\n    }\n}",
   "testCases": [
     {
       "call": "charges(new String[]{\"x\", \"y\"}, new int[]{20, 40})",
-      "description": "Typical input",
+      "description": "charges({\"x\", \"y\"}, {20, 40})",
       "expected": "60"
     },
     {
       "call": "charges(new String[]{}, new int[]{})",
-      "description": "Lower bound",
+      "description": "charges({}, {})",
       "expected": "0"
     },
     {
       "call": "charges(new String[]{\"a\"}, new int[]{1})",
-      "description": "Single case",
+      "description": "charges({\"a\"}, {1})",
       "expected": "1"
     },
     {
       "call": "charges(new String[]{\" \"}, new int[]{10})",
-      "description": "At the boundary",
+      "description": "charges({\" \"}, {10})",
       "expected": "0"
     },
     {
       "call": "charges(new String[]{\"x\", \" x\", \"x\"}, new int[]{-1, 8, 4})",
-      "description": "Counterexample",
+      "description": "charges({\"x\", \" x\", \"x\"}, {-1, 8, 4})",
       "expected": "8"
+    },
+    {
+      "call": "charges(new String[]{\"x\", \"x\"}, new int[]{0, 5})",
+      "description": "charges({\"x\", \"x\"}, {0, 5})",
+      "expected": "5"
     }
   ],
-  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static long charges(String[] ids, int[] prices) {\n        Set<String> used=new HashSet<>();\n        long sum=0;\n        for(int i=0;i<ids.length;i++){\n            String k=ids[i].trim();\n            if(!k.isEmpty() && prices[i]>0 && used.add(k)) sum+=prices[i];\n        }\n        return sum;\n    }\n}",
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static long charges(String[] ids, int[] prices) {\n        Set<String> used = new HashSet<>();\n        long sum = 0;\n        for (int i = 0; i < ids.length; i++) {\n            String k = ids[i].trim();\n            if (!k.isEmpty() && prices[i] > 0 && used.add(k)) sum += prices[i];\n        }\n        return sum;\n    }\n}",
   "hints": [
     "Reject before reserving a key.",
     "Record a key only on success."

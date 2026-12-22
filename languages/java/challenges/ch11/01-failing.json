@@ -8,38 +8,38 @@
     "comparison"
   ],
   "title": "First Failing Case",
-  "whyMatters": "Two test arrays have equal length.",
+  "whyMatters": "A good test report shows the first thing that went wrong.",
   "prompt": "Two test arrays have equal length. Return the first zero-based mismatch or -1 if all match.\n\nExample: `failing(new int[]{1, 2}, new int[]{1, 3})` returns `1`.",
   "functionSignature": "static int failing(int[] wanted, int[] got)",
   "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int failing(int[] wanted, int[] got) {\n        // Write your code here\n    }\n}",
   "testCases": [
     {
       "call": "failing(new int[]{1, 2}, new int[]{1, 3})",
-      "description": "Typical input",
+      "description": "failing({1, 2}, {1, 3})",
       "expected": "1"
     },
     {
       "call": "failing(new int[]{}, new int[]{})",
-      "description": "Lower bound",
+      "description": "failing({}, {})",
       "expected": "-1"
     },
     {
       "call": "failing(new int[]{1}, new int[]{1})",
-      "description": "Single case",
+      "description": "failing({1}, {1})",
       "expected": "-1"
     },
     {
       "call": "failing(new int[]{0}, new int[]{1})",
-      "description": "At the boundary",
+      "description": "failing({0}, {1})",
       "expected": "0"
     },
     {
       "call": "failing(new int[]{2, 4}, new int[]{1, 0})",
-      "description": "Counterexample",
+      "description": "failing({2, 4}, {1, 0})",
       "expected": "0"
     }
   ],
-  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int failing(int[] wanted, int[] got) {\n        for(int i=0;i<got.length;i++) if(wanted[i]!=got[i]) return i;\n        return -1;\n    }\n}",
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int failing(int[] wanted, int[] got) {\n        for (int i = 0; i < got.length; i++) if (wanted[i] != got[i]) return i;\n        return -1;\n    }\n}",
   "hints": [
     "Fail fast.",
     "Return at the first mismatch."

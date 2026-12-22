@@ -7,38 +7,38 @@
     "authorization"
   ],
   "title": "Private Receipt",
-  "whyMatters": "Only positive user IDs are signed in.",
+  "whyMatters": "Showing other people's data by changing an id in the link is one of the most common security holes.",
   "prompt": "Only positive user IDs are signed in. Allow signed-in owners and signed-in admins to read a receipt.\n\nExample: `canRead(2, 2, false)` returns `true`.",
   "functionSignature": "static boolean canRead(int owner, int user, boolean admin)",
   "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static boolean canRead(int owner, int user, boolean admin) {\n        // Write your code here\n    }\n}",
   "testCases": [
     {
       "call": "canRead(2, 2, false)",
-      "description": "Typical input",
+      "description": "canRead(2, 2, false)",
       "expected": "true"
     },
     {
       "call": "canRead(0, 0, false)",
-      "description": "Lower bound",
+      "description": "canRead(0, 0, false)",
       "expected": "false"
     },
     {
       "call": "canRead(4, 1, true)",
-      "description": "Single case",
+      "description": "canRead(4, 1, true)",
       "expected": "true"
     },
     {
       "call": "canRead(2, 0, true)",
-      "description": "At the boundary",
+      "description": "canRead(2, 0, true)",
       "expected": "false"
     },
     {
       "call": "canRead(1, 2, false)",
-      "description": "Counterexample",
+      "description": "canRead(1, 2, false)",
       "expected": "false"
     }
   ],
-  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static boolean canRead(int owner, int user, boolean admin) {\n        return user>0 && (admin || user==owner);\n    }\n}",
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static boolean canRead(int owner, int user, boolean admin) {\n        return user > 0 && (admin || user == owner);\n    }\n}",
   "hints": [
     "Require identity before permissions.",
     "Check the positive user ID first."

@@ -8,38 +8,38 @@
     "connections"
   ],
   "title": "Room Members",
-  "whyMatters": "Process +name for join and -name for leave.",
+  "whyMatters": "The \"online now\" list of every chat is a set.",
   "prompt": "Process +name for join and -name for leave. Return distinct connected names after all events. Ignore repeated joins and missing departures.\n\nExample: `connected(new String[]{\"+a\", \"+b\", \"-a\"})` returns `1`.",
   "functionSignature": "static int connected(String[] events)",
   "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int connected(String[] events) {\n        // Write your code here\n    }\n}",
   "testCases": [
     {
       "call": "connected(new String[]{\"+a\", \"+b\", \"-a\"})",
-      "description": "Typical input",
+      "description": "connected({\"+a\", \"+b\", \"-a\"})",
       "expected": "1"
     },
     {
       "call": "connected(new String[]{})",
-      "description": "Lower bound",
+      "description": "connected({})",
       "expected": "0"
     },
     {
       "call": "connected(new String[]{\"+x\"})",
-      "description": "Single case",
+      "description": "connected({\"+x\"})",
       "expected": "1"
     },
     {
       "call": "connected(new String[]{\"-z\"})",
-      "description": "At the boundary",
+      "description": "connected({\"-z\"})",
       "expected": "0"
     },
     {
       "call": "connected(new String[]{\"+a\", \"+a\", \"-a\"})",
-      "description": "Counterexample",
+      "description": "connected({\"+a\", \"+a\", \"-a\"})",
       "expected": "0"
     }
   ],
-  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int connected(String[] events) {\n        Set<String> active=new HashSet<>();\n        for(String e:events){\n            if(e.startsWith(\"+\")) active.add(e.substring(1));\n            else active.remove(e.substring(1));\n        }\n        return active.size();\n    }\n}",
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int connected(String[] events) {\n        Set<String> active = new HashSet<>();\n        for (String e : events) {\n            if (e.startsWith(\"+\")) active.add(e.substring(1));\n            else active.remove(e.substring(1));\n        }\n        return active.size();\n    }\n}",
   "hints": [
     "Each name has a single membership.",
     "Sets handle duplicates."

@@ -7,38 +7,38 @@
     "exception recovery"
   ],
   "title": "Recover a Batch",
-  "whyMatters": "Sum valid integers in a batch.",
+  "whyMatters": "One bad row must not stop an import of ten thousand.",
   "prompt": "Sum valid integers in a batch. Ignore failed conversions and continue reading.\n\nExample: `accepted(new String[]{\"1\", \"x\", \"3\"})` returns `4`.",
   "functionSignature": "static int accepted(String[] raw)",
   "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int accepted(String[] raw) {\n        // Write your code here\n    }\n}",
   "testCases": [
     {
       "call": "accepted(new String[]{\"1\", \"x\", \"3\"})",
-      "description": "Typical input",
+      "description": "accepted({\"1\", \"x\", \"3\"})",
       "expected": "4"
     },
     {
       "call": "accepted(new String[]{})",
-      "description": "Lower bound",
+      "description": "accepted({})",
       "expected": "0"
     },
     {
       "call": "accepted(new String[]{\"-1\"})",
-      "description": "Single case",
+      "description": "accepted({\"-1\"})",
       "expected": "-1"
     },
     {
       "call": "accepted(new String[]{\"0\"})",
-      "description": "At the boundary",
+      "description": "accepted({\"0\"})",
       "expected": "0"
     },
     {
       "call": "accepted(new String[]{\"x\", \"2\", \"bad\", \"4\"})",
-      "description": "Counterexample",
+      "description": "accepted({\"x\", \"2\", \"bad\", \"4\"})",
       "expected": "6"
     }
   ],
-  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int accepted(String[] raw) {\n        int sum=0;\n        for(String s:raw){\n            try { sum+=Integer.parseInt(s); }\n            catch(NumberFormatException e){ continue; }\n        }\n        return sum;\n    }\n}",
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int accepted(String[] raw) {\n        int sum = 0;\n        for (String s : raw) {\n            try {\n                sum += Integer.parseInt(s);\n            } catch (NumberFormatException e) {\n                continue;\n            }\n        }\n        return sum;\n    }\n}",
   "hints": [
     "Put try inside the loop.",
     "Limit failure to one row."

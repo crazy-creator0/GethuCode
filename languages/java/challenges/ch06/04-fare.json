@@ -8,38 +8,38 @@
     "polymorphism"
   ],
   "title": "Fare Override",
-  "whyMatters": "Use the supplied Ticket or Student subclass to charge 4 per km for regular riders and 2 for students, plus a flat booking fee of 3 per ride..",
+  "whyMatters": "Payment types, shapes and file readers all swap behaviour through a subclass or interface.",
   "prompt": "Use the supplied Ticket or Student subclass to charge 4 per km for regular riders and 2 for students, plus a flat booking fee of 3 per ride.\n\nExample: `fare(true, 3)` returns `9`.",
   "functionSignature": "static int fare(boolean student, int km)",
-  "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static class Ticket { int price(int km){return km*4;} }\n    static class Student extends Ticket { int price(int km){return km*2;} }\n\n    static int fare(boolean student, int km) {\n        // Write your code here\n    }\n}",
+  "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static class Ticket {\n        int price(int km) {\n            return km * 4;\n        }\n    }\n\n    static class Student extends Ticket {\n        int price(int km) {\n            return km * 2;\n        }\n    }\n\n    static int fare(boolean student, int km) {\n        // Write your code here\n    }\n}",
   "testCases": [
     {
       "call": "fare(true, 3)",
-      "description": "Typical input",
+      "description": "fare(true, 3)",
       "expected": "9"
     },
     {
       "call": "fare(false, 0)",
-      "description": "Lower bound",
+      "description": "fare(false, 0)",
       "expected": "3"
     },
     {
       "call": "fare(false, 1)",
-      "description": "Single case",
+      "description": "fare(false, 1)",
       "expected": "7"
     },
     {
       "call": "fare(true, 0)",
-      "description": "At the boundary",
+      "description": "fare(true, 0)",
       "expected": "3"
     },
     {
       "call": "fare(false, 8)",
-      "description": "Counterexample",
+      "description": "fare(false, 8)",
       "expected": "35"
     }
   ],
-  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static class Ticket { int price(int km){return km*4;} }\n    static class Student extends Ticket { int price(int km){return km*2;} }\n\n    static int fare(boolean student, int km) {\n        Ticket t=student?new Student():new Ticket();\n        return 3+t.price(km);\n    }\n}",
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static class Ticket {\n        int price(int km) {\n            return km * 4;\n        }\n    }\n\n    static class Student extends Ticket {\n        int price(int km) {\n            return km * 2;\n        }\n    }\n\n    static int fare(boolean student, int km) {\n        Ticket t = student ? new Student() : new Ticket();\n        return 3 + t.price(km);\n    }\n}",
   "hints": [
     "Select a ticket before calculating.",
     "A parent reference calls the actual subclass implementation."

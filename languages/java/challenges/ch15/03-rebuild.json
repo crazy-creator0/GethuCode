@@ -7,38 +7,38 @@
     "container cache"
   ],
   "title": "Image Layers",
-  "whyMatters": "Docker layer names are listed from base to top.",
+  "whyMatters": "The right layer order turns a five minute image build into a few seconds.",
   "prompt": "Docker layer names are listed from base to top. Only the longest identical prefix can be reused. Return how many new layers must build.\n\nExample: `rebuild(new String[]{\"a\", \"b\"}, new String[]{\"a\", \"c\"})` returns `1`.",
   "functionSignature": "static int rebuild(String[] old, String[] next)",
   "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int rebuild(String[] old, String[] next) {\n        // Write your code here\n    }\n}",
   "testCases": [
     {
       "call": "rebuild(new String[]{\"a\", \"b\"}, new String[]{\"a\", \"c\"})",
-      "description": "Typical input",
+      "description": "rebuild({\"a\", \"b\"}, {\"a\", \"c\"})",
       "expected": "1"
     },
     {
       "call": "rebuild(new String[]{}, new String[]{})",
-      "description": "Lower bound",
+      "description": "rebuild({}, {})",
       "expected": "0"
     },
     {
       "call": "rebuild(new String[]{}, new String[]{\"a\"})",
-      "description": "Single case",
+      "description": "rebuild({}, {\"a\"})",
       "expected": "1"
     },
     {
       "call": "rebuild(new String[]{\"a\"}, new String[]{\"a\"})",
-      "description": "At the boundary",
+      "description": "rebuild({\"a\"}, {\"a\"})",
       "expected": "0"
     },
     {
       "call": "rebuild(new String[]{\"a\", \"b\", \"c\"}, new String[]{\"a\", \"x\", \"c\"})",
-      "description": "Counterexample",
+      "description": "rebuild({\"a\", \"b\", \"c\"}, {\"a\", \"x\", \"c\"})",
       "expected": "2"
     }
   ],
-  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int rebuild(String[] old, String[] next) {\n        int i=0;\n        while(i<old.length && i<next.length && old[i].equals(next[i])) i++;\n        return next.length-i;\n    }\n}",
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int rebuild(String[] old, String[] next) {\n        int i = 0;\n        while (i < old.length && i < next.length && old[i].equals(next[i])) i++;\n        return next.length - i;\n    }\n}",
   "hints": [
     "Stop at the first change.",
     "Later layers depend on earlier ones."

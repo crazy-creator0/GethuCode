@@ -8,38 +8,38 @@
     "validation"
   ],
   "title": "Status Mapper",
-  "whyMatters": "Map invalid requests to 400 before checking existence.",
+  "whyMatters": "Frontends decide what to show by the status code alone.",
   "prompt": "Map invalid requests to 400 before checking existence. Valid requests return 200 if found or 404 otherwise.\n\nExample: `status(true, true)` returns `200`.",
   "functionSignature": "static int status(boolean found, boolean valid)",
   "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int status(boolean found, boolean valid) {\n        // Write your code here\n    }\n}",
   "testCases": [
     {
       "call": "status(true, true)",
-      "description": "Typical input",
+      "description": "status(true, true)",
       "expected": "200"
     },
     {
       "call": "status(false, false)",
-      "description": "Lower bound",
+      "description": "status(false, false)",
       "expected": "400"
     },
     {
       "call": "status(false, true)",
-      "description": "Single case",
+      "description": "status(false, true)",
       "expected": "404"
     },
     {
       "call": "status(true, false)",
-      "description": "At the boundary",
+      "description": "status(true, false)",
       "expected": "400"
     },
     {
       "call": "status(false, true)",
-      "description": "Counterexample",
+      "description": "status(false, true)",
       "expected": "404"
     }
   ],
-  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int status(boolean found, boolean valid) {\n        if(!valid) return 400;\n        return found?200:404;\n    }\n}",
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int status(boolean found, boolean valid) {\n        if (!valid) return 400;\n        return found ? 200 : 404;\n    }\n}",
   "hints": [
     "Decide validation first.",
     "Invalid requests stop early."

@@ -7,38 +7,38 @@
     "instanceof"
   ],
   "title": "Safe Cast",
-  "whyMatters": "A queue mixes labels and numbers.",
+  "whyMatters": "Data from outside can be anything. Check before you cast.",
   "prompt": "A queue mixes labels and numbers. Return the length for a String and -1 for all other inputs.\n\nExample: `length(\"tea\")` returns `3`.",
   "functionSignature": "static int length(Object input)",
   "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int length(Object input) {\n        // Write your code here\n    }\n}",
   "testCases": [
     {
       "call": "length(\"tea\")",
-      "description": "Typical input",
+      "description": "length(\"tea\")",
       "expected": "3"
     },
     {
       "call": "length(null)",
-      "description": "Lower bound",
+      "description": "length(null)",
       "expected": "-1"
     },
     {
       "call": "length(\"a\")",
-      "description": "Single case",
+      "description": "length(\"a\")",
       "expected": "1"
     },
     {
       "call": "length(\"\")",
-      "description": "At the boundary",
+      "description": "length(\"\")",
       "expected": "0"
     },
     {
       "call": "length(17)",
-      "description": "Counterexample",
+      "description": "length(17)",
       "expected": "-1"
     }
   ],
-  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int length(Object input) {\n        return input instanceof String ? ((String)input).length() : -1;\n    }\n}",
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int length(Object input) {\n        return input instanceof String ? ((String) input).length() : -1;\n    }\n}",
   "hints": [
     "Check the runtime type first.",
     "Only cast after instanceof succeeds."

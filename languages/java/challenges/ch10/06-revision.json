@@ -7,38 +7,38 @@
     "optimistic locking"
   ],
   "title": "Revision Race",
-  "whyMatters": "Each attempted update supplies the version it read.",
+  "whyMatters": "Two people save the same page. Version numbers decide who wins.",
   "prompt": "Each attempted update supplies the version it read. Commit only if it matches the current version and then increment that version. Return the number committed.\n\nExample: `revision(1, new int[]{1, 1, 2})` returns `2`.",
   "functionSignature": "static int revision(int current, int[] attempts)",
   "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int revision(int current, int[] attempts) {\n        // Write your code here\n    }\n}",
   "testCases": [
     {
       "call": "revision(1, new int[]{1, 1, 2})",
-      "description": "Typical input",
+      "description": "revision(1, {1, 1, 2})",
       "expected": "2"
     },
     {
       "call": "revision(0, new int[]{})",
-      "description": "Lower bound",
+      "description": "revision(0, {})",
       "expected": "0"
     },
     {
       "call": "revision(5, new int[]{5})",
-      "description": "Single case",
+      "description": "revision(5, {5})",
       "expected": "1"
     },
     {
       "call": "revision(0, new int[]{1})",
-      "description": "At the boundary",
+      "description": "revision(0, {1})",
       "expected": "0"
     },
     {
       "call": "revision(3, new int[]{3, 3, 5, 4, 5})",
-      "description": "Counterexample",
+      "description": "revision(3, {3, 3, 5, 4, 5})",
       "expected": "3"
     }
   ],
-  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int revision(int current, int[] attempts) {\n        int ok=0;\n        for(int expected:attempts){\n            if(expected==current){ok++; current++;}\n        }\n        return ok;\n    }\n}",
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int revision(int current, int[] attempts) {\n        int ok = 0;\n        for (int expected : attempts) {\n            if (expected == current) {\n                ok++;\n                current++;\n            }\n        }\n        return ok;\n    }\n}",
   "hints": [
     "Compare and advance together.",
     "A successful update invalidates stale versions."

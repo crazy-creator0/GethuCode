@@ -8,43 +8,43 @@
     "cycles"
   ],
   "title": "Build Dependencies",
-  "whyMatters": "Each module has one prerequisite index or -1 for none.",
+  "whyMatters": "Build tools find out like this what can be built at the same time.",
   "prompt": "Each module has one prerequisite index or -1 for none. Modules with completed prerequisites build together each round. Return rounds for all modules, 0 for empty or -1 for cycles.\n\nExample: `rounds(new int[]{-1, 0, 0, 1})` returns `3`.",
   "functionSignature": "static int rounds(int[] parent)",
   "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int rounds(int[] parent) {\n        // Write your code here\n    }\n}",
   "testCases": [
     {
       "call": "rounds(new int[]{-1, 0, 0, 1})",
-      "description": "Typical input",
+      "description": "rounds({-1, 0, 0, 1})",
       "expected": "3"
     },
     {
       "call": "rounds(new int[]{})",
-      "description": "Lower bound",
+      "description": "rounds({})",
       "expected": "0"
     },
     {
       "call": "rounds(new int[]{-1})",
-      "description": "Single case",
+      "description": "rounds({-1})",
       "expected": "1"
     },
     {
       "call": "rounds(new int[]{0})",
-      "description": "At the boundary",
+      "description": "rounds({0})",
       "expected": "-1"
     },
     {
       "call": "rounds(new int[]{1, 0, -1})",
-      "description": "Counterexample",
+      "description": "rounds({1, 0, -1})",
       "expected": "-1"
     },
     {
       "call": "rounds(new int[]{2, 0, -1})",
-      "description": "Extra check",
+      "description": "rounds({2, 0, -1})",
       "expected": "3"
     }
   ],
-  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int rounds(int[] parent) {\n        int[] day=new int[parent.length];\n        int left=parent.length, round=0;\n        while(left>0){\n            int before=left;\n            round++;\n            for(int i=0;i<parent.length;i++){\n                int p=parent[i];\n                if(day[i]==0 && (p==-1 || (day[p]>0 && day[p]<round))){ day[i]=round; left--; }\n            }\n            if(left==before) return -1;\n        }\n        return round;\n    }\n}",
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int rounds(int[] parent) {\n        int[] day = new int[parent.length];\n        int left = parent.length, round = 0;\n        while (left > 0) {\n            int before = left;\n            round++;\n            for (int i = 0; i < parent.length; i++) {\n                int p = parent[i];\n                if (day[i] == 0 && (p == -1 || (day[p] > 0 && day[p] < round))) {\n                    day[i] = round;\n                    left--;\n                }\n            }\n            if (left == before) return -1;\n        }\n        return round;\n    }\n}",
   "hints": [
     "Track completion round separately.",
     "Only earlier rounds unlock dependencies."

@@ -8,38 +8,43 @@
     "precedence"
   ],
   "title": "Profile Choice",
-  "whyMatters": "Use trimmed command-line profile if nonblank, otherwise trimmed environment profile, otherwise local..",
+  "whyMatters": "Every tool has an order: command line first, then environment, then default.",
   "prompt": "Use trimmed command-line profile if nonblank, otherwise trimmed environment profile, otherwise local.\n\nExample: `profile(\"prod\", \"dev\")` returns `\"prod\"`.",
   "functionSignature": "static String profile(String cli, String env)",
   "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static String profile(String cli, String env) {\n        // Write your code here\n    }\n}",
   "testCases": [
     {
       "call": "profile(\"prod\", \"dev\")",
-      "description": "Typical input",
+      "description": "profile(\"prod\", \"dev\")",
       "expected": "\"prod\""
     },
     {
       "call": "profile(\"\", \"\")",
-      "description": "Lower bound",
+      "description": "profile(\"\", \"\")",
       "expected": "\"local\""
     },
     {
       "call": "profile(\"\", \"qa\")",
-      "description": "Single case",
+      "description": "profile(\"\", \"qa\")",
       "expected": "\"qa\""
     },
     {
       "call": "profile(\"  \", \" x \")",
-      "description": "At the boundary",
+      "description": "profile(\"  \", \" x \")",
       "expected": "\"x\""
     },
     {
       "call": "profile(\" test \", \"prod\")",
-      "description": "Counterexample",
+      "description": "profile(\" test \", \"prod\")",
       "expected": "\"test\""
+    },
+    {
+      "call": "profile(\"\", \"  \")",
+      "description": "profile(\"\", \"  \")",
+      "expected": "\"local\""
     }
   ],
-  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static String profile(String cli, String env) {\n        if(!cli.trim().isEmpty()) return cli.trim();\n        return env.trim().isEmpty()?\"local\":env.trim();\n    }\n}",
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static String profile(String cli, String env) {\n        if (!cli.trim().isEmpty()) return cli.trim();\n        return env.trim().isEmpty() ? \"local\" : env.trim();\n    }\n}",
   "hints": [
     "Treat whitespace as missing.",
     "Check sources from highest priority down."

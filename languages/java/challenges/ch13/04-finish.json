@@ -8,38 +8,38 @@
     "scheduling"
   ],
   "title": "Worker Pool",
-  "whyMatters": "Dispatch nonnegative durations in arrival order to the earliest free worker.",
+  "whyMatters": "Thread pools, print queues and shop counters all hand out work like this.",
   "prompt": "Dispatch nonnegative durations in arrival order to the earliest free worker. Workers start free at zero. Return final completion time. workers is positive and sums fit int.\n\nExample: `finish(new int[]{5, 2, 4}, 2)` returns `6`.",
   "functionSignature": "static int finish(int[] jobs, int workers)",
   "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int finish(int[] jobs, int workers) {\n        // Write your code here\n    }\n}",
   "testCases": [
     {
       "call": "finish(new int[]{5, 2, 4}, 2)",
-      "description": "Typical input",
+      "description": "finish({5, 2, 4}, 2)",
       "expected": "6"
     },
     {
       "call": "finish(new int[]{}, 2)",
-      "description": "Lower bound",
+      "description": "finish({}, 2)",
       "expected": "0"
     },
     {
       "call": "finish(new int[]{3}, 4)",
-      "description": "Single case",
+      "description": "finish({3}, 4)",
       "expected": "3"
     },
     {
       "call": "finish(new int[]{1, 2}, 1)",
-      "description": "At the boundary",
+      "description": "finish({1, 2}, 1)",
       "expected": "3"
     },
     {
       "call": "finish(new int[]{10, 1, 1, 1}, 2)",
-      "description": "Counterexample",
+      "description": "finish({10, 1, 1, 1}, 2)",
       "expected": "10"
     }
   ],
-  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int finish(int[] jobs, int workers) {\n        PriorityQueue<Integer> q=new PriorityQueue<>();\n        for(int i=0;i<workers;i++) q.add(0);\n        int end=0;\n        for(int job:jobs){\n            int t=q.remove()+job;\n            q.add(t);\n            end=Math.max(end,t);\n        }\n        return end;\n    }\n}",
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int finish(int[] jobs, int workers) {\n        PriorityQueue<Integer> q = new PriorityQueue<>();\n        for (int i = 0; i < workers; i++) q.add(0);\n        int end = 0;\n        for (int job : jobs) {\n            int t = q.remove() + job;\n            q.add(t);\n            end = Math.max(end, t);\n        }\n        return end;\n    }\n}",
   "hints": [
     "Track when each worker frees up.",
     "The queue minimum gives the next available slot."

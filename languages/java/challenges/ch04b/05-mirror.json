@@ -8,38 +8,38 @@
     "string comparison"
   ],
   "title": "Mirror Checkpoints",
-  "whyMatters": "A route is reversible if its ASCII stop codes read the same in both directions.",
+  "whyMatters": "A favourite interview question, and good training for finding the base case.",
   "prompt": "A route is reversible if its ASCII stop codes read the same in both directions. Check recursively, including empty routes.\n\nExample: `mirror(\"ABBA\")` returns `true`.",
   "functionSignature": "static boolean mirror(String code)",
   "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static boolean mirror(String code) {\n        // Write your code here\n    }\n}",
   "testCases": [
     {
       "call": "mirror(\"ABBA\")",
-      "description": "Typical input",
+      "description": "mirror(\"ABBA\")",
       "expected": "true"
     },
     {
       "call": "mirror(\"\")",
-      "description": "Lower bound",
+      "description": "mirror(\"\")",
       "expected": "true"
     },
     {
       "call": "mirror(\"Q\")",
-      "description": "Single case",
+      "description": "mirror(\"Q\")",
       "expected": "true"
     },
     {
       "call": "mirror(\"AB\")",
-      "description": "At the boundary",
+      "description": "mirror(\"AB\")",
       "expected": "false"
     },
     {
       "call": "mirror(\"ABCA\")",
-      "description": "Counterexample",
+      "description": "mirror(\"ABCA\")",
       "expected": "false"
     }
   ],
-  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static boolean mirror(String code) {\n        if (code.length() < 2) return true;\n        return code.charAt(0) == code.charAt(code.length()-1) && mirror(code.substring(1,code.length()-1));\n    }\n}",
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static boolean mirror(String code) {\n        if (code.length() < 2) return true;\n        return code.charAt(0) == code.charAt(code.length() - 1)\n                && mirror(code.substring(1, code.length() - 1));\n    }\n}",
   "hints": [
     "Compare the outer stops first.",
     "Matching ends leave a shorter route to check."

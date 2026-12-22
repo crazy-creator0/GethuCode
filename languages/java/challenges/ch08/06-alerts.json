@@ -8,38 +8,43 @@
     "state"
   ],
   "title": "Failure Bursts",
-  "whyMatters": "Count alerts emitted on the third consecutive ERROR.",
+  "whyMatters": "An alarm for every single error gets ignored. An alarm per burst gets read.",
   "prompt": "Count alerts emitted on the third consecutive ERROR. Emit only one per run and reset on any other label.\n\nExample: `alerts(new String[]{\"ERROR\", \"ERROR\", \"ERROR\", \"OK\"})` returns `1`.",
   "functionSignature": "static int alerts(String[] states)",
   "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int alerts(String[] states) {\n        // Write your code here\n    }\n}",
   "testCases": [
     {
       "call": "alerts(new String[]{\"ERROR\", \"ERROR\", \"ERROR\", \"OK\"})",
-      "description": "Typical input",
+      "description": "alerts({\"ERROR\", \"ERROR\", \"ERROR\", \"OK\"})",
       "expected": "1"
     },
     {
       "call": "alerts(new String[]{})",
-      "description": "Lower bound",
+      "description": "alerts({})",
       "expected": "0"
     },
     {
       "call": "alerts(new String[]{\"ERROR\"})",
-      "description": "Single case",
+      "description": "alerts({\"ERROR\"})",
       "expected": "0"
     },
     {
       "call": "alerts(new String[]{\"ERROR\", \"ERROR\"})",
-      "description": "At the boundary",
+      "description": "alerts({\"ERROR\", \"ERROR\"})",
       "expected": "0"
     },
     {
       "call": "alerts(new String[]{\"ERROR\", \"ERROR\", \"ERROR\", \"ERROR\", \"OK\", \"ERROR\", \"ERROR\", \"ERROR\"})",
-      "description": "Counterexample",
+      "description": "alerts({\"ERROR\", \"ERROR\", \"ERROR\", \"ERROR\", \"OK\", \"ERROR\", \"ERROR\", \"ERROR\"})",
       "expected": "2"
+    },
+    {
+      "call": "alerts(new String[]{\"OK\", \"ERROR\", \"ERROR\"})",
+      "description": "alerts({\"OK\", \"ERROR\", \"ERROR\"})",
+      "expected": "0"
     }
   ],
-  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int alerts(String[] states) {\n        int streak=0,count=0;\n        for(String s:states){\n            streak=s.equals(\"ERROR\")?streak+1:0;\n            if(streak==3) count++;\n        }\n        return count;\n    }\n}",
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int alerts(String[] states) {\n        int streak = 0, count = 0;\n        for (String s : states) {\n            streak = s.equals(\"ERROR\") ? streak + 1 : 0;\n            if (streak == 3) count++;\n        }\n        return count;\n    }\n}",
   "hints": [
     "Count the exact crossing.",
     "Equality triggers once per streak."

@@ -8,38 +8,38 @@
     "versions"
   ],
   "title": "JDK Floor",
-  "whyMatters": "Installed and required major versions must both be positive.",
+  "whyMatters": "Code built for a newer Java does not start on an older one.",
   "prompt": "Installed and required major versions must both be positive. Return whether installed meets or exceeds required.\n\nExample: `supports(21, 17)` returns `true`.",
   "functionSignature": "static boolean supports(int installed, int required)",
   "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static boolean supports(int installed, int required) {\n        // Write your code here\n    }\n}",
   "testCases": [
     {
       "call": "supports(21, 17)",
-      "description": "Typical input",
+      "description": "supports(21, 17)",
       "expected": "true"
     },
     {
       "call": "supports(0, 0)",
-      "description": "Lower bound",
+      "description": "supports(0, 0)",
       "expected": "false"
     },
     {
       "call": "supports(1, 1)",
-      "description": "Single case",
+      "description": "supports(1, 1)",
       "expected": "true"
     },
     {
       "call": "supports(17, 17)",
-      "description": "At the boundary",
+      "description": "supports(17, 17)",
       "expected": "true"
     },
     {
       "call": "supports(11, 21)",
-      "description": "Counterexample",
+      "description": "supports(11, 21)",
       "expected": "false"
     }
   ],
-  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static boolean supports(int installed, int required) {\n        return required>0 && installed>=required;\n    }\n}",
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static boolean supports(int installed, int required) {\n        return required > 0 && installed >= required;\n    }\n}",
   "hints": [
     "Equal versions are sufficient.",
     "Reject invalid requirements first."

@@ -8,38 +8,43 @@
     "invariants"
   ],
   "title": "Parcel Lockers",
-  "whyMatters": "Define a local class for a locker bank.",
+  "whyMatters": "A class that refuses impossible states saves checks everywhere else.",
   "prompt": "Define a local class for a locker bank. Positive numbers reserve that many slots only if all fit. Negative numbers release up to the occupied count. Start empty and return peak occupancy. Counts are small.\n\nExample: `locker(5, new int[]{3, -1, 2})` returns `4`.",
   "functionSignature": "static int locker(int slots, int[] actions)",
   "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int locker(int slots, int[] actions) {\n        // Write your code here\n    }\n}",
   "testCases": [
     {
       "call": "locker(5, new int[]{3, -1, 2})",
-      "description": "Typical input",
+      "description": "locker(5, {3, -1, 2})",
       "expected": "4"
     },
     {
       "call": "locker(0, new int[]{})",
-      "description": "Lower bound",
+      "description": "locker(0, {})",
       "expected": "0"
     },
     {
       "call": "locker(1, new int[]{1})",
-      "description": "Single case",
+      "description": "locker(1, {1})",
       "expected": "1"
     },
     {
       "call": "locker(3, new int[]{4, 2})",
-      "description": "At the boundary",
+      "description": "locker(3, {4, 2})",
       "expected": "2"
     },
     {
       "call": "locker(4, new int[]{3, 2, -9, 1})",
-      "description": "Counterexample",
+      "description": "locker(4, {3, 2, -9, 1})",
+      "expected": "3"
+    },
+    {
+      "call": "locker(3, new int[]{-2, 3})",
+      "description": "locker(3, {-2, 3})",
       "expected": "3"
     }
   ],
-  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int locker(int slots, int[] actions) {\n        class Bank {\n            int used, peak;\n            void change(int n){\n                if(used+n<=slots) used=Math.max(0,used+n);\n                peak=Math.max(peak,used);\n            }\n        }\n        Bank b=new Bank();\n        for(int x:actions) b.change(x);\n        return b.peak;\n    }\n}",
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int locker(int slots, int[] actions) {\n        class Bank {\n            int used, peak;\n\n            void change(int n) {\n                if (used + n <= slots) used = Math.max(0, used + n);\n                peak = Math.max(peak, used);\n            }\n        }\n        Bank b = new Bank();\n        for (int x : actions) b.change(x);\n        return b.peak;\n    }\n}",
   "hints": [
     "Track both current and peak counts.",
     "Reject an oversized request entirely."

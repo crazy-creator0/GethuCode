@@ -7,38 +7,38 @@
     "form validation"
   ],
   "title": "Form Labels",
-  "whyMatters": "List blank fields in name then city order as a list string.",
+  "whyMatters": "Show all the mistakes at once, not one after every click.",
   "prompt": "List blank fields in name then city order as a list string. Use trim before checking.\n\nExample: `missing(\"Ana\", \"\")` returns `\"[city]\"`.",
   "functionSignature": "static String missing(String name, String city)",
   "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static String missing(String name, String city) {\n        // Write your code here\n    }\n}",
   "testCases": [
     {
       "call": "missing(\"Ana\", \"\")",
-      "description": "Typical input",
+      "description": "missing(\"Ana\", \"\")",
       "expected": "\"[city]\""
     },
     {
       "call": "missing(\"\", \"\")",
-      "description": "Lower bound",
+      "description": "missing(\"\", \"\")",
       "expected": "\"[name, city]\""
     },
     {
       "call": "missing(\"A\", \"B\")",
-      "description": "Single case",
+      "description": "missing(\"A\", \"B\")",
       "expected": "\"[]\""
     },
     {
       "call": "missing(\" \", \"x\")",
-      "description": "At the boundary",
+      "description": "missing(\" \", \"x\")",
       "expected": "\"[name]\""
     },
     {
       "call": "missing(\" A \", \"  \")",
-      "description": "Counterexample",
+      "description": "missing(\" A \", \"  \")",
       "expected": "\"[city]\""
     }
   ],
-  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static String missing(String name, String city) {\n        List<String> errors=new ArrayList<>();\n        if(name.trim().isEmpty()) errors.add(\"name\");\n        if(city.trim().isEmpty()) errors.add(\"city\");\n        return errors.toString();\n    }\n}",
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static String missing(String name, String city) {\n        List<String> errors = new ArrayList<>();\n        if (name.trim().isEmpty()) errors.add(\"name\");\n        if (city.trim().isEmpty()) errors.add(\"city\");\n        return errors.toString();\n    }\n}",
   "hints": [
     "Collect all errors.",
     "Use independent checks so both fields can fail."

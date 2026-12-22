@@ -8,38 +8,38 @@
     "ordered verification"
   ],
   "title": "Mock Sequence",
-  "whyMatters": "Return whether required calls appear in order within actual.",
+  "whyMatters": "Did the code pay first and send after? Mock tools check the order like this.",
   "prompt": "Return whether required calls appear in order within actual. Extra calls are allowed and a position cannot be reused.\n\nExample: `calls(new String[]{\"a\", \"b\", \"c\"}, new String[]{\"a\", \"c\"})` returns `true`.",
   "functionSignature": "static boolean calls(String[] actual, String[] required)",
   "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static boolean calls(String[] actual, String[] required) {\n        // Write your code here\n    }\n}",
   "testCases": [
     {
       "call": "calls(new String[]{\"a\", \"b\", \"c\"}, new String[]{\"a\", \"c\"})",
-      "description": "Typical input",
+      "description": "calls({\"a\", \"b\", \"c\"}, {\"a\", \"c\"})",
       "expected": "true"
     },
     {
       "call": "calls(new String[]{}, new String[]{})",
-      "description": "Lower bound",
+      "description": "calls({}, {})",
       "expected": "true"
     },
     {
       "call": "calls(new String[]{\"a\"}, new String[]{\"a\"})",
-      "description": "Single case",
+      "description": "calls({\"a\"}, {\"a\"})",
       "expected": "true"
     },
     {
       "call": "calls(new String[]{}, new String[]{\"x\"})",
-      "description": "At the boundary",
+      "description": "calls({}, {\"x\"})",
       "expected": "false"
     },
     {
       "call": "calls(new String[]{\"a\", \"b\"}, new String[]{\"a\", \"a\"})",
-      "description": "Counterexample",
+      "description": "calls({\"a\", \"b\"}, {\"a\", \"a\"})",
       "expected": "false"
     }
   ],
-  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static boolean calls(String[] actual, String[] required) {\n        int i=0;\n        for(String s:actual) if(i<required.length && s.equals(required[i])) i++;\n        return i==required.length;\n    }\n}",
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static boolean calls(String[] actual, String[] required) {\n        int i = 0;\n        for (String s : actual) if (i < required.length && s.equals(required[i])) i++;\n        return i == required.length;\n    }\n}",
   "hints": [
     "Track the next required call.",
     "Move the pointer only after a match."

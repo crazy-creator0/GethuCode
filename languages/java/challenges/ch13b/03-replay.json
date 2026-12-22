@@ -8,38 +8,43 @@
     "reconnect"
   ],
   "title": "Spot the Bug: Replay Frames",
-  "whyMatters": "Return a sorted set string of unique frame numbers strictly above the acknowledged number..",
+  "whyMatters": "After a lost connection, users should get exactly what they missed.",
   "prompt": "Repair the supplied implementation. Return a sorted set string of unique frame numbers strictly above the acknowledged number.\n\nExample: `replay(new int[]{2, 3}, 1)` returns `\"[2, 3]\"`.",
   "functionSignature": "static String replay(int[] frames, int ack)",
-  "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static String replay(int[] frames, int ack) {\n        Set<Integer> pending=new TreeSet<>();\n        for(int n:frames) if(n>=ack) pending.add(n);\n        return pending.toString();\n    }\n}",
+  "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static String replay(int[] frames, int ack) {\n        Set<Integer> pending = new TreeSet<>();\n        for (int n : frames) if (n >= ack) pending.add(n);\n        return pending.toString();\n    }\n}",
   "testCases": [
     {
       "call": "replay(new int[]{2, 3}, 1)",
-      "description": "Typical input",
+      "description": "replay({2, 3}, 1)",
       "expected": "\"[2, 3]\""
     },
     {
       "call": "replay(new int[]{}, 0)",
-      "description": "Lower bound",
+      "description": "replay({}, 0)",
       "expected": "\"[]\""
     },
     {
       "call": "replay(new int[]{2}, 0)",
-      "description": "Single case",
+      "description": "replay({2}, 0)",
       "expected": "\"[2]\""
     },
     {
       "call": "replay(new int[]{1}, 1)",
-      "description": "At the boundary",
+      "description": "replay({1}, 1)",
       "expected": "\"[]\""
     },
     {
       "call": "replay(new int[]{5, 3, 5, 2}, 2)",
-      "description": "Counterexample",
+      "description": "replay({5, 3, 5, 2}, 2)",
       "expected": "\"[3, 5]\""
+    },
+    {
+      "call": "replay(new int[]{50, 33, 17, 4}, 1)",
+      "description": "replay({50, 33, 17, 4}, 1)",
+      "expected": "\"[4, 17, 33, 50]\""
     }
   ],
-  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static String replay(int[] frames, int ack) {\n        Set<Integer> pending=new TreeSet<>();\n        for(int n:frames) if(n>ack) pending.add(n);\n        return pending.toString();\n    }\n}",
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static String replay(int[] frames, int ack) {\n        Set<Integer> pending = new TreeSet<>();\n        for (int n : frames) if (n > ack) pending.add(n);\n        return pending.toString();\n    }\n}",
   "hints": [
     "Use an ordered collection.",
     "A tree set removes repeats and sorts."

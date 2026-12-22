@@ -8,38 +8,38 @@
     "deduplication"
   ],
   "title": "Queue Cleanup",
-  "whyMatters": "Return unfinished IDs once each in submission order as a list string..",
+  "whyMatters": "After a restart, a worker must know what is still open.",
   "prompt": "Return unfinished IDs once each in submission order as a list string.\n\nExample: `pending(new int[]{1, 2, 3}, new int[]{2})` returns `\"[1, 3]\"`.",
   "functionSignature": "static String pending(int[] jobs, int[] finished)",
   "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static String pending(int[] jobs, int[] finished) {\n        // Write your code here\n    }\n}",
   "testCases": [
     {
       "call": "pending(new int[]{1, 2, 3}, new int[]{2})",
-      "description": "Typical input",
+      "description": "pending({1, 2, 3}, {2})",
       "expected": "\"[1, 3]\""
     },
     {
       "call": "pending(new int[]{}, new int[]{})",
-      "description": "Lower bound",
+      "description": "pending({}, {})",
       "expected": "\"[]\""
     },
     {
       "call": "pending(new int[]{2}, new int[]{})",
-      "description": "Single case",
+      "description": "pending({2}, {})",
       "expected": "\"[2]\""
     },
     {
       "call": "pending(new int[]{1}, new int[]{1})",
-      "description": "At the boundary",
+      "description": "pending({1}, {1})",
       "expected": "\"[]\""
     },
     {
       "call": "pending(new int[]{4, 1, 4, 3}, new int[]{7, 3})",
-      "description": "Counterexample",
+      "description": "pending({4, 1, 4, 3}, {7, 3})",
       "expected": "\"[4, 1]\""
     }
   ],
-  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static String pending(int[] jobs, int[] finished) {\n        Set<Integer> work=new LinkedHashSet<>();\n        for(int n:jobs) work.add(n);\n        for(int n:finished) work.remove(n);\n        return work.toString();\n    }\n}",
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static String pending(int[] jobs, int[] finished) {\n        Set<Integer> work = new LinkedHashSet<>();\n        for (int n : jobs) work.add(n);\n        for (int n : finished) work.remove(n);\n        return work.toString();\n    }\n}",
   "hints": [
     "Filter finished work after grouping.",
     "Use insertion order for pending IDs."

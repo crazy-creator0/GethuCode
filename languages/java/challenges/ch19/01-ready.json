@@ -8,40 +8,40 @@
     "dependencies"
   ],
   "title": "Readiness Gate",
-  "whyMatters": "The service needs its database and queue.",
+  "whyMatters": "Load balancers send users only to servers that say they are ready.",
   "prompt": "The service needs its database and queue. An optional dashboard failure cannot block readiness. Return the readiness flag.\n\nExample: `ready(true, true, true)` returns `true`.",
   "functionSignature": "static boolean ready(boolean db, boolean queue, boolean optional)",
   "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static boolean ready(boolean db, boolean queue, boolean optional) {\n        // Write your code here\n    }\n}",
   "testCases": [
     {
       "call": "ready(true, true, true)",
-      "description": "Typical input",
+      "description": "ready(true, true, true)",
       "expected": "true"
     },
     {
       "call": "ready(false, false, false)",
-      "description": "Lower bound",
+      "description": "ready(false, false, false)",
       "expected": "false"
     },
     {
       "call": "ready(true, false, true)",
-      "description": "Single case",
+      "description": "ready(true, false, true)",
       "expected": "false"
     },
     {
       "call": "ready(true, true, false)",
-      "description": "At the boundary",
+      "description": "ready(true, true, false)",
       "expected": "true"
     },
     {
       "call": "ready(false, true, true)",
-      "description": "Counterexample",
+      "description": "ready(false, true, true)",
       "expected": "false"
     }
   ],
   "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static boolean ready(boolean db, boolean queue, boolean optional) {\n        return db && queue;\n    }\n}",
   "hints": [
-    "Which services are required?.",
+    "Which services are required?",
     "Combine required dependencies with AND."
   ],
   "explanation": "Combine required dependencies with AND. Ignore the optional one."

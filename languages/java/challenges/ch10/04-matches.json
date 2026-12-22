@@ -8,38 +8,38 @@
     "frequency maps"
   ],
   "title": "Join Cardinality",
-  "whyMatters": "Count the rows of an equality inner join on two integer columns including all duplicate combinations..",
+  "whyMatters": "Doubled rows after a join are the classic reason for wrong totals in reports.",
   "prompt": "Count the rows of an equality inner join on two integer columns including all duplicate combinations.\n\nExample: `matches(new int[]{1, 2}, new int[]{2, 3})` returns `1`.",
   "functionSignature": "static long matches(int[] left, int[] right)",
   "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static long matches(int[] left, int[] right) {\n        // Write your code here\n    }\n}",
   "testCases": [
     {
       "call": "matches(new int[]{1, 2}, new int[]{2, 3})",
-      "description": "Typical input",
+      "description": "matches({1, 2}, {2, 3})",
       "expected": "1"
     },
     {
       "call": "matches(new int[]{}, new int[]{})",
-      "description": "Lower bound",
+      "description": "matches({}, {})",
       "expected": "0"
     },
     {
       "call": "matches(new int[]{1}, new int[]{1})",
-      "description": "Single case",
+      "description": "matches({1}, {1})",
       "expected": "1"
     },
     {
       "call": "matches(new int[]{0}, new int[]{})",
-      "description": "At the boundary",
+      "description": "matches({0}, {})",
       "expected": "0"
     },
     {
       "call": "matches(new int[]{1, 1}, new int[]{1, 1, 1})",
-      "description": "Counterexample",
+      "description": "matches({1, 1}, {1, 1, 1})",
       "expected": "6"
     }
   ],
-  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static long matches(int[] left, int[] right) {\n        Map<Integer,Integer> freq=new HashMap<>();\n        for(int x:left) freq.put(x,freq.getOrDefault(x,0)+1);\n        long count=0;\n        for(int x:right) count+=freq.getOrDefault(x,0);\n        return count;\n    }\n}",
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static long matches(int[] left, int[] right) {\n        Map<Integer, Integer> freq = new HashMap<>();\n        for (int x : left) freq.put(x, freq.getOrDefault(x, 0) + 1);\n        long count = 0;\n        for (int x : right) count += freq.getOrDefault(x, 0);\n        return count;\n    }\n}",
   "hints": [
     "Duplicates multiply join rows.",
     "Count matches on the first side."
