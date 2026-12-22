@@ -696,5 +696,15 @@ export async function verifyProjects(grade) {
   await verify('ladder/python-c11-p-leaks', code => ({
     "closes oldest first": code.replace("stack.pop()", "stack.pop(0)")
   }));
+  await verify('capstones/python-c12-cap-shop', code => ({
+    'charges repeated clicks': code.replace('key in orders or not cart', 'not cart'),
+    'rejects last item': code.replace('q > stock.get', 'q >= stock.get'),
+    'refund leaves net unchanged': code.replace('net -= orders[key][0]', 'net -= 0')
+  }));
+  await verify('capstones/python-c9-cap-library', code => ({
+    'counts checkout day': code.replace('days=14', 'days=13'),
+    'drops paid fees on reload': code.replace('paid, rows = json.loads(saved)', '_, rows = json.loads(saved)\n            paid = 0'),
+    'uses checkout order': code.replace('sorted(active.items())', 'active.items()')
+  }));
   await verifyCoreExamples(grade);
 }

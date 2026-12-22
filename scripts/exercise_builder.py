@@ -84,6 +84,8 @@ async def main(root, specs, track, folder):
             'functionSignature': s['sig'], 'starterCode': s['starter'], 'testCases': tests,
             'solutionCode': s['sol'], 'hints': s['hints'], 'explanation': s['expl'],
         }
+        if 'assessment' in s:
+            c['assessment'] = s['assessment']
         if s.get('example'):
             c['prompt'] += repr(tests[0]['expected'])
         open(os.path.join(out_dir, s['id'] + '.json'), 'w', encoding='utf-8').write(json.dumps(c, ensure_ascii=False, indent=2) + '\n')

@@ -1585,6 +1585,24 @@ Clean invalid rows, combine volumes before calculating rates, and filter at the 
 
 **→ Challenge: Delivery Quality Report**
 
+---
+
+### Capstone — School Results Analyzer
+
+Turn a CSV export into a class report and a correction list that the school office can use.
+
+| Rule | What to implement |
+|---|---|
+| Input | Read class, name and mark from quoted CSV records. Count the header as record one. |
+| Validation | Check width, class, name, integer conversion and the inclusive range 0–100 in that order. |
+| Analysis | Use pandas to report count, mean to two decimals and passes at 40 or above by class. |
+| Output | Sort by class and retain rejected record numbers with their first reason in file order. |
+
+#### Go deeper: Practice ladder
+
+**→ Challenge: School Results Analyzer**
+
+---
 
 ## Chapter 29 — Charts: Show What the Data Says
 
