@@ -397,7 +397,7 @@ const ALL_TRACKS = [
       analogy: 'The final exam before you become a fullstack developer. Prove you mastered the frontend before moving to the backend.',
       why: 'You completed every frontend track. Now prove you can apply all of it together — HTML structure, CSS layout and animations, JavaScript logic, and component thinking — in one comprehensive challenge.',
       connects: 'Brings together everything from HTML to CSS to JS to TypeScript to your chosen frontend framework.',
-      leadsTo: 'Pass this exam to unlock backend paths. Choose your fullstack language and start building server-side applications.',
+      leadsTo: 'Pass this exam and you are ready for the backend paths. Choose your fullstack language and start building server-side applications.',
       realWorld: 'This is the gate every developer crosses: from frontend-only to fullstack-capable.'
     }
   }

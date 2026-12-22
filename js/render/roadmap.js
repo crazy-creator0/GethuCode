@@ -6,13 +6,18 @@
 import { escHtml } from '../utils/dom.js';
 import { VIEW } from '../engine/view-state.js';
 import { GOALS, currentGoal, setGoal, itemStats, stageStates, goalCards as goalCardList, groupGoals } from '../data/roadmap.js';
+import { STATE } from '../engine/app-context.js';
+import { labCounts, nextLab } from '../engine/labs.js';
 import { renderApp } from './layout.js';
 
 export { GOALS, currentGoal, stageStates };
 
 function openItem(it) {
   VIEW.lessonId = it.lesson;
-  VIEW.chapterIdx = typeof it.chapterIdx === 'number' ? it.chapterIdx : null;
+  // Continue at the last lab when it belongs to this stage; else open the stage's first chapter.
+  const at = nextLab(STATE, it.lesson);
+  const here = at && (!it.chapters || it.chapters.includes(at.chapter));
+  VIEW.chapterIdx = here ? at.idx : typeof it.chapterIdx === 'number' ? it.chapterIdx : null;
   VIEW.trackId = null;
   VIEW.challengeId = null;
   VIEW.mobileNavOpen = false;
@@ -59,9 +64,10 @@ export function renderRoadmap() {
         const s = states[i];
         const badge = s.state === 'done' ? '✓ Done' : s.state === 'now' ? '📍 You are here' : s.state === 'soon' ? '🚧 Being built' : 'Up next';
         const items = st.items.map(function (it, k) {
-          const is = itemStats(it);
+          const is = itemStats(it), labs = labCounts(STATE, it.lesson, it.chapters);
           return '<li class="rm-item' + (it.optional ? ' opt' : '') + '">' +
             '<div class="rm-item-top"><span class="rm-item-name">' + escHtml(it.name) + '</span>' +
+            (labs ? '<span class="rm-item-count">' + labs.done + ' / ' + labs.total + ' labs</span>' : '') +
             (is.total ? '<span class="rm-item-count">' + is.passed + ' / ' + is.total + ' exercises</span>' : '') + '</div>' +
             (is.total ? '<div class="rm-bar"><span style="width:' + pct(is) + '%"></span></div>' : '') +
             '<div class="rm-item-btns"><button type="button" class="rm-btn" data-open="' + i + ':' + k + '">📖 Learn</button>' +
@@ -84,7 +90,7 @@ export function renderRoadmap() {
 
   div.innerHTML =
     '<header class="rm-hero"><h1 class="rm-h1">Your roadmap</h1>' +
-    '<p class="rm-sub">What do you want to become? Follow the stages in order. Every stage ends with graded exercises, so you know you really learned it.</p>' +
+    '<p class="rm-sub">What do you want to become? Every lesson is open, and the stages show the best order. Each one ends with graded exercises, so you know you really learned it.</p>' +
     '<div class="rm-goals">' + goalCards + '</div>' +
     '<button type="button" class="rm-btn ghost rm-summary" data-summary>📖 Lesson summary: every chapter on one page</button></header>' + body +
     '<details class="rm-more"><summary>Other tracks to explore later</summary><p>Vue, Angular, Node.js, Java, Go, Rust, testing, DevOps and security are in the ☰ menu. They are older and not yet rebuilt to the new standard, so they are not on the roadmap yet.</p></details>';

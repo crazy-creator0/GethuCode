@@ -6,14 +6,21 @@ import { VIEW } from '../engine/view-state.js';
 import { STATE } from '../engine/app-context.js';
 import { saveProgress } from '../engine/state.js';
 import {
-  overallStats, trackStats, isUnlocked, isTrackComplete,
-  isCapstoneUnlocked, getBookmarkedChallenges, getEarnedAchievements,
+  overallStats, trackStats, isTrackComplete,
+  getBookmarkedChallenges, getEarnedAchievements,
   trackChallenges, languageStats, checkTierUnlocks
 } from '../engine/core.js';
+import { labCounts } from '../engine/labs.js';
 import { LESSONS } from '../data/lessons.js';
 import { renderApp, langMeta } from './layout.js';
 
 let SCROLL_POSITIONS = {};
+
+/** "3/56 labs" once the lesson was opened, else "read". */
+function readLabel(lessonId) {
+  const n = labCounts(STATE, lessonId);
+  return n ? n.done + '/' + n.total + ' labs' : 'read';
+}
 
 function renderBypassBar() {
   if (!BYPASS) return null;
@@ -197,25 +204,22 @@ function renderSidebar() {
     section.id = 'branchContent_' + branchId;
 
     branchTracks.forEach(function (track) {
-      const isLocked = !isUnlocked(STATE, track.id);
       const st = trackStats(STATE, track.id);
       const row = document.createElement('div');
-      row.className = 'tree-track' + (VIEW.trackId === track.id ? ' active' : '') + (isLocked ? ' locked' : '');
+      row.className = 'tree-track' + (VIEW.trackId === track.id ? ' active' : '');
       row.innerHTML =
-        '<div class="track-name-wrap"><span class="track-name">' + escHtml(track.name) + '</span>' + (isLocked ? '' : '<div class="track-bar"><div class="track-bar-fill" style="width:' + st.pct + '%"></div></div>') + '</div>' +
-        '<span class="track-count">' + (isLocked ? '🔒' : (track.isGroup ? 'Tracks' : st.total ? st.passed + '/' + st.total : 'soon')) + '</span>';
+        '<div class="track-name-wrap"><span class="track-name">' + escHtml(track.name) + '</span><div class="track-bar"><div class="track-bar-fill" style="width:' + st.pct + '%"></div></div></div>' +
+        '<span class="track-count">' + (track.isGroup ? 'Tracks' : st.total ? st.passed + '/' + st.total : 'soon') + '</span>';
 
       row.setAttribute('role', 'button');
-      row.setAttribute('tabindex', isLocked ? '-1' : '0');
-      row.setAttribute('aria-label', track.name + (isLocked ? ' (locked)' : ' (' + st.passed + '/' + st.total + ')'));
+      row.setAttribute('tabindex', '0');
+      row.setAttribute('aria-label', track.name + ' (' + st.passed + '/' + st.total + ')');
 
-      if (!isLocked) {
-        (function (tid, r) {
-          function openTrack() { VIEW.trackId = tid; VIEW.challengeId = null; VIEW.lessonId = null; VIEW.chapterIdx = null; VIEW.mobileNavOpen = false; renderApp(); }
-          r.onclick = openTrack;
-          r.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openTrack(); } };
-        })(track.id, row);
-      }
+      (function (tid, r) {
+        function openTrack() { VIEW.trackId = tid; VIEW.challengeId = null; VIEW.lessonId = null; VIEW.chapterIdx = null; VIEW.mobileNavOpen = false; renderApp(); }
+        r.onclick = openTrack;
+        r.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openTrack(); } };
+      })(track.id, row);
 
       section.appendChild(row);
 
@@ -227,38 +231,35 @@ function renderSidebar() {
         pyGroupWrap.className = 'py-group-wrap' + (pyOpen ? '' : ' collapsed');
         pyGroupWrap.id = 'py_group_wrap';
 
-        // Get Python sub-tracks that are unlocked
+        // Get Python sub-tracks
         PYTHON_SUB_TRACKS.forEach(function (subId) {
           var subTrack = TRACKS.find(function (t) { return t.id === subId; });
           if (!subTrack) return;
-          var subLocked = !isUnlocked(STATE, subId);
           var subSt = trackStats(STATE, subId);
           if (subSt.total) {
             var subRow = document.createElement('div');
-            subRow.className = 'tree-track py-sub-track' + (VIEW.trackId === subId ? ' active' : '') + (subLocked ? ' locked' : '');
+            subRow.className = 'tree-track py-sub-track' + (VIEW.trackId === subId ? ' active' : '');
             subRow.innerHTML =
               '<div class="track-name-wrap"><span class="track-name py-sub-name">' + escHtml(subTrack.name.replace('Python: ', '')) + '</span>' +
-              (subLocked ? '' : '<div class="track-bar"><div class="track-bar-fill" style="width:' + subSt.pct + '%"></div></div>') + '</div>' +
-              '<span class="track-count">' + (subLocked ? '🔒' : (subSt.passed + '/' + subSt.total)) + '</span>';
+              '<div class="track-bar"><div class="track-bar-fill" style="width:' + subSt.pct + '%"></div></div></div>' +
+              '<span class="track-count">' + subSt.passed + '/' + subSt.total + '</span>';
             subRow.setAttribute('role', 'button');
-            subRow.setAttribute('tabindex', subLocked ? '-1' : '0');
-            subRow.setAttribute('aria-label', subTrack.name + (subLocked ? ' (locked)' : ' (' + subSt.passed + '/' + subSt.total + ')'));
-            if (!subLocked) {
-              (function (sid, sr) {
-                function openSub() { VIEW.trackId = sid; VIEW.challengeId = null; VIEW.lessonId = null; VIEW.chapterIdx = null; VIEW.mobileNavOpen = false; renderApp(); }
-                sr.onclick = openSub;
-                sr.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openSub(); } };
-              })(subId, subRow);
-            }
+            subRow.setAttribute('tabindex', '0');
+            subRow.setAttribute('aria-label', subTrack.name + ' (' + subSt.passed + '/' + subSt.total + ')');
+            (function (sid, sr) {
+              function openSub() { VIEW.trackId = sid; VIEW.challengeId = null; VIEW.lessonId = null; VIEW.chapterIdx = null; VIEW.mobileNavOpen = false; renderApp(); }
+              sr.onclick = openSub;
+              sr.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openSub(); } };
+            })(subId, subRow);
             pyGroupWrap.appendChild(subRow);
           }
 
           // Lesson read row for this sub-track
           var subLesson = LESSONS.find(function (l) { return l.id === subId; });
-          if (subLesson && !subLocked) {
+          if (subLesson) {
             var subLRow = document.createElement('div');
             subLRow.className = 'tree-track lesson-row py-sub-lesson' + (VIEW.lessonId === subId ? ' active' : '');
-            subLRow.innerHTML = '<div class="track-name-wrap"><span class="track-name lesson-name">' + escHtml(subLesson.desc) + '</span></div><span class="track-count read-label">read</span>';
+            subLRow.innerHTML = '<div class="track-name-wrap"><span class="track-name lesson-name">' + escHtml(subLesson.desc) + '</span></div><span class="track-count read-label">' + readLabel(subId) + '</span>';
             subLRow.setAttribute('role', 'button');
             subLRow.setAttribute('tabindex', '0');
             subLRow.setAttribute('aria-label', 'Read: ' + subLesson.name);
@@ -308,7 +309,7 @@ function renderSidebar() {
       if (lesson) {
         const lRow = document.createElement('div');
         lRow.className = 'tree-track lesson-row' + (VIEW.lessonId === lesson.id ? ' active' : '');
-        lRow.innerHTML = '<div class="track-name-wrap"><span class="track-name lesson-name">' + escHtml(lesson.name) + '</span></div><span class="track-count read-label">read</span>';
+        lRow.innerHTML = '<div class="track-name-wrap"><span class="track-name lesson-name">' + escHtml(lesson.name) + '</span></div><span class="track-count read-label">' + readLabel(lesson.id) + '</span>';
         lRow.setAttribute('role', 'button');
         lRow.setAttribute('tabindex', '0');
         lRow.setAttribute('aria-label', 'Read lesson: ' + escHtml(lesson.name));
@@ -348,24 +349,21 @@ function renderSidebar() {
   sb.appendChild(langSection);
 
   // Capstone
-  const capUnlocked = isCapstoneUnlocked(STATE);
-  if (capUnlocked) {
-    const capHeading = document.createElement('div');
-    capHeading.className = 'sidebar-section-title';
-    capHeading.textContent = '🎯 Capstone';
-    sb.appendChild(capHeading);
+  const capHeading = document.createElement('div');
+  capHeading.className = 'sidebar-section-title';
+  capHeading.textContent = '🎯 Capstone';
+  sb.appendChild(capHeading);
 
-    const capRow = document.createElement('div');
-    capRow.className = 'tree-track' + (VIEW.trackId === '__capstone__' ? ' active' : '');
-    const capDone = STATE.capstone && STATE.capstone.submitted;
-    capRow.innerHTML =
-      '<div class="track-name-wrap"><span class="track-name">Final Audit</span><div class="track-bar"><div class="track-bar-fill" style="width:' + (capDone ? 100 : 0) + '%; background:' + (capDone ? 'var(--pass)' : 'var(--accent)') + ';"></div></div></div>' +
-      '<span class="track-count">' + (capDone ? 'done' : '8 bugs') + '</span>';
+  const capRow = document.createElement('div');
+  capRow.className = 'tree-track' + (VIEW.trackId === '__capstone__' ? ' active' : '');
+  const capDone = STATE.capstone && STATE.capstone.submitted;
+  capRow.innerHTML =
+    '<div class="track-name-wrap"><span class="track-name">Final Audit</span><div class="track-bar"><div class="track-bar-fill" style="width:' + (capDone ? 100 : 0) + '%; background:' + (capDone ? 'var(--pass)' : 'var(--accent)') + ';"></div></div></div>' +
+    '<span class="track-count">' + (capDone ? 'done' : '8 bugs') + '</span>';
 
-    capRow.onclick = function () { VIEW.trackId = '__capstone__'; VIEW.challengeId = null; VIEW.lessonId = null; VIEW.mobileNavOpen = false; renderApp(); };
+  capRow.onclick = function () { VIEW.trackId = '__capstone__'; VIEW.challengeId = null; VIEW.lessonId = null; VIEW.mobileNavOpen = false; renderApp(); };
 
-    sb.appendChild(capRow);
-  }
+  sb.appendChild(capRow);
 
   // Export/Import progress
   const dataSection = document.createElement('div');
@@ -427,14 +425,21 @@ function renderSidebar() {
   return sb;
 }
 
-export function updateSidebarChapters(chapters, lessonId) {
+/** The ✓ or "3/9" shown next to a chapter title. */
+export function chapterMark(n) {
+  if (!n || !n.done) return '';
+  return n.done === n.total ? '<span class="ch-mark done" aria-label="done">✓</span>' : '<span class="ch-mark">' + n.done + '/' + n.total + '</span>';
+}
+
+/** `counts(chapter)` returns { done, total } labs, or null. */
+export function updateSidebarChapters(chapters, lessonId, counts) {
   var container = document.getElementById('chapters_' + lessonId);
   if (!container) return;
   container.innerHTML = '';
   chapters.forEach(function (ch) {
     var item = document.createElement('div');
     item.className = 'sidebar-chapter' + (ch.hasAnimlab ? ' animlab' : '');
-    item.innerHTML = (ch.hasAnimlab ? '<span class="animlab-icon">⚗️</span>' : '') + '<span class="ch-title">' + escHtml(ch.title) + '</span>';
+    item.innerHTML = (ch.hasAnimlab ? '<span class="animlab-icon">⚗️</span>' : '') + '<span class="ch-title">' + escHtml(ch.title) + '</span>' + chapterMark(counts && counts(ch));
     (function (idx) {
       item.onclick = function () {
         VIEW.lessonId = lessonId;

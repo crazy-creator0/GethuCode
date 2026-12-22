@@ -38,7 +38,7 @@ A `Dockerfile` (nginx) is also included if you want to host it yourself.
 
 ```
 index.html, app.html   landing page and app shell
-js/engine/             grading (executor.js), progress, unlock rules
+js/engine/             grading (executor.js), progress, lab progress (labs.js), recommended order
 js/render/             UI: lessons (reader.js), challenges, sidebar
 js/data/               tracks, lesson list, built-in challenges, challengeHealth.js
 lessons/               web lessons (Markdown)

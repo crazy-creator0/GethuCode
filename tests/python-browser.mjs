@@ -82,7 +82,7 @@ export async function verifyPythonLessons(page) {
   const data = 'Next: Data Science →';
   const core = 'Next: Core →';
   assert.deepEqual(navigation, {
-    locked: true, foundation: [practice, core, data, map], data: [practice, core, map],
+    locked: false, foundation: [practice, core, data, map], data: [practice, core, map],
     core: [practice, 'Next: Web & APIs →', data, map], reference: [map], title: 'Python map complete'
   });
   await verifyAssessmentFlow(page);

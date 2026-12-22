@@ -14,7 +14,7 @@ describe('Python roadmap order', () => {
   });
 
   it('offers valid next lessons and reaches the shared labs without a frontend exam', async () => {
-    const { isUnlocked, nextPythonTracks, trackChallenges } = await import('../js/engine/core.js');
+    const { isReady, nextPythonTracks, trackChallenges } = await import('../js/engine/core.js');
     const { STATE } = await import('../js/engine/app-context.js');
     const original = STATE.langPref;
     try {
@@ -33,20 +33,20 @@ describe('Python roadmap order', () => {
       expect(next('python-extras')).toEqual(['python-core']);
       state.progress[trackChallenges('python-extras')[0].id] = { pass: false };
       expect(next()[0]).toBe('python-extras');
-      // Backend language tracks are open from the start (no exam gate).
-      for (const id of ['sql', 'node', 'java', 'php']) expect(isUnlocked(state, id), id).toBe(true);
+      // Backend language tracks are ready from the start (no exam first).
+      for (const id of ['sql', 'node', 'java', 'php']) expect(isReady(state, id), id).toBe(true);
       pass('python-core');
       expect(next('python-core')[0]).toBe('python-web');
-      expect(isUnlocked({ ...state, langPref: 'js' }, 'sql')).toBe(true);
-      expect(isUnlocked(state, 'polyglot-survey')).toBe(false);
+      expect(isReady({ ...state, langPref: 'js' }, 'sql')).toBe(true);
+      expect(isReady(state, 'polyglot-survey')).toBe(false);
       pass('python-web');
       expect(next('python-web')[0]).toBe('python-polyglot');
-      expect(isUnlocked(state, 'polyglot-survey')).toBe(true);
+      expect(isReady(state, 'polyglot-survey')).toBe(true);
       pass('python-polyglot');
       pass('python-extras');
       expect(next()).toEqual([]);
       for (const id of ['sql', 'testing', 'devops', 'security']) {
-        expect(isUnlocked(state, id), id).toBe(true);
+        expect(isReady(state, id), id).toBe(true);
         pass(id);
       }
     } finally {
@@ -73,7 +73,7 @@ describe('Python mastery', () => {
       expect(check.options.filter((_, optionIndex) => grade(check, { optionIndex })), check.id).toHaveLength(1);
     }
   });
-  it('counts shared labs once, separates weekly attempts and revisits only accessible failures', async () => {
+  it('counts shared labs once, separates weekly attempts and lists every failed exercise to try again', async () => {
     const { languageStats, pythonActivity } = await import('../js/engine/core.js');
     const week = 604800000;
     const now = week * 4;
@@ -89,7 +89,7 @@ describe('Python mastery', () => {
     const stats = pythonActivity(state, now);
     expect(stats.tried).toBe(4);
     expect(stats.periods).toEqual([{ attempts: 2, passed: 1 }, { attempts: 1, passed: 0 }]);
-    expect(stats.review.map(c => c.id)).toEqual(['python-c1-vars']);
+    expect(stats.review.map(c => c.id)).toEqual(['python-c5-flex', 'python-c1-vars']);
   });
   it.each(PYTHON_SUB_TRACKS.filter(id => id !== 'python-summarizer'))('%s has one complete rubric and a required project', async id => {
     const { trackChallenges } = await import('../js/engine/core.js');
@@ -129,22 +129,22 @@ describe('Python mastery', () => {
     expect(score([...boundary, projects[1]])).toMatchObject({ overall: 84, mastered: false });
   });
 
-  it('keeps the practice ladder and practice capstones optional for unlocking', async () => {
+  it('keeps the practice ladder and practice capstones optional for the next track', async () => {
     const { getAllChallenges } = await import('../js/data/challengeLoader.js');
     const { defaultState } = await import('../js/engine/state.js');
-    const { isUnlocked } = await import('../js/engine/core.js');
+    const { isReady } = await import('../js/engine/core.js');
     const practice = c => /^python-c\w+-(p|cap)-/.test(c.id);
     const items = getAllChallenges().filter(c => c.id.startsWith('python-'));
     expect(items.filter(practice)).toHaveLength(143);
     const state = defaultState();
     state.langPref = 'python';
     for (const c of items) if (!practice(c) && !c.assessment) state.progress[c.id] = { pass: true };
-    for (const id of PYTHON_SUB_TRACKS) expect(isUnlocked(state, id), id).toBe(true);
+    for (const id of PYTHON_SUB_TRACKS) expect(isReady(state, id), id).toBe(true);
   });
 
   it('keeps pre-assessment progress, unlocks, attempts and notes across a save and reload', async () => {
     const { defaultState, saveProgress, loadProgress, STORAGE_KEY } = await import('../js/engine/state.js');
-    const { trackChallenges, nextPythonTracks, isUnlocked, isChallengePassed } = await import('../js/engine/core.js');
+    const { trackChallenges, nextPythonTracks, isReady, isChallengePassed } = await import('../js/engine/core.js');
     const { trackMastery } = await import('../js/render/mastery.js');
     const original = localStorage.getItem(STORAGE_KEY);
     try {
@@ -160,7 +160,7 @@ describe('Python mastery', () => {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(old));
       const loaded = loadProgress();
       expect(nextPythonTracks(loaded)).toEqual([]);
-      for (const id of [...PYTHON_SUB_TRACKS, 'sql', 'testing']) expect(isUnlocked(loaded, id), id).toBe(true);
+      for (const id of [...PYTHON_SUB_TRACKS, 'sql', 'testing']) expect(isReady(loaded, id), id).toBe(true);
       const items = trackChallenges('python-core');
       const project = items.find(c => c.assessment);
       loaded.skippedChallenges[project.id] = true;
@@ -279,16 +279,16 @@ describe('Lesson lab stepper', () => {
   });
 });
 
-describe('Unlock chain', () => {
-  it('tracks with no exercises do not block the path', async () => {
+describe('Recommended order', () => {
+  it('tracks with no exercises do not hold back the recommended path', async () => {
     const core = await import('../js/engine/core.js');
     const st = { progress: {} };
     const pass = id => core.trackChallenges(id).forEach(c => { st.progress[c.id] = { pass: true }; });
     ['html', 'css', 'jscore', 'react'].forEach(pass);
     expect(core.trackChallenges('state-management').length).toBe(0);
-    expect(core.isUnlocked(st, 'build-tools')).toBe(true);
-    expect(core.isUnlocked(st, 'pwa-apis')).toBe(true);
-    expect(core.isUnlocked({ progress: {} }, 'build-tools')).toBe(false);
+    expect(core.isReady(st, 'build-tools')).toBe(true);
+    expect(core.isReady(st, 'pwa-apis')).toBe(true);
+    expect(core.isReady({ progress: {} }, 'build-tools')).toBe(false);
   });
 });
 

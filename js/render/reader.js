@@ -8,12 +8,15 @@ import { CHALLENGES } from '../data/challenges.js';
 import { getAllChallenges, resolveTrackId } from '../data/challengeLoader.js';
 import { exerciseCardHtml } from './exercise.js';
 import { TRACKS } from '../data/constants.js';
-import { nextPythonTracks, isChallengePassed, isUnlocked, isTrackComplete, trackChallenges } from '../engine/core.js';
+import { nextPythonTracks, isChallengePassed, isTrackComplete, trackChallenges } from '../engine/core.js';
 import { saveProgress } from '../engine/state.js';
 import { tracePython, warmPython } from '../engine/executor.js';
 import { pyVizDoc, pyVizPlaceholderDoc } from './pyviz.js';
 import { pyDemoFor, showPythonDemo } from './pydemo.js';
-import { buildLabStepper, foldDeeper } from './labsteps.js';
+import { buildLabStepper, chapterLabs, foldDeeper } from './labsteps.js';
+import { readyNote } from './readyNote.js';
+import { chapterMark } from './sidebar.js';
+import { chapterKey, labCounts, labStatus, markLab, nextLab, saveLabIndex } from '../engine/labs.js';
 import { mountPlaygrounds } from './playground.js';
 import { htmlDemoFor, showHtmlDemo } from './htmldemo.js';
 import { openMetaphorList, openMetaphor, METAPHORS } from './metaphor.js';
@@ -31,6 +34,8 @@ let READER_STATE = {
 
 // Cache for parsed chapter objects keyed by lessonId (avoid re-parsing markdown)
 let CHAPTER_CACHE = {};
+// Lab records per lesson, one list per chapter
+let LAB_CACHE = {};
 
 const FETCH_RETRIES = 3;
 const FETCH_RETRY_DELAY_MS = 1000;
@@ -2540,7 +2545,7 @@ function fireConfetti(el) {
 }
 
 // ==================== PROGRESS RING ====================
-// Renders an SVG circular progress ring showing % of chapters completed.
+// Renders an SVG circular progress ring showing % of labs done.
 function makeProgressRing(pct) {
   let r = 22;
   let circ = 2 * Math.PI * r; // full circumference
@@ -4092,7 +4097,8 @@ function spawnParticles(containerId) {
 // ==================== CHAPTER PAGE RENDERER ====================
 // Renders ONE chapter's content + quiz + navigation into `contentArea`.
 // Called by goToChapter() — completely replaces previous chapter's DOM.
-function renderChapterPage(chapter, chapters, lesson, nextLesson, goToChapter) {
+// `labs`: the chapter's lab records; `progress`: see buildLabStepper in labsteps.js.
+function renderChapterPage(chapter, chapters, lesson, nextLesson, goToChapter, labs, progress) {
   let wrap = document.createElement('div');
   if (!chapter) {
     wrap.className = 'chapter-page';
@@ -4103,14 +4109,13 @@ function renderChapterPage(chapter, chapters, lesson, nextLesson, goToChapter) {
   wrap.id = chapter.slug; // used by ToC scroll tracking
 
   // ── Chapter info + progress bar ─────────────────────────
-  // Always-visible row: "Chapter X of Y", %, Demo button, Contents toggle.
-  // Below it, the progress bar fill.
-  let pct = Math.round((chapter.num / chapters.length) * 100);
+  // Always-visible row: "Chapter X of Y", labs done, Demo button, Contents toggle.
+  // Below it, the progress bar. Both are filled in by drawLessonProgress.
   let infoBar = document.createElement('div');
   infoBar.className = 'cpb-info';
   infoBar.innerHTML =
     '<span class="cpb-label">Chapter ' + chapter.num + ' of ' + chapters.length + '</span>' +
-    '<span class="cpb-pct">' + pct + '%</span>';
+    '<span class="cpb-pct"></span>';
   // Python lessons: the demo is a real program from the chapter, played step by step.
   // Chapters without one get no button (the old decorative animations taught nothing).
   let isPyLesson = !!(lesson && lesson.id && lesson.id.startsWith('python'));
@@ -4133,9 +4138,11 @@ function renderChapterPage(chapter, chapters, lesson, nextLesson, goToChapter) {
   if (!newDemo || pyDemo || htmlDemo) infoBar.appendChild(demoBtn);
   let tocBtn = document.createElement('button');
   tocBtn.className = 'cpb-toc-btn';
+  tocBtn.dataset.toc = '';
   tocBtn.textContent = '📖 Contents';
   tocBtn.addEventListener('click', function () {
-    document.querySelector('.lesson-body').classList.toggle('toc-open');
+    const open = document.querySelector('.lesson-body').classList.toggle('toc-open');
+    if (open) document.getElementById('lessonTocWrap').scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
   infoBar.appendChild(tocBtn);
   let animLabBtn = document.createElement('button');
@@ -4157,9 +4164,11 @@ function renderChapterPage(chapter, chapters, lesson, nextLesson, goToChapter) {
   progBar.className = 'chapter-progress-bar';
   let fill = document.createElement('div');
   fill.className = 'cpb-fill';
-  fill.style.width = pct + '%';
   progBar.appendChild(fill);
   wrap.appendChild(progBar);
+
+  const note = readyNote(lesson.id);
+  if (note) wrap.appendChild(note);
 
   // ── Chapter content (HTML parsed from markdown) ──────────
   let contentDiv = document.createElement('div');
@@ -4207,6 +4216,7 @@ function renderChapterPage(chapter, chapters, lesson, nextLesson, goToChapter) {
       if (challengeId) {
         VIEW.trackId = lessonTrack;
         VIEW.challengeId = challengeId;
+        VIEW.fromLesson = lessonTrack; // the challenge page offers a way back to this lab
         VIEW.lessonId = null;
         renderApp();
       } else {
@@ -4217,7 +4227,7 @@ function renderChapterPage(chapter, chapters, lesson, nextLesson, goToChapter) {
   // Every lesson: one lab at a time instead of one long page.
   mountPlaygrounds(contentDiv);
   foldDeeper(contentDiv);
-  buildLabStepper(contentDiv, chapter);
+  buildLabStepper(contentDiv, chapter, labs, progress);
   wrap.appendChild(contentDiv);
 
   // ── Key Takeaways section from markdown convention ────────
@@ -4320,8 +4330,7 @@ function renderChapterPage(chapter, chapters, lesson, nextLesson, goToChapter) {
     // Last chapter — show lesson completion options
     let doneLabel = document.createElement('div');
     doneLabel.className = 'chapter-done-label';
-    if (isPyLesson) doneLabel.textContent = 'End of ' + lesson.name;
-    else doneLabel.innerHTML = '🎓 <strong>You\'ve completed all chapters!</strong>';
+    doneLabel.textContent = 'End of ' + lesson.name;
     navRow.appendChild(doneLabel);
 
     function addDestination(label, lessonId, trackId, primary = false) {
@@ -4374,10 +4383,11 @@ export function renderLesson(lessonId) {
   // reader.css now loads with the main stylesheet (css/style.css), before the theme.
   // lesson XP is persisted in state now
 
-  // Reset to chapter 0 whenever the lesson itself changes
+  // A newly opened lesson continues at the learner's last lab (worked out once the chapters load).
+  let resume = null;
   if (READER_STATE.lessonId !== lessonId) {
     READER_STATE.lessonId = lessonId;
-    READER_STATE.chapterIdx = 0;
+    READER_STATE.chapterIdx = null;
   }
   // If VIEW.chapterIdx is set (e.g. from sidebar chapter click), jump there
   if (VIEW.chapterIdx !== null && VIEW.chapterIdx !== undefined) {
@@ -4405,6 +4415,7 @@ export function renderLesson(lessonId) {
     '<span class="hud-lesson-name">' + escHtml(lesson ? lesson.name : '') + '</span>' +
     '</div>' +
     '<div class="hud-right">' +
+    '<span class="hud-labs" id="lessonLabCount"></span>' +
     '<div id="lessonProgressRing">' + makeProgressRing(0) + '</div>' +
     '<div class="xp-display">' +
     '<span class="xp-icon">⚡</span>' +
@@ -4536,8 +4547,22 @@ export function renderLesson(lessonId) {
 
   getChaptersForLesson(lessonId).then(function (chapters) {
 
-    // Populate sidebar chapter list
-    updateSidebarChapters(chapters, lessonId);
+    // Which labs does this lesson have? Read once per visit from the rendered chapters.
+    if (!LAB_CACHE[lessonId]) {
+      const all = getAllChallenges();
+      LAB_CACHE[lessonId] = chapters.map(function (ch) {
+        if (lessonId === 'python-summarizer') return []; // a reference page, not a lesson
+        const box = document.createElement('template');
+        box.innerHTML = ch.html;
+        return chapterLabs(box.content, ch, function (title) { return findLessonChallenge(all, title, lessonId); });
+      });
+      saveLabIndex(lessonId, LAB_CACHE[lessonId].flat());
+    }
+    const labs = LAB_CACHE[lessonId];
+    if (READER_STATE.chapterIdx === null) {
+      resume = nextLab(STATE, lessonId);
+      READER_STATE.chapterIdx = resume ? resume.idx : 0;
+    }
 
     // Build the ToC sidebar from the chapter list
     let toc = document.createElement('nav');
@@ -4551,14 +4576,43 @@ export function renderLesson(lessonId) {
       let a = document.createElement('a');
       a.href = '#';
       a.dataset.slug = ch.slug;
-      a.innerHTML = (ch.hasAnimlab ? '⚗️ ' : '') + escHtml(ch.title);
+      a.innerHTML = '<span>' + (ch.hasAnimlab ? '⚗️ ' : '') + escHtml(ch.title) + '</span><span class="toc-mark"></span>';
       // Clicking ToC item navigates to that chapter
-      a.onclick = function (e) { e.preventDefault(); goToChapter(ch.index); };
+      a.onclick = function (e) { e.preventDefault(); body.classList.remove('toc-open'); goToChapter(ch.index); };
       li.appendChild(a);
       tocList.appendChild(li);
     });
     toc.appendChild(tocList);
     tocWrap.appendChild(toc);
+
+    // ── Lab progress: HUD ring, Contents list, ☰ menu and chapter bar ──
+    function chapterCounts(ch) { return labCounts(STATE, lessonId, [chapterKey(ch)]); }
+
+    function drawLessonProgress() {
+      const all = labCounts(STATE, lessonId);
+      const ring = document.getElementById('lessonProgressRing');
+      if (ring) ring.innerHTML = makeProgressRing(all ? all.pct : 0);
+      const count = document.getElementById('lessonLabCount');
+      if (count) count.textContent = all ? all.done + ' of ' + all.total + ' labs' : '';
+      tocList.querySelectorAll('.toc-mark').forEach(function (m, i) { m.innerHTML = chapterMark(chapterCounts(chapters[i])); });
+      updateSidebarChapters(chapters, lessonId, chapterCounts);
+      const here = chapterCounts(chapters[READER_STATE.chapterIdx]);
+      const label = contentArea.querySelector('.cpb-pct');
+      if (label) label.textContent = here ? here.done + ' of ' + here.total + (here.total === 1 ? ' lab' : ' labs') + ' done' : '';
+      const fill = contentArea.querySelector('.cpb-fill');
+      if (fill) fill.style.width = (here ? here.pct : 0) + '%';
+    }
+
+    const progress = {
+      status: function (lab) { return labStatus(STATE, lessonId, lab); },
+      mark: function (lab, done) { markLab(STATE, lessonId, lab.id, done); saveProgress(STATE); drawLessonProgress(); },
+      open: function (labId) {
+        STATE.lastLab = STATE.lastLab || {};
+        if (STATE.lastLab[lessonId] === labId) return;
+        STATE.lastLab[lessonId] = labId;
+        saveProgress(STATE);
+      }
+    };
 
     // ── goToChapter: the navigation engine ──────────────────
     // Replaces contentArea's content with the requested chapter page.
@@ -4568,11 +4622,6 @@ export function renderLesson(lessonId) {
       idx = Math.max(0, Math.min(idx, chapters.length - 1));
       READER_STATE.chapterIdx = idx;
 
-      // Update progress ring in HUD
-      let pct = Math.round(((idx + 1) / chapters.length) * 100);
-      let ring = document.getElementById('lessonProgressRing');
-      if (ring) ring.innerHTML = makeProgressRing(pct);
-
       // Highlight active ToC link
       tocList.querySelectorAll('a').forEach(function (a) { a.classList.remove('toc-active'); });
       let activeLink = tocList.querySelector('a[data-slug="' + chapters[idx].slug + '"]');
@@ -4580,23 +4629,20 @@ export function renderLesson(lessonId) {
 
       // Clear the content area and inject the new chapter page
       contentArea.innerHTML = '';
-      let chapterPageEl = renderChapterPage(chapters[idx], chapters, lesson, nextLesson, goToChapter);
+      let chapterPageEl = renderChapterPage(chapters[idx], chapters, lesson, nextLesson, goToChapter, labs[idx], { ...progress, start: resume && resume.id });
+      resume = null;
       contentArea.appendChild(chapterPageEl);
+      drawLessonProgress();
 
       // Initialize live previews (delayed 200ms to allow iframe to mount)
       initPreviewsIn(contentArea);
 
-      // Scroll so the chapter progress pill sits just below the sticky HUD.
-      // The HUD (height ~50px) covers the top of the panel, so we offset by its height
-      // so the pill is fully visible instead of partially hidden underneath it.
+      // Scroll so the chapter's info row sits just below the sticky HUD.
       let activePanel = document.getElementById('mainPanel') || contentArea.closest('.panel');
-      let progressPill = chapterPageEl.querySelector('.chapter-progress-bar');
-      if (activePanel && progressPill) {
+      if (activePanel) {
         let hud = document.getElementById('lessonXpHud');
         let hudH = hud ? hud.offsetHeight : 50;
-        activePanel.scrollTop += progressPill.getBoundingClientRect().top - activePanel.getBoundingClientRect().top - hudH;
-      } else {
-        if (activePanel) activePanel.scrollTop = 0;
+        activePanel.scrollTop += contentArea.getBoundingClientRect().top - activePanel.getBoundingClientRect().top - hudH - 16;
       }
     }
 

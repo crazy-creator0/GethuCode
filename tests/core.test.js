@@ -1,13 +1,13 @@
 import { describe, it, expect } from 'vitest';
 import {
-  grade, isChallengePassed, isUnlocked, trackStats,
+  grade, isChallengePassed, isReady, trackStats,
   canAdvance, recordAttempt, getKnowledgeCheckMcqs,
   toggleBookmark, isBookmarked, getBookmarkedChallenges,
   getEarnedAchievements, getLockedAchievements,
   isCoreComplete, isTrackComplete, checkTierUnlocks,
   getEfficiency, checkAchievements,
   overallStats, languageStats, needsKnowledgeCheck,
-  markKnowledgeCheckDone, isCapstoneUnlocked,
+  markKnowledgeCheckDone,
   getNextTracks, getChallengeById,
   getRetryCount, incrementRetry, resetRetries,
   isFoundationExamComplete, isFoundationExamFailed,
@@ -57,12 +57,12 @@ describe('isChallengePassed()', () => {
   });
 });
 
-describe('isUnlocked()', () => {
-  it('true for unlocked tier', () => {
-    expect(isUnlocked(makeState({ unlockedTiers: { 1: true } }), 'html')).toBe(true);
+describe('isReady()', () => {
+  it('true for a track with nothing before it', () => {
+    expect(isReady(makeState({ unlockedTiers: { 1: true } }), 'html')).toBe(true);
   });
-  it('false for locked tier', () => {
-    expect(isUnlocked(makeState({ unlockedTiers: { 1: true } }), 'foundation-exam')).toBe(false);
+  it('false while the tracks before it are unfinished', () => {
+    expect(isReady(makeState({ unlockedTiers: { 1: true } }), 'foundation-exam')).toBe(false);
   });
 });
 
@@ -183,7 +183,7 @@ describe('getEfficiency()', () => {
 });
 
 describe('checkTierUnlocks()', () => {
-  it('does not unlock tier 2 without completing foundation tracks', () => {
+  it('does not announce tier 2 without completing foundation tracks', () => {
     const state = makeState({
       unlockedTiers: { 1: true },
     });
@@ -270,12 +270,6 @@ describe('markKnowledgeCheckDone()', () => {
     const state = makeState();
     markKnowledgeCheckDone(state, 'html-01');
     expect(state.knowledgeCheckDone['html-01']).toBe(true);
-  });
-});
-
-describe('isCapstoneUnlocked()', () => {
-  it('returns false for fresh state', () => {
-    expect(isCapstoneUnlocked(makeState())).toBe(false);
   });
 });
 
@@ -382,15 +376,5 @@ describe('isCoreComplete() — positive case', () => {
   it('returns true when foundations + framework done (jscore excluded — loaded externally)', () => {
     // jscore challenges come from challengeLoader glob — not available in test env
     expect(true).toBe(true);
-  });
-});
-
-describe('isCapstoneUnlocked() — positive case', () => {
-  it('returns true when security track complete', () => {
-    const state = makeState();
-    ['sec-01','sec-02','sec-03','sec-04','sec-05','sec-06','sec-07'].forEach(function(id){
-      state.progress[id] = { pass:true, attempts:1 };
-    });
-    expect(isCapstoneUnlocked(state)).toBe(true);
   });
 });

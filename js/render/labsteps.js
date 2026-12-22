@@ -5,7 +5,10 @@
  * into small steps: an intro card, then one lab at a time, with a row of step pills on
  * top and a big "Next" button at the bottom. The "What you will learn" table becomes a
  * grid of tiles that jump straight to a lab.
+ *
+ * A step gets its ✓ only when the lab is done (see js/engine/labs.js), never for being opened.
  */
+import { chapterKey, makeLab } from '../engine/labs.js';
 
 const lastStep = new Map(); // chapter slug -> step index, so returning to a chapter resumes
 
@@ -77,11 +80,87 @@ export function foldDeeper(contentDiv) {
   });
 }
 
-/** Splits contentDiv into steps. Does nothing for chapters with fewer than two labs. */
-export function buildLabStepper(contentDiv, chapter) {
+/**
+ * The labs of a chapter, read from its content before the stepper moves things around.
+ * `find(title)` returns the exercise a challenge link points to. Exercises inside a
+ * "Go deeper" box are extra practice, so the lab does not wait for them.
+ */
+export function chapterLabs(root, chapter, find) {
+  const kids = Array.prototype.slice.call(root.children);
+  const isHead = function (n) { return n.classList.contains('section-heading'); };
+  if (kids.filter(isHead).length < 2) {
+    const all = { key: 'all', title: chapter.title, links: [] };
+    collect(kids, [all], function () { return false; });
+    return [toLab(all)];
+  }
+  const labs = [];
+  collect(kids, labs, isHead);
+  return labs.map(toLab);
+
+  function collect(nodes, list, startsLab) {
+    let deeper = false;
+    nodes.forEach(function (n) {
+      if (startsLab(n)) {
+        const l = labLabel(n.textContent);
+        let key = /^\d/.test(l.pill) ? l.pill : slug(n.textContent);
+        while (list.some(function (x) { return x.key === key; })) key += '-2';
+        list.push({ key: key, title: l.title, links: [] });
+        deeper = false;
+      } else if (n.tagName === 'HR' || n.classList.contains('chapter-header-card')) deeper = false;
+      else if (n.classList.contains('deep-heading')) deeper = true;
+      if (deeper || !list.length) return;
+      const links = Array.prototype.slice.call(n.querySelectorAll('.challenge-link:not(.animlab-link)'));
+      if (n.matches('.challenge-link:not(.animlab-link)')) links.push(n);
+      links.forEach(function (a) {
+        const c = find(a.getAttribute('data-title') || '');
+        const got = list[list.length - 1].links;
+        if (c && got.indexOf(c) === -1) got.push(c);
+      });
+    });
+  }
+  function toLab(l) { return makeLab(chapter, l.key, l.title, l.links); }
+}
+
+function slug(text) {
+  return text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'lab';
+}
+
+/** What is left to do in a lab, or that it is done. `onMark(done)` handles the button of labs without exercises. */
+function labStatusBox(box, lab, st, onMark) {
+  const n = st.total;
+  box.className = 'lab-status' + (st.done ? ' done' : '');
+  box.innerHTML = '<span class="ls-text">' + (st.done
+    ? '✓ <b>Lab done</b>' + (n ? ' · ' + (n === 1 ? 'exercise solved' : 'all ' + n + ' exercises solved') : '')
+    : n ? '<b>' + st.solved + ' of ' + n + (n === 1 ? ' exercise' : ' exercises') + ' solved.</b> ' + (lab.optional ? 'This lab is optional.' : 'Solve ' + (n === 1 ? 'it' : 'all ' + n) + ' to finish this lab.')
+      : 'Read it and tried the code?') + '</span>';
+  if (!st.manual) return;
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = st.done ? 'lab-undo' : 'lab-mark';
+  b.textContent = st.done ? 'Undo' : '✓ Mark lab as done';
+  b.onclick = function () { onMark(!st.done); };
+  box.appendChild(b);
+}
+
+/**
+ * Splits contentDiv into steps, one per lab in `labs` (from chapterLabs). A chapter with fewer
+ * than two labs stays one page and only gets the status box.
+ * `progress`: { start: labId to open, status(lab), mark(lab, done), open(labId) }
+ */
+export function buildLabStepper(contentDiv, chapter, labs, progress) {
   const kids = Array.prototype.slice.call(contentDiv.children);
   const heads = kids.filter(function (n) { return n.classList && n.classList.contains('section-heading'); });
-  if (heads.length < 2) return;
+  if (!labs.length) return;
+  if (heads.length < 2) {
+    const box = document.createElement('div');
+    const draw = function () {
+      labStatusBox(box, labs[0], progress.status(labs[0]), function (done) { progress.mark(labs[0], done); draw(); });
+    };
+    draw();
+    contentDiv.appendChild(box);
+    progress.open(labs[0].id);
+    return;
+  }
 
   const steps = [{ label: { pill: '👋 Start', title: 'Start here' }, nodes: [] }];
   kids.forEach(function (n) {
@@ -90,18 +169,24 @@ export function buildLabStepper(contentDiv, chapter) {
     steps[steps.length - 1].nodes.push(n);
   });
   if (!steps[0].nodes.length) steps.shift();
+  // Every step but "Start" is a lab.
+  const offset = steps.length - labs.length;
+  const labAt = function (i) { return labs[i - offset] || null; };
 
   const key = chapter && (chapter.slug || chapter.title) || '';
-  let cur = Math.min(lastStep.get(key) || 0, steps.length - 1);
-  const seen = new Set([cur]);
+  const startAt = labs.findIndex(function (l) { return l.id === progress.start; });
+  let cur = startAt !== -1 ? startAt + offset : Math.min(lastStep.get(key) || 0, steps.length - 1);
 
   const nav = document.createElement('nav');
   nav.className = 'lab-steps';
   nav.setAttribute('aria-label', 'Steps in this chapter');
+  const boxes = [];
+  const end = document.createElement('div');
   const panels = steps.map(function (st, i) {
     const panel = document.createElement('section');
     panel.className = 'lab-panel' + (i === 0 && steps[0].label.pill === '👋 Start' ? ' lab-intro' : '');
     st.nodes.forEach(function (n) { panel.appendChild(n); });
+    boxes.push(labAt(i) ? panel.appendChild(document.createElement('div')) : null);
     const foot = document.createElement('div');
     foot.className = 'lab-foot';
     if (i > 0) {
@@ -121,10 +206,7 @@ export function buildLabStepper(contentDiv, chapter) {
       next.onclick = function () { show(i + 1, true); };
       foot.appendChild(next);
     } else {
-      const done = document.createElement('div');
-      done.className = 'lab-done';
-      done.textContent = '🎉 You reached the end of this chapter.';
-      foot.appendChild(done);
+      foot.appendChild(end);
     }
     panel.appendChild(foot);
     return panel;
@@ -134,8 +216,6 @@ export function buildLabStepper(contentDiv, chapter) {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'lab-pill';
-    b.textContent = st.label.pill;
-    b.title = st.label.title;
     b.onclick = function () { show(i, true); };
     nav.appendChild(b);
     return b;
@@ -143,14 +223,38 @@ export function buildLabStepper(contentDiv, chapter) {
   const count = document.createElement('div');
   count.className = 'lab-count';
 
+  /** Redraws everything that depends on which labs are done. */
+  function drawProgress() {
+    const left = [];
+    steps.forEach(function (st, i) {
+      const lab = labAt(i);
+      const s = lab && progress.status(lab);
+      const done = !!(s && s.done);
+      if (lab && !done && !lab.optional) left.push(i);
+      pills[i].classList.toggle('done', done);
+      pills[i].textContent = (done ? '✓ ' : '') + st.label.pill;
+      pills[i].title = st.label.title + (done ? ' (done)' : '');
+      if (lab) labStatusBox(boxes[i], lab, s, function (d) { progress.mark(lab, d); drawProgress(); });
+    });
+    end.className = 'lab-done' + (left.length ? ' open' : '');
+    end.textContent = left.length ? 'Still open in this chapter: ' : '🎉 Chapter complete. Every lab is done.';
+    left.forEach(function (i) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = steps[i].label.pill;
+      b.title = steps[i].label.title;
+      b.onclick = function () { show(i, true); };
+      end.appendChild(b);
+    });
+  }
+
   function show(i, scroll) {
     cur = i;
-    seen.add(i);
     lastStep.set(key, i);
+    progress.open(labAt(i) ? labAt(i).id : chapterKey(chapter) + '/start');
     panels.forEach(function (p, k) { p.hidden = k !== i; });
     pills.forEach(function (b, k) {
       b.classList.toggle('active', k === i);
-      b.classList.toggle('seen', seen.has(k) && k !== i);
       b.setAttribute('aria-current', k === i ? 'step' : 'false');
     });
     count.innerHTML = '<b>Step ' + (i + 1) + ' of ' + steps.length + '</b> · ' + esc(steps[i].label.title);
@@ -183,5 +287,6 @@ export function buildLabStepper(contentDiv, chapter) {
   contentDiv.appendChild(nav);
   contentDiv.appendChild(count);
   panels.forEach(function (p) { contentDiv.appendChild(p); });
+  drawProgress();
   show(cur, false);
 }

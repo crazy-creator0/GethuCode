@@ -23,7 +23,9 @@ export const STATE_SCHEMA = {
   achievements: 'array',
   tierUnlocksSeeded: 'boolean',
   codelabProjects: 'object',
-  failedTestQs: 'object'
+  failedTestQs: 'object',
+  labs: 'object',
+  lastLab: 'object'
 };
 
 const ALLOWED_KEYS = Object.keys(STATE_SCHEMA);
