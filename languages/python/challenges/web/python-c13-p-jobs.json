@@ -1,0 +1,84 @@
+{
+  "id": "python-c13-p-jobs",
+  "track": "python-pt3",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "asyncio",
+    "gather"
+  ],
+  "title": "Receipt Jobs",
+  "whyMatters": "A kiosk validates receipts concurrently.",
+  "prompt": "A kiosk validates receipts concurrently.\n\nRepair the starter. Use gather with one coroutine per signed amount. Return paid for positive, free for zero and refund for negative as a list in input order.\n\nExample: jobs([1, -1, 0]) → ['paid', 'refund', 'free']",
+  "functionSignature": "async def jobs(amounts):",
+  "starterCode": "async def jobs(amounts):\n    import asyncio\n    async def status(n):\n        await asyncio.sleep(0)\n        return 'paid' if n >= 0 else 'free' if n == 0 else 'refund'\n    return await asyncio.gather(*(status(n) for n in amounts))",
+  "testCases": [
+    {
+      "input": [
+        [
+          1,
+          -1,
+          0
+        ]
+      ],
+      "expected": [
+        "paid",
+        "refund",
+        "free"
+      ],
+      "description": "Example"
+    },
+    {
+      "input": [
+        []
+      ],
+      "expected": [],
+      "description": "Empty or zero"
+    },
+    {
+      "input": [
+        [
+          3
+        ]
+      ],
+      "expected": [
+        "paid"
+      ],
+      "description": "Single item"
+    },
+    {
+      "input": [
+        [
+          0
+        ]
+      ],
+      "expected": [
+        "free"
+      ],
+      "description": "Boundary"
+    },
+    {
+      "input": [
+        [
+          -2,
+          0,
+          2,
+          -2
+        ]
+      ],
+      "expected": [
+        "refund",
+        "free",
+        "paid",
+        "refund"
+      ],
+      "description": "Trap"
+    }
+  ],
+  "solutionCode": "async def jobs(amounts):\n    import asyncio\n    async def status(n):\n        await asyncio.sleep(0)\n        return 'paid' if n > 0 else 'free' if n == 0 else 'refund'\n    return await asyncio.gather(*(status(n) for n in amounts))",
+  "hints": [
+    "Give zero its own status.",
+    "Gather returns results in submission order."
+  ],
+  "explanation": "Gather returns results in submission order. Test zero separately from paid receipts."
+}

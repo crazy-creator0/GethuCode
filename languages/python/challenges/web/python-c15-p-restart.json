@@ -1,0 +1,78 @@
+{
+  "id": "python-c15-p-restart",
+  "track": "python-pt3",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "monitoring",
+    "sliding window"
+  ],
+  "title": "Restart Budget",
+  "whyMatters": "A supervisor flags three restarts within a time window.",
+  "prompt": "A supervisor flags three restarts within a time window.\n\nGiven ascending seconds, return the earliest timestamp with at least three events in the inclusive last window seconds, or None. Count simultaneous events separately.\n\nExample: restart([1, 2, 4, 9], 4) → 4",
+  "functionSignature": "def restart(times, window):",
+  "starterCode": "def restart(times, window):\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          1,
+          2,
+          4,
+          9
+        ],
+        4
+      ],
+      "expected": 4,
+      "description": "Example"
+    },
+    {
+      "input": [
+        [],
+        2
+      ],
+      "expected": null,
+      "description": "Empty or zero"
+    },
+    {
+      "input": [
+        [
+          1
+        ],
+        0
+      ],
+      "expected": null,
+      "description": "Single item"
+    },
+    {
+      "input": [
+        [
+          1,
+          3,
+          6
+        ],
+        5
+      ],
+      "expected": 6,
+      "description": "Boundary"
+    },
+    {
+      "input": [
+        [
+          2,
+          2,
+          2
+        ],
+        0
+      ],
+      "expected": 2,
+      "description": "Trap"
+    }
+  ],
+  "solutionCode": "def restart(times, window):\n    for i in range(2,len(times)):\n        if times[i]-times[i-2] <= window:\n            return times[i]\n    return None",
+  "hints": [
+    "Check the third most recent event.",
+    "Three consecutive times suffice for the earliest match."
+  ],
+  "explanation": "Three consecutive times suffice for the earliest match. Equality includes the left boundary."
+}

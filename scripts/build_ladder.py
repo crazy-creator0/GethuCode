@@ -1,50 +1,25 @@
 """Practice specifications. Run via scripts/run_in_pyodide.mjs."""
-import json
 import sys
-from exercise_builder import main, norm
+from exercise_builder import main, add_problem
 
 SPECS = []
 
 
-def problem(title, signature, skills, story, rule, body, cases, direction, detail,
-            *, fix=None, extend=None, level=None):
-    """Cases are in example, empty, singleton, boundary, regression order."""
-    name = signature.split('(')[0]
-    sig = 'def ' + signature + ':'
-
-    def function(source):
-        return sig + '\n' + '\n'.join('    ' + line for line in source.splitlines())
-
-    sol = function(body)
-    mode = ''
-    starter = 'pass'
-    if fix:
-        old, new = fix
-        assert old in body
-        starter = body.replace(old, new)
-        mode = 'Repair the starter. '
-    if extend:
-        starter, before = extend
-        mode = f'The starter {before}. Extend it. '
-    ns = {}
-    exec(sol, ns)
-    tests = [(list(x) if isinstance(x, tuple) else [x], label)
-             for x, label in zip(cases, ['Example', 'Empty or zero', 'Single item', 'Boundary', 'Trap', 'Large input'])]
-    assert len(tests) == len(cases) >= 5
-    args = json.loads(json.dumps(tests[0][0]))
-    call = name + '(' + ', '.join(map(repr, args)) + ')'
-    example = norm(ns[name](*args))
-    prompt = f'{story}\n\n{mode}{rule}\n\nExample: {call!s} → {example!r}'
-    SPECS.append(dict(id=f'python-c{chapter}-p-' + name.replace('_', '-'),
-                      title=title, difficulty=level or levels[len(SPECS) % len(levels)],
-                      concepts=skills.split(', '), why=story, prompt=prompt, sig=sig,
-                      starter=function(starter), sol=sol, tests=tests,
-                      hints=[direction, detail.split('. ')[0] + '.'], expl=detail))
+def problem(*args, **kwargs):
+    add_problem(SPECS, chapter, levels, *args, **kwargs)
 
 
-def publish(track, folder='ladder'):
-    main(sys.argv[1], SPECS, track, folder)
+batches = []
+
+
+def publish(track):
+    batches.append((track, SPECS.copy()))
     SPECS.clear()
+
+
+async def build():
+    for track, specs in batches:
+        await main(sys.argv[1], specs, track, 'ladder')
 
 
 levels = ['easy'] * 4 + ['medium'] * 4 + ['hard'] * 2

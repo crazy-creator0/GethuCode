@@ -1,0 +1,92 @@
+{
+  "id": "python-c13-p-previews",
+  "track": "python-pt3",
+  "type": "code",
+  "difficulty": "hard",
+  "concepts": [
+    "asyncio",
+    "cancellation"
+  ],
+  "title": "Cancelled Previews",
+  "whyMatters": "A user closes selected image previews before loading begins.",
+  "prompt": "A user closes selected image previews before loading begins.\n\nSchedule one task per name, cancel the specified zero-based positions before yielding and return remaining names in order. Ignore invalid and repeated positions.\n\nExample: previews(['a', 'b', 'c'], [1]) → ['a', 'c']",
+  "functionSignature": "async def previews(names, cancelled):",
+  "starterCode": "async def previews(names, cancelled):\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          "a",
+          "b",
+          "c"
+        ],
+        [
+          1
+        ]
+      ],
+      "expected": [
+        "a",
+        "c"
+      ],
+      "description": "Example"
+    },
+    {
+      "input": [
+        [],
+        []
+      ],
+      "expected": [],
+      "description": "Empty or zero"
+    },
+    {
+      "input": [
+        [
+          "a"
+        ],
+        []
+      ],
+      "expected": [
+        "a"
+      ],
+      "description": "Single item"
+    },
+    {
+      "input": [
+        [
+          "b"
+        ],
+        [
+          0
+        ]
+      ],
+      "expected": [],
+      "description": "Boundary"
+    },
+    {
+      "input": [
+        [
+          "a",
+          "a",
+          "z"
+        ],
+        [
+          0,
+          0,
+          -1,
+          9
+        ]
+      ],
+      "expected": [
+        "a",
+        "z"
+      ],
+      "description": "Trap"
+    }
+  ],
+  "solutionCode": "async def previews(names, cancelled):\n    import asyncio\n    async def load(name):\n        await asyncio.sleep(0)\n        return name\n    tasks = [asyncio.create_task(load(n)) for n in names]\n    for i in set(cancelled):\n        if 0 <= i < len(tasks):\n            tasks[i].cancel()\n    results = await asyncio.gather(*tasks,return_exceptions=True)\n    return [v for v in results if not isinstance(v,asyncio.CancelledError)]",
+  "hints": [
+    "Cancel by position rather than name.",
+    "Create all tasks before yielding."
+  ],
+  "explanation": "Create all tasks before yielding. Gather cancelled results too and filter by the cancellation type."
+}

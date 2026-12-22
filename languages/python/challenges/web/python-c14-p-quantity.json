@@ -1,0 +1,58 @@
+{
+  "id": "python-c14-p-quantity",
+  "track": "python-pt3",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "validation",
+    "types"
+  ],
+  "title": "Strict Quantity",
+  "whyMatters": "An order endpoint accepts whole quantities only.",
+  "prompt": "An order endpoint accepts whole quantities only.\n\nRepair the starter. Return True only for actual integers from 1 through 50, excluding booleans and text.\n\nExample: quantity(12) → True",
+  "functionSignature": "def quantity(value):",
+  "starterCode": "def quantity(value):\n    return isinstance(value, int) and 1 <= value <= 50",
+  "testCases": [
+    {
+      "input": [
+        12
+      ],
+      "expected": true,
+      "description": "Example"
+    },
+    {
+      "input": [
+        null
+      ],
+      "expected": false,
+      "description": "Empty or zero"
+    },
+    {
+      "input": [
+        1
+      ],
+      "expected": true,
+      "description": "Single item"
+    },
+    {
+      "input": [
+        50
+      ],
+      "expected": true,
+      "description": "Boundary"
+    },
+    {
+      "input": [
+        true
+      ],
+      "expected": false,
+      "description": "Trap"
+    }
+  ],
+  "solutionCode": "def quantity(value):\n    return type(value) is int and 1 <= value <= 50",
+  "hints": [
+    "Boolean values can look like integers.",
+    "Check the exact type before the numeric range."
+  ],
+  "explanation": "Check the exact type before the numeric range. This also prevents coercing text."
+}

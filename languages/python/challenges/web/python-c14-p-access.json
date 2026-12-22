@@ -1,0 +1,128 @@
+{
+  "id": "python-c14-p-access",
+  "track": "python-pt3",
+  "type": "code",
+  "difficulty": "hard",
+  "concepts": [
+    "authorization",
+    "precedence"
+  ],
+  "title": "Team File Access",
+  "whyMatters": "A school drive protects archived and private documents.",
+  "prompt": "A school drive protects archived and private documents.\n\nActor is [name, team, role] or None. Files are [id, owner, team, archived]. Guests see nothing. Owners see their own files including archives. Editors also see unarchived files on their own team. Return visible IDs in order.\n\nExample: access(['a', 'red', 'editor'], [[1, 'b', 'red', False], [2, 'a', 'blue', True]]) → [1, 2]",
+  "functionSignature": "def access(actor, files):",
+  "starterCode": "def access(actor, files):\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          "a",
+          "red",
+          "editor"
+        ],
+        [
+          [
+            1,
+            "b",
+            "red",
+            false
+          ],
+          [
+            2,
+            "a",
+            "blue",
+            true
+          ]
+        ]
+      ],
+      "expected": [
+        1,
+        2
+      ],
+      "description": "Example"
+    },
+    {
+      "input": [
+        null,
+        []
+      ],
+      "expected": [],
+      "description": "Empty or zero"
+    },
+    {
+      "input": [
+        [
+          "a",
+          "t",
+          "reader"
+        ],
+        [
+          [
+            1,
+            "a",
+            "t",
+            false
+          ]
+        ]
+      ],
+      "expected": [
+        1
+      ],
+      "description": "Single item"
+    },
+    {
+      "input": [
+        null,
+        [
+          [
+            1,
+            "a",
+            "t",
+            false
+          ]
+        ]
+      ],
+      "expected": [],
+      "description": "Boundary"
+    },
+    {
+      "input": [
+        [
+          "x",
+          "t",
+          "editor"
+        ],
+        [
+          [
+            1,
+            "b",
+            "t",
+            true
+          ],
+          [
+            2,
+            "c",
+            "u",
+            false
+          ],
+          [
+            3,
+            "x",
+            "u",
+            true
+          ]
+        ]
+      ],
+      "expected": [
+        3
+      ],
+      "description": "Trap"
+    }
+  ],
+  "solutionCode": "def access(actor, files):\n    if actor is None:\n        return []\n    name,team,role = actor\n    return [fid for fid,owner,group,archived in files if owner == name or (role == 'editor' and team == group and not archived)]",
+  "hints": [
+    "Separate ownership from editorial rights.",
+    "Return early for guests."
+  ],
+  "explanation": "Return early for guests. Apply team and archive restrictions together only to the editor path."
+}

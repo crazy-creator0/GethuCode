@@ -1,0 +1,77 @@
+{
+  "id": "python-c14-p-field-errors",
+  "track": "python-pt3",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "schema validation",
+    "error reporting"
+  ],
+  "title": "Field Errors",
+  "whyMatters": "A form reports all invalid fields together.",
+  "prompt": "A form reports all invalid fields together.\n\nReturn invalid field names in this order. name must be nonblank text and age must be an integer from 5 to 18 excluding booleans. Missing fields fail.\n\nExample: field_errors({'name': 'Jo', 'age': 11}) → []",
+  "functionSignature": "def field_errors(data):",
+  "starterCode": "def field_errors(data):\n    pass",
+  "testCases": [
+    {
+      "input": [
+        {
+          "name": "Jo",
+          "age": 11
+        }
+      ],
+      "expected": [],
+      "description": "Example"
+    },
+    {
+      "input": [
+        {}
+      ],
+      "expected": [
+        "name",
+        "age"
+      ],
+      "description": "Empty or zero"
+    },
+    {
+      "input": [
+        {
+          "name": "M"
+        }
+      ],
+      "expected": [
+        "age"
+      ],
+      "description": "Single item"
+    },
+    {
+      "input": [
+        {
+          "name": "A",
+          "age": 18
+        }
+      ],
+      "expected": [],
+      "description": "Boundary"
+    },
+    {
+      "input": [
+        {
+          "age": "10",
+          "name": "   "
+        }
+      ],
+      "expected": [
+        "name",
+        "age"
+      ],
+      "description": "Trap"
+    }
+  ],
+  "solutionCode": "def field_errors(data):\n    errors = []\n    name = data.get('name')\n    age = data.get('age')\n    if not isinstance(name,str) or not name.strip():\n        errors.append('name')\n    if type(age) is not int or not 5 <= age <= 18:\n        errors.append('age')\n    return errors",
+  "hints": [
+    "Validate fields independently.",
+    "Check type before using string or comparison operations."
+  ],
+  "explanation": "Check type before using string or comparison operations. Append errors in schema order."
+}
