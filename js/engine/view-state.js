@@ -8,5 +8,6 @@ export const VIEW = {
   showingCapstoneResult: false,
   showingPicker: false,
   labOf: null, // exercise id: open the lesson at the lab that holds it; consumed by renderLesson
+  labLink: null, // 'chapter/lab' from a #lab/ link in another lesson; consumed by renderLesson
   chapterIdx: null // set by sidebar chapter click; consumed by renderLesson
 };

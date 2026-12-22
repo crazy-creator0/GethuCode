@@ -9,7 +9,7 @@ export async function verifyPythonLessons(page) {
       const { trackChallenges } = await import('/js/engine/core.js');
       const template = document.createElement('template');
       const chapters = parseChapters(md, id);
-      const counts = { 'python-foundation': 6, 'python-core': 8, 'python-web': 14, 'python-extras': 6, 'python-summarizer': 1 };
+      const counts = { 'python-foundation': 6, 'python-core': 8, 'python-web': 14, 'python-extras': 6, 'python-shop': 10, 'python-summarizer': 1 };
       if (counts[id] && chapters.length !== counts[id]) throw Error(`${id} chapter count ${chapters.length}`);
       template.innerHTML = chapters.map(c => c.html).join('\n');
       const links = [...template.content.querySelectorAll('.challenge-link')].map(a => a.dataset.title);

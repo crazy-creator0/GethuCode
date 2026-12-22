@@ -64,14 +64,14 @@ export function renderRoadmap() {
         const s = states[i];
         const badge = s.state === 'done' ? '✓ Done' : s.state === 'now' ? '📍 You are here' : s.state === 'soon' ? '🚧 Being built' : 'Up next';
         const items = st.items.map(function (it, k) {
-          const is = itemStats(it), labs = labCounts(STATE, it.lesson, it.chapters);
+          const is = itemStats(it), labs = !it.days && labCounts(STATE, it.lesson, it.chapters);
           return '<li class="rm-item' + (it.optional ? ' opt' : '') + '">' +
             '<div class="rm-item-top"><span class="rm-item-name">' + escHtml(it.name) + '</span>' +
             (labs ? '<span class="rm-item-count">' + labs.done + ' / ' + labs.total + ' labs</span>' : '') +
-            (is.total ? '<span class="rm-item-count">' + is.passed + ' / ' + is.total + ' exercises</span>' : '') + '</div>' +
+            (is.total ? '<span class="rm-item-count">' + is.passed + ' / ' + is.total + (it.days ? ' days' : ' exercises') + '</span>' : '') + '</div>' +
             (is.total ? '<div class="rm-bar"><span style="width:' + pct(is) + '%"></span></div>' : '') +
-            '<div class="rm-item-btns"><button type="button" class="rm-btn" data-open="' + i + ':' + k + '">📖 Learn</button>' +
-            (is.total ? '<button type="button" class="rm-btn ghost" data-practice="' + i + ':' + k + '">⚡ Practice</button>' : '') + '</div></li>';
+            '<div class="rm-item-btns"><button type="button" class="rm-btn" data-open="' + i + ':' + k + '">' + (it.days ? '🛠️ Build' : '📖 Learn') + '</button>' +
+            (is.total && !it.days ? '<button type="button" class="rm-btn ghost" data-practice="' + i + ':' + k + '">⚡ Practice</button>' : '') + '</div></li>';
         }).join('');
         const firstOpen = st.items.findIndex(it => !it.optional && (function (x) { return x.total === 0 || x.passed < x.total; })(itemStats(it)));
         return '<li class="rm-stage ' + s.state + (st.dsa ? ' dsa' : '') + '">' +

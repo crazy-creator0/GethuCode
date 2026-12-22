@@ -3647,13 +3647,14 @@ function parseInline(text) {
       let e3 = text.indexOf('`', i + 1);
       if (e3 !== -1) { r += '<code class="inline-code">' + escHtml(text.slice(i + 1, e3)) + '</code>'; i = e3 + 1; continue; }
     }
-    // Link: [text](url)
+    // Link: [text](url), or [text](#lab/lesson/chapter/lab) to another lesson (see bindLabLinks)
     if (text[i] === '[') {
       let cb = text.indexOf(']', i + 1);
       if (cb !== -1 && text[cb + 1] === '(') {
         let cp = text.indexOf(')', cb + 2);
         if (cp !== -1) {
-          r += '<a href="' + escHtml(text.slice(cb + 2, cp)) + '" target="_blank" rel="noopener">' +
+          const url = text.slice(cb + 2, cp);
+          r += '<a href="' + escHtml(url) + '"' + (url.startsWith('#') ? '' : ' target="_blank" rel="noopener"') + '>' +
             parseInline(text.slice(i + 1, cb)) + '</a>';
           i = cp + 1; continue;
         }
@@ -3663,6 +3664,23 @@ function parseInline(text) {
     i++;
   }
   return r;
+}
+
+/** What a lesson calls its parts: 'Chapter', or 'Day' for the 10-day project. */
+function unitOf(lessonId) {
+  return LESSONS.find(l => l.id === lessonId)?.unit || 'Chapter';
+}
+
+/** Links such as #lab/python-core/10/10.3 open that lab. Without the last part they open the chapter. */
+function bindLabLinks(root) {
+  root.querySelectorAll('a[href^="#lab/"]').forEach(function (a) {
+    a.onclick = function (e) {
+      e.preventDefault();
+      const [, lesson, chapter, lab] = a.getAttribute('href').split('/');
+      Object.assign(VIEW, { lessonId: lesson, chapterIdx: null, trackId: null, challengeId: null, labLink: chapter + '/' + (lab || '') });
+      renderApp();
+    };
+  });
 }
 
 // ==================== CHAPTER SPLITTER ====================
@@ -3899,13 +3917,13 @@ function parseMarkdownBlock(md, lessonId, chapterNum) {
         // H2 = chapter heading — shown as styled chapter header card
         out.push(
           '<div class="chapter-header-card">' +
-          '<span class="chapter-number">Chapter ' + chapterNum + '</span>' +
+          '<span class="chapter-number">' + unitOf(lessonId) + ' ' + chapterNum + '</span>' +
           '<h2 class="chapter-title">' + parseInline(text) + '</h2>' +
           '</div>'
         );
       } else if (lvl === 4) {
         // H4 = a sub-heading inside a lab; "Go deeper ..." starts the folded deep-dive box
-        out.push('<h4 class="' + (/^\W*Go deeper/i.test(text) ? 'deep-heading' : 'sub-heading') + '">' + parseInline(text) + '</h4>');
+        out.push('<h4 class="' + (/^\W*(Go deeper|Hint)\b/i.test(text) ? 'deep-heading' : 'sub-heading') + '">' + parseInline(text) + '</h4>');
       } else {
         // H3 = section sub-heading within chapter
         out.push('<h3 class="section-heading">' + parseInline(text) + '</h3>');
@@ -4111,7 +4129,7 @@ function renderChapterPage(chapter, chapters, lesson, nextLesson, goToChapter, l
   let infoBar = document.createElement('div');
   infoBar.className = 'cpb-info';
   infoBar.innerHTML =
-    '<span class="cpb-label">Chapter ' + chapter.num + ' of ' + chapters.length + '</span>' +
+    '<span class="cpb-label">' + unitOf(lesson.id) + ' ' + chapter.num + ' of ' + chapters.length + '</span>' +
     '<span class="cpb-pct"></span>';
   // Python lessons: the demo is a real program from the chapter, played step by step.
   // Chapters without one get no button (the old decorative animations taught nothing).
@@ -4222,6 +4240,7 @@ function renderChapterPage(chapter, chapters, lesson, nextLesson, goToChapter, l
   });
   // Every lesson: one lab at a time instead of one long page.
   mountPlaygrounds(contentDiv);
+  bindLabLinks(contentDiv);
   foldDeeper(contentDiv);
   buildLabStepper(contentDiv, chapter, labs, progress);
   wrap.appendChild(contentDiv);
@@ -4306,9 +4325,7 @@ function renderChapterPage(chapter, chapters, lesson, nextLesson, goToChapter, l
   if (chapter.index > 0) {
     let prevBtn = document.createElement('button');
     prevBtn.className = 'btn outline chapter-nav-btn';
-    prevBtn.innerHTML = '← Chapter ' + chapter.num; // "← Chapter 2" means "go back to ch 2"
-    // Wait — should say "← Chapter N-1". Fix:
-    prevBtn.innerHTML = '← Chapter ' + (chapter.num - 1);
+    prevBtn.innerHTML = '← ' + unitOf(lesson.id) + ' ' + (chapter.num - 1);
     prevBtn.onclick = function () { goToChapter(chapter.index - 1); }; // go back one
     navRow.appendChild(prevBtn);
   }
@@ -4319,7 +4336,7 @@ function renderChapterPage(chapter, chapters, lesson, nextLesson, goToChapter, l
     // "Next Chapter →" button navigates forward in the chapter list
     let nextChBtn = document.createElement('button');
     nextChBtn.className = 'btn primary chapter-nav-btn';
-    nextChBtn.innerHTML = 'Next Chapter → ';
+    nextChBtn.innerHTML = 'Next ' + unitOf(lesson.id) + ' → ';
     nextChBtn.onclick = function () { goToChapter(chapter.index + 1); }; // advance one chapter
     navRow.appendChild(nextChBtn);
   } else {
@@ -4581,6 +4598,13 @@ export function renderLesson(lessonId) {
       if (lab) { resume = lab; READER_STATE.chapterIdx = lab.idx; }
       VIEW.labOf = null;
     }
+    // A link from another lesson: open that lab, or the start of that chapter.
+    if (VIEW.labLink) {
+      const link = VIEW.labLink;
+      const lab = labs.flat().find(l => link.endsWith('/') ? l.id.startsWith(link) : l.id === link);
+      if (lab) { resume = link.endsWith('/') ? null : lab; READER_STATE.chapterIdx = lab.idx; }
+      VIEW.labLink = null;
+    }
 
     // Build the ToC sidebar from the chapter list
     let toc = document.createElement('nav');
@@ -4611,17 +4635,18 @@ export function renderLesson(lessonId) {
       const ring = document.getElementById('lessonProgressRing');
       if (ring) ring.innerHTML = makeProgressRing(all ? all.pct : 0);
       const count = document.getElementById('lessonLabCount');
-      if (count) count.textContent = all ? all.done + ' of ' + all.total + ' labs' : '';
+      if (count) count.textContent = all ? all.done + ' of ' + all.total + (unitOf(lessonId) === 'Day' ? ' days' : ' labs') : '';
       tocList.querySelectorAll('.toc-mark').forEach(function (m, i) { m.innerHTML = chapterMark(chapterCounts(chapters[i])); });
       updateSidebarChapters(chapters, lessonId, chapterCounts);
       const here = chapterCounts(chapters[READER_STATE.chapterIdx]);
       const label = contentArea.querySelector('.cpb-pct');
-      if (label) label.textContent = here ? here.done + ' of ' + here.total + (here.total === 1 ? ' lab' : ' labs') + ' done' : '';
+      if (label) label.textContent = here ? lesson.unit ? (here.done ? 'Done' : 'Not done yet') : here.done + ' of ' + here.total + (here.total === 1 ? ' lab' : ' labs') + ' done' : '';
       const fill = contentArea.querySelector('.cpb-fill');
       if (fill) fill.style.width = (here ? here.pct : 0) + '%';
     }
 
     const progress = {
+      unit: lesson && lesson.unit,
       status: function (lab) { return labStatus(STATE, lessonId, lab); },
       mark: function (lab, done) { markLab(STATE, lessonId, lab.id, done); saveProgress(STATE); drawLessonProgress(); },
       open: function (labId) {

@@ -1,6 +1,7 @@
 /** Roadmap data: goals, their stages, and progress helpers (no DOM, so tests can import it). */
 import { STATE } from '../engine/app-context.js';
 import { trackChallenges, isChallengePassed } from '../engine/core.js';
+import { labCounts } from '../engine/labs.js';
 
 /** Same rule as chapterOf() in render/exercise.js: 3 for python-c3-x, '4B' for python-c4b-x. */
 function chapterOf(c) {
@@ -11,7 +12,8 @@ function chapterOf(c) {
 
 const GOAL_KEY = 'gethucode.goal';
 
-// item: { name, lesson, chapterIdx?, track?, chapters? }  chapters filter exercises with chapterOf().
+// item: { name, lesson, chapterIdx?, track?, chapters?, days? }  chapters filter exercises with chapterOf().
+// `days`: a project without exercises in the app. It counts the days that the learner marked as done.
 // chapterIdx is the 0-based "## " heading of the lesson file (a test checks it matches `chapterMatch`).
 export const GOALS = [
   {
@@ -33,8 +35,10 @@ export const GOALS = [
       { title: 'Web & APIs', hours: 50, why: 'Build and secure backends: async, FastAPI, auth, deployment.',
         skills: ['async', 'FastAPI', 'auth & security', 'Docker', 'Django'],
         items: [{ name: 'Python Web & APIs (Chapters 13–24)', lesson: 'python-web', track: 'python-web' }] },
-      { title: 'Projects and capstone', hours: 40, soon: 'Build a shop in 10 days, on your own PC',
-        why: 'Build something real from a blank page, with no step-by-step help.', skills: ['planning', 'debugging', 'shipping'], items: [] },
+      { title: 'Projects and capstone', hours: 40,
+        why: 'Build something real from a blank page, with no step-by-step help. A checker on your PC tests every day.',
+        skills: ['planning', 'transactions', 'payments', 'debugging', 'shipping'],
+        items: [{ name: 'Build a shop in 10 days, on your own PC', lesson: 'python-shop', days: 10 }] },
       { title: 'Work 2x with AI', hours: 15, soon: 'Judge, fix and improve AI-written code',
         why: 'Use AI as a fast helper while you stay the one who understands and decides.', skills: ['reviewing AI code', 'finding its bugs', 'good prompts'], items: [] }
     ]
@@ -189,6 +193,7 @@ export function setGoal(id) {
 }
 
 export function itemStats(item) {
+  if (item.days) return { passed: (labCounts(STATE, item.lesson) || { done: 0 }).done, total: item.days };
   if (!item.track) return { passed: 0, total: 0 };
   let chs = trackChallenges(item.track);
   if (item.chapters) chs = chs.filter(c => item.chapters.indexOf(String(chapterOf(c))) !== -1);
