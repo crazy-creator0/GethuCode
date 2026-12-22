@@ -12,7 +12,7 @@
   "whyMatters": "Bundling reports into one archive is a daily automation task: email attachments, backups, uploads.",
   "prompt": "Write `pack(files)` where `files` is a dict of file name → text. Write every file into a zip in memory (`io.BytesIO` + `zipfile.ZipFile(..., \"w\")`), then **open the zip again** and return a list of `[name, size_in_bytes]` for each file inside, sorted by name.\n\nUse `.encode(\"utf-8\")` sizes: `\"₹\"` is 3 bytes.\n\nExample: `pack({\"b.txt\": \"hi\", \"a.csv\": \"x,y\"})` → `[[\"a.csv\", 3], [\"b.txt\", 2]]`.",
   "functionSignature": "def pack(files: dict) -> list:",
-  "starterCode": "import io, zipfile\n\ndef pack(files: dict) -> list:\n    return sorted([name, len(text)] for name, text in files.items())",
+  "starterCode": "import io, zipfile\n\ndef pack(files: dict) -> list:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [

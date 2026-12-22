@@ -12,7 +12,7 @@
   "whyMatters": "Pricing rules in every shop and app are comparisons joined with and / or. One wrong bracket gives away money.",
   "prompt": "Write `discount(total, member, code)` that returns the discount percent:\n- **20** when the customer is a `member` **and** `total` is at least 500\n- otherwise **10** when (the customer is a `member` **or** `code` is `\"KAVI10\"`) **and** `total` is at least 100\n- otherwise **0**\n\nExamples: `discount(640, True, \"\")` → 20, `discount(150, False, \"KAVI10\")` → 10, `discount(90, True, \"KAVI10\")` → 0.",
   "functionSignature": "def discount(total: int, member: bool, code: str) -> int:",
-  "starterCode": "def discount(total: int, member: bool, code: str) -> int:\n    if member and total >= 500 or code == \"KAVI10\":\n        return 20\n    if member or code == \"KAVI10\" and total >= 100:\n        return 10\n    return 0",
+  "starterCode": "def discount(total: int, member: bool, code: str) -> int:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [

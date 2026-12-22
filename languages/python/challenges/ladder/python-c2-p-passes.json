@@ -9,9 +9,9 @@
   ],
   "title": "Gate Passes",
   "whyMatters": "Age limits, discounts and tax slabs all depend on getting both ends of a range right.",
-  "prompt": "Museum day passes cover ages six through fifteen.\n\nThe starter code solves a simpler task: it checks only the minimum age. Change it to follow the new rule.\n\nCount ages in that inclusive band.\n\nExample: `passes([4, 9, 17])` → `1`",
+  "prompt": "Museum day passes cover ages six through fifteen.\n\nCount ages in that inclusive band.\n\nExample: `passes([4, 9, 17])` → `1`",
   "functionSignature": "def passes(ages: list) -> int:",
-  "starterCode": "def passes(ages: list) -> int:\n    return sum(1 for age in ages if age >= 6)",
+  "starterCode": "def passes(ages: list) -> int:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [

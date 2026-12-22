@@ -12,7 +12,7 @@
   "whyMatters": "Writing a sort yourself once is how you understand what sorted() is really doing.",
   "prompt": "Write `bubble_sort(items)` that returns a **new** sorted list (smallest first) using bubble sort: walk the list, swap neighbours that are in the wrong order, and repeat. Do not use `sorted()` or `.sort()`, and do not change the original list.",
   "functionSignature": "def bubble_sort(items: list) -> list:",
-  "starterCode": "def bubble_sort(items: list) -> list:\n    result = items[:]\n    # swap neighbours until sorted\n    return result",
+  "starterCode": "def bubble_sort(items: list) -> list:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [

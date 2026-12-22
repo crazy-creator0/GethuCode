@@ -9,9 +9,9 @@
   ],
   "title": "Test Name Filter",
   "whyMatters": "pytest finds your tests by name, so a wrong prefix means a test never runs.",
-  "prompt": "A classroom runner discovers functions by prefix.\n\nThe starter code solves a simpler task: it matches the marker anywhere. Change it to follow the new rule.\n\nReturn names beginning with `test_` in original order, case sensitive.\n\nExample: `test_names(['test_a', 'helper'])` → `['test_a']`",
+  "prompt": "A classroom runner discovers functions by prefix.\n\nReturn names beginning with `test_` in original order, case sensitive.\n\nExample: `test_names(['test_a', 'helper'])` → `['test_a']`",
   "functionSignature": "def test_names(names: list) -> list:",
-  "starterCode": "def test_names(names: list) -> list:\n    return [n for n in names if 'test_' in n]",
+  "starterCode": "def test_names(names: list) -> list:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [

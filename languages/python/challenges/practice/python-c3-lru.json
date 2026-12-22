@@ -12,7 +12,7 @@
   "whyMatters": "\"Recently used\" lists and LRU caches are behind browser history, recent files and every cache layer.",
   "prompt": "Write `recent(orders, k)` that returns the last `k` **different** items ordered from least to most recently ordered. Ordering an item again moves it to the end. Use `collections.OrderedDict`.\n\nExample: `recent([\"tea\", \"vada\", \"bun\", \"tea\", \"coffee\"], 3)` → `[\"bun\", \"tea\", \"coffee\"]`.",
   "functionSignature": "def recent(orders: list, k: int) -> list:",
-  "starterCode": "def recent(orders: list, k: int) -> list:\n    seen = []\n    for item in orders:\n        if item not in seen:\n            seen.append(item)\n    return seen[-k:]",
+  "starterCode": "def recent(orders: list, k: int) -> list:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [

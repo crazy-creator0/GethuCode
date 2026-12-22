@@ -9,9 +9,9 @@
   ],
   "title": "Mock Call Order",
   "whyMatters": "Some steps must happen in order, such as charge first and then ship.",
-  "prompt": "A test checks method names recorded by a fake service.\n\nThe starter code solves a simpler task: it checks only the first requested call. Change it to follow the new rule.\n\nReturn `True` if the names in `wanted` appear in `actual` in the same order. Other calls may come in between. Each recorded call can match only once.\n\nExample: `calls(['a', 'b', 'c'], ['a', 'c'])` → `True`",
+  "prompt": "A test checks method names recorded by a fake service.\n\nReturn `True` if the names in `wanted` appear in `actual` in the same order. Other calls may come in between. Each recorded call can match only once.\n\nExample: `calls(['a', 'b', 'c'], ['a', 'c'])` → `True`",
   "functionSignature": "def calls(actual: list, wanted: list) -> bool:",
-  "starterCode": "def calls(actual: list, wanted: list) -> bool:\n    return not wanted or wanted[0] in actual",
+  "starterCode": "def calls(actual: list, wanted: list) -> bool:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [

@@ -14,3 +14,11 @@ export function isPlayableChallenge(c) {
   if ((c.type === 'code' || c.type === 'css-code' || c.type === 'html-code' || c.type === 'dom-code') && !(c.testCases && c.testCases.length)) return false;
   return true;
 }
+
+const squash = function (code) { return String(code || '').replace(/\s+/g, ' ').trim(); };
+
+/** True when nothing was written yet. "Fix the bug" starters may run as they are: seeing them fail is the first step. */
+export function isUntouchedStarter(challenge, code) {
+  if (/\b(?:bugs?|fix|repair|debug)\b/i.test(challenge.title + ' ' + challenge.prompt)) return false;
+  return squash(code) === squash(challenge.starterCode);
+}

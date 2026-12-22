@@ -11,7 +11,7 @@
   "whyMatters": "\"Keep going until something runs out\" is a while loop. Stock, money, retries and game lives all work like this.",
   "prompt": "Kavi has `stock` cups of tea. Each customer takes `per_customer` cups. Write `serve(stock, per_customer)` that uses a `while` loop to serve customers **while there is enough for one more**, and returns a list of the stock left after each customer.\n\nExample: `serve(10, 3)` returns `[7, 4, 1]`.",
   "functionSignature": "def serve(stock: int, per_customer: int) -> list:",
-  "starterCode": "def serve(stock: int, per_customer: int) -> list:\n    left = []\n    # while there is enough for one more customer...\n    return left",
+  "starterCode": "def serve(stock: int, per_customer: int) -> list:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [

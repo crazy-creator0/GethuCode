@@ -13,7 +13,7 @@
   "whyMatters": "Data pipelines (transform, keep, combine) are the core of reports, ETL jobs and stream processing.",
   "prompt": "Write `pipeline(prices, limit)` that:\n1. adds 5% tax to every price with `map`: `p + p * 5 // 100`\n2. keeps prices **greater than** `limit` with `filter`\n3. adds the kept prices with `functools.reduce` (start from 0)\n\nReturn `[kept_list, total]`.\n\nExample: `pipeline([120, 45, 300, 80], 100)` → `[[126, 315], 441]`.",
   "functionSignature": "def pipeline(prices: list, limit: int) -> list:",
-  "starterCode": "def pipeline(prices: list, limit: int) -> list:\n    taxed = map(lambda p: p + p * 5 // 100, prices)\n    kept = list(filter(lambda p: p > limit, prices))\n    return [kept, sum(taxed)]",
+  "starterCode": "def pipeline(prices: list, limit: int) -> list:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [

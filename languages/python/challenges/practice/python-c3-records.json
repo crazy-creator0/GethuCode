@@ -12,7 +12,7 @@
   "whyMatters": "Rows of data (orders, users, products) almost always arrive as a list of dicts, from APIs, JSON and databases.",
   "prompt": "`orders` is a list of dicts like `{\"customer\": \"Ravi\", \"item\": \"tea\", \"qty\": 2}` and `menu` maps item to price. Write `bill_by_customer(orders, menu)` that returns a dict from customer to how much they spent (`qty * price`, added up).",
   "functionSignature": "def bill_by_customer(orders: list, menu: dict) -> dict:",
-  "starterCode": "def bill_by_customer(orders: list, menu: dict) -> dict:\n    bills = {}\n    for order in orders:\n        pass\n    return bills",
+  "starterCode": "def bill_by_customer(orders: list, menu: dict) -> dict:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [

@@ -12,7 +12,7 @@
   "whyMatters": "Default values are everywhere in real code: most callers want the usual thing, and only some change it.",
   "prompt": "Write `order_total(price, qty=1, parcel=False)` that returns `price * qty`, plus **5** rupees when `parcel` is `True`.\n\nExamples: `order_total(12)` → 12, `order_total(12, 3)` → 36, `order_total(12, 3, True)` → 41.",
   "functionSignature": "def order_total(price: int, qty: int = 1, parcel: bool = False) -> int:",
-  "starterCode": "def order_total(price: int, qty: int = 1, parcel: bool = False) -> int:\n    total = 0\n    # use price, qty and parcel\n    return total",
+  "starterCode": "def order_total(price: int, qty: int = 1, parcel: bool = False) -> int:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [

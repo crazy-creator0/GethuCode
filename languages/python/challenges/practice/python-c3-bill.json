@@ -13,7 +13,7 @@
   "whyMatters": "Looking up prices and reporting unknown items is exactly what a billing counter, a cart or an API does.",
   "prompt": "Write `menu_bill(menu, orders)` where `orders` is a list of item names. Return a dict `{\"total\": ..., \"missing\": [...]}`: the total price of the items that **are** on the menu, and a list of the ordered items that are not (in order, repeats kept).\n\nExample: `menu_bill({\"tea\": 12, \"vada\": 10}, [\"tea\", \"juice\", \"vada\", \"tea\"])` → `{\"total\": 34, \"missing\": [\"juice\"]}`.",
   "functionSignature": "def menu_bill(menu: dict, orders: list) -> dict:",
-  "starterCode": "def menu_bill(menu: dict, orders: list) -> dict:\n    total = 0\n    for item in orders:\n        total = total + menu[item]\n    return {\"total\": total, \"missing\": []}",
+  "starterCode": "def menu_bill(menu: dict, orders: list) -> dict:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [

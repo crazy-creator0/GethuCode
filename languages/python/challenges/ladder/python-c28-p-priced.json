@@ -9,9 +9,9 @@
   ],
   "title": "Price Lookup Join",
   "whyMatters": "A left join keeps every sale even when the price list is incomplete.",
-  "prompt": "A stall looks up a price for every item scanned.\n\nThe starter code solves a simpler task: it omits unknown items. Change it to follow the new rule.\n\nUse pandas to join item names with unique `[item, price]` rows. Return `[item, price]` in scan order, using zero for unknown items.\n\nExample: `priced(['b', 'a'], [['a', 1], ['b', 2]])` → `[['b', 2.0], ['a', 1.0]]`",
+  "prompt": "A stall looks up a price for every item scanned.\n\nUse pandas to join item names with unique `[item, price]` rows. Return `[item, price]` in scan order, using zero for unknown items.\n\nExample: `priced(['b', 'a'], [['a', 1], ['b', 2]])` → `[['b', 2.0], ['a', 1.0]]`",
   "functionSignature": "def priced(items: list, prices: list) -> list:",
-  "starterCode": "def priced(items: list, prices: list) -> list:\n    import pandas as pd\n    return pd.DataFrame(items,columns=['item']).merge(pd.DataFrame(prices,columns=['item','price']),on='item').values.tolist()",
+  "starterCode": "def priced(items: list, prices: list) -> list:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [

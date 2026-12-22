@@ -9,9 +9,9 @@
   ],
   "title": "Compact Events",
   "whyMatters": "Log tools can search JSON lines but not free text.",
-  "prompt": "An operator exports one compact JSON line per request.\n\nThe starter code solves a simpler task: it exports only paths. Change it to follow the new rule.\n\nFor `[path, status]` rows return a list of JSON strings with sorted keys path and status, no separator spaces and literal Unicode characters.\n\nExample: `events([['/tea', 200], ['/cup', 404]])` → `['{\"path\":\"/tea\",\"status\":200}', '{\"path\":\"/cup\",\"status\":404}']`",
+  "prompt": "An operator exports one compact JSON line per request.\n\nFor `[path, status]` rows return a list of JSON strings with sorted keys path and status, no separator spaces and literal Unicode characters.\n\nExample: `events([['/tea', 200], ['/cup', 404]])` → `['{\"path\":\"/tea\",\"status\":200}', '{\"path\":\"/cup\",\"status\":404}']`",
   "functionSignature": "def events(rows: list) -> list:",
-  "starterCode": "def events(rows: list) -> list:\n    return [p for p,s in rows]",
+  "starterCode": "def events(rows: list) -> list:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [

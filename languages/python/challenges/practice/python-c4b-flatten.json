@@ -12,7 +12,7 @@
   "whyMatters": "Nested data (folders, comment threads, JSON) is everywhere, and recursion is the natural way to walk it.",
   "prompt": "Write `flatten(items)` that turns a list with lists inside it (to any depth) into one flat list, keeping the order.\n\n`flatten([1, [2, [3, 4]], 5])` returns `[1, 2, 3, 4, 5]`.",
   "functionSignature": "def flatten(items: list) -> list:",
-  "starterCode": "def flatten(items: list) -> list:\n    flat = []\n    for x in items:\n        pass\n    return flat",
+  "starterCode": "def flatten(items: list) -> list:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [

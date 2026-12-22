@@ -12,7 +12,7 @@
   "whyMatters": "Picking the wrong chart is the most common data-communication mistake. The question decides the chart.",
   "prompt": "Write `choose_chart(question)` that returns the best chart for the kind of question:\n- `\"trend\"` (change over time) → `\"line\"`\n- `\"compare\"` (which group is bigger) → `\"bar\"`\n- `\"spread\"` (how values are distributed) → `\"histogram\"`\n- `\"relationship\"` (do two numbers move together) → `\"scatter\"`\n- `\"share\"` (parts of one whole) → `\"bar\"` (a sorted bar is easier to read than a pie)\n- anything else → `\"table\"`\n\nIgnore letter case and spaces around the word.",
   "functionSignature": "def choose_chart(question: str) -> str:",
-  "starterCode": "def choose_chart(question: str) -> str:\n    charts = {\"trend\": \"line\", \"compare\": \"bar\", \"spread\": \"histogram\", \"relationship\": \"scatter\", \"share\": \"pie\"}\n    return charts[question]",
+  "starterCode": "def choose_chart(question: str) -> str:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [

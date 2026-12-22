@@ -13,7 +13,7 @@
   "whyMatters": "Grouping rows by a key (orders by customer, sales by day, files by type) is one of the most common data jobs.",
   "prompt": "`orders` is a list of `[name, item]` pairs. Write `group_orders(orders)` that returns a dict from each name to the list of items that person ordered, in order.\n\nExample: `group_orders([[\"Ravi\", \"tea\"], [\"Meena\", \"coffee\"], [\"Ravi\", \"vada\"]])` → `{\"Ravi\": [\"tea\", \"vada\"], \"Meena\": [\"coffee\"]}`.",
   "functionSignature": "def group_orders(orders: list) -> dict:",
-  "starterCode": "def group_orders(orders: list) -> dict:\n    groups = {}\n    for name, item in orders:\n        groups[name] = [item]\n    return groups",
+  "starterCode": "def group_orders(orders: list) -> dict:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [

@@ -12,7 +12,7 @@
   "whyMatters": "Changing a slice can secretly change the original data. This bug corrupts real datasets.",
   "prompt": "Write `capped(values, cap)` that returns a dict with `\"capped\"`: the values with anything above `cap` set to `cap`, and `\"original\"`: the original values **unchanged**.\n\nCareful: in NumPy a slice is a *view* of the same data. Make a `.copy()` before you change anything, or the original changes too.",
   "functionSignature": "def capped(values: list, cap: int) -> dict:",
-  "starterCode": "import numpy as np\n\ndef capped(values: list, cap: int) -> dict:\n    arr = np.array(values)\n    view = arr[:]\n    view[view > cap] = cap   # this also changes arr! fix it\n    return {\"capped\": view.tolist(), \"original\": arr.tolist()}",
+  "starterCode": "import numpy as np\n\ndef capped(values: list, cap: int) -> dict:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [

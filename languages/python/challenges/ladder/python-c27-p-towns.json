@@ -9,9 +9,9 @@
   ],
   "title": "Blank Towns",
   "whyMatters": "Forms hold spaces, blanks and nulls, and all of them mean the value is missing.",
-  "prompt": "A registration desk normalizes town names.\n\nThe starter code solves a simpler task: it only fills null values. Change it to follow the new rule.\n\nUse pandas to trim text, replacing null or blank entries with Unknown. Return a list.\n\nExample: `towns([' Chennai ', None])` → `['Chennai', 'Unknown']`",
+  "prompt": "A registration desk normalizes town names.\n\nUse pandas to trim text, replacing null or blank entries with Unknown. Return a list.\n\nExample: `towns([' Chennai ', None])` → `['Chennai', 'Unknown']`",
   "functionSignature": "def towns(values: list) -> list:",
-  "starterCode": "def towns(values: list) -> list:\n    import pandas as pd\n    return pd.Series(values,dtype='string').fillna('Unknown').tolist()",
+  "starterCode": "def towns(values: list) -> list:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [

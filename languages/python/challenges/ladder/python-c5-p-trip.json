@@ -9,9 +9,9 @@
   ],
   "title": "Round Trip Fees",
   "whyMatters": "Keyword-only options stop costly mix-ups such as swapping a fee and a discount.",
-  "prompt": "A bus office applies a flat discount before a booking fee.\n\nThe starter code solves a simpler task: it only adds the fee. Change it to follow the new rule.\n\nFor each price subtract `discount`, but never go below zero, then add `fee`. Try passing `fee` and `discount` to a helper as keyword-only options.\n\nExample: `trip([7, 12], 2, 3)` → `[6, 11]`",
+  "prompt": "A bus office applies a flat discount before a booking fee.\n\nFor each price subtract `discount`, but never go below zero, then add `fee`. Try passing `fee` and `discount` to a helper as keyword-only options.\n\nExample: `trip([7, 12], 2, 3)` → `[6, 11]`",
   "functionSignature": "def trip(prices: list, fee: int, discount: int) -> list:",
-  "starterCode": "def trip(prices: list, fee: int, discount: int) -> list:\n    return [p + fee for p in prices]",
+  "starterCode": "def trip(prices: list, fee: int, discount: int) -> list:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [

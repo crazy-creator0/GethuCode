@@ -12,7 +12,7 @@
   "whyMatters": "Mapping a number to a band (tax slabs, grades, shipping rates) is a classic use of binary search on cutoffs.",
   "prompt": "Write `grade_all(marks)` that returns a grade for each mark using `bisect.bisect_right` on the cutoffs `[40, 60, 75, 90]` and the grades `[\"F\", \"C\", \"B\", \"A\", \"S\"]`.\n\nA mark exactly on a cutoff gets the higher grade: 60 → \"B\".\n\nExample: `grade_all([35, 60, 89, 95])` → `[\"F\", \"B\", \"A\", \"S\"]`.",
   "functionSignature": "def grade_all(marks: list) -> list:",
-  "starterCode": "import bisect\n\ndef grade_all(marks: list) -> list:\n    cutoffs = [40, 60, 75, 90]\n    grades = [\"F\", \"C\", \"B\", \"A\", \"S\"]\n    return [grades[bisect.bisect_left(cutoffs, m)] for m in marks]",
+  "starterCode": "import bisect\n\ndef grade_all(marks: list) -> list:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [

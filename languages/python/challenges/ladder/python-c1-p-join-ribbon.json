@@ -9,9 +9,9 @@
   ],
   "title": "Ribbon Join",
   "whyMatters": "Joining file paths or URL parts without doubled separators is a daily bug fix.",
-  "prompt": "The craft stall joins two printed ribbons with one dash.\n\nThe starter code solves a simpler task: it joins plain ribbons. Change it to follow the new rule.\n\nRemove all trailing dashes from left and leading dashes from right before joining. Always include the joining dash.\n\nExample: `join_ribbon('a-', '-b')` → `'a-b'`",
+  "prompt": "The craft stall joins two printed ribbons with one dash.\n\nRemove all trailing dashes from left and leading dashes from right before joining. Always include the joining dash.\n\nExample: `join_ribbon('a-', '-b')` → `'a-b'`",
   "functionSignature": "def join_ribbon(left: str, right: str) -> str:",
-  "starterCode": "def join_ribbon(left: str, right: str) -> str:\n    return left + '-' + right",
+  "starterCode": "def join_ribbon(left: str, right: str) -> str:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [

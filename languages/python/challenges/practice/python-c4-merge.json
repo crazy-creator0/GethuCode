@@ -12,7 +12,7 @@
   "whyMatters": "Merging settings, ranking by a key and unpacking are everyday one-liners in APIs and data code.",
   "prompt": "Write `menu_today(base, today, k)` that returns `[merged, top]`:\n- `merged`: one dict with all prices from `base` and `today`; when an item is in both, **today's** price wins (`{**base, **today}` or `base | today`). Do not change `base`.\n- `top`: the names of the `k` most expensive items in `merged`, most expensive first; equal prices keep dict order (`sorted(..., key=..., reverse=True)[:k]`).\n\nExample: `menu_today({\"tea\": 12, \"vada\": 10}, {\"vada\": 9, \"bun\": 8}, 2)` → `[{\"tea\": 12, \"vada\": 9, \"bun\": 8}, [\"tea\", \"vada\"]]`.",
   "functionSignature": "def menu_today(base: dict, today: dict, k: int) -> list:",
-  "starterCode": "def menu_today(base: dict, today: dict, k: int) -> list:\n    merged = {**today, **base}\n    top = sorted(merged)[:k]\n    return [merged, top]",
+  "starterCode": "def menu_today(base: dict, today: dict, k: int) -> list:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [

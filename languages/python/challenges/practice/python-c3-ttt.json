@@ -12,7 +12,7 @@
   "whyMatters": "Checking rows, columns and diagonals of a grid is the base of board games, spreadsheets and image work.",
   "prompt": "Mini project. A board is a list of 3 strings with 3 characters each: `\"X\"`, `\"O\"` or a space.\n\nWrite `judge(board)` that returns `\"X\"` or `\"O\"` if that player has three in a row (row, column or diagonal), `\"draw\"` if the board is full with no winner, and `\"playing\"` otherwise.\n\nExample: `judge([\"XOX\", \" XO\", \"O X\"])` → `\"X\"`.",
   "functionSignature": "def judge(board: list) -> str:",
-  "starterCode": "def judge(board: list) -> str:\n    for row in board:\n        if row == \"XXX\":\n            return \"X\"\n        if row == \"OOO\":\n            return \"O\"\n    return \"playing\"",
+  "starterCode": "def judge(board: list) -> str:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [

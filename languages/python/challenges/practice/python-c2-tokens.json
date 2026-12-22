@@ -12,7 +12,7 @@
   "whyMatters": "Walking two lists side by side with a running number is how receipts, rank lists and reports are printed.",
   "prompt": "Write `token_board(names, items)` that returns a list of lines like `\"1. Ravi - tea\"`, pairing each name with the item at the same position and numbering from 1. If one list is longer, stop at the shorter one.\n\nExample: `token_board([\"Ravi\", \"Meena\"], [\"tea\", \"vada\"])` → `[\"1. Ravi - tea\", \"2. Meena - vada\"]`.",
   "functionSignature": "def token_board(names: list, items: list) -> list:",
-  "starterCode": "def token_board(names: list, items: list) -> list:\n    lines = []\n    for i in range(len(names)):\n        lines.append(names[i])\n    return lines",
+  "starterCode": "def token_board(names: list, items: list) -> list:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [

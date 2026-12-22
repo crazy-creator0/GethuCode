@@ -13,7 +13,7 @@
   "whyMatters": "Code editors use exactly this stack trick to tell you a bracket is missing.",
   "prompt": "Write `balanced(text)` that returns `True` if every bracket in `text` is closed in the right order, using a list as a stack. Brackets are `()`, `[]` and `{}`. Other characters are ignored.\n\nExamples: `\"(a[b]{c})\"` → True, `\"(]\"` → False, `\"((\"` → False.",
   "functionSignature": "def balanced(text: str) -> bool:",
-  "starterCode": "def balanced(text: str) -> bool:\n    stack = []\n    pairs = {\")\": \"(\", \"]\": \"[\", \"}\": \"{\"}\n    for ch in text:\n        pass\n    return False",
+  "starterCode": "def balanced(text: str) -> bool:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [

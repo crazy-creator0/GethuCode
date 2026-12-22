@@ -12,7 +12,7 @@
   "whyMatters": "Nested data (customers with orders, users with settings) is how real apps and web APIs store information.",
   "prompt": "`tabs` maps each customer to a dict of item → quantity, for example `{\"Ravi\": {\"tea\": 2, \"vada\": 1}}`. Write `tab_totals(tabs, menu)` that returns a dict from each customer to how much they owe. Items that are not on the menu cost 0.\n\nExample: with `menu = {\"tea\": 12, \"vada\": 10}`, `tab_totals({\"Ravi\": {\"tea\": 2, \"vada\": 1}}, menu)` → `{\"Ravi\": 34}`.",
   "functionSignature": "def tab_totals(tabs: dict, menu: dict) -> dict:",
-  "starterCode": "def tab_totals(tabs: dict, menu: dict) -> dict:\n    totals = {}\n    for name in tabs:\n        totals[name] = 0\n    return totals",
+  "starterCode": "def tab_totals(tabs: dict, menu: dict) -> dict:\n    # your code here\n    pass",
   "testCases": [
     {
       "input": [
