@@ -5720,137 +5720,487 @@ Audit an import of `id:paise` rows. Require exactly two fields, an id that is no
 
 ## Chapter 12 — Web APIs with Spring Boot
 
-> [!story] From a request to a receipt
-> Selvi wants the checkout button to explain why a parcel could not be booked.
+> [!story] The phone on the counter
+> Until now, everybody had to come to the office. Then Selvi puts a phone on the counter. "Book a parcel to Salem, 2 kg." "Done, your number is 7." If the city is missing, the voice says what is wrong, and politely.
+> A **web API** is this phone for programs. An app, a website or another office calls, says what it wants, and always gets a clear answer.
 
-Concepts in this chapter: `@RestController`, `@RequestBody`, dependency injection (`@Autowired`/constructor injection), `@Async`, filters/interceptors, embedded Tomcat
+**What you will learn in this chapter:**
 
-### Lab 12.0 — From a request to a receipt
+| Selvi's office | Java idea | Lab |
+|---|---|---|
+| Question and answer | HTTP, methods and status codes | 12.1 |
+| Put the phone on the counter | your first Spring Boot app | 12.2 |
+| Book, look up, list | controllers and JSON | 12.3 |
+| Who does the work behind the phone? | services, dependency injection | 12.4 |
+| "Sorry, the city is missing" | validation and error answers | 12.5 |
+| Call yourself to check | testing with MockMvc | 12.6 |
 
-Predict the output before pressing **Run**. Separate HTTP transport from the business decision. A malformed quantity and a valid request that conflicts with inventory need different responses. Only a successful creation earns 201.
+---
+
+### Lab 12.1 — Question and Answer: HTTP
+
+Every request has a **method** (what to do) and a **path** (with what):
+
+```text
+POST /parcels                    HTTP/1.1 201 Created
+Content-Type: application/json   Content-Type: application/json
+
+{"city":"Salem","kg":2}          {"id":7,"city":"Salem","kg":2}
+```
+
+| Method | Means | Example | Twice the same? |
+|---|---|---|---|
+| `GET` | read, never change | `GET /parcels/7` | no harm |
+| `POST` | make something new | `POST /parcels` | makes two |
+| `PUT` | replace it | `PUT /parcels/7` | same result |
+| `DELETE` | remove it | `DELETE /parcels/7` | same result |
+
+**The answer starts with a number**, and the first digit already tells you whose turn it is:
+
+| Code | Means |
+|---|---|
+| 200 / 201 / 204 | fine / created / fine, nothing to show |
+| 400 | your request makes no sense |
+| 401 / 403 | who are you? / I know you, but no |
+| 404 | there is no such thing |
+| 409 | your request is fine, but it does not fit right now |
+| 500 | **our** program is broken |
+
+**The decision is plain Java.** No web server is needed to think it through:
 
 ```java
-int quantity = 3;
-int stock = 2;
-int status = 201;
-if (quantity <= 0) status = 400;
-else if (quantity > stock) status = 409;
-System.out.println(status);
-```
-
-**Check your prediction.** The program prints `409`. Try zero, then the exact stock. Move this decision into a method before connecting a controller.
-
----
-
-### Lab 12.1 — First API Endpoint
-
-Spring Boot makes building APIs fast — Java's FastAPI-equivalent.
-
-```java local
-@RestController
-class CanvasController {
-
-    record CanvasRequest(String word, String style) {}
-
-    @PostMapping("/canvas")
-    CanvasResponse createCanvas(@RequestBody CanvasRequest req) {
-        return new CanvasResponse(asciiCanvas(req.word()));
-    }
-}
-```
-
-Run: `mvn spring-boot:run`
-
-**🐍 Python vs Java:** FastAPI's `class CanvasRequest(BaseModel)` becomes a Spring `record CanvasRequest(String word, String style)` — both auto-validate and auto-deserialize the request body. FastAPI's `@app.post("/canvas")` becomes Spring's `@PostMapping("/canvas")`. FastAPI runs on `uvicorn`; Spring Boot embeds Tomcat directly in the JAR — no separate server process to configure.
-
-**Mini-Lab:** Create a GET endpoint `/health` that returns `{"status": "ok"}`.
-
-### Lab 12.2 — Dependency Injection & Validation
-
-Constructor injection is Spring's idiomatic DI style — Java's `Depends()` equivalent.
-
-```java local
-@RestController
-class CanvasController {
-    private final CanvasService canvasService;
-
-    CanvasController(CanvasService canvasService) {   // Spring injects this automatically
-        this.canvasService = canvasService;
-    }
-
-    @PostMapping("/canvas")
-    ResponseEntity<CanvasResponse> createCanvas(@Valid @RequestBody CanvasRequest req) {
-        return ResponseEntity.status(201).body(canvasService.create(req));
-    }
+static int book(int quantity, int stock) {
+    if (quantity <= 0) return 400;
+    if (quantity > stock) return 409;
+    return 201;
 }
 
-record CanvasRequest(
-    @NotBlank @Size(min = 1, max = 50) String word,
-    String style
-) {}
+System.out.println(book(0, 5));
+System.out.println(book(9, 5));
+System.out.println(book(5, 5));
 ```
 
-**🐍 Python vs Java:** FastAPI's `Depends(get_db)` (explicit, per-endpoint) becomes Spring's constructor injection (implicit, wired once per class by the framework) — Spring's IoC container resolves dependencies application-wide, rather than per-route. FastAPI's Pydantic `Field(min_length=1)` becomes Java's Bean Validation annotations (`@NotBlank`, `@Size`) directly on the record fields.
+> [!ivlothaan]
+> 2xx: it worked. 4xx: **you** have to change something. 5xx: **we** have to.
 
-**Mini-Lab:** Add a `CanvasService` with constructor-injected dependencies, and validate that `word` is 1-50 characters.
-
-### Lab 12.3 — Testing the API
-
-Spring's `TestRestTemplate`/`MockMvc` wraps HTTP calls so you can test endpoints without a running server — Java's `TestClient`-equivalent.
-
-```java local
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-class CanvasApiTest {
-    @Autowired TestRestTemplate restTemplate;
-
-    @Test
-    void canvasEndpoint() {
-        var response = restTemplate.postForEntity("/canvas",
-            new CanvasRequest("Test", "box"), CanvasResponse.class);
-        assertEquals(HttpStatus.OK, response.getStatusCode());
-        assertTrue(response.getBody().canvas().contains("Test"));
-    }
-
-    @Test
-    void healthEndpoint() {
-        var response = restTemplate.getForEntity("/health", Map.class);
-        assertEquals(HttpStatus.OK, response.getStatusCode());
-    }
-
-    @Test
-    void validationError() {
-        var response = restTemplate.postForEntity("/canvas",
-            new CanvasRequest("", "box"), String.class);
-        assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
-    }
-
-    @Test
-    void notFound() {
-        var response = restTemplate.getForEntity("/canvases/999", String.class);
-        assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
-    }
-}
-```
-
-**🐍 Python vs Java:** FastAPI's `TestClient` wraps `httpx` and runs entirely in-process without a network call. Spring's `TestRestTemplate` (with `RANDOM_PORT`) actually **starts a real embedded server** on a random port for the test — slightly heavier, but tests the full HTTP stack end to end. `MockMvc` is Spring's lighter, in-process alternative closer to FastAPI's `TestClient`.
-
-**Mini-Lab:** Write `TestRestTemplate` tests for all CRUD endpoints in the Canvas API — test 201 on create, 200 on read, 404 on missing, 400 on invalid input.
-
----
-
-### Lab 12.9 — Independent practice
-
-Start with a blank method. Run the smallest input first, then explain what changes at the boundary. For a repair, predict which test fails before editing.
-
-#### Go deeper: Practice ladder
+> [!mistake]
+> Answering 200 with `{"error": "not found"}` inside. Every program that calls you looks at the number first and thinks all is well.
 
 **→ Challenge: Status Mapper**
 
 **→ Challenge: Spot the Bug: New Order**
 
+---
+
+### Lab 12.2 — Put the Phone on the Counter
+
+Spring Boot is a toolbox for servers. You need JDK 21 and Maven on your PC. Make a folder `office-api` with this `pom.xml`:
+
+```xml
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-parent</artifactId>
+    <version>4.2.1</version>
+  </parent>
+  <groupId>office</groupId>
+  <artifactId>office-api</artifactId>
+  <version>1.0</version>
+  <properties>
+    <java.version>21</java.version>
+  </properties>
+  <dependencies>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-webmvc</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-validation</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-webmvc-test</artifactId>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-maven-plugin</artifactId>
+      </plugin>
+    </plugins>
+  </build>
+</project>
+```
+
+Two files are enough for a server:
+
+```java local
+// src/main/java/office/OfficeApp.java
+package office;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+@SpringBootApplication
+public class OfficeApp {
+    public static void main(String[] args) {
+        SpringApplication.run(OfficeApp.class, args);
+    }
+}
+```
+
+```java local
+// src/main/java/office/HealthController.java
+package office;
+
+import java.util.Map;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+class HealthController {
+    @GetMapping("/health")
+    Map<String, String> health() {
+        return Map.of("status", "ok");
+    }
+}
+```
+
+Start it with `mvn spring-boot:run` and open `http://localhost:8080/health`:
+
+```text
+{"status":"ok"}
+```
+
+You returned a map, and Spring turned it into JSON. The web server, Tomcat, is already inside.
+
+> [!mistake]
+> - **404 for everything?** Your class lies outside the package of `OfficeApp`. Spring searches only there and below.
+> - **"Port 8080 was already in use"?** The old one is still running. Stop it with Ctrl+C.
+
+---
+
+### Lab 12.3 — Book, Look Up, List
+
+Values reach your method in three ways:
+
+| In the request | Annotation | Example |
+|---|---|---|
+| part of the path | `@PathVariable` | `/parcels/7` |
+| behind the `?` | `@RequestParam` | `/parcels?city=Salem` |
+| the JSON body | `@RequestBody` | `{"city":"Salem","kg":2}` |
+
+First the data, as two records. What comes **in** has no id yet:
+
+```java local
+// src/main/java/office/Parcel.java
+package office;
+
+public record Parcel(long id, String city, int kg) { }
+```
+
+```java local
+// src/main/java/office/NewParcel.java
+package office;
+
+import jakarta.validation.constraints.*;
+
+public record NewParcel(
+    @NotBlank(message = "city is missing") String city,
+    @Min(value = 1, message = "kg must be at least 1") @Max(value = 50, message = "kg must be at most 50") int kg) { }
+```
+
+Then the controller:
+
+```java local
+// src/main/java/office/ParcelController.java
+package office;
+
+import jakarta.validation.Valid;
+import java.net.URI;
+import java.util.List;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/parcels")
+class ParcelController {
+    private final ParcelService service;
+
+    ParcelController(ParcelService service) {
+        this.service = service;
+    }
+
+    @PostMapping
+    ResponseEntity<Parcel> book(@Valid @RequestBody NewParcel body) {
+        Parcel p = service.book(body);
+        return ResponseEntity.created(URI.create("/parcels/" + p.id())).body(p);
+    }
+
+    @GetMapping("/{id}")
+    Parcel one(@PathVariable long id) {
+        return service.find(id);
+    }
+
+    @GetMapping
+    List<Parcel> all(@RequestParam(defaultValue = "") String city) {
+        return service.all(city);
+    }
+
+    @DeleteMapping("/{id}")
+    ResponseEntity<Void> cancel(@PathVariable long id) {
+        service.cancel(id);
+        return ResponseEntity.noContent().build();
+    }
+}
+```
+
+The controller only listens and answers. It decides nothing about parcels, and that is on purpose.
+
+> [!tip] Lists need pages
+> Never send a whole table. Ask for `?page=3&size=10` and skip `(page - 1) * size` rows. Give `size` an upper limit, or someone will ask for a million.
+
 **→ Challenge: Page Request**
 
+---
+
+### Lab 12.4 — Who Does the Work Behind the Phone?
+
+```java local
+// src/main/java/office/ParcelService.java
+package office;
+
+import java.util.*;
+import java.util.concurrent.ConcurrentSkipListMap;
+import java.util.concurrent.atomic.AtomicLong;
+import org.springframework.stereotype.Service;
+
+@Service
+class ParcelService {
+    private final Map<Long, Parcel> parcels = new ConcurrentSkipListMap<>();
+    private final AtomicLong lastId = new AtomicLong();
+
+    Parcel book(NewParcel n) {
+        Parcel p = new Parcel(lastId.incrementAndGet(), n.city().strip(), n.kg());
+        parcels.put(p.id(), p);
+        return p;
+    }
+
+    Parcel find(long id) {
+        Parcel p = parcels.get(id);
+        if (p == null) throw new NoSuchElementException("no parcel " + id);
+        return p;
+    }
+
+    List<Parcel> all(String city) {
+        return parcels.values().stream().filter(p -> city.isBlank() || p.city().equalsIgnoreCase(city)).toList();
+    }
+
+    void cancel(long id) {
+        if (parcels.remove(id) == null) throw new NoSuchElementException("no parcel " + id);
+    }
+}
+```
+
+Nobody wrote `new ParcelService()`. Spring sees `@Service`, builds **one** object, and hands it to the constructor of the controller. This is **dependency injection**, the same idea as the toy messenger in Lab 11.5.
+
+**What Spring does, in plain Java:**
+
+```java
+interface Store {
+    String load();
+}
+
+class Service {
+    private final Store store;
+
+    Service(Store store) {
+        this.store = store;
+    }
+
+    String answer() {
+        return "I have " + store.load();
+    }
+}
+
+Service real = new Service(() -> "data from the database");
+Service test = new Service(() -> "fake data");
+System.out.println(real.answer());
+System.out.println(test.answer());
+```
+
+| Layer | Annotation | Job |
+|---|---|---|
+| controller | `@RestController` | speaks HTTP |
+| service | `@Service` | knows the rules |
+| repository | `@Repository` or a Spring Data interface | speaks to the database |
+
+> [!mistake]
+> Keeping something about **one** visitor in a field of a service. There is one object for everybody, and many requests run in it at the same time. That is why the map above is a concurrent one.
+
+---
+
+### Lab 12.5 — "Sorry, the City Is Missing"
+
+`@Valid` checks the rules from `NewParcel` before your method runs. One class turns all problems into the same kind of answer:
+
+```java local
+// src/main/java/office/ApiErrors.java
+package office;
+
+import java.util.*;
+import org.springframework.http.*;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
+
+@RestControllerAdvice
+class ApiErrors {
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    ProblemDetail invalid(MethodArgumentNotValidException e) {
+        ProblemDetail p = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "Please check the fields");
+        Map<String, String> fields = new TreeMap<>();
+        e.getBindingResult().getFieldErrors().forEach(f -> fields.put(f.getField(), f.getDefaultMessage()));
+        p.setProperty("fields", fields);
+        return p;
+    }
+
+    @ExceptionHandler(NoSuchElementException.class)
+    ProblemDetail missing(NoSuchElementException e) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, e.getMessage());
+    }
+
+    @ExceptionHandler(ResponseStatusException.class)
+    ProblemDetail other(ResponseStatusException e) {
+        return e.getBody();
+    }
+}
+```
+
+Try it, with the server running:
+
+```bash
+curl -i -X POST localhost:8080/parcels -H "Content-Type: application/json" -d '{"city":"","kg":99}'
+```
+
+The answer is 400, with a list of **every** wrong field:
+
+```text
+{"detail":"Please check the fields","status":400,"title":"Bad Request",
+ "fields":{"city":"city is missing","kg":"kg must be at most 50"}}
+```
+
+On Windows, use the REST client in your editor or Postman, because quotes work differently in the Windows command line.
+
+| Annotation | Checks |
+|---|---|
+| `@NotNull` | something is there |
+| `@NotBlank` | text with at least one real letter |
+| `@Size(max = 50)` | length of a text or list |
+| `@Min`, `@Max`, `@Positive` | numbers |
+| `@Email`, `@Pattern` | the shape of a text |
+
+> [!mistake]
+> Forgetting `@Valid`. The rules on the record are then only decoration, and everything gets in.
+
+**When the caller tries again.** The network breaks after your server has booked the parcel. The caller never saw the answer and sends the same request once more. A **key** chosen by the caller saves you from booking twice:
+
+```java
+Map<String, String> done = new HashMap<>();
+int next = 1;
+for (String key : List.of("k-1", "k-1", "k-2")) {
+    if (!done.containsKey(key)) done.put(key, "parcel " + next++);
+    System.out.println(key + " -> " + done.get(key));
+}
+```
+
 **→ Challenge: Deduplicated Checkout**
+
+---
+
+### Lab 12.6 — Call Yourself to Check
+
+`MockMvc` sends requests to your controllers without opening a real port:
+
+```java local
+// src/test/java/office/ParcelApiTest.java
+package office;
+
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.MockMvc;
+
+@SpringBootTest
+@AutoConfigureMockMvc
+class ParcelApiTest {
+    @Autowired
+    MockMvc api;
+
+    @Test
+    void booksAParcel() throws Exception {
+        api.perform(post("/parcels").contentType(MediaType.APPLICATION_JSON).content("{\"city\":\"Salem\",\"kg\":2}"))
+            .andExpect(status().isCreated())
+            .andExpect(header().exists("Location"))
+            .andExpect(jsonPath("$.city").value("Salem"));
+    }
+
+    @Test
+    void namesTheWrongField() throws Exception {
+        api.perform(post("/parcels").contentType(MediaType.APPLICATION_JSON).content("{\"city\":\" \",\"kg\":2}"))
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.fields.city").value("city is missing"));
+    }
+
+    @Test
+    void saysWhenNothingIsThere() throws Exception {
+        api.perform(get("/parcels/999")).andExpect(status().isNotFound());
+    }
+}
+```
+
+Run it with `mvn test`. For each address, test at least three things: it works, the input is wrong, the thing does not exist.
+
+> [!try]
+> Add `PUT /parcels/{id}` that changes the weight. Write its three tests first.
+
+---
+
+#### Go deeper: Spring Boot
+
+#### Spring Boot 3 or 4?
+
+This chapter uses version 4. Many companies still run version 3, and nearly everything here is the same. Two names differ: version 3 calls the starters `spring-boot-starter-web` and `spring-boot-starter-test`, and `AutoConfigureMockMvc` lies in another package. Your editor finds the right import.
+
+#### Settings
+
+Settings live in `src/main/resources/application.properties`:
+
+```text
+server.port=9090
+office.max-kg=50
+```
+
+Read one with `@Value("${office.max-kg}") int maxKg` in a constructor. On the server, the environment variable `OFFICE_MAXKG` replaces it, so no code changes. Passwords belong there and never into the repository.
+
+#### Interview questions people really ask
+
+| Question | Short answer |
+|---|---|
+| What is a bean? | An object that Spring builds and looks after |
+| How many objects of a `@Service` are there? | One for the whole application, unless you ask for something else |
+| Why constructor injection? | The fields can be `final`, nothing can be forgotten, and tests need no Spring |
+| `@Controller` or `@RestController`? | `@RestController` returns data, `@Controller` usually returns the name of a page |
+| `PUT` or `PATCH`? | `PUT` replaces the whole thing, `PATCH` changes a part |
 
 ---
 
@@ -5858,126 +6208,314 @@ Start with a blank method. Run the smallest input first, then explain what chang
 
 ## Chapter 13 — Concurrency
 
-> [!story] Two workers share a queue
-> The first clerk needs six minutes. The second clerk is free after only two minutes and can take the third job.
+> [!story] More than one clerk
+> One clerk serves one customer after the other. If somebody has to look for an address for ten minutes, everybody waits. So Selvi hires a second clerk, and the queue shrinks. But one evening both take the last roll of tape at the same moment, and the book says there is one roll left. Or minus one?
+> More hands are faster, and they need rules for everything they share. Exactly these two things are **concurrency**.
 
-Concepts in this chapter: `Thread`, `ExecutorService`, `CompletableFuture`, `Future.get(timeout)`, virtual threads (Java 21), `Semaphore`
+**What you will learn in this chapter:**
 
-### Lab 13.0 — Two workers share a queue
+| Selvi's office | Java idea | Lab |
+|---|---|---|
+| How much does a second clerk help? | tasks, workers and waiting | 13.1 |
+| Hire a team | `ExecutorService`, `Future` | 13.2 |
+| Two hands on one roll | race conditions, atomics, locks | 13.3 |
+| "When you are done, then..." | `CompletableFuture` | 13.4 |
+| A clerk for every customer | virtual threads, `Semaphore` | 13.5 |
 
-Predict the output before pressing **Run**. Use two finish times to model workers. Always assign the next job to the earlier finish. This deterministic model explains scheduling without relying on thread timing.
+> [!tip] Why some code runs only on your PC
+> The Java in your browser has a single worker. The blocks with **Run** show the ideas step by step. The blocks with "Run on your PC" use real threads: save one as `Main.java` and start it with `java Main.java`.
+
+---
+
+### Lab 13.1 — How Much Does a Second Clerk Help?
+
+Three jobs take 6, 2 and 3 minutes. Each one goes to the clerk who is free first:
 
 ```java
+int[] jobs = {6, 2, 3};
 int a = 0;
 int b = 0;
-for (int job : new int[]{6, 2, 3}) {
-    if (a <= b) a += job;
-    else b += job;
+for (int job : jobs) {
+    if (a <= b) {
+        a += job;
+        System.out.println("A takes " + job + ", free at " + a);
+    } else {
+        b += job;
+        System.out.println("B takes " + job + ", free at " + b);
+    }
 }
-System.out.println(Math.max(a, b));
+System.out.println("done at " + Math.max(a, b) + " instead of " + Arrays.stream(jobs).sum());
 ```
 
-**Check your prediction.** The program prints `6`. Change the middle job to 5 and trace both finish times. Compare with one worker.
+A third clerk would change nothing: the job with 6 minutes cannot be split.
 
----
+| Kind of work | The program mostly | What helps |
+|---|---|---|
+| waiting (network, disk, database) | sits there | many threads |
+| calculating (images, encryption) | keeps the processor busy | as many threads as processor cores |
 
-### Lab 13.1 — Threads & CompletableFuture Basics
-
-Threads run concurrently and, unlike Python's GIL-bound threads, can run **in true parallel** on multiple CPU cores.
-
-```java local
-CompletableFuture<String> fetchData(String url) {
-    return CompletableFuture.supplyAsync(() -> {
-        sleep(1000);  // simulate IO
-        return "data from " + url;
-    });
-}
-
-void main() throws Exception {
-    String result = fetchData("https://example.com").get();
-    System.out.println(result);
-}
-```
-
-**🐍 Python vs Java:** Python's `async def`/`await` (cooperative, single-threaded concurrency due to the GIL) is philosophically different from Java's `Thread`/`CompletableFuture` (genuine OS-level parallelism, no GIL). Python's `asyncio.run(main())` starts an event loop; Java's `CompletableFuture` schedules work onto a thread pool. The mental model shift: Python concurrency is about *not blocking a single thread*; Java concurrency is about *actually running things in parallel*.
-
-**Mini-Lab:** Write 3 methods that each simulate a delay and return a message. Run them sequentially vs via `CompletableFuture` to see the time difference.
-
-### Lab 13.2 — Concurrency: `allOf` & Virtual Threads
-
-Run multiple tasks concurrently with `CompletableFuture.allOf`, or use Java 21's lightweight virtual threads:
-
-```java local
-CompletableFuture<String> f1 = fetchData("url1");
-CompletableFuture<String> f2 = fetchData("url2");
-CompletableFuture<String> f3 = fetchData("url3");
-CompletableFuture.allOf(f1, f2, f3).join();
-
-// Virtual threads (Java 21+) — cheap, can spawn millions:
-try (var executor = Executors.newVirtualThreadPerTaskExecutor()) {
-    executor.submit(() -> fetchData("url1").join());
-    executor.submit(() -> fetchData("url2").join());
-}
-```
-
-**🐍 Python vs Java:** Python's `asyncio.gather(...)` maps to Java's `CompletableFuture.allOf(...)`. Python's `asyncio.TaskGroup` (3.11+, structured concurrency) has a close cousin in Java's virtual threads with `StructuredTaskScope` (preview API) — both aim to make concurrent code read like sequential code while auto-cancelling siblings on failure.
-
-**Mini-Lab:** Use `CompletableFuture.allOf` to render 5 canvases concurrently, each with a simulated delay.
-
-### Lab 13.3 — Advanced Patterns
-
-`Semaphore` for rate limiting; `CompletableFuture.supplyAsync` with a custom executor for CPU-bound work:
-
-```java local
-Semaphore sem = new Semaphore(3);
-
-CompletableFuture<String> limitedFetch(String url) {
-    return CompletableFuture.supplyAsync(() -> {
-        try {
-            sem.acquire();
-            return fetchData(url).join();
-        } catch (InterruptedException e) {
-            throw new RuntimeException(e);
-        } finally {
-            sem.release();
-        }
-    });
-}
-```
-
-**🐍 Python vs Java:** `asyncio.Semaphore` and Java's `java.util.concurrent.Semaphore` work almost identically — both cap how many concurrent operations run at once. Python's `asyncio.to_thread(...)` (escape the event loop for CPU-bound work) has a rough Java parallel in submitting to a dedicated `ExecutorService` with a fixed thread pool sized to your CPU count.
-
-**Mini-Lab:** Write a method that processes 10 items with a `Semaphore(2)` to limit concurrency, timing each batch.
-
-### Animlab: Async Canvas Renderer
-
-Render multiple canvases concurrently using `CompletableFuture` and virtual threads. `allOf` for waiting on all results, `Semaphore` for rate limiting, a dedicated executor for CPU-bound rendering, `.get(timeout, unit)` for slow operations.
-
-```java local
-List<String> renderGallery(List<String> words) {
-    Semaphore sem = new Semaphore(3);
-    var futures = words.stream()
-        .map(word -> renderOne(word, sem))
-        .toList();
-    return futures.stream().map(CompletableFuture::join).toList();
-}
-```
-
----
-
-### Lab 13.9 — Independent practice
-
-Start with a blank method. Run the smallest input first, then explain what changes at the boundary. For a repair, predict which test fails before editing.
-
-#### Go deeper: Practice ladder
+> [!ivlothaan]
+> Tasks that do not need each other can run together. The total time is then that of the **longest chain**, not the sum.
 
 **→ Challenge: Parallel Clock**
 
-**→ Challenge: Spot the Bug: Deadline Misses**
+**→ Challenge: Worker Pool**
+
+---
+
+### Lab 13.2 — Hire a Team
+
+A **thread** is a worker. You rarely build one yourself. You hire a team and hand in the jobs:
+
+```java local
+import java.util.*;
+import java.util.concurrent.*;
+
+public class Main {
+    static String weigh(int parcel) throws InterruptedException {
+        Thread.sleep(500);
+        return "parcel " + parcel + " weighed";
+    }
+
+    public static void main(String[] args) throws Exception {
+        long start = System.nanoTime();
+        try (ExecutorService team = Executors.newFixedThreadPool(3)) {
+            List<Future<String>> slips = new ArrayList<>();
+            for (int i = 1; i <= 3; i++) {
+                int parcel = i;
+                slips.add(team.submit(() -> weigh(parcel)));
+            }
+            for (Future<String> slip : slips) {
+                System.out.println(slip.get());
+            }
+        }
+        long ms = (System.nanoTime() - start) / 1_000_000;
+        System.out.println(ms < 1400 ? "faster than one after the other" : "slow");
+    }
+}
+```
+
+`submit` gives you a `Future`, a slip for a result that comes later. `get()` waits for it. The answers are printed in **your** order, even if parcel 3 is ready first.
+
+| Call | Does |
+|---|---|
+| `submit(job)` | hand in a job and get a `Future` |
+| `future.get()` | wait. An error of the job arrives as `ExecutionException` |
+| `future.get(2, TimeUnit.SECONDS)` | wait, but not longer |
+| `close()` | take no more jobs, wait for the rest. `try ( ... )` calls it |
+
+> [!mistake]
+> - `submit(...).get()` in one line inside a loop. You wait after each job, so nothing runs together. Hand in **all** jobs first.
+> - Never closing the team. The program does not end.
 
 **→ Challenge: Completion Order**
 
-**→ Challenge: Worker Pool**
+**→ Challenge: Spot the Bug: Deadline Misses**
+
+---
+
+### Lab 13.3 — Two Hands on One Roll
+
+`count++` looks like one step. It is three: read, add, write. Watch what happens when two workers mix their steps:
+
+```java
+int count = 0;
+
+int anbuSees = count;
+int rajSees = count;
+count = anbuSees + 1;
+count = rajSees + 1;
+
+System.out.println("two people counted, the book says " + count);
+```
+
+This is a **race condition**. With real threads it happens only sometimes, and that makes it so nasty:
+
+```java local
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.AtomicInteger;
+
+public class Main {
+    static int plain = 0;
+    static final AtomicInteger safe = new AtomicInteger();
+
+    public static void main(String[] args) {
+        try (ExecutorService team = Executors.newFixedThreadPool(8)) {
+            for (int i = 0; i < 100_000; i++) {
+                team.submit(() -> {
+                    plain++;
+                    safe.incrementAndGet();
+                });
+            }
+        }
+        System.out.println("plain " + plain + " (often too small)");
+        System.out.println("safe  " + safe.get());
+    }
+}
+```
+
+**Four cures, the simplest first:**
+
+| Cure | When |
+|---|---|
+| share nothing, every job returns its own result | whenever you can |
+| share only what never changes: records, `List.of` | very often |
+| `AtomicInteger`, `ConcurrentHashMap` | one counter, one map |
+| `synchronized` or a lock | several values must change together |
+
+```java local
+public class Main {
+    static class Drawer {
+        private int cash = 100;
+
+        synchronized boolean payOut(int amount) {
+            if (amount > cash) return false;
+            cash -= amount;
+            return true;
+        }
+
+        synchronized int cash() {
+            return cash;
+        }
+    }
+
+    public static void main(String[] args) throws InterruptedException {
+        Drawer d = new Drawer();
+        Thread a = new Thread(() -> d.payOut(70));
+        Thread b = new Thread(() -> d.payOut(70));
+        a.start();
+        b.start();
+        a.join();
+        b.join();
+        System.out.println(d.cash());
+    }
+}
+```
+
+`synchronized` is a key. Only one thread at a time has it, so asking and paying belong together. The result is always 30.
+
+> [!mistake] Deadlock
+> Anbu holds the tape and waits for the scissors. Raj holds the scissors and waits for the tape. Nobody moves again. Always take locks in the **same order**, and hold them only briefly.
+
+> [!mistake]
+> `if (!map.containsKey(k)) map.put(k, v)` on a shared map. Between the two calls someone else can be faster, even with `ConcurrentHashMap`. Use one call: `putIfAbsent`, `merge` or `computeIfAbsent`.
+
+---
+
+### Lab 13.4 — "When You Are Done, Then..."
+
+A `CompletableFuture` is a slip with instructions for later:
+
+```java local
+import java.util.*;
+import java.util.concurrent.*;
+
+public class Main {
+    static CompletableFuture<Integer> ask(String shop, int price) {
+        return CompletableFuture.supplyAsync(() -> {
+            if (price < 0) throw new IllegalStateException(shop + " is closed");
+            return price;
+        });
+    }
+
+    public static void main(String[] args) {
+        System.out.println(ask("Salem", 40).thenApply(p -> p * 2).join());
+
+        System.out.println(ask("Salem", 40).thenCombine(ask("Ooty", 25), Integer::sum).join());
+
+        System.out.println(ask("Erode", -1).exceptionally(e -> 0).join());
+
+        List<CompletableFuture<Integer>> all = List.of(ask("A", 5), ask("B", 3), ask("C", 9));
+        CompletableFuture.allOf(all.toArray(new CompletableFuture[0])).join();
+        System.out.println(all.stream().mapToInt(CompletableFuture::join).min().getAsInt());
+    }
+}
+```
+
+It prints `80`, `65`, `0` and `3`.
+
+| Call | Means |
+|---|---|
+| `supplyAsync(job)` | start it now, somewhere else |
+| `thenApply(f)` | then change the result |
+| `thenCompose(f)` | then start another future |
+| `thenCombine(other, f)` | wait for both and join them |
+| `allOf(...)` | wait for all |
+| `exceptionally(f)` | if it fails, take this |
+| `orTimeout(2, SECONDS)` | give up after two seconds |
+
+> [!mistake]
+> Starting a future and never looking at it again. If it fails, the error disappears without a sound.
+
+---
+
+### Lab 13.5 — A Clerk for Every Customer: Virtual Threads
+
+A normal thread costs about a megabyte of memory, so a few thousand are the limit. Since Java 21 there are **virtual threads**. They cost almost nothing while they wait:
+
+```java local
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.AtomicInteger;
+
+public class Main {
+    public static void main(String[] args) {
+        AtomicInteger done = new AtomicInteger();
+        Semaphore doors = new Semaphore(500);
+        try (ExecutorService team = Executors.newVirtualThreadPerTaskExecutor()) {
+            for (int i = 0; i < 10_000; i++) {
+                team.submit(() -> {
+                    doors.acquire();
+                    try {
+                        Thread.sleep(20);
+                        return done.incrementAndGet();
+                    } finally {
+                        doors.release();
+                    }
+                });
+            }
+        }
+        System.out.println(done.get() + " customers served");
+    }
+}
+```
+
+The `Semaphore` is a door with 500 places. Your threads are cheap, but the database behind them still wants only a few visitors at a time.
+
+| | Platform thread | Virtual thread |
+|---|---|---|
+| Good for | calculating | waiting |
+| How many | about as many as cores | hundreds of thousands |
+| Pool them? | yes | no, a new one for each task |
+
+In Spring Boot one line switches them on: `spring.threads.virtual.enabled=true`.
+
+> [!mistake]
+> Expecting virtual threads to **calculate** faster. The processor does not get more cores.
+
+> [!try]
+> Set the semaphore to 50. How much longer does it take, and why?
+
+---
+
+#### Go deeper: Concurrency
+
+#### One thread may not see what another one wrote
+
+Processors keep copies of values. Without `volatile`, `synchronized` or an atomic, a thread may see an old value for a long time. A `volatile boolean running` is right for a stop sign. For `count++` it is not enough, because that is still three steps.
+
+#### How to stop a thread
+
+You cannot kill a thread, you can only ask. `thread.interrupt()` wakes it from `sleep` with an `InterruptedException`. Do not swallow it: clean up and end, or call `Thread.currentThread().interrupt()` to pass the request on.
+
+#### Interview questions people really ask
+
+| Question | Short answer |
+|---|---|
+| `start()` or `run()`? | `start()` creates a new thread. `run()` is a normal call in the old one |
+| `Runnable` or `Callable`? | `Callable` returns a value and may throw checked exceptions |
+| `volatile` or `synchronized`? | `volatile`: everyone sees the newest value. `synchronized`: also only one at a time |
+| `HashMap` or `ConcurrentHashMap`? | `HashMap` can break when several threads write |
+| What is a deadlock? | Two threads each wait for a lock the other one holds |
 
 ---
 
@@ -5985,99 +6523,222 @@ Start with a blank method. Run the smallest input first, then explain what chang
 
 ## Chapter 13B — WebSockets & Real-Time
 
-> [!story] Reconnect without gaps
-> A delivery board loses its connection after event 3. It later receives events 5 and 4 out of order.
+> [!story] Leave the line open
+> Customers call every minute: "Is my parcel there yet?" "No." "And now?" "No." The clerk does nothing else all day.
+> Then Selvi has an idea: **keep the line open**. As soon as the parcel arrives, the office speaks first. That is what a WebSocket does.
 
-Concepts in this chapter: Spring `WebSocketHandler`, session management, broadcast pattern, connection lifecycle
+**What you will learn in this chapter:**
 
-### Lab 13B.0 — Reconnect without gaps
-
-Predict the output before pressing **Run**. An acknowledgement is a promise that every earlier sequence arrived. Buffer later frames and advance only while the next number is available.
-
-```java
-Set<Integer> pending = new HashSet<>();
-int ack = 3;
-pending.add(5);
-pending.add(4);
-while (pending.remove(ack + 1)) {
-    ack++;
-}
-System.out.println(ack);
-```
-
-**Check your prediction.** The program prints `5`. Remove the arrival of 4. Why must the server keep frame 5 available?
+| Selvi's office | Java idea | Lab |
+|---|---|---|
+| Ask again and again, or stay on the line? | polling, SSE, WebSocket | 13B.1 |
+| Pick up the phone | a `WebSocketHandler` | 13B.2 |
+| Tell everyone in the room | broadcast and rooms | 13B.3 |
+| The line broke. What did I miss? | reconnect, numbers and replay | 13B.4 |
 
 ---
 
-### Lab 13B.1 — WebSocket Server
+### Lab 13B.1 — Ask Again or Stay on the Line?
 
-Spring's `WebSocketHandler` provides server-side WebSocket support.
+```java
+int minutes = 60;
+int customers = 200;
+int arrivals = 200;
+System.out.println("asking every minute: " + minutes * customers + " calls");
+System.out.println("open line:           " + arrivals + " messages");
+```
+
+| Way | Who speaks | Good for |
+|---|---|---|
+| polling | the client asks every few seconds | rare changes, very simple |
+| SSE (server-sent events) | only the server, over normal HTTP | news, progress bars, AI answers word by word |
+| WebSocket | both, at any time | chat, games, maps with moving vans |
+
+> [!ivlothaan]
+> Only the server has news? Take SSE. Both sides talk all the time? Take a WebSocket. An answer in a minute is fine? Polling is enough.
+
+A WebSocket starts as a normal HTTP request. The server answers `101 Switching Protocols`, and from then on the line stays open.
+
+---
+
+### Lab 13B.2 — Pick Up the Phone
+
+Add `spring-boot-starter-websocket` to the project from Chapter 12:
+
+```xml
+<dependency>
+  <groupId>org.springframework.boot</groupId>
+  <artifactId>spring-boot-starter-websocket</artifactId>
+</dependency>
+```
 
 ```java local
-class EchoHandler extends TextWebSocketHandler {
-    @Override
-    protected void handleTextMessage(WebSocketSession session, TextMessage message) throws Exception {
-        session.sendMessage(new TextMessage("Echo: " + message.getPayload()));
-    }
-}
+// src/main/java/office/live/LiveConfig.java
+package office.live;
+
+import org.springframework.context.annotation.Configuration;
+import org.springframework.web.socket.config.annotation.*;
 
 @Configuration
 @EnableWebSocket
-class WebSocketConfig implements WebSocketConfigurer {
+class LiveConfig implements WebSocketConfigurer {
+    private final BoardHandler board;
+
+    LiveConfig(BoardHandler board) {
+        this.board = board;
+    }
+
+    @Override
     public void registerWebSocketHandlers(WebSocketHandlerRegistry registry) {
-        registry.addHandler(new EchoHandler(), "/ws/echo");
+        registry.addHandler(board, "/live").setAllowedOrigins("http://localhost:8080");
     }
 }
 ```
 
-**🐍 Python vs Java:** Python's `websockets` library uses a single `async def handler(websocket)` function with `async for message in websocket`. Spring's approach is class-based — you extend `TextWebSocketHandler` and override lifecycle methods (`handleTextMessage`, `afterConnectionEstablished`, `afterConnectionClosed`), then register the handler with a path via `@Configuration`.
+The handler has one method for each moment of a call:
 
-**Mini-Lab:** Create a WebSocket echo server. Connect with a WebSocket client, send a message, verify the echo response.
+| Method | Runs when |
+|---|---|
+| `afterConnectionEstablished` | somebody picks up |
+| `handleTextMessage` | a message comes in |
+| `handleTransportError` | the line crackles |
+| `afterConnectionClosed` | somebody hangs up |
 
-### Lab 13B.2 — Broadcast Pattern
+**A line that says nothing is suspicious.** Is the other side still there? So both sides send a small `ping` now and then, and the answer is `pong`. Many routers also cut lines that are silent for a minute.
 
-Real-time apps need to broadcast messages to all connected clients — track sessions in a thread-safe collection.
+> [!mistake]
+> `setAllowedOrigins("*")` for users who are logged in. Then any website can open a line in the name of your visitor. List your own addresses.
+
+**→ Challenge: Frame Kind**
+
+---
+
+### Lab 13B.3 — Tell Everyone in the Room
 
 ```java local
-class ChatHandler extends TextWebSocketHandler {
-    private final Set<WebSocketSession> sessions = ConcurrentHashMap.newKeySet();
+// src/main/java/office/live/BoardHandler.java
+package office.live;
+
+import java.io.IOException;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import org.springframework.stereotype.Component;
+import org.springframework.web.socket.*;
+import org.springframework.web.socket.handler.*;
+
+@Component
+class BoardHandler extends TextWebSocketHandler {
+    private final Set<WebSocketSession> open = ConcurrentHashMap.newKeySet();
 
     @Override
     public void afterConnectionEstablished(WebSocketSession session) {
-        sessions.add(session);
+        open.add(new ConcurrentWebSocketSessionDecorator(session, 2000, 64 * 1024));
     }
 
     @Override
-    protected void handleTextMessage(WebSocketSession session, TextMessage message) throws Exception {
-        for (WebSocketSession s : sessions) {
-            if (!s.equals(session) && s.isOpen()) {
-                s.sendMessage(message);
-            }
+    protected void handleTextMessage(WebSocketSession session, TextMessage message) {
+        if (message.getPayload().strip().equals("ping")) {
+            open.stream().filter(s -> s.getId().equals(session.getId())).forEach(s -> send(s, "pong"));
+        } else {
+            tellAll(message.getPayload());
         }
     }
 
     @Override
     public void afterConnectionClosed(WebSocketSession session, CloseStatus status) {
-        sessions.remove(session);
+        open.removeIf(s -> s.getId().equals(session.getId()));
+    }
+
+    void tellAll(String text) {
+        open.forEach(s -> send(s, text));
+    }
+
+    private void send(WebSocketSession s, String text) {
+        try {
+            if (s.isOpen()) s.sendMessage(new TextMessage(text));
+        } catch (IOException | IllegalStateException e) {
+            open.remove(s);
+        }
     }
 }
 ```
 
-**🐍 Python vs Java:** Python's `websockets.broadcast(connected - {websocket}, message)` is one line; Java's version needs an explicit loop over a thread-safe `Set` (`ConcurrentHashMap.newKeySet()`, since multiple client threads mutate it concurrently) — a reminder that Java's true multithreading requires you to think about thread safety even in "simple" broadcast logic, where Python's single-threaded event loop sidesteps the issue entirely.
+Three details keep this alive:
 
-**Mini-Lab:** Build a chat room where every connected client receives messages from all other clients.
+| Detail | Without it |
+|---|---|
+| a concurrent set | many calls change the list at once, and it breaks |
+| the `Concurrent...Decorator` | two threads write on one line at the same time, and Spring throws an error |
+| `try` around **each** send | one dead line stops the message for everybody behind it |
+
+**Try it in the browser.** Open `http://localhost:8080/health` in two tabs, press F12 and type into the console:
+
+```text
+let line = new WebSocket("ws://localhost:8080/live");
+line.onmessage = e => console.log("news:", e.data);
+line.send("parcel 7 has arrived");
+```
+
+Wait a second before the last line, because the connection has to be open first.
+
+**Rooms** are a map from a name to its members. The same person can join twice and leave without having joined:
+
+```java
+Map<String, Set<String>> rooms = new TreeMap<>();
+String[] events = {"+salem:anbu", "+salem:raj", "+salem:anbu", "-salem:raj", "-ooty:meena"};
+for (String e : events) {
+    String[] p = e.substring(1).split(":");
+    Set<String> members = rooms.computeIfAbsent(p[0], k -> new TreeSet<>());
+    if (e.startsWith("+")) members.add(p[1]);
+    else members.remove(p[1]);
+}
+System.out.println(rooms);
+```
+
+> [!mistake] It works with one server only
+> With two servers, each one knows only its own lines. A message at server A never reaches the people on server B. Put something between them that both listen to, such as Redis Pub/Sub or Kafka.
+
+**→ Challenge: Room Members**
 
 ---
 
-### Lab 13B.9 — Independent practice
+### Lab 13B.4 — The Line Broke. What Did I Miss?
 
-Start with a blank method. Run the smallest input first, then explain what changes at the boundary. For a repair, predict which test fails before editing.
+Lines break: a tunnel, a lift, a new Wi-Fi. If you number all messages, nothing gets lost. After reconnecting, the client says "I have everything up to 3":
 
-#### Go deeper: Practice ladder
+```java
+TreeMap<Integer, String> sent = new TreeMap<>(Map.of(1, "booked", 2, "weighed", 3, "loaded", 4, "on the way", 5, "arrived"));
+int last = 3;
+System.out.println(sent.tailMap(last, false));
+```
 
-**→ Challenge: Frame Kind**
+**Messages can overtake each other.** Number 5 is here, but 4 is not. Then you may only confirm up to 3:
 
-**→ Challenge: Room Members**
+```java
+Set<Integer> waiting = new HashSet<>();
+int confirmed = 3;
+for (int frame : new int[]{5, 4, 7}) {
+    waiting.add(frame);
+    while (waiting.remove(confirmed + 1)) confirmed++;
+    System.out.println("got " + frame + ", confirmed up to " + confirmed);
+}
+```
+
+> [!ivlothaan]
+> "Confirmed up to 5" is a promise that 1, 2, 3, 4 **and** 5 are there. Never jump over a gap.
+
+**Do not all call back at once.** If the server restarts, a thousand clients would ring in the same second. So each one waits longer after every try, plus a random bit:
+
+```java
+int wait = 1;
+for (int attempt = 1; attempt <= 6; attempt++) {
+    System.out.println("try " + attempt + " after " + wait + " s");
+    wait = Math.min(wait * 2, 20);
+}
+```
+
+> [!try]
+> Take away the arrival of 4 in the second example. What is confirmed at the end, and why is this right?
 
 **→ Challenge: Spot the Bug: Replay Frames**
 
@@ -6085,148 +6746,369 @@ Start with a blank method. Run the smallest input first, then explain what chang
 
 ---
 
+#### Go deeper: Real time
+
+#### Interview questions people really ask
+
+| Question | Short answer |
+|---|---|
+| WebSocket or HTTP? | HTTP: one question, one answer. WebSocket: an open line where both can speak first |
+| WebSocket or SSE? | SSE goes only from server to client, but it is simple and reconnects by itself |
+| How do you scale it to many servers? | Every server holds its own lines, and a broker between them passes on the messages |
+| How do you log somebody in? | Check the session or token at the first request, before the line is opened |
+| What does "at least once" mean? | A message may come twice, so the receiver must recognise its number |
+
+---
+
 **→ Challenge: Chapter 13B Knowledge Check — WebSockets & Real-Time**
 
 ## Chapter 14 — Security
 
-> [!story] Who owns the receipt?
-> A customer signs in and asks for a receipt that belongs to another account.
+> [!story] The receipt of somebody else
+> A customer shows a valid office card and asks for a receipt. The clerk prints it. It was the receipt of **another** customer, with name, address and phone number.
+> The card was real. The question nobody asked was: is this receipt **yours**? Most break-ins into web applications are exactly this simple.
 
-Concepts in this chapter: SQL injection prevention, Bean Validation, path traversal prevention, secret management, dependency auditing, Spring Security + JWT
+**What you will learn in this chapter:**
 
-### Lab 14.0 — Who owns the receipt?
+| Selvi's office | Java idea | Lab |
+|---|---|---|
+| Who are you, and may you do this? | authentication and authorization | 14.1 |
+| Never write down a password | hashing with BCrypt | 14.2 |
+| A day ticket with a stamp | login with a signed token (JWT) | 14.3 |
+| Trust nothing that comes in | injection, paths, too much output | 14.4 |
+| Keys do not belong in the window | secrets and old libraries | 14.5 |
 
-Predict the output before pressing **Run**. Authentication establishes an identity. Authorization makes a decision about an action on a particular resource. Use the owner stored on the server and the identity from the signed-in session.
+---
+
+### Lab 14.1 — Who Are You, and May You Do This?
+
+These are **two** questions:
+
+| Question | Name | If not | Code |
+|---|---|---|---|
+| Who are you? | authentication | please log in | 401 |
+| May you do **this** with **this**? | authorization | I know you, but no | 403 |
 
 ```java
-int actor = 8;
-int owner = 9;
-boolean admin = false;
-boolean allowed = actor > 0 && (actor == owner || admin);
-System.out.println(allowed);
-```
-
-**Check your prediction.** The program prints `false`. Try actor zero and admin true. Check that an unsigned request still fails.
-
----
-
-### Lab 14.1 — Injection Prevention
-
-Never build SQL with string concatenation — always use `PreparedStatement` parameters.
-
-```java local
-// BAD — SQL injection vulnerability:
-String query = "SELECT * FROM users WHERE name = '" + name + "'";
-
-// GOOD — parameterized:
-PreparedStatement stmt = conn.prepareStatement("SELECT * FROM users WHERE name = ?");
-stmt.setString(1, name);
-```
-
-**🐍 Python vs Java:** Identical principle, identical fix — Python's `cursor.execute(query, (name,))` and Java's `stmt.setString(1, name)` both separate the query structure from user data so it can never be interpreted as SQL. If you're using Spring Data JPA, this is handled for you automatically by the framework.
-
-**Mini-Lab:** Fix a vulnerable query method that concatenates user input directly into SQL.
-
-### Lab 14.2 — Input Validation & Secrets
-
-Bean Validation annotations validate inputs; secrets come from environment variables or a config server.
-
-```java local
-record CanvasRequest(
-    @NotBlank @Size(min = 1, max = 50) @Pattern(regexp = "^[a-zA-Z ]+$") String word
-) {}
-
-// Secrets from environment (application.yml or System.getenv):
-String databaseUrl = System.getenv("DATABASE_URL");
-if (databaseUrl == null) {
-    throw new IllegalStateException("DATABASE_URL not set");
-}
-```
-
-**🐍 Python vs Java:** Pydantic's `Field(min_length=1, max_length=50, pattern=r"...")` maps directly to Java's `@Size`/`@Pattern` annotations. Python's `os.getenv(...)` becomes Java's `System.getenv(...)` — same idea, same discipline of never hardcoding secrets.
-
-**Mini-Lab:** Add validation to a method that takes a filename — reject paths with `..` or `/` to prevent path traversal.
-
-### Lab 14.3 — Dependency Auditing
-
-Scan dependencies for known vulnerabilities with OWASP Dependency-Check.
-
-```bash
-mvn org.owasp:dependency-check-maven:check
-```
-
-Integrate into CI/CD:
-
-```yaml
-- name: Security audit
-  run: mvn org.owasp:dependency-check-maven:check
-```
-
-**🐍 Python vs Java:** Python's `pip-audit`/`safety` and Java's OWASP Dependency-Check plugin serve the same purpose — scanning your dependency tree against known CVE databases — just wired in via Maven/Gradle rather than pip.
-
-**Mini-Lab:** Run OWASP Dependency-Check on a project and interpret the report (or simulate the audit check in code).
-
-### Animlab: Secure Gallery
-
-Harden the Canvas API: parameterized queries everywhere, Bean Validation on every input, secrets via environment variables (never hardcoded), CORS whitelist, dependency audit as a CI step.
-
-```java local
-record SearchRequest(@NotBlank @Size(min = 1, max = 100) String q) {}
-```
-
-### Lab 14.4 — JWT Authentication
-
-Add token-based auth to the Canvas API using Spring Security and the `jjwt` library.
-
-```java local
-@Service
-class TokenService {
-    private final SecretKey key = Keys.hmacShaKeyFor(
-        System.getenv("JWT_SECRET").getBytes());
-
-    String createAccessToken(String userId) {
-        return Jwts.builder()
-            .subject(userId)
-            .expiration(new Date(System.currentTimeMillis() + 30 * 60 * 1000))
-            .signWith(key)
-            .compact();
-    }
-
-    String validateAndGetUserId(String token) {
-        Claims claims = Jwts.parser().verifyWith(key).build()
-            .parseSignedClaims(token).getPayload();
-        return claims.getSubject();
-    }
+static int open(int actor, int owner, boolean admin) {
+    if (actor <= 0) return 401;
+    if (actor != owner && !admin) return 403;
+    return 200;
 }
 
-@Service
-class PasswordService {
-    private final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
-
-    String hash(String password) { return encoder.encode(password); }
-    boolean verify(String plain, String hashed) { return encoder.matches(plain, hashed); }
-}
+System.out.println(open(0, 9, true));
+System.out.println(open(8, 9, false));
+System.out.println(open(9, 9, false));
+System.out.println(open(8, 9, true));
 ```
 
-**🐍 Python vs Java:** `python-jose`'s `jwt.encode(data, secret, algorithm="HS256")` maps to Java's `Jwts.builder()...signWith(key).compact()`, and `passlib`'s `CryptContext(schemes=["bcrypt"])` maps to Spring Security's `BCryptPasswordEncoder`. The concepts — sign, verify, expire, hash-and-check — are identical; only the library API shape differs.
+The number of the owner comes from **your database**, and the number of the actor from the login. Neither may come from the request.
 
-**Mini-Lab:** Add `TokenService` and `PasswordService` to the Canvas API, protecting the create-canvas endpoint behind a valid JWT.
+> [!mistake] The most common hole of all
+> `GET /receipts/1001` works for me. What happens if I type 1002? If you check only "is logged in", I read the receipts of everybody. For **every** address with an id, check who owns the thing.
 
----
-
-### Lab 14.9 — Independent practice
-
-Start with a blank method. Run the smallest input first, then explain what changes at the boundary. For a repair, predict which test fails before editing.
-
-#### Go deeper: Practice ladder
+> [!ivlothaan]
+> Forbid first, then allow. A forgotten rule then locks somebody out, and that is annoying. The other way round, it lets somebody in.
 
 **→ Challenge: Private Receipt**
+
+**→ Challenge: Approval Matrix**
+
+---
+
+### Lab 14.2 — Never Write Down a Password
+
+If somebody steals your database, they must not find passwords in it. You store only a **hash**, a fingerprint that nobody can turn back:
+
+```java
+static String toyHash(String text) {
+    return Integer.toHexString(text.hashCode());
+}
+
+System.out.println(toyHash("tea"));
+System.out.println(toyHash("tea"));
+System.out.println(toyHash("salt7" + "tea"));
+System.out.println(toyHash("salt9" + "tea"));
+```
+
+This one is only a toy to show the idea. The same password gives the same hash, so a thief can work with ready-made lists. The **salt**, a random piece for each user, makes every hash different.
+
+**Do not build the real one yourself.** Even SHA-256, a serious hash, is far too fast: a graphics card tries billions per second. BCrypt is slow on purpose and adds the salt for you. The next lab uses it.
+
+| Way | For passwords? |
+|---|---|
+| plain text | never |
+| SHA-256, MD5 | no, too fast |
+| BCrypt, Argon2, scrypt | yes |
+
+> [!mistake]
+> Encrypting passwords "so that we can send them back". Whoever has the key has all passwords. If somebody forgot theirs, they get a link to set a **new** one.
+
+---
+
+### Lab 14.3 — A Day Ticket with a Stamp
+
+After the login, the visitor gets a **token**: a small text that says who they are and until when it is valid, with a signature. Every later request shows it. This kind is called **JWT**.
+
+```java
+String payload = "{\"sub\":\"anbu\",\"exp\":1893456000}";
+String part = Base64.getUrlEncoder().withoutPadding().encodeToString(payload.getBytes());
+System.out.println(part);
+System.out.println(new String(Base64.getUrlDecoder().decode(part)));
+```
+
+Everybody can **read** it. The signature only makes sure that nobody can **change** it. So never put anything secret inside.
+
+Now the real thing, in the project from Chapter 12. Add two dependencies:
+
+```xml
+<dependency>
+  <groupId>org.springframework.boot</groupId>
+  <artifactId>spring-boot-starter-security-oauth2-resource-server</artifactId>
+</dependency>
+<dependency>
+  <groupId>org.springframework.boot</groupId>
+  <artifactId>spring-boot-starter-security-test</artifactId>
+  <scope>test</scope>
+</dependency>
+```
+
+```java local
+// src/main/java/office/SecurityConfig.java
+package office;
+
+import com.nimbusds.jose.jwk.source.ImmutableSecret;
+import javax.crypto.SecretKey;
+import javax.crypto.spec.SecretKeySpec;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.*;
+import org.springframework.http.HttpMethod;
+import org.springframework.security.config.Customizer;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.oauth2.jwt.*;
+import org.springframework.security.web.SecurityFilterChain;
+
+@Configuration
+class SecurityConfig {
+    @Bean
+    SecurityFilterChain rules(HttpSecurity http) throws Exception {
+        return http
+            .csrf(c -> c.disable())
+            .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+            .authorizeHttpRequests(a -> a
+                .requestMatchers("/", "/index.html", "/health", "/login", "/error", "/actuator/health/**").permitAll()
+                .requestMatchers(HttpMethod.DELETE, "/parcels/**").hasAuthority("SCOPE_admin")
+                .anyRequest().authenticated())
+            .oauth2ResourceServer(o -> o.jwt(Customizer.withDefaults()))
+            .build();
+    }
+
+    @Bean
+    PasswordEncoder passwords() {
+        return new BCryptPasswordEncoder();
+    }
+
+    @Bean
+    SecretKey key(@Value("${office.jwt-secret}") String secret) {
+        return new SecretKeySpec(secret.getBytes(), "HmacSHA256");
+    }
+
+    @Bean
+    JwtEncoder encoder(SecretKey key) {
+        return new NimbusJwtEncoder(new ImmutableSecret<>(key));
+    }
+
+    @Bean
+    JwtDecoder decoder(SecretKey key) {
+        return NimbusJwtDecoder.withSecretKey(key).build();
+    }
+}
+```
+
+`anyRequest().authenticated()` is the line that closes everything you forgot. `/error` stays open because Spring sends problems there. If it is locked, every mistake looks like a 401.
+
+```java local
+// src/main/java/office/LoginController.java
+package office;
+
+import java.time.*;
+import java.util.Map;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
+import org.springframework.security.oauth2.jwt.*;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
+
+@RestController
+class LoginController {
+    record Login(String name, String password) { }
+
+    record User(String hash, String scope) { }
+
+    private final Map<String, User> users;
+    private final PasswordEncoder passwords;
+    private final JwtEncoder tokens;
+
+    LoginController(PasswordEncoder passwords, JwtEncoder tokens) {
+        this.passwords = passwords;
+        this.tokens = tokens;
+        users = Map.of(
+            "anbu", new User(passwords.encode("tea-with-ginger"), "user"),
+            "selvi", new User(passwords.encode("office-key-42"), "admin"));
+    }
+
+    @PostMapping("/login")
+    Map<String, String> login(@RequestBody Login login) {
+        User u = login.name() == null ? null : users.get(login.name());
+        if (u == null || login.password() == null || !passwords.matches(login.password(), u.hash())) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "wrong name or password");
+        }
+        Instant now = Instant.now();
+        JwtClaimsSet claims = JwtClaimsSet.builder()
+            .subject(login.name()).claim("scope", u.scope())
+            .issuedAt(now).expiresAt(now.plus(Duration.ofMinutes(30))).build();
+        JwsHeader header = JwsHeader.with(MacAlgorithm.HS256).build();
+        return Map.of("token", tokens.encode(JwtEncoderParameters.from(header, claims)).getTokenValue());
+    }
+
+    @GetMapping("/me")
+    Map<String, String> me(@org.springframework.security.core.annotation.AuthenticationPrincipal Jwt who) {
+        return Map.of("name", who.getSubject());
+    }
+}
+```
+
+Two users in the code are fine for practice. In real life they come from the database, with only the hash in it.
+
+The secret comes from outside. For your own PC, put a default into the settings:
+
+```text
+# src/main/resources/application.properties
+office.jwt-secret=${OFFICE_JWT_SECRET:only-for-my-own-pc-0123456789abcdef}
+```
+
+**Try it:**
+
+```bash
+curl -i localhost:8080/parcels                      # 401, no ticket
+curl -s -X POST localhost:8080/login -H "Content-Type: application/json" -d '{"name":"anbu","password":"tea-with-ginger"}'
+curl -i localhost:8080/parcels -H "Authorization: Bearer PASTE_THE_TOKEN"
+```
+
+> [!tip] The tests from Lab 12.6 fail now
+> Good, the door is closed. Write `@WithMockUser` above the test class, from `org.springframework.security.test.context.support`. Then the tests act as a logged-in user.
+
+> [!mistake]
+> - Saying "this user does not exist". An attacker then learns which names do exist. Give **one** message for both cases.
+> - Tokens that are valid for a year. You cannot call a token back, so keep the time short.
+> - Switching off `csrf` when you log in with **cookies**. It is only fine here because the token is sent in a header.
+
+---
+
+### Lab 14.4 — Trust Nothing That Comes In
+
+You know SQL injection from Lab 10.3. The same idea returns in many forms:
+
+| Attack | How it works | Cure |
+|---|---|---|
+| SQL injection | the text becomes a command | `?` and `PreparedStatement` |
+| XSS | the text becomes a script in the page of others | show it with `textContent`, never with `innerHTML` |
+| path traversal | `../../secret.txt` leaves your folder | normalise the path, then check it |
+| SSRF | your server fetches an address that the attacker chose | a fixed list of allowed addresses |
+
+**Compare exactly.** "Starts with" looks right and is wrong:
+
+```java
+String allowed = "https://school.example";
+String evil = "https://school.example.attacker.test";
+System.out.println(evil.startsWith(allowed));
+System.out.println(Set.of(allowed).contains(evil));
+```
+
+**A file name from outside.** Check the shape before you touch the disk:
+
+```java
+static boolean safeName(String name) {
+    return name.matches("[A-Za-z0-9_-]+\\.(pdf|png)");
+}
+
+for (String n : List.of("bill-7.pdf", "../secret.pdf", "bill.exe")) {
+    System.out.println(n + " " + safeName(n));
+}
+```
+
+A list of what is **allowed** is safe. A list of what is forbidden always misses something.
+
+**Do not give out too much.** If you return the whole user object, the hash and the phone number go with it. Make a record with exactly the fields the page needs:
+
+```java
+record User(String name, String avatar, String passwordHash) { }
+record PublicUser(String name, String avatar) { }
+
+User u = new User("Anbu", "cat.png", "$2a$10$x");
+System.out.println(new PublicUser(u.name(), u.avatar()));
+```
+
+> [!mistake]
+> Reading an `@Entity` directly from the request body. Then a visitor adds `"admin": true` to the JSON and is an admin. Take a small record, as `NewParcel` does.
 
 **→ Challenge: Allowed Domain**
 
 **→ Challenge: Public Fields**
 
-**→ Challenge: Approval Matrix**
+---
+
+### Lab 14.5 — Keys Do Not Belong in the Window
+
+A password in the code is in every copy of the repository, for ever. Deleting it in the next commit does not help, because the old commit is still there.
+
+```java
+static String need(Map<String, String> env, String name) {
+    String v = env.get(name);
+    if (v == null || v.isBlank()) throw new IllegalStateException(name + " is not set");
+    return v;
+}
+
+try {
+    need(Map.of("PORT", "8080"), "OFFICE_JWT_SECRET");
+} catch (IllegalStateException e) {
+    System.out.println(e.getMessage());
+}
+```
+
+Stop at the **start** if a secret is missing, not in the middle of the night at the first request. In a real program, `System.getenv()` gives you this map.
+
+| Do | Do not |
+|---|---|
+| environment variables or a secret store | passwords in `application.properties` |
+| put `.env` into `.gitignore` | "the repository is private anyway" |
+| leaked? Change the key **at once** | only delete the commit |
+
+**Other people's code is your code too.** Your project contains dozens of libraries. Some will have known holes:
+
+- On GitHub, switch on **Dependabot**. It opens a pull request when an update fixes a hole.
+- `mvn dependency:tree` shows what is really inside, and `mvn versions:display-dependency-updates` shows what is old.
+
+> [!try]
+> Look up the **OWASP Top 10**. Which of its points did this chapter cover, and which one is new to you?
+
+---
+
+#### Go deeper: Security
+
+#### Interview questions people really ask
+
+| Question | Short answer |
+|---|---|
+| Authentication or authorization? | Who are you, and what may you do |
+| Hashing or encryption? | A hash has no way back. Encryption has, with the key |
+| Where does the browser keep a token? | An `HttpOnly` cookie is out of reach for scripts, but then you need CSRF protection |
+| How do you log out with JWT? | Short lifetimes plus a refresh token that the server can delete |
+| What is CSRF? | A foreign page sends a request, and the browser adds your cookie to it |
 
 ---
 
@@ -6234,97 +7116,130 @@ Start with a blank method. Run the smallest input first, then explain what chang
 
 ## Chapter 15 — Production & DevOps
 
-> [!story] Rebuild only what changed
-> A new release changes application code while dependencies remain the same.
+> [!story] It works on my table
+> The new sorting machine runs perfectly on Selvi's table. In the branch in Salem it does not start: another plug, another voltage, a missing screw.
+> The next one is sent **in a box with everything inside**, and a checklist that is worked through each time, in the same order. Programs travel in the same way.
 
-Concepts in this chapter: Maven/Gradle build lifecycle, Docker multi-stage builds, GitHub Actions CI/CD, `application.yml` profiles, JVM tuning
+**What you will learn in this chapter:**
 
-### Lab 15.0 — Rebuild only what changed
-
-Predict the output before pressing **Run**. Container image layers depend on earlier layers. Reusing the same dependency step saves work only when its inputs and parent layers still match.
-
-```java
-String[] old = {"base","deps","v1"};
-String[] next = {"base","deps","v2"};
-int same = 0;
-while (same < next.length && old[same].equals(next[same])) {
-    same++;
-}
-System.out.println(next.length - same);
-```
-
-**Check your prediction.** The program prints `1`. Change the base layer and leave later names unchanged. Count the rebuilt layers again.
+| Selvi's office | Java idea | Lab |
+|---|---|---|
+| Pack everything into one box | build with Maven, one JAR | 15.1 |
+| Other place, other settings | environment and profiles | 15.2 |
+| Box with plug and voltage | Docker images and layers | 15.3 |
+| The checklist | CI with GitHub Actions | 15.4 |
+| One machine after the other | rolling out, and going back | 15.5 |
 
 ---
 
-### Lab 15.1 — Build Lifecycle
-
-Maven (or Gradle) compiles, tests, and packages your app into a runnable JAR.
+### Lab 15.1 — Everything in One Box
 
 ```bash
-mvn clean package        # compile, test, produce target/app.jar
-mvn spring-boot:run       # run directly without packaging
-java -jar target/app.jar  # run the packaged JAR
+mvn clean package
+java -jar target/office-api-1.0.jar
 ```
 
-**🐍 Python vs Java:** Python ships as source and needs an interpreter + dependencies installed on the target machine (`pip install -r requirements.txt`). Java compiles to a single self-contained JAR (with Spring Boot's "fat JAR" packaging, dependencies included) — you only need a JVM on the target, nothing else installed.
+Spring Boot packs your classes, all libraries and Tomcat into **one** file. The other computer needs only Java.
 
-**Mini-Lab:** Package the Canvas API into a runnable JAR and start it with `java -jar`.
+| Step | Maven does | Stops if |
+|---|---|---|
+| `compile` | translates your code | a type is wrong |
+| `test` | runs the unit tests | a test is red |
+| `package` | builds the JAR | never without the steps before |
+| `verify` | runs the slower integration tests | one is red |
 
-### Lab 15.2 — Docker & Multi-Stage Builds
+Each step runs all the ones before it. So `mvn package` always tests as well.
 
-Multi-stage builds keep the final image small by separating the build environment from the runtime.
+> [!mistake]
+> `-DskipTests` because "it is urgent". It is most urgent to know that it works.
 
-```dockerfile
+**→ Challenge: Build Stage**
+
+---
+
+### Lab 15.2 — Other Place, Other Settings
+
+The box stays the same, only the settings change. Spring looks in this order, and the first one found wins:
+
+```java
+static String setting(String name, List<Map<String, String>> places) {
+    for (Map<String, String> place : places) {
+        if (place.containsKey(name)) return place.get(name);
+    }
+    return "?";
+}
+
+Map<String, String> commandLine = Map.of();
+Map<String, String> environment = Map.of("server.port", "80");
+Map<String, String> prodFile = Map.of("logging.level.root", "WARN");
+Map<String, String> normalFile = Map.of("server.port", "8080", "logging.level.root", "INFO");
+List<Map<String, String>> order = List.of(commandLine, environment, prodFile, normalFile);
+System.out.println(setting("server.port", order));
+System.out.println(setting("logging.level.root", order));
+```
+
+| Place | Example |
+|---|---|
+| command line | `java -jar app.jar --server.port=9090` |
+| environment | `SERVER_PORT=80` |
+| file of the profile | `application-prod.properties` |
+| normal file | `application.properties` |
+
+You choose a **profile** with `SPRING_PROFILES_ACTIVE=prod`.
+
+> [!mistake]
+> `if (production) { ... }` in the code. Then you test one program and ship another. The code asks for a setting and does not know where it runs.
+
+**→ Challenge: Spot the Bug: Environment Port**
+
+---
+
+### Lab 15.3 — A Box with Plug and Voltage: Docker
+
+A Docker **image** contains your JAR, Java and a small Linux. It runs the same everywhere. Save this as `Dockerfile`, next to the `pom.xml`:
+
+```text
 FROM maven:3.9-eclipse-temurin-21 AS build
 WORKDIR /app
-COPY . .
-RUN mvn clean package -DskipTests
+COPY pom.xml .
+RUN mvn -q dependency:go-offline
+COPY src ./src
+RUN mvn -q package
 
 FROM eclipse-temurin:21-jre
 WORKDIR /app
-COPY --from=build /app/target/*.jar app.jar
+RUN useradd --system office
+USER office
+COPY --from=build /app/target/office-api-1.0.jar app.jar
 EXPOSE 8080
-CMD ["java", "-jar", "app.jar"]
+ENTRYPOINT ["java", "-jar", "app.jar"]
 ```
 
-**🐍 Python vs Java:** Both ecosystems use multi-stage Docker builds for the same reason — keep build tools (Maven, pip, compilers) out of the final runtime image. Java's final image only needs a JRE (not a full JDK); Python's final image only needs the interpreter plus installed packages, not build tooling like `gcc`.
-
-**Mini-Lab:** Write a multi-stage Dockerfile for the Canvas API and build/run the image locally.
-
-### Lab 15.3 — CI/CD & Profiles
-
-GitHub Actions runs your build/test pipeline; `application.yml` profiles separate dev/staging/prod config.
-
-```yaml
-# .github/workflows/ci.yml
-jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with: { java-version: '21', distribution: 'temurin' }
-      - run: mvn clean verify
+```bash
+docker build -t office-api .
+docker run -p 8080:8080 -e OFFICE_JWT_SECRET=a-long-random-text-with-32-letters office-api
 ```
 
-```yaml
-# application-prod.yml
-spring:
-  datasource:
-    url: ${DATABASE_URL}
-logging:
-  level:
-    root: WARN
+| Line | Why |
+|---|---|
+| two `FROM` | the first part builds. Only the JAR goes into the second, so the image stays small |
+| `COPY pom.xml` before `src` | the libraries are loaded again only if the `pom.xml` changed |
+| `USER office` | if somebody breaks in, they are not root |
+
+**Docker builds in layers.** From the first changed layer on, everything is built again:
+
+```java
+String[] old = {"java", "pom", "libraries", "code v1"};
+String[] next = {"java", "pom", "libraries", "code v2"};
+int same = 0;
+while (same < Math.min(old.length, next.length) && old[same].equals(next[same])) same++;
+System.out.println("build again: " + (next.length - same));
 ```
 
-**🐍 Python vs Java:** Python typically manages environments with `pydantic-settings` reading `.env` files per environment. Spring Boot's profile system (`application-{profile}.yml`, activated via `SPRING_PROFILES_ACTIVE=prod`) achieves the same environment-specific config, just with YAML instead of `.env` key-value pairs.
+> [!try]
+> Put the code before the libraries in both lists. How many layers are built now? That is why the order in the Dockerfile matters.
 
-**Mini-Lab:** Set up GitHub Actions to run `mvn clean verify` on every push, and create `application-dev.yml`/`application-prod.yml` profiles.
-
-### Animlab: Full Deployment Pipeline
-
-Combine everything: multi-stage Docker build, GitHub Actions CI that runs tests and builds the image, environment-specific profiles, and a `docker-compose.yml` that runs the app plus its database together.
+**The program and its database together**, in a `compose.yaml`:
 
 ```yaml
 services:
@@ -6332,27 +7247,116 @@ services:
     build: .
     ports: ["8080:8080"]
     environment:
-      SPRING_PROFILES_ACTIVE: prod
-    depends_on: [db]
+      OFFICE_JWT_SECRET: ${OFFICE_JWT_SECRET}
+    depends_on:
+      db:
+        condition: service_healthy
   db:
-    image: postgres:16
+    image: postgres:17
+    environment:
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes: ["data:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+volumes:
+  data:
 ```
 
----
+`docker compose up` starts both. Without the volume, all data is gone when the database container is removed.
 
-### Lab 15.9 — Independent practice
-
-Start with a blank method. Run the smallest input first, then explain what changes at the boundary. For a repair, predict which test fails before editing.
-
-#### Go deeper: Practice ladder
-
-**→ Challenge: Build Stage**
-
-**→ Challenge: Spot the Bug: Environment Port**
+> [!mistake]
+> Calling the database `localhost` inside a container. There, `localhost` is the container itself. The name of the service is right: `jdbc:postgresql://db:5432/postgres`.
 
 **→ Challenge: Image Layers**
 
+---
+
+### Lab 15.4 — The Checklist: Continuous Integration
+
+A machine builds and tests every change, on a fresh computer. Save this as `.github/workflows/ci.yml`:
+
+```yaml
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+      - run: mvn -B verify
+```
+
+| Word | Means |
+|---|---|
+| CI, continuous integration | every change is built and tested at once |
+| CD, continuous delivery | what is green can go live at the press of a button |
+| continuous deployment | what is green goes live by itself |
+
+> [!ivlothaan]
+> Red? Then nobody merges. This single rule saves a team more time than any tool.
+
+---
+
+### Lab 15.5 — One Machine After the Other
+
+Replacing all servers at once means a break. So you replace them one by one, and always keep enough of them running:
+
+```java
+int ready = 3;
+int minimum = 2;
+int[] steps = {+1, -1, +1, -1, -1, -1};
+for (int i = 0; i < steps.length; i++) {
+    ready += steps[i];
+    if (ready < minimum) {
+        System.out.println("stop at step " + (i + 1) + ", only " + ready + " left");
+        break;
+    }
+    System.out.println("step " + (i + 1) + ": " + ready + " ready");
+}
+```
+
+| Way | How | Good for |
+|---|---|---|
+| rolling | one after the other | the normal case |
+| blue-green | a complete second set, then switch over | going back within seconds |
+| canary | 5% of the users first, then all | risky changes |
+
+**The old and the new version run at the same time** for some minutes. So a change to the database must fit both (see the rules in Lab 10.7).
+
+> [!mistake]
+> Having no way back. Before you deploy, know the command that brings back the old version. Then a bug costs two minutes instead of two hours.
+
 **→ Challenge: Safe Rollout**
+
+---
+
+#### Go deeper: Production
+
+#### Close the door gently
+
+When a server is stopped, some requests are still running. `server.shutdown=graceful` lets them finish. It is the default in Spring Boot since version 3.4.
+
+#### Memory in a container
+
+Java takes a quarter of the container's memory for its objects. That is often too little. `-XX:MaxRAMPercentage=75` gives it more. If a container vanishes with "OOMKilled", look there first.
+
+#### Interview questions people really ask
+
+| Question | Short answer |
+|---|---|
+| Image or container? | The image is the packed box, the container is a running one |
+| Why a multi-stage build? | A small image without build tools, so there is less to attack |
+| Why `pom.xml` before the code? | So the layer with the libraries can be reused |
+| JDK or JRE? | The JDK can compile, the JRE can only run |
 
 ---
 
@@ -6360,95 +7364,238 @@ Start with a blank method. Run the smallest input first, then explain what chang
 
 ## Chapter 16 — Fullstack Bridge: Frontend Meets Backend
 
-> [!story] The slow reply arrives last
-> A student searches for a parcel twice. The first request finishes after the second.
+> [!story] Two answers, one window
+> A customer asks for "Sal", and right after that for "Salem". The clerk in the back room answers the second question first. Then the old answer arrives, and the clerk at the window shows it. Now the wrong list hangs there.
+> Both clerks did their work well. The mistake lies **between** them. This chapter is about the place where the frontend and the backend meet.
 
-Concepts in this chapter: CORS configuration, serving static frontend assets, `fetch`-to-Spring-Boot communication, structured error responses
+**What you will learn in this chapter:**
 
-### Lab 16.0 — The slow reply arrives last
+| Selvi's office | Java idea | Lab |
+|---|---|---|
+| The window and the back room | a page that calls your API | 16.1 |
+| Who may knock at the back door? | same origin and CORS | 16.2 |
+| Every answer needs a picture | loading, empty, error | 16.3 |
+| Problems next to the field | form errors | 16.4 |
+| Old answers, double answers | races and pages | 16.5 |
 
-Predict the output before pressing **Run**. Store a request ID when issuing a search. Accept the matching response and ignore older results so a late reply cannot replace the current display.
+---
+
+### Lab 16.1 — A Page That Calls Your API
+
+Spring Boot also sends out normal files. Put this into the project from Chapter 12, as `src/main/resources/static/index.html`:
+
+```text
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Parcel Office</title></head>
+<body>
+<h1>Parcels</h1>
+<form id="login"><input name="name" placeholder="name"><input name="password" type="password"><button>Log in</button></form>
+<form id="book"><input name="city" placeholder="city"><input name="kg" type="number" value="1"><button>Book</button></form>
+<p id="message"></p>
+<ul id="list"></ul>
+<script src="office.js"></script>
+</body>
+</html>
+```
+
+And the script beside it, `src/main/resources/static/office.js`:
+
+```text
+let token = "";
+const message = document.querySelector("#message");
+const data = form => Object.fromEntries(new FormData(form));
+
+async function call(path, options = {}) {
+  const res = await fetch(path, {
+    ...options,
+    headers: { "Content-Type": "application/json", ...(token && { Authorization: "Bearer " + token }) },
+  });
+  const body = await res.json().catch(() => null);
+  if (!res.ok) throw Object.assign(new Error(body?.detail || "Error " + res.status), { status: res.status, body });
+  return body;
+}
+
+async function show() {
+  const parcels = await call("/parcels");
+  document.querySelector("#list").replaceChildren(...parcels.map(p => {
+    const li = document.createElement("li");
+    li.textContent = p.id + ": " + p.city + ", " + p.kg + " kg";
+    return li;
+  }));
+  message.textContent = parcels.length ? "" : "No parcels yet";
+}
+
+document.querySelector("#login").onsubmit = async e => {
+  e.preventDefault();
+  try {
+    token = (await call("/login", { method: "POST", body: JSON.stringify(data(e.target)) })).token;
+    await show();
+  } catch (err) { message.textContent = err.message; }
+};
+
+document.querySelector("#book").onsubmit = async e => {
+  e.preventDefault();
+  try {
+    await call("/parcels", { method: "POST", body: JSON.stringify(data(e.target)) });
+    await show();
+  } catch (err) {
+    message.textContent = Object.values(err.body?.fields || { x: err.message }).join(", ");
+  }
+};
+```
+
+The page has to load before anybody is logged in. So add `"/office.js"` to the `permitAll()` line in `SecurityConfig`. Then start the server, open `http://localhost:8080` and log in as `anbu` with `tea-with-ginger`.
+
+| Detail | Why |
+|---|---|
+| `if (!res.ok) throw` | `fetch` does **not** fail on 404 or 500. You have to look |
+| `textContent` | a city called `<script>` stays plain text (XSS, Lab 14.4) |
+| one `call` function | token, JSON and errors in one place |
+
+---
+
+### Lab 16.2 — Who May Knock? CORS
+
+If your frontend runs on its own address, for example React on port 5173, the browser stops the answers. An **origin** is scheme, host and port together:
 
 ```java
-int latest = 2;
+import java.net.URI;
+
+static String origin(String url) {
+    URI u = URI.create(url);
+    int port = u.getPort() != -1 ? u.getPort() : u.getScheme().equals("https") ? 443 : 80;
+    return u.getScheme() + "://" + u.getHost() + ":" + port;
+}
+
+String api = origin("http://localhost:8080/parcels");
+for (String page : List.of("http://localhost:8080/index.html", "http://localhost:5173/", "https://localhost:8080/")) {
+    System.out.println(page + " " + (origin(page).equals(api) ? "same" : "other"));
+}
+```
+
+The **server** decides which others may read:
+
+```java local
+// src/main/java/office/CorsConfig.java
+package office;
+
+import java.util.List;
+import org.springframework.context.annotation.*;
+import org.springframework.web.cors.*;
+
+@Configuration
+class CorsConfig {
+    @Bean
+    CorsConfigurationSource corsConfigurationSource() {
+        CorsConfiguration c = new CorsConfiguration();
+        c.setAllowedOrigins(List.of("http://localhost:5173"));
+        c.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE"));
+        c.setAllowedHeaders(List.of("Authorization", "Content-Type"));
+        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+        source.registerCorsConfiguration("/**", c);
+        return source;
+    }
+}
+```
+
+Spring Security also needs to know: add `.cors(Customizer.withDefaults())` in front of `.csrf(...)`.
+
+Before a request with a token, the browser sends a question first, with the method `OPTIONS`. This is the **preflight**. If it fails, the real request is never sent.
+
+> [!ivlothaan]
+> CORS is a rule for **browsers**. It protects the visitor, not your server. `curl` does not care about it, so you still need logins.
+
+> [!mistake]
+> Looking for a CORS error in the frontend code. The cure is always on the server. And often the server simply crashed: a 500 without the CORS header also shows up as a "CORS error".
+
+---
+
+### Lab 16.3 — Every Answer Needs a Picture
+
+A list has not one state but five. The unhappy ones are easy to forget:
+
+```java
+static String screen(int status, int items) {
+    if (status == 0) return "loading";
+    if (status == 401) return "please log in";
+    if (status >= 400) return "something went wrong, try again";
+    return items == 0 ? "no parcels yet" : items + " parcels";
+}
+
+System.out.println(screen(0, 0));
+System.out.println(screen(200, 3));
+System.out.println(screen(200, 0));
+System.out.println(screen(401, 0));
+System.out.println(screen(503, 0));
+```
+
+> [!mistake]
+> Showing an empty list when something failed. "No parcels" and "I could not ask" are very different messages for somebody who is waiting for a parcel.
+
+**→ Challenge: Response Screen**
+
+---
+
+### Lab 16.4 — Problems Next to the Field
+
+In Lab 12.5 the server sent `fields` with one message for each wrong field. The page can put each message right where it belongs:
+
+```java
+Map<String, String> problems = new LinkedHashMap<>();
+String city = "  ";
+String kg = "70";
+if (city.isBlank()) problems.put("city", "city is missing");
+if (Integer.parseInt(kg) > 50) problems.put("kg", "at most 50 kg");
+problems.forEach((field, text) -> System.out.println("[" + field + "] " + text));
+```
+
+| Check in | For |
+|---|---|
+| the browser | quick help while typing |
+| the server | **safety**. Anyone can call your API without your page |
+
+> [!mistake]
+> Checking only in the browser. Or reporting one error at a time, so that the visitor has to send the form five times.
+
+**→ Challenge: Form Labels**
+
+---
+
+### Lab 16.5 — Old Answers and Double Answers
+
+Give every question a number. If an answer comes back with an old number, throw it away:
+
+```java
+int latest = 0;
+int askSal = ++latest;
+int askSalem = ++latest;
+
 String display = "waiting";
-for (int id : new int[]{2, 1}) {
-    if (id == latest) display = "result " + id;
+int[] arriving = {askSalem, askSal};
+for (int id : arriving) {
+    if (id == latest) display = "answer to question " + id;
+    else System.out.println("too late: answer " + id);
 }
 System.out.println(display);
 ```
 
-**Check your prediction.** The program prints `result 2`. Remove the ID check. Notice which response wins now.
+In JavaScript, `AbortController` does the same: it cancels the old request.
 
----
+**Pages can overlap.** While the visitor reads page 1, a new parcel is booked. Everything moves down by one, and page 2 begins with a parcel you already have:
 
-### Lab 16.1 — CORS Configuration
-
-Browsers block cross-origin requests by default — configure Spring to allow your frontend's origin.
-
-```java local
-@Configuration
-class CorsConfig implements WebMvcConfigurer {
-    public void addCorsMappings(CorsRegistry registry) {
-        registry.addMapping("/api/**")
-            .allowedOrigins("http://localhost:3000")
-            .allowedMethods("GET", "POST", "PUT", "DELETE");
-    }
-}
+```java
+List<Integer> pageOne = List.of(9, 8, 7);
+List<Integer> pageTwo = List.of(7, 6, 5);
+Set<Integer> shown = new LinkedHashSet<>(pageOne);
+shown.addAll(pageTwo);
+System.out.println(shown);
 ```
 
-**🐍 Python vs Java:** FastAPI's `CORSMiddleware` (add once at app creation) and Spring's `WebMvcConfigurer.addCorsMappings` do the same job — whitelist origins/methods for cross-origin requests. Both need explicit configuration; neither allows cross-origin requests by default.
+Lab 18.1 shows how the server avoids this from the beginning.
 
-**Mini-Lab:** Configure CORS so a frontend running on `localhost:3000` can call the Canvas API.
-
-### Lab 16.2 — Structured Error Responses
-
-Consistent JSON error shapes make frontend error handling predictable — use `@ExceptionHandler` / `@ControllerAdvice`.
-
-```java local
-@ControllerAdvice
-class GlobalExceptionHandler {
-    @ExceptionHandler(ValidationException.class)
-    ResponseEntity<Map<String, String>> handleValidation(ValidationException e) {
-        return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
-    }
-}
-```
-
-```javascript
-// Frontend fetch + error handling:
-const response = await fetch("/api/canvas", { method: "POST", body: JSON.stringify(data) });
-if (!response.ok) {
-    const { error } = await response.json();
-    showError(error);
-}
-```
-
-**🐍 Python vs Java:** FastAPI's global exception handlers (`@app.exception_handler(...)`) map to Spring's `@ControllerAdvice` + `@ExceptionHandler` — both centralize error formatting so every endpoint returns the same JSON error shape, instead of leaking stack traces to the client.
-
-**Mini-Lab:** Add a global exception handler that converts every `ValidationException` into a consistent `{"error": "..."}` JSON response.
-
-### Animlab: Fullstack Checklist
-
-| Layer | Java Tool | Purpose |
-|-------|-----------|---------|
-| Backend | Spring Boot + Spring Data JPA | REST API + ORM models + migrations |
-| Frontend | HTML/CSS/JS (or Vue/React) | UI that consumes the API |
-| Bridge | `fetch` + CORS config | HTTP communication + security |
-| Errors | `@ControllerAdvice` + structured JSON | Consistent error UX |
-| Deploy | Docker Compose | One command: everything runs |
-
----
-
-### Lab 16.9 — Independent practice
-
-Start with a blank method. Run the smallest input first, then explain what changes at the boundary. For a repair, predict which test fails before editing.
-
-#### Go deeper: Practice ladder
-
-**→ Challenge: Response Screen**
-
-**→ Challenge: Form Labels**
+> [!try]
+> Turn the order in `arriving` around. What is on the screen now, and was anything thrown away?
 
 **→ Challenge: Search Replies**
 
@@ -6456,154 +7603,351 @@ Start with a blank method. Run the smallest input first, then explain what chang
 
 ---
 
+#### Go deeper: Fullstack
+
+#### Agree on the contract first
+
+If two people build frontend and backend, write down the addresses, the fields and the errors **before** you start. The tool for it is **OpenAPI**. The library springdoc reads your controllers and makes a page where everybody can look up and try each call.
+
+#### Interview questions people really ask
+
+| Question | Short answer |
+|---|---|
+| What is an origin? | Scheme, host and port together |
+| What is a preflight? | An `OPTIONS` request in which the browser asks for permission |
+| Does CORS protect my API? | No. It only controls which pages may read answers in a browser |
+| Does `fetch` fail on a 500? | No, only if there is no answer at all. Check `res.ok` |
+| Server or client rendering? | Server: fast first view, good for search engines. Client: smooth like an app |
+
+---
+
 **→ Challenge: Chapter 16 Knowledge Check — Fullstack Bridge: Frontend Meets Backend**
 
 ## Chapter 17 — Caching & Background Jobs
 
-> [!story] Expire a cached quote
-> A price is cached for five seconds. Customers request it just before and exactly at expiry.
+> [!story] The slip on the counter
+> A hundred times a day, somebody asks what a parcel to Chennai costs. A hundred times, the clerk walks to the back and looks it up in the big book. Then a slip is put on the counter: "Chennai: 90". Now the answer takes a second.
+> But one day the price changes, and the slip still says 90. Caching is easy. **Knowing when the slip is old** is the hard part.
 
-Concepts in this chapter: Spring's `@Cacheable`, Caffeine (in-process cache), Redis (distributed cache), `@Async`, Spring's `TaskExecutor`, idempotency
+**What you will learn in this chapter:**
 
-### Lab 17.0 — Expire a cached quote
+| Selvi's office | Java idea | Lab |
+|---|---|---|
+| The slip on the counter | cache, hit and miss | 17.1 |
+| When is a slip too old? | lifetime and clearing | 17.2 |
+| Only ten slips fit | size limits and LRU | 17.3 |
+| One counter for all branches | `@Cacheable`, Caffeine, Redis | 17.4 |
+| "You need not wait for that" | background jobs and queues | 17.5 |
+| Try again, but not forever | retries | 17.6 |
 
-Predict the output before pressing **Run**. Treat time as an input for repeatable tests. Hits reuse the value until the expiry instant. Decide explicitly whether a hit should extend the lifetime.
+---
+
+### Lab 17.1 — The Slip on the Counter
 
 ```java
-int expires = -1;
-int loads = 0;
-for (int now : new int[]{0, 4, 5}) {
-    if (now >= expires) {
-        expires = now + 5;
-        loads++;
+Map<String, Integer> cache = new HashMap<>();
+int walks = 0;
+for (String city : List.of("Chennai", "Salem", "Chennai", "Chennai")) {
+    Integer price = cache.get(city);
+    if (price == null) {
+        walks++;
+        price = city.length() * 10;
+        cache.put(city, price);
     }
+    System.out.println(city + " " + price);
 }
-System.out.println(loads);
+System.out.println("walked to the book " + walks + " times");
 ```
 
-**Check your prediction.** The program prints `2`. Move the expiry assignment outside the if block. How does that change the policy?
+Look at the slip first. If it is there, that is a **hit**. If not, it is a **miss**: get the value from the real place and write a slip. This is the **cache-aside** pattern.
+
+| Good to cache | Not good |
+|---|---|
+| read often, changes rarely | different for every request |
+| expensive to work out | must be right to the second, such as the balance |
+
+> [!ivlothaan]
+> A cache is a copy. The database stays the truth. If the cache is lost, everything is slower, but nothing is wrong.
 
 ---
 
-### Lab 17.1 — In-Process Caching with Caffeine
+### Lab 17.2 — When Is a Slip Too Old?
 
-`@Cacheable` memoizes method results in memory, backed by Caffeine — Java's `lru_cache`-equivalent, but framework-managed.
+Give every slip a time until which it counts:
 
-```java local
-@Service
-class RenderService {
-    @Cacheable("canvasRenders")
-    String expensiveRender(String word, String style) {
-        return asciiCanvas(word);  // only computed once per (word, style)
-    }
+```java
+int ttl = 5;
+int written = -100;
+for (int now : new int[]{0, 4, 5, 9}) {
+    boolean fresh = now >= written && now < written + ttl;
+    if (!fresh) written = now;
+    System.out.println("second " + now + ": " + (fresh ? "from the slip" : "from the book"));
 }
 ```
 
-Configure Caffeine's size/expiry in `application.yml`:
+At second 5 the slip has already run out. "Until" does not include the end.
 
-```yaml
-spring:
-  cache:
-    caffeine:
-      spec: maximumSize=128,expireAfterWrite=10m
-```
+| Way | How | Price |
+|---|---|---|
+| lifetime (TTL) | runs out by itself | old for up to that time |
+| clear on change | whoever writes also deletes the slip | you must never forget a place |
+| both | delete, and a TTL as a safety net | the usual choice |
 
-**🐍 Python vs Java:** Python's `@lru_cache(maxsize=128)` is a decorator you apply directly to a function. Java's `@Cacheable("canvasRenders")` requires Spring's caching abstraction to be enabled (`@EnableCaching`) and the method to be called through a Spring-managed bean (proxy-based — calling the method from *within the same class* bypasses the cache, a common gotcha with no Python parallel).
-
-**Mini-Lab:** Add `@Cacheable` to a method that computes canvas dimensions from a word, and verify with repeated calls that the underlying logic only runs once.
-
-### Lab 17.2 — Redis: The Distributed Cache
-
-Redis shares a cache across every server instance — essential once you scale beyond one process.
-
-```java local
-@Service
-class GalleryService {
-    private final RedisTemplate<String, String> redis;
-    private final ObjectMapper mapper = new ObjectMapper();
-
-    List<Canvas> getGallery(Long userId) throws Exception {
-        String key = "gallery:" + userId;
-        String cached = redis.opsForValue().get(key);
-        if (cached != null) {
-            return mapper.readValue(cached, new TypeReference<>() {});
-        }
-        List<Canvas> data = queryGalleryFromDb(userId);
-        redis.opsForValue().set(key, mapper.writeValueAsString(data), Duration.ofSeconds(60));
-        return data;
-    }
-
-    void invalidateGallery(Long userId) {
-        redis.delete("gallery:" + userId);
-    }
-}
-```
-
-**🐍 Python vs Java:** The cache-aside pattern — check cache, miss, load, write back, invalidate on write — is identical in both languages. Python's `redis-py` (`r.get`/`r.setex`) and Java's `RedisTemplate` (`opsForValue().get`/`.set(key, value, ttl)`) are near 1:1 translations of the same API shape.
-
-**Mini-Lab:** Wrap `getGallery` in a Redis cache-aside pattern with a 60-second TTL, and call `invalidateGallery` whenever a canvas is created or deleted.
-
-### Lab 17.3 — Background Jobs: `@Async`
-
-`@Async` runs a method on a separate thread pool, returning immediately — Java's `BackgroundTasks`-equivalent.
-
-```java local
-@Service
-class NotificationService {
-    @Async
-    void sendConfirmationEmail(String email, Long canvasId) {
-        System.out.println("Emailing " + email + ": canvas " + canvasId + " created");
-    }
-}
-
-@RestController
-class CanvasController {
-    private final NotificationService notifications;
-
-    @PostMapping("/api/canvases")
-    Canvas createCanvas(@RequestBody CanvasRequest req) {
-        Canvas canvas = save(req);
-        notifications.sendConfirmationEmail(currentUserEmail, canvas.getId());  // fires and returns immediately
-        return canvas;
-    }
-}
-```
-
-For heavier, distributed, retryable jobs, Spring Batch or a message queue (RabbitMQ/Kafka) plays the role Python's Celery does.
-
-**🐍 Python vs Java:** FastAPI's `BackgroundTasks.add_task(...)` and Spring's `@Async` both fire-and-forget work after the response is sent. For Celery's role (distributed task queues with retries across multiple workers), Java reaches for Spring Batch, RabbitMQ listeners, or Kafka consumers — heavier infrastructure with no single 1:1 library match.
-
-**Mini-Lab:** Use `@Async` to log every canvas creation to a file without blocking the response.
-
-### Animlab: Async Gallery Pipeline
-
-Combine everything: cache the gallery listing in Redis with a short TTL, invalidate it on every write, and fire background notifications via `@Async` so the API responds instantly while extra work happens off the request thread.
-
-```java local
-@PostMapping("/api/canvases")
-ResponseEntity<Canvas> createCanvas(@RequestBody CanvasRequest req) {
-    Canvas canvas = save(req);
-    galleryService.invalidateGallery(currentUser.getId());
-    notifications.sendConfirmationEmail(currentUser.getEmail(), canvas.getId());
-    return ResponseEntity.status(201).body(canvas);
-}
-```
-
----
-
-### Lab 17.9 — Independent practice
-
-Start with a blank method. Run the smallest input first, then explain what changes at the boundary. For a repair, predict which test fails before editing.
-
-#### Go deeper: Practice ladder
+> [!mistake]
+> Forgetting **who** asked in the key. With the key `"orders"` instead of `"orders:" + userId`, one customer sees the orders of another.
 
 **→ Challenge: Valid Cache**
 
+---
+
+### Lab 17.3 — Only a Few Slips Fit
+
+Memory is limited. When it is full, the slip goes that nobody has looked at for the longest time. This is **LRU**, least recently used, and `LinkedHashMap` nearly does it by itself:
+
+```java
+int capacity = 2;
+LinkedHashMap<String, Integer> cache = new LinkedHashMap<>();
+for (String city : List.of("Salem", "Ooty", "Salem", "Erode", "Ooty")) {
+    Integer price = cache.remove(city);
+    boolean hit = price != null;
+    cache.put(city, hit ? price : city.length() * 10);
+    if (cache.size() > capacity) cache.remove(cache.keySet().iterator().next());
+    System.out.println(city + (hit ? " hit  " : " miss ") + cache.keySet());
+}
+```
+
+Removing and putting back moves a slip to the end. The oldest one is always at the front.
+
+> [!mistake]
+> A plain `HashMap` as a cache in a server. It grows and grows, until after a week the memory is full.
+
+**→ Challenge: Least Recent**
+
+---
+
+### Lab 17.4 — Let Spring Write the Slips
+
+Add these two to the project:
+
+```xml
+<dependency>
+  <groupId>org.springframework.boot</groupId>
+  <artifactId>spring-boot-starter-cache</artifactId>
+</dependency>
+<dependency>
+  <groupId>com.github.ben-manes.caffeine</groupId>
+  <artifactId>caffeine</artifactId>
+</dependency>
+```
+
+```text
+# src/main/resources/application.properties
+spring.cache.cache-names=prices
+spring.cache.caffeine.spec=maximumSize=500,expireAfterWrite=10m
+```
+
+```java local
+// src/main/java/office/PriceService.java
+package office;
+
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicInteger;
+import org.springframework.cache.annotation.*;
+import org.springframework.stereotype.Service;
+
+@Service
+class PriceService {
+    private final Map<String, Integer> book = new ConcurrentHashMap<>(Map.of("Salem", 40, "Chennai", 90));
+    private final AtomicInteger walks = new AtomicInteger();
+
+    @Cacheable("prices")
+    public int price(String city) {
+        walks.incrementAndGet();
+        return book.getOrDefault(city, 100);
+    }
+
+    @CacheEvict(value = "prices", key = "#city")
+    public void change(String city, int price) {
+        book.put(city, price);
+    }
+
+    public int walks() {
+        return walks.get();
+    }
+}
+```
+
+```java local
+// src/main/java/office/JobsConfig.java
+package office;
+
+import org.springframework.cache.annotation.EnableCaching;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.scheduling.annotation.*;
+
+@Configuration
+@EnableCaching
+@EnableAsync
+@EnableScheduling
+class JobsConfig { }
+```
+
+`@Cacheable` puts a guard in front of the method. If the slip is there, your code is **not run at all**. A test proves it:
+
+```java local
+// src/test/java/office/PriceCacheTest.java
+package office;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+
+@SpringBootTest
+class PriceCacheTest {
+    @Autowired
+    PriceService prices;
+
+    @Test
+    void asksTheBookOnlyOnceUntilThePriceChanges() {
+        assertEquals(90, prices.price("Chennai"));
+        assertEquals(90, prices.price("Chennai"));
+        assertEquals(1, prices.walks());
+
+        prices.change("Chennai", 95);
+        assertEquals(95, prices.price("Chennai"));
+        assertEquals(2, prices.walks());
+    }
+}
+```
+
+| | Caffeine | Redis |
+|---|---|---|
+| Lives | in the memory of your program | in a server of its own |
+| Speed | nanoseconds | about a millisecond |
+| With three servers | three different caches | one for all |
+| After a restart | empty | still there |
+
+For Redis, change the dependency to `spring-boot-starter-data-redis` and set the address. The annotations stay the same.
+
+> [!mistake] `@Cacheable` does nothing
+> The guard stands in front of the **object**. If you call `price(...)` from inside the same class, you walk past it. The same is true for `@Async` and `@Transactional`. And read values through methods, not fields: the guard has empty fields of its own, so `prices.walks` would be `null`.
+
+---
+
+### Lab 17.5 — "You Need Not Wait for That"
+
+The customer waits for the booking, but not for the e-mail about it. Put such work into the background:
+
+```java local
+// src/main/java/office/Notifier.java
+package office;
+
+import org.slf4j.*;
+import org.springframework.scheduling.annotation.*;
+import org.springframework.stereotype.Service;
+
+@Service
+class Notifier {
+    private static final Logger log = LoggerFactory.getLogger(Notifier.class);
+
+    @Async
+    public void booked(long id) {
+        try {
+            log.info("sending the mail for parcel {}", id);
+        } catch (RuntimeException e) {
+            log.error("mail for parcel {} failed", id, e);
+        }
+    }
+
+    @Scheduled(cron = "0 0 18 * * *", zone = "Asia/Kolkata")
+    public void eveningReport() {
+        log.info("counting the parcels of the day");
+    }
+}
+```
+
+`@Async` returns at once. `@Scheduled` runs by the clock, here every day at 18:00. The parts of `cron` are second, minute, hour, day, month and weekday.
+
+**What if the server stops right then?** The job is lost. If it matters, write it into a **queue** that survives, and let a worker take it out:
+
+```java
+Deque<String> queue = new ArrayDeque<>(List.of("mail 1", "mail 2", "mail 3"));
+Set<String> done = new HashSet<>();
+boolean crashed = false;
+while (!queue.isEmpty()) {
+    String job = queue.peek();
+    if (job.equals("mail 2") && !crashed) {
+        crashed = true;
+        System.out.println("crash during " + job + ", it stays in the queue");
+        continue;
+    }
+    if (done.add(job)) System.out.println("done " + job);
+    queue.poll();
+}
+```
+
+The job is removed only **after** it is done. So nothing is lost, but it may run twice. That is why a job must do no harm when it is repeated.
+
+| Tool | For |
+|---|---|
+| `@Async` | small things that may be lost |
+| a table in your database | a few important jobs |
+| RabbitMQ, Kafka | many jobs, many servers |
+
 **→ Challenge: Queue Cleanup**
+
+---
+
+### Lab 17.6 — Try Again, But Not Forever
+
+```java
+int[] answers = {503, 429, 200};
+int retries = 3;
+int wait = 1;
+for (int i = 0; i < answers.length && i <= retries; i++) {
+    int status = answers[i];
+    boolean again = status == 429 || status >= 500;
+    System.out.println("try " + (i + 1) + " gave " + status + (again ? ", wait " + wait + " s" : ""));
+    if (!again) break;
+    wait *= 2;
+}
+```
+
+| Answer | Try again? |
+|---|---|
+| 5xx, no answer | yes, with longer and longer breaks |
+| 429 too many requests | yes, later. Often `Retry-After` says when |
+| 400, 401, 404 | no, it will not get better |
+
+`retries = 3` means **four** tries: the first one and three more.
+
+> [!mistake]
+> Trying again at once and without a limit. If a server is overloaded, all your retries make it worse.
+
+> [!try]
+> Change the answers to `{503, 503, 503, 503, 200}`. Does the 200 ever arrive?
 
 **→ Challenge: Spot the Bug: Retry Budget**
 
-**→ Challenge: Least Recent**
+---
+
+#### Go deeper: Caches
+
+#### Everybody comes at once
+
+A popular slip runs out, and in the same second a thousand requests go to the database. This is a **cache stampede**. `@Cacheable(value = "prices", sync = true)` lets only one of them walk, and the others wait for the answer.
+
+#### Interview questions people really ask
+
+| Question | Short answer |
+|---|---|
+| What is cache-aside? | Ask the cache, on a miss ask the database, then fill the cache |
+| Delete or update the slip on a change? | Delete is safer. Two updates at once could arrive in the wrong order |
+| What does "at least once" mean? | Every job runs, maybe twice. So jobs must be repeatable |
+| Why does `@Async` do nothing in the same class? | The call does not go through Spring's proxy |
 
 ---
 
@@ -6611,158 +7955,285 @@ Start with a blank method. Run the smallest input first, then explain what chang
 
 ## Chapter 18 — API Design at Scale
 
-> [!story] A checkout retry
-> The network drops just after a purchase. The customer presses the button again.
+> [!story] Everyone calls now
+> At first three shops used the phone. Now there are three hundred. One of them asks for the complete list every second. Another one still uses the old form. A third one calls twice, because the line broke the first time.
+> The office cannot call them all and ask them to behave. The **rules on the phone** have to take care of it.
 
-Concepts in this chapter: `Pageable`/pagination, API versioning, rate limiting (Bucket4j), idempotency keys
+**What you will learn in this chapter:**
 
-### Lab 18.0 — A checkout retry
+| Selvi's office | Java idea | Lab |
+|---|---|---|
+| Not the whole book at once | pages and cursors | 18.1 |
+| The old form still works | versions | 18.2 |
+| Ten calls a minute for each shop | rate limits | 18.3 |
+| Called twice, booked once | idempotency keys | 18.4 |
 
-Predict the output before pressing **Run**. Treat an idempotency key as the identity of one operation. A repeated key must be compared with its original payload. A real service persists keys and results atomically.
+---
+
+### Lab 18.1 — Not the Whole Book at Once
+
+**Pages by number** are simple. You skip the first rows. But if a new parcel comes in between, everything moves, and one row appears twice.
+
+**Pages by cursor** say: "give me the next ones **after** number 7". Nothing can move:
 
 ```java
-Set<String> keys = new HashSet<>();
-int orders = 0;
-for (String key : new String[]{"A","A","B"}) {
-    if (keys.add(key)) orders++;
+static List<Integer> after(List<Integer> ids, int cursor, int limit) {
+    return ids.stream().filter(id -> id > cursor).sorted().limit(limit).toList();
 }
-System.out.println(orders);
+
+List<Integer> ids = new ArrayList<>(List.of(3, 7, 12, 15, 20));
+List<Integer> one = after(ids, 0, 2);
+ids.add(1);
+List<Integer> two = after(ids, one.get(one.size() - 1), 2);
+System.out.println(one + " " + two);
 ```
 
-**Check your prediction.** The program prints `2`. Replace the set with a list and compare the result of add. Why does it change?
+In the database this is `WHERE id > ? ORDER BY id LIMIT ?`. With an index it is fast on page 1 and on page 10,000.
 
----
+| | Page number | Cursor |
+|---|---|---|
+| "Go to page 50" | yes | no, only onwards |
+| Rows twice or missing | possible | no |
+| Speed far behind | slow, it counts all rows before | always the same |
+| Good for | tables in an office tool | feeds, apps, exports |
 
-### Lab 18.1 — Pagination
-
-Spring Data's `Pageable` handles offset-based pagination out of the box; cursor pagination needs a manual query.
-
-```java local
-// Offset-based, built into Spring Data:
-@GetMapping("/api/canvases")
-Page<Canvas> listCanvases(Pageable pageable) {
-    return canvasRepository.findAll(pageable);
-    // returns {content, totalElements, totalPages, number, size}
-}
-
-// Cursor-based (stable under concurrent writes):
-@GetMapping("/api/canvases/feed")
-Map<String, Object> feed(@RequestParam(required = false) Long cursor, @RequestParam(defaultValue = "20") int limit) {
-    List<Canvas> items = cursor == null
-        ? canvasRepository.findTop20ByOrderByIdDesc()
-        : canvasRepository.findTop20ByIdLessThanOrderByIdDesc(cursor);
-    Long nextCursor = items.isEmpty() ? null : items.get(items.size() - 1).getId();
-    return Map.of("items", items, "nextCursor", nextCursor);
-}
-```
-
-**🐍 Python vs Java:** FastAPI/SQLAlchemy pagination is hand-rolled with `.offset()`/`.limit()`; Spring Data's `Pageable` parameter is **auto-bound from query params** (`?page=0&size=20`) and returns a rich `Page<T>` object with metadata (total count, total pages) built in — less boilerplate for the offset case, though cursor pagination still needs a manual query in both.
-
-**Mini-Lab:** Add cursor-based pagination to `/api/canvases/feed`, returning a `nextCursor` the client can pass back for the following page.
-
-### Lab 18.2 — Versioning & OpenAPI Docs
-
-URL-path versioning keeps old clients working while you evolve the API; springdoc generates OpenAPI docs automatically.
+**In the project:**
 
 ```java local
-@RestController
-@RequestMapping("/api/v1")
-class CanvasControllerV1 {
-    @GetMapping("/canvases/{id}")
-    Map<String, Object> getCanvas(@PathVariable Long id) {
-        return Map.of("id", id, "title", "...");
-    }
-}
+// src/main/java/office/FeedController.java
+package office;
+
+import java.util.List;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/api/v2")
-class CanvasControllerV2 {
-    @GetMapping("/canvases/{id}")
-    Map<String, Object> getCanvas(@PathVariable Long id) {
-        return Map.of("id", id, "title", "...", "createdAt", "...", "tags", List.of());
+class FeedController {
+    record Page(List<Parcel> items, Long next) { }
+
+    private final ParcelService service;
+
+    FeedController(ParcelService service) {
+        this.service = service;
+    }
+
+    @GetMapping("/feed")
+    Page feed(@RequestParam(defaultValue = "0") long after, @RequestParam(defaultValue = "20") int limit) {
+        int size = Math.clamp(limit, 1, 100);
+        List<Parcel> found = service.all("").stream().filter(p -> p.id() > after).limit(size + 1L).toList();
+        boolean more = found.size() > size;
+        List<Parcel> items = more ? found.subList(0, size) : found;
+        return new Page(items, more ? items.getLast().id() : null);
     }
 }
 ```
 
-**🐍 Python vs Java:** FastAPI's `APIRouter(prefix="/api/v1")` and Spring's `@RequestMapping("/api/v1")` on separate controller classes solve versioning identically. `springdoc-openapi` auto-generates the same interactive Swagger UI that FastAPI ships with by default — in Spring it's an added dependency, not built in.
+It reads **one more** than it needs. If that one is there, there is another page. No counting is necessary.
 
-**Mini-Lab:** Version the canvas API to `v2` by adding a new optional `tags` field, while keeping `v1` responses unchanged for existing clients.
-
-### Lab 18.3 — Rate Limiting & Idempotency
-
-Bucket4j implements token-bucket rate limiting, backed by Redis so limits hold across multiple instances.
-
-```java local
-@Service
-class RateLimiterService {
-    private final ProxyManager<String> buckets;  // backed by Redis
-
-    boolean tryConsume(String userId) {
-        Bucket bucket = buckets.builder().build(userId, () ->
-            BucketConfiguration.builder()
-                .addLimit(Bandwidth.simple(10, Duration.ofMinutes(1)))
-                .build());
-        return bucket.tryConsume(1);
-    }
-}
-
-@PostMapping("/api/canvases")
-ResponseEntity<?> createCanvas(@RequestBody CanvasRequest req, @AuthenticationPrincipal User user) {
-    if (!rateLimiter.tryConsume(user.getId().toString())) {
-        return ResponseEntity.status(429).body(Map.of("error", "Rate limit exceeded"));
-    }
-    return ResponseEntity.status(201).body(save(req));
-}
-```
-
-Idempotency keys prevent duplicate work on retried requests — same Redis-backed pattern in both languages:
-
-```java local
-@PostMapping("/api/canvases")
-ResponseEntity<?> createCanvas(@RequestBody CanvasRequest req, @RequestHeader("Idempotency-Key") String key) {
-    String existing = redis.opsForValue().get("idem:" + key);
-    if (existing != null) {
-        return ResponseEntity.ok(mapper.readValue(existing, Canvas.class));
-    }
-    Canvas result = save(req);
-    redis.opsForValue().set("idem:" + key, mapper.writeValueAsString(result), Duration.ofHours(1));
-    return ResponseEntity.status(201).body(result);
-}
-```
-
-**🐍 Python vs Java:** Both languages solve rate limiting the same way at scale — a token bucket counter in Redis, shared across instances. Python often hand-rolls this with `INCR`/`EXPIRE`; Java's Bucket4j wraps the same idea in a dedicated library with configurable bandwidth strategies.
-
-**Mini-Lab:** Add per-user rate limiting (10 requests/minute) to canvas creation, and support an `Idempotency-Key` header so retried POSTs don't create duplicates.
-
-### Animlab: Public API Gateway
-
-Combine pagination, versioning, rate limiting, and idempotency into a public-facing canvas API ready for external developers.
-
-```java local
-@GetMapping("/api/v2/canvases")
-Page<Canvas> listCanvasesV2(Pageable pageable, @AuthenticationPrincipal User user) {
-    if (!rateLimiter.tryConsume(user.getId().toString())) {
-        throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS);
-    }
-    return canvasRepository.findAll(pageable);
-}
-```
-
----
-
-### Lab 18.9 — Independent practice
-
-Start with a blank method. Run the smallest input first, then explain what changes at the boundary. For a repair, predict which test fails before editing.
-
-#### Go deeper: Practice ladder
+> [!mistake]
+> No upper limit. `?limit=1000000` from a single caller keeps your server busy for minutes.
 
 **→ Challenge: Spot the Bug: Next Cursor**
 
+---
+
+### Lab 18.2 — The Old Form Still Works
+
+Other people's programs depend on your fields. Some changes break them, others do not:
+
+| Change | Breaks callers? |
+|---|---|
+| a new field in the answer | no |
+| a new **optional** field in the request | no |
+| a field renamed or removed | **yes** |
+| a new required field | **yes** |
+| `"40"` becomes `40` | **yes** |
+
+If you have to break something, offer both versions for a while. Since Spring Boot 4 this is built in:
+
+```text
+# src/main/resources/application.properties
+spring.mvc.apiversion.use.header=API-Version
+spring.mvc.apiversion.default=1
+```
+
+```java local
+// src/main/java/office/PriceController.java
+package office;
+
+import java.util.Map;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+class PriceController {
+    private final PriceService prices;
+
+    PriceController(PriceService prices) {
+        this.prices = prices;
+    }
+
+    @GetMapping(path = "/prices/{city}", version = "1")
+    int old(@PathVariable String city) {
+        return prices.price(city);
+    }
+
+    @GetMapping(path = "/prices/{city}", version = "2")
+    Map<String, Object> current(@PathVariable String city) {
+        return Map.of("city", city, "rupees", prices.price(city));
+    }
+}
+```
+
+Without the header, callers get version 1, as before. Many public APIs put the number into the address instead: `/v2/prices/Salem`. That is easy to see and to try out.
+
+> [!ivlothaan]
+> Adding is safe, changing and removing are not. Think in this way, and you will rarely need a version 2.
+
+**Two programs agree on a version** by taking the highest one both of them know:
+
+```java
+Set<Integer> client = Set.of(1, 2, 3);
+Set<Integer> server = Set.of(2, 3, 4);
+System.out.println(client.stream().filter(server::contains).max(Integer::compare).orElse(0));
+```
+
 **→ Challenge: Version Negotiation**
+
+---
+
+### Lab 18.3 — Ten Calls a Minute
+
+One wild script must not take the line away from all the others. The simplest rule counts per minute:
+
+```java
+int limit = 2;
+int minute = -1;
+int used = 0;
+for (int second : new int[]{5, 58, 59, 61, 62}) {
+    if (second / 60 != minute) {
+        minute = second / 60;
+        used = 0;
+    }
+    used++;
+    System.out.println("second " + second + ": " + (used <= limit ? "ok" : "429 too many"));
+}
+```
+
+Look at the seconds 58 to 62: four calls went through within five seconds, although only two a minute are allowed. A **token bucket** is smoother. Tokens drip in slowly, and each call takes one:
+
+```java
+double tokens = 2;
+int last = 0;
+for (int second : new int[]{0, 0, 0, 30, 31}) {
+    tokens = Math.min(2, tokens + (second - last) / 30.0);
+    last = second;
+    boolean ok = tokens >= 1;
+    if (ok) tokens--;
+    System.out.println("second " + second + ": " + (ok ? "ok" : "429"));
+}
+```
+
+**In the project** a filter stands in front of all controllers:
+
+```java local
+// src/main/java/office/RateLimit.java
+package office;
+
+import jakarta.servlet.*;
+import jakarta.servlet.http.*;
+import java.io.IOException;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
+import org.springframework.web.filter.OncePerRequestFilter;
+
+@Component
+class RateLimit extends OncePerRequestFilter {
+    record Window(long minute, int used) { }
+
+    private final Map<String, Window> callers = new ConcurrentHashMap<>();
+    private final int limit;
+
+    RateLimit(@Value("${office.calls-per-minute:100}") int limit) {
+        this.limit = limit;
+    }
+
+    @Override
+    protected void doFilterInternal(HttpServletRequest req, HttpServletResponse res, FilterChain chain)
+            throws ServletException, IOException {
+        long minute = System.currentTimeMillis() / 60_000;
+        Window w = callers.merge(req.getRemoteAddr(), new Window(minute, 1),
+            (old, one) -> old.minute() == minute ? new Window(minute, old.used() + 1) : one);
+        if (w.used() > limit) {
+            res.setHeader("Retry-After", "60");
+            res.setStatus(429);
+            return;
+        }
+        chain.doFilter(req, res);
+    }
+}
+```
+
+`merge` counts in a single step, so two calls at once cannot slip through together (Lab 13.3).
+
+> [!mistake]
+> Counting in the memory of **one** server when you have five. Then the limit is five times as high. Shared counters belong in Redis, and the library Bucket4j does that for you.
 
 **→ Challenge: Fixed Minute**
 
+---
+
+### Lab 18.4 — Called Twice, Booked Once
+
+You met the idea in Lab 12.5: the caller chooses a key and sends the same key when trying again. Here is the complete rule:
+
+```java
+Map<String, Integer> done = new HashMap<>();
+String[] keys = {"A", "A", "A", "B"};
+int[] amounts = {40, 40, 70, 40};
+for (int i = 0; i < keys.length; i++) {
+    Integer before = done.putIfAbsent(keys[i], amounts[i]);
+    String what = before == null ? "new, 201" : before == amounts[i] ? "same again, old answer" : "same key, other amount, 409";
+    System.out.println(keys[i] + " " + amounts[i] + ": " + what);
+}
+```
+
+| Case | Answer |
+|---|---|
+| new key | do the work, store the answer with the key |
+| same key, same content | send the stored answer |
+| same key, **other** content | 409, somebody made a mistake |
+| the work failed | do not store it, so the next try can succeed |
+
+> [!mistake]
+> First booking, then storing the key, in two separate steps. If the server stops in between, the next try books again. Put both into **one** database transaction, with a unique index on the key.
+
+> [!try]
+> Which of these need a key: `GET`, `PUT`, `DELETE`, `POST`? Look at the last column of the table in Lab 12.1.
+
 **→ Challenge: Replay Conflict**
+
+---
+
+#### Go deeper: API design
+
+#### Names that nobody has to look up
+
+| Good | Not so good |
+|---|---|
+| `GET /parcels/7` | `GET /getParcel?id=7` |
+| `POST /parcels/7/cancellation` | `POST /doCancel` |
+| `2026-12-30T10:00:00Z` | `30/12/26` |
+| `"paise": 4050` | `"price": 40.5` |
+
+#### Interview questions people really ask
+
+| Question | Short answer |
+|---|---|
+| Offset or cursor? | Offset can jump to any page. A cursor is stable and stays fast |
+| What does idempotent mean? | Doing it twice has the same effect as doing it once |
+| Which code for too many requests? | 429, with `Retry-After` |
+| How do you remove an old version? | Announce a date, measure who still uses it, tell them, then switch it off |
 
 ---
 
@@ -6770,158 +8241,259 @@ Start with a blank method. Run the smallest input first, then explain what chang
 
 ### Independent assessment — Last Parcel
 
-One item costs 1250 paise. For each pair of parallel entries, trim its key. Append X for blank keys or nonpositive quantities, R for a successful key repeated with its original quantity, C for the same successful key with a changed positive quantity, S for insufficient stock and A for an accepted purchase. Check retries before stock. Failures reserve nothing. Return the letters, remaining stock and total paise separated by slashes. Stock starts nonnegative. Work without hints and test a failure followed by a valid retry.
+This is an exam again: no hints and no solution. It brings together stock, retries and conflicts.
+
+One item costs 1250 paise. For each pair of parallel entries, trim the key and append one letter:
+
+| Letter | When |
+|---|---|
+| `X` | the key is blank or the quantity is not positive |
+| `R` | a successful key comes again with its original quantity |
+| `C` | a successful key comes again with another positive quantity |
+| `S` | there is not enough stock |
+| `A` | the purchase is accepted |
+
+Check retries before stock. Failures reserve nothing. Return the letters, the remaining stock and the total in paise, separated by slashes. Stock never starts below zero. Think of a failure that is followed by a valid retry.
 
 **→ Challenge: Independent Project — Last Parcel**
 
 ## Chapter 19 — Observability & Monitoring
 
-> [!story] An average hides a delay
-> Most requests finish in ten milliseconds. One customer waits much longer.
+> [!story] The office at night
+> At three in the morning the sorting machine stops. Nobody is there. At eight, a long queue stands outside, and Selvi hears of it from an angry customer.
+> Since then there is a green lamp in the window, a counter on the machine, and a book with times. Now the office notices a problem **before** the customers do.
 
-Concepts in this chapter: Spring Boot Actuator (`/health`, `/ready`), Micrometer + Prometheus metrics, distributed tracing (Micrometer Tracing)
+**What you will learn in this chapter:**
 
-### Lab 19.0 — An average hides a delay
+| Selvi's office | Java idea | Lab |
+|---|---|---|
+| The green lamp | health and readiness | 19.1 |
+| The counter on the machine | metrics | 19.2 |
+| "On average" says little | percentiles | 19.3 |
+| Follow one parcel through the house | traces | 19.4 |
+| Who gets a call at night? | good alarms | 19.5 |
 
-Predict the output before pressing **Run**. Summaries answer different questions. A maximum reveals the slowest request, while a percentile reports the cutoff for a chosen fraction. Always state the sample size and time window.
+---
+
+### Lab 19.1 — The Green Lamp
+
+Two questions sound alike and are not:
+
+| Question | Name | If not |
+|---|---|---|
+| Are you still alive? | liveness | restart it |
+| Can you take work right now? | readiness | send no visitors for the moment |
 
 ```java
-int[] times = {10,10,10,970};
-int total = 0;
-for (int t : times) total += t;
-System.out.println(total / times.length);
+boolean database = false;
+boolean queue = true;
+boolean dashboard = false;
+boolean alive = true;
+boolean ready = database && queue;
+System.out.println("alive " + alive + ", ready " + ready);
+System.out.println(ready ? "send visitors" : "wait, but do not restart");
 ```
 
-**Check your prediction.** The program prints `250`. Change 970 to 10. Compare the change in the mean with what the first three customers saw.
+The dashboard is only nice to have, so it does not count.
 
----
+**Spring Boot has this built in.** Add `spring-boot-starter-actuator` to the `pom.xml`:
 
-### Lab 19.1 — Health & Readiness Probes
-
-Spring Boot Actuator ships `/actuator/health` with liveness/readiness groups out of the box.
-
-```yaml
-management:
-  endpoint:
-    health:
-      probes:
-        enabled: true
-  health:
-    readinessstate:
-      enabled: true
+```xml
+<dependency>
+  <groupId>org.springframework.boot</groupId>
+  <artifactId>spring-boot-starter-actuator</artifactId>
+</dependency>
 ```
 
-```java local
-@Component
-class RedisHealthIndicator implements HealthIndicator {
-    public Health health() {
-        try {
-            redisTemplate.getConnectionFactory().getConnection().ping();
-            return Health.up().build();
-        } catch (Exception e) {
-            return Health.down(e).build();
-        }
-    }
-}
+```text
+# src/main/resources/application.properties
+management.endpoint.health.probes.enabled=true
+management.endpoints.web.exposure.include=health,metrics
 ```
 
-**🐍 Python vs Java:** FastAPI requires you to hand-write both `/health` and `/ready` endpoints. Spring Boot Actuator gives you `/actuator/health/liveness` and `/actuator/health/readiness` **for free**, and you only add custom `HealthIndicator` beans (like the Redis check above) for dependency-specific checks — noticeably less boilerplate than the Python version.
-
-**Mini-Lab:** Add a custom `HealthIndicator` that checks Redis connectivity and contributes to the overall readiness status.
-
-### Lab 19.2 — Metrics with Micrometer & Prometheus
-
-Micrometer is Java's metrics facade; the Prometheus registry exposes `/actuator/prometheus` for scraping.
-
-```yaml
-management:
-  endpoints:
-    web:
-      exposure:
-        include: prometheus
+```bash
+curl localhost:8080/actuator/health/liveness
+curl localhost:8080/actuator/health/readiness
 ```
 
-Custom application metrics:
+Both answer `{"status":"UP"}`.
 
-```java local
-@Service
-class RenderService {
-    private final Counter canvasesCreated;
+> [!mistake]
+> Checking the database in the **liveness** probe. The database is away for a minute, and all your servers are restarted at the same time. That makes a small problem a big one.
 
-    RenderService(MeterRegistry registry) {
-        this.canvasesCreated = Counter.builder("canvases_created_total").register(registry);
-    }
-
-    Canvas createCanvas(CanvasRequest req) {
-        Canvas canvas = save(req);
-        canvasesCreated.increment();
-        return canvas;
-    }
-}
-```
-
-**🐍 Python vs Java:** `prometheus-fastapi-instrumentator` auto-instruments request count/latency in Python; Spring Boot Actuator + Micrometer does the same automatically once the Prometheus dependency is on the classpath — both expose a `/metrics`-style endpoint. Custom counters (`prometheus_client.Counter` vs Micrometer's `Counter.builder(...).register(registry)`) are near-identical in usage.
-
-**Mini-Lab:** Expose request-count and latency metrics at `/actuator/prometheus`, plus a custom counter for canvases created.
-
-### Lab 19.3 — Distributed Tracing
-
-Micrometer Tracing (with a Zipkin/OTLP exporter) traces a request across method and service boundaries.
-
-```java local
-@Service
-class RenderService {
-    private final Tracer tracer;
-
-    String renderCanvas(String word) {
-        Span span = tracer.nextSpan().name("render_canvas").start();
-        try (Tracer.SpanInScope ws = tracer.withSpan(span)) {
-            span.tag("word", word);
-            String result = asciiCanvas(word);
-            span.tag("outputLength", String.valueOf(result.length()));
-            return result;
-        } finally {
-            span.end();
-        }
-    }
-}
-```
-
-**🐍 Python vs Java:** Python's OpenTelemetry SDK and Java's Micrometer Tracing solve the same problem — both are built on the OpenTelemetry standard under the hood, so traces from a Java Spring service and a Python FastAPI service can appear in the *same* trace view if they're part of one request chain, which is genuinely useful in mixed-language microservice systems.
-
-**Mini-Lab:** Add a trace span around the canvas render method and export spans to the console (or Zipkin) to see the timing breakdown.
-
-### Animlab: Observable Canvas Service
-
-Combine Actuator health probes, Micrometer/Prometheus metrics, and tracing so the canvas service is fully visible to an operator watching it in production.
-
-```java local
-@Component
-class ReadinessCheck implements HealthIndicator {
-    public Health health() {
-        Span span = tracer.nextSpan().name("readiness_check").start();
-        // check db + redis, increment health-check counter
-        span.end();
-        return Health.up().build();
-    }
-}
-```
-
----
-
-### Lab 19.9 — Independent practice
-
-Start with a blank method. Run the smallest input first, then explain what changes at the boundary. For a repair, predict which test fails before editing.
-
-#### Go deeper: Practice ladder
+> [!mistake]
+> `exposure.include=*` on a public server. `/actuator/env` and `/actuator/heapdump` tell a stranger far too much.
 
 **→ Challenge: Readiness Gate**
 
+---
+
+### Lab 19.2 — The Counter on the Machine
+
+| Kind | Behaves like | Example |
+|---|---|---|
+| counter | only goes up | parcels booked |
+| gauge | up and down | parcels in the queue |
+| timer | how often and how long | time per request |
+
+```java local
+// src/main/java/office/BookingStats.java
+package office;
+
+import io.micrometer.core.instrument.*;
+import org.springframework.stereotype.Component;
+
+@Component
+class BookingStats {
+    private final Counter booked;
+    private final Timer duration;
+
+    BookingStats(MeterRegistry registry) {
+        booked = Counter.builder("parcels.booked").description("booked parcels").register(registry);
+        duration = Timer.builder("parcels.booking.time").register(registry);
+    }
+
+    <T> T measure(java.util.function.Supplier<T> work) {
+        T result = duration.record(work);
+        booked.increment();
+        return result;
+    }
+}
+```
+
+In the controller you write `stats.measure(() -> service.book(body))`. The number appears under `/actuator/metrics/parcels.booked`. Requests, memory and threads are counted without any work from you.
+
+**The chain in most companies:** Prometheus collects the numbers every few seconds, and Grafana draws the pictures.
+
+**Error rate**, the number that everybody watches:
+
+```java
+int[] statuses = {200, 200, 503, 404, 200, 500};
+int bad = 0;
+for (int s : statuses) if (s >= 500 && s <= 599) bad++;
+System.out.println(bad * 100 / statuses.length + "%");
+```
+
+404 is not counted. The caller asked for the wrong thing, and your server did its job.
+
+> [!mistake]
+> A customer number as a **tag** of a metric. Every new value makes a new line in the database of the metrics, and with a million customers it falls over. Use tags with few values, such as the city or the status.
+
 **→ Challenge: Spot the Bug: Error Percentage**
+
+---
+
+### Lab 19.3 — "On Average" Says Little
+
+```java
+int[] ms = {10, 12, 11, 10, 970, 12, 11, 10, 13, 11};
+Arrays.sort(ms);
+System.out.println("average " + Arrays.stream(ms).sum() / ms.length);
+System.out.println("median  " + ms[(50 * ms.length + 99) / 100 - 1]);
+System.out.println("p95     " + ms[(95 * ms.length + 99) / 100 - 1]);
+```
+
+Nobody waited 107 milliseconds. Nine people waited about 11, and one waited nearly a second.
+
+| Word | Means |
+|---|---|
+| median, p50 | half of the requests were at least this fast |
+| p95 | 95 of 100 were at least this fast |
+| p99 | the slowest hundredth begins here |
+
+`(95 * n + 99) / 100` rounds up with whole numbers only. So there is no surprise from decimals.
+
+> [!ivlothaan]
+> Who opens a page with 20 requests meets the slowest 5% nearly every time. That is why companies watch p95 and p99, not the average.
+
+> [!mistake]
+> Taking the average of percentiles. The p95 of server A and the p95 of server B do not give the p95 of both. You need all the values again.
 
 **→ Challenge: P95 Snapshot**
 
+---
+
+### Lab 19.4 — Follow One Parcel Through the House
+
+Three tools, three questions:
+
+| Tool | Answers |
+|---|---|
+| metrics | **is** something wrong? |
+| traces | **where** is it slow? |
+| logs | **what** exactly happened? |
+
+A **trace** is the way of one request through all services. Each part of the way is a **span**, with start and end:
+
+```java
+String[] events = {"start api 0", "start stock 5", "end stock 95", "start mail 95", "end mail 100", "end api 102"};
+Map<String, Integer> open = new HashMap<>();
+for (String e : events) {
+    String[] p = e.split(" ");
+    int at = Integer.parseInt(p[2]);
+    if (p[0].equals("start")) open.put(p[1], at);
+    else System.out.println(p[1] + " took " + (at - open.remove(p[1])) + " ms");
+}
+```
+
+The whole request took 102 ms, and 90 of them were spent in `stock`. Now you know where to look.
+
+All services pass on the same trace number, in the header `traceparent`. The standard behind it is called **OpenTelemetry**, and it works across languages. In Spring Boot, `spring-boot-starter-opentelemetry` brings it in.
+
+> [!try]
+> Which span would you make faster first? And how fast could the request become if `stock` took no time at all?
+
 **→ Challenge: Trace Pairs**
+
+---
+
+### Lab 19.5 — Who Gets a Call at Night?
+
+An alarm that rings every night is switched off by the third week. So choose few alarms, and good ones:
+
+| Alarm | Good? |
+|---|---|
+| "5% of requests have failed for 5 minutes" | yes, customers notice it |
+| "the disk will be full in 4 hours" | yes, and there is still time |
+| "processor at 90%" | rather not. Maybe everything is still fast |
+| "one single error" | no, look at it in the morning |
+
+**Only ring after several bad readings in a row**, so a short hiccup wakes nobody:
+
+```java
+int[] errorPercent = {0, 9, 0, 8, 7, 9, 0};
+int streak = 0;
+for (int i = 0; i < errorPercent.length; i++) {
+    streak = errorPercent[i] > 5 ? streak + 1 : 0;
+    if (streak == 3) System.out.println("alarm at minute " + i);
+}
+```
+
+> [!ivlothaan]
+> Watch what the **customer** feels: errors, waiting time, number of requests. Everything else is for finding the cause.
+
+---
+
+#### Go deeper: Monitoring
+
+#### SLI, SLO and SLA
+
+| Word | Means | Example |
+|---|---|---|
+| SLI | what you measure | share of good answers |
+| SLO | what you want | 99.9% in 30 days |
+| SLA | what you promised by contract | below 99.5% there is money back |
+
+99.9% leaves about 43 minutes of trouble in 30 days. This is the **error budget**. If it is used up, the team repairs instead of building new things.
+
+#### Interview questions people really ask
+
+| Question | Short answer |
+|---|---|
+| Liveness or readiness? | Liveness decides about a restart, readiness about new requests |
+| Why p95 and not the average? | The average hides the few that wait very long |
+| Counter or gauge? | A counter only rises, a gauge goes up and down |
+| Logs, metrics or traces? | What happened, is something wrong, and where |
 
 ---
 
@@ -6929,119 +8501,202 @@ Start with a blank method. Run the smallest input first, then explain what chang
 
 ## Chapter 20 — Environments, Packaging & Tooling
 
-> [!story] Build in dependency order
-> The shipping service needs a shared library. A second service needs the same library but can build alongside the first service.
+> [!story] The first day
+> A new helper starts today. In some offices the first week goes by with "ask Raj for the key" and "the scale only works if you press here". In Selvi's office there is a card on the door: three steps, and you can work.
+> A good project has such a card. Somebody downloads it, types **one** command, and everything runs. The same tools then check each change, so that people can talk about ideas and not about spaces.
 
-Concepts in this chapter: Maven/Gradle, SDKMAN (JDK version management), Checkstyle/SpotBugs, `pre-commit`/Git hooks, dependency management (`dependencyManagement`/BOMs)
+**What you will learn in this chapter:**
 
-### Lab 20.0 — Build in dependency order
-
-Predict the output before pressing **Run**. A build graph has prerequisites. A module can begin only after its dependencies have finished. Independent branches can proceed together. A cycle leaves no legal next step.
-
-```java
-int library = 2;
-int api = 4;
-int worker = 3;
-int elapsed = library + Math.max(api, worker);
-System.out.println(elapsed);
-```
-
-**Check your prediction.** The program prints `6`. Add a one-minute packaging task that waits for both services. Compare elapsed time with a sequential build.
+| Selvi's office | Java idea | Lab |
+|---|---|---|
+| The card on the door | one command, the same tools for all | 20.1 |
+| Which version of what? | dependencies and version numbers | 20.2 |
+| First the shelf, then the box | several modules, build order | 20.3 |
+| Machines check the small things | formatting, checks, Git hooks | 20.4 |
+| Your own shop | three practice steps on your PC | 20.10 |
 
 ---
 
-### Lab 20.1 — Build Tools & JDK Versions
+### Lab 20.1 — One Command, the Same Tools for All
 
-Maven (`pom.xml`) or Gradle (`build.gradle`) declare dependencies and drive the build — Java's equivalent of `requirements.txt`/`pyproject.toml`. SDKMAN manages multiple JDK versions on one machine.
-
-```bash
-sdk install java 21.0.2-tem
-sdk use java 21.0.2-tem
-
-mvn clean install     # or: ./gradlew build
-```
-
-```xml
-<!-- pom.xml -->
-<dependencies>
-  <dependency>
-    <groupId>org.springframework.boot</groupId>
-    <artifactId>spring-boot-starter-web</artifactId>
-  </dependency>
-</dependencies>
-```
-
-**🐍 Python vs Java:** Python's `venv` isolates *dependencies* per project, but the interpreter version is usually managed separately (`pyenv`). Java's Maven/Gradle isolate dependencies **per project by design** (no shared global install directory to pollute), while SDKMAN plays `pyenv`'s role for switching JDK versions. There's no Java equivalent of accidentally installing a package "globally" the way `pip install` without a venv can.
-
-**Mini-Lab:** Set up a Maven project for the canvas project, declare its dependencies in `pom.xml`, and build it with `mvn clean package`.
-
-### Lab 20.2 — Modern Tooling: Checkstyle, SpotBugs, Spotless
-
-`Checkstyle` enforces style rules, `SpotBugs` finds bugs statically, `Spotless` auto-formats — Java's `ruff`/`mypy` equivalents.
-
-```xml
-<!-- pom.xml plugin config -->
-<plugin>
-  <groupId>com.diffplug.spotless</groupId>
-  <artifactId>spotless-maven-plugin</artifactId>
-</plugin>
-<plugin>
-  <groupId>com.github.spotbugs</groupId>
-  <artifactId>spotbugs-maven-plugin</artifactId>
-</plugin>
-```
+"It works on mine" often means: another Java, another Maven. So the project brings its own tools. In your project folder, type once:
 
 ```bash
-mvn spotless:apply     # auto-format, like `ruff format`
-mvn spotbugs:check      # static analysis, like `mypy`
-mvn checkstyle:check     # style rules
+mvn wrapper:wrapper
 ```
 
-**🐍 Python vs Java:** `ruff` combines linting + formatting in one fast tool; Java typically splits this across three plugins (`Spotless` for formatting, `Checkstyle` for style, `SpotBugs` for bug-pattern detection) since no single dominant all-in-one tool has emerged yet in the JVM ecosystem the way `ruff` has for Python.
-
-**Mini-Lab:** Set up Spotless and SpotBugs for the canvas project and fix every issue they report.
-
-### Lab 20.3 — Git Hooks
-
-Java has no native `pre-commit` framework, but the same pattern works via Maven plugins bound to a Git hook script.
+Commit the new files. From then on, everybody uses `./mvnw` (on Windows `mvnw.cmd`) and gets exactly the same Maven, even without installing one:
 
 ```bash
-# .git/hooks/pre-commit
-#!/bin/sh
-mvn -q spotless:check spotbugs:check test
+./mvnw verify
 ```
 
-```bash
-chmod +x .git/hooks/pre-commit
+**The Java version** is a number in the `pom.xml`, `<java.version>21</java.version>`. Older numbers looked different: Java 8 calls itself `1.8`.
+
+```java
+static int major(String version) {
+    String[] p = version.split("[._]");
+    int first = Integer.parseInt(p[0]);
+    return first == 1 ? Integer.parseInt(p[1]) : first;
+}
+
+for (String v : List.of("1.8.0_392", "17.0.9", "21.0.2")) {
+    System.out.println(v + " -> " + major(v) + (major(v) >= 21 ? " ok" : " too old"));
+}
 ```
 
-**🐍 Python vs Java:** Python's `pre-commit` framework (`.pre-commit-config.yaml`, `pre-commit install`) is a dedicated, shareable hook manager. Java has no equally popular direct equivalent — teams typically wire a plain shell script into `.git/hooks/pre-commit` that runs the same Maven/Gradle checks, which is more manual but achieves the same "block bad commits" outcome.
+With **SDKMAN** (Linux, Mac) you keep several JDKs and switch between them with `sdk use java`. On Windows, IntelliJ can download and choose a JDK for each project.
 
-**Mini-Lab:** Add a Git pre-commit hook that blocks a commit if Spotless, SpotBugs, or any test fails.
+**Which settings are active** is decided by the profile, see Lab 15.2.
 
-### Animlab: Developer Experience Kit
-
-Package a complete setup so any new contributor can clone the repo and be productive in minutes — SDKMAN-pinned JDK version, Maven wrapper (`./mvnw`, no local Maven install needed), formatting/linting, and Git hooks all wired together.
-
-```bash
-# One command to set up everything:
-./mvnw clean install
-# → downloads the exact Maven version, builds, runs Spotless + SpotBugs + tests
-```
-
-### Lab 20.9 — Independent practice
-
-Start with a blank method. Run the smallest input first, then explain what changes at the boundary. For a repair, predict which test fails before editing.
-
-#### Go deeper: Practice ladder
+> [!mistake]
+> A README with twenty steps. Nobody keeps it up to date. If a step can be a command, make it one.
 
 **→ Challenge: JDK Floor**
 
 **→ Challenge: Profile Choice**
 
+---
+
+### Lab 20.2 — Which Version of What?
+
+Most version numbers have three parts, and each one makes a promise:
+
+| Part | `2.4.7` | A higher number means |
+|---|---|---|
+| major | 2 | something may break |
+| minor | 4 | new things, the old ones still work |
+| patch | 7 | only repairs |
+
+**Versions are not text:**
+
+```java
+System.out.println("2.10.0".compareTo("2.9.0") > 0);
+
+int[] a = {2, 10, 0};
+int[] b = {2, 9, 0};
+int i = 0;
+while (i < 2 && a[i] == b[i]) i++;
+System.out.println(a[i] > b[i]);
+```
+
+As text, `1` comes before `9`, so 2.10 looks older than 2.9. Compare the parts as numbers, from left to right, until two differ.
+
+**Where the versions come from.** In the `pom.xml` of Chapter 12 most dependencies have no version. The parent `spring-boot-starter-parent` knows a set that fits together. Such a list is called a **BOM**, bill of materials.
+
+| Command | Shows |
+|---|---|
+| `./mvnw dependency:tree` | everything that is inside, also what others brought along |
+| `./mvnw versions:display-dependency-updates` | what is out of date |
+
+> [!mistake]
+> Two libraries need different versions of a third one. Maven silently takes the one that is **closest** to your project. The result is `NoSuchMethodError` while running. `dependency:tree` shows who brought what.
+
 **→ Challenge: Release Comparator**
 
+---
+
+### Lab 20.3 — First the Shelf, Then the Box
+
+Large projects have several **modules**. A module can be built only when everything it needs is ready:
+
+```java
+Map<String, List<String>> needs = new TreeMap<>(Map.of(
+    "app", List.of("api", "mail"),
+    "api", List.of("core"),
+    "mail", List.of("core"),
+    "core", List.of()));
+Set<String> done = new LinkedHashSet<>();
+while (done.size() < needs.size()) {
+    List<String> now = needs.keySet().stream()
+        .filter(m -> !done.contains(m) && done.containsAll(needs.get(m))).toList();
+    if (now.isEmpty()) {
+        System.out.println("a circle, nothing can start");
+        break;
+    }
+    System.out.println("build together: " + now);
+    done.addAll(now);
+}
+```
+
+`api` and `mail` do not need each other, so they can be built at the same time. Maven does this with `./mvnw -T 1C verify`.
+
+> [!try]
+> Let `core` need `app`. What does the program say, and why is there really no way out?
+
+**Maven or Gradle?**
+
+| | Maven | Gradle |
+|---|---|---|
+| File | `pom.xml` | `build.gradle.kts` |
+| Style | fixed steps, everything looks alike | a program, very flexible |
+| Speed | solid | faster in large projects, remembers more |
+| You meet it in | most company backends | Android, large projects |
+
 **→ Challenge: Build Dependencies**
+
+---
+
+### Lab 20.4 — Machines Check the Small Things
+
+Nobody should have to discuss spaces in a review. **Spotless** formats all code in the same way. Add it to the `<plugins>`:
+
+```xml
+<plugin>
+  <groupId>com.diffplug.spotless</groupId>
+  <artifactId>spotless-maven-plugin</artifactId>
+  <version>3.12.0</version>
+  <configuration>
+    <java>
+      <googleJavaFormat>
+        <style>AOSP</style>
+      </googleJavaFormat>
+      <removeUnusedImports/>
+    </java>
+  </configuration>
+</plugin>
+```
+
+```bash
+./mvnw spotless:apply    # repair everything
+./mvnw spotless:check    # only complain, for the CI
+```
+
+| Tool | Finds |
+|---|---|
+| Spotless | wrong formatting |
+| Checkstyle | broken naming and style rules |
+| SpotBugs, Error Prone | typical bugs, such as a comparison with the wrong type |
+| SonarQube | a report about everything, over months |
+
+**A Git hook** runs before each commit. Save this as `.githooks/pre-commit`:
+
+```bash
+#!/bin/sh
+./mvnw -q spotless:check test
+```
+
+Then type `git config core.hooksPath .githooks` once, and on Linux or Mac also `chmod +x .githooks/pre-commit`. If a check is red, there is no commit.
+
+> [!mistake]
+> Relying on the hook alone. Anyone can skip it with `--no-verify`. The real gate is the CI from Lab 15.4.
+
+---
+
+#### Go deeper: Tooling
+
+#### From a JAR to a native program
+
+**GraalVM** translates your program into machine code before it runs. It then starts in a fraction of a second and needs little memory. In return, the build takes minutes, and code that looks up classes while running needs extra settings.
+
+#### Interview questions people really ask
+
+| Question | Short answer |
+|---|---|
+| Why a wrapper? | Everyone and the CI use the same version of the build tool |
+| What is a transitive dependency? | A library that one of your libraries brought along |
+| What does the scope `test` mean? | Only for tests, it does not go into the JAR |
+| What is a SNAPSHOT version? | A version in progress. It can change every day, so never release with one |
 
 ---
 
