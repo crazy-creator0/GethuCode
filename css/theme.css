@@ -414,6 +414,11 @@ h1, h2, h3, .hero-title, .chapter-title, .lesson-main-title, .challenge-title { 
 .hd-code .hd-new { color: #fff; background: rgba(18, 184, 134, .22); border-radius: 3px; }
 .hd-frame { border: 0; width: 100%; height: 340px; background: #fff; }
 @media (max-width: 720px) { .hd-grid { grid-template-columns: 1fr; } .hd-code, .hd-frame { height: 230px; } }
+.lesson-demo { margin: 22px 0; }
+.lesson-demo p { margin: 0 0 8px; font-weight: 600; }
+.lesson-demo iframe { display: block; width: 100%; height: 220px; border: 0; border-radius: 10px; }
+.lesson-fold { margin: 16px 0; padding: 12px 16px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+.lesson-fold > summary { cursor: pointer; font-weight: 600; }
 /* HTML lesson previews look like a real web page: white, sized to fit */
 .code-preview-iframe.is-page { background: #fff; min-height: 60px; border-radius: 0 0 14px 14px; }
 .test-result-row .detail { white-space: pre-line; }
