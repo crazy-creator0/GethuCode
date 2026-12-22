@@ -1,0 +1,79 @@
+{
+  "id": "python-c25-p-peaks",
+  "track": "python-pt4",
+  "type": "code",
+  "difficulty": "hard",
+  "concepts": [
+    "NumPy",
+    "slicing"
+  ],
+  "title": "Neighbour Peaks",
+  "whyMatters": "A sound engineer marks isolated peaks.",
+  "prompt": "A sound engineer marks isolated peaks.\n\nUse NumPy to list zero-based interior positions strictly above both immediate neighbours. Ignore endpoints and plateaus.\n\nExample: peaks([1, 4, 2, 5, 3]) → [1, 3]",
+  "functionSignature": "def peaks(values):",
+  "starterCode": "def peaks(values):\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          1,
+          4,
+          2,
+          5,
+          3
+        ]
+      ],
+      "expected": [
+        1,
+        3
+      ],
+      "description": "Example"
+    },
+    {
+      "input": [
+        []
+      ],
+      "expected": [],
+      "description": "Empty or zero"
+    },
+    {
+      "input": [
+        [
+          5
+        ]
+      ],
+      "expected": [],
+      "description": "Single item"
+    },
+    {
+      "input": [
+        [
+          2,
+          1
+        ]
+      ],
+      "expected": [],
+      "description": "Boundary"
+    },
+    {
+      "input": [
+        [
+          7,
+          7,
+          1,
+          3,
+          3,
+          0
+        ]
+      ],
+      "expected": [],
+      "description": "Trap"
+    }
+  ],
+  "solutionCode": "def peaks(values):\n    import numpy as np\n    a = np.asarray(values)\n    return (np.flatnonzero((a[1:-1]>a[:-2]) & (a[1:-1]>a[2:]))+1).tolist()",
+  "hints": [
+    "Align three shifted views.",
+    "Compare interior values to both neighbours at once."
+  ],
+  "explanation": "Compare interior values to both neighbours at once. Add one to convert slice positions to original indices."
+}

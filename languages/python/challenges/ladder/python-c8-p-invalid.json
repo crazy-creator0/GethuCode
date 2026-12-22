@@ -1,0 +1,78 @@
+{
+  "id": "python-c8-p-invalid",
+  "track": "python-pt2",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "validation",
+    "exceptions"
+  ],
+  "title": "Invalid Row Numbers",
+  "whyMatters": "A clerk needs line numbers for rejected quantities.",
+  "prompt": "A clerk needs line numbers for rejected quantities.\n\nRepair the starter. List one-based positions where int conversion fails for text or None, or the converted value is negative.\n\nExample: invalid(['1', '-1', 'x']) → [2, 3]",
+  "functionSignature": "def invalid(rows):",
+  "starterCode": "def invalid(rows):\n    out = []\n    for i,x in enumerate(rows,1):\n        try:\n            if int(x) <= 0:\n                raise ValueError\n        except (TypeError, ValueError):\n            out.append(i)\n    return out",
+  "testCases": [
+    {
+      "input": [
+        [
+          "1",
+          "-1",
+          "x"
+        ]
+      ],
+      "expected": [
+        2,
+        3
+      ],
+      "description": "Example"
+    },
+    {
+      "input": [
+        []
+      ],
+      "expected": [],
+      "description": "Empty or zero"
+    },
+    {
+      "input": [
+        [
+          "bad"
+        ]
+      ],
+      "expected": [
+        1
+      ],
+      "description": "Single item"
+    },
+    {
+      "input": [
+        [
+          "0"
+        ]
+      ],
+      "expected": [],
+      "description": "Boundary"
+    },
+    {
+      "input": [
+        [
+          null,
+          " 3 ",
+          "-2"
+        ]
+      ],
+      "expected": [
+        1,
+        3
+      ],
+      "description": "Trap"
+    }
+  ],
+  "solutionCode": "def invalid(rows):\n    out = []\n    for i,x in enumerate(rows,1):\n        try:\n            if int(x) < 0:\n                raise ValueError\n        except (TypeError, ValueError):\n            out.append(i)\n    return out",
+  "hints": [
+    "Both type and format can fail.",
+    "Raise on a negative value inside the same try."
+  ],
+  "explanation": "Raise on a negative value inside the same try. Both conversion errors lead to one rejection."
+}

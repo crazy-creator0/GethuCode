@@ -1,0 +1,81 @@
+{
+  "id": "python-c5-p-long-labels",
+  "track": "python-pt2",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "filter",
+    "lambda"
+  ],
+  "title": "Long Labels",
+  "whyMatters": "A press flags labels too wide for a slot.",
+  "prompt": "A press flags labels too wide for a slot.\n\nRepair the starter. Return words longer than size in order using filter.\n\nExample: long_labels(['x', 'tea'], 2) → ['tea']",
+  "functionSignature": "def long_labels(words, size):",
+  "starterCode": "def long_labels(words, size):\n    return list(filter(lambda w: len(w) >= size, words))",
+  "testCases": [
+    {
+      "input": [
+        [
+          "x",
+          "tea"
+        ],
+        2
+      ],
+      "expected": [
+        "tea"
+      ],
+      "description": "Example"
+    },
+    {
+      "input": [
+        [],
+        1
+      ],
+      "expected": [],
+      "description": "Empty or zero"
+    },
+    {
+      "input": [
+        [
+          "abc"
+        ],
+        1
+      ],
+      "expected": [
+        "abc"
+      ],
+      "description": "Single item"
+    },
+    {
+      "input": [
+        [
+          "abc"
+        ],
+        3
+      ],
+      "expected": [],
+      "description": "Boundary"
+    },
+    {
+      "input": [
+        [
+          "",
+          "x",
+          "x"
+        ],
+        0
+      ],
+      "expected": [
+        "x",
+        "x"
+      ],
+      "description": "Trap"
+    }
+  ],
+  "solutionCode": "def long_labels(words, size):\n    return list(filter(lambda w: len(w) > size, words))",
+  "hints": [
+    "Check the exact width limit.",
+    "Use a strict comparison inside filter."
+  ],
+  "explanation": "Use a strict comparison inside filter. Equal widths fit the slot."
+}

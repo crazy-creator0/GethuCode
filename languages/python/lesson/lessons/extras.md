@@ -306,6 +306,18 @@ On a million elements, the vectorized version is typically 20–50x faster — t
 })();
 </script>
 
+#### Go deeper: Practice ladder
+
+Four problems, medium to hard. Try each one from a blank editor before you open a hint.
+
+**→ Challenge: Safe Sensor Band**
+
+**→ Challenge: Passing Lanes**
+
+**→ Challenge: Zero Share Rows**
+
+**→ Challenge: Neighbour Peaks**
+
 ### Animlab: Canvas Gallery Analytics — Array Edition
 
 Model canvas render times as a NumPy array (one float per render) and compute aggregate stats a dashboard could show: mean render time, 95th-percentile time (`np.percentile`), and which renders were slower than 2 standard deviations from the mean (candidates for optimization).
@@ -1051,6 +1063,18 @@ clean = (
 })();
 </script>
 
+#### Go deeper: Practice ladder
+
+Four problems, medium to hard. Try each one from a blank editor before you open a hint.
+
+**→ Challenge: Blank Towns**
+
+**→ Challenge: Valid Marks**
+
+**→ Challenge: Latest Contact**
+
+**→ Challenge: Reading Repairs**
+
 ### Animlab: Canvas Gallery — Analytics Import
 
 Load a CSV export of canvas gallery activity (`title, views, style, created_at`), clean it (drop duplicates, fill missing views with `0`), and produce a small summary table: total canvases, canvases per style, and the top 3 most-viewed canvases.
@@ -1532,6 +1556,18 @@ Build a report from two CSV files: orders (order_id, customer_id, date, amount) 
 5. Test duplicate customer keys, missing regions, invalid amounts and empty input.
 
 **Assessment (20 points):** cleaning and rejection log (5), correct join and reconciliation (5), accurate aggregation (4), readable report (3), reproducible execution and edge-case tests (3). Use any correct implementation. Excel and chart export are local activities.
+
+#### Go deeper: Practice ladder
+
+Four problems, medium to hard. Try each one from a blank editor before you open a hint.
+
+**→ Challenge: Bus Route Totals**
+
+**→ Challenge: Price Lookup Join**
+
+**→ Challenge: Monthly High Days**
+
+**→ Challenge: Prior Delivery**
 
 ### Key Takeaways — Chapters 25–28
 

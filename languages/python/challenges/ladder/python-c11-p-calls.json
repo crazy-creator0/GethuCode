@@ -1,0 +1,82 @@
+{
+  "id": "python-c11-p-calls",
+  "track": "python-pt2",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "mocking",
+    "subsequences"
+  ],
+  "title": "Mock Call Order",
+  "whyMatters": "A test checks method names recorded by a fake service.",
+  "prompt": "A test checks method names recorded by a fake service.\n\nThe starter checks only the first requested call. Extend it. Return whether wanted appears in actual in order with gaps allowed. Each call may be used once.\n\nExample: calls(['a', 'b', 'c'], ['a', 'c']) → True",
+  "functionSignature": "def calls(actual, wanted):",
+  "starterCode": "def calls(actual, wanted):\n    return not wanted or wanted[0] in actual",
+  "testCases": [
+    {
+      "input": [
+        [
+          "a",
+          "b",
+          "c"
+        ],
+        [
+          "a",
+          "c"
+        ]
+      ],
+      "expected": true,
+      "description": "Example"
+    },
+    {
+      "input": [
+        [],
+        []
+      ],
+      "expected": true,
+      "description": "Empty or zero"
+    },
+    {
+      "input": [
+        [
+          "x"
+        ],
+        [
+          "x"
+        ]
+      ],
+      "expected": true,
+      "description": "Single item"
+    },
+    {
+      "input": [
+        [],
+        [
+          "x"
+        ]
+      ],
+      "expected": false,
+      "description": "Boundary"
+    },
+    {
+      "input": [
+        [
+          "a",
+          "b"
+        ],
+        [
+          "a",
+          "a"
+        ]
+      ],
+      "expected": false,
+      "description": "Trap"
+    }
+  ],
+  "solutionCode": "def calls(actual, wanted):\n    it = iter(actual)\n    return all(name in it for name in wanted)",
+  "hints": [
+    "Share one forward cursor.",
+    "Membership consumes the iterator through each match."
+  ],
+  "explanation": "Membership consumes the iterator through each match. Later searches cannot reuse an earlier call."
+}

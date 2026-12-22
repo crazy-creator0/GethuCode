@@ -1,0 +1,103 @@
+{
+  "id": "python-c11-p-flaky",
+  "track": "python-pt2",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "test stability",
+    "sets"
+  ],
+  "title": "Flaky Reports",
+  "whyMatters": "The school runs named tests multiple times.",
+  "prompt": "The school runs named tests multiple times.\n\nGiven [name, passed boolean] rows return sorted names with both pass and failure outcomes.\n\nExample: flaky([['a', True], ['a', False]]) → ['a']",
+  "functionSignature": "def flaky(rows):",
+  "starterCode": "def flaky(rows):\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          [
+            "a",
+            true
+          ],
+          [
+            "a",
+            false
+          ]
+        ]
+      ],
+      "expected": [
+        "a"
+      ],
+      "description": "Example"
+    },
+    {
+      "input": [
+        []
+      ],
+      "expected": [],
+      "description": "Empty or zero"
+    },
+    {
+      "input": [
+        [
+          [
+            "a",
+            true
+          ]
+        ]
+      ],
+      "expected": [],
+      "description": "Single item"
+    },
+    {
+      "input": [
+        [
+          [
+            "b",
+            false
+          ],
+          [
+            "b",
+            false
+          ]
+        ]
+      ],
+      "expected": [],
+      "description": "Boundary"
+    },
+    {
+      "input": [
+        [
+          [
+            "z",
+            true
+          ],
+          [
+            "a",
+            false
+          ],
+          [
+            "z",
+            false
+          ],
+          [
+            "a",
+            true
+          ]
+        ]
+      ],
+      "expected": [
+        "a",
+        "z"
+      ],
+      "description": "Trap"
+    }
+  ],
+  "solutionCode": "def flaky(rows):\n    seen = {}\n    for key, passed in rows:\n        seen.setdefault(key,set()).add(passed)\n    return sorted(k for k,v in seen.items() if len(v)==2)",
+  "hints": [
+    "Collect unique outcomes.",
+    "A set distinguishes repeated results from changes."
+  ],
+  "explanation": "A set distinguishes repeated results from changes. Two distinct booleans prove inconsistency."
+}

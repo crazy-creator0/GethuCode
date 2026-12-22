@@ -1,0 +1,78 @@
+{
+  "id": "python-c8-p-meters",
+  "track": "python-pt2",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "ValueError",
+    "parsing"
+  ],
+  "title": "Broken Meter Lines",
+  "whyMatters": "A meter exports whole numbers mixed with damaged text.",
+  "prompt": "A meter exports whole numbers mixed with damaged text.\n\nConvert strings with int and return the successful values in order, skipping invalid strings.\n\nExample: meters(['2', 'x', '4']) → [2, 4]",
+  "functionSignature": "def meters(lines):",
+  "starterCode": "def meters(lines):\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          "2",
+          "x",
+          "4"
+        ]
+      ],
+      "expected": [
+        2,
+        4
+      ],
+      "description": "Example"
+    },
+    {
+      "input": [
+        []
+      ],
+      "expected": [],
+      "description": "Empty or zero"
+    },
+    {
+      "input": [
+        [
+          "8"
+        ]
+      ],
+      "expected": [
+        8
+      ],
+      "description": "Single item"
+    },
+    {
+      "input": [
+        [
+          ""
+        ]
+      ],
+      "expected": [],
+      "description": "Boundary"
+    },
+    {
+      "input": [
+        [
+          "-2",
+          " 0 ",
+          "1.5"
+        ]
+      ],
+      "expected": [
+        -2,
+        0
+      ],
+      "description": "Trap"
+    }
+  ],
+  "solutionCode": "def meters(lines):\n    out = []\n    for line in lines:\n        try:\n            out.append(int(line))\n        except ValueError:\n            continue\n    return out",
+  "hints": [
+    "Catch the conversion error.",
+    "Wrap only the conversion and append."
+  ],
+  "explanation": "Wrap only the conversion and append. Continue after bad rows so later readings survive."
+}

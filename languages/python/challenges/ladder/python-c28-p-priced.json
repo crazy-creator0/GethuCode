@@ -1,0 +1,125 @@
+{
+  "id": "python-c28-p-priced",
+  "track": "python-pt4",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "pandas",
+    "left join"
+  ],
+  "title": "Price Lookup Join",
+  "whyMatters": "A stall looks up a price for every item scanned.",
+  "prompt": "A stall looks up a price for every item scanned.\n\nThe starter omits unknown items. Extend it. Use pandas to join item names with unique [item, price] rows. Return [item, price] in scan order, using zero for unknown items.\n\nExample: priced(['b', 'a'], [['a', 1], ['b', 2]]) → [['b', 2], ['a', 1]]",
+  "functionSignature": "def priced(items, prices):",
+  "starterCode": "def priced(items, prices):\n    import pandas as pd\n    return pd.DataFrame(items,columns=['item']).merge(pd.DataFrame(prices,columns=['item','price']),on='item').values.tolist()",
+  "testCases": [
+    {
+      "input": [
+        [
+          "b",
+          "a"
+        ],
+        [
+          [
+            "a",
+            1
+          ],
+          [
+            "b",
+            2
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          "b",
+          2
+        ],
+        [
+          "a",
+          1
+        ]
+      ],
+      "description": "Example"
+    },
+    {
+      "input": [
+        [],
+        []
+      ],
+      "expected": [],
+      "description": "Empty or zero"
+    },
+    {
+      "input": [
+        [
+          "x"
+        ],
+        [
+          [
+            "x",
+            3
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          "x",
+          3
+        ]
+      ],
+      "description": "Single item"
+    },
+    {
+      "input": [
+        [
+          "x"
+        ],
+        []
+      ],
+      "expected": [
+        [
+          "x",
+          0
+        ]
+      ],
+      "description": "Boundary"
+    },
+    {
+      "input": [
+        [
+          "z",
+          "b",
+          "z"
+        ],
+        [
+          [
+            "b",
+            4
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          "z",
+          0.0
+        ],
+        [
+          "b",
+          4.0
+        ],
+        [
+          "z",
+          0.0
+        ]
+      ],
+      "description": "Trap"
+    }
+  ],
+  "solutionCode": "def priced(items, prices):\n    import pandas as pd\n    a = pd.DataFrame(items,columns=['item'])\n    b = pd.DataFrame(prices,columns=['item','price'])\n    return a.merge(b,how='left',on='item').fillna({'price': 0}).values.tolist()",
+  "hints": [
+    "Start from scans, not the price table.",
+    "A left join retains unmatched scans."
+  ],
+  "explanation": "A left join retains unmatched scans. Fill missing prices after the join."
+}

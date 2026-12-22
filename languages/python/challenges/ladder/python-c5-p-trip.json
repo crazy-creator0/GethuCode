@@ -1,0 +1,88 @@
+{
+  "id": "python-c5-p-trip",
+  "track": "python-pt2",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "keyword arguments",
+    "functions"
+  ],
+  "title": "Round Trip Fees",
+  "whyMatters": "A bus office applies a flat discount before a booking fee.",
+  "prompt": "A bus office applies a flat discount before a booking fee.\n\nThe starter only adds the fee. Extend it. For each price deduct discount with a floor of zero then add fee using keyword-only options.\n\nExample: trip([7, 12], 2, 3) → [6, 11]",
+  "functionSignature": "def trip(prices, fee, discount):",
+  "starterCode": "def trip(prices, fee, discount):\n    return [p + fee for p in prices]",
+  "testCases": [
+    {
+      "input": [
+        [
+          7,
+          12
+        ],
+        2,
+        3
+      ],
+      "expected": [
+        6,
+        11
+      ],
+      "description": "Example"
+    },
+    {
+      "input": [
+        [],
+        2,
+        1
+      ],
+      "expected": [],
+      "description": "Empty or zero"
+    },
+    {
+      "input": [
+        [
+          1
+        ],
+        2,
+        0
+      ],
+      "expected": [
+        3
+      ],
+      "description": "Single item"
+    },
+    {
+      "input": [
+        [
+          3
+        ],
+        1,
+        3
+      ],
+      "expected": [
+        1
+      ],
+      "description": "Boundary"
+    },
+    {
+      "input": [
+        [
+          1,
+          8
+        ],
+        3,
+        6
+      ],
+      "expected": [
+        3,
+        5
+      ],
+      "description": "Trap"
+    }
+  ],
+  "solutionCode": "def trip(prices, fee, discount):\n    def fare(price, *, fee, discount):\n        return max(0, price-discount) + fee\n    return [fare(p, fee=fee, discount=discount) for p in prices]",
+  "hints": [
+    "Keep the fee outside the discount.",
+    "Clamp the discounted amount before adding the fee."
+  ],
+  "explanation": "Clamp the discounted amount before adding the fee. Keyword arguments keep both adjustments distinct."
+}

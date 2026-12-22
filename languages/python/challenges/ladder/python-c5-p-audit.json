@@ -1,0 +1,106 @@
+{
+  "id": "python-c5-p-audit",
+  "track": "python-pt2",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "decorators",
+    "closures"
+  ],
+  "title": "Attendance Wrapper",
+  "whyMatters": "An attendance desk records every lookup including repeats.",
+  "prompt": "An attendance desk records every lookup including repeats.\n\nDecorate a lowercase conversion to return [converted names, original names logged in order].\n\nExample: audit(['AB', 'Cd']) → [['ab', 'cd'], ['AB', 'Cd']]",
+  "functionSignature": "def audit(names):",
+  "starterCode": "def audit(names):\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          "AB",
+          "Cd"
+        ]
+      ],
+      "expected": [
+        [
+          "ab",
+          "cd"
+        ],
+        [
+          "AB",
+          "Cd"
+        ]
+      ],
+      "description": "Example"
+    },
+    {
+      "input": [
+        []
+      ],
+      "expected": [
+        [],
+        []
+      ],
+      "description": "Empty or zero"
+    },
+    {
+      "input": [
+        [
+          "X"
+        ]
+      ],
+      "expected": [
+        [
+          "x"
+        ],
+        [
+          "X"
+        ]
+      ],
+      "description": "Single item"
+    },
+    {
+      "input": [
+        [
+          ""
+        ]
+      ],
+      "expected": [
+        [
+          ""
+        ],
+        [
+          ""
+        ]
+      ],
+      "description": "Boundary"
+    },
+    {
+      "input": [
+        [
+          "Z",
+          "Z",
+          "a"
+        ]
+      ],
+      "expected": [
+        [
+          "z",
+          "z",
+          "a"
+        ],
+        [
+          "Z",
+          "Z",
+          "a"
+        ]
+      ],
+      "description": "Trap"
+    }
+  ],
+  "solutionCode": "def audit(names):\n    log = []\n    def record(fn):\n        def wrapped(name):\n            log.append(name)\n            return fn(name)\n        return wrapped\n    @record\n    def clean(name):\n        return name.lower()\n    return [[clean(n) for n in names], log]",
+  "hints": [
+    "Record before calling the function.",
+    "Capture the log in the wrapper."
+  ],
+  "explanation": "Capture the log in the wrapper. Build the converted list before returning both lists."
+}

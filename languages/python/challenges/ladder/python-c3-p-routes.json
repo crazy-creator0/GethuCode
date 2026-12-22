@@ -9,7 +9,7 @@
   ],
   "title": "Route Index",
   "whyMatters": "Travellers need the bus lines serving each stop.",
-  "prompt": "Travellers need the bus lines serving each stop.\n\nGiven a list of stop lists, return a dictionary from stop to ascending one-based line numbers, once per line.\n\nExample: routes([['a', 'b'], ['b']]) → {'b': [1, 2], 'a': [1]}",
+  "prompt": "Travellers need the bus lines serving each stop.\n\nGiven a list of stop lists, return a dictionary from stop to ascending one-based line numbers, once per line.\n\nExample: routes([['a', 'b'], ['b']]) → {'a': [1], 'b': [1, 2]}",
   "functionSignature": "def routes(lines):",
   "starterCode": "def routes(lines):\n    pass",
   "testCases": [
@@ -26,12 +26,12 @@
         ]
       ],
       "expected": {
+        "a": [
+          1
+        ],
         "b": [
           1,
           2
-        ],
-        "a": [
-          1
         ]
       },
       "description": "Example"
@@ -89,7 +89,7 @@
       "description": "Trap"
     }
   ],
-  "solutionCode": "def routes(lines):\n    index = {}\n    for number, stops in enumerate(lines, 1):\n        for stop in set(stops):\n            index.setdefault(stop, []).append(number)\n    return index",
+  "solutionCode": "def routes(lines):\n    index = {}\n    for number, stops in enumerate(lines, 1):\n        for stop in sorted(set(stops)):\n            index.setdefault(stop, []).append(number)\n    return index",
   "hints": [
     "Deduplicate within each line.",
     "Visit lines in numerical order."

@@ -1,0 +1,92 @@
+{
+  "id": "python-c8-p-warnings",
+  "track": "python-pt2",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "logging",
+    "severity levels"
+  ],
+  "title": "Message Threshold",
+  "whyMatters": "An operator wants only serious log messages.",
+  "prompt": "An operator wants only serious log messages.\n\nThe starter reports only errors. Extend it. Return message texts from [level, text] rows with WARNING, ERROR or CRITICAL, in order. Other levels are ignored.\n\nExample: warnings([['INFO', 'a'], ['ERROR', 'b']]) → ['b']",
+  "functionSignature": "def warnings(rows):",
+  "starterCode": "def warnings(rows):\n    return [m for l,m in rows if l == 'ERROR']",
+  "testCases": [
+    {
+      "input": [
+        [
+          [
+            "INFO",
+            "a"
+          ],
+          [
+            "ERROR",
+            "b"
+          ]
+        ]
+      ],
+      "expected": [
+        "b"
+      ],
+      "description": "Example"
+    },
+    {
+      "input": [
+        []
+      ],
+      "expected": [],
+      "description": "Empty or zero"
+    },
+    {
+      "input": [
+        [
+          [
+            "WARNING",
+            "w"
+          ]
+        ]
+      ],
+      "expected": [
+        "w"
+      ],
+      "description": "Single item"
+    },
+    {
+      "input": [
+        [
+          [
+            "DEBUG",
+            "d"
+          ]
+        ]
+      ],
+      "expected": [],
+      "description": "Boundary"
+    },
+    {
+      "input": [
+        [
+          [
+            "CRITICAL",
+            "x"
+          ],
+          [
+            "WARN",
+            "y"
+          ]
+        ]
+      ],
+      "expected": [
+        "x"
+      ],
+      "description": "Trap"
+    }
+  ],
+  "solutionCode": "def warnings(rows):\n    import logging\n    return [msg for level,msg in rows if logging.getLevelNamesMapping().get(level, 0) >= logging.WARNING and level in ('WARNING','ERROR','CRITICAL')]",
+  "hints": [
+    "Use the standard severity numbers.",
+    "Include the threshold itself."
+  ],
+  "explanation": "Include the threshold itself. Restrict names to the requested spellings to exclude aliases."
+}

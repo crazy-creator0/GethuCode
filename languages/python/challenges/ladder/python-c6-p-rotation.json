@@ -1,0 +1,89 @@
+{
+  "id": "python-c6-p-rotation",
+  "track": "python-pt2",
+  "type": "code",
+  "difficulty": "hard",
+  "concepts": [
+    "iterators",
+    "cycling"
+  ],
+  "title": "Volunteer Rotation",
+  "whyMatters": "An assembly rotates volunteers without consecutive repeats.",
+  "prompt": "An assembly rotates volunteers without consecutive repeats.\n\nThe starter cycles without skipping repeats. Extend it. Cycle through names in order, skipping a name equal to the last output. Return up to n turns and stop when no different name exists.\n\nExample: rotation(['a', 'b'], 5) → ['a', 'b', 'a', 'b', 'a']",
+  "functionSignature": "def rotation(names, n):",
+  "starterCode": "def rotation(names, n):\n    from itertools import cycle, islice\n    return list(islice(cycle(names), n))",
+  "testCases": [
+    {
+      "input": [
+        [
+          "a",
+          "b"
+        ],
+        5
+      ],
+      "expected": [
+        "a",
+        "b",
+        "a",
+        "b",
+        "a"
+      ],
+      "description": "Example"
+    },
+    {
+      "input": [
+        [],
+        2
+      ],
+      "expected": [],
+      "description": "Empty or zero"
+    },
+    {
+      "input": [
+        [
+          "x"
+        ],
+        3
+      ],
+      "expected": [
+        "x"
+      ],
+      "description": "Single item"
+    },
+    {
+      "input": [
+        [
+          "x",
+          "y"
+        ],
+        0
+      ],
+      "expected": [],
+      "description": "Boundary"
+    },
+    {
+      "input": [
+        [
+          "a",
+          "b",
+          "a"
+        ],
+        5
+      ],
+      "expected": [
+        "a",
+        "b",
+        "a",
+        "b",
+        "a"
+      ],
+      "description": "Trap"
+    }
+  ],
+  "solutionCode": "def rotation(names, n):\n    class Roster:\n        def __iter__(self):\n            if not names:\n                return\n            last = None\n            while True:\n                changed = False\n                for name in names:\n                    if name != last:\n                        yield name\n                        last = name\n                        changed = True\n                if not changed:\n                    return\n    from itertools import islice\n    return list(islice(Roster(), n))",
+  "hints": [
+    "Detect a pass with no new output.",
+    "Keep the previous name across cycle boundaries."
+  ],
+  "explanation": "Keep the previous name across cycle boundaries. A full silent cycle means every remaining choice repeats."
+}

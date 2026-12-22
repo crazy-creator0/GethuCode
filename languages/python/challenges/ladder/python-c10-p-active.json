@@ -1,0 +1,108 @@
+{
+  "id": "python-c10-p-active",
+  "track": "python-pt2",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "SQLite",
+    "WHERE"
+  ],
+  "title": "Active Counters",
+  "whyMatters": "A depot stores [counter name, units] rows.",
+  "prompt": "A depot stores [counter name, units] rows.\n\nRepair the starter. Use SQLite to return one-column rows of positive counters by insertion order, keeping repeats.\n\nExample: active([['b', 2], ['a', 1]]) → [['b'], ['a']]",
+  "functionSignature": "def active(rows):",
+  "starterCode": "def active(rows):\n    import sqlite3\n    from contextlib import closing\n    with closing(sqlite3.connect(':memory:')) as db:\n        db.execute('CREATE TABLE log(name TEXT, units INTEGER)')\n        db.executemany('INSERT INTO log VALUES (?, ?)', rows)\n        return db.execute(\"SELECT name FROM log WHERE units >= 0 ORDER BY rowid\").fetchall()",
+  "testCases": [
+    {
+      "input": [
+        [
+          [
+            "b",
+            2
+          ],
+          [
+            "a",
+            1
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          "b"
+        ],
+        [
+          "a"
+        ]
+      ],
+      "description": "Example"
+    },
+    {
+      "input": [
+        []
+      ],
+      "expected": [],
+      "description": "Empty or zero"
+    },
+    {
+      "input": [
+        [
+          [
+            "a",
+            2
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          "a"
+        ]
+      ],
+      "description": "Single item"
+    },
+    {
+      "input": [
+        [
+          [
+            "x",
+            0
+          ]
+        ]
+      ],
+      "expected": [],
+      "description": "Boundary"
+    },
+    {
+      "input": [
+        [
+          [
+            "a",
+            -1
+          ],
+          [
+            "b",
+            2
+          ],
+          [
+            "b",
+            3
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          "b"
+        ],
+        [
+          "b"
+        ]
+      ],
+      "description": "Trap"
+    }
+  ],
+  "solutionCode": "def active(rows):\n    import sqlite3\n    from contextlib import closing\n    with closing(sqlite3.connect(':memory:')) as db:\n        db.execute('CREATE TABLE log(name TEXT, units INTEGER)')\n        db.executemany('INSERT INTO log VALUES (?, ?)', rows)\n        return db.execute(\"SELECT name FROM log WHERE units > 0 ORDER BY rowid\").fetchall()",
+  "hints": [
+    "Filter before projecting names.",
+    "Select one column in rowid order."
+  ],
+  "explanation": "Select one column in rowid order. Fetching all preserves repeated rows."
+}

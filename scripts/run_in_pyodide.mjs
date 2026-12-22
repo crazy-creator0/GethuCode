@@ -8,7 +8,7 @@ import process from 'node:process';
 
 const root = process.cwd();
 const py = await loadPyodide();
-await py.loadPackage(['numpy', 'pandas', 'matplotlib', 'scikit-learn', 'beautifulsoup4']);
+await py.loadPackage(['numpy', 'pandas', 'matplotlib', 'scikit-learn', 'beautifulsoup4', 'sqlite3']);
 py.FS.mkdirTree('/repo');
 py.FS.mount(py.FS.filesystems.NODEFS, { root }, '/repo');
 const script = '/repo/' + path.relative(root, path.resolve(process.argv[2])).split(path.sep).join('/');

@@ -1,0 +1,75 @@
+{
+  "id": "python-c11-p-test-names",
+  "track": "python-pt2",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "test discovery",
+    "conventions"
+  ],
+  "title": "Test Name Filter",
+  "whyMatters": "A classroom runner discovers functions by prefix.",
+  "prompt": "A classroom runner discovers functions by prefix.\n\nThe starter matches the marker anywhere. Extend it. Return names beginning with test_ in original order, case sensitive.\n\nExample: test_names(['test_a', 'helper']) → ['test_a']",
+  "functionSignature": "def test_names(names):",
+  "starterCode": "def test_names(names):\n    return [n for n in names if 'test_' in n]",
+  "testCases": [
+    {
+      "input": [
+        [
+          "test_a",
+          "helper"
+        ]
+      ],
+      "expected": [
+        "test_a"
+      ],
+      "description": "Example"
+    },
+    {
+      "input": [
+        []
+      ],
+      "expected": [],
+      "description": "Empty or zero"
+    },
+    {
+      "input": [
+        [
+          "test_x"
+        ]
+      ],
+      "expected": [
+        "test_x"
+      ],
+      "description": "Single item"
+    },
+    {
+      "input": [
+        [
+          "test"
+        ]
+      ],
+      "expected": [],
+      "description": "Boundary"
+    },
+    {
+      "input": [
+        [
+          "my_test_x",
+          "Test_a",
+          "test_"
+        ]
+      ],
+      "expected": [
+        "test_"
+      ],
+      "description": "Trap"
+    }
+  ],
+  "solutionCode": "def test_names(names):\n    return [n for n in names if n.startswith('test_')]",
+  "hints": [
+    "Check the beginning of each name.",
+    "Use startswith for an exact prefix."
+  ],
+  "explanation": "Use startswith for an exact prefix. Embedded markers cannot qualify."
+}

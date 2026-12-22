@@ -1,0 +1,79 @@
+{
+  "id": "python-c5-p-cache-hits",
+  "track": "python-pt2",
+  "type": "code",
+  "difficulty": "hard",
+  "concepts": [
+    "closures",
+    "LRU cache"
+  ],
+  "title": "Receipt Cache",
+  "whyMatters": "A till caches receipts with a fixed nonnegative capacity.",
+  "prompt": "A till caches receipts with a fixed nonnegative capacity.\n\nCount cache hits in key order. Each access makes its key most recent and excess entries evict the least recent.\n\nExample: cache_hits(['a', 'b', 'a'], 2) → 1",
+  "functionSignature": "def cache_hits(keys, limit):",
+  "starterCode": "def cache_hits(keys, limit):\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          "a",
+          "b",
+          "a"
+        ],
+        2
+      ],
+      "expected": 1,
+      "description": "Example"
+    },
+    {
+      "input": [
+        [],
+        2
+      ],
+      "expected": 0,
+      "description": "Empty or zero"
+    },
+    {
+      "input": [
+        [
+          "x"
+        ],
+        1
+      ],
+      "expected": 0,
+      "description": "Single item"
+    },
+    {
+      "input": [
+        [
+          "x",
+          "x"
+        ],
+        0
+      ],
+      "expected": 0,
+      "description": "Boundary"
+    },
+    {
+      "input": [
+        [
+          "a",
+          "b",
+          "a",
+          "c",
+          "a",
+          "c"
+        ],
+        2
+      ],
+      "expected": 3,
+      "description": "Trap"
+    }
+  ],
+  "solutionCode": "def cache_hits(keys, limit):\n    from collections import OrderedDict\n    cache = OrderedDict()\n    def lookup(key):\n        hit = key in cache\n        cache[key] = True\n        cache.move_to_end(key)\n        if len(cache) > limit:\n            cache.popitem(last=False)\n        return hit\n    return sum(map(lookup, keys))",
+  "hints": [
+    "Refresh even on a hit.",
+    "Move each accessed key to the end."
+  ],
+  "explanation": "Move each accessed key to the end. Removing from the front then evicts the oldest access."
+}

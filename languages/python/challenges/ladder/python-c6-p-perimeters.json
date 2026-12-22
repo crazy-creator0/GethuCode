@@ -1,0 +1,96 @@
+{
+  "id": "python-c6-p-perimeters",
+  "track": "python-pt2",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "classes",
+    "methods"
+  ],
+  "title": "Tile Perimeters",
+  "whyMatters": "A glazier needs the border length of each rectangular tile.",
+  "prompt": "A glazier needs the border length of each rectangular tile.\n\nModel each [width, height] as a rectangle and return perimeters in input order.\n\nExample: perimeters([[3, 4], [1, 2]]) → [14, 6]",
+  "functionSignature": "def perimeters(sizes):",
+  "starterCode": "def perimeters(sizes):\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          [
+            3,
+            4
+          ],
+          [
+            1,
+            2
+          ]
+        ]
+      ],
+      "expected": [
+        14,
+        6
+      ],
+      "description": "Example"
+    },
+    {
+      "input": [
+        []
+      ],
+      "expected": [],
+      "description": "Empty or zero"
+    },
+    {
+      "input": [
+        [
+          [
+            1,
+            1
+          ]
+        ]
+      ],
+      "expected": [
+        4
+      ],
+      "description": "Single item"
+    },
+    {
+      "input": [
+        [
+          [
+            0,
+            0
+          ]
+        ]
+      ],
+      "expected": [
+        0
+      ],
+      "description": "Boundary"
+    },
+    {
+      "input": [
+        [
+          [
+            2,
+            8
+          ],
+          [
+            8,
+            2
+          ]
+        ]
+      ],
+      "expected": [
+        20,
+        20
+      ],
+      "description": "Trap"
+    }
+  ],
+  "solutionCode": "def perimeters(sizes):\n    class Tile:\n        def __init__(self, w, h):\n            self.w, self.h = w, h\n        def border(self):\n            return 2*(self.w+self.h)\n    return [Tile(*pair).border() for pair in sizes]",
+  "hints": [
+    "Count both opposite edges.",
+    "Store the two dimensions together."
+  ],
+  "explanation": "Store the two dimensions together. Double their sum for the border length."
+}

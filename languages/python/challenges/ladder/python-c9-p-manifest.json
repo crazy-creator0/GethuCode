@@ -1,0 +1,75 @@
+{
+  "id": "python-c9-p-manifest",
+  "track": "python-pt2",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "JSON",
+    "updates"
+  ],
+  "title": "Manifest Patch",
+  "whyMatters": "A kiosk receives a sequence of JSON object patches.",
+  "prompt": "A kiosk receives a sequence of JSON object patches.\n\nThe starter merges without deletion. Extend it. Merge decoded objects in order. Null deletes a key if present. Return the final dictionary.\n\nExample: manifest(['{\"a\":1}', '{\"b\":2}']) → {'a': 1, 'b': 2}",
+  "functionSignature": "def manifest(texts):",
+  "starterCode": "def manifest(texts):\n    import json\n    out = {}\n    for t in texts:\n        out.update(json.loads(t))\n    return out",
+  "testCases": [
+    {
+      "input": [
+        [
+          "{\"a\":1}",
+          "{\"b\":2}"
+        ]
+      ],
+      "expected": {
+        "a": 1,
+        "b": 2
+      },
+      "description": "Example"
+    },
+    {
+      "input": [
+        []
+      ],
+      "expected": {},
+      "description": "Empty or zero"
+    },
+    {
+      "input": [
+        [
+          "{\"a\":1}"
+        ]
+      ],
+      "expected": {
+        "a": 1
+      },
+      "description": "Single item"
+    },
+    {
+      "input": [
+        [
+          "{\"z\":null}"
+        ]
+      ],
+      "expected": {},
+      "description": "Boundary"
+    },
+    {
+      "input": [
+        [
+          "{\"a\":1}",
+          "{\"a\":null,\"b\":0}"
+        ]
+      ],
+      "expected": {
+        "b": 0
+      },
+      "description": "Trap"
+    }
+  ],
+  "solutionCode": "def manifest(texts):\n    import json\n    out = {}\n    for text in texts:\n        for k,v in json.loads(text).items():\n            if v is None:\n                out.pop(k,None)\n            else:\n                out[k] = v\n    return out",
+  "hints": [
+    "Handle deletion separately.",
+    "Decode each patch in sequence."
+  ],
+  "explanation": "Decode each patch in sequence. Test for None explicitly to keep zero values."
+}

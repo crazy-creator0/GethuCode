@@ -1,0 +1,96 @@
+{
+  "id": "python-c8-p-shares",
+  "track": "python-pt2",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "ZeroDivisionError",
+    "recovery"
+  ],
+  "title": "Share Errors",
+  "whyMatters": "A lunch ledger divides snacks among tables.",
+  "prompt": "A lunch ledger divides snacks among tables.\n\nReturn floor quotients for [snacks, people] pairs, using None on division by zero.\n\nExample: shares([[7, 2], [1, 0]]) → [3, None]",
+  "functionSignature": "def shares(rows):",
+  "starterCode": "def shares(rows):\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          [
+            7,
+            2
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      ],
+      "expected": [
+        3,
+        null
+      ],
+      "description": "Example"
+    },
+    {
+      "input": [
+        []
+      ],
+      "expected": [],
+      "description": "Empty or zero"
+    },
+    {
+      "input": [
+        [
+          [
+            1,
+            1
+          ]
+        ]
+      ],
+      "expected": [
+        1
+      ],
+      "description": "Single item"
+    },
+    {
+      "input": [
+        [
+          [
+            0,
+            2
+          ]
+        ]
+      ],
+      "expected": [
+        0
+      ],
+      "description": "Boundary"
+    },
+    {
+      "input": [
+        [
+          [
+            0,
+            0
+          ],
+          [
+            9,
+            4
+          ]
+        ]
+      ],
+      "expected": [
+        null,
+        2
+      ],
+      "description": "Trap"
+    }
+  ],
+  "solutionCode": "def shares(rows):\n    out = []\n    for a,b in rows:\n        try:\n            out.append(a//b)\n        except ZeroDivisionError:\n            out.append(None)\n    return out",
+  "hints": [
+    "Handle each division separately.",
+    "Use floor division inside try."
+  ],
+  "explanation": "Use floor division inside try. Preserve a slot for failed calculations."
+}

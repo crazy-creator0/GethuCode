@@ -1,0 +1,91 @@
+{
+  "id": "python-c11-p-mismatches",
+  "track": "python-pt2",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "test cases",
+    "equality"
+  ],
+  "title": "Mismatch Positions",
+  "whyMatters": "A test report compares pairs of integer results.",
+  "prompt": "A test report compares pairs of integer results.\n\nList zero-based positions of [actual, expected] pairs with unequal values.\n\nExample: mismatches([[1, 2], [2, 2]]) → [0]",
+  "functionSignature": "def mismatches(pairs):",
+  "starterCode": "def mismatches(pairs):\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            2
+          ]
+        ]
+      ],
+      "expected": [
+        0
+      ],
+      "description": "Example"
+    },
+    {
+      "input": [
+        []
+      ],
+      "expected": [],
+      "description": "Empty or zero"
+    },
+    {
+      "input": [
+        [
+          [
+            1,
+            1
+          ]
+        ]
+      ],
+      "expected": [],
+      "description": "Single item"
+    },
+    {
+      "input": [
+        [
+          [
+            0,
+            0
+          ]
+        ]
+      ],
+      "expected": [],
+      "description": "Boundary"
+    },
+    {
+      "input": [
+        [
+          [
+            1,
+            -1
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      ],
+      "expected": [
+        0,
+        1
+      ],
+      "description": "Trap"
+    }
+  ],
+  "solutionCode": "def mismatches(pairs):\n    return [i for i,(a,b) in enumerate(pairs) if a != b]",
+  "hints": [
+    "Keep the case number.",
+    "Enumerate each pair before comparing."
+  ],
+  "explanation": "Enumerate each pair before comparing. Equal values never enter the report."
+}

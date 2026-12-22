@@ -1,0 +1,90 @@
+{
+  "id": "python-c8-p-transfer",
+  "track": "python-pt2",
+  "type": "code",
+  "difficulty": "hard",
+  "concepts": [
+    "exceptions",
+    "rollback"
+  ],
+  "title": "Transfer Rollback",
+  "whyMatters": "An office processes signed cash changes in batches.",
+  "prompt": "An office processes signed cash changes in batches.\n\nCommit a batch only if every intermediate balance stays nonnegative. Discard failed batches and continue. Return final balance.\n\nExample: transfer(5, [[2], [-9], [1]]) → 8",
+  "functionSignature": "def transfer(balance, batches):",
+  "starterCode": "def transfer(balance, batches):\n    pass",
+  "testCases": [
+    {
+      "input": [
+        5,
+        [
+          [
+            2
+          ],
+          [
+            -9
+          ],
+          [
+            1
+          ]
+        ]
+      ],
+      "expected": 8,
+      "description": "Example"
+    },
+    {
+      "input": [
+        0,
+        []
+      ],
+      "expected": 0,
+      "description": "Empty or zero"
+    },
+    {
+      "input": [
+        2,
+        [
+          [
+            -1
+          ]
+        ]
+      ],
+      "expected": 1,
+      "description": "Single item"
+    },
+    {
+      "input": [
+        3,
+        [
+          [
+            -3
+          ]
+        ]
+      ],
+      "expected": 0,
+      "description": "Boundary"
+    },
+    {
+      "input": [
+        1,
+        [
+          [
+            3,
+            -5,
+            9
+          ],
+          [
+            2
+          ]
+        ]
+      ],
+      "expected": 3,
+      "description": "Trap"
+    }
+  ],
+  "solutionCode": "def transfer(balance, batches):\n    for batch in batches:\n        trial = balance\n        try:\n            for n in batch:\n                trial += n\n                if trial < 0:\n                    raise ValueError\n        except ValueError:\n            continue\n        balance = trial\n    return balance",
+  "hints": [
+    "Work on a temporary balance.",
+    "Commit after the entire inner loop."
+  ],
+  "explanation": "Commit after the entire inner loop. Failure skips that assignment even if later credits could compensate."
+}

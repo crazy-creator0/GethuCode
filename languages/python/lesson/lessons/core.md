@@ -228,6 +228,26 @@ def repeat(n):
 
 **→ Challenge: Decorator Chain**
 
+#### Go deeper: Practice ladder
+
+Eight problems, easy to hard. Try each one from a blank editor before you open a hint.
+
+**→ Challenge: Parcel Surcharge**
+
+**→ Challenge: Long Labels**
+
+**→ Challenge: Tray Total**
+
+**→ Challenge: Round Trip Fees**
+
+**→ Challenge: Signboard Pipeline**
+
+**→ Challenge: Attendance Wrapper**
+
+**→ Challenge: Separate Tip Jars**
+
+**→ Challenge: Receipt Cache**
+
 ### Animlab: Decorator Studio
 
 Build a collection of visual decorators that each transform a function's string output. Stack them to compose effects.
@@ -944,6 +964,26 @@ Start with a sketch of two rooms and three students. Write the operations a call
 - [Python tutorial on classes and instance variables](https://docs.python.org/3/tutorial/classes.html)
 - [Dataclasses](https://docs.python.org/3/library/dataclasses.html), [copying objects](https://docs.python.org/3/library/copy.html) and [timing small code snippets](https://docs.python.org/3/library/timeit.html)
 
+#### Go deeper: Practice ladder
+
+Eight problems, easy to hard. Try each one from a blank editor before you open a hint.
+
+**→ Challenge: Ink Cartridge**
+
+**→ Challenge: Bus Plate**
+
+**→ Challenge: Tile Perimeters**
+
+**→ Challenge: Borrow Limit**
+
+**→ Challenge: Student Tickets**
+
+**→ Challenge: Clock Addition**
+
+**→ Challenge: Independent Lockers**
+
+**→ Challenge: Volunteer Rotation**
+
 ---
 
 **→ Challenge: Chapter 6 Knowledge Check — Classes & OOP**
@@ -1548,6 +1588,26 @@ Here `p code` shows `'kavi10'` in small letters, which is why the coupon never a
 > [!try]
 > In `bill`, the discount is a percentage. Call `bill([99], 50)`. Use `f"{...=}"` prints to explain why the result is 50 and not 49.5.
 
+#### Go deeper: Practice ladder
+
+Eight problems, easy to hard. Try each one from a blank editor before you open a hint.
+
+**→ Challenge: Broken Meter Lines**
+
+**→ Challenge: Missing Labels**
+
+**→ Challenge: Share Errors**
+
+**→ Challenge: Message Threshold**
+
+**→ Challenge: Invalid Row Numbers**
+
+**→ Challenge: Probe Attempts**
+
+**→ Challenge: Transfer Rollback**
+
+**→ Challenge: Log Bursts**
+
 ---
 
 **→ Challenge: Chapter 8 Knowledge Check — Error Handling & Exceptions**
@@ -1992,6 +2052,26 @@ print(soup.title.get_text())
 > Print only the items that are not sold out, sorted by price.
 
 **→ Challenge: Price Scraper**
+
+#### Go deeper: Practice ladder
+
+Eight problems, easy to hard. Try each one from a blank editor before you open a hint.
+
+**→ Challenge: Archive Stems**
+
+**→ Challenge: Reading Lines**
+
+**→ Challenge: Notebook Bytes**
+
+**→ Challenge: CSV Name Column**
+
+**→ Challenge: Manifest Patch**
+
+**→ Challenge: Folder Quotas**
+
+**→ Challenge: Last Valid Record**
+
+**→ Challenge: Command Tail**
 
 ---
 
@@ -2533,6 +2613,26 @@ Close the worked files. A school lends tools. A borrower may borrow multiple too
 
 - [Python sqlite3 guide](https://docs.python.org/3/library/sqlite3.html)
 - [SQLite SELECT](https://www.sqlite.org/lang_select.html), [foreign keys](https://www.sqlite.org/foreignkeys.html), [transactions](https://www.sqlite.org/lang_transaction.html) and [query plans](https://www.sqlite.org/eqp.html)
+
+#### Go deeper: Practice ladder
+
+Eight problems, easy to hard. Try each one from a blank editor before you open a hint.
+
+**→ Challenge: Active Counters**
+
+**→ Challenge: Known Readings**
+
+**→ Challenge: Depot Directory**
+
+**→ Challenge: Branch Surplus**
+
+**→ Challenge: Latest Scans**
+
+**→ Challenge: Above Local Mean**
+
+**→ Challenge: Running Inventory**
+
+**→ Challenge: Ranked Trials**
 
 ---
 
@@ -3115,6 +3215,26 @@ print(price_paise * TAX_RATE // 100)
 
 > [!try]
 > Rename everything in `f(l, d)` and add a docstring with one doctest line.
+
+#### Go deeper: Practice ladder
+
+Eight problems, easy to hard. Try each one from a blank editor before you open a hint.
+
+**→ Challenge: Mismatch Positions**
+
+**→ Challenge: Tolerance Checks**
+
+**→ Challenge: Test Name Filter**
+
+**→ Challenge: Flaky Reports**
+
+**→ Challenge: Mock Call Order**
+
+**→ Challenge: Boundary Suite**
+
+**→ Challenge: Mutation Survivors**
+
+**→ Challenge: Fixture Leaks**
 
 ---
 
