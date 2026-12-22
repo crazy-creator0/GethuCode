@@ -1,0 +1,116 @@
+{
+  "id": "python-c17-receipt",
+  "track": "python-pt3",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "email",
+    "emailmessage",
+    "html escaping"
+  ],
+  "title": "Receipt Email",
+  "whyMatters": "Shops, banks and schools send millions of these every day.",
+  "prompt": "Write `receipt(person, name, total)` that builds an `EmailMessage`:\n\n- `To` is `person`, `From` is `orders@kadai.example`, `Subject` is `Order for ` and the name\n- the plain text is `Vanakkam NAME, total 240` with the real name and total\n- the HTML version is `<p>Vanakkam <b>NAME</b>, total 240</p>`. The name must be **escaped**, so that `<` cannot start a tag\n\nIf a header is not allowed (a line break in the name or address), return the text `\"refused\"`.\n\n`show(person, name, total)` is ready. It returns the important parts of your message.",
+  "functionSignature": "def show(person: str, name: str, total: int) -> list:",
+  "starterCode": "from email.message import EmailMessage\n\ndef receipt(person, name, total):\n    # your code here\n    pass\n\n# This part is ready: it shows what is inside your message.\ndef show(person: str, name: str, total: int) -> list:\n    message = receipt(person, name, total)\n    if message == \"refused\":\n        return [\"refused\"]\n    parts = [[p.get_content_type(), p.get_content().strip()] for p in message.iter_parts()]\n    return [message[\"To\"], message[\"From\"], message[\"Subject\"], parts]",
+  "testCases": [
+    {
+      "input": [
+        "ravi@example.com",
+        "Ravi",
+        240
+      ],
+      "expected": [
+        "ravi@example.com",
+        "orders@kadai.example",
+        "Order for Ravi",
+        [
+          [
+            "text/plain",
+            "Vanakkam Ravi, total 240"
+          ],
+          [
+            "text/html",
+            "<p>Vanakkam <b>Ravi</b>, total 240</p>"
+          ]
+        ]
+      ],
+      "description": "a normal receipt"
+    },
+    {
+      "input": [
+        "a@example.com",
+        "<img src=x>",
+        5
+      ],
+      "expected": [
+        "a@example.com",
+        "orders@kadai.example",
+        "Order for <img src=x>",
+        [
+          [
+            "text/plain",
+            "Vanakkam <img src=x>, total 5"
+          ],
+          [
+            "text/html",
+            "<p>Vanakkam <b>&lt;img src=x&gt;</b>, total 5</p>"
+          ]
+        ]
+      ],
+      "description": "a tag as a name"
+    },
+    {
+      "input": [
+        "a@example.com",
+        "Ravi\nBcc: all@example.com",
+        5
+      ],
+      "expected": [
+        "refused"
+      ],
+      "description": "a line break in the name"
+    },
+    {
+      "input": [
+        "a@example.com\nBcc: b@example.com",
+        "Ravi",
+        5
+      ],
+      "expected": [
+        "refused"
+      ],
+      "description": "a line break in the address"
+    },
+    {
+      "input": [
+        "m@example.com",
+        "Tom & Jerry",
+        0
+      ],
+      "expected": [
+        "m@example.com",
+        "orders@kadai.example",
+        "Order for Tom & Jerry",
+        [
+          [
+            "text/plain",
+            "Vanakkam Tom & Jerry, total 0"
+          ],
+          [
+            "text/html",
+            "<p>Vanakkam <b>Tom &amp; Jerry</b>, total 0</p>"
+          ]
+        ]
+      ],
+      "description": "an & in the name"
+    }
+  ],
+  "solutionCode": "from email.message import EmailMessage\nfrom html import escape\n\ndef receipt(person, name, total):\n    message = EmailMessage()\n    try:\n        message[\"To\"] = person\n        message[\"From\"] = \"orders@kadai.example\"\n        message[\"Subject\"] = f\"Order for {name}\"\n    except ValueError:\n        return \"refused\"\n    message.set_content(f\"Vanakkam {name}, total {total}\")\n    message.add_alternative(f\"<p>Vanakkam <b>{escape(name)}</b>, total {total}</p>\", subtype=\"html\")\n    return message\n\ndef show(person: str, name: str, total: int) -> list:\n    message = receipt(person, name, total)\n    if message == \"refused\":\n        return [\"refused\"]\n    parts = [[p.get_content_type(), p.get_content().strip()] for p in message.iter_parts()]\n    return [message[\"To\"], message[\"From\"], message[\"Subject\"], parts]",
+  "hints": [
+    "`set_content` for the plain text first, then `add_alternative(..., subtype=\"html\")`.",
+    "`html.escape(name)` only for the HTML part.",
+    "Setting a header with a line break raises `ValueError`."
+  ],
+  "explanation": "The plain text shows the name as it is. Only the HTML part needs escaping, because only there `<` means something."
+}

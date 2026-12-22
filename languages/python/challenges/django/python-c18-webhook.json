@@ -1,0 +1,115 @@
+{
+  "id": "python-c18-webhook",
+  "track": "python-pt3",
+  "type": "code",
+  "difficulty": "medium-hard",
+  "concepts": [
+    "webhooks",
+    "hmac",
+    "security"
+  ],
+  "title": "Real or Fake Webhook",
+  "whyMatters": "Without this check, anybody can tell your shop that they have paid.",
+  "prompt": "Write `webhook(body, signature, secret)`. All three are texts. Return:\n\n- `\"fake\"` if `signature` is not the HMAC-SHA256 of the body with the secret, as small hex letters\n- `\"bad json\"` if the signature is right, but the body is not a JSON **object**\n- otherwise the value of `\"event\"` in the body, or `\"no event\"` if it is missing\n\nCheck the signature **first**, on the exact body. Compare with `hmac.compare_digest`. A strange signature must not crash your code.",
+  "functionSignature": "def webhook(body: str, signature: str, secret: str) -> str:",
+  "starterCode": "def webhook(body: str, signature: str, secret: str) -> str:\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        "{\"event\": \"payment.captured\", \"amount\": 24000}",
+        "eb7c40406e044f1be8d8553e32f5fc5b5472ce5725df18964e5f7b9210ccfb77",
+        "tea-secret"
+      ],
+      "expected": "payment.captured",
+      "description": "a real one"
+    },
+    {
+      "input": [
+        "{\"event\": \"payment.captured\", \"amount\": 99000}",
+        "eb7c40406e044f1be8d8553e32f5fc5b5472ce5725df18964e5f7b9210ccfb77",
+        "tea-secret"
+      ],
+      "expected": "fake",
+      "description": "the amount was changed"
+    },
+    {
+      "input": [
+        "{\"event\": \"payment.captured\", \"amount\": 24000}",
+        "36b9f0aeb576341422da756250b821b9218b01837387ea3ea200df276fcc29c6",
+        "tea-secret"
+      ],
+      "expected": "fake",
+      "description": "signed with another secret"
+    },
+    {
+      "input": [
+        "{\"event\":\"x\"} ",
+        "4ae51375dc219bf390ab1bfae881b123287b0a7e9c74d40755355df4201e4acc",
+        "tea-secret"
+      ],
+      "expected": "fake",
+      "description": "one extra space"
+    },
+    {
+      "input": [
+        "{\"event\": \"payment.captured\", \"amount\": 24000}",
+        "",
+        "tea-secret"
+      ],
+      "expected": "fake",
+      "description": "no signature"
+    },
+    {
+      "input": [
+        "{\"event\": \"payment.captured\", \"amount\": 24000}",
+        "₹₹₹",
+        "tea-secret"
+      ],
+      "expected": "fake",
+      "description": "a strange signature"
+    },
+    {
+      "input": [
+        "hello",
+        "e30c24019c553839f46d65dcdffae2b092466f51a1ba08e007149828916c8573",
+        "tea-secret"
+      ],
+      "expected": "bad json",
+      "description": "signed, but not JSON"
+    },
+    {
+      "input": [
+        "[1, 2]",
+        "0ca2bd8dd2a5b92af4020a8d6afaa194b0015e87d068ad769a43f0d084327724",
+        "tea-secret"
+      ],
+      "expected": "bad json",
+      "description": "signed, but a list"
+    },
+    {
+      "input": [
+        "{\"id\": 5}",
+        "145f55f65d863361013b52a3fdc24864d7bc37bdfaaf9af86b9505b103bbe807",
+        "tea-secret"
+      ],
+      "expected": "no event",
+      "description": "no event inside"
+    },
+    {
+      "input": [
+        "not json",
+        "0000000000000000000000000000000000000000000000000000000000000000",
+        "tea-secret"
+      ],
+      "expected": "fake",
+      "description": "fake comes first"
+    }
+  ],
+  "solutionCode": "import hashlib\nimport hmac\nimport json\n\ndef webhook(body: str, signature: str, secret: str) -> str:\n    expected = hmac.new(secret.encode(), body.encode(), hashlib.sha256).hexdigest()\n    if not hmac.compare_digest(expected.encode(), signature.encode()):\n        return \"fake\"\n    try:\n        event = json.loads(body)\n    except ValueError:\n        return \"bad json\"\n    if not isinstance(event, dict):\n        return \"bad json\"\n    return event.get(\"event\", \"no event\")",
+  "hints": [
+    "`hmac.new(key, message, hashlib.sha256).hexdigest()`: key and message are bytes, so use `.encode()`.",
+    "`compare_digest` accepts bytes with any content. Texts must be plain ASCII.",
+    "`json.loads(\"[1]\")` works, but gives a list."
+  ],
+  "explanation": "An `==` stops at the first different letter, and an attacker can measure that time. `compare_digest` always takes the same time."
+}

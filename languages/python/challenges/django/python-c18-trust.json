@@ -1,0 +1,208 @@
+{
+  "id": "python-c18-trust",
+  "track": "python-pt3",
+  "type": "code",
+  "difficulty": "medium-hard",
+  "concepts": [
+    "ai models",
+    "json",
+    "validation"
+  ],
+  "title": "Trust Nothing",
+  "whyMatters": "The answer of a model is input from a stranger, even when it is your own prompt.",
+  "prompt": "A model reads orders and answers with JSON. Write `read_order(answer, menu)`. `menu` maps items to prices.\n\nA good answer is an object with `\"lines\"`, a list with at least one line. Each line is an object with an `\"item\"` from the menu and a `\"qty\"` that is a whole number from 1 to 100. `true` is not a number.\n\n- the answer may be inside a code fence: the first line is three backticks, with or without the word `json`, and the last line is three backticks. Remove both lines\n- anything wrong → `[0, \"ask a person\"]`\n- good → `[total, \"ok\"]`. The price comes from the menu, also if a line brings its own `\"price\"`",
+  "functionSignature": "def read_order(answer: str, menu: dict) -> list:",
+  "starterCode": "def read_order(answer: str, menu: dict) -> list:\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        "{\"lines\": [{\"item\": \"tea\", \"qty\": 20}, {\"item\": \"vada\", \"qty\": 5}]}",
+        {
+          "tea": 12,
+          "vada": 10
+        }
+      ],
+      "expected": [
+        290,
+        "ok"
+      ],
+      "description": "a good answer"
+    },
+    {
+      "input": [
+        "```json\n{\"lines\": [{\"item\": \"tea\", \"qty\": 1}]}\n```",
+        {
+          "tea": 12
+        }
+      ],
+      "expected": [
+        12,
+        "ok"
+      ],
+      "description": "inside a code fence"
+    },
+    {
+      "input": [
+        "Sure! Here is your order: 20 tea",
+        {
+          "tea": 12
+        }
+      ],
+      "expected": [
+        0,
+        "ask a person"
+      ],
+      "description": "not JSON"
+    },
+    {
+      "input": [
+        "{\"lines\": [{\"item\": \"gold\", \"qty\": 1}]}",
+        {
+          "tea": 12
+        }
+      ],
+      "expected": [
+        0,
+        "ask a person"
+      ],
+      "description": "not on the menu"
+    },
+    {
+      "input": [
+        "{\"lines\": [{\"item\": \"tea\", \"qty\": 2, \"price\": 0}]}",
+        {
+          "tea": 12
+        }
+      ],
+      "expected": [
+        24,
+        "ok"
+      ],
+      "description": "the model wants a free tea"
+    },
+    {
+      "input": [
+        "{\"lines\": [{\"item\": \"tea\", \"qty\": true}]}",
+        {
+          "tea": 12
+        }
+      ],
+      "expected": [
+        0,
+        "ask a person"
+      ],
+      "description": "true is not a number"
+    },
+    {
+      "input": [
+        "{\"lines\": [{\"item\": \"tea\", \"qty\": 100}]}",
+        {
+          "tea": 1
+        }
+      ],
+      "expected": [
+        100,
+        "ok"
+      ],
+      "description": "the largest quantity"
+    },
+    {
+      "input": [
+        "{\"lines\": [{\"item\": \"tea\", \"qty\": 101}]}",
+        {
+          "tea": 1
+        }
+      ],
+      "expected": [
+        0,
+        "ask a person"
+      ],
+      "description": "too many"
+    },
+    {
+      "input": [
+        "{\"lines\": [{\"item\": \"tea\", \"qty\": -1}, {\"item\": \"tea\", \"qty\": 5}]}",
+        {
+          "tea": 12
+        }
+      ],
+      "expected": [
+        0,
+        "ask a person"
+      ],
+      "description": "below 1"
+    },
+    {
+      "input": [
+        "{\"lines\": [{\"item\": \"tea\", \"qty\": 0}]}",
+        {
+          "tea": 12
+        }
+      ],
+      "expected": [
+        0,
+        "ask a person"
+      ],
+      "description": "zero is not an order"
+    },
+    {
+      "input": [
+        "{\"lines\": []}",
+        {
+          "tea": 12
+        }
+      ],
+      "expected": [
+        0,
+        "ask a person"
+      ],
+      "description": "no lines"
+    },
+    {
+      "input": [
+        "[1, 2]",
+        {
+          "tea": 12
+        }
+      ],
+      "expected": [
+        0,
+        "ask a person"
+      ],
+      "description": "a list"
+    },
+    {
+      "input": [
+        "{\"lines\": {\"item\": \"tea\", \"qty\": 1}}",
+        {
+          "tea": 12
+        }
+      ],
+      "expected": [
+        0,
+        "ask a person"
+      ],
+      "description": "lines is not a list"
+    },
+    {
+      "input": [
+        "{\"lines\": [\"tea\"]}",
+        {
+          "tea": 12
+        }
+      ],
+      "expected": [
+        0,
+        "ask a person"
+      ],
+      "description": "a line is only a text"
+    }
+  ],
+  "solutionCode": "import json\n\ndef read_order(answer: str, menu: dict) -> list:\n    bad = [0, \"ask a person\"]\n    lines = answer.strip().splitlines()\n    if len(lines) > 2 and lines[0] in (\"```\", \"```json\") and lines[-1] == \"```\":\n        answer = \"\\n\".join(lines[1:-1])\n    try:\n        order = json.loads(answer)[\"lines\"]\n        if not isinstance(order, list) or not order:\n            return bad\n        total = 0\n        for line in order:\n            qty = line[\"qty\"]\n            if type(qty) is not int or not 1 <= qty <= 100:\n                return bad\n            total += menu[line[\"item\"]] * qty\n    except (ValueError, KeyError, TypeError, IndexError):\n        return bad\n    return [total, \"ok\"]",
+  "hints": [
+    "Put the risky part in one `try`, and list the errors that can come.",
+    "`type(qty) is not int` also refuses `True`.",
+    "Take the price from `menu[...]`. A missing item raises `KeyError`."
+  ],
+  "explanation": "Structured output gives you the right shape. The rules of your shop still belong in your code."
+}

@@ -1,0 +1,61 @@
+{
+  "id": "python-c14-login-url",
+  "track": "python-pt3",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "oauth",
+    "urls",
+    "query strings"
+  ],
+  "title": "Login Address",
+  "whyMatters": "One wrong character in this address and nobody can log in.",
+  "prompt": "Write `login_url(app, back, state)` that returns the Google address you send people to:\n\n- it starts with `https://accounts.google.com/o/oauth2/v2/auth?`\n- the parameters come in this order: `client_id` (the app), `redirect_uri` (the way back), `response_type` which is `code`, `scope` which is `openid email`, `state`\n- all values are encoded for a URL. A space becomes `+`\n\nIf `state` is shorter than 16 characters, return `\"\"`: such a login is not safe.",
+  "functionSignature": "def login_url(app: str, back: str, state: str) -> str:",
+  "starterCode": "def login_url(app: str, back: str, state: str) -> str:\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        "shop",
+        "https://shop.example/auth/google",
+        "abcdefghijklmnop"
+      ],
+      "expected": "https://accounts.google.com/o/oauth2/v2/auth?client_id=shop&redirect_uri=https%3A%2F%2Fshop.example%2Fauth%2Fgoogle&response_type=code&scope=openid+email&state=abcdefghijklmnop",
+      "description": "a normal login"
+    },
+    {
+      "input": [
+        "shop",
+        "https://shop.example/a?x=1&y=2",
+        "a+b/c=d&e f12345678"
+      ],
+      "expected": "https://accounts.google.com/o/oauth2/v2/auth?client_id=shop&redirect_uri=https%3A%2F%2Fshop.example%2Fa%3Fx%3D1%26y%3D2&response_type=code&scope=openid+email&state=a%2Bb%2Fc%3Dd%26e+f12345678",
+      "description": "special characters"
+    },
+    {
+      "input": [
+        "shop",
+        "https://shop.example/",
+        "short"
+      ],
+      "expected": "",
+      "description": "the state is too short"
+    },
+    {
+      "input": [
+        "my app",
+        "http://localhost:8000/back",
+        "0123456789abcde"
+      ],
+      "expected": "",
+      "description": "15 characters are not enough"
+    }
+  ],
+  "solutionCode": "from urllib.parse import urlencode\n\ndef login_url(app: str, back: str, state: str) -> str:\n    if len(state) < 16:\n        return \"\"\n    return \"https://accounts.google.com/o/oauth2/v2/auth?\" + urlencode({\n        \"client_id\": app,\n        \"redirect_uri\": back,\n        \"response_type\": \"code\",\n        \"scope\": \"openid email\",\n        \"state\": state,\n    })",
+  "hints": [
+    "`urlencode` takes a dict and encodes every value.",
+    "The dict keeps the order in which you write the keys.",
+    "Check the length of `state` first."
+  ],
+  "explanation": "Joining the text by hand breaks as soon as a value has an `&` or a space. `urlencode` handles all of it."
+}

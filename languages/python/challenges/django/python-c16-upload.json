@@ -1,0 +1,107 @@
+{
+  "id": "python-c16-upload",
+  "track": "python-pt3",
+  "type": "code",
+  "difficulty": "medium-hard",
+  "concepts": [
+    "file upload",
+    "validation",
+    "bytes",
+    "security"
+  ],
+  "title": "Check the Upload",
+  "whyMatters": "Upload forms are one of the first things an attacker tries.",
+  "prompt": "Write `check(name, start, size)` for a photo upload. `name` is the file name from the user, `start` the first bytes as hex text (`\"ffd8ff\"`), `size` the number of bytes.\n\nReturn the first answer that fits:\n\n1. `size` is 0 → `\"empty\"`; above 5,000,000 → `\"too big\"`\n2. the ending of the name (small or capital letters) is not `.png`, `.jpg` or `.jpeg` → `\"type\"`\n3. the content does not fit the ending → `\"fake\"`. A PNG starts with `89504e470d0a1a0a`, a JPEG with `ffd8ff`\n4. all good → the ending to save with: `\"png\"` or `\"jpg\"`",
+  "functionSignature": "def check(name: str, start: str, size: int) -> str:",
+  "starterCode": "def check(name: str, start: str, size: int) -> str:\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        "tea.png",
+        "89504e470d0a1a0a0000",
+        1200
+      ],
+      "expected": "png",
+      "description": "a real PNG"
+    },
+    {
+      "input": [
+        "Tea.JPEG",
+        "FFD8FFE0",
+        5000000
+      ],
+      "expected": "jpg",
+      "description": "capital letters, exactly the limit"
+    },
+    {
+      "input": [
+        "tea.png",
+        "4d5a9000",
+        900
+      ],
+      "expected": "fake",
+      "description": "a program with another name"
+    },
+    {
+      "input": [
+        "tea.png.exe",
+        "89504e470d0a1a0a",
+        900
+      ],
+      "expected": "type",
+      "description": "two endings"
+    },
+    {
+      "input": [
+        "tea.jpg",
+        "89504e470d0a1a0a",
+        900
+      ],
+      "expected": "fake",
+      "description": "a PNG called jpg"
+    },
+    {
+      "input": [
+        "film.mp4",
+        "00",
+        5000001
+      ],
+      "expected": "too big",
+      "description": "too big comes first"
+    },
+    {
+      "input": [
+        "tea.png",
+        "",
+        0
+      ],
+      "expected": "empty",
+      "description": "nothing inside"
+    },
+    {
+      "input": [
+        "png",
+        "89504e470d0a1a0a",
+        5
+      ],
+      "expected": "type",
+      "description": "no ending"
+    },
+    {
+      "input": [
+        "tea.jpg",
+        "ffd8",
+        2
+      ],
+      "expected": "fake",
+      "description": "too short to be a photo"
+    }
+  ],
+  "solutionCode": "from pathlib import PurePosixPath\n\ndef check(name: str, start: str, size: int) -> str:\n    if size == 0:\n        return \"empty\"\n    if size > 5_000_000:\n        return \"too big\"\n    kinds = {\".png\": (\"png\", b\"\\x89PNG\\r\\n\\x1a\\n\"), \".jpg\": (\"jpg\", b\"\\xff\\xd8\\xff\"), \".jpeg\": (\"jpg\", b\"\\xff\\xd8\\xff\")}\n    ending = PurePosixPath(name).suffix.lower()\n    if ending not in kinds:\n        return \"type\"\n    kind, signature = kinds[ending]\n    return kind if bytes.fromhex(start).startswith(signature) else \"fake\"",
+  "hints": [
+    "`bytes.fromhex(\"ffd8ff\")` turns the text into bytes.",
+    "`PurePosixPath(\"tea.png.exe\").suffix` gives only the last ending.",
+    "Keep a dict from the ending to the kind and its first bytes."
+  ],
+  "explanation": "The first bytes stop a simple disguise. In a real app you also open the picture with Pillow and save a new copy."
+}
