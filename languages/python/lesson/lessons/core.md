@@ -2090,6 +2090,25 @@ def analyze_directory(root_dir: str) -> dict:
 
 **→ Challenge: Chapter 9 Knowledge Check — File I/O & Pathlib**
 
+---
+
+### Capstone — Library Due-Date Tracker
+
+Build a register that a librarian can save, reopen and query for overdue books on a given day.
+
+| Rule | What to implement |
+|---|---|
+| Loans | Use Member, Book and Loan classes. Allow one active loan per book for 14 calendar days. |
+| Fees | Charge 50 paise per day after the due date. Keep settled fees separate from active loans. |
+| Persistence | On reload, save to JSON and reconstruct the register before processing the next event. |
+| Report | Return paid fees and active overdue rows in book ID order. |
+
+#### Go deeper: Practice ladder
+
+**→ Challenge: Library Due-Date Tracker**
+
+---
+
 ## Chapter 10 — SQL & Databases
 
 Concepts in this chapter: `sqlite3`, parameterized queries, transactions, SQLAlchemy Core, SQLAlchemy ORM, Alembic migrations
@@ -3972,3 +3991,22 @@ def test_create_and_read():
 Find the starter’s bugs. Check invalid rows, duplicates and the order of accepted records. Work from the brief without hints. Pass every case, including edge cases, to earn assessment credit. This project is optional for course progression.
 
 **→ Challenge: Repair the Ticket Ledger**
+
+---
+
+### Capstone — Kavi's Shop Backend (data layer)
+
+Build the data layer behind a checkout button. Handle a second click, a competing order for the last item and a later refund.
+
+| Rule | What to implement |
+|---|---|
+| Inventory | Validate every quantity and product before deducting stock. Never allow negative stock. |
+| Checkout | Record each successful key once. Failed attempts may be retried. |
+| Refund | Restore items and reverse the charge once without freeing the key. |
+| Report | Return remaining stock, order records and net revenue in integer paise. |
+
+#### Go deeper: Practice ladder
+
+**→ Challenge: Kavi's Shop Backend (data layer)**
+
+---

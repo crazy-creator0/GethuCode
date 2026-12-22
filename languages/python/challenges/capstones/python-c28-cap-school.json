@@ -1,0 +1,217 @@
+{
+  "id": "python-c28-cap-school",
+  "track": "python-pt4",
+  "type": "code",
+  "difficulty": "hard",
+  "concepts": [
+    "CSV",
+    "pandas",
+    "groupby",
+    "validation"
+  ],
+  "title": "School Results Analyzer",
+  "whyMatters": "The school needs class reports and a list of rows the office must correct.",
+  "prompt": "The school needs class reports and a list of rows the office must correct.\n\nRead CSV text using standard comma and quote rules. Empty text is valid. Otherwise the first record is the header class,name,mark. Count records from 1 including that header and blank records. Trim fields.\n\nReject each invalid record once with the first applicable reason: width (not three fields), class (empty class), name (empty student), mark (int conversion fails), range (outside 0 through 100). Keep repeated valid rows.\n\nUse pandas to return a dictionary with classes and rejected. Classes are [class, count, mean rounded to two decimals with pandas, number scoring at least 40] sorted by class text. Rejections are [record number, reason] in input order.\n\nExample: school('class,name,mark\\nB,Ana,40\\nA,Jo,60\\nB,Sam,31') → {'classes': [['A', 1, 60.0, 1], ['B', 2, 35.5, 1]], 'rejected': []}",
+  "functionSignature": "def school(text):",
+  "starterCode": "def school(text):\n    pass",
+  "testCases": [
+    {
+      "input": [
+        "class,name,mark\nB,Ana,40\nA,Jo,60\nB,Sam,31"
+      ],
+      "expected": {
+        "classes": [
+          [
+            "A",
+            1,
+            60.0,
+            1
+          ],
+          [
+            "B",
+            2,
+            35.5,
+            1
+          ]
+        ],
+        "rejected": []
+      },
+      "description": "Two classes"
+    },
+    {
+      "input": [
+        ""
+      ],
+      "expected": {
+        "classes": [],
+        "rejected": []
+      },
+      "description": "Empty text"
+    },
+    {
+      "input": [
+        "class,name,mark\nA,Jo,75"
+      ],
+      "expected": {
+        "classes": [
+          [
+            "A",
+            1,
+            75.0,
+            1
+          ]
+        ],
+        "rejected": []
+      },
+      "description": "Single student"
+    },
+    {
+      "input": [
+        "class,name,mark\nA,J,0\nA,K,100\nA,L,40\nA,M,39"
+      ],
+      "expected": {
+        "classes": [
+          [
+            "A",
+            4,
+            44.75,
+            2
+          ]
+        ],
+        "rejected": []
+      },
+      "description": "Range and pass boundaries"
+    },
+    {
+      "input": [
+        "class,name,mark\n A ,\"Roy, Jo\", 45 \r\nA,K,99"
+      ],
+      "expected": {
+        "classes": [
+          [
+            "A",
+            2,
+            72.0,
+            2
+          ]
+        ],
+        "rejected": []
+      },
+      "description": "Quoted comma and spaces"
+    },
+    {
+      "input": [
+        "class,name,mark\n,,bad\nB,,3\nA,K,x\nA,N,101\nA,F,-1"
+      ],
+      "expected": {
+        "classes": [],
+        "rejected": [
+          [
+            2,
+            "class"
+          ],
+          [
+            3,
+            "name"
+          ],
+          [
+            4,
+            "mark"
+          ],
+          [
+            5,
+            "range"
+          ],
+          [
+            6,
+            "range"
+          ]
+        ]
+      },
+      "description": "Reason precedence"
+    },
+    {
+      "input": [
+        "class,name,mark\n\nA,b\nB,c,1,2\nA,Q,50"
+      ],
+      "expected": {
+        "classes": [
+          [
+            "A",
+            1,
+            50.0,
+            1
+          ]
+        ],
+        "rejected": [
+          [
+            2,
+            "width"
+          ],
+          [
+            3,
+            "width"
+          ],
+          [
+            4,
+            "width"
+          ]
+        ]
+      },
+      "description": "Blank and wrong width"
+    },
+    {
+      "input": [
+        "class,name,mark\nA,J,1\nA,J,1\nA,K,3"
+      ],
+      "expected": {
+        "classes": [
+          [
+            "A",
+            3,
+            1.67,
+            0
+          ]
+        ],
+        "rejected": []
+      },
+      "description": "Duplicates and rounding"
+    },
+    {
+      "input": [
+        "class,name,mark\nA,\"Two\nLines\",33\nB,T,8.5"
+      ],
+      "expected": {
+        "classes": [
+          [
+            "A",
+            1,
+            33.0,
+            0
+          ]
+        ],
+        "rejected": [
+          [
+            3,
+            "mark"
+          ]
+        ]
+      },
+      "description": "Record numbering"
+    },
+    {
+      "input": [
+        "class,name,mark"
+      ],
+      "expected": {
+        "classes": [],
+        "rejected": []
+      },
+      "description": "Header alone"
+    }
+  ],
+  "solutionCode": "def school(text):\n    import csv\n    import io\n    import pandas as pd\n    rows = csv.reader(io.StringIO(text, newline=''))\n    next(rows, None)\n    valid, rejected = [], []\n    for number, fields in enumerate(rows, 2):\n        reason = 'width'\n        if len(fields) == 3:\n            group, name, raw = (field.strip() for field in fields)\n            if not group:\n                reason = 'class'\n            elif not name:\n                reason = 'name'\n            else:\n                try:\n                    mark = int(raw)\n                except ValueError:\n                    reason = 'mark'\n                else:\n                    if 0 <= mark <= 100:\n                        valid.append((group, mark, mark >= 40))\n                        continue\n                    reason = 'range'\n        rejected.append([number, reason])\n    report = []\n    if valid:\n        frame = pd.DataFrame(valid, columns=['group', 'mark', 'passed'])\n        summary = frame.groupby('group').agg(\n            count=('mark', 'size'), mean=('mark', 'mean'), passes=('passed', 'sum'))\n        summary['mean'] = summary['mean'].round(2)\n        report = summary.reset_index().values.tolist()\n    return {'classes': report, 'rejected': rejected}",
+  "hints": [],
+  "explanation": "A CSV reader preserves quoted fields and logical record numbers. Validate rows before grouping so rejected marks never change class counts or means.",
+  "assessment": false
+}
