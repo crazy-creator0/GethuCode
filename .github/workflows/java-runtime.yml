@@ -1,0 +1,30 @@
+name: Java runtime
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'languages/java/**'
+      - 'js/engine/java/**'
+      - 'js/render/javademo.js'
+      - 'scripts/*java*.mjs'
+      - 'package-lock.json'
+      - '.github/workflows/java-runtime.yml'
+
+jobs:
+  java:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ['1/2', '2/2']
+    steps:
+      - uses: actions/checkout@v4
+      # The Java compiler is WebAssembly with garbage collection, which needs Node 22 or newer.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node scripts/check_java.mjs ${{ matrix.part }}
