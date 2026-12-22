@@ -5,7 +5,7 @@
   "difficulty": "hard",
   "concepts": [
     "greedy",
-    "dictionaries"
+    "counting"
   ],
   "title": "Exact Fare Queue",
   "whyMatters": "A conductor sells five-rupee tickets with no starting change.",

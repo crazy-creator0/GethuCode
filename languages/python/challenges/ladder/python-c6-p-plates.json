@@ -1,0 +1,78 @@
+{
+  "id": "python-c6-p-plates",
+  "track": "python-pt2",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "classes",
+    "properties"
+  ],
+  "title": "Bus Plate",
+  "whyMatters": "A fleet board needs consistent registration labels.",
+  "prompt": "A fleet board needs consistent registration labels.\n\nUse a property to return each label stripped and uppercase, retaining order.\n\nExample: plates([' ab ', 'c']) → ['AB', 'C']",
+  "functionSignature": "def plates(names):",
+  "starterCode": "def plates(names):\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          " ab ",
+          "c"
+        ]
+      ],
+      "expected": [
+        "AB",
+        "C"
+      ],
+      "description": "Example"
+    },
+    {
+      "input": [
+        []
+      ],
+      "expected": [],
+      "description": "Empty or zero"
+    },
+    {
+      "input": [
+        [
+          "a"
+        ]
+      ],
+      "expected": [
+        "A"
+      ],
+      "description": "Single item"
+    },
+    {
+      "input": [
+        [
+          "  "
+        ]
+      ],
+      "expected": [
+        ""
+      ],
+      "description": "Boundary"
+    },
+    {
+      "input": [
+        [
+          "a b",
+          " A "
+        ]
+      ],
+      "expected": [
+        "A B",
+        "A"
+      ],
+      "description": "Trap"
+    }
+  ],
+  "solutionCode": "def plates(names):\n    class Plate:\n        def __init__(self, raw):\n            self.raw = raw\n        @property\n        def label(self):\n            return self.raw.strip().upper()\n    return [Plate(n).label for n in names]",
+  "hints": [
+    "Keep original text on each object.",
+    "Compute the label on property access."
+  ],
+  "explanation": "Compute the label on property access. Strip affects only outer whitespace."
+}

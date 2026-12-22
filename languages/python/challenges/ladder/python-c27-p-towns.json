@@ -1,0 +1,80 @@
+{
+  "id": "python-c27-p-towns",
+  "track": "python-pt4",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "pandas",
+    "missing data"
+  ],
+  "title": "Blank Towns",
+  "whyMatters": "A registration desk normalizes town names.",
+  "prompt": "A registration desk normalizes town names.\n\nThe starter only fills null values. Extend it. Use pandas to trim text, replacing null or blank entries with Unknown. Return a list.\n\nExample: towns([' Chennai ', None]) → ['Chennai', 'Unknown']",
+  "functionSignature": "def towns(values):",
+  "starterCode": "def towns(values):\n    import pandas as pd\n    return pd.Series(values,dtype='string').fillna('Unknown').tolist()",
+  "testCases": [
+    {
+      "input": [
+        [
+          " Chennai ",
+          null
+        ]
+      ],
+      "expected": [
+        "Chennai",
+        "Unknown"
+      ],
+      "description": "Example"
+    },
+    {
+      "input": [
+        []
+      ],
+      "expected": [],
+      "description": "Empty or zero"
+    },
+    {
+      "input": [
+        [
+          "Town"
+        ]
+      ],
+      "expected": [
+        "Town"
+      ],
+      "description": "Single item"
+    },
+    {
+      "input": [
+        [
+          ""
+        ]
+      ],
+      "expected": [
+        "Unknown"
+      ],
+      "description": "Boundary"
+    },
+    {
+      "input": [
+        [
+          "  ",
+          "A B",
+          null
+        ]
+      ],
+      "expected": [
+        "Unknown",
+        "A B",
+        "Unknown"
+      ],
+      "description": "Trap"
+    }
+  ],
+  "solutionCode": "def towns(values):\n    import pandas as pd\n    return pd.Series(values,dtype='string').str.strip().replace('', 'Unknown').fillna('Unknown').tolist()",
+  "hints": [
+    "Blank text and missing values differ.",
+    "Strip whitespace before checking for empty strings."
+  ],
+  "explanation": "Strip whitespace before checking for empty strings. Fill missing entries separately."
+}

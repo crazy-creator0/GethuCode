@@ -1,0 +1,96 @@
+{
+  "id": "python-c25-p-lanes",
+  "track": "python-pt4",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "NumPy",
+    "masks"
+  ],
+  "title": "Passing Lanes",
+  "whyMatters": "Each lane records a rectangular row of race times.",
+  "prompt": "Each lane records a rectangular row of race times.\n\nRepair the starter. Count positive times at most 60 per row using NumPy. Return a list.\n\nExample: lanes([[4, 61], [0, 5]]) → [1, 1]",
+  "functionSignature": "def lanes(rows):",
+  "starterCode": "def lanes(rows):\n    import numpy as np\n    if not rows:\n        return []\n    a = np.asarray(rows)\n    return ((a > 0) & (a < 60)).sum(axis=1).tolist()",
+  "testCases": [
+    {
+      "input": [
+        [
+          [
+            4,
+            61
+          ],
+          [
+            0,
+            5
+          ]
+        ]
+      ],
+      "expected": [
+        1,
+        1
+      ],
+      "description": "Example"
+    },
+    {
+      "input": [
+        []
+      ],
+      "expected": [],
+      "description": "Empty or zero"
+    },
+    {
+      "input": [
+        [
+          [
+            2
+          ]
+        ]
+      ],
+      "expected": [
+        1
+      ],
+      "description": "Single item"
+    },
+    {
+      "input": [
+        [
+          [
+            60
+          ]
+        ]
+      ],
+      "expected": [
+        1
+      ],
+      "description": "Boundary"
+    },
+    {
+      "input": [
+        [
+          [
+            -1,
+            0,
+            60
+          ],
+          [
+            70,
+            20,
+            21
+          ]
+        ]
+      ],
+      "expected": [
+        1,
+        2
+      ],
+      "description": "Trap"
+    }
+  ],
+  "solutionCode": "def lanes(rows):\n    import numpy as np\n    if not rows:\n        return []\n    a = np.asarray(rows)\n    return ((a > 0) & (a <= 60)).sum(axis=1).tolist()",
+  "hints": [
+    "Combine two boolean masks.",
+    "Sum the mask across columns."
+  ],
+  "explanation": "Sum the mask across columns. Zero represents no valid time."
+}

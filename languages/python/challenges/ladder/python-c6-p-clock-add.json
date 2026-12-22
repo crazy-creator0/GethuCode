@@ -1,0 +1,68 @@
+{
+  "id": "python-c6-p-clock-add",
+  "track": "python-pt2",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "operator overloading",
+    "modulo"
+  ],
+  "title": "Clock Addition",
+  "whyMatters": "A stage clock wraps after sixty minutes.",
+  "prompt": "A stage clock wraps after sixty minutes.\n\nUse an object with __add__ to accumulate signed minutes from zero. Return the final minute within the hour.\n\nExample: clock_add([55, 9]) → 4",
+  "functionSignature": "def clock_add(times):",
+  "starterCode": "def clock_add(times):\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          55,
+          9
+        ]
+      ],
+      "expected": 4,
+      "description": "Example"
+    },
+    {
+      "input": [
+        []
+      ],
+      "expected": 0,
+      "description": "Empty or zero"
+    },
+    {
+      "input": [
+        [
+          12
+        ]
+      ],
+      "expected": 12,
+      "description": "Single item"
+    },
+    {
+      "input": [
+        [
+          60
+        ]
+      ],
+      "expected": 0,
+      "description": "Boundary"
+    },
+    {
+      "input": [
+        [
+          -1,
+          120
+        ]
+      ],
+      "expected": 59,
+      "description": "Trap"
+    }
+  ],
+  "solutionCode": "def clock_add(times):\n    class Dial:\n        def __init__(self, n):\n            self.minute = n % 60\n        def __add__(self, delta):\n            return Dial(self.minute + delta)\n    return sum(times, Dial(0)).minute",
+  "hints": [
+    "Let addition return a new dial.",
+    "Normalize inside the constructor."
+  ],
+  "explanation": "Normalize inside the constructor. Every addition then produces a valid minute."
+}

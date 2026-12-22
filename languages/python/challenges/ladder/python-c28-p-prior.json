@@ -1,0 +1,106 @@
+{
+  "id": "python-c28-p-prior",
+  "track": "python-pt4",
+  "type": "code",
+  "difficulty": "hard",
+  "concepts": [
+    "pandas",
+    "group shift"
+  ],
+  "title": "Prior Delivery",
+  "whyMatters": "Dispatchers compare each delivery to the previous one on its route.",
+  "prompt": "Dispatchers compare each delivery to the previous one on its route.\n\nUse pandas on [route, units] rows in time order. Return signed differences from the previous same-route delivery and None on first visits.\n\nExample: prior([['a', 2], ['a', 3]]) → [None, 1]",
+  "functionSignature": "def prior(rows):",
+  "starterCode": "def prior(rows):\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          [
+            "a",
+            2
+          ],
+          [
+            "a",
+            3
+          ]
+        ]
+      ],
+      "expected": [
+        null,
+        1
+      ],
+      "description": "Example"
+    },
+    {
+      "input": [
+        []
+      ],
+      "expected": [],
+      "description": "Empty or zero"
+    },
+    {
+      "input": [
+        [
+          [
+            "x",
+            1
+          ]
+        ]
+      ],
+      "expected": [
+        null
+      ],
+      "description": "Single item"
+    },
+    {
+      "input": [
+        [
+          [
+            "x",
+            0
+          ],
+          [
+            "x",
+            0
+          ]
+        ]
+      ],
+      "expected": [
+        null,
+        0
+      ],
+      "description": "Boundary"
+    },
+    {
+      "input": [
+        [
+          [
+            "b",
+            8
+          ],
+          [
+            "a",
+            1
+          ],
+          [
+            "b",
+            2
+          ]
+        ]
+      ],
+      "expected": [
+        null,
+        null,
+        -6
+      ],
+      "description": "Trap"
+    }
+  ],
+  "solutionCode": "def prior(rows):\n    import pandas as pd\n    df = pd.DataFrame(rows,columns=['route','units'])\n    delta = df.groupby('route')['units'].diff()\n    return [None if pd.isna(v) else int(v) for v in delta]",
+  "hints": [
+    "Compare within groups only.",
+    "Grouped diff respects the original row order."
+  ],
+  "explanation": "Grouped diff respects the original row order. Missing differences identify first observations."
+}

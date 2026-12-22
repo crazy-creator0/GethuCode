@@ -1,0 +1,142 @@
+{
+  "id": "python-c10-p-trials",
+  "track": "python-pt2",
+  "type": "code",
+  "difficulty": "hard",
+  "concepts": [
+    "SQLite",
+    "dense rank"
+  ],
+  "title": "Ranked Trials",
+  "whyMatters": "A school records [house, points] trial results.",
+  "prompt": "A school records [house, points] trial results.\n\nUse SQLite to return all rows with one of the two highest distinct scores in each house. Preserve insertion order and all ties.\n\nExample: trials([['a', 1], ['a', 3], ['a', 2]]) → [['a', 3], ['a', 2]]",
+  "functionSignature": "def trials(rows):",
+  "starterCode": "def trials(rows):\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          [
+            "a",
+            1
+          ],
+          [
+            "a",
+            3
+          ],
+          [
+            "a",
+            2
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          "a",
+          3
+        ],
+        [
+          "a",
+          2
+        ]
+      ],
+      "description": "Example"
+    },
+    {
+      "input": [
+        []
+      ],
+      "expected": [],
+      "description": "Empty or zero"
+    },
+    {
+      "input": [
+        [
+          [
+            "a",
+            3
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          "a",
+          3
+        ]
+      ],
+      "description": "Single item"
+    },
+    {
+      "input": [
+        [
+          [
+            "x",
+            0
+          ],
+          [
+            "x",
+            0
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          "x",
+          0
+        ],
+        [
+          "x",
+          0
+        ]
+      ],
+      "description": "Boundary"
+    },
+    {
+      "input": [
+        [
+          [
+            "a",
+            5
+          ],
+          [
+            "a",
+            5
+          ],
+          [
+            "a",
+            3
+          ],
+          [
+            "b",
+            1
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          "a",
+          5
+        ],
+        [
+          "a",
+          5
+        ],
+        [
+          "a",
+          3
+        ],
+        [
+          "b",
+          1
+        ]
+      ],
+      "description": "Trap"
+    }
+  ],
+  "solutionCode": "def trials(rows):\n    import sqlite3\n    from contextlib import closing\n    with closing(sqlite3.connect(':memory:')) as db:\n        db.execute('CREATE TABLE log(name TEXT, units INTEGER)')\n        db.executemany('INSERT INTO log VALUES (?, ?)', rows)\n        return db.execute(\"SELECT name, units FROM (SELECT rowid AS seq, name, units, DENSE_RANK() OVER (PARTITION BY name ORDER BY units DESC) AS pos FROM log) WHERE pos <= 2 ORDER BY seq\").fetchall()",
+  "hints": [
+    "Rank within each house first.",
+    "Use dense ranks to avoid gaps after ties."
+  ],
+  "explanation": "Use dense ranks to avoid gaps after ties. Filter ranks outside the window query and restore insertion order."
+}

@@ -1,0 +1,83 @@
+{
+  "id": "python-c9-p-tail-args",
+  "track": "python-pt2",
+  "type": "code",
+  "difficulty": "hard",
+  "concepts": [
+    "CLI",
+    "argument parsing"
+  ],
+  "title": "Command Tail",
+  "whyMatters": "A backup command accepts repeated --skip flags.",
+  "prompt": "A backup command accepts repeated --skip flags.\n\nBefore a standalone -- each --skip consumes the next token as a name to exclude everywhere. After -- all tokens are names. Return remaining names in order including duplicates. Flags always have a value.\n\nExample: tail_args(['a', '--skip', 'a', 'b']) → ['b']",
+  "functionSignature": "def tail_args(args):",
+  "starterCode": "def tail_args(args):\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          "a",
+          "--skip",
+          "a",
+          "b"
+        ]
+      ],
+      "expected": [
+        "b"
+      ],
+      "description": "Example"
+    },
+    {
+      "input": [
+        []
+      ],
+      "expected": [],
+      "description": "Empty or zero"
+    },
+    {
+      "input": [
+        [
+          "x"
+        ]
+      ],
+      "expected": [
+        "x"
+      ],
+      "description": "Single item"
+    },
+    {
+      "input": [
+        [
+          "--"
+        ]
+      ],
+      "expected": [],
+      "description": "Boundary"
+    },
+    {
+      "input": [
+        [
+          "--skip",
+          "x",
+          "y",
+          "--",
+          "--skip",
+          "y",
+          "x"
+        ]
+      ],
+      "expected": [
+        "y",
+        "--skip",
+        "y"
+      ],
+      "description": "Trap"
+    }
+  ],
+  "solutionCode": "def tail_args(args):\n    it = iter(args)\n    skip = set()\n    names = []\n    for token in it:\n        if token == '--':\n            names.extend(it)\n            break\n        if token == '--skip':\n            skip.add(next(it))\n        else:\n            names.append(token)\n    return [n for n in names if n not in skip]",
+  "hints": [
+    "Consume flag arguments from one iterator.",
+    "Collect exclusions before filtering."
+  ],
+  "explanation": "Collect exclusions before filtering. The separator transfers the entire remaining iterator to the name list."
+}

@@ -1,0 +1,66 @@
+{
+  "id": "python-c9-p-csv-names",
+  "track": "python-pt2",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "CSV",
+    "StringIO"
+  ],
+  "title": "CSV Name Column",
+  "whyMatters": "A registration export contains name and town with no header.",
+  "prompt": "A registration export contains name and town with no header.\n\nReturn the first field of each nonblank CSV record, respecting quoted commas.\n\nExample: csv_names('Ana,Town\\nBo,City') → ['Ana', 'Bo']",
+  "functionSignature": "def csv_names(text):",
+  "starterCode": "def csv_names(text):\n    pass",
+  "testCases": [
+    {
+      "input": [
+        "Ana,Town\nBo,City"
+      ],
+      "expected": [
+        "Ana",
+        "Bo"
+      ],
+      "description": "Example"
+    },
+    {
+      "input": [
+        ""
+      ],
+      "expected": [],
+      "description": "Empty or zero"
+    },
+    {
+      "input": [
+        "A,B"
+      ],
+      "expected": [
+        "A"
+      ],
+      "description": "Single item"
+    },
+    {
+      "input": [
+        "\n"
+      ],
+      "expected": [],
+      "description": "Boundary"
+    },
+    {
+      "input": [
+        "\"Roy, Jo\",East\n\nX,Y"
+      ],
+      "expected": [
+        "Roy, Jo",
+        "X"
+      ],
+      "description": "Trap"
+    }
+  ],
+  "solutionCode": "def csv_names(text):\n    import csv, io\n    return [row[0] for row in csv.reader(io.StringIO(text)) if row]",
+  "hints": [
+    "Use a real CSV reader.",
+    "Read the text through StringIO."
+  ],
+  "explanation": "Read the text through StringIO. A blank record has no fields while quoted commas remain data."
+}

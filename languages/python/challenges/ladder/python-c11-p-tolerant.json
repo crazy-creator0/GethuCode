@@ -1,0 +1,96 @@
+{
+  "id": "python-c11-p-tolerant",
+  "track": "python-pt2",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "numeric testing",
+    "absolute error"
+  ],
+  "title": "Tolerance Checks",
+  "whyMatters": "A scale tester permits an inclusive error margin.",
+  "prompt": "A scale tester permits an inclusive error margin.\n\nRepair the starter. Return one boolean per numeric pair indicating absolute difference at most the nonnegative tolerance.\n\nExample: tolerant([[4, 6], [9, 2]], 3) → [True, False]",
+  "functionSignature": "def tolerant(pairs, tolerance):",
+  "starterCode": "def tolerant(pairs, tolerance):\n    return [abs(a-b) < tolerance for a,b in pairs]",
+  "testCases": [
+    {
+      "input": [
+        [
+          [
+            4,
+            6
+          ],
+          [
+            9,
+            2
+          ]
+        ],
+        3
+      ],
+      "expected": [
+        true,
+        false
+      ],
+      "description": "Example"
+    },
+    {
+      "input": [
+        [],
+        0
+      ],
+      "expected": [],
+      "description": "Empty or zero"
+    },
+    {
+      "input": [
+        [
+          [
+            3,
+            4
+          ]
+        ],
+        0
+      ],
+      "expected": [
+        false
+      ],
+      "description": "Single item"
+    },
+    {
+      "input": [
+        [
+          [
+            5,
+            3
+          ]
+        ],
+        2
+      ],
+      "expected": [
+        true
+      ],
+      "description": "Boundary"
+    },
+    {
+      "input": [
+        [
+          [
+            1,
+            10
+          ]
+        ],
+        3
+      ],
+      "expected": [
+        false
+      ],
+      "description": "Trap"
+    }
+  ],
+  "solutionCode": "def tolerant(pairs, tolerance):\n    return [abs(a-b) <= tolerance for a,b in pairs]",
+  "hints": [
+    "Ignore error direction.",
+    "Use absolute difference before comparison."
+  ],
+  "explanation": "Use absolute difference before comparison. Equality with the limit passes."
+}

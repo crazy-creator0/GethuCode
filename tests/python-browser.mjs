@@ -552,5 +552,149 @@ export async function verifyProjects(grade) {
     'keeps sold out': code.replace('            continue\n        tag', '            pass\n        tag'),
     'keeps spaces': code.replace('item.h3.get_text(strip=True)', 'item.h3.text')
   }));
+  await verify('ladder/python-c5-p-surcharge', code => ({
+    "subtracts charge": code.replace("price + fee", "price - fee")
+  }));
+  await verify('ladder/python-c5-p-long-labels', code => ({
+    "keeps short labels": code.replace("> size", "< size")
+  }));
+  await verify('ladder/python-c5-p-tray', code => ({
+    "drops duplicate prices": code.replace("sum(prices)", "sum(set(prices))")
+  }));
+  await verify('ladder/python-c5-p-trip', code => ({
+    "discounts fee too": code.replace("price-discount) + fee", "price-discount + fee)")
+  }));
+  await verify('ladder/python-c5-p-pipeline', code => ({
+    "reverses pipeline": code.replace("in steps:", "in reversed(steps):")
+  }));
+  await verify('ladder/python-c5-p-audit', code => ({
+    "logs transformed inputs": code.replace("log.append(name)", "log.append(name.lower())")
+  }));
+  await verify('ladder/python-c5-p-jars', code => ({
+    "forgets previous tips": code.replace("balance += n", "balance = n")
+  }));
+  await verify('ladder/python-c5-p-cache-hits', code => ({
+    "evicts newest": code.replace("last=False", "last=True")
+  }));
+  await verify('ladder/python-c6-p-ink', code => ({
+    "resets ink per job": code.replace("self.left-size", "10-size")
+  }));
+  await verify('ladder/python-c6-p-plates', code => ({
+    "leaves trailing spaces": code.replace(".strip()", ".lstrip()")
+  }));
+  await verify('ladder/python-c6-p-perimeters', code => ({
+    "computes area": code.replace("2*(self.w+self.h)", "self.w*self.h")
+  }));
+  await verify('ladder/python-c6-p-borrow', code => ({
+    "accepts third book": code.replace("< 2", "<= 2")
+  }));
+  await verify('ladder/python-c6-p-tickets', code => ({
+    "rounds up": code.replace("fare // 2", "(fare+1) // 2")
+  }));
+  await verify('ladder/python-c6-p-clock-add', code => ({
+    "reverses negative adjustments": code.replace("n % 60", "abs(n) % 60")
+  }));
+  await verify('ladder/python-c6-p-lockers', code => ({
+    "removes oldest": code.replace(".pop()", ".pop(0)")
+  }));
+  await verify('ladder/python-c6-p-rotation', code => ({
+    "allows consecutive repeats": code.replace("name != last", "True")
+  }));
+  await verify('ladder/python-c8-p-meters', code => ({
+    "stops on invalid": code.replace("continue", "break")
+  }));
+  await verify('ladder/python-c8-p-labels', code => ({
+    "replaces empty values": code.replace("row['label']", "row['label'] or '?'")
+  }));
+  await verify('ladder/python-c8-p-shares', code => ({
+    "returns fractional portions": code.replace("a//b", "a/b")
+  }));
+  await verify('ladder/python-c8-p-warnings', code => ({
+    "excludes warnings": code.replace(">= logging", "> logging")
+  }));
+  await verify('ladder/python-c8-p-invalid', code => ({
+    "zero based positions": code.replace("rows,1", "rows,0")
+  }));
+  await verify('ladder/python-c8-p-probe', code => ({
+    "skips last attempt": code.replace("retries+1", "retries")
+  }));
+  await verify('ladder/python-c8-p-transfer', code => ({
+    "rejects exact depletion": code.replace("trial < 0", "trial <= 0")
+  }));
+  await verify('ladder/python-c8-p-bursts', code => ({
+    "excludes exact interval": code.replace(">= 5", "> 5")
+  }));
+  await verify('ladder/python-c9-p-stems', code => ({
+    "includes suffix": code.replace(".stem", ".name")
+  }));
+  await verify('ladder/python-c9-p-lines', code => ({
+    "drops blank lines": code.replace("text.splitlines()", "text.strip().splitlines()")
+  }));
+  await verify('ladder/python-c9-p-byte-count', code => ({
+    "omits terminators": code.replace(" + 1 for", " for")
+  }));
+  await verify('ladder/python-c9-p-csv-names', code => ({
+    "reads town": code.replace("row[0]", "row[-1]")
+  }));
+  await verify('ladder/python-c9-p-manifest', code => ({
+    "deletes false values": code.replace("v is None", "not v")
+  }));
+  await verify('ladder/python-c9-p-quotas', code => ({
+    "uses basename": code.replace(".parent)", ".parent.name)")
+  }));
+  await verify('ladder/python-c9-p-records', code => ({
+    "abandons later rows": code.replace("continue", "break")
+  }));
+  await verify('ladder/python-c9-p-tail-args', code => ({
+    "keeps separator": code.replace("names.extend(it)", "names.append(token)")
+  }));
+  await verify('ladder/python-c10-p-active', code => ({
+    "returns deficits": code.replace("> 0", "< 0")
+  }));
+  await verify('ladder/python-c10-p-known', code => ({
+    "counts nulls": code.replace("COUNT(units)", "COUNT(*)")
+  }));
+  await verify('ladder/python-c10-p-directory', code => ({
+    "reversed directory": code.replace("BY name", "BY name DESC")
+  }));
+  await verify('ladder/python-c10-p-surplus', code => ({
+    "checks individual credits": code.replace("SUM(units) >", "MAX(units) >")
+  }));
+  await verify('ladder/python-c10-p-scans', code => ({
+    "first scan": code.replace("MAX(rowid)", "MIN(rowid)")
+  }));
+  await verify('ladder/python-c10-p-above', code => ({
+    "global mean": code.replace("b.name=a.name", "1=1")
+  }));
+  await verify('ladder/python-c10-p-running', code => ({
+    "global running sum": code.replace("PARTITION BY name ", "")
+  }));
+  await verify('ladder/python-c10-p-trials', code => ({
+    "skips second score after tie": code.replace("DENSE_RANK", "RANK")
+  }));
+  await verify('ladder/python-c11-p-mismatches', code => ({
+    "lists passes": code.replace("a != b", "a == b")
+  }));
+  await verify('ladder/python-c11-p-tolerant', code => ({
+    "one sided error": code.replace("abs(a-b)", "(a-b)")
+  }));
+  await verify('ladder/python-c11-p-test-names', code => ({
+    "missing underscore": code.replace("startswith('test_')", "startswith('test')")
+  }));
+  await verify('ladder/python-c11-p-flaky', code => ({
+    "flags consistent failures": code.replace("len(v)==2", "False in v")
+  }));
+  await verify('ladder/python-c11-p-calls', code => ({
+    "reuses earlier calls": code.replace("name in it", "name in actual")
+  }));
+  await verify('ladder/python-c11-p-boundaries', code => ({
+    "checks inside upper edge": code.replace("b,b+1", "b,b-1")
+  }));
+  await verify('ladder/python-c11-p-survivors', code => ({
+    "includes untested variants": code.replace(" & tested", "")
+  }));
+  await verify('ladder/python-c11-p-leaks', code => ({
+    "closes oldest first": code.replace("stack.pop()", "stack.pop(0)")
+  }));
   await verifyCoreExamples(grade);
 }

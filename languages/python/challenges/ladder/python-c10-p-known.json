@@ -1,0 +1,106 @@
+{
+  "id": "python-c10-p-known",
+  "track": "python-pt2",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "SQLite",
+    "COUNT"
+  ],
+  "title": "Known Readings",
+  "whyMatters": "Sensor records contain [name, units] with nullable units.",
+  "prompt": "Sensor records contain [name, units] with nullable units.\n\nUse SQLite to return the count of non-null readings as a single nested row.\n\nExample: known([['a', 1], ['b', None]]) → [[1]]",
+  "functionSignature": "def known(rows):",
+  "starterCode": "def known(rows):\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          [
+            "a",
+            1
+          ],
+          [
+            "b",
+            null
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          1
+        ]
+      ],
+      "description": "Example"
+    },
+    {
+      "input": [
+        []
+      ],
+      "expected": [
+        [
+          0
+        ]
+      ],
+      "description": "Empty or zero"
+    },
+    {
+      "input": [
+        [
+          [
+            "x",
+            1
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          1
+        ]
+      ],
+      "description": "Single item"
+    },
+    {
+      "input": [
+        [
+          [
+            "x",
+            0
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          1
+        ]
+      ],
+      "description": "Boundary"
+    },
+    {
+      "input": [
+        [
+          [
+            "a",
+            null
+          ],
+          [
+            "a",
+            null
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          0
+        ]
+      ],
+      "description": "Trap"
+    }
+  ],
+  "solutionCode": "def known(rows):\n    import sqlite3\n    from contextlib import closing\n    with closing(sqlite3.connect(':memory:')) as db:\n        db.execute('CREATE TABLE log(name TEXT, units INTEGER)')\n        db.executemany('INSERT INTO log VALUES (?, ?)', rows)\n        return db.execute(\"SELECT COUNT(units) FROM log\").fetchall()",
+  "hints": [
+    "Choose the column to count.",
+    "COUNT on a column skips nulls."
+  ],
+  "explanation": "COUNT on a column skips nulls. An aggregate still produces a row on empty input."
+}

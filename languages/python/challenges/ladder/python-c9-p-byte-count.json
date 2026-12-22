@@ -1,0 +1,68 @@
+{
+  "id": "python-c9-p-byte-count",
+  "track": "python-pt2",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "UTF-8",
+    "serialization"
+  ],
+  "title": "Notebook Bytes",
+  "whyMatters": "A notebook stores one UTF-8 line per entry.",
+  "prompt": "A notebook stores one UTF-8 line per entry.\n\nThe starter counts characters with line endings. Extend it. Return byte count with a single LF after every entry, even the last.\n\nExample: byte_count(['tea', 'cup']) → 8",
+  "functionSignature": "def byte_count(lines):",
+  "starterCode": "def byte_count(lines):\n    return sum(len(line)+1 for line in lines)",
+  "testCases": [
+    {
+      "input": [
+        [
+          "tea",
+          "cup"
+        ]
+      ],
+      "expected": 8,
+      "description": "Example"
+    },
+    {
+      "input": [
+        []
+      ],
+      "expected": 0,
+      "description": "Empty or zero"
+    },
+    {
+      "input": [
+        [
+          "a"
+        ]
+      ],
+      "expected": 2,
+      "description": "Single item"
+    },
+    {
+      "input": [
+        [
+          ""
+        ]
+      ],
+      "expected": 1,
+      "description": "Boundary"
+    },
+    {
+      "input": [
+        [
+          "é",
+          "தமிழ்"
+        ]
+      ],
+      "expected": 19,
+      "description": "Trap"
+    }
+  ],
+  "solutionCode": "def byte_count(lines):\n    return sum(len(line.encode('utf-8')) + 1 for line in lines)",
+  "hints": [
+    "Measure after encoding.",
+    "Count encoded bytes per entry."
+  ],
+  "explanation": "Count encoded bytes per entry. Add one for each LF terminator."
+}

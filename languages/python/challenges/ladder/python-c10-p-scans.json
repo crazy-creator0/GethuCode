@@ -1,0 +1,122 @@
+{
+  "id": "python-c10-p-scans",
+  "track": "python-pt2",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "SQLite",
+    "subqueries"
+  ],
+  "title": "Latest Scans",
+  "whyMatters": "Each [parcel, units] scan replaces its previous value.",
+  "prompt": "Each [parcel, units] scan replaces its previous value.\n\nUse SQLite to return the latest row per parcel ordered by time of last scan.\n\nExample: scans([['a', 2], ['b', 1], ['a', 0]]) → [['b', 1], ['a', 0]]",
+  "functionSignature": "def scans(rows):",
+  "starterCode": "def scans(rows):\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          [
+            "a",
+            2
+          ],
+          [
+            "b",
+            1
+          ],
+          [
+            "a",
+            0
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          "b",
+          1
+        ],
+        [
+          "a",
+          0
+        ]
+      ],
+      "description": "Example"
+    },
+    {
+      "input": [
+        []
+      ],
+      "expected": [],
+      "description": "Empty or zero"
+    },
+    {
+      "input": [
+        [
+          [
+            "x",
+            3
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          "x",
+          3
+        ]
+      ],
+      "description": "Single item"
+    },
+    {
+      "input": [
+        [
+          [
+            "a",
+            0
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          "a",
+          0
+        ]
+      ],
+      "description": "Boundary"
+    },
+    {
+      "input": [
+        [
+          [
+            "z",
+            8
+          ],
+          [
+            "z",
+            1
+          ],
+          [
+            "a",
+            2
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          "z",
+          1
+        ],
+        [
+          "a",
+          2
+        ]
+      ],
+      "description": "Trap"
+    }
+  ],
+  "solutionCode": "def scans(rows):\n    import sqlite3\n    from contextlib import closing\n    with closing(sqlite3.connect(':memory:')) as db:\n        db.execute('CREATE TABLE log(name TEXT, units INTEGER)')\n        db.executemany('INSERT INTO log VALUES (?, ?)', rows)\n        return db.execute(\"SELECT name, units FROM log WHERE rowid IN (SELECT MAX(rowid) FROM log GROUP BY name) ORDER BY rowid\").fetchall()",
+  "hints": [
+    "Time follows insertion order.",
+    "Find maximum rowid for each parcel."
+  ],
+  "explanation": "Find maximum rowid for each parcel. Fetch the matching rows instead of taking maximum units."
+}

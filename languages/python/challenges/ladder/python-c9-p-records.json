@@ -1,0 +1,77 @@
+{
+  "id": "python-c9-p-records",
+  "track": "python-pt2",
+  "type": "code",
+  "difficulty": "hard",
+  "concepts": [
+    "JSON Lines",
+    "recovery"
+  ],
+  "title": "Last Valid Record",
+  "whyMatters": "A device writes one JSON value per line.",
+  "prompt": "A device writes one JSON value per line.\n\nKeep objects with a string id only, ignoring malformed lines. Return the latest object per id in first appearance order.\n\nExample: records('{\"id\":\"a\"}\\nbad\\n{\"id\":\"b\"}') → [{'id': 'a'}, {'id': 'b'}]",
+  "functionSignature": "def records(text):",
+  "starterCode": "def records(text):\n    pass",
+  "testCases": [
+    {
+      "input": [
+        "{\"id\":\"a\"}\nbad\n{\"id\":\"b\"}"
+      ],
+      "expected": [
+        {
+          "id": "a"
+        },
+        {
+          "id": "b"
+        }
+      ],
+      "description": "Example"
+    },
+    {
+      "input": [
+        ""
+      ],
+      "expected": [],
+      "description": "Empty or zero"
+    },
+    {
+      "input": [
+        "{\"id\":\"x\"}"
+      ],
+      "expected": [
+        {
+          "id": "x"
+        }
+      ],
+      "description": "Single item"
+    },
+    {
+      "input": [
+        "null\n{}"
+      ],
+      "expected": [],
+      "description": "Boundary"
+    },
+    {
+      "input": [
+        "{\"id\":\"z\"}\n{\"id\":\"a\"}\n{\"id\":\"z\",\"n\":2}\n{\"id\":1}"
+      ],
+      "expected": [
+        {
+          "id": "z",
+          "n": 2
+        },
+        {
+          "id": "a"
+        }
+      ],
+      "description": "Trap"
+    }
+  ],
+  "solutionCode": "def records(text):\n    import json\n    rows = {}\n    for line in text.splitlines():\n        try:\n            obj = json.loads(line)\n        except ValueError:\n            continue\n        if isinstance(obj,dict) and isinstance(obj.get('id'),str):\n            rows[obj['id']] = obj\n    return list(rows.values())",
+  "hints": [
+    "Overwrite without reordering.",
+    "Use an insertion ordered dictionary."
+  ],
+  "explanation": "Use an insertion ordered dictionary. Validate shape before accessing the identifier."
+}

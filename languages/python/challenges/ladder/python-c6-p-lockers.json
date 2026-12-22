@@ -1,0 +1,114 @@
+{
+  "id": "python-c6-p-lockers",
+  "track": "python-pt2",
+  "type": "code",
+  "difficulty": "hard",
+  "concepts": [
+    "instance state",
+    "composition"
+  ],
+  "title": "Independent Lockers",
+  "whyMatters": "Students have individual lockers with undo buttons.",
+  "prompt": "Students have individual lockers with undo buttons.\n\nFor [student, item] rows store the item or pop the latest on None if possible. Return a dictionary of all seen students to remaining items in order.\n\nExample: lockers([['a', 'x'], ['b', 'y']]) → {'a': ['x'], 'b': ['y']}",
+  "functionSignature": "def lockers(events):",
+  "starterCode": "def lockers(events):\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          [
+            "a",
+            "x"
+          ],
+          [
+            "b",
+            "y"
+          ]
+        ]
+      ],
+      "expected": {
+        "a": [
+          "x"
+        ],
+        "b": [
+          "y"
+        ]
+      },
+      "description": "Example"
+    },
+    {
+      "input": [
+        []
+      ],
+      "expected": {},
+      "description": "Empty or zero"
+    },
+    {
+      "input": [
+        [
+          [
+            "a",
+            "x"
+          ]
+        ]
+      ],
+      "expected": {
+        "a": [
+          "x"
+        ]
+      },
+      "description": "Single item"
+    },
+    {
+      "input": [
+        [
+          [
+            "b",
+            null
+          ]
+        ]
+      ],
+      "expected": {
+        "b": []
+      },
+      "description": "Boundary"
+    },
+    {
+      "input": [
+        [
+          [
+            "a",
+            "x"
+          ],
+          [
+            "a",
+            "y"
+          ],
+          [
+            "b",
+            "z"
+          ],
+          [
+            "a",
+            null
+          ]
+        ]
+      ],
+      "expected": {
+        "a": [
+          "x"
+        ],
+        "b": [
+          "z"
+        ]
+      },
+      "description": "Trap"
+    }
+  ],
+  "solutionCode": "def lockers(events):\n    class Locker:\n        def __init__(self):\n            self.items = []\n        def apply(self, item):\n            if item is not None:\n                self.items.append(item)\n            elif self.items:\n                self.items.pop()\n    boxes = {}\n    for name, item in events:\n        boxes.setdefault(name, Locker()).apply(item)\n    return {k: v.items for k,v in boxes.items()}",
+  "hints": [
+    "Allocate a fresh list per locker.",
+    "Initialize state on the instance."
+  ],
+  "explanation": "Initialize state on the instance. A pop affects only the most recent item of that locker."
+}

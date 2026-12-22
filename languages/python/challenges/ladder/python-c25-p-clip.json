@@ -1,0 +1,92 @@
+{
+  "id": "python-c25-p-clip",
+  "track": "python-pt4",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "NumPy",
+    "clipping"
+  ],
+  "title": "Safe Sensor Band",
+  "whyMatters": "A weather station limits extreme readings.",
+  "prompt": "A weather station limits extreme readings.\n\nThe starter only enforces a lower limit. Extend it. Use NumPy to clamp each value to the inclusive interval from low to high and return a list.\n\nExample: clip([-2, 3, 9], 0, 7) → [0, 3, 7]",
+  "functionSignature": "def clip(values, low, high):",
+  "starterCode": "def clip(values, low, high):\n    import numpy as np\n    return np.maximum(values, low).tolist()",
+  "testCases": [
+    {
+      "input": [
+        [
+          -2,
+          3,
+          9
+        ],
+        0,
+        7
+      ],
+      "expected": [
+        0,
+        3,
+        7
+      ],
+      "description": "Example"
+    },
+    {
+      "input": [
+        [],
+        0,
+        1
+      ],
+      "expected": [],
+      "description": "Empty or zero"
+    },
+    {
+      "input": [
+        [
+          1
+        ],
+        1,
+        2
+      ],
+      "expected": [
+        1
+      ],
+      "description": "Single item"
+    },
+    {
+      "input": [
+        [
+          2,
+          3
+        ],
+        2,
+        2
+      ],
+      "expected": [
+        2,
+        2
+      ],
+      "description": "Boundary"
+    },
+    {
+      "input": [
+        [
+          -9,
+          -3
+        ],
+        -5,
+        -1
+      ],
+      "expected": [
+        -5,
+        -3
+      ],
+      "description": "Trap"
+    }
+  ],
+  "solutionCode": "def clip(values, low, high):\n    import numpy as np\n    return np.clip(values, low, high).tolist()",
+  "hints": [
+    "Apply both bounds together.",
+    "Clip replaces values outside the interval."
+  ],
+  "explanation": "Clip replaces values outside the interval. It keeps the input order."
+}

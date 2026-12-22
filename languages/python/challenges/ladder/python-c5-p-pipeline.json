@@ -1,0 +1,71 @@
+{
+  "id": "python-c5-p-pipeline",
+  "track": "python-pt2",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "first-class functions",
+    "composition"
+  ],
+  "title": "Signboard Pipeline",
+  "whyMatters": "A sign printer applies commands in the supplied order.",
+  "prompt": "A sign printer applies commands in the supplied order.\n\nRepair the starter. Apply trim for surrounding whitespace, upper for uppercase and double for duplication. Return final text.\n\nExample: pipeline(' a ', ['trim', 'double']) → 'aa'",
+  "functionSignature": "def pipeline(text, steps):",
+  "starterCode": "def pipeline(text, steps):\n    ops = {'trim': str.strip, 'upper': str.upper, 'double': lambda s: s}\n    for step in steps:\n        text = ops[step](text)\n    return text",
+  "testCases": [
+    {
+      "input": [
+        " a ",
+        [
+          "trim",
+          "double"
+        ]
+      ],
+      "expected": "aa",
+      "description": "Example"
+    },
+    {
+      "input": [
+        "",
+        []
+      ],
+      "expected": "",
+      "description": "Empty or zero"
+    },
+    {
+      "input": [
+        "a",
+        [
+          "upper"
+        ]
+      ],
+      "expected": "A",
+      "description": "Single item"
+    },
+    {
+      "input": [
+        " x ",
+        []
+      ],
+      "expected": " x ",
+      "description": "Boundary"
+    },
+    {
+      "input": [
+        " a ",
+        [
+          "double",
+          "trim"
+        ]
+      ],
+      "expected": "a  a",
+      "description": "Trap"
+    }
+  ],
+  "solutionCode": "def pipeline(text, steps):\n    ops = {'trim': str.strip, 'upper': str.upper, 'double': lambda s: s+s}\n    for step in steps:\n        text = ops[step](text)\n    return text",
+  "hints": [
+    "Store callables by command name.",
+    "Look up each function and pass the previous result."
+  ],
+  "explanation": "Look up each function and pass the previous result. Order changes where spaces survive."
+}

@@ -1,0 +1,84 @@
+{
+  "id": "python-c8-p-labels",
+  "track": "python-pt2",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "KeyError",
+    "dictionaries"
+  ],
+  "title": "Missing Labels",
+  "whyMatters": "Crates with missing labels need a placeholder.",
+  "prompt": "Crates with missing labels need a placeholder.\n\nRepair the starter. Return each dictionary's label value or '?' only for missing keys.\n\nExample: labels([{'label': 'A'}, {}]) → ['A', '?']",
+  "functionSignature": "def labels(rows):",
+  "starterCode": "def labels(rows):\n    out = []\n    for row in rows:\n        try:\n            out.append(row['label'])\n        except KeyError:\n            out.append('')\n    return out",
+  "testCases": [
+    {
+      "input": [
+        [
+          {
+            "label": "A"
+          },
+          {}
+        ]
+      ],
+      "expected": [
+        "A",
+        "?"
+      ],
+      "description": "Example"
+    },
+    {
+      "input": [
+        []
+      ],
+      "expected": [],
+      "description": "Empty or zero"
+    },
+    {
+      "input": [
+        [
+          {}
+        ]
+      ],
+      "expected": [
+        "?"
+      ],
+      "description": "Single item"
+    },
+    {
+      "input": [
+        [
+          {
+            "label": ""
+          }
+        ]
+      ],
+      "expected": [
+        ""
+      ],
+      "description": "Boundary"
+    },
+    {
+      "input": [
+        [
+          {
+            "label": null
+          },
+          {}
+        ]
+      ],
+      "expected": [
+        null,
+        "?"
+      ],
+      "description": "Trap"
+    }
+  ],
+  "solutionCode": "def labels(rows):\n    out = []\n    for row in rows:\n        try:\n            out.append(row['label'])\n        except KeyError:\n            out.append('?')\n    return out",
+  "hints": [
+    "Missing and empty differ.",
+    "Catch KeyError for absent keys."
+  ],
+  "explanation": "Catch KeyError for absent keys. Existing values pass through unchanged."
+}

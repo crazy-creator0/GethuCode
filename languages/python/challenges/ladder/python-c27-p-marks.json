@@ -1,0 +1,82 @@
+{
+  "id": "python-c27-p-marks",
+  "track": "python-pt4",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "pandas",
+    "numeric conversion"
+  ],
+  "title": "Valid Marks",
+  "whyMatters": "A school imports mixed mark strings.",
+  "prompt": "A school imports mixed mark strings.\n\nRepair the starter. Use pandas to return numeric values between 0 and 100 inclusive in input order. Ignore invalid entries.\n\nExample: marks(['2', 'x', '88']) → [2.0, 88.0]",
+  "functionSignature": "def marks(values):",
+  "starterCode": "def marks(values):\n    import pandas as pd\n    s = pd.to_numeric(pd.Series(values,dtype=object),errors='coerce')\n    return s[s.between(1,100)].tolist()",
+  "testCases": [
+    {
+      "input": [
+        [
+          "2",
+          "x",
+          "88"
+        ]
+      ],
+      "expected": [
+        2.0,
+        88.0
+      ],
+      "description": "Example"
+    },
+    {
+      "input": [
+        []
+      ],
+      "expected": [],
+      "description": "Empty or zero"
+    },
+    {
+      "input": [
+        [
+          "4"
+        ]
+      ],
+      "expected": [
+        4
+      ],
+      "description": "Single item"
+    },
+    {
+      "input": [
+        [
+          "0",
+          "100"
+        ]
+      ],
+      "expected": [
+        0,
+        100
+      ],
+      "description": "Boundary"
+    },
+    {
+      "input": [
+        [
+          null,
+          "101",
+          "-1",
+          "2.5"
+        ]
+      ],
+      "expected": [
+        2.5
+      ],
+      "description": "Trap"
+    }
+  ],
+  "solutionCode": "def marks(values):\n    import pandas as pd\n    s = pd.to_numeric(pd.Series(values,dtype=object),errors='coerce')\n    return s[s.between(0,100)].tolist()",
+  "hints": [
+    "Coerce invalid cells to missing.",
+    "Use between on the converted series."
+  ],
+  "explanation": "Use between on the converted series. Missing cells fail the range filter."
+}

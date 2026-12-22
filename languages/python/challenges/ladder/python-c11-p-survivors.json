@@ -1,0 +1,106 @@
+{
+  "id": "python-c11-p-survivors",
+  "track": "python-pt2",
+  "type": "code",
+  "difficulty": "hard",
+  "concepts": [
+    "mutation testing",
+    "coverage"
+  ],
+  "title": "Mutation Survivors",
+  "whyMatters": "A class compares original results with named variants.",
+  "prompt": "A class compares original results with named variants.\n\nEach run is [original integer, dictionary of variant results]. Return sorted distinct names tested at least once and never different. Ignore unlisted variants.\n\nExample: survivors(['a', 'b'], [[1, {'a': 1, 'b': 2}]]) → ['a']",
+  "functionSignature": "def survivors(names, runs):",
+  "starterCode": "def survivors(names, runs):\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          "a",
+          "b"
+        ],
+        [
+          [
+            1,
+            {
+              "a": 1,
+              "b": 2
+            }
+          ]
+        ]
+      ],
+      "expected": [
+        "a"
+      ],
+      "description": "Example"
+    },
+    {
+      "input": [
+        [],
+        []
+      ],
+      "expected": [],
+      "description": "Empty or zero"
+    },
+    {
+      "input": [
+        [
+          "a"
+        ],
+        [
+          [
+            0,
+            {
+              "a": 0
+            }
+          ]
+        ]
+      ],
+      "expected": [
+        "a"
+      ],
+      "description": "Single item"
+    },
+    {
+      "input": [
+        [
+          "a"
+        ],
+        []
+      ],
+      "expected": [],
+      "description": "Boundary"
+    },
+    {
+      "input": [
+        [
+          "a",
+          "b"
+        ],
+        [
+          [
+            1,
+            {
+              "a": 0
+            }
+          ],
+          [
+            2,
+            {
+              "a": 2,
+              "x": 2
+            }
+          ]
+        ]
+      ],
+      "expected": [],
+      "description": "Trap"
+    }
+  ],
+  "solutionCode": "def survivors(names, runs):\n    tested = set()\n    killed = set()\n    for value, results in runs:\n        tested.update(results)\n        killed.update(k for k,v in results.items() if v != value)\n    return sorted((set(names) & tested) - killed)",
+  "hints": [
+    "Track coverage separately from failures.",
+    "Intersect requested names with tested names."
+  ],
+  "explanation": "Intersect requested names with tested names. One mismatch excludes a variant forever."
+}

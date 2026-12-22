@@ -1,0 +1,94 @@
+{
+  "id": "python-c11-p-leaks",
+  "track": "python-pt2",
+  "type": "code",
+  "difficulty": "hard",
+  "concepts": [
+    "fixtures",
+    "lifecycle"
+  ],
+  "title": "Fixture Leaks",
+  "whyMatters": "A runner logs nested resource setup and teardown.",
+  "prompt": "A runner logs nested resource setup and teardown.\n\nEach [action, name] opens or closes a fixture. Close must match the latest open fixture. Return zero-based first bad close index, event count if opens remain, or -1 if balanced.\n\nExample: leaks([['open', 'a'], ['close', 'a']]) → -1",
+  "functionSignature": "def leaks(events):",
+  "starterCode": "def leaks(events):\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          [
+            "open",
+            "a"
+          ],
+          [
+            "close",
+            "a"
+          ]
+        ]
+      ],
+      "expected": -1,
+      "description": "Example"
+    },
+    {
+      "input": [
+        []
+      ],
+      "expected": -1,
+      "description": "Empty or zero"
+    },
+    {
+      "input": [
+        [
+          [
+            "open",
+            "x"
+          ]
+        ]
+      ],
+      "expected": 1,
+      "description": "Single item"
+    },
+    {
+      "input": [
+        [
+          [
+            "close",
+            "x"
+          ]
+        ]
+      ],
+      "expected": 0,
+      "description": "Boundary"
+    },
+    {
+      "input": [
+        [
+          [
+            "open",
+            "a"
+          ],
+          [
+            "open",
+            "b"
+          ],
+          [
+            "close",
+            "a"
+          ],
+          [
+            "close",
+            "b"
+          ]
+        ]
+      ],
+      "expected": 2,
+      "description": "Trap"
+    }
+  ],
+  "solutionCode": "def leaks(events):\n    stack = []\n    for i,(action,name) in enumerate(events):\n        if action == 'open':\n            stack.append(name)\n        elif not stack or stack.pop() != name:\n            return i\n    return len(events) if stack else -1",
+  "hints": [
+    "Think of nested scopes.",
+    "Check the top of a stack at each close."
+  ],
+  "explanation": "Check the top of a stack at each close. Only after all events can you report leftover fixtures."
+}

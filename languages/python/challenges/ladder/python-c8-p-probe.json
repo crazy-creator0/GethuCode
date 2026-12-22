@@ -1,0 +1,74 @@
+{
+  "id": "python-c8-p-probe",
+  "track": "python-pt2",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "retry loops",
+    "exceptions"
+  ],
+  "title": "Probe Attempts",
+  "whyMatters": "A weather probe sometimes times out.",
+  "prompt": "A weather probe sometimes times out.\n\nEach event is timeout, fatal or a reading string. Retry only timeouts up to retries extra times. Return the first reading or None on failure or exhaustion.\n\nExample: probe(['timeout', '4'], 1) → '4'",
+  "functionSignature": "def probe(events, retries):",
+  "starterCode": "def probe(events, retries):\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          "timeout",
+          "4"
+        ],
+        1
+      ],
+      "expected": "4",
+      "description": "Example"
+    },
+    {
+      "input": [
+        [],
+        3
+      ],
+      "expected": null,
+      "description": "Empty or zero"
+    },
+    {
+      "input": [
+        [
+          "0"
+        ],
+        0
+      ],
+      "expected": "0",
+      "description": "Single item"
+    },
+    {
+      "input": [
+        [
+          "timeout",
+          "5"
+        ],
+        0
+      ],
+      "expected": null,
+      "description": "Boundary"
+    },
+    {
+      "input": [
+        [
+          "fatal",
+          "3"
+        ],
+        2
+      ],
+      "expected": null,
+      "description": "Trap"
+    }
+  ],
+  "solutionCode": "def probe(events, retries):\n    for event in events[:retries+1]:\n        try:\n            if event == 'timeout':\n                raise TimeoutError\n            if event == 'fatal':\n                return None\n            return event\n        except TimeoutError:\n            continue\n    return None",
+  "hints": [
+    "Include the initial attempt.",
+    "Bound the processed prefix before retrying."
+  ],
+  "explanation": "Bound the processed prefix before retrying. Fatal failures end the search immediately."
+}

@@ -1,0 +1,76 @@
+{
+  "id": "python-c9-p-stems",
+  "track": "python-pt2",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "pathlib",
+    "file names"
+  ],
+  "title": "Archive Stems",
+  "whyMatters": "A library indexes filenames without the final extension.",
+  "prompt": "A library indexes filenames without the final extension.\n\nRepair the starter. Return each POSIX file stem, keeping earlier suffixes.\n\nExample: stems(['a/b.txt', 'x.pdf']) → ['b', 'x']",
+  "functionSignature": "def stems(paths):",
+  "starterCode": "def stems(paths):\n    from pathlib import PurePosixPath\n    return [PurePosixPath(p).name.split('.')[0] for p in paths]",
+  "testCases": [
+    {
+      "input": [
+        [
+          "a/b.txt",
+          "x.pdf"
+        ]
+      ],
+      "expected": [
+        "b",
+        "x"
+      ],
+      "description": "Example"
+    },
+    {
+      "input": [
+        []
+      ],
+      "expected": [],
+      "description": "Empty or zero"
+    },
+    {
+      "input": [
+        [
+          "notes"
+        ]
+      ],
+      "expected": [
+        "notes"
+      ],
+      "description": "Single item"
+    },
+    {
+      "input": [
+        [
+          ".env"
+        ]
+      ],
+      "expected": [
+        ".env"
+      ],
+      "description": "Boundary"
+    },
+    {
+      "input": [
+        [
+          "dir/a.tar.gz"
+        ]
+      ],
+      "expected": [
+        "a.tar"
+      ],
+      "description": "Trap"
+    }
+  ],
+  "solutionCode": "def stems(paths):\n    from pathlib import PurePosixPath\n    return [PurePosixPath(p).stem for p in paths]",
+  "hints": [
+    "Use path components.",
+    "The stem omits only the last suffix."
+  ],
+  "explanation": "The stem omits only the last suffix. Leading dots on hidden names stay intact."
+}
