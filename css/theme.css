@@ -781,3 +781,8 @@ details.go-deeper[open] > summary { border-bottom: 1px solid var(--border); }
 
 /* Plain links inside lesson text: the browser's blue is hard to read on the dark theme. */
 .chapter-content-inner a:not([class]) { color: var(--accent); text-underline-offset: 3px; }
+
+/* A Java compile error in an exercise: the plain explanation first, javac's words second. */
+.compile-note { background: var(--fail-dim); }
+.compile-note p { margin: 6px 0 8px; }
+.compile-note code { display: block; font-family: var(--mono); font-size: 13px; overflow-wrap: anywhere; color: var(--text-muted); }

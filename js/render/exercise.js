@@ -38,6 +38,12 @@ export const REACT_CHAPTERS = {
   16: 'React + TypeScript', 17: 'Debugging, Testing & AI Code', 18: 'Projects & Final Check'
 };
 
+export const JAVA_CHAPTERS = {
+  1: 'First Light', 2: 'Control Flow', 3: 'Collections', 4: 'Streams & Lambdas', 5: 'Methods: Advanced', 6: 'Classes & Objects',
+  7: 'Type System', 8: 'Errors & Logging', 9: 'Files & CLI', 10: 'SQL & Databases', 11: 'Testing', 12: 'Web APIs with Spring Boot',
+  13: 'Concurrency', 14: 'Security', 15: 'Production & DevOps', 16: 'Fullstack Bridge', 17: 'Caching & Jobs', 18: 'API Design', 19: 'Monitoring', 20: 'Environments & Tooling'
+};
+
 /** Chapter title for an exercise group, by track. */
 export function chapterTitle(trackId, n) {
   if (trackId === 'html') return HTML_CHAPTERS[n] || '';
@@ -45,6 +51,7 @@ export function chapterTitle(trackId, n) {
   if (trackId === 'jscore') return JS_CHAPTERS[n] || '';
   if (trackId === 'ts') return TS_CHAPTERS[n] || '';
   if (trackId === 'react') return REACT_CHAPTERS[n] || '';
+  if (trackId === 'java') return JAVA_CHAPTERS[n] || '';
   return PY_CHAPTERS[n] || '';
 }
 
@@ -60,7 +67,7 @@ export const PY_CHAPTERS = {
 
 /** Chapter of a Python / HTML / CSS / JS exercise id: 3 for python-c3-list / python-kc-c3, '4B' for python-c4b-power, else null. */
 export function chapterOf(c) {
-  const m = /^(?:python|html|css|js|ts|react)-(?:kc-)?c(\d+)([bc])?(?:-|$)/.exec(c && c.id || '');
+  const m = /^(?:python|html|css|js|ts|react|java)-(?:kc-)?c(\d+)([bc])?(?:-|$)/.exec(c && c.id || '');
   if (!m) return null;
   return m[2] ? m[1] + m[2].toUpperCase() : Number(m[1]);
 }
