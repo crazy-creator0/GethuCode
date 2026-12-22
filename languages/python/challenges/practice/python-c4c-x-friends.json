@@ -1,0 +1,149 @@
+{
+  "id": "python-c4c-x-friends",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "hard",
+  "concepts": [
+    "union-find",
+    "graphs"
+  ],
+  "title": "Friend Groups",
+  "whyMatters": "Social networks, image editing and network checks ask: who belongs together?",
+  "prompt": "`people` is a list of names and `pairs` a list of `[a, b]` friends. Friends of friends are in the same group. Write `groups(people, pairs)` that returns the group sizes, largest first.\n\nExample: `groups([\"a\", \"b\", \"c\", \"d\"], [[\"a\", \"b\"], [\"b\", \"c\"]])` → `[3, 1]`.",
+  "functionSignature": "def groups(people: list, pairs: list) -> list:",
+  "starterCode": "def groups(people: list, pairs: list) -> list:\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        [
+          [
+            "a",
+            "b"
+          ],
+          [
+            "b",
+            "c"
+          ]
+        ]
+      ],
+      "expected": [
+        3,
+        1
+      ],
+      "description": "three and one"
+    },
+    {
+      "input": [
+        [],
+        []
+      ],
+      "expected": [],
+      "description": "nobody"
+    },
+    {
+      "input": [
+        [
+          "a",
+          "b"
+        ],
+        []
+      ],
+      "expected": [
+        1,
+        1
+      ],
+      "description": "no friends"
+    },
+    {
+      "input": [
+        [
+          "a",
+          "b"
+        ],
+        [
+          [
+            "a",
+            "b"
+          ],
+          [
+            "b",
+            "a"
+          ]
+        ]
+      ],
+      "expected": [
+        2
+      ],
+      "description": "the same pair twice"
+    },
+    {
+      "input": [
+        [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        [
+          [
+            "a",
+            "b"
+          ],
+          [
+            "c",
+            "d"
+          ],
+          [
+            "a",
+            "d"
+          ]
+        ]
+      ],
+      "expected": [
+        4
+      ],
+      "description": "two groups become one"
+    },
+    {
+      "input": [
+        [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e"
+        ],
+        [
+          [
+            "e",
+            "d"
+          ],
+          [
+            "a",
+            "c"
+          ]
+        ]
+      ],
+      "expected": [
+        2,
+        2,
+        1
+      ],
+      "description": "two pairs"
+    }
+  ],
+  "solutionCode": "def groups(people: list, pairs: list) -> list:\n    leader = {name: name for name in people}\n\n    def find(x):\n        while leader[x] != x:\n            leader[x] = leader[leader[x]]\n            x = leader[x]\n        return x\n\n    for a, b in pairs:\n        leader[find(a)] = find(b)\n    sizes = {}\n    for name in people:\n        top = find(name)\n        sizes[top] = sizes.get(top, 0) + 1\n    return sorted(sizes.values(), reverse=True)",
+  "hints": [
+    "Everybody starts as their own leader.",
+    "Join the **leaders**, not the people: `leader[find(a)] = find(b)`.",
+    "At the end, count how many people have the same leader."
+  ],
+  "explanation": "BFS from each person also works. Union-Find is better when new pairs arrive all the time.",
+  "level": "mastery"
+}

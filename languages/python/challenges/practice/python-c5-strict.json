@@ -1,0 +1,171 @@
+{
+  "id": "python-c5-strict",
+  "track": "python-pt2",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "keyword-only",
+    "positional-only",
+    "signatures"
+  ],
+  "title": "Strict Bill",
+  "whyMatters": "A good signature makes wrong calls impossible, so nobody has to guess what True means.",
+  "prompt": "Write a function `bill` with these rules:\n\n- `price`: by **position only**\n- `qty`: by position or by name, 1 when missing\n- `gst` and `parcel`: by **name only**, both `False` when missing\n\nIt returns `price * qty`, plus 5 for a parcel, and then 10 percent more with `gst`. Round the result to 2 decimals.\n\n`try_calls(calls)` is ready. Each call is `[args, kwargs]`. A call that breaks a rule gives `\"TypeError\"`.\n\nExample: `try_calls([[[100, 2], {}], [[100, 2, True], {}]])` → `[200, \"TypeError\"]`.",
+  "functionSignature": "def try_calls(calls: list) -> list:",
+  "starterCode": "# Write bill here\ndef bill():\n    # your code here\n    pass\n\n# This part is ready: it tries calls with your signature.\ndef try_calls(calls: list) -> list:\n    out = []\n    for args, kwargs in calls:\n        try:\n            out.append(bill(*args, **kwargs))\n        except TypeError:\n            out.append(\"TypeError\")\n    return out",
+  "testCases": [
+    {
+      "input": [
+        [
+          [
+            [
+              100,
+              2
+            ],
+            {}
+          ],
+          [
+            [
+              100,
+              2,
+              true
+            ],
+            {}
+          ]
+        ]
+      ],
+      "expected": [
+        200,
+        "TypeError"
+      ],
+      "description": "gst needs its name"
+    },
+    {
+      "input": [
+        [
+          [
+            [
+              100
+            ],
+            {
+              "qty": 3,
+              "gst": true
+            }
+          ]
+        ]
+      ],
+      "expected": [
+        330.0
+      ],
+      "description": "by name"
+    },
+    {
+      "input": [
+        [
+          [
+            [],
+            {
+              "price": 100
+            }
+          ],
+          [
+            [
+              7
+            ],
+            {}
+          ]
+        ]
+      ],
+      "expected": [
+        "TypeError",
+        7
+      ],
+      "description": "price has no name outside"
+    },
+    {
+      "input": [
+        [
+          [
+            [
+              100
+            ],
+            {
+              "gst": true,
+              "parcel": true
+            }
+          ]
+        ]
+      ],
+      "expected": [
+        115.5
+      ],
+      "description": "the parcel is taxed too"
+    },
+    {
+      "input": [
+        [
+          [
+            [
+              100,
+              1,
+              true,
+              true
+            ],
+            {}
+          ],
+          [
+            [],
+            {}
+          ],
+          [
+            [
+              50
+            ],
+            {
+              "parcel": true
+            }
+          ]
+        ]
+      ],
+      "expected": [
+        "TypeError",
+        "TypeError",
+        55
+      ],
+      "description": "mixed calls"
+    },
+    {
+      "input": [
+        [
+          [
+            [
+              33.33
+            ],
+            {
+              "gst": true
+            }
+          ],
+          [
+            [
+              9.99,
+              3
+            ],
+            {}
+          ]
+        ]
+      ],
+      "expected": [
+        36.66,
+        29.97
+      ],
+      "description": "two decimals"
+    }
+  ],
+  "solutionCode": "def bill(price, /, qty=1, *, gst=False, parcel=False):\n    total = price * qty\n    if parcel:\n        total += 5\n    if gst:\n        total *= 1.1\n    return round(total, 2)\n\ndef try_calls(calls: list) -> list:\n    out = []\n    for args, kwargs in calls:\n        try:\n            out.append(bill(*args, **kwargs))\n        except TypeError:\n            out.append(\"TypeError\")\n    return out",
+  "hints": [
+    "`/` ends the position-only part. `*` starts the name-only part.",
+    "The order in the brackets: `price, /, qty=1, *, gst=False, parcel=False`.",
+    "Add the parcel first, then the tax."
+  ],
+  "explanation": "With `*`, a reader sees `gst=True` at every call. With `/`, you may rename `price` later without breaking anybody."
+}

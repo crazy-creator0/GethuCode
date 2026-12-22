@@ -1,0 +1,108 @@
+{
+  "id": "python-c4-chain",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "generators",
+    "yield from",
+    "recursion"
+  ],
+  "title": "Chained Countdown",
+  "whyMatters": "Reading nested folders, comments and menus is the same job: walk, and hand over to the smaller walk.",
+  "prompt": "A menu is a nested list. A text is a dish. A list is a group: its first element is the name of the group, the rest are dishes or more groups.\n\nWrite a **generator** `walk(menu, path=\"\")` that yields one text for each dish: the group names and the dish, joined with `/`.\n\n`paths(menu)` is ready and collects the result.\n\nExample: `paths([\"Menu\", \"Water\", [\"Hot\", \"Tea\", \"Coffee\"]])` → `[\"Menu/Water\", \"Menu/Hot/Tea\", \"Menu/Hot/Coffee\"]`.",
+  "functionSignature": "def paths(menu: list) -> list:",
+  "starterCode": "def walk(menu, path=\"\"):\n    # your code here\n    pass\n\n# This part is ready: it collects what your generator gives.\ndef paths(menu: list) -> list:\n    result = walk(menu)\n    if isinstance(result, list):\n        raise TypeError(\"walk must be a generator: use yield\")\n    return list(result)",
+  "testCases": [
+    {
+      "input": [
+        [
+          "Menu",
+          "Water",
+          [
+            "Hot",
+            "Tea",
+            "Coffee"
+          ]
+        ]
+      ],
+      "expected": [
+        "Menu/Water",
+        "Menu/Hot/Tea",
+        "Menu/Hot/Coffee"
+      ],
+      "description": "one group inside"
+    },
+    {
+      "input": [
+        [
+          "Menu"
+        ]
+      ],
+      "expected": [],
+      "description": "an empty group"
+    },
+    {
+      "input": [
+        [
+          "A",
+          [
+            "B",
+            [
+              "C",
+              "x"
+            ]
+          ]
+        ]
+      ],
+      "expected": [
+        "A/B/C/x"
+      ],
+      "description": "three levels"
+    },
+    {
+      "input": [
+        [
+          "A",
+          [
+            "B",
+            "x"
+          ],
+          "y",
+          [
+            "C",
+            "z"
+          ]
+        ]
+      ],
+      "expected": [
+        "A/B/x",
+        "A/y",
+        "A/C/z"
+      ],
+      "description": "the order is kept"
+    },
+    {
+      "input": [
+        [
+          "A",
+          [
+            "B"
+          ],
+          "x"
+        ]
+      ],
+      "expected": [
+        "A/x"
+      ],
+      "description": "an empty group inside"
+    }
+  ],
+  "solutionCode": "def walk(menu, path=\"\"):\n    name, *parts = menu\n    path += name + \"/\"\n    for part in parts:\n        if isinstance(part, list):\n            yield from walk(part, path)\n        else:\n            yield path + part\n\ndef paths(menu: list) -> list:\n    result = walk(menu)\n    if isinstance(result, list):\n        raise TypeError(\"walk must be a generator: use yield\")\n    return list(result)",
+  "hints": [
+    "`name, *parts = menu` splits the group name from the rest.",
+    "For a dish: `yield`. For a group: `yield from walk(...)` with the longer path.",
+    "Calling `walk(part, path)` without `yield from` does nothing."
+  ],
+  "explanation": "`yield from` passes every value of the inner walk to the outside. Without it, the inner generator is created and thrown away."
+}

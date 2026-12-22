@@ -22,6 +22,7 @@ import { htmlDemoFor, showHtmlDemo } from './htmldemo.js';
 import { openMetaphorList, openMetaphor, METAPHORS } from './metaphor.js';
 import { trapFocus, releaseFocus } from '../utils/focus.js';
 import { showToast } from '../utils/toast.js';
+import { highlightPython } from '../utils/pythonHighlight.js';
 
 let READER_STATE = {
   lessonId: null,  // current lesson id string
@@ -3507,6 +3508,7 @@ function syntaxHighlight(code, lang) {
   let e = escHtml(code); // always escape first to avoid HTML injection
   let l = (lang || '').toLowerCase();
 
+  if (l === 'python') return highlightPython(String(code), escHtml);
   if (l === 'html') {
     // Tag names (colored red/pink like in VS Code)
     e = e.replace(/(&lt;\/?)([\w-]+)/g, '$1\x01hl-tag\x02$2\x03');
@@ -3577,21 +3579,6 @@ function syntaxHighlight(code, lang) {
     // String literals
     e = e.replace(/(&quot;[^&\n]*?&quot;|&#39;[^&\n]*?&#39;)/g,
       '\x01hl-string\x02$1\x03');
-  } else if (l === 'python') {
-    // Python comments: #
-    e = e.replace(/(#.*)/g, '\x01hl-comment\x02$1\x03');
-    // Triple-quoted strings
-    e = e.replace(/(&#39;&#39;&#39;[\s\S]*?&#39;&#39;&#39;|&quot;&quot;&quot;[\s\S]*?&quot;&quot;&quot;)/g,
-      '\x01hl-string\x02$1\x03');
-    // Strings
-    e = e.replace(/(&quot;[^&\n]*?&quot;|&#39;[^&\n]*?&#39;)/g,
-      '\x01hl-string\x02$1\x03');
-    // Python keywords
-    e = e.replace(/\b(def|class|if|elif|else|for|while|return|import|from|as|try|except|finally|with|pass|break|continue|and|or|not|in|is|None|True|False|lambda|yield|async|await|raise|global|nonlocal|del|assert)\b/g,
-      '\x01hl-keyword\x02$1\x03');
-    // Builtins
-    e = e.replace(/\b(print|len|range|int|str|float|bool|list|dict|set|tuple|type|open|input|map|filter|zip|enumerate|sorted|reversed|any|all|sum|min|max|abs|round|super|isinstance|hasattr|getattr|setattr)\b/g,
-      '\x01hl-python-builtin\x02$1\x03');
   } else if (l === 'java') {
     e = e.replace(/(\/\/.*)/g, '\x01hl-comment\x02$1\x03');
     e = e.replace(/(\/\*[\s\S]*?\*\/)/g, '\x01hl-comment\x02$1\x03');
@@ -3599,7 +3586,7 @@ function syntaxHighlight(code, lang) {
     e = e.replace(/\b(public|private|protected|static|final|class|interface|extends|implements|abstract|void|int|String|boolean|double|float|long|char|byte|short|new|return|if|else|for|while|do|switch|case|break|continue|try|catch|finally|throw|throws|import|package|null|true|false|this|super|enum)\b/g,
       '\x01hl-keyword\x02$1\x03');
   } else if (l === 'php') {
-    e = e.replace(/(\/\/.*|#.*)/g, '\x01hl-comment\x02$1\x03');
+    e = e.replace(/(\/\/.*|(?<!&)#.*)/g, '\x01hl-comment\x02$1\x03');
     e = e.replace(/(\/\*[\s\S]*?\*\/)/g, '\x01hl-comment\x02$1\x03');
     e = e.replace(/(&quot;[^&\n]*?&quot;|&#39;[^&\n]*?&#39;)/g, '\x01hl-string\x02$1\x03');
     e = e.replace(/\b(\$[a-zA-Z_]\w*)/g, '\x01hl-keyword\x02$1\x03');

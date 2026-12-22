@@ -1,0 +1,105 @@
+{
+  "id": "python-c5-shared",
+  "track": "python-pt2",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "mutable defaults",
+    "debugging",
+    "functions"
+  ],
+  "title": "The Shared List",
+  "whyMatters": "This is the most famous Python bug. It passes a quick test and fails with the second customer.",
+  "prompt": "The starter code has a bug. Fix it.\n\n`add_item(item, order=...)` adds one item and returns the order. When no order is given, it starts a **new** one. When an order is given, the caller's list must **not** change: return a new list.\n\n`day(steps)` is ready. For a text it calls `add_item(text)`. For `[order, item]` it calls `add_item(item, order)`. It returns every result, and then the given orders as they are at the end.\n\nExample: `day([\"tea\", \"bun\"])` → `[[\"tea\"], [\"bun\"]]`.",
+  "functionSignature": "def day(steps: list) -> list:",
+  "starterCode": "def add_item(item, order=[]):\n    order.append(item)\n    return order\n\n# This part is ready.\ndef day(steps: list) -> list:\n    results, given = [], []\n    for step in steps:\n        if isinstance(step, str):\n            results.append(add_item(step))\n        else:\n            order, item = step\n            results.append(add_item(item, order))\n            given.append(order)\n    return results + given",
+  "testCases": [
+    {
+      "input": [
+        [
+          "tea",
+          "bun"
+        ]
+      ],
+      "expected": [
+        [
+          "tea"
+        ],
+        [
+          "bun"
+        ]
+      ],
+      "description": "two customers"
+    },
+    {
+      "input": [
+        [
+          "tea"
+        ]
+      ],
+      "expected": [
+        [
+          "tea"
+        ]
+      ],
+      "description": "one customer"
+    },
+    {
+      "input": [
+        [
+          [
+            [
+              "tea"
+            ],
+            "bun"
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          "tea",
+          "bun"
+        ],
+        [
+          "tea"
+        ]
+      ],
+      "description": "the given list stays as it was"
+    },
+    {
+      "input": [
+        [
+          [
+            [],
+            "bun"
+          ],
+          "tea"
+        ]
+      ],
+      "expected": [
+        [
+          "bun"
+        ],
+        [
+          "tea"
+        ],
+        []
+      ],
+      "description": "an empty order is still an order"
+    },
+    {
+      "input": [
+        []
+      ],
+      "expected": [],
+      "description": "nobody"
+    }
+  ],
+  "solutionCode": "def add_item(item, order=None):\n    if order is None:\n        order = []\n    return order + [item]\n\ndef day(steps: list) -> list:\n    results, given = [], []\n    for step in steps:\n        if isinstance(step, str):\n            results.append(add_item(step))\n        else:\n            order, item = step\n            results.append(add_item(item, order))\n            given.append(order)\n    return results + given",
+  "hints": [
+    "When is the default list created? How many times?",
+    "Use `None` as the default and make the list inside the function.",
+    "`order + [item]` makes a new list. `append` changes the old one."
+  ],
+  "explanation": "The `def` line runs once, so its default list is shared by all calls. `order + [item]` also protects the list of the caller."
+}

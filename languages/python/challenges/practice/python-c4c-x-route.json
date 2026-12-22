@@ -1,0 +1,162 @@
+{
+  "id": "python-c4c-x-route",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "hard",
+  "concepts": [
+    "dijkstra",
+    "heap",
+    "graphs"
+  ],
+  "title": "Cheapest Route",
+  "whyMatters": "Every maps app answers this question millions of times a day.",
+  "prompt": "`roads` maps a place to a dict of neighbours and prices. Roads go one way. Write `cheapest(roads, start, goal)` that returns `[total, path]` for the cheapest way, or `[-1, []]` if there is none.\n\nPrices are 0 or more. If two ways cost the same, return the path that comes first in alphabetical order. A place may appear only as a neighbour.\n\nExample: `cheapest({\"A\": {\"B\": 5, \"C\": 1}, \"C\": {\"B\": 2}}, \"A\", \"B\")` → `[3, [\"A\", \"C\", \"B\"]]`.",
+  "functionSignature": "def cheapest(roads: dict, start: str, goal: str) -> list:",
+  "starterCode": "def cheapest(roads: dict, start: str, goal: str) -> list:\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        {
+          "A": {
+            "B": 5,
+            "C": 1
+          },
+          "C": {
+            "B": 2
+          }
+        },
+        "A",
+        "B"
+      ],
+      "expected": [
+        3,
+        [
+          "A",
+          "C",
+          "B"
+        ]
+      ],
+      "description": "the longer way is cheaper"
+    },
+    {
+      "input": [
+        {
+          "A": {
+            "B": 1
+          }
+        },
+        "B",
+        "A"
+      ],
+      "expected": [
+        -1,
+        []
+      ],
+      "description": "one way only"
+    },
+    {
+      "input": [
+        {
+          "A": {}
+        },
+        "A",
+        "A"
+      ],
+      "expected": [
+        0,
+        [
+          "A"
+        ]
+      ],
+      "description": "already there"
+    },
+    {
+      "input": [
+        {
+          "A": {
+            "C": 1,
+            "B": 1
+          },
+          "B": {
+            "D": 1
+          },
+          "C": {
+            "D": 1
+          }
+        },
+        "A",
+        "D"
+      ],
+      "expected": [
+        2,
+        [
+          "A",
+          "B",
+          "D"
+        ]
+      ],
+      "description": "same price, alphabetical path"
+    },
+    {
+      "input": [
+        {
+          "A": {
+            "B": 1
+          },
+          "B": {
+            "A": 1,
+            "C": 4
+          }
+        },
+        "A",
+        "C"
+      ],
+      "expected": [
+        5,
+        [
+          "A",
+          "B",
+          "C"
+        ]
+      ],
+      "description": "a circle"
+    },
+    {
+      "input": [
+        {
+          "A": {
+            "B": 2,
+            "C": 5
+          },
+          "B": {
+            "C": 2,
+            "D": 9
+          },
+          "C": {
+            "D": 1
+          }
+        },
+        "A",
+        "D"
+      ],
+      "expected": [
+        5,
+        [
+          "A",
+          "B",
+          "C",
+          "D"
+        ]
+      ],
+      "description": "three steps are best"
+    }
+  ],
+  "solutionCode": "import heapq\n\ndef cheapest(roads: dict, start: str, goal: str) -> list:\n    heap = [(0, [start])]\n    done = set()\n    while heap:\n        total, path = heapq.heappop(heap)\n        place = path[-1]\n        if place == goal:\n            return [total, path]\n        if place in done:\n            continue\n        done.add(place)\n        for neighbour, price in roads.get(place, {}).items():\n            if neighbour not in done:\n                heapq.heappush(heap, (total + price, path + [neighbour]))\n    return [-1, []]",
+  "hints": [
+    "Put `(total, path)` in a heap. The cheapest comes out first.",
+    "Skip a place that is already finished.",
+    "Lists compare alphabetically, so the heap also solves the tie."
+  ],
+  "explanation": "The first time the goal comes out of the heap, no cheaper way can exist, because all prices are 0 or more.",
+  "level": "mastery"
+}

@@ -24,6 +24,84 @@ double(5)  # 10
 
 **→ Challenge: Closure Counter**
 
+### Lab 5.1B — Arguments: Rules and Traps
+
+**The famous trap.** Kavi writes a function that starts a new order. Every customer gets the items of the customer before.
+
+```python
+def new_order(item, order=[]):
+    order.append(item)
+    return order
+
+print(new_order("tea"))
+print(new_order("bun"))
+```
+
+Python creates the default list **once**, when it reads the `def` line. All calls share it. Use `None` and make a new list inside:
+
+```python
+def new_order(item, order=None):
+    if order is None:
+        order = []
+    order.append(item)
+    return order
+
+print(new_order("tea"))
+print(new_order("bun"))
+print(new_order("vada", ["tea"]))
+```
+
+**The second trap: functions made in a loop.** A function looks up a name when it is **called**, not when it is made.
+
+```python
+late = [lambda price: price * n for n in (1, 2, 3)]
+print([f(10) for f in late])
+
+fixed = [lambda price, n=n: price * n for n in (1, 2, 3)]
+print([f(10) for f in fixed])
+```
+
+All three late functions see the last `n`. The default value `n=n` saves the number at once. This time the "created once" rule helps us.
+
+**Decide how your function may be called.** `/` and `*` are walls in the parameter list:
+
+```python
+def bill(price, /, qty=1, *, gst=False):
+    total = price * qty
+    return total * 1.05 if gst else total
+
+print(bill(100))
+print(bill(100, 2))
+print(bill(100, qty=2, gst=True))
+for wrong in (lambda: bill(price=100), lambda: bill(100, 2, True)):
+    try:
+        wrong()
+    except TypeError as error:
+        print("TypeError:", error)
+```
+
+| Place | How to pass it |
+|---|---|
+| before `/` | by position only |
+| between `/` and `*` | both ways |
+| after `*` | by name only |
+
+`bill(100, 2, True)` is hard to read. What is `True`? The `*` forces the caller to write `gst=True`.
+
+> [!mistake]
+> - Never use `[]`, `{}` or `set()` as a default value.
+> - `def f(when=datetime.now())` has the same problem: the time is fixed when the program starts.
+> - If `None` is a real value for your function, use your own marker: `MISSING = object()`.
+
+> [!ivlothaan]
+> Defaults are made once. Loop functions look late. Put yes/no options after `*`.
+
+**→ Challenge: The Shared List**
+
+**→ Challenge: Strict Bill**
+
+---
+
 ### Lab 5.2 — Variable Arguments & Lambda
 
 `*args` captures positional args as a tuple. `**kwargs` captures keyword args as a dict.
@@ -247,6 +325,72 @@ Eight problems, easy to hard. Try each one from a blank editor before you open a
 **→ Challenge: Separate Tip Jars**
 
 **→ Challenge: Receipt Cache**
+
+### Lab 5.3B — The `functools` Toolbox
+
+You know `reduce`, `wraps` and `lru_cache`. Three more save a lot of code.
+
+**`partial`: fill in some arguments now, the rest later.**
+
+```python
+from functools import partial
+
+def price(amount, tax, currency):
+    return f"{currency}{amount * (1 + tax):.2f}"
+
+indian = partial(price, tax=0.05, currency="₹")
+print(indian(100))
+print(indian(100, tax=0.18))
+```
+
+**`cached_property`: work it out once per object.**
+
+```python
+from functools import cached_property
+
+class Report:
+    def __init__(self, bills):
+        self.bills = bills
+
+    @cached_property
+    def total(self):
+        print("(adding up...)")
+        return sum(self.bills)
+
+report = Report([120, 80])
+print(report.total)
+print(report.total)
+```
+
+**`singledispatch`: one name, a different function for each type.**
+
+```python
+from functools import singledispatch
+
+@singledispatch
+def show(value):
+    return f"? {value}"
+
+@show.register
+def _(value: list):
+    return "[" + ", ".join(show(v) for v in value) + "]"
+
+@show.register
+def _(value: float):
+    return f"{value:.2f}"
+
+print(show([1.5, "tea", [2.0]]))
+```
+
+> [!mistake]
+> - `lru_cache` needs arguments that can be dict keys. Lists do not work.
+> - `lru_cache` on a method keeps the objects alive. Use `cached_property` for values of one object.
+> - If `bills` changes later, `cached_property` still has the old total.
+
+> [!ivlothaan]
+> `partial` prepares a function. `cached_property` remembers. `singledispatch` chooses by type.
+
+---
 
 ### Animlab: Decorator Studio
 
@@ -539,6 +683,133 @@ print(list(m), list(m))
 
 ---
 
+### Lab 6.2C — Classes That Feel Built In
+
+Why does `len()` work on a list, a dict and a text? They all have a method `__len__`. Give your class the same methods, and Python treats it like a built-in type.
+
+```python
+class Menu:
+    def __init__(self, items):
+        self._items = dict(items)
+
+    def __len__(self):
+        return len(self._items)
+
+    def __getitem__(self, name):
+        return self._items[name]
+
+    def __setitem__(self, name, price):
+        if price <= 0:
+            raise ValueError("price must be above 0")
+        self._items[name] = price
+
+    def __contains__(self, name):
+        return name in self._items
+
+    def __iter__(self):
+        return iter(self._items)
+
+    def __bool__(self):
+        return any(price for price in self._items.values())
+
+menu = Menu({"tea": 12})
+menu["bun"] = 20
+print(len(menu), menu["tea"], "bun" in menu, list(menu))
+if menu:
+    print("open")
+```
+
+| You write | Python calls |
+|---|---|
+| `len(x)` | `x.__len__()` |
+| `x[key]`, `x[key] = v` | `__getitem__`, `__setitem__` |
+| `v in x` | `__contains__` |
+| `for v in x` | `__iter__` |
+| `if x:` | `__bool__`, or `__len__` if there is none |
+| `x + y`, `x == y`, `x < y` | `__add__`, `__eq__`, `__lt__` |
+| `print(x)`, `f"{x}"` | `__str__` |
+| `x` in the shell, inside a list | `__repr__` |
+| `x()` | `__call__` |
+
+**Operators that say "not my job".** Return `NotImplemented` for a type you do not know. Python then asks the other object, and raises a clean `TypeError` if nobody can answer.
+
+```python
+from functools import total_ordering
+
+@total_ordering
+class Money:
+    def __init__(self, paise):
+        self.paise = paise
+
+    def __add__(self, other):
+        if not isinstance(other, Money):
+            return NotImplemented
+        return Money(self.paise + other.paise)
+
+    def __eq__(self, other):
+        return isinstance(other, Money) and self.paise == other.paise
+
+    def __lt__(self, other):
+        return self.paise < other.paise
+
+    def __hash__(self):
+        return hash(self.paise)
+
+    def __repr__(self):
+        return f"₹{self.paise / 100:.2f}"
+
+print(Money(1250) + Money(50), max(Money(5), Money(900)))
+print(len({Money(100), Money(100)}))
+try:
+    Money(100) + 5
+except TypeError as error:
+    print(error)
+```
+
+If you write `__eq__`, Python removes `__hash__`, and the object cannot go into a set or be a dict key. Two equal objects must have the same hash.
+
+**A property can check new values.** `@name.setter` runs on every `obj.name = value`:
+
+```python
+class Item:
+    def __init__(self, price):
+        self.price = price
+
+    @property
+    def price(self):
+        return self._price
+
+    @price.setter
+    def price(self, value):
+        if value < 0:
+            raise ValueError("price cannot be negative")
+        self._price = value
+
+tea = Item(12)
+tea.price = 15
+print(tea.price)
+try:
+    tea.price = -1
+except ValueError as error:
+    print("Refused:", error, "| still", tea.price)
+```
+
+> [!mistake]
+> - `self.price = value` inside the setter calls the setter again, for ever. Save it as `self._price`.
+> - Changing a value that is used in `__hash__` while the object is in a set. The set cannot find it again.
+> - `__str__` is for people, `__repr__` is for programmers. If you write only one, write `__repr__`.
+
+> [!ivlothaan]
+> Built-in syntax is only method calls with nice names. Write the method, get the syntax.
+
+**→ Challenge: Playlist**
+
+**→ Challenge: Money Class**
+
+**→ Challenge: Guarded Price**
+
+---
+
 ### Lab 6.3 — Inheritance & Dataclasses
 
 Inheritance shares behavior; `super()` calls the parent:
@@ -570,6 +841,189 @@ class Config:
 **Local practice — Dataclass Designer**
 
 Make two inventories with capacity 2. Add two items to the first. It should report full while the second stays empty. If both change, check the list field’s default factory.
+
+### Lab 6.3B — `super()`, Mixins and Abstract Classes
+
+With more than one parent, whom does `super()` call? Python makes one line of classes, the **MRO** (method resolution order), and `super()` means "the next one in that line".
+
+```python
+class Tea:
+    def cost(self):
+        return 10
+
+class Milk:
+    def cost(self):
+        return super().cost() + 5
+
+class Ginger:
+    def cost(self):
+        return super().cost() + 3
+
+class Special(Milk, Ginger, Tea):
+    pass
+
+print(Special().cost())
+print([c.__name__ for c in Special.__mro__])
+```
+
+`Milk` has no parent called `Ginger`, but in **this** line `Ginger` comes next. Small classes that add one ability like this are called **mixins**. Django uses them everywhere.
+
+**Abstract classes** are a promise. Nobody can create the class until the missing methods are written.
+
+```python
+from abc import ABC, abstractmethod
+
+class Payment(ABC):
+    @abstractmethod
+    def pay(self, amount): ...
+
+    def receipt(self, amount):
+        return f"{type(self).__name__}: {self.pay(amount)}"
+
+class Upi(Payment):
+    def pay(self, amount):
+        return f"₹{amount} sent"
+
+print(Upi().receipt(50))
+try:
+    Payment()
+except TypeError as error:
+    print(error)
+```
+
+| Need | Use |
+|---|---|
+| "is a": a Dog is an Animal | inheritance |
+| "has a": a Shop has a Menu | composition, an object inside an object |
+| one small ability for many classes | mixin |
+| a promise that subclasses must keep | abstract class |
+| a promise for classes you do not own | `Protocol` (Chapter 7) |
+
+> [!mistake]
+> - Writing `Tea.cost(self)` instead of `super().cost()` skips the other classes in the line.
+> - Mixins go to the **left** of the main class: `class Special(Milk, Tea)`.
+> - Deep family trees. If you need more than two levels, try composition.
+
+**→ Challenge: Tea With Everything**
+
+---
+
+### Lab 6.3C — `Enum`: A Fixed Set of Choices
+
+An order can be new, cooking or done. With plain text, one typing mistake (`"coking"`) hides for weeks. An `Enum` allows only the names you wrote.
+
+```python
+from enum import Enum, IntFlag, StrEnum, auto
+
+class Status(Enum):
+    NEW = "new"
+    COOKING = "cooking"
+    DONE = "done"
+
+    @property
+    def is_open(self):
+        return self is not Status.DONE
+
+order = Status.NEW
+print(order, order.name, order.value, order.is_open)
+print(Status("cooking"))
+print([s.name for s in Status])
+try:
+    Status("coking")
+except ValueError as error:
+    print(error)
+
+class Size(StrEnum):
+    SMALL = auto()
+    LARGE = auto()
+
+print(Size.SMALL == "small")
+
+class Permission(IntFlag):
+    VIEW = 1
+    EDIT = 2
+    REFUND = 4
+
+mine = Permission.VIEW | Permission.REFUND
+print(Permission.EDIT in mine, mine.value)
+```
+
+| Kind | Good for |
+|---|---|
+| `Enum` | states, types, days |
+| `StrEnum` | values that go into JSON or a database |
+| `IntFlag` | permissions that can be combined (Lab 1.4C) |
+
+> [!mistake]
+> - `Status.NEW == "new"` is `False` for a plain `Enum`. Compare with `Status.NEW`, or use `StrEnum`.
+> - Saving the name and later renaming it breaks old data. Save the `value`.
+
+> [!ivlothaan]
+> If a value has a short list of allowed choices, it is an Enum.
+
+**→ Challenge: Order Status**
+
+---
+
+### Lab 6.3D — Look Inside: Attributes, Slots and Memory
+
+Every object can be inspected while the program runs. Frameworks such as Django and pytest are built on this.
+
+```python
+class Shop:
+    city = "Chennai"
+    def __init__(self):
+        self.name = "Kavi"
+
+shop = Shop()
+print(vars(shop))
+print(type(shop).__name__, isinstance(shop, Shop), issubclass(Shop, object))
+print(hasattr(shop, "city"), getattr(shop, "phone", "no phone"))
+setattr(shop, "phone", "98765")
+print(shop.phone, callable(shop.name))
+print([n for n in dir(shop) if not n.startswith("_")])
+```
+
+**`__slots__`** saves memory when you create millions of objects, and it stops misspelled attributes:
+
+```python
+class Point:
+    __slots__ = ("x", "y")
+    def __init__(self, x, y):
+        self.x, self.y = x, y
+
+p = Point(1, 2)
+try:
+    p.z = 3
+except AttributeError as error:
+    print(error)
+```
+
+**When is an object deleted?** Python counts the names that point to it. At zero, the memory is free. Two objects that point to each other never reach zero, so a **garbage collector** looks for such circles.
+
+```python
+import weakref
+
+class Cup:
+    pass
+
+cup = Cup()
+watch = weakref.ref(cup)
+other = cup
+del cup
+print("still here:", watch() is not None)
+del other
+print("still here:", watch() is not None)
+```
+
+`del cup` removes a **name**, not the object. A `weakref` watches without counting.
+
+**`eval` and `exec` run text as code.** Never give them text from a user. For reading data, use `json.loads` or `ast.literal_eval`.
+
+> [!ivlothaan]
+> `vars` shows the data, `dir` shows the names, `getattr` reads by name. An object lives as long as somebody points to it.
+
+---
 
 ### Lab 6.4 — References, shallow copies and deep copies
 
@@ -617,6 +1071,98 @@ print("set: ", timeit(lambda: 999 in lookup, number=200))   # one hash lookup ea
 ```
 
 These measurements exclude construction of the set. For a one-off search, time `lambda: 999 in set(values)` instead. Repeat with 0 and with an absent value. Explain why the list position matters and when you can reuse the set. Timings vary by machine. Chapter 15.4 applies profiling to a full rendering function.
+
+### Lab 6.5B — Design Patterns That Python Makes Easy
+
+A **pattern** is a known answer to a problem that comes back in every project. In Python most of them are short, because functions and classes are values.
+
+**Strategy: choose the rule while the program runs.** Without it, every new discount makes the `if` chain longer.
+
+```python
+def none(total):
+    return total
+
+def festival(total):
+    return total * 0.8
+
+def member(total):
+    return total - 50 if total > 300 else total
+
+strategies = {"none": none, "festival": festival, "member": member}
+
+def checkout(total, rule="none"):
+    return strategies[rule](total)
+
+print(checkout(500), checkout(500, "festival"), checkout(500, "member"))
+```
+
+**Registry: new parts sign themselves in.** Flask routes and pytest plugins work like this.
+
+```python
+exporters = {}
+
+def exporter(name):
+    def register(func):
+        exporters[name] = func
+        return func
+    return register
+
+@exporter("csv")
+def to_csv(row):
+    return ",".join(row)
+
+@exporter("bars")
+def to_bars(row):
+    return " / ".join(row)
+
+print({name: func(["tea", "12"]) for name, func in exporters.items()})
+```
+
+| Pattern | Problem | In Python |
+|---|---|---|
+| Strategy | many rules for one job | a dict of functions |
+| Registry | add parts without editing the core | a decorator that saves the function |
+| Factory | choose which class to create | a `@classmethod` or a function |
+| Observer | tell many others that something happened | a list of functions to call |
+| Adapter | two parts do not fit | a small class that wraps one of them |
+| Singleton | only one of them | a module, because Python loads it once |
+
+**Five ideas for code that is easy to change (SOLID)**
+
+| Idea | Simple words |
+|---|---|
+| Single responsibility | a class has one reason to change |
+| Open / closed | add new code, do not edit old code (Strategy!) |
+| Liskov | a subclass works wherever its parent works |
+| Interface segregation | small promises, not one giant one |
+| Dependency inversion | receive what you need as an argument, so a test can pass a fake one |
+
+The last one matters most in daily work:
+
+```python
+class Shop:
+    def __init__(self, send):
+        self.send = send
+
+    def sell(self, item):
+        self.send(f"Sold {item}")
+
+messages = []
+Shop(messages.append).sell("tea")
+print(messages)
+```
+
+In the real program you pass a function that sends an SMS. In a test you pass `messages.append`.
+
+> [!mistake]
+> - Using a pattern because it has a famous name. Start simple. Add it when the second or third `elif` arrives.
+
+> [!ivlothaan]
+> Most patterns say the same thing: keep what changes apart from what stays.
+
+**→ Challenge: Discount Registry**
+
+---
 
 ### Animlab: Character Builder
 
@@ -1077,6 +1623,69 @@ print(config["style"], Canvas().with_border("#"))
 
 Save a valid player profile and a second one with a string instead of an integer level in profiles.py. Run `python -m mypy profiles.py`. Only the second definition should produce an error. Fix the type and repeat.
 
+### Lab 7.4 — Aliases, `Final`, `Annotated` and `overload`
+
+Hints never change what a program does. They let your editor and mypy find mistakes before you run it.
+
+```python
+from typing import Annotated, Any, Final, overload
+
+type Price = int
+type Menu = dict[str, Price]
+
+GST: Final = 0.05
+
+def cheapest(menu: Menu) -> str | None:
+    return min(menu, key=menu.__getitem__, default=None)
+
+@overload
+def double(value: int) -> int: ...
+@overload
+def double(value: str) -> str: ...
+def double(value):
+    return value * 2
+
+Percent = Annotated[int, "between 0 and 100"]
+
+def discount(total: int, percent: Percent) -> float:
+    return total * (100 - percent) / 100
+
+print(cheapest({"tea": 12, "bun": 20}), cheapest({}))
+print(double(4), double("ab"), discount(200, 10), GST)
+```
+
+| Hint | Meaning |
+|---|---|
+| `type Menu = dict[str, int]` | a short name for a long type (Python 3.12) |
+| `int \| None` | an int, or nothing. Check before you use it |
+| `Final` | do not change this value |
+| `Annotated[int, …]` | a type with extra information. FastAPI and Pydantic read it |
+| `@overload` | the result type depends on the argument type |
+| `Any` | switch checking off, so use it rarely |
+| `object` | could be anything, so check before you use it |
+| `Callable[[int], str]` | a function that takes an int and returns text |
+| `Iterable[str]` | anything you can loop over. Better than `list` for arguments |
+
+**Narrowing.** After a check, mypy knows more:
+
+```python
+def shout(text: str | None) -> str:
+    if text is None:
+        return "nothing"
+    return text.upper()
+
+print(shout("tea"), shout(None))
+```
+
+> [!mistake]
+> - `def f(x: int = None)` is wrong. Write `x: int | None = None`.
+> - Python does not check hints when it runs. `shout(5)` still crashes. For data from outside, use Pydantic.
+
+> [!ivlothaan]
+> Take wide types as arguments, give narrow types back, and always answer the `None` question.
+
+---
+
 ### Animlab: Type Safe Engine
 
 Build a fully typed configuration engine. Protocol for renderable objects, TypedDict for config schemas, TypeVar for generic collections, Literal for constrained values.
@@ -1152,6 +1761,94 @@ except CanvasError as e:          # catches every CanvasError subclass
 **Local practice — Exception Hierarchy**
 
 Parse a quantity from text. For "abc", raise FormatError from the original ValueError. For "-1", raise RangeError. Verify that a single handler for ValidationError catches both and that the format error retains its cause.
+
+### Lab 8.2B — `with`: Always Clean Up
+
+A `with` block promises: whatever happens inside, the end part runs. Files close, locks open, database work is finished.
+
+```python
+class Door:
+    def __enter__(self):
+        print("open")
+        return "inside"
+
+    def __exit__(self, kind, error, trace):
+        print("close, error was:", kind and kind.__name__)
+        return False
+
+with Door() as place:
+    print(place)
+
+try:
+    with Door():
+        raise ValueError("fire")
+except ValueError as error:
+    print("outside we still see:", error)
+```
+
+`__exit__` returns `False`: the error goes on. `True` would swallow it. Do that only on purpose.
+
+**The short way** is a generator with one `yield`:
+
+```python
+import time
+from contextlib import contextmanager, suppress
+
+@contextmanager
+def timer(name):
+    start = time.perf_counter()
+    try:
+        yield
+    finally:
+        print(name, "took less than a second:", time.perf_counter() - start < 1)
+
+with timer("sum"):
+    sum(range(100_000))
+
+with suppress(FileNotFoundError):
+    open("missing.txt")
+print("no crash")
+```
+
+**Many errors at once.** Async tasks (Chapter 13) can fail together. `except*` picks out the kinds you know:
+
+```python
+try:
+    raise ExceptionGroup("orders", [ValueError("bad price"), KeyError("tea"), ValueError("bad qty")])
+except* ValueError as group:
+    print("values:", [str(e) for e in group.exceptions])
+except* KeyError as group:
+    print("keys:", len(group.exceptions))
+```
+
+**The family of errors.** `except Parent` also catches every child.
+
+| Error | When |
+|---|---|
+| `ValueError` / `TypeError` | wrong value / wrong kind of thing |
+| `KeyError`, `IndexError` (parent: `LookupError`) | not in the dict / list too short |
+| `AttributeError` | the object has no such name. Often it is `None` |
+| `NameError`, `UnboundLocalError` | the name does not exist (yet) |
+| `ZeroDivisionError`, `OverflowError` (parent: `ArithmeticError`) | maths |
+| `FileNotFoundError`, `PermissionError`, `FileExistsError` (parent: `OSError`) | files and network |
+| `ImportError`, `ModuleNotFoundError` | wrong name or not installed |
+| `IndentationError` (parent: `SyntaxError`) | spaces are wrong |
+| `RecursionError` | a function calls itself for ever |
+| `UnicodeDecodeError` (parent: `ValueError`) | wrong encoding |
+| `NotImplementedError` | a method that a subclass must write |
+| `KeyboardInterrupt`, `SystemExit` | not children of `Exception`, so you can still stop the program |
+
+> [!mistake]
+> - `except:` with nothing after it also catches `KeyboardInterrupt`. Write at least `except Exception:`.
+> - Leaving out `try` / `finally` around `yield`. If the block fails, your clean-up never runs.
+> - `return` inside `finally` hides the error.
+
+> [!ivlothaan]
+> `__enter__` prepares, `__exit__` cleans, `with` never forgets.
+
+**→ Challenge: Undo on Error**
+
+---
 
 ### Lab 8.3 — Logging & Correlation
 
@@ -1868,6 +2565,60 @@ On macOS and Linux, activate with `source .venv/bin/activate`. Chapter 20 goes d
 
 ---
 
+### Lab 9.4B — Which Module Do I Need?
+
+Before you write it or install it, look here. All of these come with Python.
+
+| I need | Module | Try |
+|---|---|---|
+| dates and times | `datetime`, `zoneinfo`, `calendar` | `datetime.now(ZoneInfo("Asia/Kolkata"))` |
+| exact money | `decimal` | `Decimal("0.10")` |
+| files and folders | `pathlib`, `shutil`, `glob`, `tempfile` | `Path(".").rglob("*.py")` |
+| zip files | `zipfile`, `gzip` | Lab 9.5 |
+| fast queues and counts | `collections`, `heapq` | `Counter(words).most_common(3)` |
+| loops without loops | `itertools`, `operator` | `sorted(rows, key=itemgetter("price"))` |
+| secure tokens | `secrets` | `secrets.token_urlsafe(32)` |
+| fingerprints of data | `hashlib`, `hmac` | `hashlib.sha256(data).hexdigest()` |
+| data as safe text | `base64`, `json` | `base64.b64encode(data)` |
+| run another program | `subprocess` | `subprocess.run(["git", "status"])` |
+| wrap and compare text | `textwrap`, `difflib` | below |
+| find a mistake | `breakpoint()`, `traceback`, `pprint` | Lab 8.5 |
+| measure time | `time.perf_counter`, `timeit` | Lab 6.5 |
+| send an email | `smtplib`, `email` | needs a mail server |
+| look at code | `inspect`, `ast` | `inspect.signature(func)` |
+
+```python
+import base64, calendar, difflib, textwrap
+from datetime import datetime, timedelta, timezone
+from operator import itemgetter
+from pprint import pprint
+
+menu = ["tea", "coffee", "vada"]
+print(difflib.get_close_matches("cofee", menu))
+print(textwrap.shorten("Kavi serves the best tea in the whole street", 30, placeholder="..."))
+print(base64.b64encode(b"tea:12").decode())
+print(calendar.monthrange(2024, 2)[1], "days")
+rows = [{"name": "bun", "price": 20}, {"name": "tea", "price": 12}]
+print(sorted(rows, key=itemgetter("price"))[0])
+pprint({"menu": rows, "open": True}, width=40)
+
+india = timezone(timedelta(hours=5, minutes=30))
+noon = datetime(2026, 1, 1, 12, 0, tzinfo=india)
+print(noon.astimezone(timezone.utc))
+print((noon + timedelta(days=30)).strftime("%d %b %Y"))
+```
+
+> [!mistake]
+> - `base64` is **not** encryption. Everybody can decode it.
+> - `random` is for games. For passwords and tokens use `secrets`.
+> - A time without a time zone is a bug that waits. Save UTC, show local time. `ZoneInfo` also knows summer time. On Windows it needs `pip install tzdata`.
+> - Do not call your own file `random.py` or `email.py`. Python would import yours.
+
+> [!ivlothaan]
+> First the standard library, then a well-known package, then your own code.
+
+---
+
 ### Lab 9.5 — Automation Toolkit
 
 Office automation is one of the most common Python jobs: zip reports, give files unique names, read settings, run other programs. All of these are in the standard library.
@@ -2159,6 +2910,90 @@ with Session(engine) as session:
 **Local practice — ORM Designer**
 
 Use SQLAlchemy with in-memory SQLite. Insert users with addresses ana@example.org, jo@example.org and dev@other.test. Search for the domain example.org. Expect exactly Ana and Jo, then an empty result for missing.test.
+
+### Lab 10.2B — SQL Beyond the Basics
+
+Four tools separate a beginner from a backend developer. All of them run here in SQLite.
+
+```python
+import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+CREATE TABLE sales(day TEXT, item TEXT, amount INTEGER);
+INSERT INTO sales VALUES ('Mon','tea',120),('Mon','bun',80),('Mon','vada',95),
+                         ('Tue','tea',150),('Tue','bun',60),('Wed','tea',90);
+""")
+
+def show(title, sql):
+    print(title)
+    for row in db.execute(sql):
+        print("  ", row)
+
+show("1. HAVING: filter groups", """
+SELECT item, SUM(amount) FROM sales GROUP BY item HAVING SUM(amount) > 100""")
+
+show("2. WITH: name a step", """
+WITH daily AS (SELECT day, SUM(amount) AS total FROM sales GROUP BY day)
+SELECT day, total FROM daily WHERE total > (SELECT AVG(total) FROM daily)""")
+
+show("3. Window: running total", """
+WITH daily AS (SELECT day, SUM(amount) AS total FROM sales GROUP BY day)
+SELECT day, total, SUM(total) OVER (ORDER BY day) FROM daily""")
+
+show("4. Window: best item of each day", """
+SELECT day, item, amount FROM (
+  SELECT *, ROW_NUMBER() OVER (PARTITION BY day ORDER BY amount DESC) AS place FROM sales)
+WHERE place = 1 ORDER BY day""")
+```
+
+| Tool | Meaning |
+|---|---|
+| `WHERE` | filters rows **before** grouping |
+| `HAVING` | filters groups **after** grouping |
+| `WITH name AS (…)` | gives a step a name, so long queries stay readable |
+| `… OVER (…)` | looks at other rows but keeps every row |
+| `PARTITION BY` | starts again for each group |
+
+`GROUP BY` turns many rows into one. A **window function** adds a column and keeps all rows.
+
+**Indexes: the back of the book.** Without an index the database reads every row.
+
+```python
+import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE users(id INTEGER PRIMARY KEY, email TEXT, city TEXT)")
+db.executemany("INSERT INTO users(email, city) VALUES (?, ?)", [(f"u{i}@x.in", "Chennai") for i in range(1000)])
+plan = "EXPLAIN QUERY PLAN SELECT id FROM users WHERE email = 'u500@x.in'"
+print(db.execute(plan).fetchone()[3])
+db.execute("CREATE UNIQUE INDEX users_email ON users(email)")
+print(db.execute(plan).fetchone()[3])
+```
+
+`SCAN` changed to `SEARCH`. Put indexes on columns you search, join or sort by. Each index makes writing a little slower, so do not index everything.
+
+**Normalisation: save each fact once.** If the customer's phone number is in 50 order rows, one change means 50 updates, and one will be forgotten. Put customers in their own table and keep only `customer_id` in the orders.
+
+| Database | Good for | Placeholder in Python |
+|---|---|---|
+| SQLite | learning, phones, small apps | `?` |
+| PostgreSQL (`psycopg`) | most new backends | `%s` |
+| MySQL (`mysql-connector-python`) | many existing websites | `%s` |
+
+The SQL in this lab works in all three, apart from `EXPLAIN QUERY PLAN`, which is only `EXPLAIN` in the others.
+
+> [!mistake]
+> - `WHERE SUM(amount) > 100` is an error. Use `HAVING`.
+> - `= NULL` never matches. Write `IS NULL`.
+> - The window result cannot be used in the `WHERE` of the same query. Wrap it, as in query 4.
+
+> [!ivlothaan]
+> `HAVING` filters groups, `WITH` names steps, `OVER` looks around, an index finds fast.
+
+**→ Challenge: Best Seller Each Day**
+
+---
 
 ### Lab 10.3 — Transactions: All or Nothing
 

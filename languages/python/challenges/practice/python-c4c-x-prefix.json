@@ -1,0 +1,91 @@
+{
+  "id": "python-c4c-x-prefix",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "hard",
+  "concepts": [
+    "trie",
+    "strings",
+    "dictionaries"
+  ],
+  "title": "Shortest Prefix",
+  "whyMatters": "Phones and terminals use this to complete what you type with as few keys as possible.",
+  "prompt": "How many letters must you type until only one word is left? Write `shortest(words)` that returns, for each word, the shortest start that no other word has. The words are all different. If a word is the start of another word, its answer is the whole word.\n\nExample: `shortest([\"tea\", \"team\", \"bun\"])` → `[\"tea\", \"team\", \"b\"]`.",
+  "functionSignature": "def shortest(words: list) -> list:",
+  "starterCode": "def shortest(words: list) -> list:\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          "tea",
+          "team",
+          "bun"
+        ]
+      ],
+      "expected": [
+        "tea",
+        "team",
+        "b"
+      ],
+      "description": "one word inside another"
+    },
+    {
+      "input": [
+        []
+      ],
+      "expected": [],
+      "description": "no words"
+    },
+    {
+      "input": [
+        [
+          "tea"
+        ]
+      ],
+      "expected": [
+        "t"
+      ],
+      "description": "one word"
+    },
+    {
+      "input": [
+        [
+          "abc",
+          "abd",
+          "b"
+        ]
+      ],
+      "expected": [
+        "abc",
+        "abd",
+        "b"
+      ],
+      "description": "different at the end"
+    },
+    {
+      "input": [
+        [
+          "car",
+          "cat",
+          "dog",
+          "do"
+        ]
+      ],
+      "expected": [
+        "car",
+        "cat",
+        "dog",
+        "do"
+      ],
+      "description": "mixed"
+    }
+  ],
+  "solutionCode": "def shortest(words: list) -> list:\n    root = {}\n    for word in words:\n        node = root\n        for letter in word:\n            node = node.setdefault(letter, {\"count\": 0})\n            node[\"count\"] += 1\n    result = []\n    for word in words:\n        node = root\n        prefix = word\n        for i, letter in enumerate(word, 1):\n            node = node[letter]\n            if node[\"count\"] == 1:\n                prefix = word[:i]\n                break\n        result.append(prefix)\n    return result",
+  "hints": [
+    "Build a trie and count in each node how many words pass through it.",
+    "Walk down each word until the count is 1.",
+    "If the count never becomes 1, the answer is the whole word."
+  ],
+  "explanation": "Comparing every pair of words is O(n²). The trie needs only as many steps as there are letters.",
+  "level": "mastery"
+}

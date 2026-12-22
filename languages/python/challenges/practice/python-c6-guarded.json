@@ -1,0 +1,94 @@
+{
+  "id": "python-c6-guarded",
+  "track": "python-pt2",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "property",
+    "setter",
+    "validation"
+  ],
+  "title": "Guarded Price",
+  "whyMatters": "A property lets you add a check later without changing any code that uses the class.",
+  "prompt": "Write a class `Item(name, price)`:\n\n- `price` is a property. Setting it to something below 0 raises `ValueError` and keeps the old price. This check also works in `Item(\"x\", -1)`\n- `with_tax` is a read-only property: the price plus 5 percent, rounded to 2 decimals. It always uses the current price\n\n`play(start, prices)` is ready. It sets each price and notes `with_tax`, or the name of the error. At the end it tries to set `with_tax`.\n\nExample: `play(100, [200, -5])` → `[105.0, 210.0, \"ValueError\", 210.0, \"AttributeError\"]`.",
+  "functionSignature": "def play(start: int, prices: list) -> list:",
+  "starterCode": "class Item:\n    # your code here\n    pass\n\n# This part is ready: it uses your class.\ndef play(start: int, prices: list) -> list:\n    try:\n        item = Item(\"tea\", start)\n    except ValueError:\n        return [\"ValueError at the start\"]\n    out = [item.with_tax]\n    for price in prices:\n        try:\n            item.price = price\n        except ValueError:\n            out.append(\"ValueError\")\n        out.append(item.with_tax)\n    try:\n        item.with_tax = 1\n        out.append(\"changed\")\n    except AttributeError:\n        out.append(\"AttributeError\")\n    return out",
+  "testCases": [
+    {
+      "input": [
+        100,
+        [
+          200,
+          -5
+        ]
+      ],
+      "expected": [
+        105.0,
+        210.0,
+        "ValueError",
+        210.0,
+        "AttributeError"
+      ],
+      "description": "one good, one bad"
+    },
+    {
+      "input": [
+        -1,
+        []
+      ],
+      "expected": [
+        "ValueError at the start"
+      ],
+      "description": "bad from the start"
+    },
+    {
+      "input": [
+        0,
+        [
+          0
+        ]
+      ],
+      "expected": [
+        0.0,
+        0.0,
+        "AttributeError"
+      ],
+      "description": "zero is allowed"
+    },
+    {
+      "input": [
+        10,
+        [
+          -1,
+          20
+        ]
+      ],
+      "expected": [
+        10.5,
+        "ValueError",
+        10.5,
+        21.0,
+        "AttributeError"
+      ],
+      "description": "works again after an error"
+    },
+    {
+      "input": [
+        9.99,
+        []
+      ],
+      "expected": [
+        10.49,
+        "AttributeError"
+      ],
+      "description": "rounding"
+    }
+  ],
+  "solutionCode": "class Item:\n    def __init__(self, name, price):\n        self.name = name\n        self.price = price\n\n    @property\n    def price(self):\n        return self._price\n\n    @price.setter\n    def price(self, value):\n        if value < 0:\n            raise ValueError(\"price below 0\")\n        self._price = value\n\n    @property\n    def with_tax(self):\n        return round(self.price * 1.05, 2)\n\ndef play(start: int, prices: list) -> list:\n    try:\n        item = Item(\"tea\", start)\n    except ValueError:\n        return [\"ValueError at the start\"]\n    out = [item.with_tax]\n    for price in prices:\n        try:\n            item.price = price\n        except ValueError:\n            out.append(\"ValueError\")\n        out.append(item.with_tax)\n    try:\n        item.with_tax = 1\n        out.append(\"changed\")\n    except AttributeError:\n        out.append(\"AttributeError\")\n    return out",
+  "hints": [
+    "`self.price = price` in `__init__` already uses the setter.",
+    "Save the real value in `self._price`.",
+    "A property without a setter is read-only."
+  ],
+  "explanation": "Users write `item.price = 5` as before. The check is in one place, and nobody can forget it."
+}

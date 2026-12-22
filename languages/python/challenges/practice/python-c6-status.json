@@ -1,0 +1,124 @@
+{
+  "id": "python-c6-status",
+  "track": "python-pt2",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "enum",
+    "state machine",
+    "validation"
+  ],
+  "title": "Order Status",
+  "whyMatters": "Shops, games and delivery apps are state machines. An illegal jump is always a bug.",
+  "prompt": "Write an `Enum` called `Status` with the values `\"new\"`, `\"cooking\"`, `\"ready\"`, `\"paid\"` and `\"cancelled\"`. Then write `follow(changes)`.\n\nAn order starts as new. These moves are allowed:\n\n- new → cooking or cancelled\n- cooking → ready or cancelled\n- ready → paid\n\n`changes` is a list of texts. For each one add to the result:\n\n- the new value, if the move is allowed\n- `\"no: cooking -> paid\"` (old and wanted value), if the move is not allowed. The order stays as it was\n- `\"unknown: coking\"`, if the text is not a status\n\nExample: `follow([\"cooking\", \"paid\", \"coking\"])` → `[\"cooking\", \"no: cooking -> paid\", \"unknown: coking\"]`.",
+  "functionSignature": "def follow(changes: list) -> list:",
+  "starterCode": "from enum import Enum\n\ndef follow(changes: list) -> list:\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          "cooking",
+          "paid",
+          "coking"
+        ]
+      ],
+      "expected": [
+        "cooking",
+        "no: cooking -> paid",
+        "unknown: coking"
+      ],
+      "description": "one move, two problems"
+    },
+    {
+      "input": [
+        [
+          "cooking",
+          "ready",
+          "paid",
+          "cancelled"
+        ]
+      ],
+      "expected": [
+        "cooking",
+        "ready",
+        "paid",
+        "no: paid -> cancelled"
+      ],
+      "description": "paid is the end"
+    },
+    {
+      "input": [
+        [
+          "cancelled",
+          "cooking"
+        ]
+      ],
+      "expected": [
+        "cancelled",
+        "no: cancelled -> cooking"
+      ],
+      "description": "cancelled is the end"
+    },
+    {
+      "input": [
+        [
+          "new",
+          "ready"
+        ]
+      ],
+      "expected": [
+        "no: new -> new",
+        "no: new -> ready"
+      ],
+      "description": "cannot stay or jump"
+    },
+    {
+      "input": [
+        [
+          "cooking",
+          "cancelled",
+          "new"
+        ]
+      ],
+      "expected": [
+        "cooking",
+        "cancelled",
+        "no: cancelled -> new"
+      ],
+      "description": "cancel while cooking"
+    },
+    {
+      "input": [
+        []
+      ],
+      "expected": [],
+      "description": "no changes"
+    },
+    {
+      "input": [
+        [
+          "cooking",
+          "ready",
+          "cancelled",
+          "cooking",
+          "paid"
+        ]
+      ],
+      "expected": [
+        "cooking",
+        "ready",
+        "no: ready -> cancelled",
+        "no: ready -> cooking",
+        "paid"
+      ],
+      "description": "ready can only be paid"
+    }
+  ],
+  "solutionCode": "from enum import Enum\n\nclass Status(Enum):\n    NEW = \"new\"\n    COOKING = \"cooking\"\n    READY = \"ready\"\n    PAID = \"paid\"\n    CANCELLED = \"cancelled\"\n\nALLOWED = {\n    Status.NEW: {Status.COOKING, Status.CANCELLED},\n    Status.COOKING: {Status.READY, Status.CANCELLED},\n    Status.READY: {Status.PAID},\n}\n\ndef follow(changes: list) -> list:\n    now = Status.NEW\n    out = []\n    for text in changes:\n        try:\n            wanted = Status(text)\n        except ValueError:\n            out.append(f\"unknown: {text}\")\n            continue\n        if wanted in ALLOWED.get(now, set()):\n            now = wanted\n            out.append(now.value)\n        else:\n            out.append(f\"no: {now.value} -> {wanted.value}\")\n    return out",
+  "hints": [
+    "`Status(\"cooking\")` finds the member by its value and raises `ValueError` for an unknown one.",
+    "Save the allowed moves in a dict from a status to a set.",
+    "`ALLOWED.get(now, set())` handles the end states."
+  ],
+  "explanation": "The rules are data, not a tower of `if`s. To allow a new move you change one line of the dict."
+}

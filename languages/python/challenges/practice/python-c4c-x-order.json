@@ -1,0 +1,130 @@
+{
+  "id": "python-c4c-x-order",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "hard",
+  "concepts": [
+    "topological sort",
+    "graphs"
+  ],
+  "title": "Study Order",
+  "whyMatters": "Package managers, build tools and course plans all need this order.",
+  "prompt": "`needs` maps a course to the list of courses that must come before it. Every course is a key. Write `study_order(needs)`.\n\nReturn all courses in a possible order. When several are ready, always take the first in alphabetical order. If there is a circle, return `[]`.\n\nExample: `study_order({\"Django\": [\"Python\"], \"Python\": [], \"CSS\": []})` → `[\"CSS\", \"Python\", \"Django\"]`.",
+  "functionSignature": "def study_order(needs: dict) -> list:",
+  "starterCode": "def study_order(needs: dict) -> list:\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        {
+          "Django": [
+            "Python"
+          ],
+          "Python": [],
+          "CSS": []
+        }
+      ],
+      "expected": [
+        "CSS",
+        "Python",
+        "Django"
+      ],
+      "description": "two are ready"
+    },
+    {
+      "input": [
+        {}
+      ],
+      "expected": [],
+      "description": "no courses"
+    },
+    {
+      "input": [
+        {
+          "A": [
+            "B"
+          ],
+          "B": [
+            "A"
+          ]
+        }
+      ],
+      "expected": [],
+      "description": "a circle"
+    },
+    {
+      "input": [
+        {
+          "A": [
+            "A"
+          ]
+        }
+      ],
+      "expected": [],
+      "description": "needs itself"
+    },
+    {
+      "input": [
+        {
+          "D": [
+            "B",
+            "C"
+          ],
+          "C": [
+            "A"
+          ],
+          "B": [
+            "A"
+          ],
+          "A": []
+        }
+      ],
+      "expected": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "description": "a diamond"
+    },
+    {
+      "input": [
+        {
+          "Z": [],
+          "B": [
+            "Z"
+          ],
+          "C": []
+        }
+      ],
+      "expected": [
+        "C",
+        "Z",
+        "B"
+      ],
+      "description": "a new one becomes ready and goes first"
+    },
+    {
+      "input": [
+        {
+          "X": [],
+          "A": [
+            "B"
+          ],
+          "B": [
+            "A"
+          ]
+        }
+      ],
+      "expected": [],
+      "description": "part of it is a circle"
+    }
+  ],
+  "solutionCode": "import heapq\n\ndef study_order(needs: dict) -> list:\n    waiting = {name: len(before) for name, before in needs.items()}\n    followers = {name: [] for name in needs}\n    for name, before in needs.items():\n        for first in before:\n            followers[first].append(name)\n    ready = [name for name, n in waiting.items() if n == 0]\n    heapq.heapify(ready)\n    order = []\n    while ready:\n        done = heapq.heappop(ready)\n        order.append(done)\n        for name in followers[done]:\n            waiting[name] -= 1\n            if waiting[name] == 0:\n                heapq.heappush(ready, name)\n    return order if len(order) == len(needs) else []",
+  "hints": [
+    "Count for each course how many are still missing.",
+    "A heap always gives the first ready course in alphabetical order.",
+    "If some courses never become ready, there is a circle."
+  ],
+  "explanation": "Each course and each link is handled once. Shorter output than input is the sign of a circle.",
+  "level": "mastery"
+}

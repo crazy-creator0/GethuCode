@@ -1,0 +1,115 @@
+{
+  "id": "python-c6-playlist",
+  "track": "python-pt2",
+  "type": "code",
+  "difficulty": "medium-hard",
+  "concepts": [
+    "dunder methods",
+    "containers",
+    "classes"
+  ],
+  "title": "Playlist",
+  "whyMatters": "When your class supports len, in, [] and for, everybody already knows how to use it.",
+  "prompt": "Write a class `Playlist(songs)` that behaves like a built-in type. It keeps its **own copy** of the list.\n\n- `len(p)`: number of songs\n- `p[i]`: the song at that position, negative numbers too. A slice such as `p[1:3]` gives a new `Playlist`\n- `song in p`: ignores upper and lower case\n- `p + q`: a new `Playlist` with the songs of both\n- `repr(p)`: like `Playlist(['A', 'B'])`\n\n`check(songs, more, word)` is ready and tries everything.\n\nExample: the `len` of `Playlist([\"A\", \"B\"])` is 2.",
+  "functionSignature": "def check(songs: list, more: list, word: str) -> list:",
+  "starterCode": "class Playlist:\n    # your code here\n    pass\n\n# This part is ready: it uses your class like a built-in type.\ndef check(songs: list, more: list, word: str) -> list:\n    p, q = Playlist(songs), Playlist(more)\n    both = p + q\n    songs.append(\"changed outside\")\n    return [len(p), len(both), word in p, repr(both), repr(both[1:3]), both[-1] if len(both) else None, [s for s in p]]",
+  "testCases": [
+    {
+      "input": [
+        [
+          "Rosa",
+          "Vaathi"
+        ],
+        [
+          "Why"
+        ],
+        "ROSA"
+      ],
+      "expected": [
+        2,
+        3,
+        true,
+        "Playlist(['Rosa', 'Vaathi', 'Why'])",
+        "Playlist(['Vaathi', 'Why'])",
+        "Why",
+        [
+          "Rosa",
+          "Vaathi"
+        ]
+      ],
+      "description": "three songs"
+    },
+    {
+      "input": [
+        [],
+        [],
+        "x"
+      ],
+      "expected": [
+        0,
+        0,
+        false,
+        "Playlist([])",
+        "Playlist([])",
+        null,
+        []
+      ],
+      "description": "empty"
+    },
+    {
+      "input": [
+        [
+          "A"
+        ],
+        [
+          "B",
+          "C",
+          "D"
+        ],
+        "b"
+      ],
+      "expected": [
+        1,
+        4,
+        false,
+        "Playlist(['A', 'B', 'C', 'D'])",
+        "Playlist(['B', 'C'])",
+        "D",
+        [
+          "A"
+        ]
+      ],
+      "description": "the word is only in the second"
+    },
+    {
+      "input": [
+        [
+          "A",
+          "It's"
+        ],
+        [],
+        "IT'S"
+      ],
+      "expected": [
+        2,
+        2,
+        true,
+        "Playlist(['A', \"It's\"])",
+        "Playlist([\"It's\"])",
+        "It's",
+        [
+          "A",
+          "It's"
+        ]
+      ],
+      "description": "a quote in a name"
+    }
+  ],
+  "solutionCode": "class Playlist:\n    def __init__(self, songs):\n        self.songs = list(songs)\n\n    def __len__(self):\n        return len(self.songs)\n\n    def __getitem__(self, i):\n        if isinstance(i, slice):\n            return Playlist(self.songs[i])\n        return self.songs[i]\n\n    def __contains__(self, song):\n        return song.lower() in [s.lower() for s in self.songs]\n\n    def __add__(self, other):\n        return Playlist(self.songs + other.songs)\n\n    def __repr__(self):\n        return f\"Playlist({self.songs!r})\"\n\ndef check(songs: list, more: list, word: str) -> list:\n    p, q = Playlist(songs), Playlist(more)\n    both = p + q\n    songs.append(\"changed outside\")\n    return [len(p), len(both), word in p, repr(both), repr(both[1:3]), both[-1] if len(both) else None, [s for s in p]]",
+  "hints": [
+    "`list(songs)` makes a copy. `self.songs = songs` does not.",
+    "In `__getitem__`, check `isinstance(i, slice)`.",
+    "`{self.songs!r}` inside an f-string writes the list the way Python does."
+  ],
+  "explanation": "Python can loop over any object with `__getitem__` that raises `IndexError` at the end, so `for` works without `__iter__`."
+}

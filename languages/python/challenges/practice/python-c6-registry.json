@@ -1,0 +1,119 @@
+{
+  "id": "python-c6-registry",
+  "track": "python-pt2",
+  "type": "code",
+  "difficulty": "medium-hard",
+  "concepts": [
+    "registry pattern",
+    "decorators",
+    "strategy"
+  ],
+  "title": "Discount Registry",
+  "whyMatters": "Flask routes, pytest fixtures and Django admin use exactly this pattern.",
+  "prompt": "Write a class `Registry`.\n\n- `registry.add(name)` is a **decorator** that saves a function under that name and returns the function unchanged. The same name twice → `ValueError`\n- `registry.best(total)` calls every saved function with `total` and returns `[name, result]` of the **lowest** result. Equal results → the one added first. Nothing saved → `[\"none\", total]`\n\n`shop(names, total)` is ready. It registers some discount rules.\n\nExample: `shop([\"festival\", \"flat\"], 500)` → `[\"festival\", 400.0]`.",
+  "functionSignature": "def shop(names: list, total: int) -> list:",
+  "starterCode": "class Registry:\n    # your code here\n    pass\n\n# This part is ready: it registers rules with your class.\ndef shop(names: list, total: int) -> list:\n    rules = {\"festival\": lambda t: t * 0.8, \"flat\": lambda t: t - 50, \"half\": lambda t: t / 2, \"nothing\": lambda t: t}\n    registry = Registry()\n    other = Registry()\n    other.add(\"free\")(lambda t: 0)\n    for name in names:\n        try:\n            if registry.add(name)(rules[name]) is not rules[name]:\n                return [\"add must return the function\", 0]\n        except ValueError:\n            return [\"ValueError\", total]\n    return registry.best(total)",
+  "testCases": [
+    {
+      "input": [
+        [
+          "festival",
+          "flat"
+        ],
+        500
+      ],
+      "expected": [
+        "festival",
+        400.0
+      ],
+      "description": "the lowest wins"
+    },
+    {
+      "input": [
+        [
+          "festival",
+          "flat"
+        ],
+        100
+      ],
+      "expected": [
+        "flat",
+        50
+      ],
+      "description": "now the flat one"
+    },
+    {
+      "input": [
+        [],
+        80
+      ],
+      "expected": [
+        "none",
+        80
+      ],
+      "description": "no rules"
+    },
+    {
+      "input": [
+        [
+          "flat",
+          "half"
+        ],
+        100
+      ],
+      "expected": [
+        "flat",
+        50
+      ],
+      "description": "equal: the first one"
+    },
+    {
+      "input": [
+        [
+          "half",
+          "flat"
+        ],
+        100
+      ],
+      "expected": [
+        "half",
+        50.0
+      ],
+      "description": "equal, other order"
+    },
+    {
+      "input": [
+        [
+          "flat",
+          "flat"
+        ],
+        100
+      ],
+      "expected": [
+        "ValueError",
+        100
+      ],
+      "description": "the same name twice"
+    },
+    {
+      "input": [
+        [
+          "nothing"
+        ],
+        0
+      ],
+      "expected": [
+        "nothing",
+        0
+      ],
+      "description": "total 0"
+    }
+  ],
+  "solutionCode": "class Registry:\n    def __init__(self):\n        self.rules = {}\n\n    def add(self, name):\n        def save(func):\n            if name in self.rules:\n                raise ValueError(f\"{name} is already there\")\n            self.rules[name] = func\n            return func\n        return save\n\n    def best(self, total):\n        if not self.rules:\n            return [\"none\", total]\n        results = [[name, rule(total)] for name, rule in self.rules.items()]\n        return min(results, key=lambda pair: pair[1])\n\ndef shop(names: list, total: int) -> list:\n    rules = {\"festival\": lambda t: t * 0.8, \"flat\": lambda t: t - 50, \"half\": lambda t: t / 2, \"nothing\": lambda t: t}\n    registry = Registry()\n    other = Registry()\n    other.add(\"free\")(lambda t: 0)\n    for name in names:\n        try:\n            if registry.add(name)(rules[name]) is not rules[name]:\n                return [\"add must return the function\", 0]\n        except ValueError:\n            return [\"ValueError\", total]\n    return registry.best(total)",
+  "hints": [
+    "`add(name)` returns an inner function, and that one receives `func`.",
+    "Save the rules in `self.rules`, created in `__init__`. Otherwise all registries share them.",
+    "`min` returns the first one when results are equal."
+  ],
+  "explanation": "New discounts are added next to their own code. Nobody has to edit `best` again: that is the open / closed idea."
+}

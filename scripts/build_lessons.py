@@ -1,4 +1,4 @@
-"""Operator (Chapter 1), nested decision (Chapter 2) and Django (Chapters 21-24) exercises.
+"""Exercises for the labs added in December 2026: Foundations, Core and Django (Chapters 21-24).
 
 Run with: node scripts/run_in_pyodide.mjs scripts/build_lessons.py
 Every starter is blank apart from ready-made driver code, so no test passes before the learner writes something.
@@ -7,13 +7,13 @@ import sys
 from exercise_builder import main
 
 BLANK = '\n    # your code here\n    pass'
-OPS, WEB = [], []
+OPS, DSA, CORE, WEB = [], [], [], []  # DSA is optional practice
 
 
 def add(where, ident, title, level, skills, why, prompt, signature, solution, tests, hints, expl, starter=None):
     sig = 'def ' + signature + ':'
     where.append(dict(id=ident, title=title, difficulty=level, concepts=skills.split(', '), why=why,
-                      prompt=prompt.strip(), sig=sig, starter=(starter.strip() if starter else sig + BLANK),
+                      prompt=prompt.strip(), sig=sig, optional=where is DSA, starter=(starter.strip() if starter else sig + BLANK),
                       sol=solution.strip(), tests=tests, hints=hints, expl=expl))
 
 
@@ -311,6 +311,1008 @@ def tomorrow(day: int, month: int, year: int) -> str:
     ['Two separate questions: how many days does this month have? Then: what is the next date?',
      'The leap year question is needed only inside `if month == 2:`.', 'Three cases: a normal day, the last day of a month, the last day of the year.'],
     'Splitting the job in two keeps each `if` small. One giant nested block would need the same date step written in every branch.')
+
+# ── Chapter 1: numbers and text up close ─────────────────────────────────────
+add(OPS, 'python-c1-gst', 'Exact GST', 'medium', 'decimal, rounding, money',
+    'Tax must be right to the paisa. Floats fail this, and accountants notice.',
+    """
+Write `with_gst(price, percent)`. Both are texts, like `"99.95"` and `"5"`. Return the price with the tax added, as text with exactly two decimals.
+
+Work with `Decimal`. A half paisa goes **up** (`ROUND_HALF_UP`).
+
+Example: `with_gst("0.50", "5")` → `"0.53"`, because the exact answer is 0.525.
+""", 'with_gst(price: str, percent: str) -> str', """
+from decimal import Decimal, ROUND_HALF_UP
+
+def with_gst(price: str, percent: str) -> str:
+    total = Decimal(price) * (100 + Decimal(percent)) / 100
+    return str(total.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
+""", [(['0.50', '5'], 'exactly half a paisa'), (['100', '18'], 'a whole number'), (['0.10', '5'], 'half a paisa, small price'),
+      (['99.95', '12'], 'rounds normally'), (['20.00', '0'], 'no tax keeps two decimals'), (['1234567.89', '28'], 'a large bill'), (['0.90', '2.5'], 'tax with a decimal')],
+    ['`Decimal("0.50")` from text is exact. Do not use `float` anywhere.', 'Price times (100 + percent), divided by 100.',
+     '`total.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)` gives two decimals.'],
+    '`round()` and f-strings send a half to the even neighbour, so 0.525 becomes 0.52. Tax rules usually say that a half goes up, and `quantize` lets you choose.',
+    starter='from decimal import Decimal, ROUND_HALF_UP\n\ndef with_gst(price: str, percent: str) -> str:' + BLANK)
+
+add(OPS, 'python-c1-colour', 'Hex Colour', 'easy-medium', 'number bases, slicing, f-strings',
+    'Every web colour is three numbers written in base 16.',
+    """
+Write `rgb(colour)` for a web colour like `"#ff8800"`. Return the red, green and blue parts as text: `"255,136,0"`.
+
+Each part is two hex digits. Upper and lower case both work, and the `#` may be missing.
+
+Example: `rgb("#ff8800")` → `"255,136,0"`.
+""", 'rgb(colour: str) -> str', """
+def rgb(colour: str) -> str:
+    colour = colour.removeprefix("#")
+    red = int(colour[0:2], 16)
+    green = int(colour[2:4], 16)
+    blue = int(colour[4:6], 16)
+    return f"{red},{green},{blue}"
+""", [(['#ff8800'], 'orange'), (['#000000'], 'black'), (['FFFFFF'], 'no #, upper case'), (['#0a0B0c'], 'mixed case'), (['102030'], 'no #')],
+    ['`int("ff", 16)` reads base 16.', '`removeprefix("#")` does nothing when there is no `#`.', 'Slices: `[0:2]`, `[2:4]`, `[4:6]`.'],
+    'Two hex digits hold 0 to 255, which is exactly one byte. That is why colours are written this way.')
+
+add(OPS, 'python-c1-billline', 'Bill Line', 'easy-medium', 'f-strings, format spec, alignment',
+    'Reports, logs and receipts are read by people. Lined-up columns make mistakes visible.',
+    """
+Write `line(name, qty, price)` that returns one line of a bill, always 30 characters long for normal names:
+
+- the name on the left in 14 places. If it is longer, use only the first 14 characters
+- the quantity on the right in 4 places
+- `qty * price` on the right in 12 places, with a thousands separator and 2 decimals
+
+Example: `line("Tea", 3, 12.5)` → `"Tea              3       37.50"`.
+""", 'line(name: str, qty: int, price: float) -> str', """
+def line(name: str, qty: int, price: float) -> str:
+    return f"{name[:14]:<14}{qty:>4}{qty * price:>12,.2f}"
+""", [(['Tea', 3, 12.5], 'a normal line'), (['Filter coffee special', 10, 45], 'a long name is cut'), (['Wedding order', 1200, 80], 'thousands separator'),
+      (['', 0, 5], 'empty name, zero'), (['ExactlyFourteen'[:14], 1, 1234567.891], 'a very big price')],
+    ['After the colon: `<14` is left in 14 places, `>4` is right in 4.', 'You can slice inside the braces: `{name[:14]:<14}`.', 'Put the pieces together: `>12,.2f`.'],
+    'The order in a format spec is always: fill, align, width, comma, decimals, type.')
+
+add(OPS, 'python-c1-phone', 'Clean the Phone Number', 'medium', 'translate, string methods, slicing',
+    'People type phone numbers in ten different ways. The database needs one.',
+    """
+Write `clean_phone(text)` that returns an Indian mobile number as 10 digits, or `""` if it is not valid.
+
+1. remove spaces, `-`, `(`, `)` and `.`
+2. then remove `+91` from the start, or one `0` from the start
+3. valid means: exactly 10 digits from `0` to `9`, and the first is 6, 7, 8 or 9
+
+Example: `clean_phone("+91 98765-43210")` → `"9876543210"`.
+""", 'clean_phone(text: str) -> str', """
+def clean_phone(text: str) -> str:
+    text = text.translate(str.maketrans("", "", " -()."))
+    if text.startswith("+91"):
+        text = text[3:]
+    elif text.startswith("0"):
+        text = text[1:]
+    if len(text) == 10 and text.isascii() and text.isdigit() and text[0] in "6789":
+        return text
+    return ""
+""", [(['+91 98765-43210'], 'country code'), (['098765 43210'], 'starts with 0'), (['(98765) 43.210'], 'brackets and a dot'), (['12345'], 'too short'),
+      (['5876543210'], 'wrong first digit'), (['98765432101'], 'too long'), (['98765x3210'], 'a letter inside'), ([''], 'empty'), (['6000000000'], 'the lowest valid start'),
+      (['+91 0 98765 43210'], 'only one of the two is removed'), (['9876543²10'], 'a small ² is not a digit from 0 to 9')],
+    ['`str.maketrans("", "", " -().")` makes a table that deletes those characters.', 'Use `if` / `elif` for the start, so only one of them is removed.',
+     'Check the length before you look at `text[0]`.'],
+    'First bring the text into one shape, then check it. Checking the raw text would need a rule for every way of typing.')
+
+# ── Chapters 3 and 4: match on shapes, yield from ────────────────────────────
+add(OPS, 'python-c3-command', 'Command Reader', 'medium', 'match, structural patterns, validation',
+    'Chat bots, game consoles and API events all arrive as shapes you must recognise.',
+    """
+Write `read(event)` for Kavi's order robot. `event` can be a list or a dict. Return a text:
+
+- `["add", item]` → `"add 1 tea"`
+- `["add", item, qty]` where `qty` is an `int` above 0 → `"add 3 tea"`
+- `["remove", item]` or `["delete", item]` → `"remove tea"`
+- `["pay", …]` with one or more amounts → `"pay "` and their sum
+- a dict with `"type": "refund"` and an `"amount"`, other keys are allowed → `"refund 20"`
+- everything else → `"?"`
+
+Try `match`. Example: `read(["add", "tea", 3])` → `"add 3 tea"`.
+""", 'read(event: list | dict) -> str', """
+def read(event: list | dict) -> str:
+    match event:
+        case ["add", item]:
+            return f"add 1 {item}"
+        case ["add", item, int(qty)] if qty > 0:
+            return f"add {qty} {item}"
+        case ["remove" | "delete", item]:
+            return f"remove {item}"
+        case ["pay", first, *rest]:
+            return f"pay {first + sum(rest)}"
+        case {"type": "refund", "amount": amount}:
+            return f"refund {amount}"
+        case _:
+            return "?"
+""", [([['add', 'tea', 3]], 'three parts'), ([['add', 'bun']], 'two parts'), ([['add', 'vada', 1]], 'one is above 0'), ([['delete', 'bun']], 'another word for remove'), ([['remove', 'tea']], 'remove'),
+      ([['pay', 10, 20, 5]], 'several amounts'), ([['pay', 7]], 'one amount'), ([['pay']], 'nothing to pay'), ([{'type': 'refund', 'amount': 20, 'by': 'Ravi'}], 'a dict with an extra key'),
+      ([{'type': 'refund'}], 'no amount'), ([['add', 'tea', 0]], 'zero is not above 0'), ([['add', 'tea', 'two']], 'quantity is text'), ([[]], 'empty list'), ([['dance']], 'unknown'),
+      ([['remove', 'tea', 2]], 'too many parts')],
+    ['`case ["add", item]:` checks the word and saves the item in one step.', '`"remove" | "delete"` means one or the other.', '`["pay", first, *rest]` needs at least one amount.'],
+    'With `if` you would check the type, the length and each position by hand. A pattern does all of it in one line, and it reads like the data.')
+
+add(OPS, 'python-c4-chain', 'Chained Countdown', 'medium', 'generators, yield from, recursion',
+    'Reading nested folders, comments and menus is the same job: walk, and hand over to the smaller walk.',
+    """
+A menu is a nested list. A text is a dish. A list is a group: its first element is the name of the group, the rest are dishes or more groups.
+
+Write a **generator** `walk(menu, path="")` that yields one text for each dish: the group names and the dish, joined with `/`.
+
+`paths(menu)` is ready and collects the result.
+
+Example: `paths(["Menu", "Water", ["Hot", "Tea", "Coffee"]])` → `["Menu/Water", "Menu/Hot/Tea", "Menu/Hot/Coffee"]`.
+""", 'paths(menu: list) -> list', """
+def walk(menu, path=""):
+    name, *parts = menu
+    path += name + "/"
+    for part in parts:
+        if isinstance(part, list):
+            yield from walk(part, path)
+        else:
+            yield path + part
+
+def paths(menu: list) -> list:
+    result = walk(menu)
+    if isinstance(result, list):
+        raise TypeError("walk must be a generator: use yield")
+    return list(result)
+""", [([['Menu', 'Water', ['Hot', 'Tea', 'Coffee']]], 'one group inside'), ([['Menu']], 'an empty group'), ([['A', ['B', ['C', 'x']]]], 'three levels'),
+      ([['A', ['B', 'x'], 'y', ['C', 'z']]], 'the order is kept'), ([['A', ['B'], 'x']], 'an empty group inside')],
+    ['`name, *parts = menu` splits the group name from the rest.', 'For a dish: `yield`. For a group: `yield from walk(...)` with the longer path.',
+     'Calling `walk(part, path)` without `yield from` does nothing.'],
+    '`yield from` passes every value of the inner walk to the outside. Without it, the inner generator is created and thrown away.',
+    starter='''def walk(menu, path=""):
+    # your code here
+    pass
+
+# This part is ready: it collects what your generator gives.
+def paths(menu: list) -> list:
+    result = walk(menu)
+    if isinstance(result, list):
+        raise TypeError("walk must be a generator: use yield")
+    return list(result)''')
+
+# ── Chapter 4C: harder algorithms (optional, so they never block a beginner) ──
+add(DSA, 'python-c4c-x-shifts', 'Join the Shifts', 'medium', 'greedy, intervals, sorting',
+    'Calendars, booking systems and maps all merge overlapping ranges.',
+    """
+Kavi's helpers write down their shifts as `[start, end]`. Write `join(shifts)` that joins shifts which overlap or touch, and returns the result sorted by start.
+
+Do not change the list you were given.
+
+Example: `join([[9, 12], [15, 18], [11, 14]])` → `[[9, 14], [15, 18]]`.
+""", 'join(shifts: list) -> list', """
+def join(shifts: list) -> list:
+    result = []
+    for start, end in sorted(shifts):
+        if result and start <= result[-1][1]:
+            result[-1][1] = max(result[-1][1], end)
+        else:
+            result.append([start, end])
+    return result
+""", [([[[9, 12], [15, 18], [11, 14]]], 'two overlap'), ([[]], 'no shifts'), ([[[1, 2], [2, 3]]], 'touching shifts join'), ([[[1, 10], [2, 3]]], 'one inside the other'),
+      ([[[5, 6], [1, 2], [3, 4]]], 'no overlap, not sorted'), ([[[1, 4], [3, 6], [5, 8]]], 'a chain'), ([[[1, 2], [5, 7], [6, 9]]], 'the second group grows')],
+    ['Sort by start first.', 'Compare each shift with the last one in your result.', 'When joining, the new end is the **larger** of the two ends.'],
+    'After sorting, a shift can only overlap with the last joined one. One pass is enough: O(n log n) because of the sort.')
+
+add(DSA, 'python-c4c-x-span', 'Stock Span', 'hard', 'monotonic stack, arrays',
+    'A classic interview question that turns O(n²) into O(n) with one stack.',
+    """
+For each day, how many days in a row, ending with that day, had a price **not higher** than the price of that day? The day itself counts, so the answer is at least 1.
+
+Write `span(prices)` that returns the list of answers. Aim for O(n): going back day by day from every day is O(n²), too slow for years of prices.
+
+Example: `span([100, 80, 60, 70, 60, 75, 85])` → `[1, 1, 1, 2, 1, 4, 6]`.
+""", 'span(prices: list) -> list', """
+def span(prices: list) -> list:
+    result = []
+    higher = []
+    for day, price in enumerate(prices):
+        while higher and prices[higher[-1]] <= price:
+            higher.pop()
+        result.append(day - higher[-1] if higher else day + 1)
+        higher.append(day)
+    return result
+""", [([[100, 80, 60, 70, 60, 75, 85]], 'the example'), ([[]], 'no days'), ([[5, 5, 5]], 'equal prices count'), ([[3, 2, 1]], 'falling'), ([[1, 2, 3]], 'rising')],
+    ['Keep a stack of days whose price is higher than everything after them.', 'Pop every day whose price is not higher than today.', 'The day left on top is the last higher day. The answer is the distance to it.'],
+    'Each day is pushed once and popped at most once, so the total work is O(n).')
+
+add(DSA, 'python-c4c-x-route', 'Cheapest Route', 'hard', 'dijkstra, heap, graphs',
+    'Every maps app answers this question millions of times a day.',
+    """
+`roads` maps a place to a dict of neighbours and prices. Roads go one way. Write `cheapest(roads, start, goal)` that returns `[total, path]` for the cheapest way, or `[-1, []]` if there is none.
+
+Prices are 0 or more. If two ways cost the same, return the path that comes first in alphabetical order. A place may appear only as a neighbour.
+
+Example: `cheapest({"A": {"B": 5, "C": 1}, "C": {"B": 2}}, "A", "B")` → `[3, ["A", "C", "B"]]`.
+""", 'cheapest(roads: dict, start: str, goal: str) -> list', """
+import heapq
+
+def cheapest(roads: dict, start: str, goal: str) -> list:
+    heap = [(0, [start])]
+    done = set()
+    while heap:
+        total, path = heapq.heappop(heap)
+        place = path[-1]
+        if place == goal:
+            return [total, path]
+        if place in done:
+            continue
+        done.add(place)
+        for neighbour, price in roads.get(place, {}).items():
+            if neighbour not in done:
+                heapq.heappush(heap, (total + price, path + [neighbour]))
+    return [-1, []]
+""", [([{'A': {'B': 5, 'C': 1}, 'C': {'B': 2}}, 'A', 'B'], 'the longer way is cheaper'), ([{'A': {'B': 1}}, 'B', 'A'], 'one way only'), ([{'A': {}}, 'A', 'A'], 'already there'),
+      ([{'A': {'C': 1, 'B': 1}, 'B': {'D': 1}, 'C': {'D': 1}}, 'A', 'D'], 'same price, alphabetical path'), ([{'A': {'B': 1}, 'B': {'A': 1, 'C': 4}}, 'A', 'C'], 'a circle'),
+      ([{'A': {'B': 2, 'C': 5}, 'B': {'C': 2, 'D': 9}, 'C': {'D': 1}}, 'A', 'D'], 'three steps are best')],
+    ['Put `(total, path)` in a heap. The cheapest comes out first.', 'Skip a place that is already finished.', 'Lists compare alphabetically, so the heap also solves the tie.'],
+    'The first time the goal comes out of the heap, no cheaper way can exist, because all prices are 0 or more.')
+
+add(DSA, 'python-c4c-x-order', 'Study Order', 'hard', 'topological sort, graphs',
+    'Package managers, build tools and course plans all need this order.',
+    """
+`needs` maps a course to the list of courses that must come before it. Every course is a key. Write `study_order(needs)`.
+
+Return all courses in a possible order. When several are ready, always take the first in alphabetical order. If there is a circle, return `[]`.
+
+Example: `study_order({"Django": ["Python"], "Python": [], "CSS": []})` → `["CSS", "Python", "Django"]`.
+""", 'study_order(needs: dict) -> list', """
+import heapq
+
+def study_order(needs: dict) -> list:
+    waiting = {name: len(before) for name, before in needs.items()}
+    followers = {name: [] for name in needs}
+    for name, before in needs.items():
+        for first in before:
+            followers[first].append(name)
+    ready = [name for name, n in waiting.items() if n == 0]
+    heapq.heapify(ready)
+    order = []
+    while ready:
+        done = heapq.heappop(ready)
+        order.append(done)
+        for name in followers[done]:
+            waiting[name] -= 1
+            if waiting[name] == 0:
+                heapq.heappush(ready, name)
+    return order if len(order) == len(needs) else []
+""", [([{'Django': ['Python'], 'Python': [], 'CSS': []}], 'two are ready'), ([{}], 'no courses'), ([{'A': ['B'], 'B': ['A']}], 'a circle'), ([{'A': ['A']}], 'needs itself'),
+      ([{'D': ['B', 'C'], 'C': ['A'], 'B': ['A'], 'A': []}], 'a diamond'), ([{'Z': [], 'B': ['Z'], 'C': []}], 'a new one becomes ready and goes first'),
+      ([{'X': [], 'A': ['B'], 'B': ['A']}], 'part of it is a circle')],
+    ['Count for each course how many are still missing.', 'A heap always gives the first ready course in alphabetical order.', 'If some courses never become ready, there is a circle.'],
+    'Each course and each link is handled once. Shorter output than input is the sign of a circle.')
+
+add(DSA, 'python-c4c-x-friends', 'Friend Groups', 'hard', 'union-find, graphs',
+    'Social networks, image editing and network checks ask: who belongs together?',
+    """
+`people` is a list of names and `pairs` a list of `[a, b]` friends. Friends of friends are in the same group. Write `groups(people, pairs)` that returns the group sizes, largest first.
+
+Example: `groups(["a", "b", "c", "d"], [["a", "b"], ["b", "c"]])` → `[3, 1]`.
+""", 'groups(people: list, pairs: list) -> list', """
+def groups(people: list, pairs: list) -> list:
+    leader = {name: name for name in people}
+
+    def find(x):
+        while leader[x] != x:
+            leader[x] = leader[leader[x]]
+            x = leader[x]
+        return x
+
+    for a, b in pairs:
+        leader[find(a)] = find(b)
+    sizes = {}
+    for name in people:
+        top = find(name)
+        sizes[top] = sizes.get(top, 0) + 1
+    return sorted(sizes.values(), reverse=True)
+""", [([['a', 'b', 'c', 'd'], [['a', 'b'], ['b', 'c']]], 'three and one'), ([[], []], 'nobody'), ([['a', 'b'], []], 'no friends'), ([['a', 'b'], [['a', 'b'], ['b', 'a']]], 'the same pair twice'),
+      ([['a', 'b', 'c', 'd'], [['a', 'b'], ['c', 'd'], ['a', 'd']]], 'two groups become one'), ([['a', 'b', 'c', 'd', 'e'], [['e', 'd'], ['a', 'c']]], 'two pairs')],
+    ['Everybody starts as their own leader.', 'Join the **leaders**, not the people: `leader[find(a)] = find(b)`.', 'At the end, count how many people have the same leader.'],
+    'BFS from each person also works. Union-Find is better when new pairs arrive all the time.')
+
+add(DSA, 'python-c4c-x-prefix', 'Shortest Prefix', 'hard', 'trie, strings, dictionaries',
+    'Phones and terminals use this to complete what you type with as few keys as possible.',
+    """
+How many letters must you type until only one word is left? Write `shortest(words)` that returns, for each word, the shortest start that no other word has. The words are all different. If a word is the start of another word, its answer is the whole word.
+
+Example: `shortest(["tea", "team", "bun"])` → `["tea", "team", "b"]`.
+""", 'shortest(words: list) -> list', """
+def shortest(words: list) -> list:
+    root = {}
+    for word in words:
+        node = root
+        for letter in word:
+            node = node.setdefault(letter, {"count": 0})
+            node["count"] += 1
+    result = []
+    for word in words:
+        node = root
+        prefix = word
+        for i, letter in enumerate(word, 1):
+            node = node[letter]
+            if node["count"] == 1:
+                prefix = word[:i]
+                break
+        result.append(prefix)
+    return result
+""", [([['tea', 'team', 'bun']], 'one word inside another'), ([[]], 'no words'), ([['tea']], 'one word'), ([['abc', 'abd', 'b']], 'different at the end'), ([['car', 'cat', 'dog', 'do']], 'mixed')],
+    ['Build a trie and count in each node how many words pass through it.', 'Walk down each word until the count is 1.', 'If the count never becomes 1, the answer is the whole word.'],
+    'Comparing every pair of words is O(n²). The trie needs only as many steps as there are letters.')
+
+add(DSA, 'python-c4c-x-bag', 'Fill the Bag', 'hard', 'dynamic programming, knapsack',
+    'Budgets, cargo and advertising plans are knapsack problems.',
+    """
+Write `best_value(items, limit)`. Each item is `[weight, value]` and can be taken once. Return the highest total value with a total weight of at most `limit`. Weights are whole numbers of at least 1.
+
+One test has 60 items, so trying every combination is too slow.
+
+Example: `best_value([[2, 30], [3, 50], [4, 60]], 5)` → 80.
+""", 'best_value(items: list, limit: int) -> int', """
+def best_value(items: list, limit: int) -> int:
+    best = [0] * (limit + 1)
+    for weight, value in items:
+        for space in range(limit, weight - 1, -1):
+            best[space] = max(best[space], best[space - weight] + value)
+    return best[limit]
+""", [([[[2, 30], [3, 50], [4, 60]], 5], 'two items fit'), ([[], 10], 'no items'), ([[[5, 10]], 4], 'too heavy'), ([[[1, 10]], 5], 'an item cannot be used twice'),
+      ([[[6, 100], [5, 70], [5, 70]], 10], 'the best single item is a trap'), ([[[3, 5]], 0], 'no space'), ([[[i % 7 + 1, i * 13 % 50 + 1] for i in range(60)], 100], '60 items')],
+    ['`best[space]` is the best value with that much space.', 'For each item: leave it, or take it and add `best[space - weight]`.', 'Go from the largest space down, so that an item is used once.'],
+    'The work is items × limit, not 2 to the power of items. Taking the best value per kilo first (greedy) fails when items cannot be cut.')
+
+add(DSA, 'python-c4c-x-common', 'Common Letters', 'hard', 'dynamic programming, strings',
+    'Git uses this idea to show which lines changed between two versions.',
+    """
+Write `common(a, b)` that returns the **length** of the longest row of letters that appears in both texts in the same order. Other letters may stand between them.
+
+Example: `common("kavi", "kaapi")` → 3, because `k`, `a`, `i` appear in both.
+""", 'common(a: str, b: str) -> int', """
+def common(a: str, b: str) -> int:
+    above = [0] * (len(b) + 1)
+    for x in a:
+        row = [0]
+        for j, y in enumerate(b):
+            row.append(above[j] + 1 if x == y else max(above[j + 1], row[j]))
+        above = row
+    return above[-1]
+""", [(['kavi', 'kaapi'], 'the example'), (['', 'tea'], 'an empty text'), (['abc', 'xyz'], 'nothing in common'), (['abc', 'cba'], 'the order matters'), (['aaaa', 'aa'], 'repeated letters'),
+      (['tea', 'tea'], 'the same text'), (['abcbdab' * 4, 'bdcaba' * 4], 'longer texts')],
+    ['Make a table: rows for the letters of `a`, columns for the letters of `b`.', 'Equal letters: the diagonal cell plus 1. Different: the larger of the cell above and the cell to the left.',
+     'You only need the row above, not the whole table.'],
+    'The table has len(a) × len(b) cells and each one needs a single step.')
+
+# ── Chapter 5: arguments ─────────────────────────────────────────────────────
+add(CORE, 'python-c5-shared', 'The Shared List', 'medium', 'mutable defaults, debugging, functions',
+    'This is the most famous Python bug. It passes a quick test and fails with the second customer.',
+    """
+The starter code has a bug. Fix it.
+
+`add_item(item, order=...)` adds one item and returns the order. When no order is given, it starts a **new** one. When an order is given, the caller's list must **not** change: return a new list.
+
+`day(steps)` is ready. For a text it calls `add_item(text)`. For `[order, item]` it calls `add_item(item, order)`. It returns every result, and then the given orders as they are at the end.
+
+Example: `day(["tea", "bun"])` → `[["tea"], ["bun"]]`.
+""", 'day(steps: list) -> list', """
+def add_item(item, order=None):
+    if order is None:
+        order = []
+    return order + [item]
+
+def day(steps: list) -> list:
+    results, given = [], []
+    for step in steps:
+        if isinstance(step, str):
+            results.append(add_item(step))
+        else:
+            order, item = step
+            results.append(add_item(item, order))
+            given.append(order)
+    return results + given
+""", [([['tea', 'bun']], 'two customers'), ([['tea']], 'one customer'), ([[[['tea'], 'bun']]], 'the given list stays as it was'), ([[[[], 'bun'], 'tea']], 'an empty order is still an order'), ([[]], 'nobody')],
+    ['When is the default list created? How many times?', 'Use `None` as the default and make the list inside the function.', '`order + [item]` makes a new list. `append` changes the old one.'],
+    'The `def` line runs once, so its default list is shared by all calls. `order + [item]` also protects the list of the caller.',
+    starter="""def add_item(item, order=[]):
+    order.append(item)
+    return order
+
+# This part is ready.
+def day(steps: list) -> list:
+    results, given = [], []
+    for step in steps:
+        if isinstance(step, str):
+            results.append(add_item(step))
+        else:
+            order, item = step
+            results.append(add_item(item, order))
+            given.append(order)
+    return results + given""")
+
+add(CORE, 'python-c5-strict', 'Strict Bill', 'medium', 'keyword-only, positional-only, signatures',
+    'A good signature makes wrong calls impossible, so nobody has to guess what True means.',
+    """
+Write a function `bill` with these rules:
+
+- `price`: by **position only**
+- `qty`: by position or by name, 1 when missing
+- `gst` and `parcel`: by **name only**, both `False` when missing
+
+It returns `price * qty`, plus 5 for a parcel, and then 10 percent more with `gst`. Round the result to 2 decimals.
+
+`try_calls(calls)` is ready. Each call is `[args, kwargs]`. A call that breaks a rule gives `"TypeError"`.
+
+Example: `try_calls([[[100, 2], {}], [[100, 2, True], {}]])` → `[200, "TypeError"]`.
+""", 'try_calls(calls: list) -> list', """
+def bill(price, /, qty=1, *, gst=False, parcel=False):
+    total = price * qty
+    if parcel:
+        total += 5
+    if gst:
+        total *= 1.1
+    return round(total, 2)
+
+def try_calls(calls: list) -> list:
+    out = []
+    for args, kwargs in calls:
+        try:
+            out.append(bill(*args, **kwargs))
+        except TypeError:
+            out.append("TypeError")
+    return out
+""", [([[[[100, 2], {}], [[100, 2, True], {}]]], 'gst needs its name'), ([[[[100], {'qty': 3, 'gst': True}]]], 'by name'), ([[[[], {'price': 100}], [[7], {}]]], 'price has no name outside'),
+      ([[[[100], {'gst': True, 'parcel': True}]]], 'the parcel is taxed too'), ([[[[100, 1, True, True], {}], [[], {}], [[50], {'parcel': True}]]], 'mixed calls'), ([[[[33.33], {'gst': True}], [[9.99, 3], {}]]], 'two decimals')],
+    ['`/` ends the position-only part. `*` starts the name-only part.', 'The order in the brackets: `price, /, qty=1, *, gst=False, parcel=False`.', 'Add the parcel first, then the tax.'],
+    'With `*`, a reader sees `gst=True` at every call. With `/`, you may rename `price` later without breaking anybody.',
+    starter='''# Write bill here
+def bill():
+    # your code here
+    pass
+
+# This part is ready: it tries calls with your signature.
+def try_calls(calls: list) -> list:
+    out = []
+    for args, kwargs in calls:
+        try:
+            out.append(bill(*args, **kwargs))
+        except TypeError:
+            out.append("TypeError")
+    return out''')
+
+# ── Chapter 6: classes ───────────────────────────────────────────────────────
+add(CORE, 'python-c6-playlist', 'Playlist', 'medium-hard', 'dunder methods, containers, classes',
+    'When your class supports len, in, [] and for, everybody already knows how to use it.',
+    """
+Write a class `Playlist(songs)` that behaves like a built-in type. It keeps its **own copy** of the list.
+
+- `len(p)`: number of songs
+- `p[i]`: the song at that position, negative numbers too. A slice such as `p[1:3]` gives a new `Playlist`
+- `song in p`: ignores upper and lower case
+- `p + q`: a new `Playlist` with the songs of both
+- `repr(p)`: like `Playlist(['A', 'B'])`
+
+`check(songs, more, word)` is ready and tries everything.
+
+Example: the `len` of `Playlist(["A", "B"])` is 2.
+""", 'check(songs: list, more: list, word: str) -> list', """
+class Playlist:
+    def __init__(self, songs):
+        self.songs = list(songs)
+
+    def __len__(self):
+        return len(self.songs)
+
+    def __getitem__(self, i):
+        if isinstance(i, slice):
+            return Playlist(self.songs[i])
+        return self.songs[i]
+
+    def __contains__(self, song):
+        return song.lower() in [s.lower() for s in self.songs]
+
+    def __add__(self, other):
+        return Playlist(self.songs + other.songs)
+
+    def __repr__(self):
+        return f"Playlist({self.songs!r})"
+
+def check(songs: list, more: list, word: str) -> list:
+    p, q = Playlist(songs), Playlist(more)
+    both = p + q
+    songs.append("changed outside")
+    return [len(p), len(both), word in p, repr(both), repr(both[1:3]), both[-1] if len(both) else None, [s for s in p]]
+""", [([['Rosa', 'Vaathi'], ['Why'], 'ROSA'], 'three songs'), ([[], [], 'x'], 'empty'), ([['A'], ['B', 'C', 'D'], 'b'], 'the word is only in the second'), ([['A', "It's"], [], 'IT\'S'], 'a quote in a name')],
+    ['`list(songs)` makes a copy. `self.songs = songs` does not.', 'In `__getitem__`, check `isinstance(i, slice)`.', '`{self.songs!r}` inside an f-string writes the list the way Python does.'],
+    'Python can loop over any object with `__getitem__` that raises `IndexError` at the end, so `for` works without `__iter__`.',
+    starter='''class Playlist:
+    # your code here
+    pass
+
+# This part is ready: it uses your class like a built-in type.
+def check(songs: list, more: list, word: str) -> list:
+    p, q = Playlist(songs), Playlist(more)
+    both = p + q
+    songs.append("changed outside")
+    return [len(p), len(both), word in p, repr(both), repr(both[1:3]), both[-1] if len(both) else None, [s for s in p]]''')
+
+add(CORE, 'python-c6-money', 'Money Class', 'medium-hard', 'operator overloading, hashing, NotImplemented',
+    'Adding rupees to dollars by mistake has cost companies millions. A class can refuse it.',
+    """
+Write a class `Money(amount, currency)` with a whole-number amount.
+
+- `a + b`: a new `Money`. Different currencies → `ValueError`. Something that is not `Money` → return `NotImplemented`, so Python raises `TypeError`
+- `a == b`: same amount and same currency. Comparing with something else is just `False`
+- equal objects must count as one in a set
+- `a < b`: compares amounts. Different currencies → `ValueError`
+- `str(a)`: `"INR 50"`
+
+`calculate(steps)` is ready. It turns pairs like `[50, "INR"]` into `Money` and tries `"+"`, `"=="`, `"<"` and `"set"`.
+
+Example: `calculate([[[50, "INR"], "+", [20, "INR"]]])` → `["INR 70"]`.
+""", 'calculate(steps: list) -> list', """
+class Money:
+    def __init__(self, amount, currency):
+        self.amount = amount
+        self.currency = currency
+
+    def _same(self, other):
+        if self.currency != other.currency:
+            raise ValueError("different currencies")
+
+    def __add__(self, other):
+        if not isinstance(other, Money):
+            return NotImplemented
+        self._same(other)
+        return Money(self.amount + other.amount, self.currency)
+
+    def __eq__(self, other):
+        if not isinstance(other, Money):
+            return NotImplemented
+        return (self.amount, self.currency) == (other.amount, other.currency)
+
+    def __hash__(self):
+        return hash((self.amount, self.currency))
+
+    def __lt__(self, other):
+        if not isinstance(other, Money):
+            return NotImplemented
+        self._same(other)
+        return self.amount < other.amount
+
+    def __str__(self):
+        return f"{self.currency} {self.amount}"
+
+def calculate(steps: list) -> list:
+    def make(value):
+        return Money(*value) if isinstance(value, list) else value
+
+    out = []
+    for left, op, right in steps:
+        a, b = make(left), make(right)
+        try:
+            if op == "+":
+                result = str(a + b)
+            elif op == "==":
+                result = a == b
+            elif op == "<":
+                result = a < b
+            else:
+                result = len({a, b})
+            out.append(result)
+        except (TypeError, ValueError) as error:
+            out.append(type(error).__name__)
+    return out
+""", [([[[[50, 'INR'], '+', [20, 'INR']]]], 'add'), ([[[[50, 'INR'], '+', [20, 'USD']], [[50, 'INR'], '+', 5]]], 'two ways to be wrong'),
+      ([[[[5, 'INR'], '==', [5, 'INR']], [[5, 'INR'], '==', [5, 'USD']], [[5, 'INR'], '==', [6, 'INR']], [[5, 'INR'], '==', 5]]], 'equal or not'),
+      ([[[[5, 'INR'], 'set', [5, 'INR']], [[5, 'INR'], 'set', [5, 'USD']]]], 'sets'), ([[[[5, 'INR'], '<', [6, 'INR']], [[6, 'INR'], '<', [6, 'INR']], [[1, 'INR'], '<', [2, 'USD']]]], 'smaller')],
+    ['Return `NotImplemented`. Do not raise it.', '`__hash__` must use the same values as `__eq__`: `hash((self.amount, self.currency))`.', 'Put the currency check in one small helper method.'],
+    'When both sides return `NotImplemented`, `+` gives a TypeError and `==` gives False. A class with `__eq__` and no `__hash__` cannot go into a set.',
+    starter='''class Money:
+    # your code here
+    pass
+
+# This part is ready: it tries your operators.
+def calculate(steps: list) -> list:
+    def make(value):
+        return Money(*value) if isinstance(value, list) else value
+
+    out = []
+    for left, op, right in steps:
+        a, b = make(left), make(right)
+        try:
+            if op == "+":
+                result = str(a + b)
+            elif op == "==":
+                result = a == b
+            elif op == "<":
+                result = a < b
+            else:
+                result = len({a, b})
+            out.append(result)
+        except (TypeError, ValueError) as error:
+            out.append(type(error).__name__)
+    return out''')
+
+add(CORE, 'python-c6-guarded', 'Guarded Price', 'medium', 'property, setter, validation',
+    'A property lets you add a check later without changing any code that uses the class.',
+    """
+Write a class `Item(name, price)`:
+
+- `price` is a property. Setting it to something below 0 raises `ValueError` and keeps the old price. This check also works in `Item("x", -1)`
+- `with_tax` is a read-only property: the price plus 5 percent, rounded to 2 decimals. It always uses the current price
+
+`play(start, prices)` is ready. It sets each price and notes `with_tax`, or the name of the error. At the end it tries to set `with_tax`.
+
+Example: `play(100, [200, -5])` → `[105.0, 210.0, "ValueError", 210.0, "AttributeError"]`.
+""", 'play(start: int, prices: list) -> list', """
+class Item:
+    def __init__(self, name, price):
+        self.name = name
+        self.price = price
+
+    @property
+    def price(self):
+        return self._price
+
+    @price.setter
+    def price(self, value):
+        if value < 0:
+            raise ValueError("price below 0")
+        self._price = value
+
+    @property
+    def with_tax(self):
+        return round(self.price * 1.05, 2)
+
+def play(start: int, prices: list) -> list:
+    try:
+        item = Item("tea", start)
+    except ValueError:
+        return ["ValueError at the start"]
+    out = [item.with_tax]
+    for price in prices:
+        try:
+            item.price = price
+        except ValueError:
+            out.append("ValueError")
+        out.append(item.with_tax)
+    try:
+        item.with_tax = 1
+        out.append("changed")
+    except AttributeError:
+        out.append("AttributeError")
+    return out
+""", [([100, [200, -5]], 'one good, one bad'), ([-1, []], 'bad from the start'), ([0, [0]], 'zero is allowed'), ([10, [-1, 20]], 'works again after an error'), ([9.99, []], 'rounding')],
+    ['`self.price = price` in `__init__` already uses the setter.', 'Save the real value in `self._price`.', 'A property without a setter is read-only.'],
+    'Users write `item.price = 5` as before. The check is in one place, and nobody can forget it.',
+    starter='''class Item:
+    # your code here
+    pass
+
+# This part is ready: it uses your class.
+def play(start: int, prices: list) -> list:
+    try:
+        item = Item("tea", start)
+    except ValueError:
+        return ["ValueError at the start"]
+    out = [item.with_tax]
+    for price in prices:
+        try:
+            item.price = price
+        except ValueError:
+            out.append("ValueError")
+        out.append(item.with_tax)
+    try:
+        item.with_tax = 1
+        out.append("changed")
+    except AttributeError:
+        out.append("AttributeError")
+    return out''')
+
+add(CORE, 'python-c6-mixins', 'Tea With Everything', 'medium-hard', 'super, mixins, mro',
+    'Django and many other frameworks build features from small mixins. You must know who runs first.',
+    """
+`Tea` is ready. Write three mixins, and use `super()` in each one:
+
+- `Milk`: adds 5 to `cost()`, and `label()` becomes `"milk "` + the rest
+- `Ginger`: adds 3 to `cost()`, and `label()` becomes `"ginger "` + the rest
+- `Large`: **doubles** the cost of everything after it, and `label()` becomes `"large "` + the rest
+
+`order(names)` is ready. It builds a class with the mixins in the given order, followed by `Tea`.
+
+Example: `order(["Milk", "Ginger"])` → `[18, "milk ginger tea"]`.
+""", 'order(names: list) -> list', """
+class Tea:
+    def cost(self):
+        return 10
+
+    def label(self):
+        return "tea"
+
+class Milk:
+    def cost(self):
+        return super().cost() + 5
+
+    def label(self):
+        return "milk " + super().label()
+
+class Ginger:
+    def cost(self):
+        return super().cost() + 3
+
+    def label(self):
+        return "ginger " + super().label()
+
+class Large:
+    def cost(self):
+        return super().cost() * 2
+
+    def label(self):
+        return "large " + super().label()
+
+def order(names: list) -> list:
+    mixins = {"Milk": Milk, "Ginger": Ginger, "Large": Large}
+    Drink = type("Drink", tuple(mixins[name] for name in names) + (Tea,), {})
+    drink = Drink()
+    return [drink.cost(), drink.label()]
+""", [([['Milk', 'Ginger']], 'two mixins'), ([['Large', 'Milk']], 'large first: milk is doubled too'), ([['Milk', 'Large']], 'large later: milk is not doubled'), ([['Ginger']], 'one mixin'),
+      ([['Large', 'Ginger', 'Milk']], 'all three')],
+    ['`super().cost()` asks the next class in the line.', 'Do not write `Tea.cost(self)`. That would skip the other mixins.', '`Large` returns `super().cost() * 2`.'],
+    'The same three classes give different prices in a different order. The MRO decides, not the class you are reading.',
+    starter='''class Tea:
+    def cost(self):
+        return 10
+
+    def label(self):
+        return "tea"
+
+class Milk:
+    # your code here
+    pass
+
+class Ginger:
+    # your code here
+    pass
+
+class Large:
+    # your code here
+    pass
+
+# This part is ready: it mixes your classes.
+def order(names: list) -> list:
+    mixins = {"Milk": Milk, "Ginger": Ginger, "Large": Large}
+    Drink = type("Drink", tuple(mixins[name] for name in names) + (Tea,), {})
+    drink = Drink()
+    if names and drink.cost() == 10:
+        raise NotImplementedError("Write the mixins")
+    return [drink.cost(), drink.label()]''')
+
+add(CORE, 'python-c6-status', 'Order Status', 'medium', 'enum, state machine, validation',
+    'Shops, games and delivery apps are state machines. An illegal jump is always a bug.',
+    """
+Write an `Enum` called `Status` with the values `"new"`, `"cooking"`, `"ready"`, `"paid"` and `"cancelled"`. Then write `follow(changes)`.
+
+An order starts as new. These moves are allowed:
+
+- new → cooking or cancelled
+- cooking → ready or cancelled
+- ready → paid
+
+`changes` is a list of texts. For each one add to the result:
+
+- the new value, if the move is allowed
+- `"no: cooking -> paid"` (old and wanted value), if the move is not allowed. The order stays as it was
+- `"unknown: coking"`, if the text is not a status
+
+Example: `follow(["cooking", "paid", "coking"])` → `["cooking", "no: cooking -> paid", "unknown: coking"]`.
+""", 'follow(changes: list) -> list', """
+from enum import Enum
+
+class Status(Enum):
+    NEW = "new"
+    COOKING = "cooking"
+    READY = "ready"
+    PAID = "paid"
+    CANCELLED = "cancelled"
+
+ALLOWED = {
+    Status.NEW: {Status.COOKING, Status.CANCELLED},
+    Status.COOKING: {Status.READY, Status.CANCELLED},
+    Status.READY: {Status.PAID},
+}
+
+def follow(changes: list) -> list:
+    now = Status.NEW
+    out = []
+    for text in changes:
+        try:
+            wanted = Status(text)
+        except ValueError:
+            out.append(f"unknown: {text}")
+            continue
+        if wanted in ALLOWED.get(now, set()):
+            now = wanted
+            out.append(now.value)
+        else:
+            out.append(f"no: {now.value} -> {wanted.value}")
+    return out
+""", [([['cooking', 'paid', 'coking']], 'one move, two problems'), ([['cooking', 'ready', 'paid', 'cancelled']], 'paid is the end'), ([['cancelled', 'cooking']], 'cancelled is the end'),
+      ([['new', 'ready']], 'cannot stay or jump'), ([['cooking', 'cancelled', 'new']], 'cancel while cooking'), ([[]], 'no changes'), ([['cooking', 'ready', 'cancelled', 'cooking', 'paid']], 'ready can only be paid')],
+    ['`Status("cooking")` finds the member by its value and raises `ValueError` for an unknown one.', 'Save the allowed moves in a dict from a status to a set.', '`ALLOWED.get(now, set())` handles the end states.'],
+    'The rules are data, not a tower of `if`s. To allow a new move you change one line of the dict.',
+    starter='from enum import Enum\n\ndef follow(changes: list) -> list:' + BLANK)
+
+add(CORE, 'python-c6-registry', 'Discount Registry', 'medium-hard', 'registry pattern, decorators, strategy',
+    'Flask routes, pytest fixtures and Django admin use exactly this pattern.',
+    """
+Write a class `Registry`.
+
+- `registry.add(name)` is a **decorator** that saves a function under that name and returns the function unchanged. The same name twice → `ValueError`
+- `registry.best(total)` calls every saved function with `total` and returns `[name, result]` of the **lowest** result. Equal results → the one added first. Nothing saved → `["none", total]`
+
+`shop(names, total)` is ready. It registers some discount rules.
+
+Example: `shop(["festival", "flat"], 500)` → `["festival", 400.0]`.
+""", 'shop(names: list, total: int) -> list', """
+class Registry:
+    def __init__(self):
+        self.rules = {}
+
+    def add(self, name):
+        def save(func):
+            if name in self.rules:
+                raise ValueError(f"{name} is already there")
+            self.rules[name] = func
+            return func
+        return save
+
+    def best(self, total):
+        if not self.rules:
+            return ["none", total]
+        results = [[name, rule(total)] for name, rule in self.rules.items()]
+        return min(results, key=lambda pair: pair[1])
+
+def shop(names: list, total: int) -> list:
+    rules = {"festival": lambda t: t * 0.8, "flat": lambda t: t - 50, "half": lambda t: t / 2, "nothing": lambda t: t}
+    registry = Registry()
+    other = Registry()
+    other.add("free")(lambda t: 0)
+    for name in names:
+        try:
+            if registry.add(name)(rules[name]) is not rules[name]:
+                return ["add must return the function", 0]
+        except ValueError:
+            return ["ValueError", total]
+    return registry.best(total)
+""", [([['festival', 'flat'], 500], 'the lowest wins'), ([['festival', 'flat'], 100], 'now the flat one'), ([[], 80], 'no rules'), ([['flat', 'half'], 100], 'equal: the first one'),
+      ([['half', 'flat'], 100], 'equal, other order'), ([['flat', 'flat'], 100], 'the same name twice'), ([['nothing'], 0], 'total 0')],
+    ['`add(name)` returns an inner function, and that one receives `func`.', 'Save the rules in `self.rules`, created in `__init__`. Otherwise all registries share them.', '`min` returns the first one when results are equal.'],
+    'New discounts are added next to their own code. Nobody has to edit `best` again: that is the open / closed idea.',
+    starter='''class Registry:
+    # your code here
+    pass
+
+# This part is ready: it registers rules with your class.
+def shop(names: list, total: int) -> list:
+    rules = {"festival": lambda t: t * 0.8, "flat": lambda t: t - 50, "half": lambda t: t / 2, "nothing": lambda t: t}
+    registry = Registry()
+    other = Registry()
+    other.add("free")(lambda t: 0)
+    for name in names:
+        try:
+            if registry.add(name)(rules[name]) is not rules[name]:
+                return ["add must return the function", 0]
+        except ValueError:
+            return ["ValueError", total]
+    return registry.best(total)''')
+
+# ── Chapters 8 and 10 ────────────────────────────────────────────────────────
+add(CORE, 'python-c8-undo', 'Undo on Error', 'medium-hard', 'context managers, exceptions, rollback',
+    'Database transactions, temporary settings and test clean-up are all this one idea.',
+    """
+Write a context manager `undo_on_error(stock)` for a dict.
+
+- if the block works, all changes stay
+- if the block raises an error, the **same** dict gets its old content back, and the error goes on to the caller
+
+Write it as a class, or with `@contextmanager`. `sell(stock, orders)` is ready. Each order is a list of `[item, qty]`.
+
+Example: `sell({"tea": 2}, [[["tea", 1], ["cake", 1]], [["tea", 2]]])` → `["KeyError", "ok", {"tea": 0}]`.
+""", 'sell(stock: dict, orders: list) -> list', """
+from contextlib import contextmanager
+
+@contextmanager
+def undo_on_error(stock):
+    before = dict(stock)
+    try:
+        yield stock
+    except BaseException:
+        stock.clear()
+        stock.update(before)
+        raise
+
+def sell(stock: dict, orders: list) -> list:
+    out = []
+    for order in orders:
+        try:
+            with undo_on_error(stock):
+                for item, qty in order:
+                    if stock[item] < qty:
+                        raise ValueError("not enough")
+                    stock[item] -= qty
+                    stock["last"] = 0
+            out.append("ok")
+        except (KeyError, ValueError) as error:
+            out.append(type(error).__name__)
+    stock.pop("last", None)
+    return out + [stock]
+""", [([{'tea': 2}, [[['tea', 1], ['cake', 1]], [['tea', 2]]]], 'the first tea comes back'), ([{'tea': 2}, [[['tea', 1]]]], 'a good order stays'), ([{'tea': 2}, [[], [['tea', 3]]]], 'an empty order, then too much tea'),
+      ([{'tea': 2, 'bun': 5}, [[['bun', 5], ['tea', 3]], [['bun', 1], ['tea', 1]]]], 'not enough tea'), ([{'last': 9, 'tea': 1}, [[['tea', 1], ['x', 1]]]], 'other values come back too')],
+    ['Copy the dict **before** the block: `before = dict(stock)`.', '`stock = before` only moves the name. Use `stock.clear()` and `stock.update(before)`.', 'After the clean-up, write `raise` to pass the error on.'],
+    'The caller holds the same dict, so you must refill it and not replace it. In a class, `__exit__` gets the error type and must return `False`.',
+    starter='''def undo_on_error(stock):
+    # your code here (a class with __enter__ and __exit__ is fine too)
+    pass
+
+# This part is ready: it sells inside your with block.
+def sell(stock: dict, orders: list) -> list:
+    out = []
+    for order in orders:
+        try:
+            with undo_on_error(stock):
+                for item, qty in order:
+                    if stock[item] < qty:
+                        raise ValueError("not enough")
+                    stock[item] -= qty
+                    stock["last"] = 0
+            out.append("ok")
+        except (KeyError, ValueError) as error:
+            out.append(type(error).__name__)
+    stock.pop("last", None)
+    return out + [stock]''')
+
+add(CORE, 'python-c10-bestseller', 'Best Seller Each Day', 'medium-hard', 'sql, window functions, group by, sqlite',
+    '"The best one in each group" is the most asked SQL question in interviews.',
+    """
+Write `best_sellers(rows)`. `rows` is a list of `[day, item, amount]`. The table `sales` is ready.
+
+Write one SQL query that adds up the amount per day and item, and returns the item with the highest total for each day as `[day, item, total]`, sorted by day.
+
+- equal totals: the item that comes first in alphabetical order
+- leave out days whose best total is under 50
+
+Example: for Mon tea 30, Mon tea 40 and Mon bun 60 → `[["Mon", "tea", 70]]`.
+""", 'best_sellers(rows: list) -> list', '''
+import sqlite3
+
+def best_sellers(rows: list) -> list:
+    db = sqlite3.connect(":memory:")
+    db.execute("CREATE TABLE sales(day TEXT, item TEXT, amount INTEGER)")
+    db.executemany("INSERT INTO sales VALUES (?, ?, ?)", rows)
+    query = """
+        WITH totals AS (
+            SELECT day, item, SUM(amount) AS total FROM sales GROUP BY day, item
+        ), ranked AS (
+            SELECT *, ROW_NUMBER() OVER (PARTITION BY day ORDER BY total DESC, item) AS place FROM totals
+        )
+        SELECT day, item, total FROM ranked WHERE place = 1 AND total >= 50 ORDER BY day
+    """
+    return [list(row) for row in db.execute(query)]
+''', [([[['Mon', 'tea', 30], ['Mon', 'tea', 40], ['Mon', 'bun', 60]]], 'added up first'), ([[['Mon', 'tea', 49], ['Tue', 'tea', 51]]], 'one day is too low'), ([[['Mon', 'tea', 60], ['Mon', 'bun', 60]]], 'equal totals'),
+      ([[['Tue', 'tea', 49], ['Mon', 'bun', 50]]], 'exactly 50 stays, 49 goes'), ([[['b', 'x', 90], ['a', 'y', 80], ['b', 'z', 95], ['a', 'x', 10]]], 'two days, sorted')],
+    ['First a `WITH` step that groups by day and item.', '`ROW_NUMBER() OVER (PARTITION BY day ORDER BY total DESC, item)` numbers the items of each day.', 'Filter the number in an outer query, not in the same one.'],
+    '`GROUP BY day` with `MAX(total)` finds the number but not safely the item. The window function keeps the whole row.',
+    starter='''import sqlite3
+
+def best_sellers(rows: list) -> list:
+    db = sqlite3.connect(":memory:")
+    db.execute("CREATE TABLE sales(day TEXT, item TEXT, amount INTEGER)")
+    db.executemany("INSERT INTO sales VALUES (?, ?, ?)", rows)
+    query = """
+        -- your SQL here
+    """
+    return [list(row) for row in db.execute(query)]''')
 
 # ── Chapter 21: Django basics ────────────────────────────────────────────────
 add(WEB, 'python-c21-urls', 'Path Converter', 'medium', 'django urls, path converters, parsing',
@@ -1243,4 +2245,6 @@ def place_orders(stock: dict, orders: list) -> list:
 
 async def build():
     await main(sys.argv[1], OPS, 'python-pt1', 'practice')
+    await main(sys.argv[1], DSA, 'python-pt1', 'practice')
+    await main(sys.argv[1], CORE, 'python-pt2', 'practice')
     await main(sys.argv[1], WEB, 'python-pt3', 'django')

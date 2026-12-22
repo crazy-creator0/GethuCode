@@ -1,0 +1,208 @@
+{
+  "id": "python-c6-money",
+  "track": "python-pt2",
+  "type": "code",
+  "difficulty": "medium-hard",
+  "concepts": [
+    "operator overloading",
+    "hashing",
+    "NotImplemented"
+  ],
+  "title": "Money Class",
+  "whyMatters": "Adding rupees to dollars by mistake has cost companies millions. A class can refuse it.",
+  "prompt": "Write a class `Money(amount, currency)` with a whole-number amount.\n\n- `a + b`: a new `Money`. Different currencies → `ValueError`. Something that is not `Money` → return `NotImplemented`, so Python raises `TypeError`\n- `a == b`: same amount and same currency. Comparing with something else is just `False`\n- equal objects must count as one in a set\n- `a < b`: compares amounts. Different currencies → `ValueError`\n- `str(a)`: `\"INR 50\"`\n\n`calculate(steps)` is ready. It turns pairs like `[50, \"INR\"]` into `Money` and tries `\"+\"`, `\"==\"`, `\"<\"` and `\"set\"`.\n\nExample: `calculate([[[50, \"INR\"], \"+\", [20, \"INR\"]]])` → `[\"INR 70\"]`.",
+  "functionSignature": "def calculate(steps: list) -> list:",
+  "starterCode": "class Money:\n    # your code here\n    pass\n\n# This part is ready: it tries your operators.\ndef calculate(steps: list) -> list:\n    def make(value):\n        return Money(*value) if isinstance(value, list) else value\n\n    out = []\n    for left, op, right in steps:\n        a, b = make(left), make(right)\n        try:\n            if op == \"+\":\n                result = str(a + b)\n            elif op == \"==\":\n                result = a == b\n            elif op == \"<\":\n                result = a < b\n            else:\n                result = len({a, b})\n            out.append(result)\n        except (TypeError, ValueError) as error:\n            out.append(type(error).__name__)\n    return out",
+  "testCases": [
+    {
+      "input": [
+        [
+          [
+            [
+              50,
+              "INR"
+            ],
+            "+",
+            [
+              20,
+              "INR"
+            ]
+          ]
+        ]
+      ],
+      "expected": [
+        "INR 70"
+      ],
+      "description": "add"
+    },
+    {
+      "input": [
+        [
+          [
+            [
+              50,
+              "INR"
+            ],
+            "+",
+            [
+              20,
+              "USD"
+            ]
+          ],
+          [
+            [
+              50,
+              "INR"
+            ],
+            "+",
+            5
+          ]
+        ]
+      ],
+      "expected": [
+        "ValueError",
+        "TypeError"
+      ],
+      "description": "two ways to be wrong"
+    },
+    {
+      "input": [
+        [
+          [
+            [
+              5,
+              "INR"
+            ],
+            "==",
+            [
+              5,
+              "INR"
+            ]
+          ],
+          [
+            [
+              5,
+              "INR"
+            ],
+            "==",
+            [
+              5,
+              "USD"
+            ]
+          ],
+          [
+            [
+              5,
+              "INR"
+            ],
+            "==",
+            [
+              6,
+              "INR"
+            ]
+          ],
+          [
+            [
+              5,
+              "INR"
+            ],
+            "==",
+            5
+          ]
+        ]
+      ],
+      "expected": [
+        true,
+        false,
+        false,
+        false
+      ],
+      "description": "equal or not"
+    },
+    {
+      "input": [
+        [
+          [
+            [
+              5,
+              "INR"
+            ],
+            "set",
+            [
+              5,
+              "INR"
+            ]
+          ],
+          [
+            [
+              5,
+              "INR"
+            ],
+            "set",
+            [
+              5,
+              "USD"
+            ]
+          ]
+        ]
+      ],
+      "expected": [
+        1,
+        2
+      ],
+      "description": "sets"
+    },
+    {
+      "input": [
+        [
+          [
+            [
+              5,
+              "INR"
+            ],
+            "<",
+            [
+              6,
+              "INR"
+            ]
+          ],
+          [
+            [
+              6,
+              "INR"
+            ],
+            "<",
+            [
+              6,
+              "INR"
+            ]
+          ],
+          [
+            [
+              1,
+              "INR"
+            ],
+            "<",
+            [
+              2,
+              "USD"
+            ]
+          ]
+        ]
+      ],
+      "expected": [
+        true,
+        false,
+        "ValueError"
+      ],
+      "description": "smaller"
+    }
+  ],
+  "solutionCode": "class Money:\n    def __init__(self, amount, currency):\n        self.amount = amount\n        self.currency = currency\n\n    def _same(self, other):\n        if self.currency != other.currency:\n            raise ValueError(\"different currencies\")\n\n    def __add__(self, other):\n        if not isinstance(other, Money):\n            return NotImplemented\n        self._same(other)\n        return Money(self.amount + other.amount, self.currency)\n\n    def __eq__(self, other):\n        if not isinstance(other, Money):\n            return NotImplemented\n        return (self.amount, self.currency) == (other.amount, other.currency)\n\n    def __hash__(self):\n        return hash((self.amount, self.currency))\n\n    def __lt__(self, other):\n        if not isinstance(other, Money):\n            return NotImplemented\n        self._same(other)\n        return self.amount < other.amount\n\n    def __str__(self):\n        return f\"{self.currency} {self.amount}\"\n\ndef calculate(steps: list) -> list:\n    def make(value):\n        return Money(*value) if isinstance(value, list) else value\n\n    out = []\n    for left, op, right in steps:\n        a, b = make(left), make(right)\n        try:\n            if op == \"+\":\n                result = str(a + b)\n            elif op == \"==\":\n                result = a == b\n            elif op == \"<\":\n                result = a < b\n            else:\n                result = len({a, b})\n            out.append(result)\n        except (TypeError, ValueError) as error:\n            out.append(type(error).__name__)\n    return out",
+  "hints": [
+    "Return `NotImplemented`. Do not raise it.",
+    "`__hash__` must use the same values as `__eq__`: `hash((self.amount, self.currency))`.",
+    "Put the currency check in one small helper method."
+  ],
+  "explanation": "When both sides return `NotImplemented`, `+` gives a TypeError and `==` gives False. A class with `__eq__` and no `__hash__` cannot go into a set."
+}
