@@ -1,5 +1,5 @@
 /**
- * Python step-through visualiser for lesson code blocks.
+ * Step-through visualiser for Python and Java code blocks. Java passes `lang: 'java'`.
  *
  * The parent page runs the code once in the shared Pyodide runner (tracePython in
  * executor.js) and passes the recorded steps here. This module only builds the
@@ -44,7 +44,7 @@ const CSS = [
   '.v{display:inline-flex;flex-wrap:wrap;gap:4px;align-items:center}',
   '.pill{padding:1px 9px;border-radius:999px;color:#0b0d12;font-weight:600}',
   '.p-str{background:#a6e3a1}.p-int,.p-float{background:#89b4fa}.p-bool{background:#fab387}.p-NoneType{background:#6c7086;color:#fff}',
-  '.p-other{background:#cba6f7}',
+  '.p-other{background:#cba6f7}.p-char{background:#94e2d5}',
   '.box{display:inline-flex;flex-wrap:wrap;gap:3px;padding:3px 5px;border:1px solid #cba6f7;border-radius:6px;background:rgba(203,166,247,.08)}',
   '.box .i{display:inline-flex;flex-direction:column;align-items:center}',
   '.box .ix{font-size:9px;color:#6f788a}',
@@ -56,6 +56,22 @@ const CSS = [
   '.errbox b{color:#ff8fab}',
   '.empty{color:#6f788a;font-style:italic;padding:0 12px}'
 ].join('');
+
+const JAVA_HELP = {
+  NullPointerException: 'The variable holds null: no object at all. Give it a value before you use it, or check for null first.',
+  ArrayIndexOutOfBoundsException: 'That box does not exist. Positions start at 0 and end at length - 1.',
+  IndexOutOfBoundsException: 'That position does not exist. Lists start at 0 and end at size() - 1.',
+  StringIndexOutOfBoundsException: 'That position does not exist. Text starts at 0 and ends at length() - 1.',
+  ArithmeticException: 'You divided a whole number by zero, which has no answer.',
+  NumberFormatException: 'That text is not a number, so it cannot be converted.',
+  InputMismatchException: 'The program wanted a number, but the input was something else.',
+  NoSuchElementException: 'There was nothing left to read. Check that something is there first.',
+  ClassCastException: 'The object is of another class. Check with instanceof before you cast.',
+  UnsupportedOperationException: 'This list cannot change. List.of(...) and toList() make fixed lists. Use new ArrayList<>(...) for one that can.',
+  ConcurrentModificationException: 'The list changed while a for-each loop was walking through it. Use removeIf(...) instead.',
+  StackOverflowError: 'The method called itself without end. A recursive method needs a case that stops.',
+  Timeout: 'The program took too long, so it was stopped. Check that your loop can end.'
+};
 
 /** Friendly one-line explanations for the errors beginners hit most. */
 const ERROR_HELP = {
@@ -102,15 +118,17 @@ export function pyVizPlaceholderDoc(message, opts) {
 
 /** Shown while Python starts. The text changes when it takes long, so it never looks stuck. */
 export function pyVizLoadingDoc(opts) {
-  return noticeDoc('<span class="spin"></span><span id="m">Starting Python…</span><small id="s">The first run takes a few seconds.</small>', opts,
+  const java = !!(opts && opts.lang === 'java');
+  const name = java ? 'Java' : 'Python';
+  return noticeDoc('<span class="spin"></span><span id="m">Starting ' + name + '…</span><small id="s">The first run takes a few seconds.</small>', opts,
     'function say(t,m,s){setTimeout(function(){document.getElementById("m").textContent=m;document.getElementById("s").textContent=s;h()},t)}' +
-    'say(8000,"Still loading Python…","The first time it downloads about 10 MB. After that it is quick.");' +
+    'say(8000,"Still loading ' + name + '…","The first time it downloads about ' + (java ? 4 : 10) + ' MB. After that it is quick.");' +
     'say(25000,"Your internet looks slow…","Keep this page open. You can read on while it loads.")');
 }
 
 /** Python did not load: say so and offer another try (the frame's gcRetry runs it). */
 function failDoc(msg, opts) {
-  return noticeDoc('📡 <b>Python could not load.</b> Your code is fine and still here. Check your internet, then try again.<small>' + esc(msg) + '</small>' +
+  return noticeDoc('📡 <b>' + (opts.lang === 'java' ? 'Java' : 'Python') + ' could not load.</b> Your code is fine and still here. Check your internet, then try again.' + (opts.lang === 'java' ? ' Java needs an up-to-date browser.' : '') + '<small>' + esc(msg) + '</small>' +
     '<button type="button" onclick="parent.postMessage({gcVizRetry:true},\'*\')">↻ Try again</button>', opts);
 }
 
@@ -126,7 +144,7 @@ function chartImages(images) {
 export function pyVizDoc(code, result, opts) {
   opts = opts || {};
   if (result.error && result.error.type === 'EngineError') return failDoc(result.error.msg, opts);
-  const data = { code: code, steps: result.steps || [], output: result.output || '', error: result.error || null, help: ERROR_HELP, autoplay: !!opts.autoplay, speed: opts.speed || 0 };
+  const data = { code: code, steps: result.steps || [], output: result.output || '', error: result.error || null, help: opts.lang === 'java' ? JAVA_HELP : ERROR_HELP, java: opts.lang === 'java', cut: !!result.cut, autoplay: !!opts.autoplay, speed: opts.speed || 0 };
   const json = JSON.stringify(data).replace(/</g, '\\u003c');
   return '<!DOCTYPE html><html><head><meta charset="utf-8"><style>' + CSS + '</style></head><body>' +
     '<div class="bar">' +
@@ -156,7 +174,10 @@ function vizMain(D) {
     if (!v) return '';
     if (v.items) return (v.t === 'tuple' ? '(' : v.t === 'list' ? '[' : '{') + v.items.map(txt).join(', ') + (v.more ? ', …' : '') + (v.t === 'tuple' ? ')' : v.t === 'list' ? ']' : '}');
     if (v.pairs) return '{' + v.pairs.map(function (p) { return txt(p[0]) + ': ' + txt(p[1]); }).join(', ') + '}';
+    if (v.obj) return v.n + '(' + v.obj.map(function (p) { return p[0] + '=' + txt(p[1]); }).join(', ') + ')';
     if (v.t === 'str') return '"' + v.v + '"';
+    if (v.t === 'char') return "'" + v.v + "'";
+    if (D.java) return String(v.v);
     if (v.t === 'bool') return v.v ? 'True' : 'False';
     if (v.t === 'NoneType') return 'None';
     return String(v.v);
@@ -173,7 +194,7 @@ function vizMain(D) {
     if (v.obj) {
       return '<span class="box">' + v.obj.map(function (p) { return '<span class="kv"><span class="t">.' + esc(p[0]) + '</span>' + pill(p[1]) + '</span>'; }).join('') + '</span>';
     }
-    var cls = ['str', 'int', 'float', 'bool', 'NoneType'].indexOf(v.t) !== -1 ? v.t : 'other';
+    var cls = ['str', 'int', 'float', 'bool', 'NoneType', 'char'].indexOf(v.t) !== -1 ? v.t : 'other';
     return '<span class="pill p-' + cls + '">' + esc(txt(v)) + '</span>';
   }
   function varsOf(step) {
@@ -210,7 +231,7 @@ function vizMain(D) {
     var prev = i > 0 ? steps[i - 1] : null;
     $('count').textContent = N ? 'Step ' + (i + 1) + ' of ' + N : 'No steps';
     $('slider').max = Math.max(0, N - 1); $('slider').value = i;
-    $('story').innerHTML = N ? narrate(i) : (D.error ? 'The code stopped before the first step.' : 'Nothing to step through.');
+    $('story').innerHTML = N ? narrate(i) + (D.cut && i === N - 1 ? ' &nbsp;⏩ The steps stop here, but the program ran to its end.' : '') : (D.error ? 'The code stopped before the first step.' : 'Nothing to step through.');
     var errLine = D.error && i === N - 1 ? D.error.line : 0;
     $('code').innerHTML = lines.map(function (l, k) {
       var n = k + 1;
@@ -223,14 +244,14 @@ function vizMain(D) {
       var rows = f.vars.map(function (kv) {
         var key = f.name + '|' + kv[0];
         var changed = prev && before[key] !== txt(kv[1]);
-        return '<div class="var' + (changed ? ' chg' : '') + '"><span class="k">' + esc(kv[0]) + '</span><span class="t">' + esc(kv[1].t) + '</span><span class="v">' + pill(kv[1]) + '</span></div>';
+        return '<div class="var' + (changed ? ' chg' : '') + '"><span class="k">' + esc(kv[0]) + '</span><span class="t">' + esc(kv[1].n || kv[1].t) + '</span><span class="v">' + pill(kv[1]) + '</span></div>';
       }).join('');
       return '<div class="frame' + (fi === s.stack.length - 1 ? ' top' : '') + '"><h4>' + esc(f.name) + '</h4>' + (rows || '<div class="var"><span class="empty">no variables yet</span></div>') + '</div>';
     }).join('') + (s.ev === 'return' && s.ret ? '<div class="ret">↩️ returns ' + pill(s.ret) + '</div>' : '') : '<div class="empty">Nothing in memory.</div>';
     $('out').textContent = s ? D.output.slice(0, s.olen) : D.output;
     if (i === N - 1 || !N) $('out').textContent = D.output;
     var e = D.error;
-    $('err').innerHTML = e && (i === N - 1 || !N) ? '<div class="errbox"><b>' + esc(e.type) + (e.line ? ' on line ' + e.line : '') + ':</b> ' + esc(e.msg) + (D.help[e.type] ? '<br>💡 ' + esc(D.help[e.type]) : '') + '</div>' : '';
+    $('err').innerHTML = e && (i === N - 1 || !N) ? '<div class="errbox"><b>' + esc(e.type) + (e.line ? ' on line ' + e.line : '') + (e.msg ? ':' : '') + '</b> ' + esc(e.msg) + (e.help ? '<br>💡 ' + e.help : D.help[e.type] ? '<br>💡 ' + esc(D.help[e.type]) : '') + (e.more ? '<br>There ' + (e.more > 1 ? 'are ' + e.more + ' more errors' : 'is 1 more error') + '. Fix this one first: the others often disappear.' : '') + '</div>' : '';
     // Keep the current line in view by scrolling only the code pane, never the page.
     var cur = document.querySelector('.ln.cur');
     var pane = cur && cur.closest('.pane');

@@ -11,6 +11,7 @@ import { CHALLENGES } from '../data/challenges.js';
 import { getAllChallenges } from '../data/challengeLoader.js';
 import { executeChallenge, isPythonChallenge, extractPythonFuncName, tracePython, warmPython } from '../engine/executor.js';
 import { LESSONS } from '../data/lessons.js';
+import { runJava, warmJava } from '../engine/java/client.js';
 import { pyVizDoc, pyVizLoadingDoc, pyVizPlaceholderDoc } from './pyviz.js';
 import {
   isChallengePassed, isBookmarked, toggleBookmark, recordAttempt,
@@ -175,6 +176,7 @@ export function renderChallenge(track, chs, challenge) {
   wrap.className = 'challenge-wrap';
   const isCompleted = isChallengePassed(STATE, challenge.id);
   if (isPythonChallenge(challenge) && challenge.type === 'code') setTimeout(warmPython, 800);
+  if (isJavaCode(challenge)) setTimeout(warmJava, 800);
 
   const idxInTrack = chs.findIndex(function (c) { return c.id === challenge.id; }) + 1;
   const crumb = document.createElement('div');
@@ -327,6 +329,25 @@ function pythonWatchCode(challenge, code) {
   return code.replace(/\s+$/, '') + '\n\n# Try it with the first example:\n' + example + '\n';
 }
 
+function isJavaCode(challenge) { return challenge.track === 'java' && challenge.type === 'code'; }
+
+/** Java needs a main method to run. An exercise that asks for a method gets one that calls it with the first example. */
+export function javaWatchCode(challenge, code) {
+  const t = (challenge.testCases || [])[0] || {};
+  const end = code.lastIndexOf('}');
+  if (end < 0 || /\bvoid\s+main\s*\(/.test(code) || (t.call === undefined && t.run === undefined)) return code;
+  const setup = t.setup ? t.setup.split('\n') : [];
+  let body = [t.run];
+  if (t.call !== undefined) {
+    const fn = /^(\w+)\(/.exec(t.call);
+    const type = fn && new RegExp('([\\w<>, ]+(?:\\[\\])+)\\s+' + fn[1] + '\\s*\\(').exec(code);
+    const dims = type ? type[1].split('[]').length - 1 : 0;
+    body = ['System.out.println(' + (dims > 1 ? 'java.util.Arrays.deepToString(' + t.call + ')' : dims ? 'java.util.Arrays.toString(' + t.call + ')' : t.call) + ');'];
+  }
+  return code.slice(0, end).replace(/\s+$/, '') + '\n\n    // Try it with the first example:\n    public static void main(String[] args) {\n' +
+    setup.concat(body).map(function (l) { return '        ' + l + '\n'; }).join('') + '    }\n}\n';
+}
+
 function inferChallengeLang(challenge) {
   if (isPythonChallenge(challenge)) return 'python';
   if (challenge.lang) return challenge.lang;
@@ -347,7 +368,7 @@ function renderCodeEditorSplit(splitLayout, challenge, isCompleted, leftPane) {
 
   const hdr = document.createElement('div');
   hdr.className = 'split-header';
-  hdr.innerHTML = 'Your code <span class="split-lang">' + esc(lang === 'python' ? 'Python' : lang) + '</span>';
+  hdr.innerHTML = 'Your code <span class="split-lang">' + esc(lang === 'python' ? 'Python' : lang === 'java' ? 'Java' : lang) + '</span>';
   middlePane.appendChild(hdr);
 
   const edWrap = document.createElement('div');
@@ -379,25 +400,27 @@ function renderCodeEditorSplit(splitLayout, challenge, isCompleted, leftPane) {
 
   const previewHdr = document.createElement('div');
   previewHdr.className = 'split-header';
-  previewHdr.innerHTML = lang === 'python' ? 'Watch it run' : 'Live Preview';
+  const steps = lang === 'python' || lang === 'java'; // real runs, shown line by line
+  previewHdr.innerHTML = steps ? 'Watch it run' : 'Live Preview';
   rightPane.appendChild(previewHdr);
-  if (lang === 'python') {
+  if (steps) {
     const watchBtn = document.createElement('button');
     watchBtn.className = 'btn primary watch-run-btn';
     watchBtn.textContent = '▶ Watch my code run';
     watchBtn.onclick = function () {
       const fr = document.getElementById('previewIframe_' + challenge.id);
       if (!fr) return;
-      const full = pythonWatchCode(challenge, document.getElementById(editorId).value);
+      const mine = document.getElementById(editorId).value;
+      const full = lang === 'java' ? javaWatchCode(challenge, mine) : pythonWatchCode(challenge, mine);
       fr.classList.add('idle');
-      fr.srcdoc = pyVizLoadingDoc({ page: true });
+      fr.srcdoc = pyVizLoadingDoc({ page: true, lang });
       fr.gcRetry = watchBtn.onclick;
       watchBtn.disabled = true;
-      tracePython(full, [], 15000, []).then(function (result) {
+      (lang === 'java' ? runJava(full, (challenge.testCases[0] || {}).stdin) : tracePython(full, [], 15000, [])).then(function (result) {
         fr.style.height = '100%';
         fr.dataset.vizFill = '1';
         fr.classList.toggle('idle', !!result.error && result.error.type === 'EngineError');
-        fr.srcdoc = pyVizDoc(full, result, { page: true });
+        fr.srcdoc = pyVizDoc(full, result, { page: true, lang });
       }).finally(function () { watchBtn.disabled = false; });
     };
     rightPane.appendChild(watchBtn);
@@ -449,39 +472,8 @@ function renderCodeEditorSplit(splitLayout, challenge, isCompleted, leftPane) {
   }, 0);
 }
 
-function transpileJavaToJS(code) {
-  let js = code;
-  js = js.replace(/public\s+class\s+\w+\s*\{/g, '');
-  js = js.replace(/public\s+static\s+void\s+main\s*\(\s*String\[\]\s+\w+\s*\)\s*\{/g, '');
-  js = js.replace(/\}/g, '');
-  js = js.replace(/System\.out\.println\((.*?)\);?/g, 'print($1);');
-  js = js.replace(/System\.out\.print\((.*?)\);?/g, 'print($1);');
-  js = js.replace(/System\.out\.printf\((.*?)\);?/g, 'print($1);');
-  js = js.replace(/\b(String|int|double|boolean|float|char|long|short|byte)\s+(\w+)\s*=/g, 'let $2 =');
-  js = js.replace(/\bvar\s+(\w+)\s*=/g, 'let $1 =');
-  return js;
-}
-
 function escapeScriptTag(s) {
   return s.replace(/<\/script>/gi, '<\\/script>');
-}
-
-function buildJavaPreviewDoc(code) {
-  let jsCode = escapeScriptTag(transpileJavaToJS(code));
-  return [
-    '<!DOCTYPE html><html><head><style>',
-    'body{margin:0;padding:0;font-family:monospace;background:#1e1e2e;color:#cdd6f4;font-size:14px;padding:16px;white-space:pre-wrap}',
-    '.out{color:#a6e3a1}.err{color:#f38ba8}',
-    '</style></head><body>',
-    '<div id="output"></div>',
-    '<script>',
-    'let out=document.getElementById("output");',
-    'let print=function(){let a=Array.from(arguments).map(function(x){return typeof x==="object"?JSON.stringify(x):x});out.innerHTML+="<span class=\\"out\\">"+a.join(" ")+"</span>\\n";};',
-    'try{',
-    jsCode,
-    '}catch(e){out.innerHTML+="<span class=\\"err\\">✖ Error: "+e.message+"</span>\\n"}',
-    '</script></body></html>'
-  ].join('\n');
 }
 
 function transpilePhpToJS(code) {
@@ -841,7 +833,8 @@ function updateLivePreview(challengeId, code) {
   }
 
   if (lang === 'java') {
-    setContent(buildJavaPreviewDoc(code));
+    iframe.classList.add('idle');
+    iframe.srcdoc = pyVizPlaceholderDoc('Press <b>▶ Watch my code run</b> to see your program run line by line.', { page: true });
     return;
   }
 
@@ -926,10 +919,21 @@ function handleCodeSubmit(challenge, code) {
   if (runBtn) { runBtn.disabled = true; runBtn.innerHTML = 'Running...'; }
 
   executeChallenge(challenge, code).then(function (result) {
+    if (result.compileError) {
+      // Java refused the code before running it. Say why; it is not a failed try.
+      const ce = result.compileError;
+      const place = document.getElementById('resultsWrap_' + challenge.id);
+      if (place) place.innerHTML = '<div class="engine-note compile-note" role="status"><b>🔧 ' + esc(ce.title) + (ce.line ? ' on line ' + ce.line : '') + '</b><p>' + (ce.help || 'Read the message below and look at this line.') + '</p><code>' + esc(ce.text) + '</code>' +
+        '<small>' + (ce.more ? 'There ' + (ce.more > 1 ? 'are ' + ce.more + ' more errors' : 'is 1 more error') + '. Fix this one first, the others often disappear. ' : '') + 'This does not count as a try.</small></div>';
+      const again = document.getElementById('runBtn_' + challenge.id);
+      if (again) { again.disabled = false; again.innerHTML = '▶ Run Tests'; }
+      return;
+    }
     if (result.engineError) {
-      // Python did not load, so nothing was tested: this is not a failed attempt.
+      const engine = isJavaCode(challenge) ? 'Java' : 'Python';
+      // It did not load, so nothing was tested: this is not a failed attempt.
       const box = document.getElementById('resultsWrap_' + challenge.id);
-      if (box) box.innerHTML = '<div class="engine-note" role="status"><b>📡 Python could not load, so your code was not tested.</b> It is still here and this does not count as a try. Check your internet, then press Run Tests again.<small>' + esc(result.error) + '</small></div>';
+      if (box) box.innerHTML = '<div class="engine-note" role="status"><b>📡 ' + engine + ' could not load, so your code was not tested.</b> It is still here and this does not count as a try. Check your internet, then press Run Tests again.<small>' + esc(result.error) + '</small></div>';
       const btn = document.getElementById('runBtn_' + challenge.id);
       if (btn) { btn.disabled = false; btn.innerHTML = '▶ Run Tests'; }
       return;
@@ -1019,6 +1023,11 @@ function renderTestResults(wrap, challenge, result) {
  */
 export function hintSteps(challenge, result) {
   if (Array.isArray(challenge.hintSteps) && challenge.hintSteps.length) return challenge.hintSteps;
+  if (isJavaCode(challenge)) {
+    const bad = (result && result.results || []).find(function (r) { return !r.pass; });
+    return [{ label: 'Where to look', text: bad ? 'Start with the first red line. Press ▶ Watch my code run and find the step where a value is not what you expected.' : 'Compare each line of the task with your code.' }]
+      .concat((challenge.hints || []).map(function (h, i) { return { label: i ? 'Closer' : 'Direction', text: h }; }));
+  }
   const tests = challenge.testCases || [];
   const fail = (result && result.results || []).find(function (r) { return !r.pass; });
   const failName = fail ? (fail.quality ? 'the reviewer check' : '"' + ((tests[fail.index] || {}).description || fail.expected || '') + '"') : '';

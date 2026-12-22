@@ -1,6 +1,7 @@
 import { executeHTML, executeDOM } from './htmlgrader.js';
 import { canvasHarness } from './canvasHarness.js';
 import { deploymentHarness } from './deploymentHarness.js';
+import { executeJava } from './java/client.js';
 /** Extract the function name from a `function foo(...)` signature string. Defaults to 'solution'. */
 export function extractFuncName(signature){
   var match = signature.match(/function\s+([\w$]+)/) || signature.match(/^\s*class\s+(\w+)/) || signature.match(/^\s*(?:const|let|var)\s+(\w+)\s*=/);
@@ -1401,6 +1402,7 @@ export function executeChallenge(challenge, userCode){
   if (userCode.length > MAX_CODE_LENGTH) {
     return Promise.resolve({ ok: false, results: [], error: 'Code exceeds maximum length of ' + MAX_CODE_LENGTH + ' characters' });
   }
+  if (challenge.type === 'code' && challenge.track === 'java') return executeJava(userCode, challenge.testCases);
   if (challenge.type === 'code' && isPythonChallenge(challenge)) {
     // Python may use `import`; the sandboxed iframe is the security boundary.
     return executePython(userCode, challenge.testCases, extractPythonFuncName(challenge.functionSignature),

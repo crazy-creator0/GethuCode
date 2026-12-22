@@ -23,6 +23,8 @@ import { htmlDemoFor, showHtmlDemo } from './htmldemo.js';
 import { openMetaphorList, openMetaphor, METAPHORS } from './metaphor.js';
 import { trapFocus, releaseFocus } from '../utils/focus.js';
 import { showToast } from '../utils/toast.js';
+import { runJava, warmJava } from '../engine/java/client.js';
+import { highlightJava } from '../utils/javaHighlight.js';
 import { highlightPython } from '../utils/pythonHighlight.js';
 
 let READER_STATE = {
@@ -2402,14 +2404,15 @@ window.updateTutorialPreview = function (id, lang, opts) {
     onPreviewLoad(previewEl);
     previewEl.srcdoc = vueDoc;
 
-    // ── Python previews: simulate Python execution ──
-  } else if (lang === 'python') {
-    // Real Python (Pyodide) with a step-by-step visualiser. Runs only when the learner
+    // ── Python and Java: real runs, step by step ──
+  } else if (lang === 'python' || lang === 'java') {
+    const isJava = lang === 'java';
+    // Real Python (Pyodide) or Java (WebAssembly) with a step-by-step visualiser. Runs only when the learner
     // presses Run: loading Python for every block on the page would be far too heavy.
     let phMsg = opts.edited ? '✏️ Code changed. Press <b>▶ Run</b> to run it again.' : null;
     if (!opts.run) {
       if (previewEl.tagName !== 'IFRAME') {
-        previewEl.innerHTML = phMsg || '<b>▶ Run</b> to run this code as real Python and watch it step by step.';
+        previewEl.innerHTML = phMsg || '<b>▶ Run</b> to run this code as real ' + (isJava ? 'Java' : 'Python') + ' and watch it step by step.';
         return;
       }
       previewEl.style.height = '64px';
@@ -2432,27 +2435,22 @@ window.updateTutorialPreview = function (id, lang, opts) {
       if (m) inputs.push(m[1]);
     });
     // Earlier Python blocks in this lesson run first, so a block can use names defined above it.
+    // Java blocks are complete on their own.
     let prelude = [];
     let scope = codeEl.closest('.reader-content, .reader-body, article, main') || document;
     let all = Array.prototype.slice.call(scope.querySelectorAll('code.lang-python'));
-    for (let k = 0; k < all.length && all[k] !== codeEl; k++) prelude.push(all[k].innerText);
+    for (let k = 0; !isJava && k < all.length && all[k] !== codeEl; k++) prelude.push(all[k].innerText);
     let runIt = function () {
       previewEl.style.height = '76px';
-      previewEl.srcdoc = pyVizLoadingDoc();
-      tracePython(code, inputs, 15000, prelude.slice(-40)).then(function (result) {
+      previewEl.srcdoc = pyVizLoadingDoc({ lang });
+      (isJava ? runJava(code, inputs.map(function (x) { return x + '\n'; }).join('')) : tracePython(code, inputs, 15000, prelude.slice(-40))).then(function (result) {
         let nLines = code.replace(/\n$/, '').split('\n').length;
         previewEl.style.height = Math.min(720, 300 + Math.min(nLines, 16) * 20) + 'px';
-        previewEl.srcdoc = pyVizDoc(code, result);
+        previewEl.srcdoc = pyVizDoc(code, result, { lang });
       });
     };
     previewEl.gcRetry = runIt;
     runIt();
-
-    // ── Java previews: simulate Java execution ──
-  } else if (lang === 'java') {
-    let javaDoc = buildJavaPreview(code);
-    onPreviewLoad(previewEl);
-    previewEl.srcdoc = javaDoc;
 
     // ── PHP previews: simulate PHP execution ──
   } else if (lang === 'php') {
@@ -3510,6 +3508,7 @@ function syntaxHighlight(code, lang) {
   let e = escHtml(code); // always escape first to avoid HTML injection
   let l = (lang || '').toLowerCase();
 
+  if (l === 'java') return highlightJava(String(code), escHtml);
   if (l === 'python') return highlightPython(String(code), escHtml);
   if (l === 'html') {
     // Tag names (colored red/pink like in VS Code)
@@ -3581,12 +3580,6 @@ function syntaxHighlight(code, lang) {
     // String literals
     e = e.replace(/(&quot;[^&\n]*?&quot;|&#39;[^&\n]*?&#39;)/g,
       '\x01hl-string\x02$1\x03');
-  } else if (l === 'java') {
-    e = e.replace(/(\/\/.*)/g, '\x01hl-comment\x02$1\x03');
-    e = e.replace(/(\/\*[\s\S]*?\*\/)/g, '\x01hl-comment\x02$1\x03');
-    e = e.replace(/(&quot;[^&\n]*?&quot;|&#39;[^&\n]*?&#39;)/g, '\x01hl-string\x02$1\x03');
-    e = e.replace(/\b(public|private|protected|static|final|class|interface|extends|implements|abstract|void|int|String|boolean|double|float|long|char|byte|short|new|return|if|else|for|while|do|switch|case|break|continue|try|catch|finally|throw|throws|import|package|null|true|false|this|super|enum)\b/g,
-      '\x01hl-keyword\x02$1\x03');
   } else if (l === 'php') {
     e = e.replace(/(\/\/.*|(?<!&)#.*)/g, '\x01hl-comment\x02$1\x03');
     e = e.replace(/(\/\*[\s\S]*?\*\/)/g, '\x01hl-comment\x02$1\x03');
@@ -3814,15 +3807,16 @@ function parseMarkdownBlock(md, lessonId, chapterNum) {
         }
         // ```python local = code that needs a real server or a library the browser can't run
         // (FastAPI, Django, Redis…): shown highlighted and copyable, with a "run it on your PC" note.
-        if (lc === 'python local' || lc === 'python-local') {
+        if (lc === 'python local' || lc === 'python-local' || lc === 'java local') {
+          const localLang = lc.startsWith('java') ? 'java' : 'python';
           let lcode = codeBuf.replace(/\n$/, '');
           out.push('<div class="live-code-block is-local">' +
-            '<div class="code-block-header"><span class="code-lang-pill">python</span>' +
+            '<div class="code-block-header"><span class="code-lang-pill">' + localLang + '</span>' +
             '<span class="code-local-badge" title="This needs a real server or library, so it does not run in the browser">💻 Run on your PC</span>' +
-            '<button class="code-copy-btn" data-target="' + id + '" data-lang="python" title="Copy code">📋</button></div>' +
+            '<button class="code-copy-btn" data-target="' + id + '" data-lang="' + localLang + '" title="Copy code">📋</button></div>' +
             '<div class="code-block-body"><pre><code id="' + id + '" class="lang-pylocal" contenteditable="false" spellcheck="false">' +
-            syntaxHighlight(lcode, 'python') + '</code></pre></div>' +
-            '<div class="code-local-note">Read it here. This example needs a real server or package (see the imports), so copy it and run it on your computer with <code>pip install</code> + <code>python</code>.</div>' +
+            syntaxHighlight(lcode, localLang) + '</code></pre></div>' +
+            '<div class="code-local-note">Read it here. This example needs a real server or package (see the imports), so copy it and run it on your computer' + (localLang === 'java' ? '.' : ' with <code>pip install</code> + <code>python</code>.') + '</div>' +
             '</div>');
           codeBuf = ''; codeLang = ''; inCode = false;
           i++; continue;
@@ -3830,15 +3824,15 @@ function parseMarkdownBlock(md, lessonId, chapterNum) {
         let hasPreview = ['html', 'css', 'js', 'javascript', 'ts', 'typescript', 'jsx',
           'sql', 'vue', 'python', 'java', 'php', 'go', 'rust'].indexOf(lc) !== -1;
 
-        // For Python: "# input: value" lines become pill badges in the header (they feed input()).
+        // For Python and Java: "# input: value" or "// input: value" lines become pill badges in the header (they are the keyboard input).
         // Other comments stay in the code, where the learner can read them.
         let commentPills = '';
-        if (lc === 'python') {
+        if (lc === 'python' || lc === 'java') {
           let lines = codeBuf.split(/\r?\n/);
           let codeLines = [];
           let pills = [];
           lines.forEach(function (line) {
-            let cm = line.match(/^[ \t]*#\s*(input:.*)$/i);
+            let cm = line.match(/^[ \t]*(?:#|\/\/)\s*(input:.*)$/i);
             if (cm) {
               pills.push(escHtml(cm[1].trim()));
             } else {
@@ -3884,8 +3878,8 @@ function parseMarkdownBlock(md, lessonId, chapterNum) {
             '>' + ((lc === 'python' || lc === 'java') ? '▶ Run' : '↺ Refresh') + '</button>' +
             '</div>' +
             // sandbox attr restricts what the preview iframe can do (no top-level nav etc.)
-            // Python gets a light placeholder; its iframe is only made on the first ▶ Run.
-            (lc === 'python'
+            // Python and Java get a light placeholder; the iframe is only made on the first ▶ Run.
+            (lc === 'python' || lc === 'java'
               ? '<div id="preview_' + id + '" class="code-preview-iframe py-ph"></div>'
               : '<iframe id="preview_' + id + '" class="code-preview-iframe"' +
                 ' sandbox="allow-scripts"></iframe>') +
@@ -4029,6 +4023,7 @@ function initPreviewsIn(container) {
   if (container.querySelector('code.lang-python')) {
     (window.requestIdleCallback || function (f) { return setTimeout(f, 1500); })(function () { warmPython(); }, { timeout: 4000 });
   }
+  if (container.querySelector('code.lang-java')) (window.requestIdleCallback || function (f) { return setTimeout(f, 1500); })(function () { warmJava(); }, { timeout: 4000 });
   setTimeout(function () {
     // Bind input handler for contenteditable code blocks
     container.querySelectorAll('code[contenteditable="true"]').forEach(function (codeEl) {
@@ -4039,12 +4034,8 @@ function initPreviewsIn(container) {
       assistEditor(codeEl, lang, codeEl.closest('.live-code-block')?.querySelector('.code-block-header'));
       window.updateTutorialPreview(id, lang); // render initial preview from code block content
       codeEl.addEventListener('input', function () {
-        // For Java alone, do not auto-run on keystroke so the user must click "Run"
-        if (lang === 'java') {
-          return;
-        }
-        // Python runs only on ▶ Run; just mark the old result as out of date.
-        if (lang === 'python') {
+        // Python and Java run only on ▶ Run; just mark the old result as out of date.
+        if (lang === 'python' || lang === 'java') {
           window.updateTutorialPreview(id, lang, { edited: true });
           return;
         }
@@ -4157,9 +4148,9 @@ function renderChapterPage(chapter, chapters, lesson, nextLesson, goToChapter, l
   infoBar.innerHTML =
     '<span class="cpb-label">' + unitOf(lesson.id) + ' ' + chapter.num + ' of ' + chapters.length + '</span>' +
     '<span class="cpb-pct"></span>';
-  // Python lessons: the demo is a real program from the chapter, played step by step.
+  // Python and Java lessons: the demo is a real program from the chapter, played step by step.
   // Chapters without one get no button (the old decorative animations taught nothing).
-  let isPyLesson = !!(lesson && lesson.id && lesson.id.startsWith('python'));
+  let isPyLesson = !!(lesson && lesson.id && (lesson.id.startsWith('python') || lesson.id === 'java'));
   let pyDemo = isPyLesson ? pyDemoFor(lesson.id, chapter.title) : null;
   // HTML lessons: a small page that builds itself line by line next to its live preview.
   let isHtmlLesson = !!(lesson && (lesson.id === 'html' || lesson.id === 'css' || lesson.id === 'jscore'));
@@ -4740,55 +4731,8 @@ export function renderLesson(lessonId) {
 }
 
 
-export function transpileJavaToJS(code) {
-  let js = code;
-  // 1. Remove class declaration
-  js = js.replace(/(?:public\s+)?(?:final\s+)?class\s+\w+\s*\{/g, '');
-  // 2. Remove main method declaration
-  js = js.replace(/(?:public\s+)?(?:static\s+)?(?:void\s+)?main\s*\([^)]*\)\s*\{/g, '');
-  // 3. Remove the last two closing braces (which matched class and main)
-  js = js.replace(/\}\s*\}\s*$/, '');
-
-  // Replace print statements
-  js = js.replace(/System\.out\.println\((.*?)\);?/g, 'print($1);');
-  js = js.replace(/System\.out\.print\((.*?)\);?/g, 'print($1);');
-  js = js.replace(/System\.out\.printf\((.*?)\);?/g, 'print($1);');
-
-  // Replace types with let (handle primitives and String)
-  js = js.replace(/\b(String|int|double|boolean|float|char|long|short|byte)\s+(?:\[\]\s*)?(\w+)\s*=/g, 'let $2 =');
-  // Handle var
-  js = js.replace(/\bvar\s+(\w+)\s*=/g, 'let $1 =');
-  return js;
-}
-
 function escapeScriptTag(s) {
   return s.replace(/<\/script>/gi, '<\\/script>');
-}
-
-export function buildJavaPreview(code) {
-  let jsCode = escapeScriptTag(transpileJavaToJS(code));
-  let pyDoc = [
-    '<!DOCTYPE html><html><head><style>',
-    '.section-label{display:flex;align-items:center;gap:6px;padding:5px 12px;background:#181825;border-bottom:1px solid #313244;font-size:10px;text-transform:uppercase;letter-spacing:0.05em;color:#6c7086;font-family:monospace}',
-    '.section-label .dot{width:6px;height:6px;border-radius:50%;display:inline-block}',
-    'body{margin:0;padding:0;font-family:monospace;background:#1e1e2e;color:#cdd6f4;font-size:14px;white-space:pre-wrap}',
-    '.out{color:#a6e3a1}',
-    '.err{color:#f38ba8; background:rgba(243,139,168,0.1); padding:10px; border-radius:8px; display:inline-block; margin-top:8px; border-left:4px solid #f38ba8}',
-    '</style></head><body>',
-    '<div class="section-label"><span class="dot" style="background:#a6e3a1"></span> Terminal Output</div>',
-    '<div id="output" style="padding:16px;line-height:1.6"></div>',
-    '<script>',
-    'window.out = document.getElementById("output");',
-    'window.print = function(){let a=Array.from(arguments).map(function(x){return typeof x==="object"?JSON.stringify(x):x});window.out.innerHTML+="<span class=\\"out\\">"+a.join(" ")+"</span>\\n";};',
-    'window.onerror = function(msg) { window.out.innerHTML+="<span class=\\"err\\">✖ Error: "+msg+"</span>\\n"; return true; };',
-    '</script>',
-    '<script>',
-    'try{',
-    jsCode,
-    '}catch(e){window.out.innerHTML+="<span class=\\"err\\">✖ Error: "+e.message+"</span>\\n"}',
-    '</script></body></html>'
-  ];
-  return pyDoc.join('\n');
 }
 
 export function transpilePhpToJS(code) {

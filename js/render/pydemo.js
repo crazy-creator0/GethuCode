@@ -6,6 +6,8 @@
  * actual code run line by line: the arrow moves, variables change, output appears.
  */
 import { tracePython } from '../engine/executor.js';
+import { runJava } from '../engine/java/client.js';
+import { JAVA_DEMOS } from './javademo.js';
 import { pyVizDoc, pyVizLoadingDoc } from './pyviz.js';
 
 /** Demos keyed by lesson id, then by the chapter token from "Chapter 4B — ..." ("4b"). */
@@ -112,7 +114,7 @@ export const PY_DEMOS = {
 
 /** The demo for a lesson chapter, or null when that chapter has none. */
 export function pyDemoFor(lessonId, chapterTitle) {
-  const set = PY_DEMOS[lessonId];
+  const set = lessonId === 'java' ? JAVA_DEMOS : PY_DEMOS[lessonId];
   const m = String(chapterTitle || '').match(/Chapter\s+([0-9]+[a-z]?)/i);
   if (!set || !m) return null;
   return set[m[1].toLowerCase()] || null;
@@ -133,8 +135,8 @@ export function showPythonDemo(demo) {
     '<h3 class="pydemo-title">' + esc(demo.title) + '</h3>' +
     '<button class="pydemo-close" aria-label="Close">✕</button></div>' +
     '<ul class="pydemo-watch">' + demo.watch.map(function (w) { return '<li>' + esc(w) + '</li>'; }).join('') + '</ul>' +
-    '<iframe class="pydemo-frame" sandbox="allow-scripts" title="Python demo"></iframe>' +
-    '<p class="pydemo-foot">This is real Python. Use ◀ ▶ to step, or drag the slider.</p>' +
+    '<iframe class="pydemo-frame" sandbox="allow-scripts" title="Code demo"></iframe>' +
+    '<p class="pydemo-foot">This is real ' + (demo.lang === 'java' ? 'Java' : 'Python') + '. Use ◀ ▶ to step, or drag the slider.</p>' +
     '</div>';
   document.body.appendChild(overlay);
   const frame = overlay.querySelector('.pydemo-frame');
@@ -147,10 +149,10 @@ export function showPythonDemo(demo) {
   const code = demo.code.join('\n') + '\n';
   const play = function () {
     frame.style.height = '76px';
-    frame.srcdoc = pyVizLoadingDoc();
-    tracePython(code, [], 15000, []).then(function (result) {
+    frame.srcdoc = pyVizLoadingDoc({ lang: demo.lang });
+    (demo.lang === 'java' ? runJava(code) : tracePython(code, [], 15000, [])).then(function (result) {
       if (!overlay.isConnected) return;
-      frame.srcdoc = pyVizDoc(code, result, { autoplay: true, speed: 900 });
+      frame.srcdoc = pyVizDoc(code, result, { autoplay: true, speed: 900, lang: demo.lang });
     });
   };
   frame.gcRetry = play;
