@@ -718,13 +718,13 @@ details.go-deeper[open] > summary { border-bottom: 1px solid var(--border); }
    --page is the widest the content gets, --gutter the space at the screen edge.
    Full-width bars pad with --edge, so what is inside them lines up with the page. */
 :root {
-  --page: 1180px;
+  --page: 1400px;
   --gutter: 24px;
   --edge: max(var(--gutter), calc((100% - var(--page)) / 2));
 }
 @media (max-width: 760px) { :root { --gutter: 16px; } }
-@media (min-width: 1800px) { :root { --page: 1360px; --read-size: 18.5px; } }
-@media (min-width: 2400px) { :root { --page: 1560px; --read-size: 20px; } }
+@media (min-width: 1800px) { :root { --page: 1680px; --read-size: 18.5px; } }
+@media (min-width: 2400px) { :root { --page: 2100px; --read-size: 20px; } }
 
 .topbar, .lesson-hud { padding-left: var(--edge); padding-right: var(--edge); }
 /* The code editor uses the whole window, so its header does too. */
@@ -741,11 +741,16 @@ details.go-deeper[open] > summary { border-bottom: 1px solid var(--border); }
 
 @media (min-width: 1100px) {
   /* Room for a Contents column: chapters and their progress stay in view. */
-  .lesson-body { gap: 32px; }
-  .lesson-toc-wrap, .lesson-body.toc-open .lesson-toc-wrap { display: block; width: 272px !important; padding-right: 0 !important; opacity: 1; overflow-y: auto; top: 88px; max-height: calc(100vh - 170px); }
+  .lesson-toc-wrap, .lesson-body.toc-open .lesson-toc-wrap { display: block; width: 272px !important; padding-right: 0 !important; opacity: 1; overflow-y: auto; top: 88px; max-height: calc(100vh - 170px);
+    margin-right: 32px; transition: width .3s ease, margin-right .3s ease, opacity .2s ease, visibility .3s; }
+  .lesson-toc { width: 272px; box-sizing: border-box; }
+  .lesson-body.toc-closed .lesson-toc-wrap { width: 0 !important; margin-right: 0; opacity: 0; visibility: hidden; overflow: hidden; }
+  .hud-toc-btn[aria-expanded="true"] { background: var(--accent-dim); border-color: var(--accent); color: var(--text); }
   .cpb-toc-btn[data-toc] { display: none; }
 }
+@media (min-width: 1100px) and (prefers-reduced-motion: reduce) { .lesson-toc-wrap { transition: none; } }
 @media (max-width: 1099px) {
+  .hud-toc-btn { display: none; }
   /* The Contents button opens the list above the chapter. */
   .lesson-body { flex-direction: column; gap: 0; }
   .lesson-toc-wrap { display: none; }

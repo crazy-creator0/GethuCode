@@ -16,6 +16,19 @@ async function verifyLabs(page, firstSolved) {
   const edges = await page.evaluate(() => ['.mobile-nav-toggle', '.hud-back-btn', '.lesson-hero', '.lesson-body > div:not([hidden])']
     .map(s => [...document.querySelectorAll(s)].find(n => n.offsetWidth)).map(n => Math.round(n.getBoundingClientRect().left)));
   assert.equal(new Set(edges).size, 1, `Header and content start at ${edges.join(', ')}px`);
+  // Desktop: hiding the Contents list gives its space to the lesson, and showing it again takes it back.
+  const toggle = page.locator('#lessonTocBtn');
+  if (await toggle.isVisible()) {
+    const width = async () => {
+      await page.waitForTimeout(500);
+      return page.locator('.lesson-content-wrap').evaluate(n => n.offsetWidth);
+    };
+    const open = await width();
+    await toggle.click();
+    assert.equal(await width(), open + 304);
+    await toggle.click();
+    assert.equal(await width(), open);
+  }
   await page.reload();
   await page.locator('.gc-hero [data-lesson]').click();
   await page.waitForSelector('.chapter-page');
