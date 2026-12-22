@@ -1,0 +1,77 @@
+{
+  "id": "python-c4b-p-signs",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "recursion",
+    "alternating signs"
+  ],
+  "title": "Nested Sign",
+  "whyMatters": "A puzzle board flips the sign at each nested list.",
+  "prompt": "A puzzle board flips the sign at each nested list.\n\nRepair the starter. Add integers directly in the outer list and negate each sublist total recursively.\n\nExample: signs([4, [2, 1]]) → 1",
+  "functionSignature": "def signs(tree):",
+  "starterCode": "def signs(tree):\n    return sum(x if isinstance(x, int) else signs(x) for x in tree)",
+  "testCases": [
+    {
+      "input": [
+        [
+          4,
+          [
+            2,
+            1
+          ]
+        ]
+      ],
+      "expected": 1,
+      "description": "Example"
+    },
+    {
+      "input": [
+        []
+      ],
+      "expected": 0,
+      "description": "Empty or zero"
+    },
+    {
+      "input": [
+        [
+          7
+        ]
+      ],
+      "expected": 7,
+      "description": "Single item"
+    },
+    {
+      "input": [
+        [
+          []
+        ]
+      ],
+      "expected": 0,
+      "description": "Boundary"
+    },
+    {
+      "input": [
+        [
+          [
+            [
+              3
+            ]
+          ],
+          [
+            -2
+          ]
+        ]
+      ],
+      "expected": 5,
+      "description": "Trap"
+    }
+  ],
+  "solutionCode": "def signs(tree):\n    return sum(x if isinstance(x, int) else -signs(x) for x in tree)",
+  "hints": [
+    "Let each child compute its own total.",
+    "Negate once per nested list."
+  ],
+  "explanation": "Negate once per nested list. Two levels of negation restore the original sign."
+}

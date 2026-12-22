@@ -1,0 +1,102 @@
+{
+  "id": "python-c3-p-partners",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "lists",
+    "slicing"
+  ],
+  "title": "Desk Partners",
+  "whyMatters": "Students sit two per desk in arrival order.",
+  "prompt": "Students sit two per desk in arrival order.\n\nRepair the starter. Return lists of adjacent pairs, keeping an odd last student alone.\n\nExample: partners(['a', 'b', 'c']) → [['a', 'b'], ['c']]",
+  "functionSignature": "def partners(names):",
+  "starterCode": "def partners(names):\n    return [names[i:i+2] for i in range(0, len(names)-1, 2)]",
+  "testCases": [
+    {
+      "input": [
+        [
+          "a",
+          "b",
+          "c"
+        ]
+      ],
+      "expected": [
+        [
+          "a",
+          "b"
+        ],
+        [
+          "c"
+        ]
+      ],
+      "description": "Example"
+    },
+    {
+      "input": [
+        []
+      ],
+      "expected": [],
+      "description": "Empty or zero"
+    },
+    {
+      "input": [
+        [
+          "a"
+        ]
+      ],
+      "expected": [
+        [
+          "a"
+        ]
+      ],
+      "description": "Single item"
+    },
+    {
+      "input": [
+        [
+          "a",
+          "b"
+        ]
+      ],
+      "expected": [
+        [
+          "a",
+          "b"
+        ]
+      ],
+      "description": "Boundary"
+    },
+    {
+      "input": [
+        [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e"
+        ]
+      ],
+      "expected": [
+        [
+          "a",
+          "b"
+        ],
+        [
+          "c",
+          "d"
+        ],
+        [
+          "e"
+        ]
+      ],
+      "description": "Trap"
+    }
+  ],
+  "solutionCode": "def partners(names):\n    return [names[i:i+2] for i in range(0, len(names), 2)]",
+  "hints": [
+    "Step two places at a time.",
+    "Slice up to two names per desk."
+  ],
+  "explanation": "Slice up to two names per desk. Slices stop safely at the end."
+}

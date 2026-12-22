@@ -1,0 +1,106 @@
+{
+  "id": "python-c4c-p-heights",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "stable sorting",
+    "key functions"
+  ],
+  "title": "Height Queue",
+  "whyMatters": "A coach lines up [name, height] entries tallest first.",
+  "prompt": "A coach lines up [name, height] entries tallest first.\n\nReturn names in that order, keeping arrival order on ties.\n\nExample: heights([['A', 1], ['B', 2]]) → ['B', 'A']",
+  "functionSignature": "def heights(rows):",
+  "starterCode": "def heights(rows):\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          [
+            "A",
+            1
+          ],
+          [
+            "B",
+            2
+          ]
+        ]
+      ],
+      "expected": [
+        "B",
+        "A"
+      ],
+      "description": "Example"
+    },
+    {
+      "input": [
+        []
+      ],
+      "expected": [],
+      "description": "Empty or zero"
+    },
+    {
+      "input": [
+        [
+          [
+            "A",
+            3
+          ]
+        ]
+      ],
+      "expected": [
+        "A"
+      ],
+      "description": "Single item"
+    },
+    {
+      "input": [
+        [
+          [
+            "Z",
+            1
+          ],
+          [
+            "A",
+            1
+          ]
+        ]
+      ],
+      "expected": [
+        "Z",
+        "A"
+      ],
+      "description": "Boundary"
+    },
+    {
+      "input": [
+        [
+          [
+            "b",
+            1
+          ],
+          [
+            "a",
+            3
+          ],
+          [
+            "z",
+            1
+          ]
+        ]
+      ],
+      "expected": [
+        "a",
+        "b",
+        "z"
+      ],
+      "description": "Trap"
+    }
+  ],
+  "solutionCode": "def heights(rows):\n    return [name for name, h in sorted(rows, key=lambda r: -r[1])]",
+  "hints": [
+    "Use only height as the key.",
+    "Negate height for descending order."
+  ],
+  "explanation": "Negate height for descending order. Stable sorting preserves ties."
+}

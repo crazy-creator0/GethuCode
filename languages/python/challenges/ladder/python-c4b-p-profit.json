@@ -1,0 +1,72 @@
+{
+  "id": "python-c4b-p-profit",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "hard",
+  "concepts": [
+    "memoization",
+    "recursion"
+  ],
+  "title": "No Adjacent Stalls",
+  "whyMatters": "A vendor rents nonadjacent stalls along a road.",
+  "prompt": "A vendor rents nonadjacent stalls along a road.\n\nReturn the largest total profit from any selection of nonadjacent positions. Skipping every stall is allowed.\n\nExample: profit([3, 5, 3]) → 6",
+  "functionSignature": "def profit(values):",
+  "starterCode": "def profit(values):\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          3,
+          5,
+          3
+        ]
+      ],
+      "expected": 6,
+      "description": "Example"
+    },
+    {
+      "input": [
+        []
+      ],
+      "expected": 0,
+      "description": "Empty or zero"
+    },
+    {
+      "input": [
+        [
+          4
+        ]
+      ],
+      "expected": 4,
+      "description": "Single item"
+    },
+    {
+      "input": [
+        [
+          -1
+        ]
+      ],
+      "expected": 0,
+      "description": "Boundary"
+    },
+    {
+      "input": [
+        [
+          4,
+          1,
+          1,
+          4,
+          -9
+        ]
+      ],
+      "expected": 8,
+      "description": "Trap"
+    }
+  ],
+  "solutionCode": "def profit(values):\n    from functools import cache\n    @cache\n    def best(i):\n        if i >= len(values):\n            return 0\n        return max(best(i+1), values[i] + best(i+2))\n    return best(0)",
+  "hints": [
+    "Compare skipping and renting.",
+    "Renting forces the next index to be skipped."
+  ],
+  "explanation": "Renting forces the next index to be skipped. Cache each suffix result to avoid solving it twice."
+}

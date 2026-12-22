@@ -1,0 +1,85 @@
+{
+  "id": "python-c3-p-absent",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "sets",
+    "difference"
+  ],
+  "title": "Absent Monitors",
+  "whyMatters": "A school checks attendance against its monitor roster.",
+  "prompt": "A school checks attendance against its monitor roster.\n\nReturn sorted distinct roster names missing from present.\n\nExample: absent(['b', 'a'], ['a']) → ['b']",
+  "functionSignature": "def absent(roster, present):",
+  "starterCode": "def absent(roster, present):\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          "b",
+          "a"
+        ],
+        [
+          "a"
+        ]
+      ],
+      "expected": [
+        "b"
+      ],
+      "description": "Example"
+    },
+    {
+      "input": [
+        [],
+        []
+      ],
+      "expected": [],
+      "description": "Empty or zero"
+    },
+    {
+      "input": [
+        [
+          "x"
+        ],
+        []
+      ],
+      "expected": [
+        "x"
+      ],
+      "description": "Single item"
+    },
+    {
+      "input": [
+        [
+          "a"
+        ],
+        [
+          "a"
+        ]
+      ],
+      "expected": [],
+      "description": "Boundary"
+    },
+    {
+      "input": [
+        [
+          "b",
+          "b"
+        ],
+        [
+          "z"
+        ]
+      ],
+      "expected": [
+        "b"
+      ],
+      "description": "Trap"
+    }
+  ],
+  "solutionCode": "def absent(roster, present):\n    return sorted(set(roster) - set(present))",
+  "hints": [
+    "Remove names from the roster.",
+    "Use set difference in roster order of operands."
+  ],
+  "explanation": "Use set difference in roster order of operands. Sorting makes the result predictable."
+}

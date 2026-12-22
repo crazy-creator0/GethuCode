@@ -1,0 +1,64 @@
+{
+  "id": "python-c2-p-bells",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "range",
+    "loops"
+  ],
+  "title": "Every Third Bell",
+  "whyMatters": "Assembly uses a special bell every third minute.",
+  "prompt": "Assembly uses a special bell every third minute.\n\nList special minute numbers from 1 through n inclusive.\n\nExample: bells(10) → [3, 6, 9]",
+  "functionSignature": "def bells(n):",
+  "starterCode": "def bells(n):\n    pass",
+  "testCases": [
+    {
+      "input": [
+        10
+      ],
+      "expected": [
+        3,
+        6,
+        9
+      ],
+      "description": "Example"
+    },
+    {
+      "input": [
+        0
+      ],
+      "expected": [],
+      "description": "Empty or zero"
+    },
+    {
+      "input": [
+        1
+      ],
+      "expected": [],
+      "description": "Single item"
+    },
+    {
+      "input": [
+        3
+      ],
+      "expected": [
+        3
+      ],
+      "description": "Boundary"
+    },
+    {
+      "input": [
+        2
+      ],
+      "expected": [],
+      "description": "Trap"
+    }
+  ],
+  "solutionCode": "def bells(n):\n    return list(range(3, n + 1, 3))",
+  "hints": [
+    "Choose a step of three.",
+    "Start the range at three."
+  ],
+  "explanation": "Start the range at three. Stop one past n to include a final bell."
+}

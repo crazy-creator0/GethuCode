@@ -1,0 +1,58 @@
+{
+  "id": "python-c2-p-fold",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "while",
+    "rounding"
+  ],
+  "title": "Fold the Banner",
+  "whyMatters": "A banner folds in half until it fits a one-unit box.",
+  "prompt": "A banner folds in half until it fits a one-unit box.\n\nThe starter rounds down at each fold. Extend it. Return folds needed for a nonnegative integer length. Round up after every fold.\n\nExample: fold(7) → 3",
+  "functionSignature": "def fold(length):",
+  "starterCode": "def fold(length):\n    steps = 0\n    while length > 1:\n        length //= 2\n        steps += 1\n    return steps",
+  "testCases": [
+    {
+      "input": [
+        7
+      ],
+      "expected": 3,
+      "description": "Example"
+    },
+    {
+      "input": [
+        0
+      ],
+      "expected": 0,
+      "description": "Empty or zero"
+    },
+    {
+      "input": [
+        1
+      ],
+      "expected": 0,
+      "description": "Single item"
+    },
+    {
+      "input": [
+        2
+      ],
+      "expected": 1,
+      "description": "Boundary"
+    },
+    {
+      "input": [
+        9
+      ],
+      "expected": 4,
+      "description": "Trap"
+    }
+  ],
+  "solutionCode": "def fold(length):\n    steps = 0\n    while length > 1:\n        length = (length + 1) // 2\n        steps += 1\n    return steps",
+  "hints": [
+    "An odd flap adds one unit before halving.",
+    "Stop once length is at most one."
+  ],
+  "explanation": "Stop once length is at most one. Adding one before floor division rounds up."
+}

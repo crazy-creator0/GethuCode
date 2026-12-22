@@ -1,0 +1,71 @@
+{
+  "id": "python-c4-p-shaded",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "list comprehension",
+    "parity"
+  ],
+  "title": "Shaded Tiles",
+  "whyMatters": "A painter shades odd numbered tiles.",
+  "prompt": "A painter shades odd numbered tiles.\n\nReturn squares of odd integers from 1 through n in order.\n\nExample: shaded(6) → [1, 9, 25]",
+  "functionSignature": "def shaded(n):",
+  "starterCode": "def shaded(n):\n    pass",
+  "testCases": [
+    {
+      "input": [
+        6
+      ],
+      "expected": [
+        1,
+        9,
+        25
+      ],
+      "description": "Example"
+    },
+    {
+      "input": [
+        0
+      ],
+      "expected": [],
+      "description": "Empty or zero"
+    },
+    {
+      "input": [
+        1
+      ],
+      "expected": [
+        1
+      ],
+      "description": "Single item"
+    },
+    {
+      "input": [
+        2
+      ],
+      "expected": [
+        1
+      ],
+      "description": "Boundary"
+    },
+    {
+      "input": [
+        7
+      ],
+      "expected": [
+        1,
+        9,
+        25,
+        49
+      ],
+      "description": "Trap"
+    }
+  ],
+  "solutionCode": "def shaded(n):\n    return [i*i for i in range(1, n+1) if i % 2]",
+  "hints": [
+    "Filter before squaring.",
+    "Test the remainder modulo two."
+  ],
+  "explanation": "Test the remainder modulo two. The range must include n."
+}

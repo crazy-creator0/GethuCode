@@ -1,0 +1,58 @@
+{
+  "id": "python-c2-p-switches",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "state",
+    "iteration"
+  ],
+  "title": "Quiet Changes",
+  "whyMatters": "A radio emits A or B with dots for silence.",
+  "prompt": "A radio emits A or B with dots for silence.\n\nCount changes between letters after ignoring all dots.\n\nExample: switches('A.BA') → 2",
+  "functionSignature": "def switches(signal):",
+  "starterCode": "def switches(signal):\n    pass",
+  "testCases": [
+    {
+      "input": [
+        "A.BA"
+      ],
+      "expected": 2,
+      "description": "Example"
+    },
+    {
+      "input": [
+        ""
+      ],
+      "expected": 0,
+      "description": "Empty or zero"
+    },
+    {
+      "input": [
+        "B"
+      ],
+      "expected": 0,
+      "description": "Single item"
+    },
+    {
+      "input": [
+        "..."
+      ],
+      "expected": 0,
+      "description": "Boundary"
+    },
+    {
+      "input": [
+        "A..A.B"
+      ],
+      "expected": 1,
+      "description": "Trap"
+    }
+  ],
+  "solutionCode": "def switches(signal):\n    last = None\n    count = 0\n    for char in signal:\n        if char == '.':\n            continue\n        if last and last != char:\n            count += 1\n        last = char\n    return count",
+  "hints": [
+    "Silence does not reset the radio.",
+    "Skip dots before updating the previous letter."
+  ],
+  "explanation": "Skip dots before updating the previous letter. The first letter establishes a baseline."
+}

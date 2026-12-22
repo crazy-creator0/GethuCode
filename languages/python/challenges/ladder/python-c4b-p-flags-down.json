@@ -1,0 +1,71 @@
+{
+  "id": "python-c4b-p-flags-down",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "recursion",
+    "base case"
+  ],
+  "title": "Shrinking Flags",
+  "whyMatters": "A festival hangs flags two units shorter each time.",
+  "prompt": "A festival hangs flags two units shorter each time.\n\nRecursively list positive sizes starting at n and decreasing by two.\n\nExample: flags_down(6) → [6, 4, 2]",
+  "functionSignature": "def flags_down(n):",
+  "starterCode": "def flags_down(n):\n    pass",
+  "testCases": [
+    {
+      "input": [
+        6
+      ],
+      "expected": [
+        6,
+        4,
+        2
+      ],
+      "description": "Example"
+    },
+    {
+      "input": [
+        0
+      ],
+      "expected": [],
+      "description": "Empty or zero"
+    },
+    {
+      "input": [
+        1
+      ],
+      "expected": [
+        1
+      ],
+      "description": "Single item"
+    },
+    {
+      "input": [
+        2
+      ],
+      "expected": [
+        2
+      ],
+      "description": "Boundary"
+    },
+    {
+      "input": [
+        7
+      ],
+      "expected": [
+        7,
+        5,
+        3,
+        1
+      ],
+      "description": "Trap"
+    }
+  ],
+  "solutionCode": "def flags_down(n):\n    return [] if n <= 0 else [n] + flags_down(n-2)",
+  "hints": [
+    "Stop before appending zero.",
+    "Handle nonpositive sizes first."
+  ],
+  "explanation": "Handle nonpositive sizes first. The next call reduces the size by two."
+}

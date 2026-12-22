@@ -1,0 +1,88 @@
+{
+  "id": "python-c3-p-exchange",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "sets",
+    "symmetric difference"
+  ],
+  "title": "Chalk Exchange",
+  "whyMatters": "Two schools exchange only colours that one side lacks.",
+  "prompt": "Two schools exchange only colours that one side lacks.\n\nThe starter lists all colours. Extend it. List sorted distinct colours found in exactly one inventory.\n\nExample: exchange(['red', 'blue'], ['red', 'tan']) → ['blue', 'tan']",
+  "functionSignature": "def exchange(a, b):",
+  "starterCode": "def exchange(a, b):\n    return sorted(set(a) | set(b))",
+  "testCases": [
+    {
+      "input": [
+        [
+          "red",
+          "blue"
+        ],
+        [
+          "red",
+          "tan"
+        ]
+      ],
+      "expected": [
+        "blue",
+        "tan"
+      ],
+      "description": "Example"
+    },
+    {
+      "input": [
+        [],
+        []
+      ],
+      "expected": [],
+      "description": "Empty or zero"
+    },
+    {
+      "input": [
+        [],
+        [
+          "a"
+        ]
+      ],
+      "expected": [
+        "a"
+      ],
+      "description": "Single item"
+    },
+    {
+      "input": [
+        [
+          "a"
+        ],
+        [
+          "a"
+        ]
+      ],
+      "expected": [],
+      "description": "Boundary"
+    },
+    {
+      "input": [
+        [
+          "z",
+          "z"
+        ],
+        [
+          "b"
+        ]
+      ],
+      "expected": [
+        "b",
+        "z"
+      ],
+      "description": "Trap"
+    }
+  ],
+  "solutionCode": "def exchange(a, b):\n    return sorted(set(a) ^ set(b))",
+  "hints": [
+    "Shared colours must disappear.",
+    "Use symmetric difference."
+  ],
+  "explanation": "Use symmetric difference. Repeated colours collapse before comparison."
+}

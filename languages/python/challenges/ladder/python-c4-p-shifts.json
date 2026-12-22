@@ -1,0 +1,126 @@
+{
+  "id": "python-c4-p-shifts",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "hard",
+  "concepts": [
+    "groupby",
+    "generators"
+  ],
+  "title": "Shift Summaries",
+  "whyMatters": "A mill records [worker, units] in time order.",
+  "prompt": "A mill records [worker, units] in time order.\n\nReturn [worker, total] for each consecutive run of the same worker. A returning worker starts a new run.\n\nExample: shifts([['a', 2], ['a', 3], ['b', 1]]) → [['a', 5], ['b', 1]]",
+  "functionSignature": "def shifts(events):",
+  "starterCode": "def shifts(events):\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          [
+            "a",
+            2
+          ],
+          [
+            "a",
+            3
+          ],
+          [
+            "b",
+            1
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          "a",
+          5
+        ],
+        [
+          "b",
+          1
+        ]
+      ],
+      "description": "Example"
+    },
+    {
+      "input": [
+        []
+      ],
+      "expected": [],
+      "description": "Empty or zero"
+    },
+    {
+      "input": [
+        [
+          [
+            "x",
+            4
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          "x",
+          4
+        ]
+      ],
+      "description": "Single item"
+    },
+    {
+      "input": [
+        [
+          [
+            "x",
+            0
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          "x",
+          0
+        ]
+      ],
+      "description": "Boundary"
+    },
+    {
+      "input": [
+        [
+          [
+            "x",
+            2
+          ],
+          [
+            "y",
+            3
+          ],
+          [
+            "x",
+            4
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          "x",
+          2
+        ],
+        [
+          "y",
+          3
+        ],
+        [
+          "x",
+          4
+        ]
+      ],
+      "description": "Trap"
+    }
+  ],
+  "solutionCode": "def shifts(events):\n    from itertools import groupby\n    return [[k, sum(v for _, v in run)] for k, run in groupby(events, key=lambda e: e[0])]",
+  "hints": [
+    "Keep the time order.",
+    "Group only adjacent equal keys."
+  ],
+  "explanation": "Group only adjacent equal keys. Consume each run before advancing the outer iterator."
+}

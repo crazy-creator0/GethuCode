@@ -1,0 +1,79 @@
+{
+  "id": "python-c4-p-deltas",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "zip",
+    "comprehensions"
+  ],
+  "title": "Price Neighbours",
+  "whyMatters": "The canteen compares each price to the previous day.",
+  "prompt": "The canteen compares each price to the previous day.\n\nRepair the starter. Return consecutive differences, later minus earlier.\n\nExample: deltas([3, 6, 4]) → [3, -2]",
+  "functionSignature": "def deltas(prices):",
+  "starterCode": "def deltas(prices):\n    return [a-b for a, b in zip(prices, prices[1:])]",
+  "testCases": [
+    {
+      "input": [
+        [
+          3,
+          6,
+          4
+        ]
+      ],
+      "expected": [
+        3,
+        -2
+      ],
+      "description": "Example"
+    },
+    {
+      "input": [
+        []
+      ],
+      "expected": [],
+      "description": "Empty or zero"
+    },
+    {
+      "input": [
+        [
+          7
+        ]
+      ],
+      "expected": [],
+      "description": "Single item"
+    },
+    {
+      "input": [
+        [
+          0,
+          0
+        ]
+      ],
+      "expected": [
+        0
+      ],
+      "description": "Boundary"
+    },
+    {
+      "input": [
+        [
+          9,
+          1,
+          8
+        ]
+      ],
+      "expected": [
+        -8,
+        7
+      ],
+      "description": "Trap"
+    }
+  ],
+  "solutionCode": "def deltas(prices):\n    return [b-a for a, b in zip(prices, prices[1:])]",
+  "hints": [
+    "Offset one copy by a day.",
+    "Zip the original with its tail."
+  ],
+  "explanation": "Zip the original with its tail. Each pair contains an earlier and a later price."
+}

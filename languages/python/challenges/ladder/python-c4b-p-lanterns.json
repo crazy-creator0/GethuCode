@@ -1,0 +1,86 @@
+{
+  "id": "python-c4b-p-lanterns",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "hard",
+  "concepts": [
+    "backtracking",
+    "recursion"
+  ],
+  "title": "Balanced Lanterns",
+  "whyMatters": "A parade opens and closes lantern pairs.",
+  "prompt": "A parade opens and closes lantern pairs.\n\nList all strings of n plus signs and n minus signs where no prefix has more minuses than pluses. Try plus first. Zero pairs gives one empty string.\n\nExample: lanterns(2) → ['++--', '+-+-']",
+  "functionSignature": "def lanterns(n):",
+  "starterCode": "def lanterns(n):\n    pass",
+  "testCases": [
+    {
+      "input": [
+        2
+      ],
+      "expected": [
+        "++--",
+        "+-+-"
+      ],
+      "description": "Example"
+    },
+    {
+      "input": [
+        0
+      ],
+      "expected": [
+        ""
+      ],
+      "description": "Empty or zero"
+    },
+    {
+      "input": [
+        1
+      ],
+      "expected": [
+        "+-"
+      ],
+      "description": "Single item"
+    },
+    {
+      "input": [
+        3
+      ],
+      "expected": [
+        "+++---",
+        "++-+--",
+        "++--+-",
+        "+-++--",
+        "+-+-+-"
+      ],
+      "description": "Boundary"
+    },
+    {
+      "input": [
+        4
+      ],
+      "expected": [
+        "++++----",
+        "+++-+---",
+        "+++--+--",
+        "+++---+-",
+        "++-++---",
+        "++-+-+--",
+        "++-+--+-",
+        "++--++--",
+        "++--+-+-",
+        "+-+++---",
+        "+-++-+--",
+        "+-++--+-",
+        "+-+-++--",
+        "+-+-+-+-"
+      ],
+      "description": "Trap"
+    }
+  ],
+  "solutionCode": "def lanterns(n):\n    out = []\n    def visit(text, plus, minus):\n        if minus == n:\n            out.append(text)\n        if plus < n:\n            visit(text + '+', plus+1, minus)\n        if minus < plus:\n            visit(text + '-', plus, minus+1)\n    visit('', 0, 0)\n    return out",
+  "hints": [
+    "Reject illegal prefixes immediately.",
+    "Only close when an open pair exists."
+  ],
+  "explanation": "Only close when an open pair exists. Exploring plus first determines the output order."
+}

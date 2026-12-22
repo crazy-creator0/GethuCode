@@ -1,0 +1,75 @@
+{
+  "id": "python-c4b-p-weight",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "tree recursion",
+    "dictionaries"
+  ],
+  "title": "Folder Weight",
+  "whyMatters": "A folder maps names to file sizes or nested folders.",
+  "prompt": "A folder maps names to file sizes or nested folders.\n\nSum all integer file sizes recursively except entries whose names start with a dot, including their entire subtrees.\n\nExample: weight({'a': 2, 'b': {'c': 3}}) → 5",
+  "functionSignature": "def weight(tree):",
+  "starterCode": "def weight(tree):\n    pass",
+  "testCases": [
+    {
+      "input": [
+        {
+          "a": 2,
+          "b": {
+            "c": 3
+          }
+        }
+      ],
+      "expected": 5,
+      "description": "Example"
+    },
+    {
+      "input": [
+        {}
+      ],
+      "expected": 0,
+      "description": "Empty or zero"
+    },
+    {
+      "input": [
+        {
+          "x": 1
+        }
+      ],
+      "expected": 1,
+      "description": "Single item"
+    },
+    {
+      "input": [
+        {
+          ".a": 2
+        }
+      ],
+      "expected": 0,
+      "description": "Boundary"
+    },
+    {
+      "input": [
+        {
+          ".d": {
+            "x": 8
+          },
+          "b": {
+            ".c": 4,
+            "d": 1
+          }
+        }
+      ],
+      "expected": 1,
+      "description": "Trap"
+    }
+  ],
+  "solutionCode": "def weight(tree):\n    if isinstance(tree, int):\n        return tree\n    return sum(weight(v) for k, v in tree.items() if not k.startswith('.'))",
+  "hints": [
+    "Prune before descending.",
+    "Filter names at each folder."
+  ],
+  "explanation": "Filter names at each folder. A visible integer contributes its own size."
+}

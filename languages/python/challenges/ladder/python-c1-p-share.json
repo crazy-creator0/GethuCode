@@ -1,0 +1,68 @@
+{
+  "id": "python-c1-p-share",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "hard",
+  "concepts": [
+    "division",
+    "comparisons"
+  ],
+  "title": "Paise Split",
+  "whyMatters": "A club shares a refund without losing odd paise.",
+  "prompt": "A club shares a refund without losing odd paise.\n\nSplit nonnegative paise evenly among positive people. Give one extra paise to each earliest person until exhausted. Return the share at the given valid one-based position.\n\nExample: share(11, 4, 2) → 3",
+  "functionSignature": "def share(paise, people, position):",
+  "starterCode": "def share(paise, people, position):\n    pass",
+  "testCases": [
+    {
+      "input": [
+        11,
+        4,
+        2
+      ],
+      "expected": 3,
+      "description": "Example"
+    },
+    {
+      "input": [
+        0,
+        3,
+        1
+      ],
+      "expected": 0,
+      "description": "Empty or zero"
+    },
+    {
+      "input": [
+        9,
+        1,
+        1
+      ],
+      "expected": 9,
+      "description": "Single item"
+    },
+    {
+      "input": [
+        12,
+        4,
+        4
+      ],
+      "expected": 3,
+      "description": "Boundary"
+    },
+    {
+      "input": [
+        2,
+        5,
+        3
+      ],
+      "expected": 0,
+      "description": "Trap"
+    }
+  ],
+  "solutionCode": "def share(paise, people, position):\n    return paise // people + (position <= paise % people)",
+  "hints": [
+    "Separate the base share and the leftovers.",
+    "Compare position with the remainder."
+  ],
+  "explanation": "Compare position with the remainder. A true comparison contributes exactly one extra paise."
+}

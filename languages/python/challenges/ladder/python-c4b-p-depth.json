@@ -1,0 +1,72 @@
+{
+  "id": "python-c4b-p-depth",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "recursion",
+    "nesting"
+  ],
+  "title": "Box Depth",
+  "whyMatters": "A parcel is a text label or a list of parcels.",
+  "prompt": "A parcel is a text label or a list of parcels.\n\nRepair the starter. Return maximum list nesting depth recursively. A label has depth zero and an empty list has depth one.\n\nExample: depth([['a'], 'b']) → 2",
+  "functionSignature": "def depth(box):",
+  "starterCode": "def depth(box):\n    if isinstance(box, str):\n        return 0\n    return 1 + max((depth(x) for x in box), default=-1)",
+  "testCases": [
+    {
+      "input": [
+        [
+          [
+            "a"
+          ],
+          "b"
+        ]
+      ],
+      "expected": 2,
+      "description": "Example"
+    },
+    {
+      "input": [
+        []
+      ],
+      "expected": 1,
+      "description": "Empty or zero"
+    },
+    {
+      "input": [
+        [
+          "x"
+        ]
+      ],
+      "expected": 1,
+      "description": "Single item"
+    },
+    {
+      "input": [
+        "a"
+      ],
+      "expected": 0,
+      "description": "Boundary"
+    },
+    {
+      "input": [
+        [
+          [],
+          [
+            [
+              []
+            ]
+          ]
+        ]
+      ],
+      "expected": 4,
+      "description": "Trap"
+    }
+  ],
+  "solutionCode": "def depth(box):\n    if isinstance(box, str):\n        return 0\n    return 1 + max((depth(x) for x in box), default=0)",
+  "hints": [
+    "Only lists add a level.",
+    "Use zero as the default child depth."
+  ],
+  "explanation": "Use zero as the default child depth. Take the maximum to follow the deepest branch."
+}

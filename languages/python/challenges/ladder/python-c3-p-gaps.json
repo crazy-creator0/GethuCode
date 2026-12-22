@@ -1,0 +1,76 @@
+{
+  "id": "python-c3-p-gaps",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "sets",
+    "range"
+  ],
+  "title": "Roll Call Gaps",
+  "whyMatters": "A teacher checks for missing roll numbers between those seen.",
+  "prompt": "A teacher checks for missing roll numbers between those seen.\n\nThe starter assumes numbering starts at one. Extend it. List missing integers strictly between the smallest and largest supplied IDs in ascending order. Empty input gives [].\n\nExample: gaps([2, 5]) → [3, 4]",
+  "functionSignature": "def gaps(ids):",
+  "starterCode": "def gaps(ids):\n    return [i for i in range(1, max(ids)) if i not in ids] if ids else []",
+  "testCases": [
+    {
+      "input": [
+        [
+          2,
+          5
+        ]
+      ],
+      "expected": [
+        3,
+        4
+      ],
+      "description": "Example"
+    },
+    {
+      "input": [
+        []
+      ],
+      "expected": [],
+      "description": "Empty or zero"
+    },
+    {
+      "input": [
+        [
+          7
+        ]
+      ],
+      "expected": [],
+      "description": "Single item"
+    },
+    {
+      "input": [
+        [
+          1,
+          2
+        ]
+      ],
+      "expected": [],
+      "description": "Boundary"
+    },
+    {
+      "input": [
+        [
+          5,
+          2,
+          2,
+          4
+        ]
+      ],
+      "expected": [
+        3
+      ],
+      "description": "Trap"
+    }
+  ],
+  "solutionCode": "def gaps(ids):\n    seen = set(ids)\n    return [i for i in range(min(seen), max(seen)) if i not in seen] if seen else []",
+  "hints": [
+    "Find both ends first.",
+    "Check membership in a set."
+  ],
+  "explanation": "Check membership in a set. The minimum need not be one."
+}

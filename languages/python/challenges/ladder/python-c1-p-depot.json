@@ -1,0 +1,58 @@
+{
+  "id": "python-c1-p-depot",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "partition",
+    "strings"
+  ],
+  "title": "Depot Prefix",
+  "whyMatters": "Depot labels put a location before the first slash.",
+  "prompt": "Depot labels put a location before the first slash.\n\nReturn just that location, trimmed and lowercase. With no slash use the whole ticket.\n\nExample: depot(' Mad /7') → 'mad'",
+  "functionSignature": "def depot(ticket):",
+  "starterCode": "def depot(ticket):\n    pass",
+  "testCases": [
+    {
+      "input": [
+        " Mad /7"
+      ],
+      "expected": "mad",
+      "description": "Example"
+    },
+    {
+      "input": [
+        ""
+      ],
+      "expected": "",
+      "description": "Empty or zero"
+    },
+    {
+      "input": [
+        "A"
+      ],
+      "expected": "a",
+      "description": "Single item"
+    },
+    {
+      "input": [
+        "/bus"
+      ],
+      "expected": "",
+      "description": "Boundary"
+    },
+    {
+      "input": [
+        "A/B/C"
+      ],
+      "expected": "a",
+      "description": "Trap"
+    }
+  ],
+  "solutionCode": "def depot(ticket):\n    return ticket.partition('/')[0].strip().lower()",
+  "hints": [
+    "Only one split matters.",
+    "Partition at the first slash."
+  ],
+  "explanation": "Partition at the first slash. The left part is always available, even without a separator."
+}

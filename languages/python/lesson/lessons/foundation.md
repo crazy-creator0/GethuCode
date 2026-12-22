@@ -1060,6 +1060,30 @@ print(f"Bill: ₹{cups * 15}")
 
 **Mini-Lab:** Ask for a word and a number, then print the word that many times inside `*** ... ***`.
 
+#### Go deeper: Practice ladder
+
+Ten problems, easy to hard. Try each one from a blank editor before you open a hint.
+
+**→ Challenge: Chalk Packs**
+
+**→ Challenge: Badge Corners**
+
+**→ Challenge: Spare Seats**
+
+**→ Challenge: Shelf Stamp**
+
+**→ Challenge: Bell Display**
+
+**→ Challenge: Paint Tins**
+
+**→ Challenge: Depot Prefix**
+
+**→ Challenge: Ribbon Join**
+
+**→ Challenge: Overlap Meter**
+
+**→ Challenge: Paise Split**
+
 ---
 
 ### Synthesis Project — ASCII Canvas Builder
@@ -1875,6 +1899,30 @@ print(handle("dance"))
 **→ Challenge: Match Master**
 
 **→ Challenge: Rock Paper Scissors**
+
+#### Go deeper: Practice ladder
+
+Ten problems, easy to hard. Try each one from a blank editor before you open a hint.
+
+**→ Challenge: Closed Stops**
+
+**→ Challenge: Last Safe Reading**
+
+**→ Challenge: Every Third Bell**
+
+**→ Challenge: Gate Passes**
+
+**→ Challenge: Battery Walk**
+
+**→ Challenge: Queue Crossing**
+
+**→ Challenge: Quiet Changes**
+
+**→ Challenge: Fold the Banner**
+
+**→ Challenge: Awning Repairs**
+
+**→ Challenge: Two Dry Days**
 
 ---
 
@@ -2856,6 +2904,30 @@ print("Biggest order:", biggest[0]["customer"])
 
 **→ Challenge: Tic Tac Toe Judge**
 
+#### Go deeper: Practice ladder
+
+Ten problems, easy to hard. Try each one from a blank editor before you open a hint.
+
+**→ Challenge: Absent Monitors**
+
+**→ Challenge: Desk Partners**
+
+**→ Challenge: Locker Owners**
+
+**→ Challenge: Chalk Exchange**
+
+**→ Challenge: Lost and Found**
+
+**→ Challenge: Parcel Undo**
+
+**→ Challenge: Route Index**
+
+**→ Challenge: Roll Call Gaps**
+
+**→ Challenge: Exact Fare Queue**
+
+**→ Challenge: Shared Lunch Tables**
+
 ---
 
 ### Synthesis Project — Mosaic Builder
@@ -3239,6 +3311,30 @@ print(labels == [label(b) for b in [50, 150, 300]])
 
 **→ Challenge: Order Summary One-Liners**
 
+#### Go deeper: Practice ladder
+
+Ten problems, easy to hard. Try each one from a blank editor before you open a hint.
+
+**→ Challenge: Shaded Tiles**
+
+**→ Challenge: Stock Flags**
+
+**→ Challenge: Notice Initials**
+
+**→ Challenge: Even Seats**
+
+**→ Challenge: First Loud Sample**
+
+**→ Challenge: Price Neighbours**
+
+**→ Challenge: Poster Pairs**
+
+**→ Challenge: Short Reading List**
+
+**→ Challenge: Ragged Attendance**
+
+**→ Challenge: Shift Summaries**
+
 ---
 
 ### Synthesis Project — Infinite Pattern Stream
@@ -3411,6 +3507,30 @@ print(fib(50))
 > Memoization = keep a notebook of answers you already worked out. `@lru_cache` adds that notebook to any function with one line.
 
 **Mini-Lab:** Remove the `@lru_cache` line and try `fib(25)`. Notice how many more steps it takes.
+
+#### Go deeper: Practice ladder
+
+Ten problems, easy to hard. Try each one from a blank editor before you open a hint.
+
+**→ Challenge: Shrinking Flags**
+
+**→ Challenge: Box Depth**
+
+**→ Challenge: Echo Tunnel**
+
+**→ Challenge: Paper Halves**
+
+**→ Challenge: Folder Weight**
+
+**→ Challenge: Nested Sign**
+
+**→ Challenge: Archive Paths**
+
+**→ Challenge: Hidden Buttons**
+
+**→ Challenge: No Adjacent Stalls**
+
+**→ Challenge: Balanced Lanterns**
 
 ---
 
@@ -3873,6 +3993,30 @@ print(waiting)
 **→ Challenge: Reverse the Queue**
 
 **→ Challenge: Grade Bands**
+
+#### Go deeper: Practice ladder
+
+Ten problems, easy to hard. Try each one from a blank editor before you open a hint.
+
+**→ Challenge: Height Queue**
+
+**→ Challenge: Queue Insertion**
+
+**→ Challenge: Numeric Tags**
+
+**→ Challenge: Distinct Podium**
+
+**→ Challenge: Fare Band Count**
+
+**→ Challenge: Closest Bell**
+
+**→ Challenge: Painted Fence**
+
+**→ Challenge: Room Turnover**
+
+**→ Challenge: Depot Transfers**
+
+**→ Challenge: Smallest Van Load**
 
 ---
 

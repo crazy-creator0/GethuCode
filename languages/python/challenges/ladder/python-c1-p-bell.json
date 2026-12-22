@@ -1,0 +1,58 @@
+{
+  "id": "python-c1-p-bell",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "modulo",
+    "formatting"
+  ],
+  "title": "Bell Display",
+  "whyMatters": "The school bell uses a repeating 24-hour clock.",
+  "prompt": "The school bell uses a repeating 24-hour clock.\n\nReturn signed minutes from midnight as HH:MM, wrapping across days.\n\nExample: bell(95) → '01:35'",
+  "functionSignature": "def bell(minutes):",
+  "starterCode": "def bell(minutes):\n    pass",
+  "testCases": [
+    {
+      "input": [
+        95
+      ],
+      "expected": "01:35",
+      "description": "Example"
+    },
+    {
+      "input": [
+        0
+      ],
+      "expected": "00:00",
+      "description": "Empty or zero"
+    },
+    {
+      "input": [
+        1
+      ],
+      "expected": "00:01",
+      "description": "Single item"
+    },
+    {
+      "input": [
+        1440
+      ],
+      "expected": "00:00",
+      "description": "Boundary"
+    },
+    {
+      "input": [
+        -1
+      ],
+      "expected": "23:59",
+      "description": "Trap"
+    }
+  ],
+  "solutionCode": "def bell(minutes):\n    return f\"{minutes // 60 % 24:02d}:{minutes % 60:02d}\"",
+  "hints": [
+    "Wrap hours and minutes separately.",
+    "Use floor division for whole hours."
+  ],
+  "explanation": "Use floor division for whole hours. Positive moduli keep both fields in range even before midnight."
+}

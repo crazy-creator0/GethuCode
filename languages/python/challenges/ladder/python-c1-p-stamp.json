@@ -1,0 +1,58 @@
+{
+  "id": "python-c1-p-stamp",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "string methods",
+    "padding"
+  ],
+  "title": "Shelf Stamp",
+  "whyMatters": "Library spine codes must fit a small stamp.",
+  "prompt": "Library spine codes must fit a small stamp.\n\nThe starter only cleans the code. Extend it. Strip surrounding spaces, uppercase the code and pad on the left with dots to at least four characters.\n\nExample: stamp(' ab ') → '..AB'",
+  "functionSignature": "def stamp(code):",
+  "starterCode": "def stamp(code):\n    return code.strip().upper()",
+  "testCases": [
+    {
+      "input": [
+        " ab "
+      ],
+      "expected": "..AB",
+      "description": "Example"
+    },
+    {
+      "input": [
+        ""
+      ],
+      "expected": "....",
+      "description": "Empty or zero"
+    },
+    {
+      "input": [
+        "c"
+      ],
+      "expected": "...C",
+      "description": "Single item"
+    },
+    {
+      "input": [
+        "ABCD"
+      ],
+      "expected": "ABCD",
+      "description": "Boundary"
+    },
+    {
+      "input": [
+        " abcde "
+      ],
+      "expected": "ABCDE",
+      "description": "Trap"
+    }
+  ],
+  "solutionCode": "def stamp(code):\n    return code.strip().upper().rjust(4, '.')",
+  "hints": [
+    "Clean before measuring.",
+    "Use rjust with a dot fill."
+  ],
+  "explanation": "Use rjust with a dot fill. It leaves longer codes intact."
+}
