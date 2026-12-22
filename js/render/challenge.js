@@ -278,7 +278,10 @@ function pythonWatchCode(challenge, code) {
   var t = (challenge.testCases || [])[0];
   var fn = extractPythonFuncName(challenge.functionSignature || code);
   if (!t || !fn || fn === 'solution' || !Array.isArray(t.input)) return code;
-  return code.replace(/\s+$/, '') + '\n\n# Try it with the first example:\nprint(' + fn + '(' + t.input.map(toPyLiteral).join(', ') + '))\n';
+  var call = fn + '(' + t.input.map(toPyLiteral).join(', ') + ')';
+  // An async function returns a coroutine, so run it to show the real answer.
+  var example = /^\s*async\s/.test(challenge.functionSignature || '') ? 'import asyncio\nasync def show_example():\n    print(await ' + call + ')\nasyncio.run(show_example())' : 'print(' + call + ')';
+  return code.replace(/\s+$/, '') + '\n\n# Try it with the first example:\n' + example + '\n';
 }
 
 function inferChallengeLang(challenge) {

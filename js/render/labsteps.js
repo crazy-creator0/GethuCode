@@ -21,6 +21,8 @@ export function labLabel(text) {
   m = /^(Synthesis Project|Final Project|Project)\s*[—–-]\s*(.*)$/i.exec(t);
   if (m) return { pill: /final/i.test(m[1]) ? '🏁 Final' : '🛠 Project', title: m[2] };
   if (/^Spot the Bug/i.test(t)) return { pill: '🐞 Bug', title: 'Spot the Bug' };
+  m = /^Capstone\s*[—–-]\s*(.*)$/i.exec(t);
+  if (m) return { pill: '🏗 Capstone', title: m[1] };
   if (/^Animlab/i.test(t)) return { pill: '⚗️ Lab', title: t.replace(/^Animlab:?\s*/i, '') };
   return { pill: t.length > 14 ? t.slice(0, 12) + '…' : t, title: t };
 }
@@ -57,8 +59,10 @@ export function foldDeeper(contentDiv) {
     const box = document.createElement('details');
     box.className = 'go-deeper';
     const sum = document.createElement('summary');
+    const ladder = /practice ladder/i.test(h.textContent);
     sum.innerHTML = '<span class="gd-icon">🔍</span><span class="gd-text"><b>' + h.innerHTML + '</b>' +
-      '<small>Optional. Every method, edge cases, speed, how it works inside, and extra practice.</small></span><span class="gd-arrow">▾</span>';
+      '<small>' + (ladder ? 'Optional. New problems to solve from an empty editor, easy to hard.'
+        : 'Optional. Every method, edge cases, speed, how it works inside, and extra practice.') + '</small></span><span class="gd-arrow">▾</span>';
     box.appendChild(sum);
     const body = document.createElement('div');
     body.className = 'gd-body';
