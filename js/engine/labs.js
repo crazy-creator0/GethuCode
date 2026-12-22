@@ -27,19 +27,20 @@ export function chapterKey(chapter) {
   return m ? m[1].toUpperCase() : chapter.slug;
 }
 
-/** One lab record. `exercises` are the challenges linked inside the lab. */
-export function makeLab(chapter, key, title, exercises) {
+/** One lab record. `exercises` are the challenges linked inside the lab, `extra` those in its "Go deeper" box. */
+export function makeLab(chapter, key, title, exercises, extra = []) {
   const required = exercises.filter(c => c.level !== 'mastery');
   // A closing "Summary" or "Key takeaways" section is not a lab; numbered labs always are.
   const optional = exercises.length ? !required.length : !/^\d/.test(key) && /takeaway|summary|further reading|sources/i.test(title);
   return {
     id: chapterKey(chapter) + '/' + key, chapter: chapterKey(chapter), idx: chapter.index, title,
-    ids: (required.length ? required : exercises).map(c => c.id), optional
+    ids: (required.length ? required : exercises).map(c => c.id), optional,
+    links: exercises.concat(extra).map(c => c.id)
   };
 }
 
 export function saveLabIndex(lessonId, labs) {
-  readIndex()[lessonId] = labs;
+  readIndex()[lessonId] = labs.map(({ links, ...lab }) => lab);
   try { localStorage.setItem(INDEX_KEY, JSON.stringify(index)); } catch (e) { /* storage off or full: keep it in memory */ }
 }
 

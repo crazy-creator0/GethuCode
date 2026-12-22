@@ -70,6 +70,14 @@ function renderSafe(fn, fallbackMsg) {
   }
 }
 
+if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+  window.addEventListener('popstate', function (e) {
+    if (!e.state || !e.state.gc) return;
+    Object.assign(VIEW, e.state.gc, { chapterIdx: null, mobileNavOpen: false, fromHistory: true });
+    renderApp();
+  });
+}
+
 export function renderApp(){
   try {
     const app = document.getElementById('app');
@@ -78,6 +86,13 @@ export function renderApp(){
     // Keep the scroll position when the same page is drawn again; a new page starts at the top.
     const page = [VIEW.lessonId, VIEW.trackId, VIEW.challengeId, !!VIEW.showingPlayground].join('|');
     SCROLL_POSITIONS.mainPanel = mainPanel && page === SCROLL_POSITIONS.page ? mainPanel.scrollTop : 0;
+    // The browser's Back button moves between pages of the app instead of leaving it.
+    if (page !== SCROLL_POSITIONS.page && !VIEW.fromHistory) {
+      const entry = { gc: { lessonId: VIEW.lessonId || null, trackId: VIEW.trackId || null, challengeId: VIEW.challengeId || null, showingPlayground: !!VIEW.showingPlayground } };
+      if (SCROLL_POSITIONS.page === undefined) window.history.replaceState(entry, '');
+      else window.history.pushState(entry, '');
+    }
+    VIEW.fromHistory = false;
     SCROLL_POSITIONS.page = page;
     SCROLL_POSITIONS.lessonContent = lessonContent ? lessonContent.scrollTop : 0;
 

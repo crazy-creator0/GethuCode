@@ -8,7 +8,8 @@ import { VIEW } from '../engine/view-state.js';
 import { CHALLENGES } from '../data/challenges.js';
 import { getAllChallenges } from '../data/challengeLoader.js';
 import { executeChallenge, isPythonChallenge, extractPythonFuncName, tracePython, warmPython } from '../engine/executor.js';
-import { pyVizDoc, pyVizPlaceholderDoc } from './pyviz.js';
+import { LESSONS } from '../data/lessons.js';
+import { pyVizDoc, pyVizLoadingDoc, pyVizPlaceholderDoc } from './pyviz.js';
 import {
   isChallengePassed, isBookmarked, toggleBookmark, recordAttempt,
   getRetryCount, incrementRetry, resetRetries, checkAchievements,
@@ -136,6 +137,32 @@ function renderKnowledgeCheck() {
   return wrap;
 }
 
+function hasLesson(track) { return LESSONS.some(function (l) { return l.id === track.id; }); }
+
+/** Opens the lesson at the lab this exercise belongs to. */
+function openLab(track, challenge) {
+  Object.assign(VIEW, { lessonId: track.id, trackId: null, challengeId: null, chapterIdx: null, labOf: challenge.id });
+  renderApp();
+}
+
+/** After solving: back to the lesson, or on to the next exercise. */
+function solvedLinks(track, chs, challenge) {
+  const row = document.createElement('div');
+  row.className = 'solved-next';
+  const add = function (label, cls, onclick) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'btn ' + cls;
+    b.textContent = label;
+    b.onclick = onclick;
+    row.appendChild(b);
+  };
+  if (hasLesson(track)) add('← Back to lesson', 'primary', function () { openLab(track, challenge); });
+  const next = chs.slice(chs.indexOf(challenge) + 1).find(function (c) { return !isChallengePassed(STATE, c.id); });
+  if (next) add('Next exercise: ' + next.title + ' →', 'outline', function () { VIEW.challengeId = next.id; renderApp(); });
+  return row;
+}
+
 export function renderChallenge(track, chs, challenge) {
   if (STATE.knowledgeCheckQueue && STATE.knowledgeCheckQueue.length > 0) {
     const kc = renderKnowledgeCheck();
@@ -164,15 +191,12 @@ export function renderChallenge(track, chs, challenge) {
       showToast('No knowledge check questions available for this track');
     }
   };
-  if (VIEW.fromLesson && VIEW.fromLesson === track.id) {
+  if (hasLesson(track)) {
     const lab = document.createElement('button');
     lab.type = 'button';
     lab.className = 'btn outline back-to-lab';
-    lab.textContent = '← Back to the lab';
-    lab.onclick = function () {
-      Object.assign(VIEW, { lessonId: track.id, trackId: null, challengeId: null, chapterIdx: null, fromLesson: null });
-      renderApp();
-    };
+    lab.textContent = '← Back to lesson';
+    lab.onclick = function () { openLab(track, challenge); };
     crumb.prepend(lab);
   }
   if (track.parent === 'python' && challenge.assessment) {
@@ -221,6 +245,11 @@ export function renderChallenge(track, chs, challenge) {
     splitLayout.appendChild(leftPane);
 
     renderCodeEditorSplit(splitLayout, challenge, isCompleted, leftPane);
+    if (isCompleted) {
+      // Right under the Run button, so the way on is visible without scrolling past the test list.
+      const results = leftPane.querySelector('.test-results');
+      leftPane.insertBefore(solvedLinks(track, chs, challenge), results);
+    }
 
     wrap.appendChild(splitLayout);
   } else {
@@ -249,6 +278,7 @@ export function renderChallenge(track, chs, challenge) {
     card.appendChild(prompt);
 
     renderStandardChallenge(card, challenge, isCompleted, isShowingSolution, chs);
+    if (isCompleted) card.appendChild(solvedLinks(track, chs, challenge));
     wrap.appendChild(card);
   }
 
@@ -356,13 +386,15 @@ function renderCodeEditorSplit(splitLayout, challenge, isCompleted, leftPane) {
       const fr = document.getElementById('previewIframe_' + challenge.id);
       if (!fr) return;
       const full = pythonWatchCode(challenge, document.getElementById(editorId).value);
-      fr.style.height = '64px';
-      fr.srcdoc = pyVizPlaceholderDoc('⏳ Starting Python… (the first run takes a few seconds)');
+      fr.classList.add('idle');
+      fr.srcdoc = pyVizLoadingDoc({ page: true });
+      fr.gcRetry = watchBtn.onclick;
       watchBtn.disabled = true;
       tracePython(full, [], 15000, []).then(function (result) {
         fr.style.height = '100%';
         fr.dataset.vizFill = '1';
-        fr.srcdoc = pyVizDoc(full, result);
+        fr.classList.toggle('idle', !!result.error && result.error.type === 'EngineError');
+        fr.srcdoc = pyVizDoc(full, result, { page: true });
       }).finally(function () { watchBtn.disabled = false; });
     };
     rightPane.appendChild(watchBtn);
@@ -802,8 +834,8 @@ function updateLivePreview(challengeId, code) {
 
   if (lang === 'python' || (challenge && isPythonChallenge(challenge))) {
     // Real Python runs only on request (the "Watch my code run" button), not on every key press.
-    iframe.style.height = '120px';
-    iframe.srcdoc = pyVizPlaceholderDoc('Press <b>▶ Watch my code run</b> to see your function run line by line with the first example.');
+    iframe.classList.add('idle');
+    iframe.srcdoc = pyVizPlaceholderDoc('Press <b>▶ Watch my code run</b> to see your function run line by line with the first example.', { page: true });
     return;
   }
 
@@ -884,6 +916,14 @@ function handleCodeSubmit(challenge, code) {
   }
 
   executeChallenge(challenge, code).then(function (result) {
+    if (result.engineError) {
+      // Python did not load, so nothing was tested: this is not a failed attempt.
+      const box = document.getElementById('resultsWrap_' + challenge.id);
+      if (box) box.innerHTML = '<div class="engine-note" role="status"><b>📡 Python could not load, so your code was not tested.</b> It is still here and this does not count as a try. Check your internet, then press Run Tests again.<small>' + esc(result.error) + '</small></div>';
+      const btn = document.getElementById('runBtn_' + challenge.id);
+      if (btn) { btn.disabled = false; btn.innerHTML = '▶ Run Tests'; }
+      return;
+    }
     CODE_RESULTS[challenge.id] = result;
     const ok = result.ok;
 

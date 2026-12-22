@@ -35,6 +35,28 @@ async function verifyLabs(page, firstSolved) {
   assert.match(await labs.innerText(), new RegExp(`^${before + 1} of`));
 }
 
+// Without the Python engine the learner sees a message and a way to retry, and loses no attempt.
+async function verifyOffline(page, first) {
+  const cdn = '**/pyodide/**';
+  await page.route(cdn, route => route.abort());
+  const attempts = () => page.evaluate(id => JSON.parse(localStorage.getItem('webdevMastery.v3')).progress[id].attempts, first.id);
+  const before = await attempts();
+  await page.reload();
+  await page.locator('[data-review]').click();
+  await page.locator(`#runBtn_${first.id}`).click();
+  await page.locator('.engine-note').waitFor({ timeout: 30000 });
+  assert.equal(await attempts(), before);
+  await page.locator('.watch-run-btn').click();
+  const frame = page.frameLocator(`#previewIframe_${first.id}`);
+  const retry = frame.getByRole('button', { name: 'Try again' });
+  await retry.waitFor({ timeout: 30000 });
+  await page.unroute(cdn);
+  await page.locator(`#codeEditor_${first.id}`).fill("def greet(name):\n    best = float('inf')\n    return name");
+  await page.locator('.watch-run-btn').click();
+  await frame.locator('#mem').getByText('inf', { exact: true }).first().waitFor({ timeout: 90000 }); // infinity is not valid JSON
+  await page.locator(`#codeEditor_${first.id}`).fill(first.starterCode);
+}
+
 // Serve only dist, mounted under the repository path used by GitHub Pages.
 export async function verifyRelease(browser) {
   const server = await preview({
@@ -82,6 +104,7 @@ export async function verifyRelease(browser) {
       assert.match(await page.locator('.py-activity').innerText(), /0 of 1/);
       await checkWidth();
       await page.locator('[data-review]').click();
+      if (width === 320) await verifyOffline(page, first);
       const editor = page.locator(`#codeEditor_${first.id}`);
       assert.equal(await editor.inputValue(), first.starterCode);
       await checkWidth();
@@ -89,6 +112,10 @@ export async function verifyRelease(browser) {
         await editor.fill(first.solutionCode);
         await page.locator(`#runBtn_${first.id}`).click();
         await page.locator('.test-summary.all-pass').waitFor({ timeout: 90000 });
+        await page.locator('.solved-next .btn.primary').click(); // back to the lab that holds this exercise
+        await page.locator('.ex-card-done:visible').first().waitFor();
+        await page.goBack();
+        await page.waitForSelector(`#codeEditor_${first.id}`);
       }
       await page.reload();
       if (width === 390) assert.match(await page.locator('.py-activity').innerText(), /1 of 2/);

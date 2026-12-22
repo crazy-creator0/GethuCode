@@ -767,3 +767,9 @@ details.go-deeper[open] > summary { border-bottom: 1px solid var(--border); }
 .toc-item.toc-animlab a.toc-active { color: var(--text); }
 .rm-sub { text-wrap: balance; }
 .back-to-lab { margin-right: 12px; }
+.split-right .live-preview-iframe.idle { background: var(--surface); }
+.solved-next { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0 4px; }
+.solved-next .btn { min-height: 46px; text-align: left; }
+.engine-note { margin-top: 14px; padding: 14px 16px; border-radius: 14px; background: var(--tip-bg); color: var(--text); font-size: 15px; line-height: 1.5; }
+.engine-note small { overflow-wrap: anywhere; display: block; margin-top: 6px; color: var(--text-muted); }
+@media (max-width: 760px) { .split-left > .solved-next { order: 3; } }

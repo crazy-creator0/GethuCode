@@ -89,7 +89,7 @@ export function chapterLabs(root, chapter, find) {
   const kids = Array.prototype.slice.call(root.children);
   const isHead = function (n) { return n.classList.contains('section-heading'); };
   if (kids.filter(isHead).length < 2) {
-    const all = { key: 'all', title: chapter.title, links: [] };
+    const all = { key: 'all', title: chapter.title, links: [], extra: [] };
     collect(kids, [all], function () { return false; });
     return [toLab(all)];
   }
@@ -104,21 +104,21 @@ export function chapterLabs(root, chapter, find) {
         const l = labLabel(n.textContent);
         let key = /^\d/.test(l.pill) ? l.pill : slug(n.textContent);
         while (list.some(function (x) { return x.key === key; })) key += '-2';
-        list.push({ key: key, title: l.title, links: [] });
+        list.push({ key: key, title: l.title, links: [], extra: [] });
         deeper = false;
       } else if (n.tagName === 'HR' || n.classList.contains('chapter-header-card')) deeper = false;
       else if (n.classList.contains('deep-heading')) deeper = true;
-      if (deeper || !list.length) return;
+      if (!list.length) return;
       const links = Array.prototype.slice.call(n.querySelectorAll('.challenge-link:not(.animlab-link)'));
       if (n.matches('.challenge-link:not(.animlab-link)')) links.push(n);
       links.forEach(function (a) {
         const c = find(a.getAttribute('data-title') || '');
-        const got = list[list.length - 1].links;
+        const got = list[list.length - 1][deeper ? 'extra' : 'links'];
         if (c && got.indexOf(c) === -1) got.push(c);
       });
     });
   }
-  function toLab(l) { return makeLab(chapter, l.key, l.title, l.links); }
+  function toLab(l) { return makeLab(chapter, l.key, l.title, l.links, l.extra); }
 }
 
 function slug(text) {

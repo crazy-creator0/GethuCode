@@ -11,7 +11,7 @@ import { TRACKS } from '../data/constants.js';
 import { nextPythonTracks, isChallengePassed, isTrackComplete, trackChallenges } from '../engine/core.js';
 import { saveProgress } from '../engine/state.js';
 import { tracePython, warmPython } from '../engine/executor.js';
-import { pyVizDoc, pyVizPlaceholderDoc } from './pyviz.js';
+import { pyVizDoc, pyVizLoadingDoc, pyVizPlaceholderDoc } from './pyviz.js';
 import { pyDemoFor, showPythonDemo } from './pydemo.js';
 import { buildLabStepper, chapterLabs, foldDeeper } from './labsteps.js';
 import { readyNote } from './readyNote.js';
@@ -2428,18 +2428,22 @@ window.updateTutorialPreview = function (id, lang, opts) {
       let m = p.textContent.match(/^input:\s*(.*)$/i);
       if (m) inputs.push(m[1]);
     });
-    previewEl.style.height = '64px';
-    previewEl.srcdoc = pyVizPlaceholderDoc('⏳ Starting Python… (the first run takes a few seconds)');
     // Earlier Python blocks in this lesson run first, so a block can use names defined above it.
     let prelude = [];
     let scope = codeEl.closest('.reader-content, .reader-body, article, main') || document;
     let all = Array.prototype.slice.call(scope.querySelectorAll('code.lang-python'));
     for (let k = 0; k < all.length && all[k] !== codeEl; k++) prelude.push(all[k].innerText);
-    tracePython(code, inputs, 15000, prelude.slice(-40)).then(function (result) {
-      let nLines = code.replace(/\n$/, '').split('\n').length;
-      previewEl.style.height = Math.min(720, 300 + Math.min(nLines, 16) * 20) + 'px';
-      previewEl.srcdoc = pyVizDoc(code, result);
-    });
+    let runIt = function () {
+      previewEl.style.height = '76px';
+      previewEl.srcdoc = pyVizLoadingDoc();
+      tracePython(code, inputs, 15000, prelude.slice(-40)).then(function (result) {
+        let nLines = code.replace(/\n$/, '').split('\n').length;
+        previewEl.style.height = Math.min(720, 300 + Math.min(nLines, 16) * 20) + 'px';
+        previewEl.srcdoc = pyVizDoc(code, result);
+      });
+    };
+    previewEl.gcRetry = runIt;
+    runIt();
 
     // ── Java previews: simulate Java execution ──
   } else if (lang === 'java') {
@@ -4217,7 +4221,6 @@ function renderChapterPage(chapter, chapters, lesson, nextLesson, goToChapter, l
       if (challengeId) {
         VIEW.trackId = lessonTrack;
         VIEW.challengeId = challengeId;
-        VIEW.fromLesson = lessonTrack; // the challenge page offers a way back to this lab
         VIEW.lessonId = null;
         renderApp();
       } else {
@@ -4579,6 +4582,12 @@ export function renderLesson(lessonId) {
     if (READER_STATE.chapterIdx === null) {
       resume = nextLab(STATE, lessonId);
       READER_STATE.chapterIdx = resume ? resume.idx : 0;
+    }
+    // Coming back from an exercise: open the lab it belongs to.
+    if (VIEW.labOf) {
+      const lab = labs.flat().find(function (l) { return l.links.includes(VIEW.labOf); });
+      if (lab) { resume = lab; READER_STATE.chapterIdx = lab.idx; }
+      VIEW.labOf = null;
     }
 
     // Build the ToC sidebar from the chapter list

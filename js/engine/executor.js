@@ -1008,7 +1008,7 @@ var PY_TRACE = [
   "_inputs = []  # filled after the prelude, so earlier blocks cannot eat these answers",
   "def _short(v, depth=0):",
   "    try:",
-  "        if v is None or isinstance(v, (bool, int, float)): return {\"t\": type(v).__name__, \"v\": v if not (isinstance(v, float) and v != v) else \"nan\"}",
+  "        if v is None or isinstance(v, (bool, int, float)): return {\"t\": type(v).__name__, \"v\": str(v) if isinstance(v, float) and v - v != 0 else v}",
   "        if isinstance(v, str): return {\"t\": \"str\", \"v\": v if len(v) <= 200 else v[:200] + \"\u2026\"}",
   "        if depth >= 2: return {\"t\": type(v).__name__, \"v\": repr(v)[:80]}",
   "        if isinstance(v, (list, tuple, set, frozenset)):",
@@ -1177,10 +1177,11 @@ function pythonRunnerMain(BASE, HARNESS, TRACE) {
     if (d.type === 'tracePython') {
       py.globals.set('__wdm_job', JSON.stringify({ code: d.code, inputs: d.inputs || [], prelude: d.prelude || [] }));
       py.loadPackagesFromImports((d.prelude || []).join('\n') + '\n' + d.code).catch(function () {}).then(function () {
+        window.parent.postMessage({ type: 'started', id: d.id }, '*');
         return py.runPythonAsync(TRACE);
       }).then(function (out) {
         window.parent.postMessage({ type: 'result', id: d.id, data: JSON.parse(out) }, '*');
-      }, function (err) {
+      }).catch(function (err) {
         window.parent.postMessage({ type: 'result', id: d.id, data: { steps: [], output: '', error: { type: 'Error', msg: String(err && err.message ? err.message : err), line: 0 } } }, '*');
       });
       return;
@@ -1198,12 +1199,17 @@ function pythonRunnerMain(BASE, HARNESS, TRACE) {
     const packages = kind ? loaded.get(kind) : d.testCases.some(test => test.mockCase)
       ? py.loadPackage(['pytest', 'packaging', 'requests']) : d.testCases.some(test => test.discountCase || test.emailTest)
       ? py.loadPackage(['pytest', 'packaging']) : py.loadPackagesFromImports(imports).catch(function () {});
+    let setup = true; // until the packages are in, a failure is the network's, not the learner's
     packages.then(function () {
+      setup = false;
+      window.parent.postMessage({ type: 'started', id: d.id }, '*');
       return py.runPythonAsync(HARNESS);
     }).then(function (out) {
-      window.parent.postMessage({ type: 'result', id: d.id, data: JSON.parse(out) }, '*');
-    }, function (err) {
-      window.parent.postMessage({ type: 'result', id: d.id, data: { error: String(err && err.message ? err.message : err) } }, '*');
+      let data;
+      try { data = JSON.parse(out); } catch (e) { throw new Error('Your function returned a value that cannot be checked, such as infinity or nan.'); }
+      window.parent.postMessage({ type: 'result', id: d.id, data: data }, '*');
+    }).catch(function (err) {
+      window.parent.postMessage({ type: 'result', id: d.id, data: { setup: setup, error: String(err && err.message ? err.message : err) } }, '*');
     });
   });
 }
@@ -1232,16 +1238,16 @@ function pyEqual(a, b, depth) {
 var pyRunner = null; // { iframe, ready: Promise, handlers }
 var pyJobId = 0;
 
-function destroyPyRunner() {
-  if (pyRunner) {
-    if (pyRunner.worker) pyRunner.worker.terminate();
-    else {
-      window.removeEventListener('message', pyRunner.onMessage);
-      if (pyRunner.iframe.parentNode) pyRunner.iframe.parentNode.removeChild(pyRunner.iframe);
-    }
-    URL.revokeObjectURL(pyRunner.url);
+/** Stops one engine. A newer engine that already replaced it stays alive. */
+function destroyPyRunner(runner) {
+  if (runner.worker) runner.worker.terminate();
+  else {
+    window.removeEventListener('message', runner.onMessage);
+    if (runner.iframe.parentNode) runner.iframe.parentNode.removeChild(runner.iframe);
   }
-  pyRunner = null;
+  URL.revokeObjectURL(runner.url);
+  if (pyRunner === runner) pyRunner = null;
+  Object.values(runner.jobs).forEach(function (job) { job.crash('The Python engine was restarted. Run your code again.'); });
 }
 
 /** Worker version of the runner: Pyodide loads and runs off the page's main thread, so the page never freezes. */
@@ -1261,12 +1267,18 @@ function getPyRunner() {
   var runner = { jobs: {} };
   var settle;
   runner.ready = new Promise(function (resolve, reject) {
-    var t = setTimeout(function () { reject(new Error('The Python engine took too long to load. Check your connection and try again.')); }, PY_LOAD_TIMEOUT_MS);
+    var t = setTimeout(function () { reject(Object.assign(new Error('The Python engine took too long to load.'), { slow: true })); }, PY_LOAD_TIMEOUT_MS);
     settle = function (data) {
       if (!data) return;
       if (data.type === 'ready') { clearTimeout(t); resolve(); }
-      else if (data.type === 'loadError') { clearTimeout(t); reject(new Error(data.error)); }
-      else if (data.type === 'result' && runner.jobs[data.id]) { runner.jobs[data.id](data.data); delete runner.jobs[data.id]; }
+      else if (data.type === 'loadError') {
+        clearTimeout(t);
+        reject(new Error(data.error));
+        Object.values(runner.jobs).forEach(function (job) { job.crash(data.error); }); // it broke after loading
+      } else if (runner.jobs[data.id]) {
+        if (data.type === 'started') runner.jobs[data.id].started();
+        else if (data.type === 'result') runner.jobs[data.id].done(data.data);
+      }
     };
   });
   var worker = null;
@@ -1302,8 +1314,53 @@ export function warmPython() {
   try {
     var c = typeof navigator !== 'undefined' && navigator.connection;
     if (c && (c.saveData || /2g/.test(c.effectiveType || ''))) return;
-    getPyRunner().ready.catch(function () { destroyPyRunner(); });
+    loadedPyRunner().catch(function () { /* the next ▶ Run tries again and shows the problem */ });
   } catch (e) { /* ignore */ }
+}
+
+/** A loaded engine. A failed download gets one more try, because mobile networks drop requests. */
+async function loadedPyRunner() {
+  for (let attempt = 0; ; attempt++) {
+    const runner = getPyRunner();
+    try {
+      await runner.ready;
+      return runner;
+    } catch (err) {
+      destroyPyRunner(runner);
+      if (attempt || err.slow) throw err;
+      await new Promise(function (r) { setTimeout(r, 1200); });
+    }
+  }
+}
+
+/**
+ * Sends one job to the engine. Resolves { data }, or { fail } with 'timeout' (the code ran too long)
+ * or 'engine' (Python or a package did not load, or the engine crashed) and a message.
+ * The clock for the code starts only after its packages are downloaded.
+ */
+async function runPyJob(message, runMs) {
+  let runner;
+  try { runner = await loadedPyRunner(); } catch (err) { return { fail: 'engine', msg: err.message }; }
+  return new Promise(function (resolve) {
+    const id = ++pyJobId;
+    let timer;
+    const end = function (result, broken) {
+      clearTimeout(timer);
+      delete runner.jobs[id];
+      if (broken) destroyPyRunner(runner); // a busy or crashed engine cannot be reused
+      resolve(result);
+    };
+    timer = setTimeout(function () { end({ fail: 'engine', msg: 'The Python packages took too long to download.' }, true); }, PY_LOAD_TIMEOUT_MS);
+    runner.jobs[id] = {
+      started: function () {
+        clearTimeout(timer);
+        timer = setTimeout(function () { end({ fail: 'timeout' }, true); }, runMs);
+      },
+      done: function (data) { end({ data }); },
+      crash: function (msg) { end({ fail: 'engine', msg }, true); }
+    };
+    runner.post({ ...message, id });
+  });
 }
 
 /**
@@ -1311,54 +1368,28 @@ export function warmPython() {
  * the line number, the call stack with variables, and how much output existed then.
  */
 export function tracePython(code, inputs, timeoutMs, prelude) {
-  timeoutMs = timeoutMs || 15000;
-  var runner = getPyRunner();
-  return runner.ready.then(function () {
-    return new Promise(function (resolve) {
-      var id = ++pyJobId;
-      var timer = setTimeout(function () {
-        delete runner.jobs[id];
-        destroyPyRunner();
-        resolve({ steps: [], output: '', error: { type: 'Timeout', msg: 'The code ran too long (endless loop?)', line: 0 } });
-      }, timeoutMs);
-      runner.jobs[id] = function (data) { clearTimeout(timer); resolve(data); };
-      runner.post({ type: 'tracePython', id: id, code: code, inputs: inputs || [], prelude: prelude || [] });
-    });
-  }, function (err) {
-    destroyPyRunner();
-    return { steps: [], output: '', error: { type: 'EngineError', msg: err.message, line: 0 } };
+  return runPyJob({ type: 'tracePython', code, inputs: inputs || [], prelude: prelude || [] }, timeoutMs || 15000).then(function (r) {
+    if (r.data) return r.data;
+    return { steps: [], output: '', error: r.fail === 'timeout'
+      ? { type: 'Timeout', msg: 'The code ran too long (endless loop?)', line: 0 }
+      : { type: 'EngineError', msg: r.msg, line: 0 } };
   });
 }
 
-/** Execute Python challenge code with Pyodide. Returns { ok, results, error }. */
+/** Execute Python challenge code with Pyodide. Returns { ok, results, error }; `engineError` when Python itself did not load. */
 export function executePython(userCode, testCases, funcName, timeoutMs) {
-  timeoutMs = timeoutMs || PY_RUN_TIMEOUT_MS;
   function fail(msg) {
     return { ok: false, error: msg, results: testCases.map(function (tc, i) { return { index: i, pass: false, actual: msg, expected: tc.expected, error: true }; }) };
   }
-  var runner = getPyRunner();
-  return runner.ready.then(function () {
-    return new Promise(function (resolve) {
-      var id = ++pyJobId;
-      var timer = setTimeout(function () {
-        delete runner.jobs[id];
-        destroyPyRunner(); // an endless loop blocks the engine, so start a fresh one next time
-        resolve(fail('Execution timed out (infinite loop?)'));
-      }, timeoutMs);
-      runner.jobs[id] = function (data) {
-        clearTimeout(timer);
-        if (data.error) { resolve(fail(data.error)); return; }
-        var results = data.results.map(function (r) {
-          var tc = testCases[r.index];
-          return { index: r.index, pass: !r.threw && pyEqual(r.actual, tc.expected), actual: r.actual, expected: tc.expected, error: !!r.threw };
-        });
-        resolve({ ok: results.every(function (r) { return r.pass; }), results: results });
-      };
-      runner.post({ type: 'runPython', id: id, userCode: userCode, funcName: funcName, testCases: testCases });
+  return runPyJob({ type: 'runPython', userCode, funcName, testCases }, timeoutMs || PY_RUN_TIMEOUT_MS).then(function (r) {
+    if (r.fail === 'timeout') return fail('Execution timed out (infinite loop?)');
+    if (r.fail) return { ...fail(r.msg), engineError: true };
+    if (r.data.error) return { ...fail(r.data.error), engineError: !!r.data.setup };
+    const results = r.data.results.map(function (x) {
+      const tc = testCases[x.index];
+      return { index: x.index, pass: !x.threw && pyEqual(x.actual, tc.expected), actual: x.actual, expected: tc.expected, error: !!x.threw };
     });
-  }, function (err) {
-    destroyPyRunner();
-    return fail(err.message);
+    return { ok: results.every(function (x) { return x.pass; }), results: results };
   });
 }
 

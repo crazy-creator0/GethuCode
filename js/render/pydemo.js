@@ -6,7 +6,7 @@
  * actual code run line by line: the arrow moves, variables change, output appears.
  */
 import { tracePython } from '../engine/executor.js';
-import { pyVizDoc, pyVizPlaceholderDoc } from './pyviz.js';
+import { pyVizDoc, pyVizLoadingDoc } from './pyviz.js';
 
 /** Demos keyed by lesson id, then by the chapter token from "Chapter 4B — ..." ("4b"). */
 export const PY_DEMOS = {
@@ -144,11 +144,15 @@ export function showPythonDemo(demo) {
   overlay.addEventListener('click', function (e) { if (e.target === overlay) close(); });
   document.addEventListener('keydown', onKey);
   overlay.querySelector('.pydemo-close').focus();
-  frame.style.height = '64px';
-  frame.srcdoc = pyVizPlaceholderDoc('⏳ Starting Python… (the first run takes a few seconds)');
   const code = demo.code.join('\n') + '\n';
-  tracePython(code, [], 15000, []).then(function (result) {
-    if (!overlay.isConnected) return;
-    frame.srcdoc = pyVizDoc(code, result, { autoplay: true, speed: 900 });
-  });
+  const play = function () {
+    frame.style.height = '76px';
+    frame.srcdoc = pyVizLoadingDoc();
+    tracePython(code, [], 15000, []).then(function (result) {
+      if (!overlay.isConnected) return;
+      frame.srcdoc = pyVizDoc(code, result, { autoplay: true, speed: 900 });
+    });
+  };
+  frame.gcRetry = play;
+  play();
 }
