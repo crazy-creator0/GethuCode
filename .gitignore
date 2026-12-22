@@ -88,7 +88,8 @@ dist
 
 # Gatsby files
 .cache/
-public
+public/*
+!public/backend/
 
 # vuepress build output
 .vuepress/dist
