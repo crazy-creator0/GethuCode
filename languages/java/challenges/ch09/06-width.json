@@ -1,0 +1,53 @@
+{
+  "id": "java-c9-width",
+  "track": "java",
+  "type": "code",
+  "difficulty": "hard",
+  "concepts": [
+    "CSV",
+    "state machine"
+  ],
+  "title": "Quoted Column Count",
+  "whyMatters": "Count fields in one valid CSV record.",
+  "prompt": "Count fields in one valid CSV record. Commas inside double quotes are data. Doubled quotes inside a quoted field are escaped quotes. Empty text counts as one field.\n\nExample: `width(\"a,\\\"b,c\\\",d\")` returns `3`.",
+  "functionSignature": "static int width(String row)",
+  "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int width(String row) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "width(\"a,\\\"b,c\\\",d\")",
+      "description": "Typical input",
+      "expected": "3"
+    },
+    {
+      "call": "width(\"\")",
+      "description": "Lower bound",
+      "expected": "1"
+    },
+    {
+      "call": "width(\"x\")",
+      "description": "Single case",
+      "expected": "1"
+    },
+    {
+      "call": "width(\",\")",
+      "description": "At the boundary",
+      "expected": "2"
+    },
+    {
+      "call": "width(\"\\\"a\\\"\\\"b,c\\\",x,\")",
+      "description": "Counterexample",
+      "expected": "3"
+    },
+    {
+      "call": "width(\"\\\"a,b\\\"\")",
+      "description": "Extra check",
+      "expected": "1"
+    }
+  ],
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int width(String row) {\n        boolean quoted=false;\n        int n=1;\n        for(int i=0;i<row.length();i++){\n            char c=row.charAt(i);\n            if(c==34) quoted=!quoted;\n            else if(c==',' && !quoted) n++;\n        }\n        return n;\n    }\n}",
+  "hints": [
+    "Keep track of whether a comma is structural.",
+    "Each double quote toggles the state."
+  ],
+  "explanation": "Each double quote toggles the state. A doubled pair toggles twice so the state remains unchanged."
+}

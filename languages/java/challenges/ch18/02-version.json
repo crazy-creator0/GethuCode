@@ -1,0 +1,48 @@
+{
+  "id": "java-c18-version",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "versioning",
+    "sets"
+  ],
+  "title": "Version Negotiation",
+  "whyMatters": "Find the highest positive version number supported by both lists.",
+  "prompt": "Find the highest positive version number supported by both lists. Return zero if they share none.\n\nExample: `version(new int[]{1, 2}, new int[]{2, 3})` returns `2`.",
+  "functionSignature": "static int version(int[] client, int[] server)",
+  "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int version(int[] client, int[] server) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "version(new int[]{1, 2}, new int[]{2, 3})",
+      "description": "Typical input",
+      "expected": "2"
+    },
+    {
+      "call": "version(new int[]{}, new int[]{})",
+      "description": "Lower bound",
+      "expected": "0"
+    },
+    {
+      "call": "version(new int[]{1}, new int[]{1})",
+      "description": "Single case",
+      "expected": "1"
+    },
+    {
+      "call": "version(new int[]{1}, new int[]{2})",
+      "description": "At the boundary",
+      "expected": "0"
+    },
+    {
+      "call": "version(new int[]{10, 1, 2}, new int[]{2, 10})",
+      "description": "Counterexample",
+      "expected": "10"
+    }
+  ],
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int version(int[] client, int[] server) {\n        Set<Integer> available=new HashSet<>();\n        for(int x:server) available.add(x);\n        int best=0;\n        for(int x:client) if(available.contains(x)) best=Math.max(best,x);\n        return best;\n    }\n}",
+  "hints": [
+    "Index one side.",
+    "Track the largest match."
+  ],
+  "explanation": "Track the largest match. A zero initial value excludes invalid versions."
+}

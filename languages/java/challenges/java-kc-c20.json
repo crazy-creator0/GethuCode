@@ -2,28 +2,24 @@
   "id": "java-kc-c20",
   "track": "java",
   "type": "mcq",
-  "title": "Knowledge Check (Chapter 20)",
+  "title": "Chapter 20 Knowledge Check — Environments, Packaging & Tooling",
   "concepts": [
     "knowledge-check"
   ],
-  "prompt": "Which annotation marks a method as a test in JUnit?",
+  "prompt": "Why commit a Maven wrapper with a project?",
   "options": [
     {
-      "text": "@Test",
+      "text": "To run a consistent Maven version",
       "correct": true
     },
     {
-      "text": "@TestCase",
+      "text": "To replace the JDK",
       "correct": false
     },
     {
-      "text": "@Run",
-      "correct": false
-    },
-    {
-      "text": "@Verify",
+      "text": "To store private credentials",
       "correct": false
     }
   ],
-  "explanation": "@Test is the JUnit annotation used to identify a method as a test method."
+  "explanation": "The wrapper selects a build tool version. The project still needs an appropriate Java runtime."
 }

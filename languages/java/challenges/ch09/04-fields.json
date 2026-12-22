@@ -1,0 +1,53 @@
+{
+  "id": "java-c9-fields",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "delimited text",
+    "split"
+  ],
+  "title": "Spot the Bug: Field Width",
+  "whyMatters": "Count fields in an unquoted comma row, including trailing empty fields.",
+  "prompt": "Repair the supplied implementation. Count fields in an unquoted comma row, including trailing empty fields. Even an empty line contains one field.\n\nExample: `fields(\"a,b,c\")` returns `3`.",
+  "functionSignature": "static int fields(String line)",
+  "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int fields(String line) {\n        return line.split(\",\").length;\n    }\n}",
+  "testCases": [
+    {
+      "call": "fields(\"a,b,c\")",
+      "description": "Typical input",
+      "expected": "3"
+    },
+    {
+      "call": "fields(\"\")",
+      "description": "Lower bound",
+      "expected": "1"
+    },
+    {
+      "call": "fields(\"A\")",
+      "description": "Single case",
+      "expected": "1"
+    },
+    {
+      "call": "fields(\"a,\")",
+      "description": "At the boundary",
+      "expected": "2"
+    },
+    {
+      "call": "fields(\",,\")",
+      "description": "Counterexample",
+      "expected": "3"
+    },
+    {
+      "call": "fields(\"a,,b\")",
+      "description": "Extra check",
+      "expected": "3"
+    }
+  ],
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int fields(String line) {\n        return line.split(\",\",-1).length;\n    }\n}",
+  "hints": [
+    "A split can discard empty entries.",
+    "Use a negative split limit."
+  ],
+  "explanation": "Use a negative split limit. This keeps all final empty columns."
+}

@@ -1,0 +1,48 @@
+{
+  "id": "java-c4b-audit",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "recursion",
+    "arrays"
+  ],
+  "title": "Recursive Audit",
+  "whyMatters": "The clerk reviews a suffix of a ledger.",
+  "prompt": "The clerk reviews a suffix of a ledger. Recursively sum only negative amounts from index from through the end. The index is between zero and length.\n\nExample: `audit(new int[]{2, -4, -1}, 0)` returns `-5`.",
+  "functionSignature": "static int audit(int[] amounts, int from)",
+  "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int audit(int[] amounts, int from) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "audit(new int[]{2, -4, -1}, 0)",
+      "description": "Typical input",
+      "expected": "-5"
+    },
+    {
+      "call": "audit(new int[]{}, 0)",
+      "description": "Lower bound",
+      "expected": "0"
+    },
+    {
+      "call": "audit(new int[]{-3}, 0)",
+      "description": "Single case",
+      "expected": "-3"
+    },
+    {
+      "call": "audit(new int[]{1}, 1)",
+      "description": "At the boundary",
+      "expected": "0"
+    },
+    {
+      "call": "audit(new int[]{-8, 9, -2}, 1)",
+      "description": "Counterexample",
+      "expected": "-2"
+    }
+  ],
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int audit(int[] amounts, int from) {\n        if (from == amounts.length) return 0;\n        return Math.min(0, amounts[from]) + audit(amounts, from+1);\n    }\n}",
+  "hints": [
+    "Move the index instead of copying the array.",
+    "The array length is the stopping index."
+  ],
+  "explanation": "The array length is the stopping index. Positive entries contribute zero."
+}

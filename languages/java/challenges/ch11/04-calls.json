@@ -1,0 +1,48 @@
+{
+  "id": "java-c11-calls",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "mocking",
+    "ordered verification"
+  ],
+  "title": "Mock Sequence",
+  "whyMatters": "Return whether required calls appear in order within actual.",
+  "prompt": "Return whether required calls appear in order within actual. Extra calls are allowed and a position cannot be reused.\n\nExample: `calls(new String[]{\"a\", \"b\", \"c\"}, new String[]{\"a\", \"c\"})` returns `true`.",
+  "functionSignature": "static boolean calls(String[] actual, String[] required)",
+  "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static boolean calls(String[] actual, String[] required) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "calls(new String[]{\"a\", \"b\", \"c\"}, new String[]{\"a\", \"c\"})",
+      "description": "Typical input",
+      "expected": "true"
+    },
+    {
+      "call": "calls(new String[]{}, new String[]{})",
+      "description": "Lower bound",
+      "expected": "true"
+    },
+    {
+      "call": "calls(new String[]{\"a\"}, new String[]{\"a\"})",
+      "description": "Single case",
+      "expected": "true"
+    },
+    {
+      "call": "calls(new String[]{}, new String[]{\"x\"})",
+      "description": "At the boundary",
+      "expected": "false"
+    },
+    {
+      "call": "calls(new String[]{\"a\", \"b\"}, new String[]{\"a\", \"a\"})",
+      "description": "Counterexample",
+      "expected": "false"
+    }
+  ],
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static boolean calls(String[] actual, String[] required) {\n        int i=0;\n        for(String s:actual) if(i<required.length && s.equals(required[i])) i++;\n        return i==required.length;\n    }\n}",
+  "hints": [
+    "Track the next required call.",
+    "Move the pointer only after a match."
+  ],
+  "explanation": "Move the pointer only after a match. Each actual call is visited once."
+}

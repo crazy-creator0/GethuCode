@@ -2,28 +2,24 @@
   "id": "java-kc-c11",
   "track": "java",
   "type": "mcq",
-  "title": "Knowledge Check (Chapter 11)",
+  "title": "Chapter 11 Knowledge Check — Testing",
   "concepts": [
     "knowledge-check"
   ],
-  "prompt": "What is a Java Record?",
+  "prompt": "Which input distinguishes x > 8 from x >= 8?",
   "options": [
     {
-      "text": "A transparent carrier for immutable data",
+      "text": "7",
+      "correct": false
+    },
+    {
+      "text": "9",
+      "correct": false
+    },
+    {
+      "text": "8",
       "correct": true
-    },
-    {
-      "text": "A database connection object",
-      "correct": false
-    },
-    {
-      "text": "A type of exception",
-      "correct": false
-    },
-    {
-      "text": "A file I/O class",
-      "correct": false
     }
   ],
-  "explanation": "Records provide a compact syntax for declaring classes which are transparent carriers for immutable data."
+  "explanation": "Both versions agree on either side. Only the boundary exposes this mutation."
 }

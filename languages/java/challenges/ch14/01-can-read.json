@@ -1,0 +1,47 @@
+{
+  "id": "java-c14-can-read",
+  "track": "java",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "authorization"
+  ],
+  "title": "Private Receipt",
+  "whyMatters": "Only positive user IDs are signed in.",
+  "prompt": "Only positive user IDs are signed in. Allow signed-in owners and signed-in admins to read a receipt.\n\nExample: `canRead(2, 2, false)` returns `true`.",
+  "functionSignature": "static boolean canRead(int owner, int user, boolean admin)",
+  "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static boolean canRead(int owner, int user, boolean admin) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "canRead(2, 2, false)",
+      "description": "Typical input",
+      "expected": "true"
+    },
+    {
+      "call": "canRead(0, 0, false)",
+      "description": "Lower bound",
+      "expected": "false"
+    },
+    {
+      "call": "canRead(4, 1, true)",
+      "description": "Single case",
+      "expected": "true"
+    },
+    {
+      "call": "canRead(2, 0, true)",
+      "description": "At the boundary",
+      "expected": "false"
+    },
+    {
+      "call": "canRead(1, 2, false)",
+      "description": "Counterexample",
+      "expected": "false"
+    }
+  ],
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static boolean canRead(int owner, int user, boolean admin) {\n        return user>0 && (admin || user==owner);\n    }\n}",
+  "hints": [
+    "Require identity before permissions.",
+    "Check the positive user ID first."
+  ],
+  "explanation": "Check the positive user ID first. Group both allowed roles under that requirement."
+}

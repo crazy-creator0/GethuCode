@@ -1,0 +1,48 @@
+{
+  "id": "java-c4b-bundle",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "recursion",
+    "remainder"
+  ],
+  "title": "Shared Bundle Size",
+  "whyMatters": "Two depots pack equal-size bundles.",
+  "prompt": "Two depots pack equal-size bundles. Return the largest size dividing both nonnegative counts exactly. When both counts are zero return zero.\n\nExample: `bundle(18, 24)` returns `6`.",
+  "functionSignature": "static int bundle(int x, int y)",
+  "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int bundle(int x, int y) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "bundle(18, 24)",
+      "description": "Typical input",
+      "expected": "6"
+    },
+    {
+      "call": "bundle(0, 0)",
+      "description": "Lower bound",
+      "expected": "0"
+    },
+    {
+      "call": "bundle(1, 7)",
+      "description": "Single case",
+      "expected": "1"
+    },
+    {
+      "call": "bundle(12, 0)",
+      "description": "At the boundary",
+      "expected": "12"
+    },
+    {
+      "call": "bundle(8, 21)",
+      "description": "Counterexample",
+      "expected": "1"
+    }
+  ],
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int bundle(int x, int y) {\n        return y == 0 ? x : bundle(y, x % y);\n    }\n}",
+  "hints": [
+    "Look at the remainder of a division.",
+    "A common divisor also divides the remainder."
+  ],
+  "explanation": "A common divisor also divides the remainder. Replace the pair until the second count is zero."
+}

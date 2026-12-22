@@ -1,0 +1,48 @@
+{
+  "id": "java-c19-errors",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "metrics",
+    "status codes"
+  ],
+  "title": "Spot the Bug: Error Percentage",
+  "whyMatters": "Return the floor of the percentage of responses in the 500 through 599 range.",
+  "prompt": "Repair the supplied implementation. Return the floor of the percentage of responses in the 500 through 599 range. Empty returns 0.\n\nExample: `errors(new int[]{200, 500, 404})` returns `33`.",
+  "functionSignature": "static int errors(int[] codes)",
+  "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int errors(int[] codes) {\n        if(codes.length==0) return 0;\n        int n=0;\n        for(int code:codes) if(code>500 && code<600) n++;\n        return (int)(100L*n/codes.length);\n    }\n}",
+  "testCases": [
+    {
+      "call": "errors(new int[]{200, 500, 404})",
+      "description": "Typical input",
+      "expected": "33"
+    },
+    {
+      "call": "errors(new int[]{})",
+      "description": "Lower bound",
+      "expected": "0"
+    },
+    {
+      "call": "errors(new int[]{503})",
+      "description": "Single case",
+      "expected": "100"
+    },
+    {
+      "call": "errors(new int[]{499, 500, 599, 600})",
+      "description": "At the boundary",
+      "expected": "50"
+    },
+    {
+      "call": "errors(new int[]{200, 400, 500, 501})",
+      "description": "Counterexample",
+      "expected": "50"
+    }
+  ],
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int errors(int[] codes) {\n        if(codes.length==0) return 0;\n        int n=0;\n        for(int code:codes) if(code>=500 && code<600) n++;\n        return (int)(100L*n/codes.length);\n    }\n}",
+  "hints": [
+    "Multiply before dividing.",
+    "Integer division floors nonnegative values."
+  ],
+  "explanation": "Integer division floors nonnegative values. Count only server error codes."
+}

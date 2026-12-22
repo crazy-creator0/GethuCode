@@ -1,0 +1,53 @@
+{
+  "id": "java-c4c-capacity",
+  "track": "java",
+  "type": "code",
+  "difficulty": "hard",
+  "concepts": [
+    "binary search",
+    "greedy"
+  ],
+  "title": "Crate Capacity",
+  "whyMatters": "Keep positive box weights in order.",
+  "prompt": "Keep positive box weights in order. Return the smallest load limit that permits delivery in at most the given number of trips (always positive). Empty returns 0. The total fits an int.\n\nExample: `capacity(new int[]{3, 1, 5}, 2)` returns `5`.",
+  "functionSignature": "static int capacity(int[] boxes, int trips)",
+  "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int capacity(int[] boxes, int trips) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "capacity(new int[]{3, 1, 5}, 2)",
+      "description": "Typical input",
+      "expected": "5"
+    },
+    {
+      "call": "capacity(new int[]{}, 1)",
+      "description": "Lower bound",
+      "expected": "0"
+    },
+    {
+      "call": "capacity(new int[]{8}, 3)",
+      "description": "Single case",
+      "expected": "8"
+    },
+    {
+      "call": "capacity(new int[]{4, 2}, 1)",
+      "description": "At the boundary",
+      "expected": "6"
+    },
+    {
+      "call": "capacity(new int[]{2, 4, 3, 2}, 2)",
+      "description": "Counterexample",
+      "expected": "6"
+    },
+    {
+      "call": "capacity(new int[]{6, 2, 1}, 3)",
+      "description": "Extra check",
+      "expected": "6"
+    }
+  ],
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int capacity(int[] boxes, int trips) {\n        int lo=0,hi=0;\n        for(int x:boxes){ lo=Math.max(lo,x); hi+=x; }\n        while(lo<hi){\n            int mid=lo+(hi-lo)/2, used=1, load=0;\n            for(int x:boxes){\n                if(load+x>mid){used++; load=0;}\n                load+=x;\n            }\n            if(used<=trips) hi=mid; else lo=mid+1;\n        }\n        return lo;\n    }\n}",
+  "hints": [
+    "Search the answer between the largest weight and the sum.",
+    "Fill each trip greedily for a proposed limit."
+  ],
+  "explanation": "Fill each trip greedily for a proposed limit. Larger limits cannot require more trips."
+}

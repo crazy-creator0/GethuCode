@@ -1,0 +1,48 @@
+{
+  "id": "java-c15-stage",
+  "track": "java",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "CI",
+    "dependencies"
+  ],
+  "title": "Build Stage",
+  "whyMatters": "Return the earliest failing stage compile or test.",
+  "prompt": "Return the earliest failing stage compile or test. Return ship only if both succeed.\n\nExample: `stage(true, true)` returns `\"ship\"`.",
+  "functionSignature": "static String stage(boolean compile, boolean tests)",
+  "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static String stage(boolean compile, boolean tests) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "stage(true, true)",
+      "description": "Typical input",
+      "expected": "\"ship\""
+    },
+    {
+      "call": "stage(false, false)",
+      "description": "Lower bound",
+      "expected": "\"compile\""
+    },
+    {
+      "call": "stage(true, false)",
+      "description": "Single case",
+      "expected": "\"test\""
+    },
+    {
+      "call": "stage(false, true)",
+      "description": "At the boundary",
+      "expected": "\"compile\""
+    },
+    {
+      "call": "stage(true, true)",
+      "description": "Counterexample",
+      "expected": "\"ship\""
+    }
+  ],
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static String stage(boolean compile, boolean tests) {\n        if(!compile) return \"compile\";\n        return tests?\"ship\":\"test\";\n    }\n}",
+  "hints": [
+    "Check prerequisites first.",
+    "Tests cannot rescue a compilation failure."
+  ],
+  "explanation": "Tests cannot rescue a compilation failure. Shipping requires both stages."
+}

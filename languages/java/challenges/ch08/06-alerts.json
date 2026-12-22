@@ -1,0 +1,48 @@
+{
+  "id": "java-c8-alerts",
+  "track": "java",
+  "type": "code",
+  "difficulty": "hard",
+  "concepts": [
+    "logging",
+    "state"
+  ],
+  "title": "Failure Bursts",
+  "whyMatters": "Count alerts emitted on the third consecutive ERROR.",
+  "prompt": "Count alerts emitted on the third consecutive ERROR. Emit only one per run and reset on any other label.\n\nExample: `alerts(new String[]{\"ERROR\", \"ERROR\", \"ERROR\", \"OK\"})` returns `1`.",
+  "functionSignature": "static int alerts(String[] states)",
+  "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int alerts(String[] states) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "alerts(new String[]{\"ERROR\", \"ERROR\", \"ERROR\", \"OK\"})",
+      "description": "Typical input",
+      "expected": "1"
+    },
+    {
+      "call": "alerts(new String[]{})",
+      "description": "Lower bound",
+      "expected": "0"
+    },
+    {
+      "call": "alerts(new String[]{\"ERROR\"})",
+      "description": "Single case",
+      "expected": "0"
+    },
+    {
+      "call": "alerts(new String[]{\"ERROR\", \"ERROR\"})",
+      "description": "At the boundary",
+      "expected": "0"
+    },
+    {
+      "call": "alerts(new String[]{\"ERROR\", \"ERROR\", \"ERROR\", \"ERROR\", \"OK\", \"ERROR\", \"ERROR\", \"ERROR\"})",
+      "description": "Counterexample",
+      "expected": "2"
+    }
+  ],
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int alerts(String[] states) {\n        int streak=0,count=0;\n        for(String s:states){\n            streak=s.equals(\"ERROR\")?streak+1:0;\n            if(streak==3) count++;\n        }\n        return count;\n    }\n}",
+  "hints": [
+    "Count the exact crossing.",
+    "Equality triggers once per streak."
+  ],
+  "explanation": "Equality triggers once per streak. Clearing state re-arms the alert."
+}

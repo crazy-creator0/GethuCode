@@ -1,0 +1,48 @@
+{
+  "id": "java-c4c-sorted",
+  "track": "java",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "sorting",
+    "copies"
+  ],
+  "title": "Dispatch Order",
+  "whyMatters": "A depot needs a sorted manifest.",
+  "prompt": "A depot needs a sorted manifest. Return ascending IDs using Arrays.toString, leaving the input order intact.\n\nExample: `sorted(new int[]{3, 1, 2})` returns `\"[1, 2, 3]\"`.",
+  "functionSignature": "static String sorted(int[] ids)",
+  "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static String sorted(int[] ids) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "sorted(new int[]{3, 1, 2})",
+      "description": "Typical input",
+      "expected": "\"[1, 2, 3]\""
+    },
+    {
+      "call": "sorted(new int[]{})",
+      "description": "Lower bound",
+      "expected": "\"[]\""
+    },
+    {
+      "call": "sorted(new int[]{2})",
+      "description": "Single case",
+      "expected": "\"[2]\""
+    },
+    {
+      "call": "sorted(new int[]{-1, 0})",
+      "description": "At the boundary",
+      "expected": "\"[-1, 0]\""
+    },
+    {
+      "call": "sorted(new int[]{2, 1, 2})",
+      "description": "Counterexample",
+      "expected": "\"[1, 2, 2]\""
+    }
+  ],
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static String sorted(int[] ids) {\n        int[] copy = ids.clone();\n        Arrays.sort(copy);\n        return Arrays.toString(copy);\n    }\n}",
+  "hints": [
+    "Keep a separate copy.",
+    "Clone before sorting."
+  ],
+  "explanation": "Clone before sorting. Sorting the original would also change the caller's manifest."
+}

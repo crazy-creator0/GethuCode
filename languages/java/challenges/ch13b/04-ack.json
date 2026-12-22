@@ -1,0 +1,48 @@
+{
+  "id": "java-c13b-ack",
+  "track": "java",
+  "type": "code",
+  "difficulty": "hard",
+  "concepts": [
+    "sequence gaps",
+    "sets"
+  ],
+  "title": "Contiguous Ack",
+  "whyMatters": "Return the largest consecutive acknowledgement reachable from current using unordered frames.",
+  "prompt": "Return the largest consecutive acknowledgement reachable from current using unordered frames. Never jump a gap. Frame numbers are below one million.\n\nExample: `ack(1, new int[]{2, 3})` returns `3`.",
+  "functionSignature": "static int ack(int current, int[] frames)",
+  "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int ack(int current, int[] frames) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "ack(1, new int[]{2, 3})",
+      "description": "Typical input",
+      "expected": "3"
+    },
+    {
+      "call": "ack(0, new int[]{})",
+      "description": "Lower bound",
+      "expected": "0"
+    },
+    {
+      "call": "ack(7, new int[]{9})",
+      "description": "Single case",
+      "expected": "7"
+    },
+    {
+      "call": "ack(4, new int[]{4})",
+      "description": "At the boundary",
+      "expected": "4"
+    },
+    {
+      "call": "ack(1, new int[]{5, 3, 2, 3})",
+      "description": "Counterexample",
+      "expected": "3"
+    }
+  ],
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int ack(int current, int[] frames) {\n        Set<Integer> seen=new HashSet<>();\n        for(int n:frames) seen.add(n);\n        while(seen.contains(current+1)) current++;\n        return current;\n    }\n}",
+  "hints": [
+    "Ask only for the next number.",
+    "Store arrived frames first."
+  ],
+  "explanation": "Store arrived frames first. Stop at the first missing successor."
+}

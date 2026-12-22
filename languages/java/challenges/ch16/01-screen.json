@@ -1,0 +1,53 @@
+{
+  "id": "java-c16-screen",
+  "track": "java",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "HTTP",
+    "UI state"
+  ],
+  "title": "Response Screen",
+  "whyMatters": "Map 204 to empty, other 2xx to success, 401 to login and everything else to error..",
+  "prompt": "Map 204 to empty, other 2xx to success, 401 to login and everything else to error.\n\nExample: `screen(201)` returns `\"success\"`.",
+  "functionSignature": "static String screen(int code)",
+  "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static String screen(int code) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "screen(201)",
+      "description": "Typical input",
+      "expected": "\"success\""
+    },
+    {
+      "call": "screen(0)",
+      "description": "Lower bound",
+      "expected": "\"error\""
+    },
+    {
+      "call": "screen(401)",
+      "description": "Single case",
+      "expected": "\"login\""
+    },
+    {
+      "call": "screen(300)",
+      "description": "At the boundary",
+      "expected": "\"error\""
+    },
+    {
+      "call": "screen(204)",
+      "description": "Counterexample",
+      "expected": "\"empty\""
+    },
+    {
+      "call": "screen(299)",
+      "description": "Extra check",
+      "expected": "\"success\""
+    }
+  ],
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static String screen(int code) {\n        if(code==204) return \"empty\";\n        if(code==401) return \"login\";\n        return code>=200 && code<300?\"success\":\"error\";\n    }\n}",
+  "hints": [
+    "Handle specific cases first.",
+    "A 204 has no response body."
+  ],
+  "explanation": "A 204 has no response body. Separate it before the broad success range."
+}

@@ -1,0 +1,47 @@
+{
+  "id": "java-c5-adjusted",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "functional interfaces"
+  ],
+  "title": "Adjust All",
+  "whyMatters": "Each price must be adjusted before billing.",
+  "prompt": "Each price must be adjusted before billing. Sum the results of applying rule once per value.\n\nExample: `adjusted(new int[]{1, 3}, x -> x*2)` returns `8`.",
+  "functionSignature": "static int adjusted(int[] values, IntUnaryOperator rule)",
+  "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int adjusted(int[] values, IntUnaryOperator rule) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "adjusted(new int[]{1, 3}, x -> x*2)",
+      "description": "Typical input",
+      "expected": "8"
+    },
+    {
+      "call": "adjusted(new int[]{}, x -> x+3)",
+      "description": "Lower bound",
+      "expected": "0"
+    },
+    {
+      "call": "adjusted(new int[]{1}, x -> -x)",
+      "description": "Single case",
+      "expected": "-1"
+    },
+    {
+      "call": "adjusted(new int[]{0}, x -> 2)",
+      "description": "At the boundary",
+      "expected": "2"
+    },
+    {
+      "call": "adjusted(new int[]{2, 3}, x -> x*x)",
+      "description": "Counterexample",
+      "expected": "13"
+    }
+  ],
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int adjusted(int[] values, IntUnaryOperator rule) {\n        int sum=0;\n        for(int v:values) sum+=rule.applyAsInt(v);\n        return sum;\n    }\n}",
+  "hints": [
+    "Pass each value separately.",
+    "Apply the rule inside the loop."
+  ],
+  "explanation": "Apply the rule inside the loop. A nonlinear rule on the total gives a different result."
+}

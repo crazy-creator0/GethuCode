@@ -1,0 +1,48 @@
+{
+  "id": "java-c7-units",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "Number",
+    "conversions"
+  ],
+  "title": "Bounded Sum",
+  "whyMatters": "An import holds numeric objects.",
+  "prompt": "An import holds numeric objects. Sum each longValue individually, dropping fractional parts before adding.\n\nExample: `units(new Number[]{2,3.8})` returns `5`.",
+  "functionSignature": "static long units(Number[] values)",
+  "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static long units(Number[] values) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "units(new Number[]{2,3.8})",
+      "description": "Typical input",
+      "expected": "5"
+    },
+    {
+      "call": "units(new Number[]{})",
+      "description": "Lower bound",
+      "expected": "0"
+    },
+    {
+      "call": "units(new Number[]{1})",
+      "description": "Single case",
+      "expected": "1"
+    },
+    {
+      "call": "units(new Number[]{0.9,0.9})",
+      "description": "At the boundary",
+      "expected": "0"
+    },
+    {
+      "call": "units(new Number[]{-2.5,3L})",
+      "description": "Counterexample",
+      "expected": "1"
+    }
+  ],
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static long units(Number[] values) {\n        long sum=0;\n        for(Number n:values) sum+=n.longValue();\n        return sum;\n    }\n}",
+  "hints": [
+    "Convert each entry before adding.",
+    "Number provides longValue across numeric types."
+  ],
+  "explanation": "Number provides longValue across numeric types. Fractional parts truncate toward zero."
+}

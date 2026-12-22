@@ -1,0 +1,47 @@
+{
+  "id": "java-c4c-overlap",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "hash sets"
+  ],
+  "title": "First Shared Stop",
+  "whyMatters": "Routes use positive IDs.",
+  "prompt": "Routes use positive IDs. Return the first stop in second also visited by first or -1 if there is none.\n\nExample: `overlap(new int[]{4, 1}, new int[]{3, 1})` returns `1`.",
+  "functionSignature": "static int overlap(int[] first, int[] second)",
+  "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int overlap(int[] first, int[] second) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "overlap(new int[]{4, 1}, new int[]{3, 1})",
+      "description": "Typical input",
+      "expected": "1"
+    },
+    {
+      "call": "overlap(new int[]{}, new int[]{})",
+      "description": "Lower bound",
+      "expected": "-1"
+    },
+    {
+      "call": "overlap(new int[]{1}, new int[]{1})",
+      "description": "Single case",
+      "expected": "1"
+    },
+    {
+      "call": "overlap(new int[]{1}, new int[]{})",
+      "description": "At the boundary",
+      "expected": "-1"
+    },
+    {
+      "call": "overlap(new int[]{1, 2}, new int[]{2, 1})",
+      "description": "Counterexample",
+      "expected": "2"
+    }
+  ],
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int overlap(int[] first, int[] second) {\n        Set<Integer> seen=new HashSet<>();\n        for(int x:first) seen.add(x);\n        for(int x:second) if(seen.contains(x)) return x;\n        return -1;\n    }\n}",
+  "hints": [
+    "Which route chooses the order?.",
+    "Index the first route."
+  ],
+  "explanation": "Index the first route. Walking the second preserves its priority."
+}

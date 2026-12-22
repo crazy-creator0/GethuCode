@@ -1,0 +1,48 @@
+{
+  "id": "java-c10-slots",
+  "track": "java",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "JDBC",
+    "parameters"
+  ],
+  "title": "Bind Slots",
+  "whyMatters": "Build a comma-separated list of SQL question mark placeholders without spaces for count parameters.",
+  "prompt": "Build a comma-separated list of SQL question mark placeholders without spaces for count parameters. Return empty for nonpositive counts.\n\nExample: `slots(3)` returns `\"?,?,?\"`.",
+  "functionSignature": "static String slots(int count)",
+  "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static String slots(int count) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "slots(3)",
+      "description": "Typical input",
+      "expected": "\"?,?,?\""
+    },
+    {
+      "call": "slots(0)",
+      "description": "Lower bound",
+      "expected": "\"\""
+    },
+    {
+      "call": "slots(1)",
+      "description": "Single case",
+      "expected": "\"?\""
+    },
+    {
+      "call": "slots(-1)",
+      "description": "At the boundary",
+      "expected": "\"\""
+    },
+    {
+      "call": "slots(7)",
+      "description": "Counterexample",
+      "expected": "\"?,?,?,?,?,?,?\""
+    }
+  ],
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static String slots(int count) {\n        return String.join(\",\",Collections.nCopies(Math.max(0,count),\"?\"));\n    }\n}",
+  "hints": [
+    "Repeat placeholders only.",
+    "Join a list of identical markers."
+  ],
+  "explanation": "Join a list of identical markers. Values are bound separately."
+}

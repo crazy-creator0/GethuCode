@@ -1,0 +1,47 @@
+{
+  "id": "java-c8-accepted",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "exception recovery"
+  ],
+  "title": "Recover a Batch",
+  "whyMatters": "Sum valid integers in a batch.",
+  "prompt": "Sum valid integers in a batch. Ignore failed conversions and continue reading.\n\nExample: `accepted(new String[]{\"1\", \"x\", \"3\"})` returns `4`.",
+  "functionSignature": "static int accepted(String[] raw)",
+  "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int accepted(String[] raw) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "accepted(new String[]{\"1\", \"x\", \"3\"})",
+      "description": "Typical input",
+      "expected": "4"
+    },
+    {
+      "call": "accepted(new String[]{})",
+      "description": "Lower bound",
+      "expected": "0"
+    },
+    {
+      "call": "accepted(new String[]{\"-1\"})",
+      "description": "Single case",
+      "expected": "-1"
+    },
+    {
+      "call": "accepted(new String[]{\"0\"})",
+      "description": "At the boundary",
+      "expected": "0"
+    },
+    {
+      "call": "accepted(new String[]{\"x\", \"2\", \"bad\", \"4\"})",
+      "description": "Counterexample",
+      "expected": "6"
+    }
+  ],
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int accepted(String[] raw) {\n        int sum=0;\n        for(String s:raw){\n            try { sum+=Integer.parseInt(s); }\n            catch(NumberFormatException e){ continue; }\n        }\n        return sum;\n    }\n}",
+  "hints": [
+    "Put try inside the loop.",
+    "Limit failure to one row."
+  ],
+  "explanation": "Limit failure to one row. A catch outside the loop would lose later rows."
+}

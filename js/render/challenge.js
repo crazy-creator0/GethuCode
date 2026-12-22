@@ -203,7 +203,7 @@ export function renderChallenge(track, chs, challenge) {
     lab.onclick = function () { openLab(track, challenge); };
     crumb.prepend(lab);
   }
-  if (track.parent === 'python' && challenge.assessment) {
+  if ((track.parent === 'python' || track.id === 'java') && challenge.assessment) {
     const back = document.createElement('button');
     back.type = 'button';
     back.className = 'btn outline mastery-back';
@@ -1047,7 +1047,7 @@ function hintLadder(challenge, result) {
   const box = document.createElement('div');
   box.className = 'hint-ladder';
   if (challenge.assessment) {
-    box.innerHTML = isPythonChallenge(challenge)
+    box.innerHTML = isPythonChallenge(challenge) || isJavaCode(challenge)
       ? '<p class="hint-steps">🎓 Independent assessment. Review the failed cases and revisit the lesson before retrying. Hints and solutions are unavailable.</p>'
       : '<p class="hint-steps">🎓 Final assessment: no hints or solutions here. Go back to the chapter, re-read its "ivlothaan" box, practise its exercises, then try again.</p>';
     return box;

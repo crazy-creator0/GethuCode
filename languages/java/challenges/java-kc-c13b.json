@@ -1,0 +1,25 @@
+{
+  "id": "java-kc-c13b",
+  "track": "java",
+  "type": "mcq",
+  "title": "Chapter 13B Knowledge Check — WebSockets & Real-Time",
+  "concepts": [
+    "knowledge-check"
+  ],
+  "prompt": "If 3 is acknowledged and only 5 arrives, what is the new contiguous acknowledgement?",
+  "options": [
+    {
+      "text": "4",
+      "correct": false
+    },
+    {
+      "text": "5",
+      "correct": false
+    },
+    {
+      "text": "3",
+      "correct": true
+    }
+  ],
+  "explanation": "Sequence 4 is missing. A later sequence alone cannot confirm delivery of earlier data."
+}

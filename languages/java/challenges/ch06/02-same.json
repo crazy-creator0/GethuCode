@@ -1,0 +1,47 @@
+{
+  "id": "java-c6-same",
+  "track": "java",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "value equality"
+  ],
+  "title": "Spot the Bug: Same Address",
+  "whyMatters": "Two printed addresses count as equal after trimming both ends.",
+  "prompt": "Repair the supplied implementation. Two printed addresses count as equal after trimming both ends. Compare case sensitively.\n\nExample: `same(\"A \", \" A \")` returns `true`.",
+  "functionSignature": "static boolean same(String left, String right)",
+  "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static boolean same(String left, String right) {\n        return left.trim().equals(right);\n    }\n}",
+  "testCases": [
+    {
+      "call": "same(\"A \", \" A \")",
+      "description": "Typical input",
+      "expected": "true"
+    },
+    {
+      "call": "same(\"\", \"\")",
+      "description": "Lower bound",
+      "expected": "true"
+    },
+    {
+      "call": "same(\"a\", \"A\")",
+      "description": "Single case",
+      "expected": "false"
+    },
+    {
+      "call": "same(\" \", \"\")",
+      "description": "At the boundary",
+      "expected": "true"
+    },
+    {
+      "call": "same(\"A B\", \"AB\")",
+      "description": "Counterexample",
+      "expected": "false"
+    }
+  ],
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static boolean same(String left, String right) {\n        return left.trim().equals(right.trim());\n    }\n}",
+  "hints": [
+    "Compare contents.",
+    "Trim both inputs before using equals."
+  ],
+  "explanation": "Trim both inputs before using equals. Internal spaces are significant."
+}

@@ -1,0 +1,48 @@
+{
+  "id": "java-c20-supports",
+  "track": "java",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "toolchain",
+    "versions"
+  ],
+  "title": "JDK Floor",
+  "whyMatters": "Installed and required major versions must both be positive.",
+  "prompt": "Installed and required major versions must both be positive. Return whether installed meets or exceeds required.\n\nExample: `supports(21, 17)` returns `true`.",
+  "functionSignature": "static boolean supports(int installed, int required)",
+  "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static boolean supports(int installed, int required) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "supports(21, 17)",
+      "description": "Typical input",
+      "expected": "true"
+    },
+    {
+      "call": "supports(0, 0)",
+      "description": "Lower bound",
+      "expected": "false"
+    },
+    {
+      "call": "supports(1, 1)",
+      "description": "Single case",
+      "expected": "true"
+    },
+    {
+      "call": "supports(17, 17)",
+      "description": "At the boundary",
+      "expected": "true"
+    },
+    {
+      "call": "supports(11, 21)",
+      "description": "Counterexample",
+      "expected": "false"
+    }
+  ],
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static boolean supports(int installed, int required) {\n        return required>0 && installed>=required;\n    }\n}",
+  "hints": [
+    "Equal versions are sufficient.",
+    "Reject invalid requirements first."
+  ],
+  "explanation": "Reject invalid requirements first. A positive minimum also excludes nonpositive installations."
+}

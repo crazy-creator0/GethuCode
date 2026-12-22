@@ -1,0 +1,47 @@
+{
+  "id": "java-c14-visible",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "data minimization"
+  ],
+  "title": "Public Fields",
+  "whyMatters": "Only name and avatar may appear in the response.",
+  "prompt": "Only name and avatar may appear in the response. Return unique allowed names in request order as a set string.\n\nExample: `visible(new String[]{\"name\", \"phone\"})` returns `\"[name]\"`.",
+  "functionSignature": "static String visible(String[] fields)",
+  "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static String visible(String[] fields) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "visible(new String[]{\"name\", \"phone\"})",
+      "description": "Typical input",
+      "expected": "\"[name]\""
+    },
+    {
+      "call": "visible(new String[]{})",
+      "description": "Lower bound",
+      "expected": "\"[]\""
+    },
+    {
+      "call": "visible(new String[]{\"avatar\"})",
+      "description": "Single case",
+      "expected": "\"[avatar]\""
+    },
+    {
+      "call": "visible(new String[]{\"Name\"})",
+      "description": "At the boundary",
+      "expected": "\"[]\""
+    },
+    {
+      "call": "visible(new String[]{\"avatar\", \"name\", \"avatar\"})",
+      "description": "Counterexample",
+      "expected": "\"[avatar, name]\""
+    }
+  ],
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static String visible(String[] fields) {\n        Set<String> out=new LinkedHashSet<>();\n        for(String f:fields) if(f.equals(\"name\") || f.equals(\"avatar\")) out.add(f);\n        return out.toString();\n    }\n}",
+  "hints": [
+    "Keep only permitted names.",
+    "A linked set preserves insertion order."
+  ],
+  "explanation": "A linked set preserves insertion order. Explicit inclusion omits unknown fields."
+}

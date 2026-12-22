@@ -66,6 +66,6 @@ export function pythonMastery(cfg, challenges, isPassed, target) {
   const ready = practice.every(s => s.fraction >= 0.5);
   const mastered = overall >= target && ready && capstone;
   const focus = ready && !capstone && overall + project.weight >= target ? project : practice[0];
-  return { python: true, label: cfg.label, skills, overall, capstone, mastered,
+  return { independent: true, python: !!cfg.python, label: cfg.label, skills, overall, capstone, mastered,
     next: mastered ? null : focus.next, focus: focus.name };
 }

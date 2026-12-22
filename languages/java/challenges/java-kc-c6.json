@@ -2,28 +2,24 @@
   "id": "java-kc-c6",
   "track": "java",
   "type": "mcq",
-  "title": "Knowledge Check (Chapter 6)",
+  "title": "Chapter 6 Knowledge Check — OOP: Classes & Objects",
   "concepts": [
     "knowledge-check"
   ],
-  "prompt": "What is the return type of a method that returns nothing?",
+  "prompt": "What does assigning one object variable to another copy?",
   "options": [
     {
-      "text": "void",
+      "text": "A reference",
       "correct": true
     },
     {
-      "text": "null",
+      "text": "Every field recursively",
       "correct": false
     },
     {
-      "text": "empty",
-      "correct": false
-    },
-    {
-      "text": "None",
+      "text": "Only public fields",
       "correct": false
     }
   ],
-  "explanation": "The 'void' keyword indicates that a method does not return a value."
+  "explanation": "Both variables can point to one object. A mutation through either reference becomes visible to the other."
 }

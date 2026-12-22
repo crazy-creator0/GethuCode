@@ -2,28 +2,24 @@
   "id": "java-kc-c5",
   "track": "java",
   "type": "mcq",
-  "title": "Knowledge Check (Chapter 5)",
+  "title": "Chapter 5 Knowledge Check — Methods: Advanced Techniques",
   "concepts": [
     "knowledge-check"
   ],
-  "prompt": "In Java, strings are immutable. What does this mean?",
+  "prompt": "What can a Java lambda capture from its method?",
   "options": [
     {
-      "text": "Their value cannot be changed after creation",
+      "text": "Only static fields",
+      "correct": false
+    },
+    {
+      "text": "Only strings",
+      "correct": false
+    },
+    {
+      "text": "A local whose value is never reassigned",
       "correct": true
-    },
-    {
-      "text": "They cannot be concatenated",
-      "correct": false
-    },
-    {
-      "text": "They cannot contain numbers",
-      "correct": false
-    },
-    {
-      "text": "They are passed by value",
-      "correct": false
     }
   ],
-  "explanation": "Immutable means the object's state cannot be modified after it is created. String concatenation creates a new String object."
+  "explanation": "A local can be final or effectively final. Reading a captured variable does not reassign it."
 }

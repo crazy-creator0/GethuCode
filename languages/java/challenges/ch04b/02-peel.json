@@ -1,0 +1,48 @@
+{
+  "id": "java-c4b-peel",
+  "track": "java",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "recursion",
+    "substring"
+  ],
+  "title": "Strip the Label",
+  "whyMatters": "Shipping labels have matching square wrappers.",
+  "prompt": "Shipping labels have matching square wrappers. Peel one pair while the first and last characters are [ and ], leaving everything else intact.\n\nExample: `peel(\"[[tea]]\")` returns `\"tea\"`.",
+  "functionSignature": "static String peel(String text)",
+  "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static String peel(String text) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "peel(\"[[tea]]\")",
+      "description": "Typical input",
+      "expected": "\"tea\""
+    },
+    {
+      "call": "peel(\"\")",
+      "description": "Lower bound",
+      "expected": "\"\""
+    },
+    {
+      "call": "peel(\"a\")",
+      "description": "Single case",
+      "expected": "\"a\""
+    },
+    {
+      "call": "peel(\"[]\")",
+      "description": "At the boundary",
+      "expected": "\"\""
+    },
+    {
+      "call": "peel(\"[tea\")",
+      "description": "Counterexample",
+      "expected": "\"[tea\""
+    }
+  ],
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static String peel(String text) {\n        if (!text.startsWith(\"[\") || !text.endsWith(\"]\")) return text;\n        return peel(text.substring(1, text.length()-1));\n    }\n}",
+  "hints": [
+    "Check both ends each time.",
+    "Remove only one wrapper per call."
+  ],
+  "explanation": "Remove only one wrapper per call. An unmatched edge ends the process."
+}

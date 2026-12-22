@@ -2,28 +2,24 @@
   "id": "java-kc-c10",
   "track": "java",
   "type": "mcq",
-  "title": "Knowledge Check (Chapter 10)",
+  "title": "Chapter 10 Knowledge Check — SQL & Databases",
   "concepts": [
     "knowledge-check"
   ],
-  "prompt": "Which collection type guarantees uniqueness?",
+  "prompt": "Which JDBC operation undoes uncommitted changes?",
   "options": [
     {
-      "text": "Set",
+      "text": "commit()",
+      "correct": false
+    },
+    {
+      "text": "rollback()",
       "correct": true
     },
     {
-      "text": "List",
-      "correct": false
-    },
-    {
-      "text": "Array",
-      "correct": false
-    },
-    {
-      "text": "Map",
+      "text": "executeQuery()",
       "correct": false
     }
   ],
-  "explanation": "A Set is a collection that contains no duplicate elements."
+  "explanation": "With auto-commit disabled, rollback discards pending changes on the connection. A commit makes them permanent."
 }

@@ -2,28 +2,24 @@
   "id": "java-kc-c14",
   "track": "java",
   "type": "mcq",
-  "title": "Knowledge Check (Chapter 14)",
+  "title": "Chapter 14 Knowledge Check — Security",
   "concepts": [
     "knowledge-check"
   ],
-  "prompt": "How do you convert a Stream back into a List?",
+  "prompt": "Which check decides whether a signed-in user may read a particular order?",
   "options": [
     {
-      "text": ".toList()",
+      "text": "Authorization",
       "correct": true
     },
     {
-      "text": ".asList()",
+      "text": "JSON serialization",
       "correct": false
     },
     {
-      "text": ".collectList()",
-      "correct": false
-    },
-    {
-      "text": ".toArray()",
+      "text": "Pagination",
       "correct": false
     }
   ],
-  "explanation": "In modern Java, .toList() is a convenient terminal operation to collect a Stream into an unmodifiable List."
+  "explanation": "Authorization checks the actor against the resource and action. A valid session only establishes identity."
 }

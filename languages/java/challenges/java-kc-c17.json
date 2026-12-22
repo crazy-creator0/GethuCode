@@ -2,28 +2,24 @@
   "id": "java-kc-c17",
   "track": "java",
   "type": "mcq",
-  "title": "Knowledge Check (Chapter 17)",
+  "title": "Chapter 17 Knowledge Check — Caching & Background Jobs",
   "concepts": [
     "knowledge-check"
   ],
-  "prompt": "How do you catch multiple exception types in a single catch block?",
+  "prompt": "Which operation does a cache miss usually require?",
   "options": [
     {
-      "text": "catch (ExceptionA | ExceptionB e)",
+      "text": "Read the source of truth",
       "correct": true
     },
     {
-      "text": "catch (ExceptionA, ExceptionB e)",
+      "text": "Delete the source data",
       "correct": false
     },
     {
-      "text": "catch (ExceptionA or ExceptionB e)",
-      "correct": false
-    },
-    {
-      "text": "catch (ExceptionA && ExceptionB e)",
+      "text": "Restart the worker",
       "correct": false
     }
   ],
-  "explanation": "Java 7 introduced multi-catch using the pipe (|) symbol."
+  "explanation": "A miss requires a fresh lookup. Store the result if the cache policy allows it."
 }

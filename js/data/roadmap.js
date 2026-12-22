@@ -71,21 +71,21 @@ export const GOALS = [
   {
     id: 'backend-java', icon: '🛠️', name: 'Backend developer', group: 'backend', lang: 'Java', langIcon: '☕',
     build: 'APIs, servers and databases in Python, Node.js, Java or PHP',
-    note: 'Chapters 1 to 4 have small labs and 66 graded exercises in real Java. Chapters 5 to 20 are being rebuilt; they have one quick-check question each for now.',
+    note: 'Practise with 167 Java coding tasks and 23 knowledge checks. Run the Chapter 20 HTTP shop on your computer with JDK 21.',
     stages: [
       { title: 'Programming basics: Java', hours: 45, why: 'Types, decisions, loops, collections and streams in Java.',
         skills: ['types', 'if / loops', 'ArrayList & Map', 'streams'],
         items: [{ name: 'Java, Chapters 1–4', lesson: 'java', track: 'java', chapters: ['1', '2', '3', '4'] }] },
-      { title: 'DSA: think like a problem solver', hours: 30, dsa: true, soon: 'DSA in Java is being written',
-        why: 'Until then, Python 4C or JavaScript Chapter 16 teach the same patterns.', skills: ['Big-O', 'hash maps', 'sorting', 'trees & graphs'], items: [] },
+      { title: 'DSA: think like a problem solver', hours: 30, dsa: true, why: 'Trace recursive calls and compare search strategies.',
+        skills: ['recursion', 'backtracking', 'sorting', 'graphs'], items: [{ name: 'Java, Chapters 4B–4C', lesson: 'java', chapterIdx: 4, chapterMatch: '4B', track: 'java', chapters: ['4B', '4C'] }] },
       { title: 'Core Java', hours: 50, why: 'Methods, OOP, generics, errors, files, databases and testing.',
         skills: ['OOP', 'generics', 'exceptions', 'JDBC & JPA', 'JUnit'],
-        items: [{ name: 'Java, Chapters 5–11', lesson: 'java', chapterIdx: 4, chapterMatch: '5', track: 'java', chapters: ['5', '6', '7', '8', '9', '10', '11'] }] },
+        items: [{ name: 'Java, Chapters 5–11', lesson: 'java', assessments: false, chapterIdx: 6, chapterMatch: '5', track: 'java', chapters: ['5', '6', '7', '8', '9', '10', '11'] }] },
       { title: 'Web with Spring Boot', hours: 55, why: 'APIs, concurrency, security, deployment and running services at scale.',
         skills: ['Spring Boot', 'security', 'Docker', 'caching'],
-        items: [{ name: 'Java, Chapters 12–20', lesson: 'java', chapterIdx: 11, chapterMatch: '12', track: 'java', chapters: ['12', '13', '14', '15', '16', '17', '18', '19', '20'] }] },
-      { title: 'Projects and capstone', hours: 40, soon: 'Build a shop backend on your own PC',
-        why: 'Ship a real backend and prove you can do it without help.', skills: ['planning', 'debugging', 'shipping'], items: [] },
+        items: [{ name: 'Java, Chapters 12–20', lesson: 'java', assessments: false, chapterIdx: 13, chapterMatch: '12', track: 'java', chapters: ['12', '13', '13B', '14', '15', '16', '17', '18', '19', '20'] }] },
+      { title: 'Projects and capstone', hours: 40, why: 'Pass three independent projects and try the local shop in Chapter 20.',
+        skills: ['planning', 'debugging', 'shipping'], items: ['11', '18', '20'].map((chapter, i) => ({ name: 'Java project, Chapter ' + chapter, lesson: 'java', track: 'java', chapterIdx: [12, 20, 22][i], chapterMatch: chapter, chapters: [chapter], assessments: true })) },
       { title: 'Work 2x with AI', hours: 15, soon: 'Judge, fix and improve AI-written code',
         why: 'Use AI as a fast helper while you stay the one who understands and decides.', skills: ['reviewing AI code', 'finding its bugs', 'good prompts'], items: [] }
     ]
@@ -196,6 +196,7 @@ export function itemStats(item) {
   if (item.days) return { passed: (labCounts(STATE, item.lesson) || { done: 0 }).done, total: item.days };
   if (!item.track) return { passed: 0, total: 0 };
   let chs = trackChallenges(item.track);
+  if (item.assessments !== undefined) chs = chs.filter(c => !!c.assessment === item.assessments);
   if (item.chapters) chs = chs.filter(c => item.chapters.indexOf(String(chapterOf(c))) !== -1);
   return { passed: chs.filter(c => isChallengePassed(STATE, c.id)).length, total: chs.length };
 }

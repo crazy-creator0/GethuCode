@@ -1,0 +1,47 @@
+{
+  "id": "java-c4c-fits",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "two pointers"
+  ],
+  "title": "Paired Parcels",
+  "whyMatters": "Weights are sorted ascending.",
+  "prompt": "Weights are sorted ascending. Can two different positions total target? Use a single inward scan.\n\nExample: `fits(new int[]{1, 3, 5, 9}, 8)` returns `true`.",
+  "functionSignature": "static boolean fits(int[] weights, int target)",
+  "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static boolean fits(int[] weights, int target) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "fits(new int[]{1, 3, 5, 9}, 8)",
+      "description": "Typical input",
+      "expected": "true"
+    },
+    {
+      "call": "fits(new int[]{}, 0)",
+      "description": "Lower bound",
+      "expected": "false"
+    },
+    {
+      "call": "fits(new int[]{4}, 8)",
+      "description": "Single case",
+      "expected": "false"
+    },
+    {
+      "call": "fits(new int[]{4, 4}, 8)",
+      "description": "At the boundary",
+      "expected": "true"
+    },
+    {
+      "call": "fits(new int[]{2, 3, 8}, 7)",
+      "description": "Counterexample",
+      "expected": "false"
+    }
+  ],
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static boolean fits(int[] weights, int target) {\n        int l=0,r=weights.length-1;\n        while(l<r){\n            long total=(long)weights[l]+weights[r];\n            if(total==target) return true;\n            if(total<target) l++; else r--;\n        }\n        return false;\n    }\n}",
+  "hints": [
+    "Move one end at a time.",
+    "Discard the smaller end if even its largest partner is too small."
+  ],
+  "explanation": "Discard the smaller end if even its largest partner is too small. Distinct indices allow equal values."
+}

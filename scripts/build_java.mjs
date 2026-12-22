@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { nodeJava, gradeJava } from './java_engine.mjs';
 
-const only = process.argv[2];
+const only = process.argv.slice(2);
 const root = 'languages/java/challenges';
 const indent = (s, n) => s.split('\n').map(l => (l ? ' '.repeat(n) + l : l)).join('\n');
 
@@ -21,16 +21,16 @@ export function program(spec, body) {
 
 const java = await nodeJava();
 let made = 0;
-for (const file of fs.readdirSync('scripts/java').filter(f => /^ch\d+\.mjs$/.test(f)).sort((a, b) => parseInt(a.slice(2), 10) - parseInt(b.slice(2), 10))) {
-  const ch = parseInt(file.slice(2), 10);
-  if (only && only !== `ch${ch}`) continue;
+for (const file of fs.readdirSync('scripts/java').filter(f => /^ch\d+[bc]?\.mjs$/.test(f)).sort((a, b) => parseInt(a.slice(2), 10) - parseInt(b.slice(2), 10))) {
+  const ch = file.slice(2, -4);
+  if (only.length && !only.includes(`ch${ch}`)) continue;
   const specs = (await import(`./java/${file}`)).default;
-  const dir = path.join(root, `ch${String(ch).padStart(2, '0')}`);
+  const dir = path.join(root, `ch${ch.replace(/^\d+/, n => n.padStart(2, '0'))}`);
   fs.rmSync(dir, { recursive: true, force: true });
   fs.mkdirSync(dir, { recursive: true });
   for (const [i, s] of specs.entries()) {
     const blank = '// Write your code here';
-    const starterCode = s.starter || program(s, blank);
+    const starterCode = s.starter || program(s, s.bug || blank);
     const solutionCode = s.solution || program(s, s.body || s.sol);
     const tests = s.tests.map(t => (Array.isArray(t) ? { call: t[0], d: t[1] } : { ...t })).map(({ d, ...t }) => ({ ...t, description: d }));
     // Run once without expectations to learn the answers, once more to confirm them.
@@ -43,11 +43,14 @@ for (const file of fs.readdirSync('scripts/java').filter(f => /^ch\d+\.mjs$/.tes
       if (/^throws /.test(actual) && !t.throws) throw new Error(`${file} ${s.id}: ${t.description} ${actual} ${JSON.stringify(probe.results[k].error)}`);
       return printed[k] ? { ...t, stdout: actual } : { ...t, expected: actual };
     });
+    if (s.example) s.prompt += '\n\nExample: `' + (tests[0].setup ? tests[0].setup + ' ' : '') + tests[0].call + '` returns `' + testCases[0].expected + '`.';
     const start = await gradeJava(java, starterCode, testCases);
+    if (s.bug && start.errors.length) throw new Error(s.id + JSON.stringify(start.errors));
     if (!start.errors.length && start.results.every(r => r.pass)) throw new Error(`${file} ${s.id}: the starter passes`);
     const json = {
       id: `java-c${ch}-${s.id}`, track: 'java', type: 'code', difficulty: s.diff, concepts: s.concepts, title: s.title,
       whyMatters: s.why, prompt: s.prompt, functionSignature: s.m || 'public static void main(String[] args)',
+      ...(s.assessment ? { assessment: true, level: 'mastery' } : {}),
       starterCode, testCases, solutionCode, hints: s.hints, explanation: s.expl
     };
     fs.writeFileSync(path.join(dir, `${String(i + 1).padStart(2, '0')}-${s.id}.json`), `${JSON.stringify(json, null, 2)}\n`);

@@ -1,0 +1,25 @@
+{
+  "id": "java-kc-c4b",
+  "track": "java",
+  "type": "mcq",
+  "title": "Chapter 4B Knowledge Check — Recursion and Backtracking",
+  "concepts": [
+    "knowledge-check"
+  ],
+  "prompt": "Why does the recursive call use i + 1?",
+  "options": [
+    {
+      "text": "It moves closer to the base case",
+      "correct": true
+    },
+    {
+      "text": "It shares one index across calls",
+      "correct": false
+    },
+    {
+      "text": "It sorts the array",
+      "correct": false
+    }
+  ],
+  "explanation": "One fewer parcel remains on each call. Returning at the array length prevents an invalid read."
+}

@@ -1,0 +1,63 @@
+{
+  "id": "java-c11-mastery",
+  "track": "java",
+  "type": "code",
+  "difficulty": "hard",
+  "concepts": [
+    "validation",
+    "exceptions",
+    "sets"
+  ],
+  "title": "Independent Project — Parcel Audit",
+  "whyMatters": "Audit an import of id:paise rows.",
+  "prompt": "Audit an import of id:paise rows. Require exactly two fields, a nonblank trimmed id and a trimmed positive int amount. Keep only the first valid row per case-sensitive id. Count all other rows as rejected. Return accepted count, long total and rejected count joined with slashes.\n\nExample: `reconcile(new String[]{\"a:20\", \"b:40\"})` returns `\"2/60/0\"`.",
+  "functionSignature": "static String reconcile(String[] rows)",
+  "assessment": true,
+  "level": "mastery",
+  "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static String reconcile(String[] rows) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "reconcile(new String[]{\"a:20\", \"b:40\"})",
+      "description": "Typical input",
+      "expected": "\"2/60/0\""
+    },
+    {
+      "call": "reconcile(new String[]{})",
+      "description": "Lower bound",
+      "expected": "\"0/0/0\""
+    },
+    {
+      "call": "reconcile(new String[]{\"a:2\"})",
+      "description": "Single case",
+      "expected": "\"1/2/0\""
+    },
+    {
+      "call": "reconcile(new String[]{\"a:0\", \":3\"})",
+      "description": "At the boundary",
+      "expected": "\"0/0/2\""
+    },
+    {
+      "call": "reconcile(new String[]{\"a:x\", \"a:4\", \"a:9\"})",
+      "description": "Counterexample",
+      "expected": "\"1/4/2\""
+    },
+    {
+      "call": "reconcile(new String[]{\" a : 3 \", \"a:4\", \"A:7\"})",
+      "description": "Extra check",
+      "expected": "\"2/10/1\""
+    },
+    {
+      "call": "reconcile(new String[]{\"x:4:\", \"z\", \"b:9\"})",
+      "description": "Repeated action",
+      "expected": "\"1/9/2\""
+    },
+    {
+      "call": "reconcile(new String[]{\"x:2147483647\", \"b:1\"})",
+      "description": "Mixed events",
+      "expected": "\"2/2147483648/0\""
+    }
+  ],
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static String reconcile(String[] rows) {\n        Set<String> ids=new HashSet<>();\n        long sum=0;\n        for(String row:rows){\n            String[] fields=row.split(\":\",-1);\n            if(fields.length!=2 || fields[0].trim().isEmpty()) continue;\n            try {\n                int amount=Integer.parseInt(fields[1].trim());\n                if(amount>0 && ids.add(fields[0].trim())) sum+=amount;\n            } catch(NumberFormatException e){ continue; }\n        }\n        return ids.size()+\"/\"+sum+\"/\"+(rows.length-ids.size());\n    }\n}",
+  "hints": [],
+  "explanation": "Validate the amount before claiming the key. Subtract accepted IDs from total rows to include every rejection."
+}

@@ -1,0 +1,47 @@
+{
+  "id": "java-c4c-cold",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "sliding window"
+  ],
+  "title": "Cold Storage",
+  "whyMatters": "Find the smallest total temperature of k adjacent readings.",
+  "prompt": "Find the smallest total temperature of k adjacent readings. Return 0 for k outside 1 through the array length.\n\nExample: `cold(new int[]{4, 1, 2, 8}, 2)` returns `3`.",
+  "functionSignature": "static int cold(int[] temps, int k)",
+  "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int cold(int[] temps, int k) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "cold(new int[]{4, 1, 2, 8}, 2)",
+      "description": "Typical input",
+      "expected": "3"
+    },
+    {
+      "call": "cold(new int[]{}, 1)",
+      "description": "Lower bound",
+      "expected": "0"
+    },
+    {
+      "call": "cold(new int[]{4}, 1)",
+      "description": "Single case",
+      "expected": "4"
+    },
+    {
+      "call": "cold(new int[]{3, 2}, 0)",
+      "description": "At the boundary",
+      "expected": "0"
+    },
+    {
+      "call": "cold(new int[]{-2, 3, -8}, 2)",
+      "description": "Counterexample",
+      "expected": "-5"
+    }
+  ],
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int cold(int[] temps, int k) {\n        if(k<1 || k>temps.length) return 0;\n        int sum=0, best=Integer.MAX_VALUE;\n        for(int i=0;i<temps.length;i++){\n            sum+=temps[i];\n            if(i>=k) sum-=temps[i-k];\n            if(i>=k-1) best=Math.min(best,sum);\n        }\n        return best;\n    }\n}",
+  "hints": [
+    "Reuse the previous window.",
+    "Subtract the reading leaving the window."
+  ],
+  "explanation": "Subtract the reading leaving the window. Compare only complete windows."
+}

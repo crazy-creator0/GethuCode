@@ -1,0 +1,48 @@
+{
+  "id": "java-c14-permitted",
+  "track": "java",
+  "type": "code",
+  "difficulty": "hard",
+  "concepts": [
+    "permissions",
+    "ownership"
+  ],
+  "title": "Approval Matrix",
+  "whyMatters": "Count readable documents in parallel arrays.",
+  "prompt": "Count readable documents in parallel arrays. Nonpositive actors see none. Owners always see their own. Editors also see unlocked documents marked 0. Locked is 1.\n\nExample: `permitted(1, true, new int[]{1, 2}, new int[]{1, 0})` returns `2`.",
+  "functionSignature": "static int permitted(int actor, boolean editor, int[] owners, int[] locked)",
+  "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int permitted(int actor, boolean editor, int[] owners, int[] locked) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "permitted(1, true, new int[]{1, 2}, new int[]{1, 0})",
+      "description": "Typical input",
+      "expected": "2"
+    },
+    {
+      "call": "permitted(0, false, new int[]{}, new int[]{})",
+      "description": "Lower bound",
+      "expected": "0"
+    },
+    {
+      "call": "permitted(1, false, new int[]{1}, new int[]{1})",
+      "description": "Single case",
+      "expected": "1"
+    },
+    {
+      "call": "permitted(0, true, new int[]{0}, new int[]{0})",
+      "description": "At the boundary",
+      "expected": "0"
+    },
+    {
+      "call": "permitted(1, true, new int[]{1, 2, 3}, new int[]{0, 1, 0})",
+      "description": "Counterexample",
+      "expected": "2"
+    }
+  ],
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int permitted(int actor, boolean editor, int[] owners, int[] locked) {\n        if(actor<=0) return 0;\n        int count=0;\n        for(int i=0;i<owners.length;i++) if(actor==owners[i] || (editor && locked[i]==0)) count++;\n        return count;\n    }\n}",
+  "hints": [
+    "Keep owner access independent of editor access.",
+    "Check identity before the loop."
+  ],
+  "explanation": "Check identity before the loop. A single combined condition prevents double counting."
+}

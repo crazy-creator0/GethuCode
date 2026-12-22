@@ -2,28 +2,24 @@
   "id": "java-kc-c18",
   "track": "java",
   "type": "mcq",
-  "title": "Knowledge Check (Chapter 18)",
+  "title": "Chapter 18 Knowledge Check — API Design at Scale",
   "concepts": [
     "knowledge-check"
   ],
-  "prompt": "Which class is used in modern Java for Path manipulation?",
+  "prompt": "What should a repeated successful checkout with the same key and payload do?",
   "options": [
     {
-      "text": "java.nio.file.Path",
+      "text": "Charge again",
+      "correct": false
+    },
+    {
+      "text": "Return the saved result",
       "correct": true
     },
     {
-      "text": "java.io.File",
-      "correct": false
-    },
-    {
-      "text": "java.lang.Path",
-      "correct": false
-    },
-    {
-      "text": "java.util.File",
+      "text": "Create a second order",
       "correct": false
     }
   ],
-  "explanation": "java.nio.file.Path is the modern interface for representing file system paths."
+  "explanation": "Replaying the saved outcome lets clients retry without repeating a side effect."
 }

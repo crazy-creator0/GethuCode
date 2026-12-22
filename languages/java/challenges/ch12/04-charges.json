@@ -1,0 +1,48 @@
+{
+  "id": "java-c12-charges",
+  "track": "java",
+  "type": "code",
+  "difficulty": "hard",
+  "concepts": [
+    "idempotency",
+    "validation"
+  ],
+  "title": "Deduplicated Checkout",
+  "whyMatters": "Parallel arrays contain request keys and integer paise.",
+  "prompt": "Parallel arrays contain request keys and integer paise. Ignore blank keys and nonpositive prices. Sum only the first valid price per trimmed key as a long.\n\nExample: `charges(new String[]{\"x\", \"y\"}, new int[]{20, 40})` returns `60`.",
+  "functionSignature": "static long charges(String[] ids, int[] prices)",
+  "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static long charges(String[] ids, int[] prices) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "charges(new String[]{\"x\", \"y\"}, new int[]{20, 40})",
+      "description": "Typical input",
+      "expected": "60"
+    },
+    {
+      "call": "charges(new String[]{}, new int[]{})",
+      "description": "Lower bound",
+      "expected": "0"
+    },
+    {
+      "call": "charges(new String[]{\"a\"}, new int[]{1})",
+      "description": "Single case",
+      "expected": "1"
+    },
+    {
+      "call": "charges(new String[]{\" \"}, new int[]{10})",
+      "description": "At the boundary",
+      "expected": "0"
+    },
+    {
+      "call": "charges(new String[]{\"x\", \" x\", \"x\"}, new int[]{-1, 8, 4})",
+      "description": "Counterexample",
+      "expected": "8"
+    }
+  ],
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static long charges(String[] ids, int[] prices) {\n        Set<String> used=new HashSet<>();\n        long sum=0;\n        for(int i=0;i<ids.length;i++){\n            String k=ids[i].trim();\n            if(!k.isEmpty() && prices[i]>0 && used.add(k)) sum+=prices[i];\n        }\n        return sum;\n    }\n}",
+  "hints": [
+    "Reject before reserving a key.",
+    "Record a key only on success."
+  ],
+  "explanation": "Record a key only on success. A failed attempt leaves a later retry eligible."
+}

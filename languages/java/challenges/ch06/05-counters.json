@@ -1,0 +1,48 @@
+{
+  "id": "java-c6-counters",
+  "track": "java",
+  "type": "code",
+  "difficulty": "hard",
+  "concepts": [
+    "instances",
+    "state"
+  ],
+  "title": "Spot the Bug: Two Counters",
+  "whyMatters": "Create two independent Counter instances.",
+  "prompt": "Repair the supplied implementation. Create two independent Counter instances. Each 0 or 1 increments that counter. Return both totals as left/right.\n\nExample: `counters(new int[]{0, 1, 0})` returns `\"2/1\"`.",
+  "functionSignature": "static String counters(int[] calls)",
+  "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static class Counter { int n; void hit(){n++;} }\n\n    static String counters(int[] calls) {\n        Counter[] c={new Counter(),new Counter()};\n        c[1]=c[0]; for(int i:calls) c[i].hit();\n        return c[0].n+\"/\"+c[1].n;\n    }\n}",
+  "testCases": [
+    {
+      "call": "counters(new int[]{0, 1, 0})",
+      "description": "Typical input",
+      "expected": "\"2/1\""
+    },
+    {
+      "call": "counters(new int[]{})",
+      "description": "Lower bound",
+      "expected": "\"0/0\""
+    },
+    {
+      "call": "counters(new int[]{1})",
+      "description": "Single case",
+      "expected": "\"0/1\""
+    },
+    {
+      "call": "counters(new int[]{0, 0})",
+      "description": "At the boundary",
+      "expected": "\"2/0\""
+    },
+    {
+      "call": "counters(new int[]{1, 1, 1, 0})",
+      "description": "Counterexample",
+      "expected": "\"1/3\""
+    }
+  ],
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static class Counter { int n; void hit(){n++;} }\n\n    static String counters(int[] calls) {\n        Counter[] c={new Counter(),new Counter()};\n        for(int i:calls) c[i].hit();\n        return c[0].n+\"/\"+c[1].n;\n    }\n}",
+  "hints": [
+    "Look for shared references.",
+    "Construct two different objects."
+  ],
+  "explanation": "Construct two different objects. Sharing one reference causes both numbers to change."
+}

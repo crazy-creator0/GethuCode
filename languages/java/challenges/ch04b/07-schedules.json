@@ -1,0 +1,48 @@
+{
+  "id": "java-c4b-schedules",
+  "track": "java",
+  "type": "code",
+  "difficulty": "hard",
+  "concepts": [
+    "memoization",
+    "recursion"
+  ],
+  "title": "Timetable Splits",
+  "whyMatters": "A shift lasts 0 to 35 hours.",
+  "prompt": "A shift lasts 0 to 35 hours. Count ordered sequences of one-hour and three-hour jobs filling it exactly. An empty shift has one schedule.\n\nExample: `schedules(6)` returns `6`.",
+  "functionSignature": "static int schedules(int hours)",
+  "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int schedules(int hours) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "schedules(6)",
+      "description": "Typical input",
+      "expected": "6"
+    },
+    {
+      "call": "schedules(0)",
+      "description": "Lower bound",
+      "expected": "1"
+    },
+    {
+      "call": "schedules(1)",
+      "description": "Single case",
+      "expected": "1"
+    },
+    {
+      "call": "schedules(3)",
+      "description": "At the boundary",
+      "expected": "2"
+    },
+    {
+      "call": "schedules(35)",
+      "description": "Counterexample",
+      "expected": "395033"
+    }
+  ],
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int schedules(int hours) {\n        int[] ways = new int[hours+1];\n        ways[0] = 1;\n        for (int i=1;i<=hours;i++) {\n            ways[i] = ways[i-1];\n            if (i>=3) ways[i] += ways[i-3];\n        }\n        return ways[hours];\n    }\n}",
+  "hints": [
+    "Classify schedules by the final job.",
+    "Store the result for each shorter shift."
+  ],
+  "explanation": "Store the result for each shorter shift. A valid final job leaves either one or three fewer hours."
+}

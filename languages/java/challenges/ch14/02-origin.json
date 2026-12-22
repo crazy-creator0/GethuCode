@@ -1,0 +1,53 @@
+{
+  "id": "java-c14-origin",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "allowlist",
+    "origins"
+  ],
+  "title": "Allowed Domain",
+  "whyMatters": "Allow exactly https://school.example or https://club.example with case-sensitive string comparison.",
+  "prompt": "Allow exactly https://school.example or https://club.example with case-sensitive string comparison. No trailing path is allowed.\n\nExample: `origin(\"https://school.example\")` returns `true`.",
+  "functionSignature": "static boolean origin(String value)",
+  "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static boolean origin(String value) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "origin(\"https://school.example\")",
+      "description": "Typical input",
+      "expected": "true"
+    },
+    {
+      "call": "origin(\"\")",
+      "description": "Lower bound",
+      "expected": "false"
+    },
+    {
+      "call": "origin(\"x\")",
+      "description": "Single case",
+      "expected": "false"
+    },
+    {
+      "call": "origin(\"https://club.example\")",
+      "description": "At the boundary",
+      "expected": "true"
+    },
+    {
+      "call": "origin(\"https://school.example/other\")",
+      "description": "Counterexample",
+      "expected": "false"
+    },
+    {
+      "call": "origin(\"http://school.example\")",
+      "description": "Extra check",
+      "expected": "false"
+    }
+  ],
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static boolean origin(String value) {\n        return value.equals(\"https://school.example\") || value.equals(\"https://club.example\");\n    }\n}",
+  "hints": [
+    "Use complete values.",
+    "Match exact entries from the allowed set."
+  ],
+  "explanation": "Match exact entries from the allowed set. Prefix matches would include unwanted text."
+}

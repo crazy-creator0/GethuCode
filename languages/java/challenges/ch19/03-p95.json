@@ -1,0 +1,48 @@
+{
+  "id": "java-c19-p95",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "percentiles",
+    "sorting"
+  ],
+  "title": "P95 Snapshot",
+  "whyMatters": "Return latency at one-based rank ceil(95 times count divided by 100).",
+  "prompt": "Return latency at one-based rank ceil(95 times count divided by 100). Empty returns -1.\n\nExample: `p95(new int[]{2, 4, 3})` returns `4`.",
+  "functionSignature": "static int p95(int[] times)",
+  "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int p95(int[] times) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "p95(new int[]{2, 4, 3})",
+      "description": "Typical input",
+      "expected": "4"
+    },
+    {
+      "call": "p95(new int[]{})",
+      "description": "Lower bound",
+      "expected": "-1"
+    },
+    {
+      "call": "p95(new int[]{1})",
+      "description": "Single case",
+      "expected": "1"
+    },
+    {
+      "call": "p95(new int[]{0, 0})",
+      "description": "At the boundary",
+      "expected": "0"
+    },
+    {
+      "call": "p95(new int[]{20, 19, 18, 17, 16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1})",
+      "description": "Counterexample",
+      "expected": "19"
+    }
+  ],
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int p95(int[] times) {\n        if(times.length==0) return -1;\n        int[] sorted=times.clone();\n        Arrays.sort(sorted);\n        return sorted[(int)Math.ceil(0.95*sorted.length)-1];\n    }\n}",
+  "hints": [
+    "Convert rank to an index.",
+    "Sort the samples first."
+  ],
+  "explanation": "Sort the samples first. Subtract one from the rank to obtain a valid index."
+}

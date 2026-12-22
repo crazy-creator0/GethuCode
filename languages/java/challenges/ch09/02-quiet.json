@@ -1,0 +1,47 @@
+{
+  "id": "java-c9-quiet",
+  "track": "java",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "CLI parsing"
+  ],
+  "title": "Read Flags",
+  "whyMatters": "Return true for an exact --quiet flag before the first standalone -- separator..",
+  "prompt": "Return true for an exact --quiet flag before the first standalone -- separator.\n\nExample: `quiet(new String[]{\"run\", \"--quiet\"})` returns `true`.",
+  "functionSignature": "static boolean quiet(String[] argv)",
+  "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static boolean quiet(String[] argv) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "quiet(new String[]{\"run\", \"--quiet\"})",
+      "description": "Typical input",
+      "expected": "true"
+    },
+    {
+      "call": "quiet(new String[]{})",
+      "description": "Lower bound",
+      "expected": "false"
+    },
+    {
+      "call": "quiet(new String[]{\"--quiet\"})",
+      "description": "Single case",
+      "expected": "true"
+    },
+    {
+      "call": "quiet(new String[]{\"--\", \"--quiet\"})",
+      "description": "At the boundary",
+      "expected": "false"
+    },
+    {
+      "call": "quiet(new String[]{\"--quietly\"})",
+      "description": "Counterexample",
+      "expected": "false"
+    }
+  ],
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static boolean quiet(String[] argv) {\n        for(String arg:argv){\n            if(arg.equals(\"--\")) break;\n            if(arg.equals(\"--quiet\")) return true;\n        }\n        return false;\n    }\n}",
+  "hints": [
+    "Options have an endpoint.",
+    "Stop interpreting flags at the separator."
+  ],
+  "explanation": "Stop interpreting flags at the separator. Compare full tokens."
+}

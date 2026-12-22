@@ -1,0 +1,47 @@
+{
+  "id": "java-c7-last",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "generic collections"
+  ],
+  "title": "Last Nonempty Box",
+  "whyMatters": "Return the final non-null item, or other if absent.",
+  "prompt": "Return the final non-null item, or other if absent. Preserve zero and empty strings.\n\nExample: `last(Arrays.asList(1,2,null), 8)` returns `2`.",
+  "functionSignature": "static <T> T last(List<T> items, T other)",
+  "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static <T> T last(List<T> items, T other) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "last(Arrays.asList(1,2,null), 8)",
+      "description": "Typical input",
+      "expected": "2"
+    },
+    {
+      "call": "last(List.of(), \"x\")",
+      "description": "Lower bound",
+      "expected": "\"x\""
+    },
+    {
+      "call": "last(List.of(1), 2)",
+      "description": "Single case",
+      "expected": "1"
+    },
+    {
+      "call": "last(List.of(\"\"), \"x\")",
+      "description": "At the boundary",
+      "expected": "\"\""
+    },
+    {
+      "call": "last(Arrays.asList(null,0,null), 3)",
+      "description": "Counterexample",
+      "expected": "0"
+    }
+  ],
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static <T> T last(List<T> items, T other) {\n        for(int i=items.size()-1;i>=0;i--){\n            if(items.get(i)!=null) return items.get(i);\n        }\n        return other;\n    }\n}",
+  "hints": [
+    "Search backwards.",
+    "Return on the first non-null value from the right."
+  ],
+  "explanation": "Return on the first non-null value from the right. Use the fallback after exhausting the list."
+}
