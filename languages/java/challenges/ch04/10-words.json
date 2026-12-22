@@ -1,0 +1,55 @@
+{
+  "id": "java-c4-words",
+  "track": "java",
+  "type": "code",
+  "difficulty": "hard",
+  "concepts": [
+    "groupingBy",
+    "counting",
+    "entry sort",
+    "limit"
+  ],
+  "title": "Top Words",
+  "whyMatters": "Trending topics, best sellers and \"most common error\" are all this pipeline.",
+  "prompt": "Return the `n` most common words of a text. Capitals do not matter. For equal counts, sort from A to Z. Words are separated by one or more spaces.\n\nExample: `top(\"tea bun tea coffee bun tea\", 2)` returns `[tea, bun]`",
+  "functionSignature": "static List<String> top(String text, int n)",
+  "starterCode": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\n\npublic class Main {\n    static List<String> top(String text, int n) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "top(\"tea bun tea coffee bun tea\", 2)",
+      "description": "the example",
+      "expected": "[\"tea\", \"bun\"]"
+    },
+    {
+      "call": "top(\"b a c\", 2)",
+      "description": "equal counts go A to Z",
+      "expected": "[\"a\", \"b\"]"
+    },
+    {
+      "call": "top(\"apple tea tea\", 1)",
+      "description": "one more beats A to Z",
+      "expected": "[\"tea\"]"
+    },
+    {
+      "call": "top(\"Tea tea  TEA bun\", 1)",
+      "description": "capitals and double spaces",
+      "expected": "[\"tea\"]"
+    },
+    {
+      "call": "top(\"a b\", 10)",
+      "description": "fewer words than n",
+      "expected": "[\"a\", \"b\"]"
+    },
+    {
+      "call": "top(\"\", 3)",
+      "description": "empty text",
+      "expected": "[]"
+    }
+  ],
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\n\npublic class Main {\n    static List<String> top(String text, int n) {\n        Map<String, Long> counts = Arrays.stream(text.toLowerCase().split(\"\\\\s+\"))\n            .filter(w -> !w.isEmpty())\n            .collect(Collectors.groupingBy(w -> w, Collectors.counting()));\n        return counts.entrySet().stream()\n            .sorted((a, b) -> {\n                int byCount = Long.compare(b.getValue(), a.getValue());\n                return byCount != 0 ? byCount : a.getKey().compareTo(b.getKey());\n            })\n            .limit(n)\n            .map(e -> e.getKey())\n            .toList();\n    }\n}",
+  "hints": [
+    "Two pipelines: first text to a map of counts, then the map entries to a sorted list.",
+    "Sort `counts.entrySet().stream()` with a lambda: compare the values backwards, and when they are equal compare the keys."
+  ],
+  "explanation": "An empty text splits into one empty word, so the filter is needed. That edge case is the real trap here."
+}

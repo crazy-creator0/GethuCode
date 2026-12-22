@@ -1,0 +1,44 @@
+{
+  "id": "java-c2-sign",
+  "track": "java",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "if",
+    "else if",
+    "else"
+  ],
+  "title": "Hot, Cold or Zero",
+  "whyMatters": "Most rules in software are a small ladder of if and else.",
+  "prompt": "Return `\"positive\"`, `\"negative\"` or `\"zero\"` for a temperature.\n\nExample: `sign(-3)` returns `\"negative\"`",
+  "functionSignature": "static String sign(int n)",
+  "starterCode": "public class Main {\n    static String sign(int n) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "sign(-3)",
+      "description": "below zero",
+      "expected": "\"negative\""
+    },
+    {
+      "call": "sign(12)",
+      "description": "above zero",
+      "expected": "\"positive\""
+    },
+    {
+      "call": "sign(0)",
+      "description": "exactly zero",
+      "expected": "\"zero\""
+    },
+    {
+      "call": "sign(1)",
+      "description": "just above zero",
+      "expected": "\"positive\""
+    }
+  ],
+  "solutionCode": "public class Main {\n    static String sign(int n) {\n        if (n > 0) {\n            return \"positive\";\n        } else if (n < 0) {\n            return \"negative\";\n        } else {\n            return \"zero\";\n        }\n    }\n}",
+  "hints": [
+    "There are three answers, so you need two questions and an else.",
+    "`if (n > 0) { return \"positive\"; }`, then ask about `n < 0`."
+  ],
+  "explanation": "The else catches everything the first two questions did not: only zero is left."
+}

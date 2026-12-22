@@ -1,0 +1,48 @@
+{
+  "id": "java-c3-queue",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "queue",
+    "ArrayDeque"
+  ],
+  "title": "Token Queue",
+  "whyMatters": "Printers, call centres and message systems all serve in order of arrival.",
+  "prompt": "Work through the commands and return the list of people who were served.\n\n- `\"join NAME\"`: the person joins the end of the queue\n- `\"next\"`: the person at the front is served (if nobody waits, nothing happens)\n\nExample: `serve(List.of(\"join Raj\", \"join Anbu\", \"next\"))` returns `[Raj]`",
+  "functionSignature": "static List<String> serve(List<String> commands)",
+  "starterCode": "import java.util.*;\n\npublic class Main {\n    static List<String> serve(List<String> commands) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "serve(List.of(\"join Raj\", \"join Anbu\", \"next\"))",
+      "description": "the example",
+      "expected": "[\"Raj\"]"
+    },
+    {
+      "call": "serve(List.of(\"next\", \"join Raj\", \"next\", \"next\"))",
+      "description": "nobody waits",
+      "expected": "[\"Raj\"]"
+    },
+    {
+      "call": "serve(List.of(\"join A\", \"join B\", \"next\", \"join C\", \"next\", \"next\"))",
+      "description": "mixed",
+      "expected": "[\"A\", \"B\", \"C\"]"
+    },
+    {
+      "call": "serve(List.of(\"join Next\", \"next\"))",
+      "description": "a person named Next",
+      "expected": "[\"Next\"]"
+    },
+    {
+      "call": "serve(List.of())",
+      "description": "no commands",
+      "expected": "[]"
+    }
+  ],
+  "solutionCode": "import java.util.*;\n\npublic class Main {\n    static List<String> serve(List<String> commands) {\n        Deque<String> queue = new ArrayDeque<>();\n        List<String> served = new ArrayList<>();\n        for (String command : commands) {\n            if (command.equals(\"next\")) {\n                if (!queue.isEmpty()) served.add(queue.poll());\n            } else {\n                queue.offer(command.substring(5));\n            }\n        }\n        return served;\n    }\n}",
+  "hints": [
+    "`offer` puts a person at the end, `poll` takes the one at the front.",
+    "\"join \" has 5 characters, so the name is `command.substring(5)`."
+  ],
+  "explanation": "First in, first out. poll gives null on an empty queue, so check isEmpty first."
+}

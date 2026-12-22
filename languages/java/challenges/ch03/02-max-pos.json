@@ -1,0 +1,49 @@
+{
+  "id": "java-c3-max-pos",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "array",
+    "index",
+    "best so far"
+  ],
+  "title": "Where Is the Heaviest?",
+  "whyMatters": "Often you need the place of the best value, not the value: the cheapest shop, the fastest server.",
+  "prompt": "Return the **position** of the largest value. If it appears more than once, return the first position. For an empty array return `-1`.\n\nExample: `heaviestAt(new int[]{3, 8, 5, 8})` returns `1`",
+  "functionSignature": "static int heaviestAt(int[] weights)",
+  "starterCode": "public class Main {\n    static int heaviestAt(int[] weights) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "heaviestAt(new int[]{3, 8, 5, 8})",
+      "description": "first of two",
+      "expected": "1"
+    },
+    {
+      "call": "heaviestAt(new int[]{9, 1})",
+      "description": "at the start",
+      "expected": "0"
+    },
+    {
+      "call": "heaviestAt(new int[]{1, 2, 3})",
+      "description": "at the end",
+      "expected": "2"
+    },
+    {
+      "call": "heaviestAt(new int[]{-5, -2, -9})",
+      "description": "all below zero",
+      "expected": "1"
+    },
+    {
+      "call": "heaviestAt(new int[]{})",
+      "description": "empty",
+      "expected": "-1"
+    }
+  ],
+  "solutionCode": "public class Main {\n    static int heaviestAt(int[] weights) {\n        if (weights.length == 0) return -1;\n        int best = 0;\n        for (int i = 1; i < weights.length; i++) {\n            if (weights[i] > weights[best]) best = i;\n        }\n        return best;\n    }\n}",
+  "hints": [
+    "Remember a position, not a value. Start with position 0.",
+    "Compare `weights[i]` with `weights[best]`. Use > so that a tie keeps the first."
+  ],
+  "explanation": "Storing the position gives you both: the place, and the value as weights[best]."
+}

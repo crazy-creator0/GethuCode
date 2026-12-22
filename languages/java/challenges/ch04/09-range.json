@@ -1,0 +1,44 @@
+{
+  "id": "java-c4-range",
+  "track": "java",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "IntStream",
+    "rangeClosed",
+    "boxed"
+  ],
+  "title": "Square Tokens",
+  "whyMatters": "A number range is a loop you can chain.",
+  "prompt": "Return the squares of all **odd** numbers from 1 to `n`, `n` included.\n\nExample: `oddSquares(6)` returns `[1, 9, 25]`",
+  "functionSignature": "static List<Integer> oddSquares(int n)",
+  "starterCode": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\n\npublic class Main {\n    static List<Integer> oddSquares(int n) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "oddSquares(6)",
+      "description": "the example",
+      "expected": "[1, 9, 25]"
+    },
+    {
+      "call": "oddSquares(7)",
+      "description": "n itself is odd",
+      "expected": "[1, 9, 25, 49]"
+    },
+    {
+      "call": "oddSquares(0)",
+      "description": "nothing",
+      "expected": "[]"
+    },
+    {
+      "call": "oddSquares(1)",
+      "description": "only one",
+      "expected": "[1]"
+    }
+  ],
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\n\npublic class Main {\n    static List<Integer> oddSquares(int n) {\n        return IntStream.rangeClosed(1, n)\n            .filter(x -> x % 2 == 1)\n            .map(x -> x * x)\n            .boxed()\n            .toList();\n    }\n}",
+  "hints": [
+    "`IntStream.range(1, n)` stops before n. Which one includes n?",
+    "An IntStream holds int. `.boxed()` turns them into Integer, so `.toList()` works."
+  ],
+  "explanation": "A List cannot hold int, only Integer. boxed() makes the change."
+}

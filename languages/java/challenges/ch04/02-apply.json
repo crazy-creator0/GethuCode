@@ -1,0 +1,43 @@
+{
+  "id": "java-c4-apply",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "UnaryOperator",
+    "higher-order"
+  ],
+  "title": "Do It Twice",
+  "whyMatters": "Methods that take a method are everywhere: retry this, time this, log this.",
+  "prompt": "Use the rule on the value, then use the rule again on the result.\n\nExample: `twice(x -> x * 3, 2)` returns `18`",
+  "functionSignature": "static int twice(UnaryOperator<Integer> rule, int value)",
+  "starterCode": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\n\npublic class Main {\n    static int twice(UnaryOperator<Integer> rule, int value) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "twice(x -> x * 3, 2)",
+      "description": "times three",
+      "expected": "18"
+    },
+    {
+      "call": "twice(x -> x + 1, 0)",
+      "description": "plus one",
+      "expected": "2"
+    },
+    {
+      "call": "twice(x -> x * x, 3)",
+      "description": "squares",
+      "expected": "81"
+    },
+    {
+      "call": "twice(x -> x, 7)",
+      "description": "a rule that does nothing",
+      "expected": "7"
+    }
+  ],
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\n\npublic class Main {\n    static int twice(UnaryOperator<Integer> rule, int value) {\n        return rule.apply(rule.apply(value));\n    }\n}",
+  "hints": [
+    "`rule.apply(value)` runs the rule once.",
+    "Put one call inside the other."
+  ],
+  "explanation": "The inner call runs first and its answer goes into the outer call."
+}

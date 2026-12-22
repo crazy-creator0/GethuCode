@@ -1,0 +1,43 @@
+{
+  "id": "java-c3-bug",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "removeIf",
+    "ConcurrentModificationException"
+  ],
+  "title": "Spot the Bug: The List That Bites",
+  "whyMatters": "Everyone writes this bug once. In production it crashes only for some data, which makes it hard to find.",
+  "prompt": "This method should remove all empty names. `tidy` stops with a `ConcurrentModificationException`. **Find and fix the bug.**\n\nFor `[\"Raj\", \"\", \"Anbu\", \"\"]` it must return `[\"Raj\", \"Anbu\"]`.",
+  "functionSignature": "public static void main(String[] args)",
+  "starterCode": "import java.util.*;\n\npublic class Main {\n    static List<String> tidy(List<String> names) {\n        List<String> copy = new ArrayList<>(names);\n        for (String name : copy) {\n            if (name.isEmpty()) {\n                copy.remove(name);\n            }\n        }\n        return copy;\n    }\n}",
+  "testCases": [
+    {
+      "call": "tidy(List.of(\"Raj\", \"\", \"Anbu\", \"\"))",
+      "description": "the example",
+      "expected": "[\"Raj\", \"Anbu\"]"
+    },
+    {
+      "call": "tidy(List.of(\"\", \"\", \"a\"))",
+      "description": "two in a row",
+      "expected": "[\"a\"]"
+    },
+    {
+      "call": "tidy(List.of(\"a\", \"b\"))",
+      "description": "nothing to remove",
+      "expected": "[\"a\", \"b\"]"
+    },
+    {
+      "call": "tidy(List.of())",
+      "description": "empty list",
+      "expected": "[]"
+    }
+  ],
+  "solutionCode": "import java.util.*;\n\npublic class Main {\n    static List<String> tidy(List<String> names) {\n        List<String> copy = new ArrayList<>(names);\n        copy.removeIf(name -> name.isEmpty());\n        return copy;\n    }\n}",
+  "hints": [
+    "You cannot remove from a list while a for-each loop is walking through it.",
+    "Use `copy.removeIf(...)`, or build a second list with only the good names."
+  ],
+  "explanation": "removeIf walks and removes in one safe step."
+}

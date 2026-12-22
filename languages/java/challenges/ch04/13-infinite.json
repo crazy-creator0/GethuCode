@@ -1,0 +1,44 @@
+{
+  "id": "java-c4-infinite",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "Stream.iterate",
+    "limit",
+    "lazy"
+  ],
+  "title": "Doubling Tokens",
+  "whyMatters": "Lazy streams let you describe an endless series and take only what you need.",
+  "prompt": "Start at `first` and double each time. Return the first `n` numbers.\n\nExample: `doubling(3, 4)` returns `[3, 6, 12, 24]`",
+  "functionSignature": "static List<Integer> doubling(int first, int n)",
+  "starterCode": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\n\npublic class Main {\n    static List<Integer> doubling(int first, int n) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "doubling(3, 4)",
+      "description": "the example",
+      "expected": "[3, 6, 12, 24]"
+    },
+    {
+      "call": "doubling(1, 10)",
+      "description": "ten numbers",
+      "expected": "[1, 2, 4, 8, 16, 32, 64, 128, 256, 512]"
+    },
+    {
+      "call": "doubling(5, 1)",
+      "description": "only the start",
+      "expected": "[5]"
+    },
+    {
+      "call": "doubling(5, 0)",
+      "description": "nothing",
+      "expected": "[]"
+    }
+  ],
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\n\npublic class Main {\n    static List<Integer> doubling(int first, int n) {\n        return Stream.iterate(first, x -> x * 2).limit(n).toList();\n    }\n}",
+  "hints": [
+    "`Stream.iterate(start, x -> next)` never ends by itself.",
+    "Stop it with `.limit(n)` before `.toList()`."
+  ],
+  "explanation": "Nothing is worked out until toList asks for values, and limit stops asking after n."
+}

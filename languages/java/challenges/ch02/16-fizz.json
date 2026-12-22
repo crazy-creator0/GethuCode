@@ -1,0 +1,44 @@
+{
+  "id": "java-c2-fizz",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "for",
+    "if order",
+    "%"
+  ],
+  "title": "Stamp Pattern",
+  "whyMatters": "It looks like a game, but it tests one real skill: putting the special case first.",
+  "prompt": "Return the stamps for parcels 1 to `n`, joined with one space:\n\n- divisible by 3 **and** 5: `FastSafe`\n- divisible by 3: `Fast`\n- divisible by 5: `Safe`\n- otherwise the number\n\nExample: `stamps(5)` returns `\"1 2 Fast 4 Safe\"`",
+  "functionSignature": "static String stamps(int n)",
+  "starterCode": "public class Main {\n    static String stamps(int n) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "stamps(5)",
+      "description": "the example",
+      "expected": "\"1 2 Fast 4 Safe\""
+    },
+    {
+      "call": "stamps(15)",
+      "description": "reaches FastSafe",
+      "expected": "\"1 2 Fast 4 Safe Fast 7 8 Fast Safe 11 Fast 13 14 FastSafe\""
+    },
+    {
+      "call": "stamps(1)",
+      "description": "one parcel",
+      "expected": "\"1\""
+    },
+    {
+      "call": "stamps(0)",
+      "description": "no parcels",
+      "expected": "\"\""
+    }
+  ],
+  "solutionCode": "public class Main {\n    static String stamps(int n) {\n        String out = \"\";\n        for (int i = 1; i <= n; i++) {\n            if (i > 1) out += \" \";\n            if (i % 15 == 0) out += \"FastSafe\";\n            else if (i % 3 == 0) out += \"Fast\";\n            else if (i % 5 == 0) out += \"Safe\";\n            else out += i;\n        }\n        return out;\n    }\n}",
+  "hints": [
+    "Check \"both\" first. If you check 3 first, 15 never gets there.",
+    "Add the space before every item except the first."
+  ],
+  "explanation": "15 also divides by 3, so the most special question must be asked first."
+}

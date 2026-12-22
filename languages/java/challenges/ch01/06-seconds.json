@@ -1,0 +1,48 @@
+{
+  "id": "java-c1-seconds",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "remainder",
+    "formatted"
+  ],
+  "title": "Clock Maker",
+  "whyMatters": "Video players, timers and delivery apps all turn plain seconds into a clock.",
+  "prompt": "Turn a number of seconds into `H:MM:SS`. Minutes and seconds always have two digits.\n\nExample: `clock(3725)` returns `\"1:02:05\"`",
+  "functionSignature": "static String clock(int total)",
+  "starterCode": "public class Main {\n    static String clock(int total) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "clock(3725)",
+      "description": "the example",
+      "expected": "\"1:02:05\""
+    },
+    {
+      "call": "clock(59)",
+      "description": "under a minute",
+      "expected": "\"0:00:59\""
+    },
+    {
+      "call": "clock(3600)",
+      "description": "exactly one hour",
+      "expected": "\"1:00:00\""
+    },
+    {
+      "call": "clock(0)",
+      "description": "zero",
+      "expected": "\"0:00:00\""
+    },
+    {
+      "call": "clock(86399)",
+      "description": "one second before a day",
+      "expected": "\"23:59:59\""
+    }
+  ],
+  "solutionCode": "public class Main {\n    static String clock(int total) {\n        int hours = total / 3600;\n        int minutes = total % 3600 / 60;\n        int seconds = total % 60;\n        return \"%d:%02d:%02d\".formatted(hours, minutes, seconds);\n    }\n}",
+  "hints": [
+    "One hour is 3600 seconds. What is left after the hours is `total % 3600`.",
+    "`%02d` prints a number with two digits, adding a 0 in front."
+  ],
+  "explanation": "Each step takes the whole part with / and passes the rest on with %. %02d pads with a zero."
+}

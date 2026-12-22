@@ -1,0 +1,44 @@
+{
+  "id": "java-c3-count",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "Map",
+    "counting",
+    "TreeMap"
+  ],
+  "title": "City Counter",
+  "whyMatters": "Counting by key gives you top products, error reports and word clouds.",
+  "prompt": "Count how many parcels go to each city. Return a map from city to count, **sorted by city name**.\n\nExample: `perCity(List.of(\"Salem\", \"Erode\", \"Salem\"))` returns `{Erode=1, Salem=2}`",
+  "functionSignature": "static Map<String, Integer> perCity(List<String> cities)",
+  "starterCode": "import java.util.*;\n\npublic class Main {\n    static Map<String, Integer> perCity(List<String> cities) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "perCity(List.of(\"Salem\", \"Erode\", \"Salem\"))",
+      "description": "the example",
+      "expected": "{\"Erode\"=1, \"Salem\"=2}"
+    },
+    {
+      "call": "perCity(List.of())",
+      "description": "no parcels",
+      "expected": "{}"
+    },
+    {
+      "call": "perCity(List.of(\"b\", \"a\", \"c\", \"a\"))",
+      "description": "sorted by name",
+      "expected": "{\"a\"=2, \"b\"=1, \"c\"=1}"
+    },
+    {
+      "call": "perCity(List.of(\"Theni\", \"Salem\", \"Ooty\", \"Karur\", \"Erode\", \"Madurai\")).toString()",
+      "description": "the order is real",
+      "expected": "\"{Erode=1, Karur=1, Madurai=1, Ooty=1, Salem=1, Theni=1}\""
+    }
+  ],
+  "solutionCode": "import java.util.*;\n\npublic class Main {\n    static Map<String, Integer> perCity(List<String> cities) {\n        Map<String, Integer> counts = new TreeMap<>();\n        for (String city : cities) {\n            counts.merge(city, 1, Integer::sum);\n        }\n        return counts;\n    }\n}",
+  "hints": [
+    "A `TreeMap` keeps its keys sorted.",
+    "`counts.put(city, counts.getOrDefault(city, 0) + 1);` or, shorter, `counts.merge(city, 1, Integer::sum);`"
+  ],
+  "explanation": "merge puts 1 for a new key, and for a known key it adds 1 to the old value."
+}

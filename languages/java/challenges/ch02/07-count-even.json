@@ -1,0 +1,49 @@
+{
+  "id": "java-c2-count-even",
+  "track": "java",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "for",
+    "if",
+    "counter"
+  ],
+  "title": "Even Tokens",
+  "whyMatters": "Counting only what matches is how dashboards get their numbers.",
+  "prompt": "Count the even numbers from `from` to `to`, both included.\n\nExample: `evens(3, 8)` returns `3` (4, 6 and 8)",
+  "functionSignature": "static int evens(int from, int to)",
+  "starterCode": "public class Main {\n    static int evens(int from, int to) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "evens(3, 8)",
+      "description": "the example",
+      "expected": "3"
+    },
+    {
+      "call": "evens(2, 2)",
+      "description": "one even number",
+      "expected": "1"
+    },
+    {
+      "call": "evens(3, 3)",
+      "description": "one odd number",
+      "expected": "0"
+    },
+    {
+      "call": "evens(8, 3)",
+      "description": "nothing to count",
+      "expected": "0"
+    },
+    {
+      "call": "evens(-4, 1)",
+      "description": "below zero",
+      "expected": "3"
+    }
+  ],
+  "solutionCode": "public class Main {\n    static int evens(int from, int to) {\n        int count = 0;\n        for (int i = from; i <= to; i++) {\n            if (i % 2 == 0) count++;\n        }\n        return count;\n    }\n}",
+  "hints": [
+    "Even means `i % 2 == 0`.",
+    "Put the `if` inside the loop and raise a counter."
+  ],
+  "explanation": "The loop visits every number, the if decides which ones count."
+}

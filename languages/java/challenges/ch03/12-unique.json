@@ -1,0 +1,43 @@
+{
+  "id": "java-c3-unique",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "Set",
+    "LinkedHashSet"
+  ],
+  "title": "First Visit Only",
+  "whyMatters": "Removing repeats while keeping the order is needed for tags, playlists and history lists.",
+  "prompt": "Remove the repeated names. Keep the first one of each, in the original order. Return a list.\n\nExample: `visitors(List.of(\"Raj\", \"Anbu\", \"Raj\"))` returns `[Raj, Anbu]`",
+  "functionSignature": "static List<String> visitors(List<String> names)",
+  "starterCode": "import java.util.*;\n\npublic class Main {\n    static List<String> visitors(List<String> names) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "visitors(List.of(\"Raj\", \"Anbu\", \"Raj\"))",
+      "description": "the example",
+      "expected": "[\"Raj\", \"Anbu\"]"
+    },
+    {
+      "call": "visitors(List.of())",
+      "description": "empty",
+      "expected": "[]"
+    },
+    {
+      "call": "visitors(List.of(\"z\", \"y\", \"x\", \"z\", \"x\"))",
+      "description": "the order stays",
+      "expected": "[\"z\", \"y\", \"x\"]"
+    },
+    {
+      "call": "visitors(List.of(\"a\", \"a\", \"a\"))",
+      "description": "all the same",
+      "expected": "[\"a\"]"
+    }
+  ],
+  "solutionCode": "import java.util.*;\n\npublic class Main {\n    static List<String> visitors(List<String> names) {\n        return new ArrayList<>(new LinkedHashSet<>(names));\n    }\n}",
+  "hints": [
+    "A set drops repeats by itself. Which set remembers the order of arrival?",
+    "A `LinkedHashSet` does. You can make one from a list, and a list from it."
+  ],
+  "explanation": "HashSet would lose the order and TreeSet would sort. LinkedHashSet keeps the order of arrival."
+}

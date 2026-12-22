@@ -1,0 +1,38 @@
+{
+  "id": "java-c4-bug",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "stream reuse",
+    "debugging"
+  ],
+  "title": "Spot the Bug: The Used-Up Belt",
+  "whyMatters": "Saving a stream in a variable looks tidy and then fails on the second use.",
+  "prompt": "This method should return the smallest and the biggest number as text, but it stops with an `IllegalStateException`. **Find and fix the bug.**\n\n`range(List.of(4, 9, 2))` must return `\"2 to 9\"`.",
+  "functionSignature": "public static void main(String[] args)",
+  "starterCode": "import java.util.*;\nimport java.util.stream.*;\n\npublic class Main {\n    static String range(List<Integer> numbers) {\n        IntStream stream = numbers.stream().mapToInt(n -> n);\n        int smallest = stream.min().getAsInt();\n        int biggest = stream.max().getAsInt();\n        return smallest + \" to \" + biggest;\n    }\n}",
+  "testCases": [
+    {
+      "call": "range(List.of(4, 9, 2))",
+      "description": "the example",
+      "expected": "\"2 to 9\""
+    },
+    {
+      "call": "range(List.of(5))",
+      "description": "one number",
+      "expected": "\"5 to 5\""
+    },
+    {
+      "call": "range(List.of(-3, -8))",
+      "description": "below zero",
+      "expected": "\"-8 to -3\""
+    }
+  ],
+  "solutionCode": "import java.util.*;\nimport java.util.stream.*;\n\npublic class Main {\n    static String range(List<Integer> numbers) {\n        int smallest = numbers.stream().mapToInt(n -> n).min().getAsInt();\n        int biggest = numbers.stream().mapToInt(n -> n).max().getAsInt();\n        return smallest + \" to \" + biggest;\n    }\n}",
+  "hints": [
+    "A stream can be used once. After `min()` the belt is empty and closed.",
+    "Open a new stream from the list for the second question."
+  ],
+  "explanation": "The list is the storage and can be read many times. The stream is one trip along the belt."
+}

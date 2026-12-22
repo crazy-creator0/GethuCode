@@ -1,0 +1,44 @@
+{
+  "id": "java-c2-pattern",
+  "track": "java",
+  "type": "code",
+  "difficulty": "hard",
+  "concepts": [
+    "nested loops",
+    "repeat",
+    "conditions"
+  ],
+  "title": "Pattern Forge",
+  "whyMatters": "Drawing a shape from rules is how charts and game boards are made.",
+  "prompt": "Return a diamond of `*` as text. `size` is the number of rows, and it is odd. Lines are joined with `\\n`, with no spaces at the line ends.\n\n`diamond(5)` returns:\n\n```\n  *\n ***\n*****\n ***\n  *\n```",
+  "functionSignature": "static String diamond(int size)",
+  "starterCode": "public class Main {\n    static String diamond(int size) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "diamond(5)",
+      "description": "the example",
+      "expected": "\"  *\\n ***\\n*****\\n ***\\n  *\""
+    },
+    {
+      "call": "diamond(1)",
+      "description": "one star",
+      "expected": "\"*\""
+    },
+    {
+      "call": "diamond(3)",
+      "description": "three rows",
+      "expected": "\" *\\n***\\n *\""
+    },
+    {
+      "call": "diamond(7)",
+      "description": "seven rows",
+      "expected": "\"   *\\n  ***\\n *****\\n*******\\n *****\\n  ***\\n   *\""
+    }
+  ],
+  "solutionCode": "public class Main {\n    static String diamond(int size) {\n        String out = \"\";\n        int middle = size / 2;\n        for (int row = 0; row < size; row++) {\n            int gap = Math.abs(middle - row);\n            if (row > 0) out += \"\\n\";\n            out += \" \".repeat(gap) + \"*\".repeat(size - 2 * gap);\n        }\n        return out;\n    }\n}",
+  "hints": [
+    "For each row, how far is it from the middle row? That is the number of spaces.",
+    "With `gap = Math.abs(size / 2 - row)`, the row has `size - 2 * gap` stars."
+  ],
+  "explanation": "One formula for the distance from the middle replaces separate loops for the upper and lower half."
+}

@@ -1,0 +1,50 @@
+{
+  "id": "java-c3-two-sum",
+  "track": "java",
+  "type": "code",
+  "difficulty": "hard",
+  "concepts": [
+    "HashMap",
+    "one pass",
+    "speed"
+  ],
+  "title": "Perfect Pair",
+  "whyMatters": "This is the most asked interview question. The trick, remembering what you saw, works in hundreds of problems.",
+  "prompt": "Find two **different positions** whose weights add up to `target`. Return them as an array, smaller position first. Return an empty array if there is no pair. If several pairs exist, return the one that is complete first when reading from left to right.\n\nExample: `pair(new int[]{2, 7, 11, 15}, 9)` returns `{0, 1}`\n\nThe last test has 100,000 weights, so comparing every pair is too slow.",
+  "functionSignature": "static int[] pair(int[] weights, int target)",
+  "starterCode": "import java.util.*;\n\npublic class Main {\n    static int[] pair(int[] weights, int target) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "pair(new int[]{2, 7, 11, 15}, 9)",
+      "description": "the example",
+      "expected": "{0, 1}"
+    },
+    {
+      "call": "pair(new int[]{3, 3}, 6)",
+      "description": "equal weights",
+      "expected": "{0, 1}"
+    },
+    {
+      "call": "pair(new int[]{3, 1}, 6)",
+      "description": "one weight must not count twice",
+      "expected": "{}"
+    },
+    {
+      "call": "pair(new int[]{}, 5)",
+      "description": "empty",
+      "expected": "{}"
+    },
+    {
+      "setup": "int[] big = new int[100000]; for (int i = 0; i < big.length; i++) big[i] = i;",
+      "call": "pair(big, 199997)",
+      "description": "100,000 weights, quickly",
+      "expected": "{99998, 99999}"
+    }
+  ],
+  "solutionCode": "import java.util.*;\n\npublic class Main {\n    static int[] pair(int[] weights, int target) {\n        Map<Integer, Integer> seen = new HashMap<>();\n        for (int i = 0; i < weights.length; i++) {\n            Integer other = seen.get(target - weights[i]);\n            if (other != null) return new int[]{other, i};\n            seen.putIfAbsent(weights[i], i);\n        }\n        return new int[0];\n    }\n}",
+  "hints": [
+    "Standing at a weight, you know exactly which partner you need: `target - weights[i]`.",
+    "Keep a map from weight to position. Look for the partner first, then add the current weight."
+  ],
+  "explanation": "The map answers \"did I see the partner?\" in one step, so one walk through the array is enough."
+}

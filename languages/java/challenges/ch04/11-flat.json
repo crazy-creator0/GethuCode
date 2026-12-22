@@ -1,0 +1,39 @@
+{
+  "id": "java-c4-flat",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "flatMap",
+    "distinct",
+    "sorted"
+  ],
+  "title": "All Bags Open",
+  "whyMatters": "Orders hold items, posts hold tags: flatMap opens the inner lists into one.",
+  "prompt": "Every bag is a list of cities. Return all cities as **one** list without repeats, sorted from A to Z.\n\nExample: `open(List.of(List.of(\"Salem\", \"Ooty\"), List.of(\"Ooty\", \"Erode\")))` returns `[Erode, Ooty, Salem]`",
+  "functionSignature": "static List<String> open(List<List<String>> bags)",
+  "starterCode": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\n\npublic class Main {\n    static List<String> open(List<List<String>> bags) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "open(List.of(List.of(\"Salem\", \"Ooty\"), List.of(\"Ooty\", \"Erode\")))",
+      "description": "the example",
+      "expected": "[\"Erode\", \"Ooty\", \"Salem\"]"
+    },
+    {
+      "call": "open(List.of(List.of(), List.of(\"a\")))",
+      "description": "an empty bag",
+      "expected": "[\"a\"]"
+    },
+    {
+      "call": "open(List.of())",
+      "description": "no bags",
+      "expected": "[]"
+    }
+  ],
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\n\npublic class Main {\n    static List<String> open(List<List<String>> bags) {\n        return bags.stream()\n            .flatMap(bag -> bag.stream())\n            .distinct()\n            .sorted()\n            .toList();\n    }\n}",
+  "hints": [
+    "`map` would give a stream of streams. `flatMap` puts everything on one belt.",
+    "`.flatMap(bag -> bag.stream())`"
+  ],
+  "explanation": "flatMap turns each bag into its own small stream and joins them end to end."
+}

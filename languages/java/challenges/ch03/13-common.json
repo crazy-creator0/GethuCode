@@ -1,0 +1,50 @@
+{
+  "id": "java-c3-common",
+  "track": "java",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "Set",
+    "retainAll"
+  ],
+  "title": "Both Counters",
+  "whyMatters": "Mutual friends, shared tags and matching skills are all the overlap of two sets.",
+  "prompt": "Two counters wrote down which cities they served. Return the cities that are in **both** sets, sorted (`TreeSet`). Do not change the two sets you got.\n\nExample: `both(Set.of(\"Salem\", \"Erode\"), Set.of(\"Erode\", \"Ooty\"))` returns `[Erode]`",
+  "functionSignature": "static Set<String> both(Set<String> a, Set<String> b)",
+  "starterCode": "import java.util.*;\n\npublic class Main {\n    static Set<String> both(Set<String> a, Set<String> b) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "both(Set.of(\"Salem\", \"Erode\"), Set.of(\"Erode\", \"Ooty\"))",
+      "description": "the example",
+      "expected": "[\"Erode\"]"
+    },
+    {
+      "call": "both(Set.of(\"a\"), Set.of(\"b\"))",
+      "description": "nothing shared",
+      "expected": "[]"
+    },
+    {
+      "call": "both(Set.of(), Set.of(\"b\"))",
+      "description": "one is empty",
+      "expected": "[]"
+    },
+    {
+      "setup": "Set<String> a = new HashSet<>(Set.of(\"x\", \"y\")); both(a, Set.of(\"x\"));",
+      "call": "a",
+      "description": "the first set did not change",
+      "expected": "[\"x\", \"y\"]"
+    },
+    {
+      "setup": "Set<String> many = Set.of(\"Theni\", \"Salem\", \"Ooty\", \"Karur\", \"Erode\", \"Madurai\");",
+      "call": "both(many, many).toString()",
+      "description": "the order is real",
+      "expected": "\"[Erode, Karur, Madurai, Ooty, Salem, Theni]\""
+    }
+  ],
+  "solutionCode": "import java.util.*;\n\npublic class Main {\n    static Set<String> both(Set<String> a, Set<String> b) {\n        Set<String> out = new TreeSet<>(a);\n        out.retainAll(b);\n        return out;\n    }\n}",
+  "hints": [
+    "Copy the first set: `new TreeSet<>(a)`.",
+    "`retainAll(b)` keeps only what is also in b."
+  ],
+  "explanation": "retainAll changes the set it is called on, so it must run on a copy."
+}

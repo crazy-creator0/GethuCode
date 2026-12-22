@@ -1,0 +1,43 @@
+{
+  "id": "java-c1-average",
+  "track": "java",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "int division",
+    "double"
+  ],
+  "title": "Honest Average",
+  "whyMatters": "An average that silently drops its decimals is one of the most common beginner bugs in real reports.",
+  "prompt": "Return the average weight of three parcels as a `double`, with its decimals.\n\nExample: `average(1, 2, 2)` returns `1.6666666666666667`",
+  "functionSignature": "static double average(int a, int b, int c)",
+  "starterCode": "public class Main {\n    static double average(int a, int b, int c) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "average(1, 2, 2)",
+      "description": "keeps the decimals",
+      "expected": "1.6666666666666667"
+    },
+    {
+      "call": "average(3, 3, 3)",
+      "description": "a whole average",
+      "expected": "3.0"
+    },
+    {
+      "call": "average(0, 0, 1)",
+      "description": "below one",
+      "expected": "0.3333333333333333"
+    },
+    {
+      "call": "average(10, 11, 13)",
+      "description": "bigger numbers",
+      "expected": "11.333333333333334"
+    }
+  ],
+  "solutionCode": "public class Main {\n    static double average(int a, int b, int c) {\n        return (a + b + c) / 3.0;\n    }\n}",
+  "hints": [
+    "int / int gives an int, even when the method returns a double.",
+    "Make one side a double: divide by `3.0`."
+  ],
+  "explanation": "Dividing by 3.0 makes Java use decimal division. (a + b + c) / 3 would drop the decimals before they are returned."
+}

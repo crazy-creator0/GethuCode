@@ -1,0 +1,54 @@
+{
+  "id": "java-c2-calc",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "switch",
+    "char",
+    "edge case"
+  ],
+  "title": "Pocket Calculator",
+  "whyMatters": "Every command, menu and chat bot starts with \"which one did the user pick?\".",
+  "prompt": "Work out `a op b` for `+`, `-`, `*` and `/`. The answer is a whole number. Return `0` when dividing by zero, and also for an operator you do not know.\n\nExample: `calc(7, '*', 6)` returns `42`",
+  "functionSignature": "static int calc(int a, char op, int b)",
+  "starterCode": "public class Main {\n    static int calc(int a, char op, int b) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "calc(7, '*', 6)",
+      "description": "times",
+      "expected": "42"
+    },
+    {
+      "call": "calc(7, '+', 6)",
+      "description": "plus",
+      "expected": "13"
+    },
+    {
+      "call": "calc(7, '-', 9)",
+      "description": "minus",
+      "expected": "-2"
+    },
+    {
+      "call": "calc(7, '/', 2)",
+      "description": "whole division",
+      "expected": "3"
+    },
+    {
+      "call": "calc(7, '/', 0)",
+      "description": "divide by zero",
+      "expected": "0"
+    },
+    {
+      "call": "calc(7, '?', 6)",
+      "description": "unknown operator",
+      "expected": "0"
+    }
+  ],
+  "solutionCode": "public class Main {\n    static int calc(int a, char op, int b) {\n        return switch (op) {\n            case '+' -> a + b;\n            case '-' -> a - b;\n            case '*' -> a * b;\n            case '/' -> b == 0 ? 0 : a / b;\n            default -> 0;\n        };\n    }\n}",
+  "hints": [
+    "A char is written with single quotes: `case '+' -> ...`",
+    "For the division use the ternary: `b == 0 ? 0 : a / b`."
+  ],
+  "explanation": "The switch picks the rule and the ternary handles the one dangerous case."
+}

@@ -311,6 +311,12 @@ export function instrument(src, lines, opts) {
       if (plain) { put(toks[i + 3].e, 'GC.li(' + t.v + ',', 7); put(toks[e - 1].e, ')', -4); }
     }
     if ((t.v === 'Integer' || t.v === 'Double') && V(i + 1) === '.' && (V(i + 2) === 'parseInt' || V(i + 2) === 'parseDouble') && V(i + 3) === '(' && !V(i + 4).includes(')')) ins.push({ pos: t.s, text: 'GC', rank: 1, n: ins.length, skip: t.v.length });
+    // TeaVM's distinct() lets repeats through right after flatMap(...): use a filter that remembers.
+    if (t.v === 'distinct' && V(i - 1) === '.' && V(i - 2) === ')' && V(i + 1) === '(') {
+      let j = i - 2, d = 0;
+      do { if (V(j) === ')') d++; if (V(j) === '(') d--; j--; } while (d && j >= 0);
+      if (V(j) === 'flatMap') ins.push({ pos: t.s, text: 'filter(GC.first())', rank: 1, n: ins.length, skip: toks[closer(toks, i + 1)].e - t.s });
+    }
     // (Dog) animal  →  (Dog) GC.ck(Dog.class, animal)
     if (t.v === '(' && toks[i + 1] && toks[i + 1].k === 'id' && /^[A-Z]/.test(V(i + 1)) && !typeVars.has(V(i + 1)) && (i === 0 || !(toks[i - 1].k === 'id' && !['return', 'case', 'throw', 'yield', 'else'].includes(V(i - 1))) && !['>', ')', ']'].includes(V(i - 1)))) {
       const e = typeEnd(toks, i + 1);

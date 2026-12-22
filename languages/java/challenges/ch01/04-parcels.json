@@ -1,0 +1,43 @@
+{
+  "id": "java-c1-parcels",
+  "track": "java",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "integer division",
+    "remainder"
+  ],
+  "title": "Boxes and Leftovers",
+  "whyMatters": "Pages of results, seats in a bus, minutes and seconds: all use / and % together.",
+  "prompt": "A crate holds `size` parcels. Return a text that says how many crates are **full** and how many parcels are left over.\n\nExample: `pack(17, 5)` returns `\"3 full, 2 left\"`",
+  "functionSignature": "static String pack(int parcels, int size)",
+  "starterCode": "public class Main {\n    static String pack(int parcels, int size) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "pack(17, 5)",
+      "description": "the example",
+      "expected": "\"3 full, 2 left\""
+    },
+    {
+      "call": "pack(20, 5)",
+      "description": "nothing left",
+      "expected": "\"4 full, 0 left\""
+    },
+    {
+      "call": "pack(3, 10)",
+      "description": "less than one crate",
+      "expected": "\"0 full, 3 left\""
+    },
+    {
+      "call": "pack(0, 4)",
+      "description": "no parcels",
+      "expected": "\"0 full, 0 left\""
+    }
+  ],
+  "solutionCode": "public class Main {\n    static String pack(int parcels, int size) {\n        return parcels / size + \" full, \" + parcels % size + \" left\";\n    }\n}",
+  "hints": [
+    "Whole number division drops the rest: 17 / 5 is 3.",
+    "The rest is `parcels % size`."
+  ],
+  "explanation": "With two ints, / keeps only the whole part and % gives what remains."
+}

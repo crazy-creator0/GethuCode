@@ -1,0 +1,38 @@
+{
+  "id": "java-c4-split",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "partitioningBy",
+    "Map"
+  ],
+  "title": "Two Trucks",
+  "whyMatters": "Pass or fail, active or not: splitting into exactly two groups has its own collector.",
+  "prompt": "Return the number of heavy and light parcels as text. Heavy means **at least** `limit` kg.\n\nExample: with weights 2.5, 1.0, 4.0 and limit 2.5, return `\"heavy 2, light 1\"`",
+  "functionSignature": "static String trucks(List<Double> weights, double limit)",
+  "starterCode": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\n\npublic class Main {\n    static String trucks(List<Double> weights, double limit) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "trucks(List.of(2.5, 1.0, 4.0), 2.5)",
+      "description": "the example",
+      "expected": "\"heavy 2, light 1\""
+    },
+    {
+      "call": "trucks(List.of(), 1)",
+      "description": "no parcels",
+      "expected": "\"heavy 0, light 0\""
+    },
+    {
+      "call": "trucks(List.of(1.0), 5)",
+      "description": "all light",
+      "expected": "\"heavy 0, light 1\""
+    }
+  ],
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\n\npublic class Main {\n    static String trucks(List<Double> weights, double limit) {\n        Map<Boolean, Long> parts = weights.stream()\n            .collect(Collectors.partitioningBy(w -> w >= limit, Collectors.counting()));\n        return \"heavy \" + parts.get(true) + \", light \" + parts.get(false);\n    }\n}",
+  "hints": [
+    "`Collectors.partitioningBy(rule, Collectors.counting())` gives a map with the keys true and false.",
+    "Both keys always exist, even when a group is empty."
+  ],
+  "explanation": "groupingBy would leave out an empty group and give null. partitioningBy always has both."
+}

@@ -1,0 +1,39 @@
+{
+  "id": "java-c1-canvas",
+  "track": "java",
+  "type": "code",
+  "difficulty": "hard",
+  "concepts": [
+    "repeat",
+    "methods",
+    "strings"
+  ],
+  "title": "Parcel Sticker",
+  "whyMatters": "Receipts and stickers are printed exactly like this: text built to a fixed width.",
+  "prompt": "Return a sticker as **three lines** joined with `\\n`. The word is shown in capitals with one space on both sides, and the border fits its length.\n\n`sticker(\"tea\")` returns:\n\n```\n+-----+\n| TEA |\n+-----+\n```",
+  "functionSignature": "static String sticker(String word)",
+  "starterCode": "public class Main {\n    static String sticker(String word) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "sticker(\"tea\")",
+      "description": "the example",
+      "expected": "\"+-----+\\n| TEA |\\n+-----+\""
+    },
+    {
+      "call": "sticker(\"coffee powder\")",
+      "description": "a longer text",
+      "expected": "\"+---------------+\\n| COFFEE POWDER |\\n+---------------+\""
+    },
+    {
+      "call": "sticker(\"\")",
+      "description": "an empty word",
+      "expected": "\"+--+\\n|  |\\n+--+\""
+    }
+  ],
+  "solutionCode": "public class Main {\n    static String sticker(String word) {\n        String line = \"+\" + \"-\".repeat(word.length() + 2) + \"+\";\n        return line + \"\\n| \" + word.toUpperCase() + \" |\\n\" + line;\n    }\n}",
+  "hints": [
+    "The top and bottom lines are the same, so build that line once.",
+    "`\"-\".repeat(n)` gives n dashes. The word needs two extra for the spaces."
+  ],
+  "explanation": "The border length depends on the word, so repeat works it out instead of counting by hand."
+}

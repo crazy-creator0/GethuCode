@@ -1,0 +1,53 @@
+{
+  "id": "java-c2-grade",
+  "track": "java",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "else if",
+    "order of checks"
+  ],
+  "title": "Weight Class",
+  "whyMatters": "Price bands, tax slabs and exam grades are the same ladder with other numbers.",
+  "prompt": "Give a parcel its class by weight in kg:\n\n| Weight | Class |\n|---|---|\n| up to 1 | `\"letter\"` |\n| up to 10 | `\"small\"` |\n| up to 30 | `\"large\"` |\n| more | `\"freight\"` |\n\nThe limits belong to the smaller class: `weightClass(10)` returns `\"small\"`.",
+  "functionSignature": "static String weightClass(double kg)",
+  "starterCode": "public class Main {\n    static String weightClass(double kg) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "weightClass(0.4)",
+      "description": "light",
+      "expected": "\"letter\""
+    },
+    {
+      "call": "weightClass(1)",
+      "description": "exactly 1",
+      "expected": "\"letter\""
+    },
+    {
+      "call": "weightClass(1.1)",
+      "description": "just over 1",
+      "expected": "\"small\""
+    },
+    {
+      "call": "weightClass(10)",
+      "description": "exactly 10",
+      "expected": "\"small\""
+    },
+    {
+      "call": "weightClass(30)",
+      "description": "exactly 30",
+      "expected": "\"large\""
+    },
+    {
+      "call": "weightClass(30.5)",
+      "description": "heavy",
+      "expected": "\"freight\""
+    }
+  ],
+  "solutionCode": "public class Main {\n    static String weightClass(double kg) {\n        if (kg <= 1) return \"letter\";\n        if (kg <= 10) return \"small\";\n        if (kg <= 30) return \"large\";\n        return \"freight\";\n    }\n}",
+  "hints": [
+    "Check the smallest limit first. Then the next question already knows the weight is bigger.",
+    "Use `<=`, because the limit itself belongs to the smaller class."
+  ],
+  "explanation": "Going from small to large means each check needs only its upper limit."
+}

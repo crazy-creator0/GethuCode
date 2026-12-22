@@ -1,0 +1,27 @@
+{
+  "id": "java-c1-hello",
+  "track": "java",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "println",
+    "main"
+  ],
+  "title": "Open the Counter",
+  "whyMatters": "Every Java program, from a homework file to a bank server, starts in main and tells the world something.",
+  "prompt": "Selvi opens the parcel office. Print exactly these two lines:\n\n```\nSelvi Parcels\nOpen now!\n```",
+  "functionSignature": "public static void main(String[] args)",
+  "starterCode": "public class Main {\n    public static void main(String[] args) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "stdout": "Selvi Parcels\nOpen now!",
+      "description": "prints the two lines"
+    }
+  ],
+  "solutionCode": "public class Main {\n    public static void main(String[] args) {\n        System.out.println(\"Selvi Parcels\");\n        System.out.println(\"Open now!\");\n    }\n}",
+  "hints": [
+    "You need two print statements, one per line.",
+    "Start with `System.out.println(\"Selvi Parcels\");`"
+  ],
+  "explanation": "println prints the text and then moves to a new line, so two calls make two lines."
+}

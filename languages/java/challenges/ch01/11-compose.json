@@ -1,0 +1,43 @@
+{
+  "id": "java-c1-compose",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "methods",
+    "reuse"
+  ],
+  "title": "Two Helpers",
+  "whyMatters": "Big programs are small methods calling other small methods.",
+  "prompt": "Write **two** methods.\n\n- `shout(text)` returns the text in capitals with `!` at the end.\n- `frame(text)` returns the text **shouted** (use your first method) between `*** ` and ` ***`.\n\nExample: `frame(\"java\")` returns `\"*** JAVA! ***\"`",
+  "functionSignature": "public static void main(String[] args)",
+  "starterCode": "public class Main {\n    static String shout(String text) {\n        // Write your code here\n    }\n\n    static String frame(String text) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "shout(\"java\")",
+      "description": "shout alone",
+      "expected": "\"JAVA!\""
+    },
+    {
+      "call": "frame(\"java\")",
+      "description": "frame uses shout",
+      "expected": "\"*** JAVA! ***\""
+    },
+    {
+      "call": "frame(\"open now\")",
+      "description": "two words",
+      "expected": "\"*** OPEN NOW! ***\""
+    },
+    {
+      "call": "shout(\"\")",
+      "description": "empty text",
+      "expected": "\"!\""
+    }
+  ],
+  "solutionCode": "public class Main {\n    static String shout(String text) {\n        return text.toUpperCase() + \"!\";\n    }\n\n    static String frame(String text) {\n        return \"*** \" + shout(text) + \" ***\";\n    }\n}",
+  "hints": [
+    "Write `shout` first and test it in your head.",
+    "Inside `frame`, call `shout(text)` where the text should go."
+  ],
+  "explanation": "frame does not repeat the capital and ! logic. If the shout rule changes, only one method changes."
+}

@@ -1,0 +1,43 @@
+{
+  "id": "java-c3-total",
+  "track": "java",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "array",
+    "for-each"
+  ],
+  "title": "Shelf Total",
+  "whyMatters": "Adding up an array is behind every bill, score and step counter.",
+  "prompt": "Return the sum of all weights in the array. An empty array gives 0.\n\nExample: `total(new int[]{4, 9, 2})` returns `15`",
+  "functionSignature": "static int total(int[] weights)",
+  "starterCode": "public class Main {\n    static int total(int[] weights) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "total(new int[]{4, 9, 2})",
+      "description": "the example",
+      "expected": "15"
+    },
+    {
+      "call": "total(new int[]{})",
+      "description": "empty",
+      "expected": "0"
+    },
+    {
+      "call": "total(new int[]{7})",
+      "description": "one weight",
+      "expected": "7"
+    },
+    {
+      "call": "total(new int[]{-1, 1})",
+      "description": "cancels out",
+      "expected": "0"
+    }
+  ],
+  "solutionCode": "public class Main {\n    static int total(int[] weights) {\n        int sum = 0;\n        for (int w : weights) {\n            sum += w;\n        }\n        return sum;\n    }\n}",
+  "hints": [
+    "`for (int w : weights)` visits every value.",
+    "Keep the sum in a variable outside the loop."
+  ],
+  "explanation": "You need the values, not the positions, so for-each is the simplest loop."
+}

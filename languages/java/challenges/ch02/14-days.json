@@ -1,0 +1,48 @@
+{
+  "id": "java-c2-days",
+  "track": "java",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "switch",
+    "arrow case"
+  ],
+  "title": "Shift Planner",
+  "whyMatters": "A switch reads like a table, so everyone can check the rule at a glance.",
+  "prompt": "Return the opening hours for a day. Use a `switch`.\n\n| Day | Hours |\n|---|---|\n| `\"Sun\"` | `\"closed\"` |\n| `\"Sat\"` | `\"9-13\"` |\n| `\"Mon\"` to `\"Fri\"` | `\"9-18\"` |\n| anything else | `\"unknown day\"` |",
+  "functionSignature": "static String hours(String day)",
+  "starterCode": "public class Main {\n    static String hours(String day) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "hours(\"Sun\")",
+      "description": "Sunday",
+      "expected": "\"closed\""
+    },
+    {
+      "call": "hours(\"Sat\")",
+      "description": "Saturday",
+      "expected": "\"9-13\""
+    },
+    {
+      "call": "hours(\"Mon\")",
+      "description": "Monday",
+      "expected": "\"9-18\""
+    },
+    {
+      "call": "hours(\"Fri\")",
+      "description": "Friday",
+      "expected": "\"9-18\""
+    },
+    {
+      "call": "hours(\"Holiday\")",
+      "description": "not a day",
+      "expected": "\"unknown day\""
+    }
+  ],
+  "solutionCode": "public class Main {\n    static String hours(String day) {\n        return switch (day) {\n            case \"Sun\" -> \"closed\";\n            case \"Sat\" -> \"9-13\";\n            case \"Mon\", \"Tue\", \"Wed\", \"Thu\", \"Fri\" -> \"9-18\";\n            default -> \"unknown day\";\n        };\n    }\n}",
+  "hints": [
+    "One case can hold many values: `case \"Mon\", \"Tue\" -> ...`",
+    "`return switch (day) { ... };` with a `default` at the end, and a `;` after the closing brace."
+  ],
+  "explanation": "The arrow form gives back a value and never falls into the next case."
+}

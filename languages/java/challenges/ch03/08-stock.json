@@ -1,0 +1,43 @@
+{
+  "id": "java-c3-stock",
+  "track": "java",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "Map",
+    "getOrDefault"
+  ],
+  "title": "Stock Lookup",
+  "whyMatters": "A lookup that meets a missing key happens in every real app. Handle it, or meet a NullPointerException.",
+  "prompt": "The map holds how many of each item are on the shelf. Return the number for `item`, or `0` when the shelf does not know it.\n\nExample: `inStock(Map.of(\"tape\", 5), \"rope\")` returns `0`",
+  "functionSignature": "static int inStock(Map<String, Integer> shelf, String item)",
+  "starterCode": "import java.util.*;\n\npublic class Main {\n    static int inStock(Map<String, Integer> shelf, String item) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "inStock(Map.of(\"tape\", 5), \"tape\")",
+      "description": "known item",
+      "expected": "5"
+    },
+    {
+      "call": "inStock(Map.of(\"tape\", 5), \"rope\")",
+      "description": "unknown item",
+      "expected": "0"
+    },
+    {
+      "call": "inStock(Map.of(), \"tape\")",
+      "description": "empty shelf",
+      "expected": "0"
+    },
+    {
+      "call": "inStock(Map.of(\"Tape\", 5), \"tape\")",
+      "description": "capitals matter",
+      "expected": "0"
+    }
+  ],
+  "solutionCode": "import java.util.*;\n\npublic class Main {\n    static int inStock(Map<String, Integer> shelf, String item) {\n        return shelf.getOrDefault(item, 0);\n    }\n}",
+  "hints": [
+    "`shelf.get(item)` gives null for an unknown key, and null cannot become an int.",
+    "There is a method that takes a default value."
+  ],
+  "explanation": "getOrDefault answers \"what if it is not there?\" in the same call."
+}

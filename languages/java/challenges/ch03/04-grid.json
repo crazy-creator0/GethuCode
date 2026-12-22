@@ -1,0 +1,38 @@
+{
+  "id": "java-c3-grid",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "2D array",
+    "nested loops"
+  ],
+  "title": "Rack Rows",
+  "whyMatters": "Seats, spreadsheets, game boards and photos are all grids.",
+  "prompt": "A rack is a grid of weights. Return an array with the total of **each row**. Rows can have different lengths.\n\nExample: `rowTotals(new int[][]{{1, 2}, {5}, {}})` returns `{3, 5, 0}`",
+  "functionSignature": "static int[] rowTotals(int[][] rack)",
+  "starterCode": "public class Main {\n    static int[] rowTotals(int[][] rack) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "rowTotals(new int[][]{{1, 2}, {5}, {}})",
+      "description": "the example",
+      "expected": "{3, 5, 0}"
+    },
+    {
+      "call": "rowTotals(new int[][]{{1, 1}, {2, 2}})",
+      "description": "a square",
+      "expected": "{2, 4}"
+    },
+    {
+      "call": "rowTotals(new int[][]{})",
+      "description": "no rows",
+      "expected": "{}"
+    }
+  ],
+  "solutionCode": "public class Main {\n    static int[] rowTotals(int[][] rack) {\n        int[] totals = new int[rack.length];\n        for (int r = 0; r < rack.length; r++) {\n            for (int weight : rack[r]) {\n                totals[r] += weight;\n            }\n        }\n        return totals;\n    }\n}",
+  "hints": [
+    "`rack.length` is the number of rows, `rack[r].length` the length of row r.",
+    "A new int array is already full of zeros, so you can write `totals[r] += weight;`."
+  ],
+  "explanation": "A 2D array is an array of arrays, so rows may have different lengths."
+}

@@ -1,0 +1,38 @@
+{
+  "id": "java-c1-input-sum",
+  "track": "java",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "Scanner",
+    "nextInt"
+  ],
+  "title": "Weighing Machine",
+  "whyMatters": "Reading input is how a program meets its user.",
+  "prompt": "Read two whole numbers from the keyboard and print their total like this:\n\n```\nTotal: 12 kg\n```\n\n(for the input `5` and `7`)",
+  "functionSignature": "public static void main(String[] args)",
+  "starterCode": "import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "stdin": "5\n7\n",
+      "description": "the example",
+      "stdout": "Total: 12 kg"
+    },
+    {
+      "stdin": "0\n0\n",
+      "description": "zeros",
+      "stdout": "Total: 0 kg"
+    },
+    {
+      "stdin": "120\n35\n",
+      "description": "bigger numbers",
+      "stdout": "Total: 155 kg"
+    }
+  ],
+  "solutionCode": "import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner in = new Scanner(System.in);\n        int a = in.nextInt();\n        int b = in.nextInt();\n        System.out.println(\"Total: \" + (a + b) + \" kg\");\n    }\n}",
+  "hints": [
+    "Make one Scanner: `Scanner in = new Scanner(System.in);`, then use `in.nextInt()` twice.",
+    "Put brackets around the sum, or + will join the digits: \"Total: \" + (a + b)."
+  ],
+  "explanation": "Without the brackets, \"Total: \" + 5 + 7 becomes \"Total: 57\", because + with text joins."
+}
