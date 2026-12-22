@@ -1,0 +1,165 @@
+{
+  "id": "python-c17-clock",
+  "track": "python-pt3",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "cache",
+    "ttl",
+    "dictionaries"
+  ],
+  "title": "Cache With a Clock",
+  "whyMatters": "Every cache in the world needs an answer to \"how old may this be?\"",
+  "prompt": "Simulate a cache. Write `run(ttl, events)`. Events are in order of time:\n\n- `[\"set\", time, key, value]` saves a value. It lives for `ttl` seconds\n- `[\"get\", time, key]` asks for it\n\nReturn a list with the answer to each `get`: the value, or `\"miss\"` if it was never saved or is too old. At exactly `ttl` seconds it is **too old**. A new `set` starts the time again. A `get` does not.\n\nExample: `run(10, [[\"set\", 0, \"tea\", 12], [\"get\", 9, \"tea\"], [\"get\", 10, \"tea\"]])` → `[12, \"miss\"]`.",
+  "functionSignature": "def run(ttl: int, events: list) -> list:",
+  "starterCode": "def run(ttl: int, events: list) -> list:\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        10,
+        [
+          [
+            "set",
+            0,
+            "tea",
+            12
+          ],
+          [
+            "get",
+            9,
+            "tea"
+          ],
+          [
+            "get",
+            10,
+            "tea"
+          ]
+        ]
+      ],
+      "expected": [
+        12,
+        "miss"
+      ],
+      "description": "just before and exactly at the end"
+    },
+    {
+      "input": [
+        5,
+        [
+          [
+            "get",
+            0,
+            "tea"
+          ]
+        ]
+      ],
+      "expected": [
+        "miss"
+      ],
+      "description": "never saved"
+    },
+    {
+      "input": [
+        10,
+        [
+          [
+            "set",
+            0,
+            "tea",
+            12
+          ],
+          [
+            "set",
+            8,
+            "tea",
+            15
+          ],
+          [
+            "get",
+            17,
+            "tea"
+          ],
+          [
+            "get",
+            18,
+            "tea"
+          ]
+        ]
+      ],
+      "expected": [
+        15,
+        "miss"
+      ],
+      "description": "a new value starts the time again"
+    },
+    {
+      "input": [
+        10,
+        [
+          [
+            "set",
+            0,
+            "tea",
+            12
+          ],
+          [
+            "get",
+            9,
+            "tea"
+          ],
+          [
+            "get",
+            12,
+            "tea"
+          ]
+        ]
+      ],
+      "expected": [
+        12,
+        "miss"
+      ],
+      "description": "reading does not make it younger"
+    },
+    {
+      "input": [
+        10,
+        [
+          [
+            "set",
+            0,
+            "sold",
+            0
+          ],
+          [
+            "set",
+            1,
+            "bun",
+            9
+          ],
+          [
+            "get",
+            5,
+            "sold"
+          ],
+          [
+            "get",
+            10,
+            "bun"
+          ]
+        ]
+      ],
+      "expected": [
+        0,
+        9
+      ],
+      "description": "0 is a real value"
+    }
+  ],
+  "solutionCode": "def run(ttl: int, events: list) -> list:\n    saved, answers = {}, []\n    for kind, time, key, *value in events:\n        if kind == \"set\":\n            saved[key] = (value[0], time + ttl)\n        elif key in saved and time < saved[key][1]:\n            answers.append(saved[key][0])\n        else:\n            answers.append(\"miss\")\n    return answers",
+  "hints": [
+    "Save the value together with the time when it ends.",
+    "A `get` is a hit only when `time < end`.",
+    "Do not test the value itself with `if`. It can be 0."
+  ],
+  "explanation": "Saving the end time is easier than saving the start time: one comparison is enough."
+}

@@ -36,7 +36,7 @@ export const pythonRubrics = {
   'python-web': rubric('Web & APIs', '24', [
     ['async', 'Async programming', 20, /^python-c13-/],
     ['security', 'Security', 15, /^python-c14-/],
-    ['deployment', 'Deployment', 10, /^python-c15-/],
+    ['deployment', 'Running in production', 10, /^python-c(?:15|19|20)-/],
     ['integration', 'Connecting services', 10, /^python-c1[678]-/],
     ['django', 'Django', 20, /^python-c2[1-4]-/],
     ['knowledge', 'Knowledge checks', 10, /^python-kc-/]

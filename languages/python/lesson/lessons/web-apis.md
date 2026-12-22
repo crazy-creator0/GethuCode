@@ -2380,105 +2380,397 @@ Five problems, easy to hard. Try each one from a blank editor before you open a 
 
 **Backend workshop** — Experiment with expiry and retries before starting a real worker thread. [Caches and workers](./backend/index.html#17) · [Background report queue](./backend/index.html#jobs)
 
-Concepts in this chapter: `functools.lru_cache`, Redis basics, cache-aside pattern, cache invalidation, `BackgroundTasks` (FastAPI), Celery task queues, idempotency
+Concepts in this chapter: `lru_cache`, expiry (TTL), Redis, cache-aside, invalidation, `BackgroundTasks`, Celery, retries, outbox
+
+> [!story]
+> Kavi's menu page is a hit. On Friday 2,000 people open it in ten minutes, and each time the server asks the database the same question: "What does tea cost?" The answer has not changed since Monday. Meanwhile Meena clicks "monthly report" and stares at a white page for 40 seconds. Two problems, two tools: **remember** what you already know, and **do later** what nobody has to wait for.
+
+In Chapters 17 to 20 you build one project, the **kadai API**, and make it ready for real work. Blocks marked "Run on your PC" are its files: the first line is the file name, and `(add)` means "put this at the end of that file". The other Python blocks run right here.
 
 ### Lab 17.1 — In-Process Caching
 
-`lru_cache` memoizes pure functions in memory — the simplest cache available:
+A **cache** keeps an answer so that you do not have to work it out again. The smallest one is a decorator:
 
 ```python
 from functools import lru_cache
 
+calls = 0
+
 @lru_cache(maxsize=128)
-def expensive_render(word: str, style: str) -> str:
-    # simulate slow work
-    return ascii_canvas(word)
+def price(item):
+    global calls
+    calls += 1                 # imagine a slow database here
+    return {"tea": 12, "vada": 10}.get(item)
+
+for item in ["tea", "tea", "vada", "tea"]:
+    price(item)
+
+print("asked 4 times, worked", calls, "times")
+print(price.cache_info())
+price.cache_clear()            # forget everything
 ```
 
-Cache stats and manual clearing:
+| Word | Meaning |
+|---|---|
+| hit | the answer was in the cache |
+| miss | it was not, so the real work was done |
+| TTL | "time to live": after this many seconds the answer is thrown away |
+| invalidate | throw it away now, because the data changed |
+
+**The problem: a cache does not know that the world changed.**
 
 ```python
-expensive_render.cache_info()   # CacheInfo(hits=3, misses=1, maxsize=128, currsize=1)
-expensive_render.cache_clear()  # reset the cache
+from functools import lru_cache
+
+menu = {"tea": 12}
+
+@lru_cache
+def price(item):
+    return menu[item]
+
+print(price("tea"))
+menu["tea"] = 15
+print(price("tea"), "<- wrong now")
 ```
 
-**Mini-Lab:** Add `@lru_cache` to a function that computes canvas dimensions from a word, and verify with `cache_info()` that repeated calls hit the cache.
+**A clock helps.** Save the time together with the answer, and ask again when it is too old. This little class takes the clock as a parameter, so you can test it without waiting:
 
-**Local practice — Cache Layer**
+```python
+class TimedCache:
+    def __init__(self, seconds, clock):
+        self.seconds, self.clock, self.data = seconds, clock, {}
 
-Clear the cache and request dimensions for "Sky", "Sky" and "Ocean". Check cache_info for one hit and two misses. Clear it again and verify the next lookup misses.
+    def get(self, key, load):
+        if key in self.data:
+            value, until = self.data[key]
+            if self.clock() < until:
+                return value
+        value = load(key)
+        self.data[key] = (value, self.clock() + self.seconds)
+        return value
+
+now = 0
+menu = {"tea": 12}
+cache = TimedCache(60, lambda: now)
+
+print(cache.get("tea", menu.get))
+menu["tea"] = 15
+now = 59
+print("after 59 seconds:", cache.get("tea", menu.get))
+now = 60
+print("after 60 seconds:", cache.get("tea", menu.get))
+```
+
+Outside of a test you pass `time.monotonic`.
+
+| Data | Cache it? |
+|---|---|
+| menu, list of cities, exchange rate of today | yes, minutes or hours |
+| number of visitors on the home page | yes, some seconds; nobody notices |
+| bank balance, stock of the last bun | no, or ask the real source before you decide |
+| a page with the name of the user | only with the user in the key |
+
+**The browser has a cache too.** The header `Cache-Control: public, max-age=60` lets it keep the menu for one minute. Then your server is not even asked. For private pages send `Cache-Control: private, no-store`.
+
+> [!mistake]
+> - `lru_cache` on a method keeps every object alive, because `self` is part of the key.
+> - A function that returns a list: the caller changes the list, and the cache is changed as well. Return a tuple or a copy.
+> - A key without the user: Ravi sees Meena's orders. This has happened to very big companies.
+
+> [!ivlothaan]
+> Hit, miss, TTL, invalidate. Before you cache something, answer one question: how old may the answer be?
+
+> [!try]
+> In the last block, change the TTL to 10 and `now` to 9 and 10. Then add a counter to `load` and count how often the menu is really read.
+
+**→ Challenge: Cache With a Clock**
+
+---
 
 ### Lab 17.2 — Redis: The Distributed Cache
 
-`lru_cache` only lives in one process — Redis shares a cache across every worker:
+A real server runs several copies of your program. Each has its own `lru_cache`, so each has its own idea of the price. **Redis** is a small, very fast store that all copies share.
+
+Start one with `docker run -p 6379:6379 redis`, then `pip install fastapi uvicorn redis httpx2 pytest`. First the database of our project. It is SQLite, so there is nothing to install:
 
 ```python local
-import redis
-import json
+# db.py
+import sqlite3
+from contextlib import closing
 
-r = redis.Redis(host="localhost", port=6379, decode_responses=True)
+def connect():
+    db = sqlite3.connect("kadai.sqlite3")
+    db.row_factory = sqlite3.Row
+    return db
 
-def get_gallery(user_id: int) -> list[dict]:
-    key = f"gallery:{user_id}"
-    cached = r.get(key)
-    if cached:
-        return json.loads(cached)
+def setup():
+    with closing(connect()) as db, db:
+        db.executescript("""
+            CREATE TABLE IF NOT EXISTS menu(item TEXT PRIMARY KEY, price INTEGER NOT NULL);
+            CREATE TABLE IF NOT EXISTS orders(
+                id INTEGER PRIMARY KEY, item TEXT NOT NULL, qty INTEGER NOT NULL);
+            INSERT OR IGNORE INTO menu VALUES ('tea', 12), ('vada', 10), ('bun', 15);
+        """)
 
-    data = query_gallery_from_db(user_id)
-    r.setex(key, 60, json.dumps(data))  # cache for 60 seconds
-    return data
+def read(sql, *values):
+    with closing(connect()) as db:
+        return [dict(row) for row in db.execute(sql, values)]
 
-def invalidate_gallery(user_id: int) -> None:
-    r.delete(f"gallery:{user_id}")
+def write(sql, *values):
+    with closing(connect()) as db, db:
+        cursor = db.execute(sql, values)
+        return cursor.lastrowid, cursor.rowcount
 ```
 
-This is the **cache-aside pattern**: check cache → miss → load from source → write back → next read hits cache. Always invalidate on writes.
+**Cache-aside** is the pattern everybody uses. Your code stands between the two:
 
-**Mini-Lab:** Wrap `get_gallery` in a Redis cache-aside pattern with a 60-second TTL, and call `invalidate_gallery` whenever a canvas is created or deleted.
+```text
+read:   look in Redis -> found? done.
+                      -> not found? ask the database, save in Redis with a TTL, done.
+change: write to the database -> delete the key in Redis
+```
 
-**Local practice — Redis Cache**
+```python local
+# cache.py
+import json
+import redis
+from redis.backoff import NoBackoff
+from redis.retry import Retry
 
-On a local test Redis instance, request the same gallery twice and count database reads. Expect one read. Add a canvas, invalidate its gallery key and verify the next request performs a fresh read.
+# Without the last line, the library tries again for some seconds when Redis is down.
+r = redis.Redis(
+    decode_responses=True, socket_timeout=0.5, socket_connect_timeout=0.5,
+    retry=Retry(NoBackoff(), 0),
+)
+
+def cached(key, seconds, load):
+    try:
+        saved = r.get(key)
+        if saved is not None:
+            return json.loads(saved)
+    except redis.RedisError:
+        return load()                       # Redis is down: slower, but still correct
+    value = load()
+    try:
+        r.set(key, json.dumps(value), ex=seconds)
+    except redis.RedisError:
+        pass
+    return value
+
+def forget(key):
+    try:
+        r.delete(key)
+    except redis.RedisError:
+        pass                                # the TTL will clean up
+```
+
+```python local
+# app.py
+from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel, Field
+import db
+from cache import cached, forget, r
+
+app = FastAPI(title="Kadai API")
+db.setup()
+
+class Price(BaseModel):
+    price: int = Field(gt=0, le=10_000)
+
+@app.get("/menu")
+def menu():
+    return cached("menu", 60, lambda: db.read("SELECT item, price FROM menu ORDER BY item"))
+
+@app.put("/menu/{item}")
+def change_price(item: str, new: Price):
+    _, changed = db.write("UPDATE menu SET price = ? WHERE item = ?", new.price, item)
+    if not changed:
+        raise HTTPException(status_code=404, detail="Not on the menu")
+    forget("menu")                          # first the database, then the cache
+    return {"item": item, "price": new.price}
+```
+
+Run it with `uvicorn app:app --reload` and open `http://127.0.0.1:8000/docs`.
+
+**Watch it work here,** with a dict in place of Redis:
+
+```python
+database = {"tea": 12}
+cache = {}
+reads = 0
+
+def price(item):
+    global reads
+    if item in cache:
+        return cache[item]
+    reads += 1
+    cache[item] = database[item]
+    return cache[item]
+
+def change(item, new):
+    database[item] = new
+    cache.pop(item, None)        # delete, do not overwrite
+
+print(price("tea"), price("tea"), price("tea"), "| database reads:", reads)
+change("tea", 15)
+print(price("tea"), price("tea"), "| database reads:", reads)
+```
+
+**Why delete, and not write the new value?** Two people change the price at the same time. The slower one can write the **old** price into the cache last. After a delete, the next reader simply gets the truth from the database.
+
+| Trouble | What happens | Help |
+|---|---|---|
+| stampede | the key ends, and 500 requests ask the database at once | let one load it (a lock), the others wait or get the old answer |
+| all keys end together | the same, for everything at midnight | add a random part to the TTL: `60 + random.randint(0, 15)` |
+| missing things | people ask for item 999 again and again | cache "not found" too, for a short time |
+| full memory | Redis refuses to write | set `maxmemory` and the policy `allkeys-lru` |
+
+> [!mistake]
+> - Checking the value with `if value:`. An empty list is a real answer too, and it would be loaded again every time. Check `is not None`.
+> - Never save the only copy of something in a cache. Everything in it can disappear.
+
+> [!ivlothaan]
+> Read: cache, then database, then save. Change: database first, then delete the key. And always a TTL, for the day somebody forgets the delete.
+
+> [!try]
+> Remove `cache.pop(item, None)` in the last block. For how long would customers see the old price with a TTL of 60 seconds?
+
+**→ Challenge: Never Show Old Prices**
+
+---
 
 ### Lab 17.3 — Background Jobs: BackgroundTasks & Celery
 
-FastAPI's `BackgroundTasks` handles lightweight, fire-and-forget work after a response is sent:
+Meena's report needs 40 seconds. A browser should get an answer in less than one. So answer **"I have started"**, and do the work after that.
+
+| Tool | Use it for | What is lost when the server restarts |
+|---|---|---|
+| `BackgroundTasks` | small and not important: a log line, a cache warm-up | everything that is waiting |
+| Celery (or RQ, Dramatiq, Arq) | important, slow or many: reports, pictures, mail | nothing, the jobs wait in Redis or RabbitMQ |
+| a scheduler such as Celery beat or cron | "every night at 2" | only that one run |
+
+**BackgroundTasks** is part of FastAPI. The answer goes out first, then the function runs:
 
 ```python local
+# app.py (add)
 from fastapi import BackgroundTasks
 
-def send_confirmation_email(email: str, canvas_id: int):
-    print(f"Emailing {email}: canvas {canvas_id} created")
+def note(text: str):
+    with open("notes.txt", "a", encoding="utf-8") as file:
+        file.write(text + "\n")
 
-@app.post("/api/canvases")
-def create_canvas(req: CanvasRequest, background_tasks: BackgroundTasks):
-    canvas = save_canvas(req)
-    background_tasks.add_task(send_confirmation_email, current_user_email, canvas.id)
-    return canvas
+@app.post("/visits", status_code=202)
+def visit(tasks: BackgroundTasks):
+    tasks.add_task(note, "somebody was here")
+    return {"ok": True}
 ```
 
-For heavier or distributed work (retries, scheduling, multiple workers), use Celery with a broker like Redis:
+**Celery** has three parts: your server **puts** a job in a queue, the queue (**broker**) keeps it, and a **worker**, another program, takes it out. Run `pip install celery`:
 
 ```python local
+# jobs.py
 from celery import Celery
+import db
 
-celery_app = Celery("gallery", broker="redis://localhost:6379/0")
+queue = Celery("kadai", broker="redis://localhost:6379/0", backend="redis://localhost:6379/1")
+queue.conf.timezone = "Asia/Kolkata"
 
-@celery_app.task
-def render_thumbnail(canvas_id: int):
-    canvas = load_canvas(canvas_id)
-    thumbnail = generate_thumbnail(canvas)
-    save_thumbnail(canvas_id, thumbnail)
-
-# Enqueue from the API:
-render_thumbnail.delay(canvas.id)
+@queue.task(
+    autoretry_for=(ConnectionError, TimeoutError),   # only errors that can go away
+    retry_backoff=True, retry_jitter=True, max_retries=5,
+    acks_late=True,                                  # a job of a dead worker is given to another one
+)
+def report(month: str) -> dict:
+    rows = db.read("SELECT item, SUM(qty) AS sold FROM orders GROUP BY item ORDER BY item")
+    return {"month": month, "sold": rows}
 ```
 
-**Mini-Lab:** Use `BackgroundTasks` to log every canvas creation to a file, and a Celery task to generate a thumbnail asynchronously after creation.
+```python local
+# app.py (add)
+from jobs import queue, report
 
-**Local practice — Job Queue**
+@app.post("/reports/{month}", status_code=202)
+def start_report(month: str):
+    return {"job": report.delay(month).id}
 
-Use a test worker and a temporary log file. Create a canvas and capture its ID. Verify that the response returns before thumbnail generation finishes, then check that both the log and thumbnail refer to the same ID.
+@app.get("/reports/jobs/{job}")
+def look_at_report(job: str):
+    result = queue.AsyncResult(job)
+    return {"state": result.state, "report": result.result if result.successful() else None}
+```
+
+Start the worker in a second terminal: `celery -A jobs worker --loglevel=info`. On Windows add `--pool=solo`.
+
+**How the pieces talk,** in a few lines you can run:
+
+```python
+from collections import deque
+
+jobs, state = deque(), {}
+
+def click(month):                      # your server: answers at once
+    state[month] = "waiting"
+    jobs.append(month)
+    return "202, look again later"
+
+def worker():                          # another program: takes one job
+    month = jobs.popleft()
+    state[month] = "ready"             # the 40 seconds of work are here
+
+print(click("January"))
+print(click("February"))
+print(state)
+worker()
+print(state)
+```
+
+**A job can run twice.** The worker finishes, and dies before it can say so. Then the queue gives the job to somebody else. So write jobs that do no harm the second time (**idempotent**):
+
+```python
+paid = set()
+money = 100
+
+def refund_bad(order):
+    global money
+    money -= 20
+
+def refund_good(order):
+    global money
+    if order in paid:
+        return
+    paid.add(order)
+    money -= 20
+
+for _ in range(2): refund_bad(7)
+print("bad: ", money)
+money = 100
+for _ in range(2): refund_good(7)
+print("good:", money)
+```
+
+In a real shop, `paid` is a table with a unique key, changed in the same transaction as the money.
+
+**When something fails, wait longer each time:** 1, 2, 4, 8 seconds. And add a bit of luck (**jitter**), or a thousand workers knock on the sick server in the same second. Do not retry an error that will never go away, such as "wrong card number".
+
+| Rule | Reason |
+|---|---|
+| send the ID, not the whole object | the object is old when the job starts |
+| start the job **after** the database commit | or the worker looks for an order that is not there yet |
+| set a time limit | one job that hangs blocks the worker |
+| watch the length of the queue | it grows when you need more workers |
+
+> [!mistake]
+> Calling `report("2026-01")` runs the job right here, and the browser waits again. `report.delay("2026-01")` puts it in the queue.
+
+> [!ivlothaan]
+> Answer 202 now, work later. Jobs may run twice, so make the second time harmless.
+
+> [!try]
+> Stop the Celery worker, start two reports, and look at their state. Now start the worker again. What happens?
+
+**→ Challenge: Once Is Enough**
+
+---
 
 ### Lab 17.3B — Sending Email
 
@@ -2595,21 +2887,38 @@ Gmail asks every sender for SPF or DKIM. Whoever sends more than 5,000 mails a d
 
 ### Animlab: Async Gallery Pipeline
 
-Combine everything: cache the gallery listing in Redis with a short TTL, invalidate it on every write, and queue thumbnail generation through Celery so the API responds instantly while heavy work happens in the background.
+Put the chapter together in the kadai API. This is the test that proves it. Save it as `test_speed.py`, start Redis, and run `pytest`:
 
 ```python local
-@app.post("/api/canvases", status_code=201)
-def create_canvas(req: CanvasRequest, background_tasks: BackgroundTasks):
-    canvas = save_canvas(req)
-    invalidate_gallery(current_user.id)
-    render_thumbnail.delay(canvas.id)
-    background_tasks.add_task(send_confirmation_email, current_user.email, canvas.id)
-    return canvas
+# test_speed.py
+from fastapi.testclient import TestClient
+import db
+from app import app
+from cache import forget
+
+client = TestClient(app)
+
+def test_the_menu_is_read_once(monkeypatch):
+    forget("menu")
+    reads = []
+    real = db.read
+    def counting_read(*args):
+        reads.append(args)
+        return real(*args)
+    monkeypatch.setattr(db, "read", counting_read)
+    first = client.get("/menu").json()
+    assert client.get("/menu").json() == first
+    assert len(reads) == 1
+
+def test_a_new_price_is_seen_at_once():
+    client.get("/menu")
+    client.put("/menu/tea", json={"price": 14})
+    assert {"item": "tea", "price": 14} in client.get("/menu").json()
 ```
 
 **Local practice — Async Gallery Pipeline**
 
-Prime the cache for two fictional users. Add one canvas for the first user. Verify only their listing changes, exactly one thumbnail task is queued and the other user's cached listing stays intact. Use a fake mail sender.
+Stop Redis and open `/menu` again. It must still answer. Then write a third test that shows it: replace `cache.r.get` with a function that raises `redis.ConnectionError`.
 
 ---
 
@@ -2617,114 +2926,328 @@ Prime the cache for two fictional users. Add one canvas for the first user. Veri
 
 **Backend workshop** — Practise cursor pagination, conditional reads and conflict handling. [API contracts](./backend/index.html#18)
 
-Concepts in this chapter: limit/offset pagination, cursor pagination, API versioning, OpenAPI customization, rate limiting, idempotency keys
+Concepts in this chapter: offset and cursor pagination, breaking changes, versions, OpenAPI, rate limits, idempotency keys, webhooks, AI models
+
+> [!story]
+> A food app wants to show Kavi's orders. Then a second one. Now strangers write programs against Kavi's API, and he cannot call them when he changes something. One app asks for all 80,000 orders at once. Another one has a bug and calls 300 times per second. An API is a promise, and this chapter is about keeping it.
 
 ### Lab 18.1 — Pagination
 
-Limit/offset is simple but drifts on inserts; cursor pagination is stable for feeds:
+Never send "all" of a list that grows. Send a page. There are two ways.
 
-```python local
-# Limit/offset:
-@app.get("/api/canvases")
-def list_canvases(limit: int = 20, offset: int = 0, db: Session = Depends(get_db)):
-    items = db.query(Canvas).offset(offset).limit(limit).all()
-    total = db.query(Canvas).count()
-    return {"items": items, "total": total, "limit": limit, "offset": offset}
+**Offset:** "skip 20, give me 10". Easy, and you can jump to page 7. But look what happens when a new order comes in between:
 
-# Cursor-based (stable under concurrent writes):
-@app.get("/api/canvases/feed")
-def feed(cursor: int | None = None, limit: int = 20, db: Session = Depends(get_db)):
-    query = db.query(Canvas).order_by(Canvas.id.desc())
-    if cursor:
-        query = query.filter(Canvas.id < cursor)
-    items = query.limit(limit).all()
-    next_cursor = items[-1].id if items else None
-    return {"items": items, "next_cursor": next_cursor}
+```python
+orders = [5, 4, 3, 2, 1]           # newest first
+
+page1 = orders[0:2]
+orders.insert(0, 6)                # a new order arrives
+page2 = orders[2:4]
+print(page1, page2, "<- 4 came twice")
 ```
 
-**Mini-Lab:** Add cursor-based pagination to `/api/canvases`, returning a `next_cursor` the client can pass back for the following page.
+**Cursor:** "give me 10 that are older than order 4". New orders do not disturb it:
 
-**Local practice — Pager**
+```python
+def page(orders, size, before=None):
+    rest = [n for n in orders if before is None or n < before]
+    items = rest[:size]
+    more = len(rest) > size
+    return {"items": items, "next": items[-1] if more else None}
 
-Seed five records with IDs 1 through 5 and request pages of size two in descending order. Follow each cursor. Expect [5, 4], [3, 2] and [1], with no duplicates and no next cursor after the final page.
+orders = [5, 4, 3, 2, 1]
+first = page(orders, 2)
+print(first)
+orders.insert(0, 6)
+second = page(orders, 2, first["next"])
+print(second)
+print(page(orders, 2, second["next"]))
+```
+
+| | Offset | Cursor |
+|---|---|---|
+| jump to page 7 | yes | no |
+| new rows while reading | twice or missing | fine |
+| page 5,000 | slow: the database counts all rows before it | as fast as page 1, with an index |
+| good for | admin tables, small lists | feeds, "load more", exports |
+
+In the project, ask for **one more** than you need. If it comes, there is a next page:
+
+```python local
+# app.py (add)
+from typing import Annotated
+from fastapi import Query
+
+@app.get("/orders")
+def orders(before: int | None = None, size: Annotated[int, Query(ge=1, le=100)] = 20):
+    rows = db.read(
+        "SELECT id, item, qty FROM orders WHERE ? IS NULL OR id < ? ORDER BY id DESC LIMIT ?",
+        before, before, size + 1)
+    items = rows[:size]
+    return {"items": items, "next": items[-1]["id"] if len(rows) > size else None}
+```
+
+**Sorting by something that is not unique** (a price, a date) needs a second column. Two orders with the same time would hide each other. Sort by both, and compare both:
+
+```python
+orders = [("10:05", 9), ("10:05", 8), ("10:05", 7), ("10:01", 6)]     # time, id
+
+last = ("10:05", 8)                       # the last one on page 1
+print("only the time:", [o for o in orders if o[0] < last[0]])
+print("time and id:  ", [o for o in orders if o < last])
+```
+
+In SQL that is `WHERE (time, id) < (?, ?) ORDER BY time DESC, id DESC`.
+
+> [!mistake]
+> - No upper limit: somebody will send `size=1000000`. Use `le=100`.
+> - A cursor that the client builds. Tell people: "Send back what you got in `next`, and do not look inside". Then you can change it later.
+
+> [!ivlothaan]
+> A page and a `next`. The cursor is the last thing you showed, and it must be unique.
+
+> [!try]
+> In the second block, delete order 3 after the first page. Does the second page still work?
+
+**→ Challenge: Next Page Please**
+
+---
 
 ### Lab 18.2 — Versioning & OpenAPI Docs
 
-URL-path versioning keeps old clients working while you evolve the API:
+Which change breaks the program of a stranger?
 
-```python local
-from fastapi import APIRouter
+| Change | Breaks? |
+|---|---|
+| a new field in the answer | no, if clients ignore fields they do not know |
+| a new optional field in the request | no |
+| a field removed or renamed | yes |
+| a number becomes a text | yes |
+| an optional field in the request is now required | yes |
+| another meaning: the price is now in paise | yes, and it is the worst one, because nothing crashes |
 
-v1 = APIRouter(prefix="/api/v1", tags=["v1"])
-v2 = APIRouter(prefix="/api/v2", tags=["v2"])
+So most changes need **no** new version. **Add, do not change.** When you have to break something, both versions live side by side for a while:
 
-@v1.get("/canvases/{id}")
-def get_canvas_v1(id: int):
-    return {"id": id, "title": "..."}
+```python
+order = {"id": 7, "item": "tea", "qty": 2, "paise": 2400}
 
-@v2.get("/canvases/{id}")
-def get_canvas_v2(id: int):
-    return {"id": id, "title": "...", "created_at": "...", "tags": []}
+def v1(order):                    # the old promise, forever the same
+    return {"id": order["id"], "price": order["paise"] / 100}
 
-app.include_router(v1)
-app.include_router(v2)
+def v2(order):
+    return {"id": order["id"], "total": {"amount": order["paise"], "currency": "INR"}}
+
+print(v1(order))
+print(v2(order))
 ```
 
-Customize the generated docs with descriptions and examples:
+One order in the database, two ways to show it. The versions are only different **views**. The logic behind them exists once.
 
 ```python local
-app = FastAPI(
-    title="Canvas Gallery API",
-    version="2.0.0",
-    description="ASCII art gallery service",
-)
+# versions.py
+from fastapi import APIRouter, HTTPException, Response
+from pydantic import BaseModel
+import db
+
+class OrderV1(BaseModel):
+    id: int
+    price: float
+
+class Money(BaseModel):
+    amount: int
+    currency: str = "INR"
+
+class OrderV2(BaseModel):
+    id: int
+    item: str
+    total: Money
+
+def find(ident: int) -> dict:
+    rows = db.read(
+        "SELECT id, item, qty * price AS total FROM orders JOIN menu USING (item) WHERE id = ?",
+        ident)
+    if not rows:
+        raise HTTPException(status_code=404, detail="No such order")
+    return rows[0]
+
+v1 = APIRouter(prefix="/v1", tags=["v1 (old)"], deprecated=True)
+v2 = APIRouter(prefix="/v2", tags=["v2"])
+
+@v1.get("/orders/{ident}")
+def order_v1(ident: int, response: Response) -> OrderV1:
+    response.headers["Sunset"] = "Thu, 31 Dec 2027 23:59:59 GMT"    # when v1 ends
+    row = find(ident)
+    return OrderV1(id=row["id"], price=row["total"])
+
+@v2.get("/orders/{ident}", summary="One order with its total")
+def order_v2(ident: int) -> OrderV2:
+    """The total is in paise, so there are no rounding errors."""
+    row = find(ident)
+    return OrderV2(id=row["id"], item=row["item"], total=Money(amount=row["total"] * 100))
 ```
 
-**Mini-Lab:** Version the canvas API to `v2` by adding a new optional `tags` field, while keeping `v1` responses unchanged for existing clients.
+```python local
+# app.py (add)
+import versions
 
-**Local practice — Version Control**
+app.include_router(versions.v1)
+app.include_router(versions.v2)
+```
 
-Request one record through versions 1 and 2 of the API. Compare the results. The original version should have no tags key, while the new version should return an empty list when tags are omitted.
+**The documentation writes itself.** FastAPI makes a file `/openapi.json` from your types, and `/docs` shows it. Other people can even generate a client from it. What you add: a `summary`, a docstring, an example, and the errors that can come.
+
+**Errors are part of the promise too.** Use one shape everywhere:
+
+```python
+def problem(status, code, text):
+    return {"status": status, "code": code, "detail": text}
+
+print(problem(404, "order_not_found", "There is no order 99"))
+```
+
+A program reads `code`, a person reads `detail`. You may improve the text at any time, but never change the code.
+
+> [!mistake]
+> Removing v1 on the day v2 is ready. First look in your logs who still uses it, tell them, set a date, and only then remove it.
+
+> [!ivlothaan]
+> Adding is free. Removing, renaming and changing the meaning costs a new version.
+
+> [!try]
+> Your answer has `"phone": "98765"`. You want to allow several numbers. How can you do that **without** a new version?
+
+**→ Challenge: Do Not Break Old Apps**
+
+---
 
 ### Lab 18.3 — Rate Limiting & Idempotency
 
-Protect endpoints from abuse with per-user rate limits, backed by Redis so it works across multiple server instances:
+**Rate limit: so many calls per minute, not more.** It protects you from a bug in someone's loop, from password guessing, and from a big bill.
 
-```python local
-import time
+The simple way counts per minute. It has a hole at the border:
 
-def check_rate_limit(user_id: int, limit: int = 10, window: int = 60) -> bool:
-    key = f"ratelimit:{user_id}"
-    current = r.incr(key)
-    if current == 1:
-        r.expire(key, window)
-    return current <= limit
-
-@app.post("/api/canvases")
-def create_canvas(req: CanvasRequest, current_user: User = Depends(get_current_user)):
-    if not check_rate_limit(current_user.id):
-        raise HTTPException(status_code=429, detail="Rate limit exceeded")
-    return save_canvas(req)
-```
-
-Idempotency keys prevent duplicate work when a client retries a request:
-
-```python local
-@app.post("/api/canvases")
-def create_canvas(req: CanvasRequest, idempotency_key: str = Header(...)):
-    existing = r.get(f"idem:{idempotency_key}")
-    if existing:
-        return json.loads(existing)
-    result = save_canvas(req)
-    r.setex(f"idem:{idempotency_key}", 3600, json.dumps(result))
+```python
+def allowed(times, limit, window):
+    counts, result = {}, []
+    for t in times:
+        slot = t // window                     # which minute is it?
+        counts[slot] = counts.get(slot, 0) + 1
+        result.append(counts[slot] <= limit)
     return result
+
+print(allowed([1, 2, 3, 4], limit=3, window=60))
+print(allowed([58, 59, 59, 60, 61, 61], limit=3, window=60), "<- 6 calls in 4 seconds")
 ```
 
-**Mini-Lab:** Add per-user rate limiting (10 requests/minute) to canvas creation, and support an `Idempotency-Key` header so retried POSTs don't create duplicates.
+A **sliding window** looks at the last 60 seconds at every moment. You will build one in the challenge. The simple way is often good enough, and in Redis it is three lines:
 
-**Local practice — Rate Limiter**
+```python local
+# limits.py
+import time
+import redis
+from fastapi import HTTPException, Request
+from cache import r
 
-Use a controllable clock. Repeat one creation with the same idempotency key and verify only one row exists. Separately, send eleven distinct requests in a minute with a limit of ten. Expect HTTP 429 on the last request.
+def limit(calls: int, seconds: int):
+    def check(request: Request):
+        now = int(time.time())
+        who = request.client.host if request.client else "unknown"
+        key = f"limit:{who}:{now // seconds}"
+        try:
+            with r.pipeline() as pipe:         # both commands together, or none
+                pipe.incr(key)
+                pipe.expire(key, seconds * 2)
+                count, _ = pipe.execute()
+        except redis.RedisError:
+            return                             # no Redis: let people in
+        if count > calls:
+            wait = seconds - now % seconds
+            raise HTTPException(status_code=429, detail="Too many calls", headers={"Retry-After": str(wait)})
+    return check
+```
+
+With a login, use the user in the key and not the address: a whole school can share one address. For password guessing, letting everybody in without Redis is the wrong choice. Decide it for each route.
+
+**Idempotency: the same order twice is one order.** Ravi clicks "Buy", the train goes into a tunnel, and his phone tries again. Did the first one arrive? The phone cannot know. So it sends a random key with each **new** order, and the **same** key when it tries again:
+
+```python
+saved = {}
+orders = []
+
+def buy(key, item):
+    if key in saved:
+        return saved[key]              # the same answer again
+    orders.append(item)
+    saved[key] = {"order": len(orders)}
+    return saved[key]
+
+print(buy("k-81f3", "tea"))
+print(buy("k-81f3", "tea"), "<- tried again")
+print(buy("k-22a0", "tea"), "<- a new order")
+print(len(orders), "orders")
+```
+
+In the project, two calls can come at the **same moment**. `nx=True` means "only if it is not there yet", and Redis lets exactly one of them win:
+
+```python local
+# app.py (add)
+import json
+import redis
+from fastapi import Depends, Header
+from fastapi.responses import JSONResponse
+from limits import limit
+
+class NewOrder(BaseModel):
+    item: str
+    qty: int = Field(ge=1, le=100)
+
+@app.post("/orders", status_code=201, dependencies=[Depends(limit(30, 60))])
+def buy(order: NewOrder, idempotency_key: Annotated[str, Header(min_length=8, max_length=64)]):
+    key = f"once:{idempotency_key}"
+    if not r.set(key, "working", nx=True, ex=86_400):
+        saved = r.get(key)
+        if saved is None or saved == "working":
+            raise HTTPException(status_code=409, detail="Still working on it, ask again")
+        return json.loads(saved)
+    try:
+        if not db.read("SELECT 1 FROM menu WHERE item = ?", order.item):
+            raise HTTPException(status_code=404, detail="Not on the menu")
+        ident, _ = db.write("INSERT INTO orders(item, qty) VALUES (?, ?)", order.item, order.qty)
+    except Exception:
+        r.delete(key)                          # it did not work, so the key is free again
+        raise
+    answer = {"id": ident, "item": order.item, "qty": order.qty}
+    r.set(key, json.dumps(answer), ex=86_400)
+    return answer
+
+@app.exception_handler(redis.RedisError)
+def no_redis(request, error):
+    return JSONResponse({"detail": "Please try again in a moment"}, status_code=503)
+```
+
+Without Redis, the menu still works, but a new order is refused with 503. Nobody could promise that it is saved only once.
+
+For money, put the key in a table with a `UNIQUE` column, in the same transaction as the order. Then even a crash in the middle cannot make two orders. And put the user into the key, so nobody can read an answer of somebody else.
+
+| Method | The same call twice |
+|---|---|
+| GET | reads twice, no harm |
+| PUT | sets the same value twice, no harm |
+| DELETE | the second time there is nothing left, no harm |
+| POST | makes **two** things, so it needs a key |
+
+> [!mistake]
+> The phone makes a new key for each **try**. Then the key helps nobody. One key for one click of the person.
+
+> [!ivlothaan]
+> 429 with `Retry-After` for too many calls. One key per order, so trying again is safe.
+
+> [!try]
+> In the first block, find six times within 60 seconds that the simple limiter lets through with `limit=3`.
+
+**→ Challenge: Slow Down**
+
+---
 
 ### Lab 18.3B — Payments and Webhooks
 
@@ -2992,20 +3515,65 @@ Model names and prices change often. Look at the [model list](https://platform.c
 
 ### Animlab: Public API Gateway
 
-Combine pagination, versioning, rate limiting, and idempotency into a public-facing canvas API ready for external developers.
+Now play the stranger who uses Kavi's API. Save this as `test_api.py`:
 
 ```python local
-@v2.get("/canvases")
-def list_canvases_v2(cursor: int | None = None, limit: int = 20,
-                      current_user: User = Depends(get_current_user)):
-    if not check_rate_limit(current_user.id, limit=100, window=60):
-        raise HTTPException(status_code=429, detail="Rate limit exceeded")
-    # cursor pagination logic here
+# test_api.py
+from uuid import uuid4
+from fastapi.testclient import TestClient
+from app import app
+from cache import r
+
+client = TestClient(app)
+
+def buy(key, item="tea"):
+    return client.post("/orders", json={"item": item, "qty": 1}, headers={"Idempotency-Key": key})
+
+def fresh():
+    for key in r.scan_iter("limit:*"):
+        r.delete(key)
+
+def test_trying_again_gives_the_same_order():
+    fresh()
+    key = uuid4().hex
+    assert buy(key).json() == buy(key).json()
+    assert buy(uuid4().hex).json()["id"] != buy(key).json()["id"]
+
+def test_a_failed_order_does_not_block_the_key():
+    fresh()
+    key = uuid4().hex
+    assert buy(key, "gold").status_code == 404
+    assert buy(key, "tea").status_code == 201
+
+def test_pages_have_no_doubles():
+    fresh()
+    for _ in range(5):
+        buy(uuid4().hex)
+    seen, before = [], None
+    while True:
+        page = client.get("/orders", params={"size": 2} | ({"before": before} if before else {})).json()
+        seen += [o["id"] for o in page["items"]]
+        before = page["next"]
+        if before is None:
+            break
+    assert len(seen) == len(set(seen)) and seen == sorted(seen, reverse=True)
+
+def test_too_many_calls():
+    fresh()
+    answers = [buy(uuid4().hex) for _ in range(62)]
+    refused = [a for a in answers if a.status_code == 429]
+    assert refused and "Retry-After" in refused[0].headers
+    fresh()
+
+def test_the_old_version_stays_the_same():
+    fresh()
+    ident = buy(uuid4().hex).json()["id"]
+    assert set(client.get(f"/v1/orders/{ident}").json()) == {"id", "price"}
 ```
 
 **Local practice — Public API Gateway**
 
-Test a versioned gallery route with a two-item page size. Verify a retried creation returns the same ID, paginated reads contain it once and exhausting one user's quota leaves another user's requests unaffected.
+Send the same key with **another** item. Today you get the first order back, which is a surprise. Change `buy` so that it answers 422 in that case, and write a test for it. You need to save the request next to the answer.
 
 ---
 
@@ -3013,102 +3581,344 @@ Test a versioned gallery route with a two-item page size. Verify a retried creat
 
 **Backend workshop** — Turn raw events into useful metrics, then expose a health endpoint. [Signals and logs](./backend/index.html#19) · [Service health monitor](./backend/index.html#health)
 
-Concepts in this chapter: liveness/readiness probes, Prometheus metrics, OpenTelemetry tracing, structured error tracking
+Concepts in this chapter: liveness and readiness, counters, histograms, percentiles, alerts, traces and spans, request IDs
+
+> [!story]
+> Saturday, 9 PM. Meena calls: "The site is slow." Kavi opens it, and it is fast. Slow for whom? Since when? Which page? Kavi does not know, because his server says nothing about itself. In this chapter it learns to talk.
+
+| Signal | Question it answers | Example |
+|---|---|---|
+| **log** | what happened exactly? | "order 41 refused: no tea left" |
+| **metric** | how many, how fast, since when? | 3 percent of all orders fail since 20:40 |
+| **trace** | where did the time go? | 1.9 of 2.0 seconds were in the database |
+
+You usually go from metric to trace to log: *something* is wrong, it is *here*, and *this* happened.
 
 ### Lab 19.1 — Health & Readiness Probes
 
-Liveness answers "is the process alive?"; readiness answers "can it serve traffic right now?":
+A platform such as Kubernetes, or a load balancer, asks your server every few seconds how it is. There are two different questions:
+
+| Question | Address | If the answer is no |
+|---|---|---|
+| **Alive?** Does the program still answer? | `/health` | it is restarted |
+| **Ready?** Can it do its work now? | `/ready` | it gets no visitors for a while |
+
+If the database is down, a restart does not help. So the database belongs in `/ready`, **never** in `/health`:
+
+```python
+def ready(checks, needed):
+    results = {}
+    for name, check in checks.items():
+        try:
+            check()
+            results[name] = "ok"
+        except Exception as error:
+            results[name] = type(error).__name__
+    bad = [name for name in needed if results[name] != "ok"]
+    return (503 if bad else 200), results
+
+def fine(): pass
+def broken(): raise ConnectionError("no answer")
+
+print(ready({"database": fine, "redis": broken}, needed=["database"]))
+print(ready({"database": broken, "redis": fine}, needed=["database"]))
+```
+
+The kadai API works without Redis, only slower. So Redis is checked and shown, but it does not take the server out:
 
 ```python local
+# app.py (add)
+import logging
+
+log = logging.getLogger("kadai")
+
 @app.get("/health")
 def health():
     return {"status": "ok"}
 
 @app.get("/ready")
-def ready(db: Session = Depends(get_db)):
-    try:
-        db.execute("SELECT 1")
-        r.ping()
-    except Exception:
-        raise HTTPException(status_code=503, detail="Not ready")
-    return {"status": "ready"}
+def ready():
+    results = {}
+    for name, check in {"database": lambda: db.read("SELECT 1"), "redis": r.ping}.items():
+        try:
+            check()
+            results[name] = "ok"
+        except Exception:
+            log.exception("check failed: %s", name)      # the details go to the log
+            results[name] = "failed"                     # the visitor sees only this
+    return JSONResponse(results, status_code=200 if results["database"] == "ok" else 503)
 ```
 
-**Mini-Lab:** Add a `/ready` endpoint that checks both database and Redis connectivity, returning `503` if either dependency is down.
+> [!mistake]
+> - A check without a time limit. It hangs, the platform thinks your program is dead, and restarts it. That is why `cache.py` has `socket_timeout=0.5`.
+> - `/ready` calls another service, which calls yours. One sick service takes all of them down.
+> - Error texts in the answer. They can contain addresses and passwords.
 
-**Local practice — Probe Builder**
+> [!ivlothaan]
+> `/health`: I am alive. `/ready`: send me visitors. Only things you cannot work without decide about ready.
 
-Stub the database and cache checks. Expect readiness status 200 when both pass and 503 when either fails. Confirm the liveness endpoint still answers while a dependency is unavailable.
+> [!try]
+> Stop Redis and open `/ready`. Then rename `kadai.sqlite3` to something else. SQLite makes a new empty file, so the check still says "ok". Which question would find that problem?
+
+---
 
 ### Lab 19.2 — Metrics with Prometheus
 
-Expose request counts and latency histograms for scraping:
+Watch four things first. They are called the **golden signals**: how many requests, how many errors, how long they take, how full the machine is.
 
-```python local
-from prometheus_fastapi_instrumentator import Instrumentator
+**The average lies.** Here 90 people are happy and 10 are not:
 
-Instrumentator().instrument(app).expose(app)
-# GET /metrics now returns Prometheus-formatted counters and histograms
+```python
+import statistics
+
+times = [50] * 90 + [3000] * 10            # milliseconds
+times.sort()
+
+def percentile(values, p):
+    place = -(-len(values) * p // 100)      # rounded up
+    return values[place - 1]
+
+print("average:", statistics.mean(times), "ms  <- nobody had this")
+print("p50:", percentile(times, 50), "ms  <- the normal person")
+print("p95:", percentile(times, 95), "ms  <- one in twenty waits at least this long")
 ```
 
-Custom application metrics:
+`p95 = 3000` means: 95 percent were as fast as this or faster. Watch p95 or p99, not the average.
+
+**Prometheus** visits your server every 15 seconds, reads `/metrics`, and saves the numbers. **Grafana** draws them. There are three kinds:
+
+| Kind | It can | Example |
+|---|---|---|
+| Counter | only go up | requests, errors, sold teas |
+| Gauge | go up and down | jobs in the queue, memory |
+| Histogram | count in boxes | how long requests took |
+
+Run `pip install prometheus-client`:
 
 ```python local
-from prometheus_client import Counter
+# app.py (add)
+import time
+from fastapi import Request
+from prometheus_client import Counter, Histogram, make_asgi_app
 
-canvases_created = Counter("canvases_created_total", "Total canvases created")
+REQUESTS = Counter("http_requests_total", "Requests", ["method", "route", "status"])
+SECONDS = Histogram("http_request_seconds", "Time per request", ["route"])
+SOLD = Counter("teas_sold_total", "Cups of tea sold")
 
-@app.post("/api/canvases")
-def create_canvas(req: CanvasRequest):
-    canvas = save_canvas(req)
-    canvases_created.inc()
-    return canvas
+@app.middleware("http")
+async def measure(request: Request, call_next):
+    start = time.perf_counter()
+    status = 500
+    try:
+        response = await call_next(request)
+        status = response.status_code
+        return response
+    finally:
+        route = getattr(request.scope.get("route"), "path", "unknown")
+        REQUESTS.labels(request.method, route, status).inc()
+        SECONDS.labels(route).observe(time.perf_counter() - start)
+
+app.mount("/metrics", make_asgi_app())
 ```
 
-**Mini-Lab:** Expose request-count and latency metrics at `/metrics`, plus a custom counter for canvases created.
+Look at the word `route`. It is `/v2/orders/{ident}` and not `/v2/orders/41`. Each new label value makes a new line in memory:
 
-**Local practice — Metrics Exporter**
+```python
+visits = [f"/v2/orders/{n}" for n in range(5000)]
+print("with the address:", len(set(visits)), "lines")
+print("with the route:  ", len({"/v2/orders/{ident}" for _ in visits}), "line")
+```
 
-Use an isolated metrics registry. Send three requests including one successful creation. Compare counter deltas before and after the run. Expect three requests, one creation and three recorded durations.
+So no user, no order number and no email in a label. Those belong in the log.
+
+**A counter only goes up, and starts at 0 after a restart.** What you want to see is how fast it goes up:
+
+```python
+def rate(samples, seconds):
+    grown = 0
+    for before, after in zip(samples, samples[1:]):
+        grown += after - before if after >= before else after     # restarted: count from 0
+    return grown / (seconds * (len(samples) - 1))
+
+print(rate([100, 130, 160, 10, 40], 15), "requests per second")
+```
+
+In Prometheus this is ready made:
+
+```text
+rate(http_requests_total[5m])
+
+sum(rate(http_requests_total{status=~"5.."}[5m])) / sum(rate(http_requests_total[5m]))
+
+histogram_quantile(0.95, sum by (le, route) (rate(http_request_seconds_bucket[5m])))
+```
+
+These are: requests per second, the part that fails, and p95 for each route.
+
+**Alerts wake people up.** Good ones are rare:
+
+| Bad alert | Better |
+|---|---|
+| "the processor is at 90 percent" | "more than 2 percent of orders fail for 10 minutes" |
+| one slow request | p95 over 1 second for 10 minutes |
+| a message that says "ERROR" | what is broken, since when, and what to do first |
+
+> [!mistake]
+> With several workers (`uvicorn --workers 4`) each has its own numbers, and `/metrics` shows one of them by chance. Run one worker per container, or read about the multiprocess mode of `prometheus-client`. And do not show `/metrics` to the whole internet.
+
+> [!ivlothaan]
+> Count requests, errors and time. Look at p95. Wake somebody only when customers feel it.
+
+> [!try]
+> In the first block, change `[3000] * 10` to `[3000] * 4`. What do the average and p95 say now? Which number would you add?
+
+**→ Challenge: The Slow Five Percent**
+**→ Challenge: Ring the Bell**
+
+---
 
 ### Lab 19.3 — Distributed Tracing
 
-OpenTelemetry traces a request across function calls and services:
+One click can go through five programs. A **trace** is the whole trip. A **span** is one part of it, with a start, an end and a parent:
 
-```python local
-from opentelemetry import trace
-
-tracer = trace.get_tracer(__name__)
-
-def render_canvas(word: str) -> str:
-    with tracer.start_as_current_span("render_canvas") as span:
-        span.set_attribute("word", word)
-        result = ascii_canvas(word)
-        span.set_attribute("output_length", len(result))
-        return result
+```text
+POST /orders ........................ 480 ms
+  check the menu ...... 12 ms
+  payment service .......... 430 ms
+    their database ............ 410 ms    <- here
+  save the order ........................ 25 ms
 ```
 
-**Mini-Lab:** Add a trace span around the canvas render function and export spans to the console to see the timing breakdown.
+You can build a tiny one:
 
-**Local practice — Trace It**
+```python
+import time
+from contextlib import contextmanager
 
-Use a console or in-memory span exporter. Run one render and inspect its trace. Check that the render span shares the request trace ID and records a start and end time.
+spans, stack = [], []
+
+@contextmanager
+def span(name):
+    entry = {"name": name, "depth": len(stack), "start": time.perf_counter()}
+    spans.append(entry)
+    stack.append(name)
+    try:
+        yield
+    finally:
+        entry["ms"] = (time.perf_counter() - entry["start"]) * 1000
+        stack.pop()
+
+with span("POST /orders"):
+    with span("check the menu"):
+        time.sleep(0.01)
+    with span("payment service"):
+        time.sleep(0.05)
+
+for s in spans:
+    print("  " * s["depth"] + s["name"], round(s["ms"]), "ms")
+```
+
+**Between two programs** the trace travels in a header called `traceparent`. It holds the ID of the trace and the ID of the span that called:
+
+```python
+header = "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01"
+version, trace, parent, flags = header.split("-")
+print("trace: ", trace, "<- the same in all programs")
+print("parent:", parent, "<- who called me")
+```
+
+**OpenTelemetry** is the standard for this. It makes spans for each request by itself, and you add the ones you care about. Run `pip install opentelemetry-sdk opentelemetry-instrumentation-fastapi`:
+
+```python local
+# app.py (add)
+from opentelemetry import trace
+from opentelemetry.instrumentation.fastapi import FastAPIInstrumentor
+from opentelemetry.sdk.resources import Resource
+from opentelemetry.sdk.trace import TracerProvider
+from opentelemetry.sdk.trace.export import BatchSpanProcessor, ConsoleSpanExporter
+
+provider = TracerProvider(resource=Resource.create({"service.name": "kadai"}))
+provider.add_span_processor(BatchSpanProcessor(ConsoleSpanExporter()))    # prints to the terminal
+trace.set_tracer_provider(provider)
+tracer = trace.get_tracer("kadai")
+
+@app.get("/bill/{item}")
+def bill(item: str, qty: int = 1):
+    with tracer.start_as_current_span("look up the price") as span:
+        span.set_attribute("item", item)
+        rows = db.read("SELECT price FROM menu WHERE item = ?", item)
+    if not rows:
+        raise HTTPException(status_code=404, detail="Not on the menu")
+    return {"total": rows[0]["price"] * qty}
+
+FastAPIInstrumentor.instrument_app(app)
+```
+
+On a real server you send the spans to a tool with pictures, such as Jaeger, Grafana Tempo or Honeycomb. Then use the OTLP exporter in place of `ConsoleSpanExporter`.
+
+**No tracing yet? Start with a request ID.** Put the same ID into every log line of a request, and give it to the user. "Error, please tell us this code: 7f3a" saves hours:
+
+```python
+from contextvars import ContextVar
+from uuid import uuid4
+
+request_id = ContextVar("request_id", default="-")
+
+def log(text):
+    print(f"[{request_id.get()}] {text}")
+
+def handle(item):
+    request_id.set(uuid4().hex[:4])
+    log(f"order for {item}")
+    log("saved")
+
+handle("tea")
+handle("bun")
+```
+
+> [!mistake]
+> Personal data in spans and logs: names, phone numbers, tokens. Many people can read them, and they are kept for months. Write the ID of the user, nothing more.
+
+> [!ivlothaan]
+> Trace = the whole trip. Span = one part. The header `traceparent` keeps them together across programs.
+
+> [!try]
+> In the second block, put `check the menu` **inside** `payment service`. How does the picture change?
+
+**→ Challenge: Follow One Request**
+
+---
 
 ### Animlab: Observable Canvas Service
 
-Combine health checks, Prometheus metrics, and tracing so the canvas service is fully visible to an operator watching it in production.
+It is Saturday again. Save this as `test_signals.py` and check that your server can now answer Meena's call:
 
 ```python local
-@app.get("/ready")
-def ready(db: Session = Depends(get_db)):
-    with tracer.start_as_current_span("readiness_check"):
-        # check db + redis, increment health-check counter
-        ...
+# test_signals.py
+from fastapi.testclient import TestClient
+from app import app
+import db
+
+client = TestClient(app)
+
+def test_ready_says_no_without_a_database(monkeypatch):
+    assert client.get("/ready").status_code == 200
+    def broken(*_):
+        raise OSError("secret address")
+    monkeypatch.setattr(db, "read", broken)
+    answer = client.get("/ready")
+    assert answer.status_code == 503 and "secret" not in answer.text
+    assert client.get("/health").status_code == 200
+
+def test_metrics_use_the_route():
+    client.get("/v2/orders/999999")
+    text = client.get("/metrics/").text
+    assert 'route="/v2/orders/{ident}"' in text and "999999" not in text
 ```
 
 **Local practice — Observable Service**
 
-Stop a simulated dependency and issue a request. Collect a failing readiness response, an increased error counter and one trace for the failure. Restore the dependency and verify readiness recovers.
+`SOLD` is defined, but nobody counts. Find the right line in `buy` for `SOLD.inc(order.qty)`. It must count tea only, and an order that is sent twice only once. Write a test for both.
 
 ---
 
@@ -3116,102 +3926,288 @@ Stop a simulated dependency and issue a request. Collect a failing readiness res
 
 **Backend workshop** — Check configuration precedence and dependency order. [Runtime settings](./backend/index.html#20)
 
-Concepts in this chapter: `venv`, `uv`/`poetry`, `ruff`, `mypy` configuration, `pre-commit`, dependency pinning, `.env` management
+Concepts in this chapter: `venv`, `uv`, `pyproject.toml`, lock files, version rules, settings, `ruff`, `mypy`, `pre-commit`, Git
+
+> [!story]
+> Divya joins the team. Kavi sends the folder of the kadai API. "It works on my machine", he says. On Divya's machine: `ModuleNotFoundError`. Then another version of a package. Then a password that is only in Kavi's head. It is evening before the first page opens. In this chapter that day becomes two commands.
 
 ### Lab 20.1 — Virtual Environments
 
-Every project gets an isolated environment so dependencies never collide:
+A **virtual environment** is a folder with its own Python packages, for one project. Project A can use version 1 of something, and project B version 2.
 
 ```bash
 python -m venv .venv
-source .venv/bin/activate      # macOS/Linux
-.venv\Scripts\activate         # Windows
-
-pip install fastapi sqlalchemy
-pip freeze > requirements.txt
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+python -m pip install fastapi
+python -c "import sys; print(sys.prefix)"     # ends with .venv
 ```
 
-**Mini-Lab:** Create an isolated virtual environment for the canvas project, install its dependencies, and freeze them into `requirements.txt`.
+There is no magic. Python looks through a list of folders, and the environment changes that list:
 
-**Local practice — Env Isolation**
+```python
+import sys
 
-In a new project folder, create a virtual environment. Record the Python executable path, install the example dependencies and freeze them. Recreate the environment in a second directory and run the same import checks.
+print("in an environment:", sys.prefix != sys.base_prefix)
+for folder in sys.path[:4]:
+    print(repr(folder))
+```
+
+**What does `fastapi>=0.110,<1` mean?** You read such lines every day:
+
+| Rule | Allows | When |
+|---|---|---|
+| `==2.4.1` | only this one | in a lock file |
+| `>=2.4` | this and all newer | risky: version 3 can break you |
+| `>=2.4,<3` | everything in version 2 | the usual choice for an app |
+| `~=2.4` | the same as `>=2.4,<3` | the short form |
+| `~=2.4.1` | `>=2.4.1,<2.5` | only small fixes |
+
+Versions often mean **major.minor.patch**: a new major can break your code, a new minor adds something, a patch repairs something. It is a promise by people, so your tests still have to check it.
+
+**Versions are not texts:**
+
+```python
+print("2.10" > "2.9", "<- as text: wrong")
+
+def parts(version):
+    return tuple(int(n) for n in version.split("."))
+
+print(parts("2.10") > parts("2.9"), "<- as numbers")
+```
+
+**Two files, two jobs.** You write down what you **want** (`fastapi>=0.110`). A tool writes down what it **found**, with every small package in its exact version. That is the **lock file**. With it, Divya gets the same packages as Kavi, today and in a year.
+
+> [!mistake]
+> - Putting `.venv` into Git. It is large, and it only works on your machine. Delete it and make it again at any time.
+> - `sudo pip install`. That changes the Python of your system. Make an environment.
+> - `pip` belongs to another Python than you think. `python -m pip` always uses the one you just started.
+
+> [!ivlothaan]
+> One project, one environment. The wish list is in `pyproject.toml`, the exact list is in the lock file. Both go into Git.
+
+> [!try]
+> Which of these does `~=1.4.2` allow: 1.4.1, 1.4.9, 1.5.0, 2.0.0?
+
+**→ Challenge: Which Version Fits**
+
+---
 
 ### Lab 20.2 — Modern Tooling: uv, ruff, mypy
 
-`uv` installs dependencies dramatically faster than pip; `ruff` lints and formats; `mypy` type-checks:
+**uv** makes the environment, installs packages, writes the lock file and even installs Python itself. It is one program, and very fast. Get it from [the uv site](https://docs.astral.sh/uv/getting-started/installation/).
 
 ```bash
-uv venv
-uv pip install -r requirements.txt
-ruff check .
-ruff format .
-mypy app/
+uv init --bare kadai-api          # makes pyproject.toml
+cd kadai-api
+# the next line installs, writes pyproject.toml and uv.lock
+uv add fastapi uvicorn redis celery prometheus-client opentelemetry-sdk opentelemetry-instrumentation-fastapi
+uv add --dev pytest httpx2 ruff mypy   # only for developers
+uv run pytest                     # runs inside the environment, no activate needed
 ```
 
-Configure them once in `pyproject.toml`:
+| You want | Command |
+|---|---|
+| the same packages as everybody | `uv sync --locked` |
+| newer versions | `uv lock --upgrade`, then run the tests |
+| remove one | `uv remove redis` |
+| see why a package is there | `uv tree` |
+| try a tool once | `uvx ruff check .` |
+
+This is Divya's whole first day:
+
+```bash
+git clone https://github.com/kavi/kadai-api.git
+cd kadai-api
+uv run --locked pytest
+```
+
+**ruff** finds mistakes and formats the code. **mypy** checks the types. All settings live in one file:
 
 ```toml
+# pyproject.toml
+[project]
+name = "kadai-api"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.110,<1", "uvicorn>=0.30,<1", "redis>=5", "celery>=5.4,<6", "prometheus-client>=0.20",
+    "opentelemetry-sdk>=1.25,<2", "opentelemetry-instrumentation-fastapi>=0.46b0",
+]
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.6", "mypy>=1.11", "httpx2>=2"]
+
 [tool.ruff]
 line-length = 100
-select = ["E", "F", "I"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S"]
+
+[tool.ruff.lint.per-file-ignores]
+"test_*.py" = ["S101"]
 
 [tool.mypy]
-strict = true
-python_version = "3.12"
+check_untyped_defs = true        # later, for a new project: strict = true
+
+[[tool.mypy.overrides]]            # this library has no types
+module = "celery.*"
+ignore_missing_imports = true
 ```
 
-**Mini-Lab:** Set up `ruff` and `mypy` configuration for the canvas project and fix every issue they report.
+| Letter | Finds | Example |
+|---|---|---|
+| `F` | real mistakes | a name that does not exist, an import nobody uses |
+| `E` | style | a line that is too long |
+| `I` | order of imports | sorted automatically |
+| `B` | traps | `def f(items=[])` |
+| `UP` | old ways to write it | `Optional[int]` becomes `int \| None` |
+| `S` | security | a password in the code |
 
-**Local practice — Tooling Setup**
+`ruff check --fix .` repairs what is safe to repair, and `ruff format .` makes all code look the same. No more discussions about quotes.
 
-Add one unused import and a mismatched return annotation to a disposable example. Run Ruff and mypy. Confirm each tool flags the relevant line, then correct the file and rerun both tools.
+Try it on the kadai API. You added to `app.py` in pieces, so there are imports in the middle of the file. ruff shows each one as `E402`. Move them to the top, run `ruff check --fix .` and `ruff format .`, and compare the file with the one you had before.
+
+**Settings do not belong in the code.** The address of the database is different on your machine and on the server. Each place wins over the one before it:
+
+```python
+defaults = {"port": 8000, "debug": False}
+from_file = {"debug": "true"}                 # .env, only on your machine
+from_env = {"port": "9000"}                   # set by the server
+
+settings = defaults | from_file | from_env
+print(settings, "<- the right order, but 9000 is a text")
+
+def as_type(value, example):
+    if isinstance(example, bool):
+        return str(value).lower() in ("1", "true", "yes")
+    return type(example)(value)
+
+print({key: as_type(settings[key], defaults[key]) for key in defaults})
+```
+
+Look at the `bool` line. `bool("false")` is `True`, because the text is not empty. In a real project `pydantic-settings` does this for you (Lab 15.2). Put a file `.env.example` with all names and no secrets into Git, so Divya knows what to fill in.
+
+> [!mistake]
+> Installing with plain `pip install fastapi` on the server. Next month it gets another version than your tests used. Always install from the lock file.
+
+> [!ivlothaan]
+> `uv add` to want something, `uv sync --locked` to get exactly the same, `uv run` to use it.
+
+> [!try]
+> Write `def add(item, order=[])` into a file and run `uvx ruff check --select B file.py`. Read the message.
+
+**→ Challenge: Settings Order**
+
+---
 
 ### Lab 20.3 — pre-commit Hooks
 
-Catch problems before they're ever committed:
+People forget. A **hook** does not. `pre-commit` runs your checks each time you type `git commit`, and stops the commit if one fails:
 
 ```yaml
 # .pre-commit-config.yaml
 repos:
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.5.0
+    rev: v0.17.8
     hooks:
-      - id: ruff
+      - id: ruff-check
+        args: [--fix]
       - id: ruff-format
   - repo: local
     hooks:
-      - id: pytest
-        name: pytest
-        entry: pytest
+      - id: mypy
+        name: mypy
+        entry: uv run mypy .
         language: system
+        types: [python]
         pass_filenames: false
 ```
 
 ```bash
-pre-commit install
-pre-commit run --all-files
+uv add --dev pre-commit
+uv run pre-commit install             # once per clone
+uv run pre-commit run --all-files     # check everything now
+uv run pre-commit autoupdate          # newer versions of the tools
 ```
 
-**Mini-Lab:** Add a pre-commit hook that blocks a commit if `ruff` fails or any test fails.
+**What to check where:**
 
-**Local practice — Guard the Gate**
+| Place | Time you have | Checks |
+|---|---|---|
+| editor | at once | types, colours |
+| pre-commit | a few seconds | ruff, secrets, large files |
+| CI, after the push | minutes | all tests, on a clean machine |
 
-In a scratch project, run pre-commit against a file containing a lint error, then against a failing test. Each run should exit with a nonzero status. Fix both and check that the hooks pass.
+A slow hook gets switched off: `git commit --no-verify` exists, and people find it. So keep the full tests in CI. CI is also the only check nobody can skip.
+
+**A secret scanner is only a search for patterns:**
+
+```python
+import re
+
+PATTERNS = {
+    "AWS key": r"AKIA[0-9A-Z]{16}",
+    "password": r"(?i)password\s*=\s*['\"][^'\"]+['\"]",
+}
+
+lines = ['PASSWORD = "chai123"', 'password = os.environ["DB_PASSWORD"]', 'key = "AKIA' + "A" * 16 + '"']
+for number, line in enumerate(lines, 1):
+    for name, pattern in PATTERNS.items():
+        if re.search(pattern, line):
+            print("line", number, "looks like a", name)
+```
+
+> [!mistake]
+> You committed a password and delete it in the next commit. It is still in the history, and robots read new commits on GitHub within minutes. **Change the password first**, then clean up.
+
+> [!ivlothaan]
+> Fast checks before the commit, all checks in CI. The computer reminds you, so you do not have to remember.
+
+> [!try]
+> Add a line with a name that does not exist to one file, and try to commit it. Read what `ruff` says, repair it, and commit again.
+
+**→ Challenge: Secret in the Commit**
+
+---
 
 ### Animlab: Developer Experience Kit
 
-Package a complete setup so any new contributor can clone the repo and be productive in minutes — isolated environment, fast installs, linting, type-checking, and pre-commit all wired together.
+Make the kadai API ready for Divya. You are done when a stranger can do this without asking you anything:
 
-```bash
-# One command to set up everything:
-make setup
-# → creates venv, installs deps via uv, installs pre-commit hooks
+| File | What is inside |
+|---|---|
+| `README.md` | what it is, how to start it, how to test it: three commands |
+| `pyproject.toml`, `uv.lock` | the packages and the settings of the tools |
+| `.env.example` | every setting, with no real secret |
+| `.pre-commit-config.yaml` | the fast checks |
+| `.gitignore` | `.venv/`, `.env`, `__pycache__/`, `*.sqlite3` |
+| `.github/workflows/ci.yml` | the same checks, on a clean machine |
+
+```yaml
+# .github/workflows/ci.yml
+name: CI
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      redis:
+        image: redis
+        ports: ["6379:6379"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+      - run: uv sync --locked
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run pytest
 ```
 
 **Local practice — Developer Experience Kit**
 
-Start from a fresh local copy of the practice project. Run the documented setup command twice. Verify the same environment can run lint, type checks and tests after both runs. Record any missing setup step.
+Clone your own project into a second folder and follow only the README. Write down every moment in which you had to think. Each one is a missing line.
+
+---
 
 ### Lab 20.4 — Git Essentials
 
@@ -3246,6 +4242,38 @@ After the PR is reviewed and merged:
 git switch main
 git pull                               # get everyone's latest work
 git branch -d fix-coupon-case
+```
+
+**A merge conflict** looks frightening and is only a question. You and Ravi changed the same line. Git shows both and waits:
+
+```text
+<<<<<<< HEAD
+TEA = 14
+=======
+TEA = 15
+>>>>>>> ravi/new-prices
+```
+
+1. Decide what is right, together with Ravi if you are not sure.
+2. Delete the three marker lines, and keep the code that should stay.
+3. Run the tests, then `git add prices.py` and `git commit`.
+4. Too confusing? `git merge --abort` brings you back to where you were.
+
+**Which commit broke it?** `git bisect` finds it. It jumps to the middle, you say good or bad, and it halves the rest. 1,000 commits need only 10 steps:
+
+```python
+commits = list(range(1, 1001))
+broken_since = 713
+
+low, high, steps = 0, len(commits) - 1, 0
+while low < high:
+    middle = (low + high) // 2
+    steps += 1
+    if commits[middle] >= broken_since:
+        high = middle
+    else:
+        low = middle + 1
+print("commit", commits[low], "found in", steps, "steps")
 ```
 
 **Undo safely.**
@@ -3287,7 +4315,7 @@ __pycache__/
 # Unit 6 · Django Path (Ch 21–24)
 <!-- STATUS: DONE -->
 
-The same Canvas Gallery app from Unit 4/5, rebuilt on Django — a side-by-side second path to backend mastery.
+One real Django project, teashop, in four chapters: a second path into backend work.
 Prerequisites: Ch 6 (OOP), Ch 10 (SQL & ORM concepts), Ch 12 (FastAPI, for comparison).
 
 ---

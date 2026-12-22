@@ -1,0 +1,212 @@
+{
+  "id": "python-c17-once",
+  "track": "python-pt3",
+  "type": "code",
+  "difficulty": "hard",
+  "concepts": [
+    "job queues",
+    "retries",
+    "idempotency"
+  ],
+  "title": "Once Is Enough",
+  "whyMatters": "Queues promise \"at least once\". Making it \"only once\" is your job.",
+  "prompt": "A queue can deliver the same job again. Write `worker(deliveries, broken)`.\n\nEach delivery is `[job_id, account, amount]`. `broken` maps a job ID to the number of deliveries that fail before one works. Go through the deliveries in order:\n\n- the job is already done → `\"skip\"`\n- this delivery fails → `\"retry\"`, and no money moves\n- otherwise add the amount to the account → `\"done\"`\n\nReturn `[log, balances]`. `log` is a list of these words. `balances` has every account with a job that is done.\n\nExample: `worker([[\"j1\", \"ravi\", 50], [\"j1\", \"ravi\", 50]], {})` → `[[\"done\", \"skip\"], {\"ravi\": 50}]`.",
+  "functionSignature": "def worker(deliveries: list, broken: dict) -> list:",
+  "starterCode": "def worker(deliveries: list, broken: dict) -> list:\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          [
+            "j1",
+            "ravi",
+            50
+          ],
+          [
+            "j1",
+            "ravi",
+            50
+          ]
+        ],
+        {}
+      ],
+      "expected": [
+        [
+          "done",
+          "skip"
+        ],
+        {
+          "ravi": 50
+        }
+      ],
+      "description": "delivered twice"
+    },
+    {
+      "input": [
+        [
+          [
+            "j1",
+            "ravi",
+            50
+          ],
+          [
+            "j1",
+            "ravi",
+            50
+          ],
+          [
+            "j1",
+            "ravi",
+            50
+          ]
+        ],
+        {
+          "j1": 1
+        }
+      ],
+      "expected": [
+        [
+          "retry",
+          "done",
+          "skip"
+        ],
+        {
+          "ravi": 50
+        }
+      ],
+      "description": "fails, works, comes again"
+    },
+    {
+      "input": [
+        [
+          [
+            "j1",
+            "ravi",
+            50
+          ],
+          [
+            "j2",
+            "ravi",
+            50
+          ]
+        ],
+        {}
+      ],
+      "expected": [
+        [
+          "done",
+          "done"
+        ],
+        {
+          "ravi": 100
+        }
+      ],
+      "description": "the same amount, but two jobs"
+    },
+    {
+      "input": [
+        [
+          [
+            "j1",
+            "ravi",
+            50
+          ],
+          [
+            "j2",
+            "meena",
+            20
+          ],
+          [
+            "j1",
+            "ravi",
+            50
+          ]
+        ],
+        {
+          "j1": 1
+        }
+      ],
+      "expected": [
+        [
+          "retry",
+          "done",
+          "done"
+        ],
+        {
+          "meena": 20,
+          "ravi": 50
+        }
+      ],
+      "description": "another job in between"
+    },
+    {
+      "input": [
+        [
+          [
+            "j1",
+            "ravi",
+            50
+          ],
+          [
+            "j1",
+            "ravi",
+            50
+          ],
+          [
+            "j1",
+            "ravi",
+            50
+          ],
+          [
+            "j1",
+            "ravi",
+            50
+          ]
+        ],
+        {
+          "j1": 2
+        }
+      ],
+      "expected": [
+        [
+          "retry",
+          "retry",
+          "done",
+          "skip"
+        ],
+        {
+          "ravi": 50
+        }
+      ],
+      "description": "works the third time"
+    },
+    {
+      "input": [
+        [
+          [
+            "j1",
+            "ravi",
+            50
+          ]
+        ],
+        {
+          "j1": 3
+        }
+      ],
+      "expected": [
+        [
+          "retry"
+        ],
+        {}
+      ],
+      "description": "never works"
+    }
+  ],
+  "solutionCode": "def worker(deliveries: list, broken: dict) -> list:\n    done, failed = set(), {}\n    log, balances = [], {}\n    for job, account, amount in deliveries:\n        if job in done:\n            log.append(\"skip\")\n        elif failed.get(job, 0) < broken.get(job, 0):\n            failed[job] = failed.get(job, 0) + 1\n            log.append(\"retry\")\n        else:\n            done.add(job)\n            balances[account] = balances.get(account, 0) + amount\n            log.append(\"done\")\n    return [log, balances]",
+  "hints": [
+    "Remember the ID of a job, not the amount or the account.",
+    "Mark a job as done only when it worked.",
+    "Count for each job how often it has failed."
+  ],
+  "explanation": "Marking the job as done before the work would lose money when the work fails. In a database, both happen in one transaction."
+}

@@ -1,0 +1,212 @@
+{
+  "id": "python-c17-fresh",
+  "track": "python-pt3",
+  "type": "code",
+  "difficulty": "medium-hard",
+  "concepts": [
+    "cache-aside",
+    "invalidation",
+    "simulation"
+  ],
+  "title": "Never Show Old Prices",
+  "whyMatters": "\"There are only two hard things in computer science\", and this is one of them.",
+  "prompt": "Write `serve(prices, steps)` for a shop with a database and a cache. `prices` is the database at the start. The cache starts empty.\n\n- `[\"read\", item]`: use the cache if the item is in it. If not, read the database (this counts as **one read**) and save the answer in the cache. An item that does not exist gives `None`, and that is saved too\n- `[\"change\", item, price]`: change the database, and make sure that the next reader sees the new price. Do not write the price into the cache\n- `[\"restart\"]`: the cache is empty again. The database is not\n\nReturn `[answers, reads]`: the answer to every read, and the number of database reads. Do not change `prices`.\n\nExample: `serve({\"tea\": 12}, [[\"read\", \"tea\"], [\"read\", \"tea\"]])` → `[[12, 12], 1]`.",
+  "functionSignature": "def serve(prices: dict, steps: list) -> list:",
+  "starterCode": "def serve(prices: dict, steps: list) -> list:\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        {
+          "tea": 12
+        },
+        [
+          [
+            "read",
+            "tea"
+          ],
+          [
+            "read",
+            "tea"
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          12,
+          12
+        ],
+        1
+      ],
+      "description": "the second one is a hit"
+    },
+    {
+      "input": [
+        {
+          "tea": 12
+        },
+        [
+          [
+            "read",
+            "tea"
+          ],
+          [
+            "change",
+            "tea",
+            15
+          ],
+          [
+            "read",
+            "tea"
+          ],
+          [
+            "read",
+            "tea"
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          12,
+          15,
+          15
+        ],
+        2
+      ],
+      "description": "a new price"
+    },
+    {
+      "input": [
+        {
+          "tea": 12
+        },
+        [
+          [
+            "change",
+            "tea",
+            15
+          ],
+          [
+            "read",
+            "tea"
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          15
+        ],
+        1
+      ],
+      "description": "change before anybody asked"
+    },
+    {
+      "input": [
+        {},
+        [
+          [
+            "read",
+            "gold"
+          ],
+          [
+            "read",
+            "gold"
+          ],
+          [
+            "change",
+            "gold",
+            9
+          ],
+          [
+            "read",
+            "gold"
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          null,
+          null,
+          9
+        ],
+        2
+      ],
+      "description": "missing, then new"
+    },
+    {
+      "input": [
+        {
+          "tea": 12,
+          "bun": 9
+        },
+        [
+          [
+            "read",
+            "tea"
+          ],
+          [
+            "read",
+            "bun"
+          ],
+          [
+            "change",
+            "bun",
+            8
+          ],
+          [
+            "read",
+            "tea"
+          ],
+          [
+            "read",
+            "bun"
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          12,
+          9,
+          12,
+          8
+        ],
+        3
+      ],
+      "description": "only the changed item is forgotten"
+    },
+    {
+      "input": [
+        {
+          "tea": 12
+        },
+        [
+          [
+            "read",
+            "tea"
+          ],
+          [
+            "restart"
+          ],
+          [
+            "read",
+            "tea"
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          12,
+          12
+        ],
+        2
+      ],
+      "description": "after a restart"
+    }
+  ],
+  "solutionCode": "def serve(prices: dict, steps: list) -> list:\n    database, cache = dict(prices), {}\n    answers, reads = [], 0\n    for kind, *rest in steps:\n        if kind == \"restart\":\n            cache.clear()\n        elif kind == \"change\":\n            item, price = rest\n            database[item] = price\n            cache.pop(item, None)\n        else:\n            item = rest[0]\n            if item not in cache:\n                reads += 1\n                cache[item] = database.get(item)\n            answers.append(cache[item])\n    return [answers, reads]",
+  "hints": [
+    "`cache.pop(item, None)` does not crash when the item is not there.",
+    "Ask `if item not in cache`, not `if cache.get(item)`. A saved `None` is a hit.",
+    "Start with `dict(prices)`, so the dict you were given stays the same."
+  ],
+  "explanation": "Change the database first, then delete the key. The next reader loads the truth."
+}

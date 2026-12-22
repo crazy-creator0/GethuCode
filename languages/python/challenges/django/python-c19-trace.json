@@ -1,0 +1,208 @@
+{
+  "id": "python-c19-trace",
+  "track": "python-pt3",
+  "type": "code",
+  "difficulty": "hard",
+  "concepts": [
+    "traces",
+    "trees",
+    "recursion"
+  ],
+  "title": "Follow One Request",
+  "whyMatters": "When five services are involved, only the trace knows who was slow.",
+  "prompt": "A span is `[id, parent, name, start, end]`. The parent of the first span is `None`. Spans can come in any order.\n\nWrite `slowest(spans)` that returns the way from the first span down to where the time went:\n\n- start at the first span\n- go to the child that took the **longest**. If two are equal, take the one that started first\n- stop when there are no children\n\nReturn a list of `[name, own]`. `own` is the time of the span **minus** the time of all its direct children. Children never overlap.\n\nExample: `slowest([[1, None, \"buy\", 0, 100], [2, 1, \"pay\", 10, 90]])` → `[[\"buy\", 20], [\"pay\", 80]]`.",
+  "functionSignature": "def slowest(spans: list) -> list:",
+  "starterCode": "def slowest(spans: list) -> list:\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          [
+            1,
+            null,
+            "buy",
+            0,
+            100
+          ],
+          [
+            2,
+            1,
+            "pay",
+            10,
+            90
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          "buy",
+          20
+        ],
+        [
+          "pay",
+          80
+        ]
+      ],
+      "description": "one child"
+    },
+    {
+      "input": [
+        [
+          [
+            1,
+            null,
+            "menu",
+            5,
+            9
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          "menu",
+          4
+        ]
+      ],
+      "description": "only one span"
+    },
+    {
+      "input": [
+        [
+          [
+            3,
+            2,
+            "sql",
+            20,
+            60
+          ],
+          [
+            2,
+            1,
+            "pay",
+            10,
+            70
+          ],
+          [
+            4,
+            1,
+            "mail",
+            70,
+            90
+          ],
+          [
+            1,
+            null,
+            "buy",
+            0,
+            100
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          "buy",
+          20
+        ],
+        [
+          "pay",
+          20
+        ],
+        [
+          "sql",
+          40
+        ]
+      ],
+      "description": "three levels, any order"
+    },
+    {
+      "input": [
+        [
+          [
+            1,
+            null,
+            "buy",
+            0,
+            50
+          ],
+          [
+            2,
+            1,
+            "b",
+            20,
+            30
+          ],
+          [
+            3,
+            1,
+            "a",
+            5,
+            15
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          "buy",
+          30
+        ],
+        [
+          "a",
+          10
+        ]
+      ],
+      "description": "two equal children"
+    },
+    {
+      "input": [
+        [
+          [
+            1,
+            null,
+            "buy",
+            0,
+            90
+          ],
+          [
+            2,
+            1,
+            "fast",
+            0,
+            10
+          ],
+          [
+            3,
+            1,
+            "slow",
+            10,
+            80
+          ],
+          [
+            4,
+            2,
+            "x",
+            0,
+            10
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          "buy",
+          10
+        ],
+        [
+          "slow",
+          70
+        ]
+      ],
+      "description": "the first child is not the slowest"
+    }
+  ],
+  "solutionCode": "def slowest(spans: list) -> list:\n    children, current = {}, None\n    for span in spans:\n        if span[1] is None:\n            current = span\n        else:\n            children.setdefault(span[1], []).append(span)\n    path = []\n    while current:\n        below = children.get(current[0], [])\n        own = current[4] - current[3] - sum(c[4] - c[3] for c in below)\n        path.append([current[2], own])\n        current = min(below, key=lambda c: (c[3] - c[4], c[3]), default=None)\n    return path",
+  "hints": [
+    "Build a dict from a parent ID to the list of its children.",
+    "Walk down in a loop: current span, then its slowest child.",
+    "`max` with the key `(duration, -start)` handles equal times."
+  ],
+  "explanation": "A large number in `own` means that the time was spent in this span itself. That is the place to look."
+}

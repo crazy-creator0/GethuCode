@@ -1,0 +1,184 @@
+{
+  "id": "python-c18-limit",
+  "track": "python-pt3",
+  "type": "code",
+  "difficulty": "medium-hard",
+  "concepts": [
+    "rate limiting",
+    "sliding window",
+    "deque"
+  ],
+  "title": "Slow Down",
+  "whyMatters": "This one function protects login pages all over the world.",
+  "prompt": "Write `limiter(calls, limit, window)` with a **sliding window**. Each call is `[time, user]`, sorted by time.\n\nA call is allowed if the same user has fewer than `limit` **allowed** calls in the last `window` seconds. A call that is exactly `window` seconds old does not count any more. Refused calls never count.\n\nReturn a list. For each call: `0` if it is allowed, or the number of seconds until the user can try again.\n\nExample: `limiter([[0, \"a\"], [1, \"a\"], [2, \"a\"]], 2, 10)` → `[0, 0, 8]`.",
+  "functionSignature": "def limiter(calls: list, limit: int, window: int) -> list:",
+  "starterCode": "def limiter(calls: list, limit: int, window: int) -> list:\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          [
+            0,
+            "a"
+          ],
+          [
+            1,
+            "a"
+          ],
+          [
+            2,
+            "a"
+          ]
+        ],
+        2,
+        10
+      ],
+      "expected": [
+        0,
+        0,
+        8
+      ],
+      "description": "the third one waits"
+    },
+    {
+      "input": [
+        [
+          [
+            0,
+            "a"
+          ],
+          [
+            9,
+            "a"
+          ],
+          [
+            10,
+            "a"
+          ]
+        ],
+        1,
+        10
+      ],
+      "expected": [
+        0,
+        1,
+        0
+      ],
+      "description": "exactly at the border"
+    },
+    {
+      "input": [
+        [
+          [
+            0,
+            "a"
+          ],
+          [
+            0,
+            "b"
+          ],
+          [
+            1,
+            "a"
+          ],
+          [
+            1,
+            "b"
+          ]
+        ],
+        1,
+        5
+      ],
+      "expected": [
+        0,
+        0,
+        4,
+        4
+      ],
+      "description": "each user alone"
+    },
+    {
+      "input": [
+        [
+          [
+            0,
+            "a"
+          ],
+          [
+            5,
+            "a"
+          ],
+          [
+            9,
+            "a"
+          ],
+          [
+            10,
+            "a"
+          ],
+          [
+            11,
+            "a"
+          ]
+        ],
+        2,
+        10
+      ],
+      "expected": [
+        0,
+        0,
+        1,
+        0,
+        4
+      ],
+      "description": "refused calls do not count"
+    },
+    {
+      "input": [
+        [],
+        3,
+        60
+      ],
+      "expected": [],
+      "description": "no calls"
+    },
+    {
+      "input": [
+        [
+          [
+            58,
+            "a"
+          ],
+          [
+            59,
+            "a"
+          ],
+          [
+            60,
+            "a"
+          ],
+          [
+            61,
+            "a"
+          ]
+        ],
+        2,
+        60
+      ],
+      "expected": [
+        0,
+        0,
+        58,
+        57
+      ],
+      "description": "a new minute changes nothing"
+    }
+  ],
+  "solutionCode": "from collections import deque\n\ndef limiter(calls: list, limit: int, window: int) -> list:\n    recent, answers = {}, []\n    for time, user in calls:\n        times = recent.setdefault(user, deque())\n        while times and times[0] <= time - window:\n            times.popleft()\n        if len(times) < limit:\n            times.append(time)\n            answers.append(0)\n        else:\n            answers.append(times[0] + window - time)\n    return answers",
+  "hints": [
+    "Keep a deque with the times of the allowed calls for each user.",
+    "Before you decide, throw away the times that are too old.",
+    "The user can try again when the **oldest** time leaves the window."
+  ],
+  "explanation": "If refused calls counted too, an impatient client could lock itself out for ever."
+}
