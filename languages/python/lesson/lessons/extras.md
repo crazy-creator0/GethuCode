@@ -47,6 +47,7 @@ np.array([1, "two", 3])   # upcasts everything to strings — dtypes must agree
 
 **→ Challenge: Array Foundry**
 
+```demo
 <div class="nb1">
   <div class="nb1-toolbar">
     <button data-op="zeros">np.zeros((3,3))</button>
@@ -92,12 +93,13 @@ np.array([1, "two", 3])   # upcasts everything to strings — dtypes must agree
     btn.addEventListener('click', ()=>{
       const r = ops[btn.dataset.op]();
       render(r.shape, r.values);
-      info.textContent = `shape: (${r.shape.join(', ')}) | dtype: ${r.dtype}`;
+      info.textContent = `shape: (${r.shape.join(', ')}${r.shape.length === 1 ? ',' : ''}) | dtype: ${r.dtype}`;
     });
   });
   document.querySelector('.nb1-toolbar button').click();
 })();
 </script>
+```
 
 ### Lab 25.2 — Indexing, Slicing & Broadcasting
 
@@ -146,6 +148,7 @@ result = prices * 1.1
 
 **→ Challenge: Slice & Mask**
 
+```demo
 <div class="nb2">
   <div class="nb2-toolbar">
     <button data-op="row0">grid[0]</button>
@@ -197,6 +200,7 @@ result = prices * 1.1
   ops.row0();
 })();
 </script>
+```
 
 ### Lab 25.3 — Vectorized Math vs Loops
 
@@ -237,6 +241,7 @@ On a million elements, the vectorized version is typically 20–50x faster — t
 
 **→ Challenge: Vectorized Stats**
 
+```demo
 <div class="nb3">
   <div class="nb3-bars" id="nb3bars"></div>
   <div class="nb3-stats" id="nb3stats"></div>
@@ -305,6 +310,7 @@ On a million elements, the vectorized version is typically 20–50x faster — t
   });
 })();
 </script>
+```
 
 #### Go deeper: Practice ladder
 
@@ -335,6 +341,7 @@ This is the same pattern real monitoring tools (Datadog, Grafana, New Relic) use
 
 **→ Challenge: Render Time Analytics**
 
+```demo
 <div class="nb4">
   <button id="nb4regen">Regenerate render_times sample</button>
   <div class="nb4-chart" id="nb4chart"></div>
@@ -399,6 +406,7 @@ This is the same pattern real monitoring tools (Datadog, Grafana, New Relic) use
   render();
 })();
 </script>
+```
 
 ---
 
@@ -435,6 +443,7 @@ grid.max(axis=1)    # max of each row
 
 **→ Challenge: Axis Navigator**
 
+```demo
 <div class="nb5">
   <div class="nb5-toolbar">
     <button data-axis="none">grid.sum()</button>
@@ -450,10 +459,10 @@ grid.max(axis=1)    # max of each row
 </div>
 <style>
 .nb5{font-family:ui-monospace,Menlo,Consolas,monospace;background:#0f1420;border:1px solid #2a3145;border-radius:10px;padding:16px;color:#e6e9f0;max-width:520px}
-.nb5-toolbar{display:flex;gap:8px;margin-bottom:14px}
+.nb5-toolbar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
 .nb5-toolbar button{background:#1b2333;border:1px solid #34405c;color:#8fd3ff;padding:6px 10px;border-radius:6px;font-size:12px;cursor:pointer;font-family:inherit}
 .nb5-toolbar button:hover{background:#26314a;border-color:#4fa3e0}
-.nb5-wrap{display:grid;grid-template-columns:auto 50px;gap:6px;align-items:start}
+.nb5-wrap{display:grid;grid-template-columns:auto 50px;gap:6px;align-items:start;justify-content:start}
 .nb5-grid{display:grid;grid-template-columns:repeat(3,42px);gap:4px;grid-row:1}
 .nb5-cell{width:42px;height:42px;display:flex;align-items:center;justify-content:center;background:#182036;border:1px solid #2e3a55;border-radius:5px;font-size:13px;color:#c9d4ea;transition:background .3s}
 .nb5-cell.hi{background:#1f5a4a;border-color:#3ddc97;color:#eafff5}
@@ -494,6 +503,7 @@ grid.max(axis=1)    # max of each row
   draw(null);
 })();
 </script>
+```
 
 ### Lab 26.2 — Reshaping, Stacking & Linear Algebra
 
@@ -531,6 +541,7 @@ np.linalg.solve(A, np.array([1, 2]))  # solve Ax = b
 
 **→ Challenge: Shape Shifter**
 
+```demo
 <div class="nb6">
   <div class="nb6-toolbar">
     <button id="nb6flat">flat = np.arange(12)</button>
@@ -584,6 +595,7 @@ np.linalg.solve(A, np.array([1, 2]))  # solve Ax = b
   draw();
 })();
 </script>
+```
 
 ### Lab 26.3 — Random Sampling & Views vs Copies
 
@@ -617,6 +629,7 @@ safe_copy = a[1:4].copy()   # explicit copy breaks the link
 
 **→ Challenge: Views & Copies**
 
+```demo
 <div class="nb7">
   <div class="nb7-section">
     <button id="nb7roll">Roll 1000 dice (rng.integers(1, 7, size=1000))</button>
@@ -702,6 +715,7 @@ safe_copy = a[1:4].copy()   # explicit copy breaks the link
   });
 })();
 </script>
+```
 
 ### Animlab: Canvas Gallery — Pixel Grid Engine
 
@@ -716,6 +730,7 @@ mirrored = np.fliplr(canvas)
 
 **→ Challenge: Pixel Grid Engine**
 
+```demo
 <div class="nb8">
   <div class="nb8-toolbar">
     <button id="nb8rot">np.rot90(canvas)</button>
@@ -763,6 +778,7 @@ mirrored = np.fliplr(canvas)
   draw();
 })();
 </script>
+```
 
 ---
 
@@ -820,6 +836,7 @@ print(open("output.csv").read())
 
 **→ Challenge: DataFrame Basics**
 
+```demo
 <div class="nb9">
   <div class="nb9-toolbar">
     <button data-op="head">df.head()</button>
@@ -875,6 +892,7 @@ print(open("output.csv").read())
   ops.head();
 })();
 </script>
+```
 
 ### Lab 27.2 — Selection & Filtering
 
@@ -907,6 +925,7 @@ For complex filters, `df.query("views > 100 and style == 'box'")` reads closer t
 
 **→ Challenge: Filter & Sort**
 
+```demo
 <div class="nb10">
   <div class="nb10-controls">
     <label>views &gt; <input type="range" id="nb10min" min="0" max="350" value="0"><span id="nb10minval">0</span></label>
@@ -961,6 +980,7 @@ For complex filters, `df.query("views > 100 and style == 'box'")` reads closer t
   update();
 })();
 </script>
+```
 
 ### Lab 27.3 — Cleaning Data: Missing Values & Dtypes
 
@@ -1002,6 +1022,7 @@ clean = (
 
 **→ Challenge: Data Cleaner**
 
+```demo
 <div class="nb11">
   <div class="nb11-toolbar">
     <button id="nb11dropna">.dropna(subset=["title"])</button>
@@ -1062,6 +1083,7 @@ clean = (
   draw();
 })();
 </script>
+```
 
 #### Go deeper: Practice ladder
 
@@ -1098,6 +1120,7 @@ print(by_style)
 
 **→ Challenge: Analytics Import**
 
+```demo
 <div class="nb12">
   <button id="nb12run">Run: load → drop_duplicates → fillna(0) → summarize</button>
   <div class="nb12-flow" id="nb12flow"></div>
@@ -1155,6 +1178,7 @@ print(by_style)
   }
 })();
 </script>
+```
 
 ---
 
@@ -1205,6 +1229,7 @@ print(df)
 
 **→ Challenge: GroupBy Report**
 
+```demo
 <div class="nb13">
   <div class="nb13-chart" id="nb13chart"></div>
   <table class="nb13-table" id="nb13table"></table>
@@ -1246,6 +1271,7 @@ print(df)
   table.innerHTML=html;
 })();
 </script>
+```
 
 ### Lab 28.2 — Merge, Join & Concat
 
@@ -1276,6 +1302,7 @@ Quick reference for which rows survive each join type: **inner** keeps only rows
 
 **→ Challenge: Merge Lab**
 
+```demo
 <div class="nb14">
   <div class="nb14-pretables">
     <table class="nb14-table" id="nb14left"></table>
@@ -1329,6 +1356,7 @@ Quick reference for which rows survive each join type: **inner** keeps only rows
   merge('inner');
 })();
 </script>
+```
 
 ### Lab 28.3 — Time Series & Pivot Tables
 
@@ -1377,6 +1405,7 @@ print(df[["title", "views", "is_popular"]])
 
 **→ Challenge: Time & Pivot**
 
+```demo
 <div class="nb15">
   <div class="nb15-label">df.resample("D")["views"].sum() — daily totals for one week</div>
   <div class="nb15-heat" id="nb15heat"></div>
@@ -1415,6 +1444,7 @@ print(df[["title", "views", "is_popular"]])
   document.getElementById('nb15pivot').innerHTML = html;
 })();
 </script>
+```
 
 ### Animlab: Canvas Gallery — Full Analytics Dashboard
 
@@ -1443,6 +1473,7 @@ print(report)
 
 **→ Challenge: Full Analytics Dashboard**
 
+```demo
 <div class="nb16">
   <div class="nb16-grid">
     <div class="nb16-card"><h4>Total Views</h4><div class="nb16-big" id="nb16total"></div></div>
@@ -1456,7 +1487,7 @@ print(report)
 .nb16-card{background:#182036;border:1px solid #2e3a55;border-radius:8px;padding:12px}
 .nb16-card h4{margin:0 0 8px 0;color:#8fd3ff;font-size:11px}
 .nb16-big{font-size:28px;color:#3ddc97;font-weight:700}
-.nb16-bars{display:flex;align-items:flex-end;gap:12px;height:60px}
+.nb16-bars{padding-bottom:18px;display:flex;align-items:flex-end;gap:12px;height:78px}
 .nb16-bar{width:24px;background:linear-gradient(180deg,#4fa3e0,#2c5f8a);border-radius:3px 3px 0 0;position:relative}
 .nb16-bar span{position:absolute;bottom:-16px;left:0;right:0;text-align:center;font-size:10px;color:#9aa7c7}
 .nb16-wide{grid-column:1/3}
@@ -1486,6 +1517,7 @@ print(report)
   document.getElementById('nb16pivot').innerHTML = html;
 })();
 </script>
+```
 
 ---
 

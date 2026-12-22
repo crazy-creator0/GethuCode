@@ -3722,6 +3722,17 @@ export function parseChapters(md, lessonId) {
 // ==================== BLOCK MARKDOWN PARSER ====================
 // Parses a chunk of markdown (one chapter's worth) into an HTML string.
 // Handles: headings, paragraphs, code blocks, blockquotes, lists, tables, HRs.
+/** A ```demo fence: a small page with its own buttons and script, in a frame that fits its content. */
+function lessonDemo(code) {
+  const page = '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><style>html{overflow:hidden}body{margin:0}*{box-sizing:border-box}' +
+    'body>div{max-width:none!important}table{display:block;overflow-x:auto}</style></head><body>' + code +
+    '<script>(function(){function fit(){var h=document.body.offsetHeight;if(h&&innerWidth)parent.postMessage({gcVizHeight:h},"*")}' +
+    'new ResizeObserver(fit).observe(document.body);addEventListener("load",fit);addEventListener("resize",fit)})()</script></body></html>';
+  const title = /<(button|select|input)\b/.test(code) ? '👆 Try it: use the controls and watch the data change.' : '👀 See it as a picture.';
+  return '<div class="lesson-demo"><p>' + title + '</p>' +
+    '<iframe title="Interactive demo" sandbox="allow-scripts" srcdoc="' + escHtml(page).replace(/"/g, '&quot;') + '"></iframe></div>';
+}
+
 function parseMarkdownBlock(md, lessonId, chapterNum) {
   let lines = md.split('\n');
   let out = []; // array of HTML strings, joined at the end
@@ -3774,6 +3785,12 @@ function parseMarkdownBlock(md, lessonId, chapterNum) {
         // ```playground <kind>``` → an interactive CSS playground (js/render/playground.js)
         if (lc.indexOf('playground') === 0) {
           out.push('<div class="css-pg" data-kind="' + escHtml((lc.split(/\s+/)[1] || codeBuf).trim()) + '"></div>');
+          codeBuf = ''; codeLang = ''; inCode = false;
+          i++; continue;
+        }
+        // ```demo = a small ready-made page with buttons: only the page is shown, not its code
+        if (lc === 'demo') {
+          out.push(lessonDemo(codeBuf));
           codeBuf = ''; codeLang = ''; inCode = false;
           i++; continue;
         }
@@ -3878,6 +3895,15 @@ function parseMarkdownBlock(md, lessonId, chapterNum) {
       tableRows.push(raw); i++; continue;
     } else if (inTable) {
       closeTable(); // table ends when we hit a non-pipe line
+    }
+
+    // ── Fold-out box: <details>, <summary>Title</summary>, </details>, each on its own line ──
+    let fold = raw.trim().match(/^(?:<(\/?)details>|<summary>(.*)<\/summary>)$/);
+    if (fold) {
+      flush(); closeList(); closeBQ();
+      out.push(fold[2] !== undefined ? '<summary>' + parseInline(fold[2]) + '</summary>'
+        : fold[1] ? '</details>' : '<details class="lesson-fold">');
+      i++; continue;
     }
 
     // ── Horizontal rule (---, ***, ===) ──────────────────────
