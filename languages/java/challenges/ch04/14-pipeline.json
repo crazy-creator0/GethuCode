@@ -1,0 +1,44 @@
+{
+  "id": "java-c4-pipeline",
+  "track": "java",
+  "type": "code",
+  "difficulty": "hard",
+  "concepts": [
+    "streams",
+    "text parsing",
+    "combine"
+  ],
+  "title": "Delivery Dashboard",
+  "whyMatters": "Raw text in, clean summary out. This is a small version of what data teams do all day.",
+  "prompt": "Each line looks like `\"Salem,2.5,paid\"` or `\"Erode,1.0,due\"`. Skip lines that do not have exactly 3 parts. For the **paid** ones, return a sorted map from city to the number of parcels.\n\nExample: `dashboard(List.of(\"Salem,2.5,paid\", \"Erode,1.0,due\", \"Salem,4,paid\", \"oops\"))` returns `{Salem=2}`",
+  "functionSignature": "static Map<String, Long> dashboard(List<String> lines)",
+  "starterCode": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\n\npublic class Main {\n    static Map<String, Long> dashboard(List<String> lines) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "dashboard(List.of(\"Salem,2.5,paid\", \"Erode,1.0,due\", \"Salem,4,paid\", \"oops\"))",
+      "description": "the example",
+      "expected": "{\"Salem\"=2}"
+    },
+    {
+      "call": "dashboard(List.of(\"Theni,1,paid\", \"Salem,1,paid\", \"Ooty,1,paid\", \"Karur,1,paid\", \"Erode,1,paid\")).toString()",
+      "description": "sorted",
+      "expected": "\"{Erode=1, Karur=1, Ooty=1, Salem=1, Theni=1}\""
+    },
+    {
+      "call": "dashboard(List.of(\" Ooty , 1 , paid \"))",
+      "description": "spaces around the parts",
+      "expected": "{\"Ooty\"=1}"
+    },
+    {
+      "call": "dashboard(List.of(\"\", \"a,b\", \"a,b,c,d\"))",
+      "description": "only bad lines",
+      "expected": "{}"
+    }
+  ],
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\n\npublic class Main {\n    static Map<String, Long> dashboard(List<String> lines) {\n        return lines.stream()\n            .map(line -> line.split(\",\"))\n            .filter(parts -> parts.length == 3)\n            .filter(parts -> parts[2].strip().equals(\"paid\"))\n            .collect(Collectors.groupingBy(parts -> parts[0].strip(), TreeMap::new, Collectors.counting()));\n    }\n}",
+  "hints": [
+    "Turn each line into its parts first: `.map(line -> line.split(\",\"))`. Then filter on `parts.length`.",
+    "Use `strip()` on the parts you compare or use as a key."
+  ],
+  "explanation": "Checking the length before touching parts[2] keeps bad lines from stopping the program."
+}

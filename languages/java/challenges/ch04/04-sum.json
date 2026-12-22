@@ -1,0 +1,41 @@
+{
+  "id": "java-c4-sum",
+  "track": "java",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "mapToDouble",
+    "sum"
+  ],
+  "title": "Truck Load",
+  "whyMatters": "Totals from objects (prices, hours, weights) are one line with a number stream.",
+  "prompt": "Return the total weight of all parcels for one city.\n\nExample: with Salem 2.5 and Salem 4.0, `load(all, \"Salem\")` returns `6.5`",
+  "functionSignature": "static double load(List<Parcel> parcels, String city)",
+  "starterCode": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\n\npublic class Main {\n    record Parcel(String city, double kg, boolean paid) { }\n\n    static double load(List<Parcel> parcels, String city) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "setup": "List<Parcel> all = List.of(new Parcel(\"Salem\", 2.5, true), new Parcel(\"Erode\", 1.0, false), new Parcel(\"Salem\", 4.0, false), new Parcel(\"Ooty\", 7.5, true));",
+      "call": "load(all, \"Salem\")",
+      "description": "two parcels",
+      "expected": "6.5"
+    },
+    {
+      "setup": "List<Parcel> all = List.of(new Parcel(\"Salem\", 2.5, true), new Parcel(\"Erode\", 1.0, false), new Parcel(\"Salem\", 4.0, false), new Parcel(\"Ooty\", 7.5, true));",
+      "call": "load(all, \"Ooty\")",
+      "description": "one parcel",
+      "expected": "7.5"
+    },
+    {
+      "setup": "List<Parcel> all = List.of(new Parcel(\"Salem\", 2.5, true), new Parcel(\"Erode\", 1.0, false), new Parcel(\"Salem\", 4.0, false), new Parcel(\"Ooty\", 7.5, true));",
+      "call": "load(all, \"Delhi\")",
+      "description": "none",
+      "expected": "0.0"
+    }
+  ],
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\n\npublic class Main {\n    record Parcel(String city, double kg, boolean paid) { }\n\n    static double load(List<Parcel> parcels, String city) {\n        return parcels.stream()\n            .filter(p -> p.city().equals(city))\n            .mapToDouble(Parcel::kg)\n            .sum();\n    }\n}",
+  "hints": [
+    "Compare the city with `equals`.",
+    "`mapToDouble(p -> p.kg())` gives a number stream, and that one has `sum()`."
+  ],
+  "explanation": "A normal stream has no sum. mapToDouble turns it into a DoubleStream, which has."
+}

@@ -1,0 +1,44 @@
+{
+  "id": "java-c2-vowels",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "for",
+    "charAt",
+    "indexOf"
+  ],
+  "title": "Vowel Counter",
+  "whyMatters": "Checking each letter against a small set is the core of password rules and spam filters.",
+  "prompt": "Count the vowels (a, e, i, o, u) in a text. Capitals count too.\n\nExample: `vowels(\"Idli Vada\")` returns `4`",
+  "functionSignature": "static int vowels(String text)",
+  "starterCode": "public class Main {\n    static int vowels(String text) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "vowels(\"Idli Vada\")",
+      "description": "the example",
+      "expected": "4"
+    },
+    {
+      "call": "vowels(\"rhythm\")",
+      "description": "none",
+      "expected": "0"
+    },
+    {
+      "call": "vowels(\"AEIOU\")",
+      "description": "capitals",
+      "expected": "5"
+    },
+    {
+      "call": "vowels(\"\")",
+      "description": "empty text",
+      "expected": "0"
+    }
+  ],
+  "solutionCode": "public class Main {\n    static int vowels(String text) {\n        int count = 0;\n        for (char c : text.toLowerCase().toCharArray()) {\n            if (\"aeiou\".indexOf(c) >= 0) count++;\n        }\n        return count;\n    }\n}",
+  "hints": [
+    "Make the text lower case first, then you have only five letters to check.",
+    "`\"aeiou\".indexOf(c) >= 0` is true when c is one of them."
+  ],
+  "explanation": "indexOf gives -1 when the letter is not there, so >= 0 means \"found\"."
+}

@@ -1,0 +1,40 @@
+{
+  "id": "java-c4-optional",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "min",
+    "Optional",
+    "orElse"
+  ],
+  "title": "Lightest Unpaid",
+  "whyMatters": "Optional forces you to think about \"nothing found\" before your users find it.",
+  "prompt": "Return the city of the **lightest unpaid** parcel, or `\"none\"` when every parcel is paid.\n\nExample: unpaid Erode 1.0 and unpaid Salem 4.0 gives `\"Erode\"`",
+  "functionSignature": "static String lightestUnpaid(List<Parcel> parcels)",
+  "starterCode": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\n\npublic class Main {\n    record Parcel(String city, double kg, boolean paid) { }\n\n    static String lightestUnpaid(List<Parcel> parcels) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "setup": "List<Parcel> all = List.of(new Parcel(\"Salem\", 2.5, true), new Parcel(\"Erode\", 1.0, false), new Parcel(\"Salem\", 4.0, false), new Parcel(\"Ooty\", 7.5, true));",
+      "call": "lightestUnpaid(all)",
+      "description": "two unpaid",
+      "expected": "\"Erode\""
+    },
+    {
+      "call": "lightestUnpaid(List.of(new Parcel(\"a\", 1, true)))",
+      "description": "all paid",
+      "expected": "\"none\""
+    },
+    {
+      "call": "lightestUnpaid(List.of())",
+      "description": "no parcels",
+      "expected": "\"none\""
+    }
+  ],
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\n\npublic class Main {\n    record Parcel(String city, double kg, boolean paid) { }\n\n    static String lightestUnpaid(List<Parcel> parcels) {\n        return parcels.stream()\n            .filter(p -> !p.paid())\n            .min(Comparator.comparingDouble(Parcel::kg))\n            .map(Parcel::city)\n            .orElse(\"none\");\n    }\n}",
+  "hints": [
+    "`min` needs a Comparator, and gives an `Optional<Parcel>`.",
+    "An Optional also has `map`: `.map(Parcel::city).orElse(\"none\")`"
+  ],
+  "explanation": "If nothing was found, map is skipped and orElse gives the backup text. No null check is needed."
+}

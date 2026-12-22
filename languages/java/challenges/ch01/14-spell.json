@@ -1,0 +1,49 @@
+{
+  "id": "java-c1-spell",
+  "track": "java",
+  "type": "code",
+  "difficulty": "hard",
+  "concepts": [
+    "length",
+    "substring",
+    "integer division"
+  ],
+  "title": "Middle Letters",
+  "whyMatters": "Finding the middle is the first step of binary search and of many text tricks.",
+  "prompt": "Return the middle of a word: **one** letter when the length is odd, **two** letters when it is even. The word has at least one letter.\n\nExamples: `middle(\"rice\")` returns `\"ic\"`, `middle(\"bread\")` returns `\"e\"`\n\nTry to do it without `if`.",
+  "functionSignature": "static String middle(String word)",
+  "starterCode": "public class Main {\n    static String middle(String word) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "middle(\"rice\")",
+      "description": "even length",
+      "expected": "\"ic\""
+    },
+    {
+      "call": "middle(\"bread\")",
+      "description": "odd length",
+      "expected": "\"e\""
+    },
+    {
+      "call": "middle(\"a\")",
+      "description": "one letter",
+      "expected": "\"a\""
+    },
+    {
+      "call": "middle(\"ab\")",
+      "description": "two letters",
+      "expected": "\"ab\""
+    },
+    {
+      "call": "middle(\"Chennai\")",
+      "description": "seven letters",
+      "expected": "\"n\""
+    }
+  ],
+  "solutionCode": "public class Main {\n    static String middle(String word) {\n        int n = word.length();\n        return word.substring((n - 1) / 2, n / 2 + 1);\n    }\n}",
+  "hints": [
+    "Write the start and end positions for lengths 1, 2, 3, 4 on paper.",
+    "The start is `(n - 1) / 2`. The end (not included) is `n / 2 + 1`."
+  ],
+  "explanation": "Whole number division does the work: (n - 1) / 2 and n / 2 are the same for odd lengths and one apart for even ones."
+}

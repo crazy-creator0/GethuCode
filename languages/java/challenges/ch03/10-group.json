@@ -1,0 +1,43 @@
+{
+  "id": "java-c3-group",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "Map of lists",
+    "computeIfAbsent"
+  ],
+  "title": "Sort Into Bags",
+  "whyMatters": "Grouping rows by a key is what SQL GROUP BY does, and you need it in code all the time.",
+  "prompt": "Put the names into bags by their first letter. Return a sorted map (`TreeMap`) from the letter (as text) to the list of names, in the order they came.\n\nExample: `bags(List.of(\"Raj\", \"Anbu\", \"Ravi\"))` returns `{A=[Anbu], R=[Raj, Ravi]}`",
+  "functionSignature": "static Map<String, List<String>> bags(List<String> names)",
+  "starterCode": "import java.util.*;\n\npublic class Main {\n    static Map<String, List<String>> bags(List<String> names) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "bags(List.of(\"Raj\", \"Anbu\", \"Ravi\"))",
+      "description": "the example",
+      "expected": "{\"A\"=[\"Anbu\"], \"R\"=[\"Raj\", \"Ravi\"]}"
+    },
+    {
+      "call": "bags(List.of())",
+      "description": "no names",
+      "expected": "{}"
+    },
+    {
+      "call": "bags(List.of(\"a\", \"A\"))",
+      "description": "capitals are different bags",
+      "expected": "{\"A\"=[\"A\"], \"a\"=[\"a\"]}"
+    },
+    {
+      "call": "bags(List.of(\"Zoe\", \"anu\", \"Raj\", \"Mani\", \"Divya\", \"ravi\")).toString()",
+      "description": "the order is real",
+      "expected": "\"{D=[Divya], M=[Mani], R=[Raj], Z=[Zoe], a=[anu], r=[ravi]}\""
+    }
+  ],
+  "solutionCode": "import java.util.*;\n\npublic class Main {\n    static Map<String, List<String>> bags(List<String> names) {\n        Map<String, List<String>> out = new TreeMap<>();\n        for (String name : names) {\n            String key = name.substring(0, 1);\n            out.computeIfAbsent(key, k -> new ArrayList<>()).add(name);\n        }\n        return out;\n    }\n}",
+  "hints": [
+    "For a new letter you need a new empty list first.",
+    "`out.computeIfAbsent(key, k -> new ArrayList<>())` gives you the list, new or old. Then `.add(name)`."
+  ],
+  "explanation": "computeIfAbsent makes the list only when the key is new, and always hands back the list in the map."
+}

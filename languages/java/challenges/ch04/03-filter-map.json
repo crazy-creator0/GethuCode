@@ -1,0 +1,40 @@
+{
+  "id": "java-c4-filter-map",
+  "track": "java",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "filter",
+    "map",
+    "toList"
+  ],
+  "title": "Paid Cities",
+  "whyMatters": "filter then map is the most common stream in any code base.",
+  "prompt": "Return the cities of all **paid** parcels, in capitals, in the same order.\n\nExample: paid Salem, unpaid Erode, paid Ooty gives `[SALEM, OOTY]`",
+  "functionSignature": "static List<String> paidCities(List<Parcel> parcels)",
+  "starterCode": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\n\npublic class Main {\n    record Parcel(String city, double kg, boolean paid) { }\n\n    static List<String> paidCities(List<Parcel> parcels) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "setup": "List<Parcel> all = List.of(new Parcel(\"Salem\", 2.5, true), new Parcel(\"Erode\", 1.0, false), new Parcel(\"Salem\", 4.0, false), new Parcel(\"Ooty\", 7.5, true));",
+      "call": "paidCities(all)",
+      "description": "four parcels",
+      "expected": "[\"SALEM\", \"OOTY\"]"
+    },
+    {
+      "call": "paidCities(List.of())",
+      "description": "no parcels",
+      "expected": "[]"
+    },
+    {
+      "call": "paidCities(List.of(new Parcel(\"a\", 1, false)))",
+      "description": "nobody paid",
+      "expected": "[]"
+    }
+  ],
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\n\npublic class Main {\n    record Parcel(String city, double kg, boolean paid) { }\n\n    static List<String> paidCities(List<Parcel> parcels) {\n        return parcels.stream()\n            .filter(p -> p.paid())\n            .map(p -> p.city().toUpperCase())\n            .toList();\n    }\n}",
+  "hints": [
+    "Open the belt with `parcels.stream()` and end it with `.toList()`.",
+    "`filter` keeps, `map` changes. Filter first: after map the parcel is only a text."
+  ],
+  "explanation": "Each step does one job, so the code reads like the sentence in the task."
+}

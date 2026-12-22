@@ -1,0 +1,48 @@
+{
+  "id": "java-c2-savings",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "while",
+    "counter"
+  ],
+  "title": "How Many Days?",
+  "whyMatters": "\"How long until we reach X?\" is a while loop in every finance app.",
+  "prompt": "You save Rs 10 on day 1, and each day Rs 5 more than the day before (10, 15, 20, ...). On which day do you have **at least** the target?\n\nExample: `daysToSave(45)` returns `3`, because 10 + 15 + 20 = 45. A target of 0 needs 0 days.",
+  "functionSignature": "static int daysToSave(int target)",
+  "starterCode": "public class Main {\n    static int daysToSave(int target) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "daysToSave(45)",
+      "description": "exactly reached",
+      "expected": "3"
+    },
+    {
+      "call": "daysToSave(46)",
+      "description": "one rupee more",
+      "expected": "4"
+    },
+    {
+      "call": "daysToSave(10)",
+      "description": "the first day",
+      "expected": "1"
+    },
+    {
+      "call": "daysToSave(0)",
+      "description": "nothing to save",
+      "expected": "0"
+    },
+    {
+      "call": "daysToSave(1000)",
+      "description": "a big target",
+      "expected": "19"
+    }
+  ],
+  "solutionCode": "public class Main {\n    static int daysToSave(int target) {\n        int saved = 0;\n        int today = 10;\n        int days = 0;\n        while (saved < target) {\n            saved += today;\n            today += 5;\n            days++;\n        }\n        return days;\n    }\n}",
+  "hints": [
+    "Three things change every day: the savings, the next amount and the day count.",
+    "Loop `while (saved < target)`."
+  ],
+  "explanation": "The condition is checked before every round, so a target of 0 gives 0 rounds."
+}

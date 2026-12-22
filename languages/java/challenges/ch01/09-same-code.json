@@ -1,0 +1,43 @@
+{
+  "id": "java-c1-same-code",
+  "track": "java",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "equals",
+    "equalsIgnoreCase"
+  ],
+  "title": "Same Pickup Code",
+  "whyMatters": "Comparing text with == is the most famous Java bug. It often works in a test and fails for real users.",
+  "prompt": "Return `true` when the typed code matches the parcel code. Capitals do not matter, and spaces at the ends of the typed code do not matter.\n\nExample: `matches(\" ab12 \", \"AB12\")` returns `true`",
+  "functionSignature": "static boolean matches(String typed, String code)",
+  "starterCode": "public class Main {\n    static boolean matches(String typed, String code) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "matches(\" ab12 \", \"AB12\")",
+      "description": "the example",
+      "expected": "true"
+    },
+    {
+      "call": "matches(\"AB12\", \"AB12\")",
+      "description": "exactly equal",
+      "expected": "true"
+    },
+    {
+      "call": "matches(\"AB13\", \"AB12\")",
+      "description": "a wrong code",
+      "expected": "false"
+    },
+    {
+      "call": "matches(\"\", \"AB12\")",
+      "description": "nothing typed",
+      "expected": "false"
+    }
+  ],
+  "solutionCode": "public class Main {\n    static boolean matches(String typed, String code) {\n        return typed.strip().equalsIgnoreCase(code);\n    }\n}",
+  "hints": [
+    "Never compare text with ==.",
+    "There is a method for this: `equalsIgnoreCase`."
+  ],
+  "explanation": "== asks \"is it the same object?\". equalsIgnoreCase compares the letters."
+}

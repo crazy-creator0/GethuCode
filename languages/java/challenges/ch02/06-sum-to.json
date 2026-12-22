@@ -1,0 +1,43 @@
+{
+  "id": "java-c2-sum-to",
+  "track": "java",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "for",
+    "accumulator"
+  ],
+  "title": "Token Total",
+  "whyMatters": "Adding things up in a loop is the most used loop in the world.",
+  "prompt": "Add all whole numbers from 1 to `n`. For `n` below 1 the total is 0.\n\nExample: `sumTo(4)` returns `10`, because 1 + 2 + 3 + 4 = 10",
+  "functionSignature": "static int sumTo(int n)",
+  "starterCode": "public class Main {\n    static int sumTo(int n) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "sumTo(4)",
+      "description": "the example",
+      "expected": "10"
+    },
+    {
+      "call": "sumTo(1)",
+      "description": "one round",
+      "expected": "1"
+    },
+    {
+      "call": "sumTo(0)",
+      "description": "no rounds",
+      "expected": "0"
+    },
+    {
+      "call": "sumTo(100)",
+      "description": "a hundred",
+      "expected": "5050"
+    }
+  ],
+  "solutionCode": "public class Main {\n    static int sumTo(int n) {\n        int total = 0;\n        for (int i = 1; i <= n; i++) {\n            total += i;\n        }\n        return total;\n    }\n}",
+  "hints": [
+    "Start with `int total = 0;` before the loop.",
+    "The last number belongs to the sum, so use `<=`."
+  ],
+  "explanation": "total lives outside the loop, so it keeps its value between rounds."
+}

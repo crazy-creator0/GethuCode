@@ -1,0 +1,38 @@
+{
+  "id": "java-c1-price-row",
+  "track": "java",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "print",
+    "printf"
+  ],
+  "title": "Price Board Row",
+  "whyMatters": "Bills, reports and logs all need neat columns with two decimals.",
+  "prompt": "Print one line with `printf`: the item, a colon and a space, then the price with two decimals.\n\nWrite `priceRow(item, price)`. It **prints**, it does not return.\n\nExample: `priceRow(\"Small box\", 40.5)` prints `Small box: Rs 40.50`",
+  "functionSignature": "static void priceRow(String item, double price)",
+  "starterCode": "public class Main {\n    static void priceRow(String item, double price) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "run": "priceRow(\"Small box\", 40.5);",
+      "description": "the example",
+      "stdout": "Small box: Rs 40.50"
+    },
+    {
+      "run": "priceRow(\"Letter\", 5);",
+      "description": "a whole price",
+      "stdout": "Letter: Rs 5.00"
+    },
+    {
+      "run": "priceRow(\"Crate\", 1249.999);",
+      "description": "rounds to two decimals",
+      "stdout": "Crate: Rs 1250.00"
+    }
+  ],
+  "solutionCode": "public class Main {\n    static void priceRow(String item, double price) {\n        System.out.printf(\"%s: Rs %.2f%n\", item, price);\n    }\n}",
+  "hints": [
+    "`%s` is a place for text, `%.2f` for a number with two decimals.",
+    "`System.out.printf(\"%s: Rs %.2f%n\", ...)` with the two values after the text."
+  ],
+  "explanation": "%.2f rounds to two decimals and always shows both of them. %n ends the line."
+}

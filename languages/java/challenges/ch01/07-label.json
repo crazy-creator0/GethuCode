@@ -1,0 +1,44 @@
+{
+  "id": "java-c1-label",
+  "track": "java",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "strip",
+    "toUpperCase",
+    "replace"
+  ],
+  "title": "Clean Label",
+  "whyMatters": "People type names with extra spaces and mixed capitals. Every form cleans its text before saving.",
+  "prompt": "Clean a label: remove the spaces at both ends, make it all capitals, and turn every space inside into `_`.\n\nExample: `clean(\"  java is fun \")` returns `\"JAVA_IS_FUN\"`",
+  "functionSignature": "static String clean(String text)",
+  "starterCode": "public class Main {\n    static String clean(String text) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "clean(\"  java is fun \")",
+      "description": "the example",
+      "expected": "\"JAVA_IS_FUN\""
+    },
+    {
+      "call": "clean(\"tea\")",
+      "description": "one word",
+      "expected": "\"TEA\""
+    },
+    {
+      "call": "clean(\" Chennai Central \")",
+      "description": "mixed capitals",
+      "expected": "\"CHENNAI_CENTRAL\""
+    },
+    {
+      "call": "clean(\"\")",
+      "description": "empty text",
+      "expected": "\"\""
+    }
+  ],
+  "solutionCode": "public class Main {\n    static String clean(String text) {\n        return text.strip().toUpperCase().replace(\" \", \"_\");\n    }\n}",
+  "hints": [
+    "Each method gives back a new text, so you can chain them with dots.",
+    "`text.strip()` first, then `.toUpperCase()`, then `.replace(\" \", \"_\")`."
+  ],
+  "explanation": "strip must come before replace, otherwise the outer spaces would become underscores."
+}

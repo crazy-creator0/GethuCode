@@ -1,0 +1,45 @@
+{
+  "id": "java-c3-mosaic",
+  "track": "java",
+  "type": "code",
+  "difficulty": "hard",
+  "concepts": [
+    "record",
+    "Map",
+    "List",
+    "combine"
+  ],
+  "title": "Parcel Report",
+  "whyMatters": "Reading records, grouping them and printing a summary is a real task on any first job.",
+  "prompt": "You get a list of parcels. Return one line per city, **sorted by city**, with the number of parcels and the total weight with one decimal.\n\nExample: for Salem 2.5, Erode 1.0, Salem 4.0 return the list\n\n```\n[\"Erode: 1 parcels, 1.0 kg\", \"Salem: 2 parcels, 6.5 kg\"]\n```",
+  "functionSignature": "static List<String> report(List<Parcel> parcels)",
+  "starterCode": "import java.util.*;\n\npublic class Main {\n    record Parcel(String city, double kg) { }\n\n    static List<String> report(List<Parcel> parcels) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "report(List.of(new Parcel(\"Salem\", 2.5), new Parcel(\"Erode\", 1.0), new Parcel(\"Salem\", 4.0)))",
+      "description": "the example",
+      "expected": "[\"Erode: 1 parcels, 1.0 kg\", \"Salem: 2 parcels, 6.5 kg\"]"
+    },
+    {
+      "call": "report(List.of())",
+      "description": "no parcels",
+      "expected": "[]"
+    },
+    {
+      "call": "report(List.of(new Parcel(\"Ooty\", 0.5), new Parcel(\"Ooty\", 0.25)))",
+      "description": "one city",
+      "expected": "[\"Ooty: 2 parcels, 0.8 kg\"]"
+    },
+    {
+      "call": "report(List.of(new Parcel(\"Theni\", 1), new Parcel(\"Salem\", 1), new Parcel(\"Ooty\", 1), new Parcel(\"Karur\", 1), new Parcel(\"Erode\", 1)))",
+      "description": "sorted by city",
+      "expected": "[\"Erode: 1 parcels, 1.0 kg\", \"Karur: 1 parcels, 1.0 kg\", \"Ooty: 1 parcels, 1.0 kg\", \"Salem: 1 parcels, 1.0 kg\", \"Theni: 1 parcels, 1.0 kg\"]"
+    }
+  ],
+  "solutionCode": "import java.util.*;\n\npublic class Main {\n    record Parcel(String city, double kg) { }\n\n    static List<String> report(List<Parcel> parcels) {\n        Map<String, List<Parcel>> byCity = new TreeMap<>();\n        for (Parcel p : parcels) {\n            byCity.computeIfAbsent(p.city(), c -> new ArrayList<>()).add(p);\n        }\n        List<String> lines = new ArrayList<>();\n        for (Map.Entry<String, List<Parcel>> e : byCity.entrySet()) {\n            double total = 0;\n            for (Parcel p : e.getValue()) total += p.kg();\n            lines.add(\"%s: %d parcels, %.1f kg\".formatted(e.getKey(), e.getValue().size(), total));\n        }\n        return lines;\n    }\n}",
+  "hints": [
+    "First group: a `TreeMap` from the city to its list of parcels.",
+    "Then walk through `byCity.entrySet()`. For each city add up `kg()` and build the line with `formatted`."
+  ],
+  "explanation": "Group first, summarise second. Two simple loops beat one clever one."
+}

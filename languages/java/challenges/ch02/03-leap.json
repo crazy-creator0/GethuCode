@@ -1,0 +1,49 @@
+{
+  "id": "java-c2-leap",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "&&",
+    "||",
+    "%"
+  ],
+  "title": "Leap Year",
+  "whyMatters": "Calendars and pay slips break once every four years when this rule is wrong.",
+  "prompt": "A year is a leap year when it divides by 4, but **not** when it divides by 100, **unless** it also divides by 400.\n\nExamples: `isLeap(2024)` is `true`, `isLeap(1900)` is `false`, `isLeap(2000)` is `true`",
+  "functionSignature": "static boolean isLeap(int year)",
+  "starterCode": "public class Main {\n    static boolean isLeap(int year) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "isLeap(2024)",
+      "description": "a normal leap year",
+      "expected": "true"
+    },
+    {
+      "call": "isLeap(2023)",
+      "description": "a normal year",
+      "expected": "false"
+    },
+    {
+      "call": "isLeap(1900)",
+      "description": "a century",
+      "expected": "false"
+    },
+    {
+      "call": "isLeap(2000)",
+      "description": "a 400 century",
+      "expected": "true"
+    },
+    {
+      "call": "isLeap(2100)",
+      "description": "the next trap",
+      "expected": "false"
+    }
+  ],
+  "solutionCode": "public class Main {\n    static boolean isLeap(int year) {\n        return year % 4 == 0 && year % 100 != 0 || year % 400 == 0;\n    }\n}",
+  "hints": [
+    "\"Divides by 4\" is `year % 4 == 0`.",
+    "Two ways to be a leap year: (by 4 and not by 100), or by 400."
+  ],
+  "explanation": "The condition is already true or false, so return it directly. No if is needed."
+}

@@ -1,0 +1,48 @@
+{
+  "id": "java-c2-gate",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "nested if",
+    "boolean logic"
+  ],
+  "title": "Pickup Gate",
+  "whyMatters": "Login pages use the same shape: check the blockers first, then say yes.",
+  "prompt": "Can the parcel be handed over? Return the **first** message that fits, in this order:\n\n1. no id card: `\"Bring your ID\"`\n2. amount still due is more than 0: `\"Pay Rs X\"` with the amount\n3. otherwise: `\"Here you go\"`\n\nExample: `pickup(true, 40)` returns `\"Pay Rs 40\"`",
+  "functionSignature": "static String pickup(boolean hasId, int due)",
+  "starterCode": "public class Main {\n    static String pickup(boolean hasId, int due) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "pickup(true, 40)",
+      "description": "must pay",
+      "expected": "\"Pay Rs 40\""
+    },
+    {
+      "call": "pickup(false, 40)",
+      "description": "the id comes first",
+      "expected": "\"Bring your ID\""
+    },
+    {
+      "call": "pickup(true, 0)",
+      "description": "all fine",
+      "expected": "\"Here you go\""
+    },
+    {
+      "call": "pickup(true, 1)",
+      "description": "one rupee due",
+      "expected": "\"Pay Rs 1\""
+    },
+    {
+      "call": "pickup(false, 0)",
+      "description": "no id",
+      "expected": "\"Bring your ID\""
+    }
+  ],
+  "solutionCode": "public class Main {\n    static String pickup(boolean hasId, int due) {\n        if (!hasId) return \"Bring your ID\";\n        if (due > 0) return \"Pay Rs \" + due;\n        return \"Here you go\";\n    }\n}",
+  "hints": [
+    "`!hasId` means \"has no id\".",
+    "A `return` ends the method, so later lines run only when the earlier checks did not fit."
+  ],
+  "explanation": "Guard checks first, the happy path last. No deep nesting is needed."
+}

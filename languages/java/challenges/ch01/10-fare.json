@@ -1,0 +1,39 @@
+{
+  "id": "java-c1-fare",
+  "track": "java",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "methods",
+    "parameters",
+    "return"
+  ],
+  "title": "Delivery Fare",
+  "whyMatters": "Pricing rules live in small methods, so they can be tested and changed in one place.",
+  "prompt": "A delivery costs Rs 30, plus Rs 8 for every kilometre. Return the fare.\n\nExample: `fare(5)` returns `70`",
+  "functionSignature": "static int fare(int km)",
+  "starterCode": "public class Main {\n    static int fare(int km) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "fare(5)",
+      "description": "the example",
+      "expected": "70"
+    },
+    {
+      "call": "fare(0)",
+      "description": "pickup at the counter",
+      "expected": "30"
+    },
+    {
+      "call": "fare(100)",
+      "description": "a long trip",
+      "expected": "830"
+    }
+  ],
+  "solutionCode": "public class Main {\n    static int fare(int km) {\n        return 30 + 8 * km;\n    }\n}",
+  "hints": [
+    "Use `return`, not println. The tests look at what the method gives back.",
+    "Java multiplies before it adds, so no brackets are needed."
+  ],
+  "explanation": "The method takes a value in, works out the answer and hands it back with return."
+}

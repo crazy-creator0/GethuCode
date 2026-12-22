@@ -1,0 +1,38 @@
+{
+  "id": "java-c4-join",
+  "track": "java",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "joining",
+    "distinct"
+  ],
+  "title": "Route Text",
+  "whyMatters": "Joining with a separator without an extra one at the end used to need an ugly loop.",
+  "prompt": "Return the route as one text: each city once, in the order it first appears, joined with ` > `.\n\nExample: `route(List.of(\"Salem\", \"Erode\", \"Salem\"))` returns `\"Salem > Erode\"`",
+  "functionSignature": "static String route(List<String> cities)",
+  "starterCode": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\n\npublic class Main {\n    static String route(List<String> cities) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "route(List.of(\"Salem\", \"Erode\", \"Salem\"))",
+      "description": "the example",
+      "expected": "\"Salem > Erode\""
+    },
+    {
+      "call": "route(List.of(\"Ooty\"))",
+      "description": "one city has no arrow",
+      "expected": "\"Ooty\""
+    },
+    {
+      "call": "route(List.of())",
+      "description": "no cities",
+      "expected": "\"\""
+    }
+  ],
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\n\npublic class Main {\n    static String route(List<String> cities) {\n        return cities.stream().distinct().collect(Collectors.joining(\" > \"));\n    }\n}",
+  "hints": [
+    "`distinct()` drops repeats and keeps the order.",
+    "`Collectors.joining(\" > \")` puts the text only between the items."
+  ],
+  "explanation": "joining never adds the separator at the end, not even for one item."
+}

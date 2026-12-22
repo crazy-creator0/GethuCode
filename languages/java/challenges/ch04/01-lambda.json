@@ -1,0 +1,43 @@
+{
+  "id": "java-c4-lambda",
+  "track": "java",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "lambda",
+    "Predicate"
+  ],
+  "title": "Rule on a Slip",
+  "whyMatters": "Passing a rule as a value is how buttons, filters and tests get their behaviour.",
+  "prompt": "Return a `Predicate<String>` that says yes to codes that start with `\"IN\"` **and** have exactly 6 characters.\n\nThe tests call it like this: `codeRule().test(\"IN1234\")` gives `true`",
+  "functionSignature": "static Predicate<String> codeRule()",
+  "starterCode": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\n\npublic class Main {\n    static Predicate<String> codeRule() {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "codeRule().test(\"IN1234\")",
+      "description": "a good code",
+      "expected": "true"
+    },
+    {
+      "call": "codeRule().test(\"IN123\")",
+      "description": "too short",
+      "expected": "false"
+    },
+    {
+      "call": "codeRule().test(\"US1234\")",
+      "description": "wrong start",
+      "expected": "false"
+    },
+    {
+      "call": "codeRule().test(\"\")",
+      "description": "empty",
+      "expected": "false"
+    }
+  ],
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\n\npublic class Main {\n    static Predicate<String> codeRule() {\n        return code -> code.startsWith(\"IN\") && code.length() == 6;\n    }\n}",
+  "hints": [
+    "A lambda looks like `code -> some true or false expression`.",
+    "`return code -> code.startsWith(\"IN\") && ...;`"
+  ],
+  "explanation": "The method does not check any code itself. It hands back the rule, and the caller runs it later."
+}

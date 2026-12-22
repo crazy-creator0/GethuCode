@@ -1,0 +1,44 @@
+{
+  "id": "java-c2-digits",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "while",
+    "% 10",
+    "/ 10"
+  ],
+  "title": "Digit Sum",
+  "whyMatters": "Card numbers, Aadhaar and barcodes use digit sums to catch typing mistakes.",
+  "prompt": "Add the digits of a number that is 0 or more.\n\nExample: `digitSum(2405)` returns `11`",
+  "functionSignature": "static int digitSum(int n)",
+  "starterCode": "public class Main {\n    static int digitSum(int n) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "digitSum(2405)",
+      "description": "the example",
+      "expected": "11"
+    },
+    {
+      "call": "digitSum(7)",
+      "description": "one digit",
+      "expected": "7"
+    },
+    {
+      "call": "digitSum(0)",
+      "description": "zero",
+      "expected": "0"
+    },
+    {
+      "call": "digitSum(999999)",
+      "description": "many nines",
+      "expected": "54"
+    }
+  ],
+  "solutionCode": "public class Main {\n    static int digitSum(int n) {\n        int sum = 0;\n        while (n > 0) {\n            sum += n % 10;\n            n /= 10;\n        }\n        return sum;\n    }\n}",
+  "hints": [
+    "`n % 10` is the last digit. `n / 10` removes it.",
+    "Keep going while `n > 0`."
+  ],
+  "explanation": "We do not know the number of digits, so a while loop fits better than a for loop."
+}

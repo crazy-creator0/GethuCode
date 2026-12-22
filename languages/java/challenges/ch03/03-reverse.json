@@ -1,0 +1,45 @@
+{
+  "id": "java-c3-reverse",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "array",
+    "two positions",
+    "new array"
+  ],
+  "title": "Turn the Shelf Around",
+  "whyMatters": "Matching position i with length - 1 - i is used in image flips, palindromes and undo lists.",
+  "prompt": "Return a **new** array with the values in reverse order. The original must stay as it was.\n\nExample: `reversed(new int[]{1, 2, 3})` returns `{3, 2, 1}`",
+  "functionSignature": "static int[] reversed(int[] a)",
+  "starterCode": "public class Main {\n    static int[] reversed(int[] a) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "reversed(new int[]{1, 2, 3})",
+      "description": "the example",
+      "expected": "{3, 2, 1}"
+    },
+    {
+      "call": "reversed(new int[]{1, 2, 3, 4})",
+      "description": "even length",
+      "expected": "{4, 3, 2, 1}"
+    },
+    {
+      "call": "reversed(new int[]{})",
+      "description": "empty",
+      "expected": "{}"
+    },
+    {
+      "setup": "int[] a = {5, 6}; reversed(a);",
+      "call": "a",
+      "description": "the original did not change",
+      "expected": "{5, 6}"
+    }
+  ],
+  "solutionCode": "public class Main {\n    static int[] reversed(int[] a) {\n        int[] out = new int[a.length];\n        for (int i = 0; i < a.length; i++) {\n            out[i] = a[a.length - 1 - i];\n        }\n        return out;\n    }\n}",
+  "hints": [
+    "Make the answer array first: `new int[a.length]`.",
+    "Position 0 of the answer takes the last value, which is at `a.length - 1`."
+  ],
+  "explanation": "Arrays are shared, not copied, when you pass them. Writing into a new array keeps the caller safe."
+}

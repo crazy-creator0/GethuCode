@@ -1,0 +1,43 @@
+{
+  "id": "java-c2-triangle",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "nested loops",
+    "print"
+  ],
+  "title": "Stacked Boxes",
+  "whyMatters": "Rows and columns, tables and images are all one loop inside another.",
+  "prompt": "Print a stack with `n` rows: row 1 has one `#`, row 2 has two, and so on.\n\n`stack(3)` prints:\n\n```\n#\n##\n###\n```",
+  "functionSignature": "static void stack(int n)",
+  "starterCode": "public class Main {\n    static void stack(int n) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "run": "stack(3);",
+      "description": "three rows",
+      "stdout": "#\n##\n###"
+    },
+    {
+      "run": "stack(1);",
+      "description": "one row",
+      "stdout": "#"
+    },
+    {
+      "run": "stack(5);",
+      "description": "five rows",
+      "stdout": "#\n##\n###\n####\n#####"
+    },
+    {
+      "run": "stack(0);",
+      "description": "nothing",
+      "stdout": ""
+    }
+  ],
+  "solutionCode": "public class Main {\n    static void stack(int n) {\n        for (int row = 1; row <= n; row++) {\n            for (int i = 0; i < row; i++) {\n                System.out.print(\"#\");\n            }\n            System.out.println();\n        }\n    }\n}",
+  "hints": [
+    "The outer loop makes the rows. The inner loop prints the # of one row.",
+    "The inner loop runs `row` times. After it, `System.out.println();` ends the line."
+  ],
+  "explanation": "The inner limit is the outer variable, so each row is one longer."
+}

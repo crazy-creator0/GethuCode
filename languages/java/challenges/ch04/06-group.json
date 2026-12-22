@@ -1,0 +1,40 @@
+{
+  "id": "java-c4-group",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "groupingBy",
+    "summingDouble",
+    "TreeMap"
+  ],
+  "title": "Weight per City",
+  "whyMatters": "This one line is a sales report: group by something, then add up.",
+  "prompt": "Return a **sorted** map from city to its total weight.\n\nExample: Salem 2.5, Erode 1.0, Salem 4.0 gives `{Erode=1.0, Salem=6.5}`",
+  "functionSignature": "static Map<String, Double> perCity(List<Parcel> parcels)",
+  "starterCode": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\n\npublic class Main {\n    record Parcel(String city, double kg, boolean paid) { }\n\n    static Map<String, Double> perCity(List<Parcel> parcels) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "setup": "List<Parcel> all = List.of(new Parcel(\"Salem\", 2.5, true), new Parcel(\"Erode\", 1.0, false), new Parcel(\"Salem\", 4.0, false), new Parcel(\"Ooty\", 7.5, true));",
+      "call": "perCity(all)",
+      "description": "three cities",
+      "expected": "{\"Erode\"=1.0, \"Ooty\"=7.5, \"Salem\"=6.5}"
+    },
+    {
+      "call": "perCity(List.of())",
+      "description": "empty",
+      "expected": "{}"
+    },
+    {
+      "call": "perCity(List.of(new Parcel(\"Theni\", 1, true), new Parcel(\"Salem\", 1, true), new Parcel(\"Ooty\", 1, true), new Parcel(\"Karur\", 1, true), new Parcel(\"Erode\", 1, true))).toString()",
+      "description": "the keys are in order",
+      "expected": "\"{Erode=1.0, Karur=1.0, Ooty=1.0, Salem=1.0, Theni=1.0}\""
+    }
+  ],
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\n\npublic class Main {\n    record Parcel(String city, double kg, boolean paid) { }\n\n    static Map<String, Double> perCity(List<Parcel> parcels) {\n        return parcels.stream()\n            .collect(Collectors.groupingBy(Parcel::city, TreeMap::new, Collectors.summingDouble(Parcel::kg)));\n    }\n}",
+  "hints": [
+    "`Collectors.groupingBy` can take three things: the key, the map to use, and what to do with each group.",
+    "`groupingBy(Parcel::city, TreeMap::new, Collectors.summingDouble(Parcel::kg))`"
+  ],
+  "explanation": "The second part chooses a sorted map, and the third turns each group into one number."
+}

@@ -1,0 +1,45 @@
+{
+  "id": "java-c4-sort",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "sorted",
+    "Comparator",
+    "thenComparing"
+  ],
+  "title": "Loading Order",
+  "whyMatters": "Real lists are sorted by one thing first and another thing second.",
+  "prompt": "Sort the parcels from **heavy to light**. For equal weights, sort by city from A to Z. Return the cities.\n\nExample: Salem 2, Erode 5, Ooty 2 gives `[Erode, Ooty, Salem]`",
+  "functionSignature": "static List<String> order(List<Parcel> parcels)",
+  "starterCode": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\n\npublic class Main {\n    record Parcel(String city, double kg, boolean paid) { }\n\n    static List<String> order(List<Parcel> parcels) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "order(List.of(new Parcel(\"Salem\", 2, true), new Parcel(\"Erode\", 5, true), new Parcel(\"Ooty\", 2, true)))",
+      "description": "the example",
+      "expected": "[\"Erode\", \"Ooty\", \"Salem\"]"
+    },
+    {
+      "setup": "List<Parcel> all = List.of(new Parcel(\"Salem\", 2.5, true), new Parcel(\"Erode\", 1.0, false), new Parcel(\"Salem\", 4.0, false), new Parcel(\"Ooty\", 7.5, true));",
+      "call": "order(all)",
+      "description": "all different",
+      "expected": "[\"Ooty\", \"Salem\", \"Salem\", \"Erode\"]"
+    },
+    {
+      "call": "order(List.of())",
+      "description": "empty",
+      "expected": "[]"
+    },
+    {
+      "call": "order(List.of(new Parcel(\"b\", 1, true), new Parcel(\"c\", 1, true), new Parcel(\"a\", 1, true)))",
+      "description": "all equal weights",
+      "expected": "[\"a\", \"b\", \"c\"]"
+    }
+  ],
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\n\npublic class Main {\n    record Parcel(String city, double kg, boolean paid) { }\n\n    static List<String> order(List<Parcel> parcels) {\n        return parcels.stream()\n            .sorted(Comparator.comparingDouble(Parcel::kg).reversed().thenComparing(Parcel::city))\n            .map(Parcel::city)\n            .toList();\n    }\n}",
+  "hints": [
+    "`Comparator.comparingDouble(Parcel::kg).reversed()` is heavy first.",
+    "Add `.thenComparing(Parcel::city)` **after** `.reversed()`, or the cities are turned around too."
+  ],
+  "explanation": "reversed() flips everything before it, so its place in the chain matters."
+}

@@ -1,0 +1,59 @@
+{
+  "id": "java-c3-brackets",
+  "track": "java",
+  "type": "code",
+  "difficulty": "hard",
+  "concepts": [
+    "stack",
+    "ArrayDeque",
+    "Map"
+  ],
+  "title": "Matching Brackets",
+  "whyMatters": "Your code editor does this on every key press to find a missing bracket.",
+  "prompt": "Return `true` when every bracket `( [ {` is closed by the right partner in the right order. Other characters do not matter.\n\nCharacters from a map or a deque are objects: compare them with `.equals(...)`, not with `==`.\n\nExamples: `balanced(\"a(b[c])\")` is `true`, `balanced(\"(]\")` is `false`, `balanced(\"([)]\")` is `false`",
+  "functionSignature": "static boolean balanced(String text)",
+  "starterCode": "import java.util.*;\n\npublic class Main {\n    static boolean balanced(String text) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "balanced(\"a(b[c])\")",
+      "description": "nested",
+      "expected": "true"
+    },
+    {
+      "call": "balanced(\"(]\")",
+      "description": "wrong partner",
+      "expected": "false"
+    },
+    {
+      "call": "balanced(\"([)]\")",
+      "description": "wrong order",
+      "expected": "false"
+    },
+    {
+      "call": "balanced(\"((\")",
+      "description": "never closed",
+      "expected": "false"
+    },
+    {
+      "call": "balanced(\")\")",
+      "description": "closed before opened",
+      "expected": "false"
+    },
+    {
+      "call": "balanced(\"\")",
+      "description": "empty text",
+      "expected": "true"
+    },
+    {
+      "call": "balanced(\"{[()()]}\")",
+      "description": "deeper",
+      "expected": "true"
+    }
+  ],
+  "solutionCode": "import java.util.*;\n\npublic class Main {\n    static boolean balanced(String text) {\n        Map<Character, Character> partner = Map.of(')', '(', ']', '[', '}', '{');\n        Deque<Character> open = new ArrayDeque<>();\n        for (char c : text.toCharArray()) {\n            if (partner.containsValue(c)) {\n                open.push(c);\n            } else if (partner.containsKey(c)) {\n                if (open.isEmpty() || !open.pop().equals(partner.get(c))) return false;\n            }\n        }\n        return open.isEmpty();\n    }\n}",
+  "hints": [
+    "The bracket opened **last** must be closed **first**. Which container works like that?",
+    "Push every opening bracket. For a closing one, pop and compare. Check `isEmpty()` before you pop, and once more at the end."
+  ],
+  "explanation": "The stack always has the most recent open bracket on top, and that is the only one allowed to close."
+}

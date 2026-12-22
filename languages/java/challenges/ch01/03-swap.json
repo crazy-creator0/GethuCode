@@ -1,0 +1,38 @@
+{
+  "id": "java-c1-swap",
+  "track": "java",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "variables",
+    "temp variable"
+  ],
+  "title": "Swap the Shelves",
+  "whyMatters": "Sorting is nothing more than many swaps, so this three-line move is inside every sort.",
+  "prompt": "Two parcels are on the wrong shelves. The program reads two words. Put the first into `a`, the second into `b`, **swap the two variables**, then print `a` and `b` with a space between.\n\nWith the input `tea` and `rice`, print `rice tea`.",
+  "functionSignature": "public static void main(String[] args)",
+  "starterCode": "import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner in = new Scanner(System.in);\n        String a = in.next();\n        String b = in.next();\n        // Swap a and b here\n\n        System.out.println(a + \" \" + b);\n    }\n}",
+  "testCases": [
+    {
+      "stdin": "tea\nrice\n",
+      "description": "two words",
+      "stdout": "rice tea"
+    },
+    {
+      "stdin": "one\ntwo\n",
+      "description": "two other words",
+      "stdout": "two one"
+    },
+    {
+      "stdin": "same\nsame\n",
+      "description": "equal words",
+      "stdout": "same same"
+    }
+  ],
+  "solutionCode": "import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner in = new Scanner(System.in);\n        String a = in.next();\n        String b = in.next();\n        String temp = a;\n        a = b;\n        b = temp;\n        System.out.println(a + \" \" + b);\n    }\n}",
+  "hints": [
+    "If you write `a = b` first, the old value of a is lost. Keep it somewhere.",
+    "Make a third variable: `String temp = a;`"
+  ],
+  "explanation": "The third variable keeps the old value of a while b is copied into a."
+}

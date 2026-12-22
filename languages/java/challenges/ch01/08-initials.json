@@ -1,0 +1,39 @@
+{
+  "id": "java-c1-initials",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "charAt",
+    "indexOf",
+    "substring"
+  ],
+  "title": "Name Tag",
+  "whyMatters": "Chat apps show two letters when a person has no photo.",
+  "prompt": "The text is a first and a last name with one space between. Return the two first letters as capitals, with dots.\n\nExample: `initials(\"selvi kumar\")` returns `\"S.K.\"`",
+  "functionSignature": "static String initials(String name)",
+  "starterCode": "public class Main {\n    static String initials(String name) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "initials(\"selvi kumar\")",
+      "description": "the example",
+      "expected": "\"S.K.\""
+    },
+    {
+      "call": "initials(\"Anbu Raj\")",
+      "description": "capitals already",
+      "expected": "\"A.R.\""
+    },
+    {
+      "call": "initials(\"a b\")",
+      "description": "very short names",
+      "expected": "\"A.B.\""
+    }
+  ],
+  "solutionCode": "public class Main {\n    static String initials(String name) {\n        int space = name.indexOf(\" \");\n        String letters = name.substring(0, 1) + \".\" + name.substring(space + 1, space + 2) + \".\";\n        return letters.toUpperCase();\n    }\n}",
+  "hints": [
+    "`name.indexOf(\" \")` tells you where the space is. The last name starts one step after it.",
+    "`name.substring(0, 1)` is the first letter as text."
+  ],
+  "explanation": "substring gives text, so joining with + is safe. charAt gives a char, and char + char would add their numbers."
+}

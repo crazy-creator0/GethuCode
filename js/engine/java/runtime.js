@@ -101,6 +101,9 @@ public class GC {
   static int ix(boolean[] a, int i) { arr(a); return ix(a.length, i); }
   static <T> int ix(T[] a, int i) { arr(a); return ix(a.length, i); }
   static int li(Object o, int i) { if (o instanceof List<?> l && (i < 0 || i >= l.size())) throw new IndexOutOfBoundsException("Index " + i + " out of bounds for length " + l.size()); return i; }
+  static char li(Object o, char v) { return v; }
+  static byte li(Object o, byte v) { return v; }
+  static short li(Object o, short v) { return v; }
   static <T> T li(Object o, T v) { return v; }
   static int parseInt(String s, int radix) { return Integer.parseInt(s, radix); }
   static int parseInt(String s) {
@@ -110,6 +113,7 @@ public class GC {
     if (s == null) throw new NullPointerException();
     try { return Double.parseDouble(s); } catch (NumberFormatException e) { throw new NumberFormatException(s.trim().isEmpty() ? "empty String" : "For input string: \"" + s + "\""); }
   }
+  static <T> java.util.function.Predicate<T> first() { HashSet<Object> seen = new HashSet<>(); return seen::add; }
   static Object ck(Class<?> c, Object o) {
     if (o != null && !c.isInstance(o)) throw new ClassCastException("class " + o.getClass().getName() + " cannot be cast to class " + c.getName());
     return o;

@@ -1,0 +1,43 @@
+{
+  "id": "java-c1-bug",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "int division",
+    "debugging"
+  ],
+  "title": "Spot the Bug: The Free Discount",
+  "whyMatters": "This exact bug has shipped in real shops: the discount is always zero and nobody sees an error.",
+  "prompt": "This method should return the price after a discount in percent. `afterDiscount(200, 10)` must be `180.0`, but it gives `200.0`. **Find and fix the bug.**",
+  "functionSignature": "public static void main(String[] args)",
+  "starterCode": "public class Main {\n    static double afterDiscount(int price, int percent) {\n        double part = percent / 100;\n        return price - price * part;\n    }\n}",
+  "testCases": [
+    {
+      "call": "afterDiscount(200, 10)",
+      "description": "ten percent",
+      "expected": "180.0"
+    },
+    {
+      "call": "afterDiscount(200, 0)",
+      "description": "no discount",
+      "expected": "200.0"
+    },
+    {
+      "call": "afterDiscount(80, 50)",
+      "description": "half price",
+      "expected": "40.0"
+    },
+    {
+      "call": "afterDiscount(99, 100)",
+      "description": "free",
+      "expected": "0.0"
+    }
+  ],
+  "solutionCode": "public class Main {\n    static double afterDiscount(int price, int percent) {\n        double part = percent / 100.0;\n        return price - price * part;\n    }\n}",
+  "hints": [
+    "Watch the step view: what is `part` after its line?",
+    "What is `10 / 100` when both are int?"
+  ],
+  "explanation": "10 / 100 is 0 with ints. The double on the left does not help, because the division happens first."
+}

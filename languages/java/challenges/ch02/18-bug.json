@@ -1,0 +1,43 @@
+{
+  "id": "java-c2-bug",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "off by one",
+    "debugging"
+  ],
+  "title": "Spot the Bug: The Loop That Counts Wrong",
+  "whyMatters": "Off-by-one mistakes are the most common loop bug at every level.",
+  "prompt": "This method should count how often a letter appears in a text. `count(\"banana\", 'a')` must be `3`, but the program stops with an error. **Find and fix the bug.**",
+  "functionSignature": "public static void main(String[] args)",
+  "starterCode": "public class Main {\n    static int count(String text, char letter) {\n        int found = 0;\n        for (int i = 0; i <= text.length(); i++) {\n            if (text.charAt(i) == letter) {\n                found++;\n            }\n        }\n        return found;\n    }\n}",
+  "testCases": [
+    {
+      "call": "count(\"banana\", 'a')",
+      "description": "the example",
+      "expected": "3"
+    },
+    {
+      "call": "count(\"tea\", 'z')",
+      "description": "not there",
+      "expected": "0"
+    },
+    {
+      "call": "count(\"\", 'a')",
+      "description": "empty text",
+      "expected": "0"
+    },
+    {
+      "call": "count(\"aaa\", 'a')",
+      "description": "every letter",
+      "expected": "3"
+    }
+  ],
+  "solutionCode": "public class Main {\n    static int count(String text, char letter) {\n        int found = 0;\n        for (int i = 0; i < text.length(); i++) {\n            if (text.charAt(i) == letter) {\n                found++;\n            }\n        }\n        return found;\n    }\n}",
+  "hints": [
+    "Run it in the step view. What is `i` when it stops?",
+    "The last position of \"banana\" is 5, but its length is 6."
+  ],
+  "explanation": "With <= the loop asks for position 6, which does not exist. Loops over positions use < length()."
+}

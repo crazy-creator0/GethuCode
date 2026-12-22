@@ -1,0 +1,43 @@
+{
+  "id": "java-c3-record",
+  "track": "java",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "record",
+    "methods"
+  ],
+  "title": "Parcel Card",
+  "whyMatters": "Records replace 50 lines of old Java with one. Modern code uses them for every small bundle of data.",
+  "prompt": "Write a record `Parcel` with a `String city` and a `double kg`. Inside it, write a method `label()` that returns the city in capitals and the weight, like this:\n\n`new Parcel(\"Salem\", 2.5).label()` returns `\"SALEM (2.5 kg)\"`",
+  "functionSignature": "public static void main(String[] args)",
+  "starterCode": "public class Main {\n    // Write the record Parcel here\n}",
+  "testCases": [
+    {
+      "call": "new Parcel(\"Salem\", 2.5).label()",
+      "description": "the label",
+      "expected": "\"SALEM (2.5 kg)\""
+    },
+    {
+      "call": "new Parcel(\"Erode\", 1).city()",
+      "description": "the city",
+      "expected": "\"Erode\""
+    },
+    {
+      "call": "new Parcel(\"Erode\", 1).equals(new Parcel(\"Erode\", 1.0))",
+      "description": "equal content is equal",
+      "expected": "true"
+    },
+    {
+      "call": "new Parcel(\"Erode\", 1.0)",
+      "description": "prints itself",
+      "expected": "Parcel[city=Erode, kg=1.0]"
+    }
+  ],
+  "solutionCode": "public class Main {\n    record Parcel(String city, double kg) {\n        String label() {\n            return city.toUpperCase() + \" (\" + kg + \" kg)\";\n        }\n    }\n}",
+  "hints": [
+    "The first line is `record Parcel(String city, double kg) { }`.",
+    "Inside the braces write a normal method. It can use `city` and `kg` directly."
+  ],
+  "explanation": "The record gives you the constructor, city(), kg(), equals and toString for free."
+}

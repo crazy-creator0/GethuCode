@@ -1,0 +1,48 @@
+{
+  "id": "java-c2-max3",
+  "track": "java",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "if",
+    "comparison"
+  ],
+  "title": "Heaviest of Three",
+  "whyMatters": "Finding the largest value is the seed of every ranking and leaderboard.",
+  "prompt": "Return the heaviest of three weights **without** `Math.max`.\n\nExample: `heaviest(4, 9, 7)` returns `9`",
+  "functionSignature": "static int heaviest(int a, int b, int c)",
+  "starterCode": "public class Main {\n    static int heaviest(int a, int b, int c) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "heaviest(4, 9, 7)",
+      "description": "in the middle",
+      "expected": "9"
+    },
+    {
+      "call": "heaviest(9, 4, 7)",
+      "description": "first",
+      "expected": "9"
+    },
+    {
+      "call": "heaviest(4, 7, 9)",
+      "description": "last",
+      "expected": "9"
+    },
+    {
+      "call": "heaviest(5, 5, 5)",
+      "description": "all equal",
+      "expected": "5"
+    },
+    {
+      "call": "heaviest(-4, -9, -7)",
+      "description": "below zero",
+      "expected": "-4"
+    }
+  ],
+  "solutionCode": "public class Main {\n    static int heaviest(int a, int b, int c) {\n        int best = a;\n        if (b > best) best = b;\n        if (c > best) best = c;\n        return best;\n    }\n}",
+  "hints": [
+    "Take the first as the best so far.",
+    "Then ask each other one: are you bigger than the best so far?"
+  ],
+  "explanation": "The \"best so far\" idea works for three values and for three million."
+}

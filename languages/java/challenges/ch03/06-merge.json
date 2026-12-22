@@ -1,0 +1,48 @@
+{
+  "id": "java-c3-merge",
+  "track": "java",
+  "type": "code",
+  "difficulty": "hard",
+  "concepts": [
+    "two pointers",
+    "ArrayList"
+  ],
+  "title": "Two Queues Into One",
+  "whyMatters": "Merging two sorted lists is the heart of merge sort, and of joining big files.",
+  "prompt": "Both lists are sorted from small to large. Return one sorted list with all values. Do not call a sort method: walk through both lists at once.\n\nExample: `merge(List.of(1, 4, 9), List.of(2, 4))` returns `[1, 2, 4, 4, 9]`",
+  "functionSignature": "static List<Integer> merge(List<Integer> a, List<Integer> b)",
+  "starterCode": "import java.util.*;\n\npublic class Main {\n    static List<Integer> merge(List<Integer> a, List<Integer> b) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "merge(List.of(1, 4, 9), List.of(2, 4))",
+      "description": "the example",
+      "expected": "[1, 2, 4, 4, 9]"
+    },
+    {
+      "call": "merge(List.of(), List.of(1, 2))",
+      "description": "first empty",
+      "expected": "[1, 2]"
+    },
+    {
+      "call": "merge(List.of(5), List.of())",
+      "description": "second empty",
+      "expected": "[5]"
+    },
+    {
+      "call": "merge(List.of(1, 2), List.of(3, 4))",
+      "description": "no overlap",
+      "expected": "[1, 2, 3, 4]"
+    },
+    {
+      "call": "merge(List.of(500, 500), List.of(500))",
+      "description": "big equal numbers",
+      "expected": "[500, 500, 500]"
+    }
+  ],
+  "solutionCode": "import java.util.*;\n\npublic class Main {\n    static List<Integer> merge(List<Integer> a, List<Integer> b) {\n        List<Integer> out = new ArrayList<>();\n        int i = 0, j = 0;\n        while (i < a.size() || j < b.size()) {\n            if (j == b.size() || i < a.size() && a.get(i) <= b.get(j)) {\n                out.add(a.get(i));\n                i++;\n            } else {\n                out.add(b.get(j));\n                j++;\n            }\n        }\n        return out;\n    }\n}",
+  "hints": [
+    "Keep one position per list: `int i = 0, j = 0;`. Take the smaller front value and move only that position.",
+    "When one list is finished, take from the other. Check that before you call `get`."
+  ],
+  "explanation": "Every value is looked at once, so the work is a.size() + b.size() steps."
+}

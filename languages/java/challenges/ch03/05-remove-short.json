@@ -1,0 +1,44 @@
+{
+  "id": "java-c3-remove-short",
+  "track": "java",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "ArrayList",
+    "add",
+    "filter"
+  ],
+  "title": "Keep the Long Names",
+  "whyMatters": "Search results and filters build a new list from the items that match.",
+  "prompt": "Return a new list with only the names that have **more than** `min` letters, in the same order.\n\nExample: `longer(List.of(\"Anbu\", \"Selvi\", \"Raj\"), 3)` returns `[Anbu, Selvi]`",
+  "functionSignature": "static List<String> longer(List<String> names, int min)",
+  "starterCode": "import java.util.*;\n\npublic class Main {\n    static List<String> longer(List<String> names, int min) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "longer(List.of(\"Anbu\", \"Selvi\", \"Raj\"), 3)",
+      "description": "the example",
+      "expected": "[\"Anbu\", \"Selvi\"]"
+    },
+    {
+      "call": "longer(List.of(\"Raj\"), 3)",
+      "description": "exactly min is not enough",
+      "expected": "[]"
+    },
+    {
+      "call": "longer(List.of(), 1)",
+      "description": "an empty list",
+      "expected": "[]"
+    },
+    {
+      "call": "longer(List.of(\"a\", \"bb\"), 0)",
+      "description": "everything",
+      "expected": "[\"a\", \"bb\"]"
+    }
+  ],
+  "solutionCode": "import java.util.*;\n\npublic class Main {\n    static List<String> longer(List<String> names, int min) {\n        List<String> out = new ArrayList<>();\n        for (String name : names) {\n            if (name.length() > min) out.add(name);\n        }\n        return out;\n    }\n}",
+  "hints": [
+    "Start with `List<String> out = new ArrayList<>();`.",
+    "Text uses `length()`, a list uses `size()`."
+  ],
+  "explanation": "Building a new list is safer than removing from the list you are walking through."
+}

@@ -1,0 +1,43 @@
+{
+  "id": "java-c1-small-change",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "casting",
+    "Math.round"
+  ],
+  "title": "Paise, Not Rupees",
+  "whyMatters": "Shops store money as whole paise, because decimals like 0.1 are not exact in any computer.",
+  "prompt": "Turn an amount in rupees into whole paise. Round to the nearest paisa.\n\nExample: `toPaise(19.99)` returns `1999`",
+  "functionSignature": "static long toPaise(double rupees)",
+  "starterCode": "public class Main {\n    static long toPaise(double rupees) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "toPaise(19.99)",
+      "description": "the example",
+      "expected": "1999"
+    },
+    {
+      "call": "toPaise(0.29)",
+      "description": "a value that a cast gets wrong",
+      "expected": "29"
+    },
+    {
+      "call": "toPaise(5)",
+      "description": "whole rupees",
+      "expected": "500"
+    },
+    {
+      "call": "toPaise(1.15)",
+      "description": "another tricky decimal",
+      "expected": "115"
+    }
+  ],
+  "solutionCode": "public class Main {\n    static long toPaise(double rupees) {\n        return Math.round(rupees * 100);\n    }\n}",
+  "hints": [
+    "Try `(long) (0.29 * 100)`. It gives 28! A cast cuts, it does not round.",
+    "`Math.round` gives a long."
+  ],
+  "explanation": "0.29 * 100 is 28.999999999999996 in every language. A cast would cut that to 28, Math.round gives 29."
+}
