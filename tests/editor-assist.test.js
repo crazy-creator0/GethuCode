@@ -48,3 +48,18 @@ it('reports Python bracket mismatches without counting punctuation in strings or
   expect(pythonContext(']').warning).toContain('unexpected ]');
   expect(pythonContext('print("]") # [\n"""(\n]"""\nx = [1,2]').warning).toBe('');
 });
+
+it('leaves the third quote of a docstring alone', () => {
+  for (const q of ['"', "'"]) {
+    expect(press(`${q}${q}|`, q)).toBeNull();
+    expect(press(`${q}${q}${q}Say hi.|`, q)).toBeNull();
+    expect(press(`x = ${q}|${q}`, q)).toBe(`x = ${q}${q}|`);
+  }
+});
+
+it('names the missing quote, not the bracket behind it', () => {
+  expect(pythonContext('print("hi)').warning).toBe('Line 1 · missing "');
+  expect(pythonContext("x = 1\nprint('hi)\nprint(2)").warning).toBe("Line 2 · missing '");
+  expect(pythonContext('"""doc\n').warning).toBe('Line 1 · missing """');
+  expect(pythonContext('x = "a\\\nb"\ny = [').warning).toBe('Line 3 · missing ]');
+});
