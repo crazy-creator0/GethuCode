@@ -36,6 +36,7 @@ let READER_STATE = {
 let CHAPTER_CACHE = {};
 // Lab records per lesson, one list per chapter
 let LAB_CACHE = {};
+const TOC_KEY = 'gethucode.toc'; // 'open' or 'closed'
 
 const FETCH_RETRIES = 3;
 const FETCH_RETRY_DELAY_MS = 1000;
@@ -4412,6 +4413,7 @@ export function renderLesson(lessonId) {
   hud.innerHTML =
     '<div class="hud-left">' +
     '<button class="hud-back-btn" id="lessonBack">← Back</button>' +
+    '<button class="hud-back-btn hud-toc-btn" id="lessonTocBtn" aria-controls="lessonTocWrap">📖 Contents</button>' +
     '<span class="hud-lesson-name">' + escHtml(lesson ? lesson.name : '') + '</span>' +
     '</div>' +
     '<div class="hud-right">' +
@@ -4501,6 +4503,21 @@ export function renderLesson(lessonId) {
   // ── Body layout (ToC sidebar + chapter content area) ────
   let body = document.createElement('div');
   body.className = 'lesson-body';
+  // Desktop: the Contents list slides away and the lesson takes its space. The choice is remembered.
+  const hudToc = hud.querySelector('#lessonTocBtn');
+  function setToc(open) {
+    body.classList.toggle('toc-closed', !open);
+    hudToc.setAttribute('aria-expanded', String(open));
+    hudToc.title = open ? 'Hide the chapter list' : 'Show the chapter list';
+  }
+  let tocOpen = true;
+  try { tocOpen = localStorage.getItem(TOC_KEY) !== 'closed'; } catch (e) { /* storage off: start open */ }
+  setToc(tocOpen);
+  hudToc.onclick = function () {
+    tocOpen = !tocOpen;
+    setToc(tocOpen);
+    try { localStorage.setItem(TOC_KEY, tocOpen ? 'open' : 'closed'); } catch (e) { /* storage off */ }
+  };
 
   let tocWrap = document.createElement('div');
   tocWrap.className = 'lesson-toc-wrap';
