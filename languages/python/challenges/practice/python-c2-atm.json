@@ -1,0 +1,135 @@
+{
+  "id": "python-c2-atm",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "easy-medium",
+  "concepts": [
+    "nested if",
+    "branching",
+    "order of checks"
+  ],
+  "title": "ATM Machine",
+  "whyMatters": "A real ATM checks in a fixed order. A wrong order can tell a thief that the PIN was right.",
+  "prompt": "Write `atm(card_ok, pin_ok, balance, amount)` that returns what the screen shows. Check in this order:\n\n- the card is not ok → `\"Card blocked\"`\n- the card is ok, but the PIN is wrong → `\"Wrong PIN\"`\n- card and PIN are ok:\n  - `amount` is 0 or less, or not a multiple of 100 → `\"Enter a multiple of 100\"`\n  - `amount` is more than `balance` → `\"Not enough money\"`\n  - otherwise → `\"Take your cash\"`, and add `\" (balance is low)\"` if less than 500 is left\n\nExample: `atm(True, True, 1000, 600)` → `\"Take your cash (balance is low)\"`.",
+  "functionSignature": "def atm(card_ok: bool, pin_ok: bool, balance: int, amount: int) -> str:",
+  "starterCode": "def atm(card_ok: bool, pin_ok: bool, balance: int, amount: int) -> str:\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        true,
+        true,
+        1000,
+        600
+      ],
+      "expected": "Take your cash (balance is low)",
+      "description": "cash, but little is left"
+    },
+    {
+      "input": [
+        true,
+        true,
+        2000,
+        500
+      ],
+      "expected": "Take your cash",
+      "description": "plenty left"
+    },
+    {
+      "input": [
+        false,
+        false,
+        1000,
+        100
+      ],
+      "expected": "Card blocked",
+      "description": "the card is checked first"
+    },
+    {
+      "input": [
+        true,
+        false,
+        0,
+        50
+      ],
+      "expected": "Wrong PIN",
+      "description": "the PIN is checked before the amount"
+    },
+    {
+      "input": [
+        true,
+        true,
+        100,
+        250
+      ],
+      "expected": "Enter a multiple of 100",
+      "description": "a wrong amount is checked before the balance"
+    },
+    {
+      "input": [
+        true,
+        true,
+        400,
+        500
+      ],
+      "expected": "Not enough money",
+      "description": "too much"
+    },
+    {
+      "input": [
+        true,
+        true,
+        500,
+        0
+      ],
+      "expected": "Enter a multiple of 100",
+      "description": "zero"
+    },
+    {
+      "input": [
+        true,
+        true,
+        500,
+        -100
+      ],
+      "expected": "Enter a multiple of 100",
+      "description": "below zero"
+    },
+    {
+      "input": [
+        true,
+        true,
+        600,
+        100
+      ],
+      "expected": "Take your cash",
+      "description": "exactly 500 left"
+    },
+    {
+      "input": [
+        true,
+        true,
+        300,
+        300
+      ],
+      "expected": "Take your cash (balance is low)",
+      "description": "take everything"
+    },
+    {
+      "input": [
+        true,
+        true,
+        599,
+        100
+      ],
+      "expected": "Take your cash (balance is low)",
+      "description": "499 left is low"
+    }
+  ],
+  "solutionCode": "def atm(card_ok: bool, pin_ok: bool, balance: int, amount: int) -> str:\n    if card_ok:\n        if pin_ok:\n            if amount <= 0 or amount % 100 != 0:\n                return \"Enter a multiple of 100\"\n            elif amount > balance:\n                return \"Not enough money\"\n            elif balance - amount < 500:\n                return \"Take your cash (balance is low)\"\n            else:\n                return \"Take your cash\"\n        else:\n            return \"Wrong PIN\"\n    else:\n        return \"Card blocked\"",
+  "hints": [
+    "Start with the outer question: is the card ok? Everything else is inside that `if`.",
+    "Inside the PIN block, use `if` / `elif` / `elif` / `else`.",
+    "`amount % 100 != 0` means that it is not a multiple of 100."
+  ],
+  "explanation": "Each inner question makes sense only after the outer one was answered. That is the sign that you need nesting."
+}

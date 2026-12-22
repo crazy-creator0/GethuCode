@@ -1264,6 +1264,7 @@ Your job in the challenge: put this inside `def ascii_canvas(word):`, use at lea
 |---|---|---|
 | The discount rule board | `if` / `elif` / `else` | 2.1 |
 | Yes-or-no questions | `==`, `<`, `and`, `or`, `not` | 2.2 |
+| Rules inside rules | `if` inside `if` / `elif` / `else` | 2.2B |
 | Serving everyone in the queue | `for`, lap by lap | 2.3 |
 | Counting up, counting down | `range()` every way | 2.3B |
 | Totals, counts, the biggest bill | loop patterns | 2.3C |
@@ -1392,6 +1393,223 @@ else:
 **Mini-Lab:** Write `is_leap(year)`: True if the year divides by 400, or divides by 4 but not by 100. Test 2000, 1900 and 2024.
 
 **→ Challenge: Leap Year Judge**
+
+---
+
+### Lab 2.2B — Critical Logic: Decisions Inside Decisions
+
+> [!story]
+> A customer asks for tea. Is the shop open? If yes: is there milk? If yes: does the customer want sugar? Kavi asks the second question only after the first answer. Real decisions are questions **inside** questions.
+
+An `if` can hold another `if`. This is called **nesting**. Any branch can have one: `if`, `elif` or `else`.
+
+```python
+is_open = True
+milk = 3
+sugar = 0
+
+if is_open:
+    if milk == 0:
+        print("Black tea only")
+    elif sugar == 0:
+        print("Tea without sugar")
+    else:
+        print("Sweet milk tea")
+elif milk > 0:
+    print("Closed, but come at 6 PM")
+else:
+    print("Closed today")
+```
+
+Press Run and follow the arrow. Python answers the outer question first. Then it looks only at the lines inside that branch.
+
+```text
+shop open?
+├── yes → milk is 0?
+│         ├── yes → Black tea only
+│         └── no  → sugar is 0?
+│                   ├── yes → Tea without sugar
+│                   └── no  → Sweet milk tea
+└── no  → milk left?
+          ├── yes → Closed, but come at 6 PM
+          └── no  → Closed today
+```
+
+**Read it with your finger.** For each input there is exactly one path. Trace these before you run them:
+
+```python
+def price(age, member):
+    if age < 12:
+        if member:
+            return 0
+        return 20
+    elif age >= 60:
+        if member:
+            return 10
+        else:
+            return 30
+    else:
+        return 50
+
+print(price(8, True))
+print(price(8, False))
+print(price(65, True))
+print(price(30, True))
+```
+
+**Trap 1: no way back.** When Python enters a branch, it never returns to the `elif` below it, even if nothing inside matched.
+
+```python
+def discount(member, total):
+    if member:
+        if total > 500:
+            return 20
+    elif total > 100:
+        return 10
+    return 0
+
+print(discount(True, 600))
+print(discount(False, 300))
+print(discount(True, 300))
+```
+
+The last customer is a member with a bill of 300 and gets 0, less than a non-member. The inner `if` had no `else`, so that case fell into a gap. **For every inner `if`, ask: what if the answer is No?**
+
+**Trap 2: `if` + `if` is not `if` + `elif`.** Separate `if`s are all checked. In an `if`/`elif` chain only one wins.
+
+```python
+marks = 95
+
+if marks >= 90:
+    print("A")
+if marks >= 60:
+    print("B")
+
+print("---")
+
+if marks >= 90:
+    print("A")
+elif marks >= 60:
+    print("B")
+```
+
+**Trap 3: the spaces decide.** An `else` belongs to the `if` with the same indentation. The words are the same here, the answers are not:
+
+```python
+def first(rain, umbrella):
+    if rain:
+        if umbrella:
+            return "walk"
+        else:
+            return "wait"
+    return "go"
+
+def second(rain, umbrella):
+    if rain:
+        if umbrella:
+            return "walk"
+    else:
+        return "wait"
+    return "go"
+
+print(first(True, False), first(False, False))
+print(second(True, False), second(False, False))
+```
+
+**Nest or use `and`?** If the outer question has nothing else to do, join them:
+
+```python
+age, ticket = 20, True
+
+if age >= 18:
+    if ticket:
+        print("Come in")
+
+if age >= 18 and ticket:
+    print("Come in")
+```
+
+Keep the nesting when each No needs its **own** answer, such as "too young" and "no ticket".
+
+**Too deep? Turn it around.** Four levels are hard to read. Handle the bad cases first and leave early. These are called **guard clauses**:
+
+```python
+def deep(is_open, stock, money):
+    if is_open:
+        if stock > 0:
+            if money >= 12:
+                return "Tea served"
+            else:
+                return "Not enough money"
+        else:
+            return "Sold out"
+    else:
+        return "Closed"
+
+def flat(is_open, stock, money):
+    if not is_open:
+        return "Closed"
+    if stock <= 0:
+        return "Sold out"
+    if money < 12:
+        return "Not enough money"
+    return "Tea served"
+
+print(deep(True, 0, 50), "|", flat(True, 0, 50))
+print(deep(True, 5, 50), "|", flat(True, 5, 50))
+```
+
+**Turning a question around.** `not` changes `and` to `or`, and `or` to `and`:
+
+| This | Is the same as |
+|---|---|
+| `not (a and b)` | `not a or not b` |
+| `not (a or b)` | `not a and not b` |
+| `not (age >= 18)` | `age < 18` |
+| `not (x == 0)` | `x != 0` |
+
+**How to solve any big rule**
+
+| Step | Do this |
+|---|---|
+| 1 | Write the rules as a tree on paper |
+| 2 | Put the question that decides most at the top |
+| 3 | Give every `if` an answer for No |
+| 4 | Test each path once, and every number where a rule changes |
+
+A rule "18 or older" changes at 18, so test 17 and 18. Most logic bugs live exactly there.
+
+| Real code | Outer question | Inner question |
+|---|---|---|
+| ATM | is the PIN right? | is there enough money? |
+| Login | does the user exist? | is the password right? |
+| Shopping cart | is the item in stock? | is the coupon valid? |
+| Game | did the ball hit the wall? | which wall? |
+
+> [!mistake]
+> - `if a > 5 and < 10:` is a `SyntaxError`. Write `if 5 < a < 10:`.
+> - Checking the easy case first: `if n % 3 == 0` before `if n % 15 == 0` means that the second one never runs.
+> - The same check written again inside its own branch. If you are inside `if age < 12:`, you already know that.
+
+> [!ivlothaan]
+> Outer question first, inner question second. Every `if` needs an answer for No. If it gets too deep, send the bad cases home early.
+
+> [!try]
+> Rewrite `price(age, member)` from above with guard clauses, without any `if` inside another `if`. Do all four answers stay the same?
+
+Now think hard. Draw the tree before you type.
+
+**→ Challenge: ATM Machine**
+
+**→ Challenge: Cinema Ticket**
+
+**→ Challenge: Fix the Delivery Fee**
+
+**→ Challenge: The Middle One**
+
+**→ Challenge: Triangle Judge**
+
+**→ Challenge: Tomorrow**
 
 ---
 

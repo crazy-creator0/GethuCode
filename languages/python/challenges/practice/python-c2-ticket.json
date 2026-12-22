@@ -1,0 +1,124 @@
+{
+  "id": "python-c2-ticket",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "nested if",
+    "elif",
+    "boundaries"
+  ],
+  "title": "Cinema Ticket",
+  "whyMatters": "Ticket, bus and hotel prices are rules inside rules. One wrong boundary means angry customers.",
+  "prompt": "Write `ticket(age, weekend, student)` that returns the price in rupees.\n\n- younger than 5: free, so 0\n- 5 to 17: 100 on a weekend, otherwise 80\n- 18 to 59:\n  - on a weekend: 200, for students too\n  - on other days: 120 for a student, otherwise 150\n- 60 or older: 100. On a weekend, people of 80 or older go in free\n\nExample: `ticket(20, False, True)` → 120.",
+  "functionSignature": "def ticket(age: int, weekend: bool, student: bool) -> int:",
+  "starterCode": "def ticket(age: int, weekend: bool, student: bool) -> int:\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        20,
+        false,
+        true
+      ],
+      "expected": 120,
+      "description": "student on a weekday"
+    },
+    {
+      "input": [
+        20,
+        true,
+        true
+      ],
+      "expected": 200,
+      "description": "no student price on a weekend"
+    },
+    {
+      "input": [
+        4,
+        true,
+        false
+      ],
+      "expected": 0,
+      "description": "small child"
+    },
+    {
+      "input": [
+        5,
+        false,
+        true
+      ],
+      "expected": 80,
+      "description": "exactly 5"
+    },
+    {
+      "input": [
+        17,
+        true,
+        false
+      ],
+      "expected": 100,
+      "description": "exactly 17"
+    },
+    {
+      "input": [
+        18,
+        false,
+        false
+      ],
+      "expected": 150,
+      "description": "exactly 18"
+    },
+    {
+      "input": [
+        59,
+        true,
+        false
+      ],
+      "expected": 200,
+      "description": "exactly 59"
+    },
+    {
+      "input": [
+        60,
+        true,
+        false
+      ],
+      "expected": 100,
+      "description": "exactly 60"
+    },
+    {
+      "input": [
+        80,
+        true,
+        false
+      ],
+      "expected": 0,
+      "description": "80 on a weekend"
+    },
+    {
+      "input": [
+        80,
+        false,
+        false
+      ],
+      "expected": 100,
+      "description": "80 on a weekday"
+    },
+    {
+      "input": [
+        79,
+        true,
+        true
+      ],
+      "expected": 100,
+      "description": "one year too young"
+    }
+  ],
+  "solutionCode": "def ticket(age: int, weekend: bool, student: bool) -> int:\n    if age < 5:\n        return 0\n    elif age < 18:\n        if weekend:\n            return 100\n        else:\n            return 80\n    elif age < 60:\n        if weekend:\n            return 200\n        elif student:\n            return 120\n        else:\n            return 150\n    else:\n        if weekend and age >= 80:\n            return 0\n        else:\n            return 100",
+  "hints": [
+    "Make the four age groups first with `if` / `elif` / `elif` / `else`. Then fill in each group.",
+    "After `if age < 5`, the next check can be `elif age < 18`. You already know that age is at least 5.",
+    "The student question belongs only inside the 18 to 59 group."
+  ],
+  "explanation": "The outer `if` picks the age group, the inner `if` picks the price inside that group. Test every number where a rule changes: 5, 18, 60 and 80."
+}

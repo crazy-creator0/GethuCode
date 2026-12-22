@@ -1,0 +1,214 @@
+{
+  "id": "python-c2-nextday",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "hard",
+  "concepts": [
+    "nested if",
+    "leap year",
+    "boundaries"
+  ],
+  "title": "Tomorrow",
+  "whyMatters": "Calendar bugs have stopped payment machines, phones and planes. Now you know how hard one day can be.",
+  "prompt": "Write `tomorrow(day, month, year)` that returns the next date as text like `\"1/3/2024\"`. The date you get is always a real one. Do not import `datetime`.\n\n- April, June, September and November have 30 days\n- February has 28 days, or 29 in a leap year\n- a year is a leap year if it divides by 400, or if it divides by 4 but not by 100\n- all other months have 31 days\n\nExample: `tomorrow(28, 2, 2024)` → `\"29/2/2024\"`.",
+  "functionSignature": "def tomorrow(day: int, month: int, year: int) -> str:",
+  "starterCode": "def tomorrow(day: int, month: int, year: int) -> str:\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        28,
+        2,
+        2024
+      ],
+      "expected": "29/2/2024",
+      "description": "leap year"
+    },
+    {
+      "input": [
+        28,
+        2,
+        2023
+      ],
+      "expected": "1/3/2023",
+      "description": "normal year"
+    },
+    {
+      "input": [
+        29,
+        2,
+        2024
+      ],
+      "expected": "1/3/2024",
+      "description": "end of a leap February"
+    },
+    {
+      "input": [
+        28,
+        2,
+        1900
+      ],
+      "expected": "1/3/1900",
+      "description": "1900 is not a leap year"
+    },
+    {
+      "input": [
+        28,
+        2,
+        2000
+      ],
+      "expected": "29/2/2000",
+      "description": "2000 is a leap year"
+    },
+    {
+      "input": [
+        27,
+        2,
+        2023
+      ],
+      "expected": "28/2/2023",
+      "description": "one day before the end of February"
+    },
+    {
+      "input": [
+        29,
+        4,
+        2025
+      ],
+      "expected": "30/4/2025",
+      "description": "one day before the end of April"
+    },
+    {
+      "input": [
+        31,
+        12,
+        2025
+      ],
+      "expected": "1/1/2026",
+      "description": "New Year"
+    },
+    {
+      "input": [
+        30,
+        4,
+        2025
+      ],
+      "expected": "1/5/2025",
+      "description": "end of April"
+    },
+    {
+      "input": [
+        30,
+        5,
+        2025
+      ],
+      "expected": "31/5/2025",
+      "description": "May has 31 days"
+    },
+    {
+      "input": [
+        30,
+        6,
+        2025
+      ],
+      "expected": "1/7/2025",
+      "description": "end of June"
+    },
+    {
+      "input": [
+        30,
+        9,
+        2025
+      ],
+      "expected": "1/10/2025",
+      "description": "end of September"
+    },
+    {
+      "input": [
+        30,
+        11,
+        2025
+      ],
+      "expected": "1/12/2025",
+      "description": "end of November"
+    },
+    {
+      "input": [
+        31,
+        7,
+        2025
+      ],
+      "expected": "1/8/2025",
+      "description": "end of July"
+    },
+    {
+      "input": [
+        30,
+        8,
+        2025
+      ],
+      "expected": "31/8/2025",
+      "description": "August has 31 days"
+    },
+    {
+      "input": [
+        30,
+        12,
+        2025
+      ],
+      "expected": "31/12/2025",
+      "description": "one day before the last"
+    },
+    {
+      "input": [
+        9,
+        1,
+        2025
+      ],
+      "expected": "10/1/2025",
+      "description": "an ordinary day"
+    },
+    {
+      "input": [
+        30,
+        1,
+        2025
+      ],
+      "expected": "31/1/2025",
+      "description": "January has 31 days"
+    },
+    {
+      "input": [
+        30,
+        3,
+        2025
+      ],
+      "expected": "31/3/2025",
+      "description": "March has 31 days"
+    },
+    {
+      "input": [
+        30,
+        7,
+        2025
+      ],
+      "expected": "31/7/2025",
+      "description": "July has 31 days"
+    },
+    {
+      "input": [
+        30,
+        10,
+        2025
+      ],
+      "expected": "31/10/2025",
+      "description": "October has 31 days"
+    }
+  ],
+  "solutionCode": "def tomorrow(day: int, month: int, year: int) -> str:\n    if month == 2:\n        if year % 400 == 0 or (year % 4 == 0 and year % 100 != 0):\n            last = 29\n        else:\n            last = 28\n    elif month in (4, 6, 9, 11):\n        last = 30\n    else:\n        last = 31\n    if day < last:\n        day += 1\n    else:\n        day = 1\n        if month == 12:\n            month = 1\n            year += 1\n        else:\n            month += 1\n    return f\"{day}/{month}/{year}\"",
+  "hints": [
+    "Two separate questions: how many days does this month have? Then: what is the next date?",
+    "The leap year question is needed only inside `if month == 2:`.",
+    "Three cases: a normal day, the last day of a month, the last day of the year."
+  ],
+  "explanation": "Splitting the job in two keeps each `if` small. One giant nested block would need the same date step written in every branch."
+}
