@@ -1,3 +1,4 @@
+import { assistEditor } from './editorAssist.js';
 import { LANGUAGES, TRACKS, TIER_LABELS, PYTHON_SUB_TRACKS } from '../data/constants.js';
 import { escHtml } from '../utils/dom.js';
 import { trapFocus, releaseFocus } from '../utils/focus.js';
@@ -554,6 +555,8 @@ function renderPlayground() {
     const webTabs = document.getElementById('pgWebTabs');
     const pyTabs = document.getElementById('pgPyTabs');
     const runPyBtn = document.getElementById('pgRunPyBtn');
+    assistEditor(pyTa, 'python', pyTabs);
+    for (const editor of [htmlTa, cssTa, jsTa]) assistEditor(editor, 'web');
     
     let playgroundBlobUrl = null;
     let mode = 'web'; // 'web' or 'py'
