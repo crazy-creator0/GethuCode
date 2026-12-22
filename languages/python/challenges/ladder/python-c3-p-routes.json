@@ -1,0 +1,98 @@
+{
+  "id": "python-c3-p-routes",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "dictionaries",
+    "sets"
+  ],
+  "title": "Route Index",
+  "whyMatters": "Travellers need the bus lines serving each stop.",
+  "prompt": "Travellers need the bus lines serving each stop.\n\nGiven a list of stop lists, return a dictionary from stop to ascending one-based line numbers, once per line.\n\nExample: routes([['a', 'b'], ['b']]) → {'b': [1, 2], 'a': [1]}",
+  "functionSignature": "def routes(lines):",
+  "starterCode": "def routes(lines):\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          [
+            "a",
+            "b"
+          ],
+          [
+            "b"
+          ]
+        ]
+      ],
+      "expected": {
+        "b": [
+          1,
+          2
+        ],
+        "a": [
+          1
+        ]
+      },
+      "description": "Example"
+    },
+    {
+      "input": [
+        []
+      ],
+      "expected": {},
+      "description": "Empty or zero"
+    },
+    {
+      "input": [
+        [
+          [
+            "x"
+          ]
+        ]
+      ],
+      "expected": {
+        "x": [
+          1
+        ]
+      },
+      "description": "Single item"
+    },
+    {
+      "input": [
+        [
+          []
+        ]
+      ],
+      "expected": {},
+      "description": "Boundary"
+    },
+    {
+      "input": [
+        [
+          [
+            "a",
+            "a"
+          ],
+          [],
+          [
+            "a"
+          ]
+        ]
+      ],
+      "expected": {
+        "a": [
+          1,
+          3
+        ]
+      },
+      "description": "Trap"
+    }
+  ],
+  "solutionCode": "def routes(lines):\n    index = {}\n    for number, stops in enumerate(lines, 1):\n        for stop in set(stops):\n            index.setdefault(stop, []).append(number)\n    return index",
+  "hints": [
+    "Deduplicate within each line.",
+    "Visit lines in numerical order."
+  ],
+  "explanation": "Visit lines in numerical order. Each local set contributes a number only once."
+}

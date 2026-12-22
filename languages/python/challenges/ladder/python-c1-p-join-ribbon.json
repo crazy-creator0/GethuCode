@@ -1,0 +1,63 @@
+{
+  "id": "python-c1-p-join-ribbon",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "strings",
+    "suffixes"
+  ],
+  "title": "Ribbon Join",
+  "whyMatters": "The craft stall joins two printed ribbons with one dash.",
+  "prompt": "The craft stall joins two printed ribbons with one dash.\n\nThe starter joins plain ribbons. Extend it. Remove all trailing dashes from left and leading dashes from right before joining. Always include the joining dash.\n\nExample: join_ribbon('a-', '-b') → 'a-b'",
+  "functionSignature": "def join_ribbon(left, right):",
+  "starterCode": "def join_ribbon(left, right):\n    return left + '-' + right",
+  "testCases": [
+    {
+      "input": [
+        "a-",
+        "-b"
+      ],
+      "expected": "a-b",
+      "description": "Example"
+    },
+    {
+      "input": [
+        "",
+        ""
+      ],
+      "expected": "-",
+      "description": "Empty or zero"
+    },
+    {
+      "input": [
+        "a",
+        ""
+      ],
+      "expected": "a-",
+      "description": "Single item"
+    },
+    {
+      "input": [
+        "--",
+        "--"
+      ],
+      "expected": "-",
+      "description": "Boundary"
+    },
+    {
+      "input": [
+        "-a---",
+        "--b-"
+      ],
+      "expected": "-a-b-",
+      "description": "Trap"
+    }
+  ],
+  "solutionCode": "def join_ribbon(left, right):\n    return left.rstrip('-') + '-' + right.lstrip('-')",
+  "hints": [
+    "Clean only the touching ends.",
+    "Use opposite strip directions."
+  ],
+  "explanation": "Use opposite strip directions. This preserves decoration at the outer ends."
+}

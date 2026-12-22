@@ -1,0 +1,74 @@
+{
+  "id": "python-c4-p-loud",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "next",
+    "generator expression"
+  ],
+  "title": "First Loud Sample",
+  "whyMatters": "A sound desk stops scanning at the first loud sample.",
+  "prompt": "A sound desk stops scanning at the first loud sample.\n\nReturn the first signed sample whose magnitude exceeds limit, or None.\n\nExample: loud([1, 4, 7], 3) → 4",
+  "functionSignature": "def loud(samples, limit):",
+  "starterCode": "def loud(samples, limit):\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          1,
+          4,
+          7
+        ],
+        3
+      ],
+      "expected": 4,
+      "description": "Example"
+    },
+    {
+      "input": [
+        [],
+        1
+      ],
+      "expected": null,
+      "description": "Empty or zero"
+    },
+    {
+      "input": [
+        [
+          3
+        ],
+        1
+      ],
+      "expected": 3,
+      "description": "Single item"
+    },
+    {
+      "input": [
+        [
+          3
+        ],
+        3
+      ],
+      "expected": null,
+      "description": "Boundary"
+    },
+    {
+      "input": [
+        [
+          -6,
+          7
+        ],
+        5
+      ],
+      "expected": -6,
+      "description": "Trap"
+    }
+  ],
+  "solutionCode": "def loud(samples, limit):\n    return next((x for x in samples if abs(x) > limit), None)",
+  "hints": [
+    "Filter by magnitude but keep the sign.",
+    "Pass a generator and default to next."
+  ],
+  "explanation": "Pass a generator and default to next. It stops after the first match."
+}

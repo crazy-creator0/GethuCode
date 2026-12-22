@@ -1,0 +1,58 @@
+{
+  "id": "python-c4b-p-echo",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "recursion",
+    "strings"
+  ],
+  "title": "Echo Tunnel",
+  "whyMatters": "A tunnel echoes letters back in reverse after the original sound.",
+  "prompt": "A tunnel echoes letters back in reverse after the original sound.\n\nRecursively return the word followed by its reverse, including both middle copies.\n\nExample: echo('tea') → 'teaaet'",
+  "functionSignature": "def echo(word):",
+  "starterCode": "def echo(word):\n    pass",
+  "testCases": [
+    {
+      "input": [
+        "tea"
+      ],
+      "expected": "teaaet",
+      "description": "Example"
+    },
+    {
+      "input": [
+        ""
+      ],
+      "expected": "",
+      "description": "Empty or zero"
+    },
+    {
+      "input": [
+        "a"
+      ],
+      "expected": "aa",
+      "description": "Single item"
+    },
+    {
+      "input": [
+        "aa"
+      ],
+      "expected": "aaaa",
+      "description": "Boundary"
+    },
+    {
+      "input": [
+        "ab!"
+      ],
+      "expected": "ab!!ba",
+      "description": "Trap"
+    }
+  ],
+  "solutionCode": "def echo(word):\n    return word[0] + echo(word[1:]) + word[0] if word else \"\"",
+  "hints": [
+    "Surround the smaller echo.",
+    "Put the first character at both ends."
+  ],
+  "explanation": "Put the first character at both ends. The empty word contributes no sound."
+}

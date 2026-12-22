@@ -4,6 +4,7 @@
 // Usage: node scripts/run_in_pyodide.mjs scripts/build_ladder.py
 import { loadPyodide } from 'pyodide';
 import path from 'node:path';
+import process from 'node:process';
 
 const root = process.cwd();
 const py = await loadPyodide();

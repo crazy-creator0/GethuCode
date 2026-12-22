@@ -1,0 +1,95 @@
+{
+  "id": "python-c3-p-owners",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "dictionaries",
+    "setdefault"
+  ],
+  "title": "Locker Owners",
+  "whyMatters": "A locker belongs to its first claimant.",
+  "prompt": "A locker belongs to its first claimant.\n\nGiven [locker, name] rows with text keys, return a locker to first name dictionary.\n\nExample: owners([['L', 'Ana'], ['M', 'Ben']]) → {'L': 'Ana', 'M': 'Ben'}",
+  "functionSignature": "def owners(rows):",
+  "starterCode": "def owners(rows):\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          [
+            "L",
+            "Ana"
+          ],
+          [
+            "M",
+            "Ben"
+          ]
+        ]
+      ],
+      "expected": {
+        "L": "Ana",
+        "M": "Ben"
+      },
+      "description": "Example"
+    },
+    {
+      "input": [
+        []
+      ],
+      "expected": {},
+      "description": "Empty or zero"
+    },
+    {
+      "input": [
+        [
+          [
+            "A",
+            "Jo"
+          ]
+        ]
+      ],
+      "expected": {
+        "A": "Jo"
+      },
+      "description": "Single item"
+    },
+    {
+      "input": [
+        [
+          [
+            "A",
+            ""
+          ]
+        ]
+      ],
+      "expected": {
+        "A": ""
+      },
+      "description": "Boundary"
+    },
+    {
+      "input": [
+        [
+          [
+            "A",
+            ""
+          ],
+          [
+            "A",
+            "Z"
+          ]
+        ]
+      ],
+      "expected": {
+        "A": ""
+      },
+      "description": "Trap"
+    }
+  ],
+  "solutionCode": "def owners(rows):\n    result = {}\n    for key, name in rows:\n        result.setdefault(key, name)\n    return result",
+  "hints": [
+    "Avoid overwriting existing keys.",
+    "Use setdefault for first claims."
+  ],
+  "explanation": "Use setdefault for first claims. Even an empty name counts as a claim."
+}

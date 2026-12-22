@@ -1,0 +1,78 @@
+{
+  "id": "python-c3-p-fares",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "hard",
+  "concepts": [
+    "greedy",
+    "dictionaries"
+  ],
+  "title": "Exact Fare Queue",
+  "whyMatters": "A conductor sells five-rupee tickets with no starting change.",
+  "prompt": "A conductor sells five-rupee tickets with no starting change.\n\nCustomers pay with 5, 10 or 20 in order. Return whether everyone can get exact change using earlier notes.\n\nExample: fares([5, 5, 10, 20]) → True",
+  "functionSignature": "def fares(notes):",
+  "starterCode": "def fares(notes):\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          5,
+          5,
+          10,
+          20
+        ]
+      ],
+      "expected": true,
+      "description": "Example"
+    },
+    {
+      "input": [
+        []
+      ],
+      "expected": true,
+      "description": "Empty or zero"
+    },
+    {
+      "input": [
+        [
+          10
+        ]
+      ],
+      "expected": false,
+      "description": "Single item"
+    },
+    {
+      "input": [
+        [
+          5,
+          5,
+          5,
+          20
+        ]
+      ],
+      "expected": true,
+      "description": "Boundary"
+    },
+    {
+      "input": [
+        [
+          5,
+          5,
+          5,
+          5,
+          10,
+          20,
+          10
+        ]
+      ],
+      "expected": true,
+      "description": "Trap"
+    }
+  ],
+  "solutionCode": "def fares(notes):\n    five = ten = 0\n    for note in notes:\n        if note == 5:\n            five += 1\n        elif note == 10:\n            five -= 1\n            ten += 1\n        elif ten:\n            ten -= 1\n            five -= 1\n        else:\n            five -= 3\n        if five < 0:\n            return False\n    return True",
+  "hints": [
+    "Save small notes when possible.",
+    "Spend a ten before three fives for a twenty."
+  ],
+  "explanation": "Spend a ten before three fives for a twenty. Fives can also serve customers paying ten, so keeping them never hurts."
+}

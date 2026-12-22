@@ -1,0 +1,58 @@
+{
+  "id": "python-c1-p-spares",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "modulo",
+    "arithmetic"
+  ],
+  "title": "Spare Seats",
+  "whyMatters": "Eight riders fit in a school van.",
+  "prompt": "Eight riders fit in a school van.\n\nRepair the starter. Return unused seats if the school hires the minimum number of vans. Zero riders need no vans.\n\nExample: spares(13) → 3",
+  "functionSignature": "def spares(riders):",
+  "starterCode": "def spares(riders):\n    return riders % 8",
+  "testCases": [
+    {
+      "input": [
+        13
+      ],
+      "expected": 3,
+      "description": "Example"
+    },
+    {
+      "input": [
+        0
+      ],
+      "expected": 0,
+      "description": "Empty or zero"
+    },
+    {
+      "input": [
+        1
+      ],
+      "expected": 7,
+      "description": "Single item"
+    },
+    {
+      "input": [
+        8
+      ],
+      "expected": 0,
+      "description": "Boundary"
+    },
+    {
+      "input": [
+        17
+      ],
+      "expected": 7,
+      "description": "Trap"
+    }
+  ],
+  "solutionCode": "def spares(riders):\n    return (-riders) % 8",
+  "hints": [
+    "Full vans have no spare seats.",
+    "Take the remainder of the negated count."
+  ],
+  "explanation": "Take the remainder of the negated count. This measures the distance to the next multiple, including zero."
+}

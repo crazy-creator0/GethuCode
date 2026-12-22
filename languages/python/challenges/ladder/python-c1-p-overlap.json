@@ -1,0 +1,73 @@
+{
+  "id": "python-c1-p-overlap",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "hard",
+  "concepts": [
+    "intervals",
+    "min and max"
+  ],
+  "title": "Overlap Meter",
+  "whyMatters": "Two classrooms share a projector during overlapping bookings.",
+  "prompt": "Two classrooms share a projector during overlapping bookings.\n\nBookings run from a to b and c to d in minutes, with end at or after start. Return shared minutes, never negative.\n\nExample: overlap(2, 8, 5, 10) → 3",
+  "functionSignature": "def overlap(a, b, c, d):",
+  "starterCode": "def overlap(a, b, c, d):\n    pass",
+  "testCases": [
+    {
+      "input": [
+        2,
+        8,
+        5,
+        10
+      ],
+      "expected": 3,
+      "description": "Example"
+    },
+    {
+      "input": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "expected": 0,
+      "description": "Empty or zero"
+    },
+    {
+      "input": [
+        1,
+        2,
+        1,
+        2
+      ],
+      "expected": 1,
+      "description": "Single item"
+    },
+    {
+      "input": [
+        1,
+        4,
+        4,
+        8
+      ],
+      "expected": 0,
+      "description": "Boundary"
+    },
+    {
+      "input": [
+        7,
+        8,
+        1,
+        4
+      ],
+      "expected": 0,
+      "description": "Trap"
+    }
+  ],
+  "solutionCode": "def overlap(a, b, c, d):\n    return max(0, min(b, d) - max(a, c))",
+  "hints": [
+    "Find the later start.",
+    "Subtract the later start from the earlier end."
+  ],
+  "explanation": "Subtract the later start from the earlier end. Clamping at zero handles separated intervals."
+}

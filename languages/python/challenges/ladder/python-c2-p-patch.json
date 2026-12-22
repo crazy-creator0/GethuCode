@@ -1,0 +1,58 @@
+{
+  "id": "python-c2-p-patch",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "hard",
+  "concepts": [
+    "greedy",
+    "while"
+  ],
+  "title": "Awning Repairs",
+  "whyMatters": "Each awning patch covers three consecutive positions starting at a leak.",
+  "prompt": "Each awning patch covers three consecutive positions starting at a leak.\n\nReturn the fewest patches to cover all X marks in a string of dots and Xs. Patches may hang past the right edge.\n\nExample: patch('.XX.X') → 2",
+  "functionSignature": "def patch(roof):",
+  "starterCode": "def patch(roof):\n    pass",
+  "testCases": [
+    {
+      "input": [
+        ".XX.X"
+      ],
+      "expected": 2,
+      "description": "Example"
+    },
+    {
+      "input": [
+        ""
+      ],
+      "expected": 0,
+      "description": "Empty or zero"
+    },
+    {
+      "input": [
+        "X"
+      ],
+      "expected": 1,
+      "description": "Single item"
+    },
+    {
+      "input": [
+        "X.X"
+      ],
+      "expected": 1,
+      "description": "Boundary"
+    },
+    {
+      "input": [
+        "X..XX.X"
+      ],
+      "expected": 3,
+      "description": "Trap"
+    }
+  ],
+  "solutionCode": "def patch(roof):\n    i = count = 0\n    while i < len(roof):\n        if roof[i] == 'X':\n            count += 1\n            i += 3\n        else:\n            i += 1\n    return count",
+  "hints": [
+    "Start at the leftmost uncovered leak.",
+    "Skip three positions after each patch."
+  ],
+  "explanation": "Skip three positions after each patch. Starting any earlier cannot cover more future leaks."
+}

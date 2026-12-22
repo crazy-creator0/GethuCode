@@ -1,0 +1,82 @@
+{
+  "id": "python-c4-p-shortlist",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "islice",
+    "generators"
+  ],
+  "title": "Short Reading List",
+  "whyMatters": "A teacher selects the first few short words.",
+  "prompt": "A teacher selects the first few short words.\n\nThe starter takes words of any length. Extend it. Return the first n words of length at most four, preserving order. n is nonnegative.\n\nExample: shortlist(['apple', 'red', 'tree'], 2) → ['red', 'tree']",
+  "functionSignature": "def shortlist(words, n):",
+  "starterCode": "def shortlist(words, n):\n    return words[:n]",
+  "testCases": [
+    {
+      "input": [
+        [
+          "apple",
+          "red",
+          "tree"
+        ],
+        2
+      ],
+      "expected": [
+        "red",
+        "tree"
+      ],
+      "description": "Example"
+    },
+    {
+      "input": [
+        [],
+        3
+      ],
+      "expected": [],
+      "description": "Empty or zero"
+    },
+    {
+      "input": [
+        [
+          "a"
+        ],
+        1
+      ],
+      "expected": [
+        "a"
+      ],
+      "description": "Single item"
+    },
+    {
+      "input": [
+        [
+          "four"
+        ],
+        0
+      ],
+      "expected": [],
+      "description": "Boundary"
+    },
+    {
+      "input": [
+        [
+          "large",
+          "books",
+          "go"
+        ],
+        1
+      ],
+      "expected": [
+        "go"
+      ],
+      "description": "Trap"
+    }
+  ],
+  "solutionCode": "def shortlist(words, n):\n    from itertools import islice\n    return list(islice((w for w in words if len(w) <= 4), n))",
+  "hints": [
+    "Filter before limiting.",
+    "Slice the filtered stream with islice."
+  ],
+  "explanation": "Slice the filtered stream with islice. Rejected words do not consume a place."
+}

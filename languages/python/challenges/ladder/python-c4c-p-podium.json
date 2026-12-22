@@ -1,0 +1,85 @@
+{
+  "id": "python-c4c-p-podium",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "sorting",
+    "sets"
+  ],
+  "title": "Distinct Podium",
+  "whyMatters": "A school displays the three highest distinct scores.",
+  "prompt": "A school displays the three highest distinct scores.\n\nThe starter allows tied scores to occupy multiple places. Extend it. Return up to three distinct scores descending.\n\nExample: podium([1, 4, 2, 3]) → [4, 3, 2]",
+  "functionSignature": "def podium(scores):",
+  "starterCode": "def podium(scores):\n    return sorted(scores, reverse=True)[:3]",
+  "testCases": [
+    {
+      "input": [
+        [
+          1,
+          4,
+          2,
+          3
+        ]
+      ],
+      "expected": [
+        4,
+        3,
+        2
+      ],
+      "description": "Example"
+    },
+    {
+      "input": [
+        []
+      ],
+      "expected": [],
+      "description": "Empty or zero"
+    },
+    {
+      "input": [
+        [
+          1
+        ]
+      ],
+      "expected": [
+        1
+      ],
+      "description": "Single item"
+    },
+    {
+      "input": [
+        [
+          0,
+          0
+        ]
+      ],
+      "expected": [
+        0
+      ],
+      "description": "Boundary"
+    },
+    {
+      "input": [
+        [
+          9,
+          9,
+          8,
+          7
+        ]
+      ],
+      "expected": [
+        9,
+        8,
+        7
+      ],
+      "description": "Trap"
+    }
+  ],
+  "solutionCode": "def podium(scores):\n    return sorted(set(scores), reverse=True)[:3]",
+  "hints": [
+    "Discard ties before truncating.",
+    "Sort the set in descending order."
+  ],
+  "explanation": "Sort the set in descending order. A short slice also works with fewer than three scores."
+}

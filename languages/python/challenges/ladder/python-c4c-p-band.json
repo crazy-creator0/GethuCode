@@ -1,0 +1,82 @@
+{
+  "id": "python-c4c-p-band",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "binary search",
+    "bounds"
+  ],
+  "title": "Fare Band Count",
+  "whyMatters": "A bus depot checks its ascending fare list.",
+  "prompt": "A bus depot checks its ascending fare list.\n\nCount prices between lo and hi inclusive using binary search. Reversed limits give zero.\n\nExample: band([1, 2, 4, 6], 2, 5) → 2",
+  "functionSignature": "def band(prices, lo, hi):",
+  "starterCode": "def band(prices, lo, hi):\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          1,
+          2,
+          4,
+          6
+        ],
+        2,
+        5
+      ],
+      "expected": 2,
+      "description": "Example"
+    },
+    {
+      "input": [
+        [],
+        1,
+        2
+      ],
+      "expected": 0,
+      "description": "Empty or zero"
+    },
+    {
+      "input": [
+        [
+          1
+        ],
+        1,
+        2
+      ],
+      "expected": 1,
+      "description": "Single item"
+    },
+    {
+      "input": [
+        [
+          2,
+          2
+        ],
+        2,
+        2
+      ],
+      "expected": 2,
+      "description": "Boundary"
+    },
+    {
+      "input": [
+        [
+          1,
+          2,
+          4
+        ],
+        4,
+        1
+      ],
+      "expected": 0,
+      "description": "Trap"
+    }
+  ],
+  "solutionCode": "def band(prices, lo, hi):\n    from bisect import bisect_left, bisect_right\n    return max(0, bisect_right(prices, hi) - bisect_left(prices, lo))",
+  "hints": [
+    "Find the first accepted and first excluded positions.",
+    "Use the right edge for the upper limit."
+  ],
+  "explanation": "Use the right edge for the upper limit. Clamp negative differences for reversed limits."
+}

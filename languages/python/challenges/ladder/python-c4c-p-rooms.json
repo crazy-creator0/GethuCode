@@ -1,0 +1,102 @@
+{
+  "id": "python-c4c-p-rooms",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "heap",
+    "sorting"
+  ],
+  "title": "Room Turnover",
+  "whyMatters": "Study rooms can be reused at the exact minute a session ends.",
+  "prompt": "Study rooms can be reused at the exact minute a session ends.\n\nThe starter assigns a separate room to every booking. Extend it. Return the minimum rooms needed for unordered [start, end] sessions of positive duration.\n\nExample: rooms([[0, 4], [1, 2], [5, 6]]) → 2",
+  "functionSignature": "def rooms(slots):",
+  "starterCode": "def rooms(slots):\n    return len(slots)",
+  "testCases": [
+    {
+      "input": [
+        [
+          [
+            0,
+            4
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            5,
+            6
+          ]
+        ]
+      ],
+      "expected": 2,
+      "description": "Example"
+    },
+    {
+      "input": [
+        []
+      ],
+      "expected": 0,
+      "description": "Empty or zero"
+    },
+    {
+      "input": [
+        [
+          [
+            1,
+            2
+          ]
+        ]
+      ],
+      "expected": 1,
+      "description": "Single item"
+    },
+    {
+      "input": [
+        [
+          [
+            1,
+            3
+          ],
+          [
+            3,
+            4
+          ]
+        ]
+      ],
+      "expected": 1,
+      "description": "Boundary"
+    },
+    {
+      "input": [
+        [
+          [
+            2,
+            6
+          ],
+          [
+            1,
+            5
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            3,
+            4
+          ]
+        ]
+      ],
+      "expected": 3,
+      "description": "Trap"
+    }
+  ],
+  "solutionCode": "def rooms(slots):\n    import heapq\n    ends = []\n    for start, end in sorted(slots):\n        if ends and ends[0] <= start:\n            heapq.heappop(ends)\n        heapq.heappush(ends, end)\n    return len(ends)",
+  "hints": [
+    "Reuse the room that finishes earliest.",
+    "Keep one end time per allocated room."
+  ],
+  "explanation": "Keep one end time per allocated room. Allocate another only if no room is available."
+}

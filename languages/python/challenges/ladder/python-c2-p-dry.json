@@ -1,0 +1,58 @@
+{
+  "id": "python-c2-p-dry",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "hard",
+  "concepts": [
+    "nested conditions",
+    "state"
+  ],
+  "title": "Two Dry Days",
+  "whyMatters": "The groundskeeper reopens a field after two consecutive dry days.",
+  "prompt": "The groundskeeper reopens a field after two consecutive dry days.\n\nStart open. R closes the field immediately and D is dry. Count days ending closed, including rainy days.\n\nExample: dry('RDD') → 2",
+  "functionSignature": "def dry(rain):",
+  "starterCode": "def dry(rain):\n    pass",
+  "testCases": [
+    {
+      "input": [
+        "RDD"
+      ],
+      "expected": 2,
+      "description": "Example"
+    },
+    {
+      "input": [
+        ""
+      ],
+      "expected": 0,
+      "description": "Empty or zero"
+    },
+    {
+      "input": [
+        "R"
+      ],
+      "expected": 1,
+      "description": "Single item"
+    },
+    {
+      "input": [
+        "DD"
+      ],
+      "expected": 0,
+      "description": "Boundary"
+    },
+    {
+      "input": [
+        "RDRDDRR"
+      ],
+      "expected": 6,
+      "description": "Trap"
+    }
+  ],
+  "solutionCode": "def dry(rain):\n    closed_days = 0\n    streak = 2\n    for day in rain:\n        streak = 0 if day == 'R' else streak + 1\n        if streak < 2:\n            closed_days += 1\n    return closed_days",
+  "hints": [
+    "Track consecutive dry days.",
+    "Initialize the streak at two for an open field."
+  ],
+  "explanation": "Initialize the streak at two for an open field. Each rain resets it even during a closure."
+}

@@ -1,0 +1,73 @@
+{
+  "id": "python-c2-p-crossing",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "running total",
+    "early return"
+  ],
+  "title": "Queue Crossing",
+  "whyMatters": "A lunch hall counts arrivals by batch.",
+  "prompt": "A lunch hall counts arrivals by batch.\n\nRepair the starter. Return the first one-based batch where cumulative arrivals reach or exceed a positive target, or zero if never.\n\nExample: crossing([2, 4], 5) → 2",
+  "functionSignature": "def crossing(counts, target):",
+  "starterCode": "def crossing(counts, target):\n    total = 0\n    for i, count in enumerate(counts, 1):\n        total += count\n        if total > target:\n            return i\n    return 0",
+  "testCases": [
+    {
+      "input": [
+        [
+          2,
+          4
+        ],
+        5
+      ],
+      "expected": 2,
+      "description": "Example"
+    },
+    {
+      "input": [
+        [],
+        2
+      ],
+      "expected": 0,
+      "description": "Empty or zero"
+    },
+    {
+      "input": [
+        [
+          1
+        ],
+        3
+      ],
+      "expected": 0,
+      "description": "Single item"
+    },
+    {
+      "input": [
+        [
+          3
+        ],
+        3
+      ],
+      "expected": 1,
+      "description": "Boundary"
+    },
+    {
+      "input": [
+        [
+          5,
+          5
+        ],
+        4
+      ],
+      "expected": 1,
+      "description": "Trap"
+    }
+  ],
+  "solutionCode": "def crossing(counts, target):\n    total = 0\n    for i, count in enumerate(counts, 1):\n        total += count\n        if total >= target:\n            return i\n    return 0",
+  "hints": [
+    "Stop as soon as the total qualifies.",
+    "Enumerate from one."
+  ],
+  "explanation": "Enumerate from one. Returning immediately preserves the first crossing."
+}

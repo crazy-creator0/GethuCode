@@ -1,0 +1,70 @@
+{
+  "id": "python-c2-p-passes",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "conditions",
+    "counting"
+  ],
+  "title": "Gate Passes",
+  "whyMatters": "Museum day passes cover ages six through fifteen.",
+  "prompt": "Museum day passes cover ages six through fifteen.\n\nThe starter checks only the minimum age. Extend it. Count ages in that inclusive band.\n\nExample: passes([4, 9, 17]) → 1",
+  "functionSignature": "def passes(ages):",
+  "starterCode": "def passes(ages):\n    return sum(1 for age in ages if age >= 6)",
+  "testCases": [
+    {
+      "input": [
+        [
+          4,
+          9,
+          17
+        ]
+      ],
+      "expected": 1,
+      "description": "Example"
+    },
+    {
+      "input": [
+        []
+      ],
+      "expected": 0,
+      "description": "Empty or zero"
+    },
+    {
+      "input": [
+        [
+          8
+        ]
+      ],
+      "expected": 1,
+      "description": "Single item"
+    },
+    {
+      "input": [
+        [
+          6,
+          15
+        ]
+      ],
+      "expected": 2,
+      "description": "Boundary"
+    },
+    {
+      "input": [
+        [
+          5,
+          16
+        ]
+      ],
+      "expected": 0,
+      "description": "Trap"
+    }
+  ],
+  "solutionCode": "def passes(ages):\n    return sum(1 for age in ages if 6 <= age <= 15)",
+  "hints": [
+    "There are two limits.",
+    "Chain both inclusive comparisons."
+  ],
+  "explanation": "Chain both inclusive comparisons. Each matching age contributes one."
+}

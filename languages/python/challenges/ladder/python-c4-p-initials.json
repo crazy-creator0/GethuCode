@@ -1,0 +1,69 @@
+{
+  "id": "python-c4-p-initials",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "generator expression",
+    "join"
+  ],
+  "title": "Notice Initials",
+  "whyMatters": "Club notices use initials as a short label.",
+  "prompt": "Club notices use initials as a short label.\n\nJoin uppercase first letters of nonempty words in order.\n\nExample: initials(['red', 'Bus']) → 'RB'",
+  "functionSignature": "def initials(words):",
+  "starterCode": "def initials(words):\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          "red",
+          "Bus"
+        ]
+      ],
+      "expected": "RB",
+      "description": "Example"
+    },
+    {
+      "input": [
+        []
+      ],
+      "expected": "",
+      "description": "Empty or zero"
+    },
+    {
+      "input": [
+        [
+          "a"
+        ]
+      ],
+      "expected": "A",
+      "description": "Single item"
+    },
+    {
+      "input": [
+        [
+          ""
+        ]
+      ],
+      "expected": "",
+      "description": "Boundary"
+    },
+    {
+      "input": [
+        [
+          "",
+          "hi",
+          "hi"
+        ]
+      ],
+      "expected": "HH",
+      "description": "Trap"
+    }
+  ],
+  "solutionCode": "def initials(words):\n    return ''.join(w[0].upper() for w in words if w)",
+  "hints": [
+    "Skip empty words before indexing.",
+    "Feed first letters directly to join."
+  ],
+  "explanation": "Feed first letters directly to join. Repeated initials stay in order."
+}

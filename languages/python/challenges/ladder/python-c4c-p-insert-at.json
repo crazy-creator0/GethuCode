@@ -1,0 +1,75 @@
+{
+  "id": "python-c4c-p-insert-at",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "bisect",
+    "sorted lists"
+  ],
+  "title": "Queue Insertion",
+  "whyMatters": "New arrivals wait behind others with the same time.",
+  "prompt": "New arrivals wait behind others with the same time.\n\nRepair the starter. Return the zero-based insertion index after all equals in ascending times.\n\nExample: insert_at([1, 5], 3) → 1",
+  "functionSignature": "def insert_at(times, time):",
+  "starterCode": "def insert_at(times, time):\n    from bisect import bisect_left\n    return bisect_left(times, time)",
+  "testCases": [
+    {
+      "input": [
+        [
+          1,
+          5
+        ],
+        3
+      ],
+      "expected": 1,
+      "description": "Example"
+    },
+    {
+      "input": [
+        [],
+        0
+      ],
+      "expected": 0,
+      "description": "Empty or zero"
+    },
+    {
+      "input": [
+        [
+          3
+        ],
+        1
+      ],
+      "expected": 0,
+      "description": "Single item"
+    },
+    {
+      "input": [
+        [
+          2
+        ],
+        2
+      ],
+      "expected": 1,
+      "description": "Boundary"
+    },
+    {
+      "input": [
+        [
+          1,
+          2,
+          2,
+          4
+        ],
+        2
+      ],
+      "expected": 3,
+      "description": "Trap"
+    }
+  ],
+  "solutionCode": "def insert_at(times, time):\n    from bisect import bisect_right\n    return bisect_right(times, time)",
+  "hints": [
+    "Choose the right edge of a tie.",
+    "Use bisect_right for the upper bound."
+  ],
+  "explanation": "Use bisect_right for the upper bound. The resulting index counts entries at or below time."
+}

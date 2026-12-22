@@ -1,0 +1,58 @@
+{
+  "id": "python-c1-p-chalk",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "integer division",
+    "packing"
+  ],
+  "title": "Chalk Packs",
+  "whyMatters": "A teacher seals chalk in packs of twelve.",
+  "prompt": "A teacher seals chalk in packs of twelve.\n\nReturn the number of complete packs.\n\nExample: chalk(26) → 2",
+  "functionSignature": "def chalk(sticks):",
+  "starterCode": "def chalk(sticks):\n    pass",
+  "testCases": [
+    {
+      "input": [
+        26
+      ],
+      "expected": 2,
+      "description": "Example"
+    },
+    {
+      "input": [
+        0
+      ],
+      "expected": 0,
+      "description": "Empty or zero"
+    },
+    {
+      "input": [
+        1
+      ],
+      "expected": 0,
+      "description": "Single item"
+    },
+    {
+      "input": [
+        12
+      ],
+      "expected": 1,
+      "description": "Boundary"
+    },
+    {
+      "input": [
+        11
+      ],
+      "expected": 0,
+      "description": "Trap"
+    }
+  ],
+  "solutionCode": "def chalk(sticks):\n    return sticks // 12",
+  "hints": [
+    "Ignore any leftovers.",
+    "Divide by the pack size with //."
+  ],
+  "explanation": "Divide by the pack size with //. The quotient counts only full packs."
+}

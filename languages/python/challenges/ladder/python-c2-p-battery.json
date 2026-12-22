@@ -1,0 +1,69 @@
+{
+  "id": "python-c2-p-battery",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "loops",
+    "clamping"
+  ],
+  "title": "Battery Walk",
+  "whyMatters": "A solar lamp starts empty and stores at most ten units.",
+  "prompt": "A solar lamp starts empty and stores at most ten units.\n\nApply signed changes in order, keeping charge between zero and ten after every change. Return final charge.\n\nExample: battery([5, -2]) → 3",
+  "functionSignature": "def battery(changes):",
+  "starterCode": "def battery(changes):\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          5,
+          -2
+        ]
+      ],
+      "expected": 3,
+      "description": "Example"
+    },
+    {
+      "input": [
+        []
+      ],
+      "expected": 0,
+      "description": "Empty or zero"
+    },
+    {
+      "input": [
+        [
+          3
+        ]
+      ],
+      "expected": 3,
+      "description": "Single item"
+    },
+    {
+      "input": [
+        [
+          10
+        ]
+      ],
+      "expected": 10,
+      "description": "Boundary"
+    },
+    {
+      "input": [
+        [
+          15,
+          -12,
+          3
+        ]
+      ],
+      "expected": 3,
+      "description": "Trap"
+    }
+  ],
+  "solutionCode": "def battery(changes):\n    charge = 0\n    for change in changes:\n        charge = min(10, max(0, charge + change))\n    return charge",
+  "hints": [
+    "Overflow is lost immediately.",
+    "Clamp inside the loop."
+  ],
+  "explanation": "Clamp inside the loop. A later withdrawal cannot recover discarded energy."
+}

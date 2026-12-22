@@ -1,0 +1,73 @@
+{
+  "id": "python-c4b-p-cuts",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "recursion",
+    "division"
+  ],
+  "title": "Paper Halves",
+  "whyMatters": "A printer keeps the smaller half of a stack after each cut.",
+  "prompt": "A printer keeps the smaller half of a stack after each cut.\n\nThe starter reports only the starting size. Extend it. Recursively list stack sizes from n down to one by halving and rounding down. Return [] for zero.\n\nExample: cuts(12) → [12, 6, 3, 1]",
+  "functionSignature": "def cuts(n):",
+  "starterCode": "def cuts(n):\n    return [n] if n else []",
+  "testCases": [
+    {
+      "input": [
+        12
+      ],
+      "expected": [
+        12,
+        6,
+        3,
+        1
+      ],
+      "description": "Example"
+    },
+    {
+      "input": [
+        0
+      ],
+      "expected": [],
+      "description": "Empty or zero"
+    },
+    {
+      "input": [
+        1
+      ],
+      "expected": [
+        1
+      ],
+      "description": "Single item"
+    },
+    {
+      "input": [
+        2
+      ],
+      "expected": [
+        2,
+        1
+      ],
+      "description": "Boundary"
+    },
+    {
+      "input": [
+        15
+      ],
+      "expected": [
+        15,
+        7,
+        3,
+        1
+      ],
+      "description": "Trap"
+    }
+  ],
+  "solutionCode": "def cuts(n):\n    return [n] + cuts(n//2) if n else []",
+  "hints": [
+    "Keep the current size too.",
+    "Recurse on the whole quotient."
+  ],
+  "explanation": "Recurse on the whole quotient. Concatenate the current size before the smaller history."
+}

@@ -1,0 +1,70 @@
+{
+  "id": "python-c2-p-safe",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "break",
+    "loops"
+  ],
+  "title": "Last Safe Reading",
+  "whyMatters": "A sensor stops reporting at its first negative reading.",
+  "prompt": "A sensor stops reporting at its first negative reading.\n\nRepair the starter. Return the last reading before that stop, or None if none. With no stop use the last reading.\n\nExample: safe([2, 3, -1]) → 3",
+  "functionSignature": "def safe(values):",
+  "starterCode": "def safe(values):\n    last = None\n    for v in values:\n        if v <= 0:\n            break\n        last = v\n    return last",
+  "testCases": [
+    {
+      "input": [
+        [
+          2,
+          3,
+          -1
+        ]
+      ],
+      "expected": 3,
+      "description": "Example"
+    },
+    {
+      "input": [
+        []
+      ],
+      "expected": null,
+      "description": "Empty or zero"
+    },
+    {
+      "input": [
+        [
+          4
+        ]
+      ],
+      "expected": 4,
+      "description": "Single item"
+    },
+    {
+      "input": [
+        [
+          0,
+          -1
+        ]
+      ],
+      "expected": 0,
+      "description": "Boundary"
+    },
+    {
+      "input": [
+        [
+          -2,
+          9
+        ]
+      ],
+      "expected": null,
+      "description": "Trap"
+    }
+  ],
+  "solutionCode": "def safe(values):\n    last = None\n    for v in values:\n        if v < 0:\n            break\n        last = v\n    return last",
+  "hints": [
+    "Remember a reading only after checking it.",
+    "Break at the first negative."
+  ],
+  "explanation": "Break at the first negative. The initial None survives when no reading qualifies."
+}

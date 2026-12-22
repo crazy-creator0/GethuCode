@@ -1,0 +1,58 @@
+{
+  "id": "python-c1-p-corners",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "slicing",
+    "strings"
+  ],
+  "title": "Badge Corners",
+  "whyMatters": "The art club prints the two ends of each badge together.",
+  "prompt": "The art club prints the two ends of each badge together.\n\nReturn the first and last characters joined, doubling a lone character and leaving empty text empty.\n\nExample: corners('Kavi') → 'Ki'",
+  "functionSignature": "def corners(label):",
+  "starterCode": "def corners(label):\n    pass",
+  "testCases": [
+    {
+      "input": [
+        "Kavi"
+      ],
+      "expected": "Ki",
+      "description": "Example"
+    },
+    {
+      "input": [
+        ""
+      ],
+      "expected": "",
+      "description": "Empty or zero"
+    },
+    {
+      "input": [
+        "A"
+      ],
+      "expected": "AA",
+      "description": "Single item"
+    },
+    {
+      "input": [
+        "AB"
+      ],
+      "expected": "AB",
+      "description": "Boundary"
+    },
+    {
+      "input": [
+        " x "
+      ],
+      "expected": "  ",
+      "description": "Trap"
+    }
+  ],
+  "solutionCode": "def corners(label):\n    return label[:1] + label[-1:]",
+  "hints": [
+    "Try slices instead of indexing.",
+    "Take one character from each end."
+  ],
+  "explanation": "Take one character from each end. Both slices safely return empty text on an empty badge."
+}

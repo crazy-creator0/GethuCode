@@ -1,0 +1,96 @@
+{
+  "id": "python-c3-p-lost",
+  "track": "python-pt1",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "dictionaries",
+    "updates"
+  ],
+  "title": "Lost and Found",
+  "whyMatters": "The office records found items and later claims.",
+  "prompt": "The office records found items and later claims.\n\nEach [item, owner] with a text owner stores or updates that item. None removes it if present. Return final records.\n\nExample: lost([['bag', 'A'], ['hat', 'B'], ['bag', None]]) → {'hat': 'B'}",
+  "functionSignature": "def lost(events):",
+  "starterCode": "def lost(events):\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          [
+            "bag",
+            "A"
+          ],
+          [
+            "hat",
+            "B"
+          ],
+          [
+            "bag",
+            null
+          ]
+        ]
+      ],
+      "expected": {
+        "hat": "B"
+      },
+      "description": "Example"
+    },
+    {
+      "input": [
+        []
+      ],
+      "expected": {},
+      "description": "Empty or zero"
+    },
+    {
+      "input": [
+        [
+          [
+            "a",
+            "b"
+          ]
+        ]
+      ],
+      "expected": {
+        "a": "b"
+      },
+      "description": "Single item"
+    },
+    {
+      "input": [
+        [
+          [
+            "x",
+            null
+          ]
+        ]
+      ],
+      "expected": {},
+      "description": "Boundary"
+    },
+    {
+      "input": [
+        [
+          [
+            "a",
+            "b"
+          ],
+          [
+            "a",
+            ""
+          ]
+        ]
+      ],
+      "expected": {
+        "a": ""
+      },
+      "description": "Trap"
+    }
+  ],
+  "solutionCode": "def lost(events):\n    items = {}\n    for key, owner in events:\n        if owner is None:\n            items.pop(key, None)\n        else:\n            items[key] = owner\n    return items",
+  "hints": [
+    "Check for None specifically.",
+    "Use pop with a default."
+  ],
+  "explanation": "Use pop with a default. Removing a missing item then causes no error."
+}
