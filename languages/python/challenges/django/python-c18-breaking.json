@@ -1,0 +1,194 @@
+{
+  "id": "python-c18-breaking",
+  "track": "python-pt3",
+  "type": "code",
+  "difficulty": "hard",
+  "concepts": [
+    "api versions",
+    "schemas",
+    "sets"
+  ],
+  "title": "Do Not Break Old Apps",
+  "whyMatters": "Big companies run a check like this before every release.",
+  "prompt": "Compare two versions of an API. Each has `\"request\"` and `\"response\"`, and these map a field to its type. A type that ends with `?` is optional: `\"int?\"`.\n\nWrite `breaking(old, new)` that returns a **sorted** list of what breaks old clients:\n\n- response: a field is gone → `\"response.x removed\"`\n- response: the type is different in any way, also `int` → `int?` → `\"response.x changed\"`\n- request: a new field that is **not** optional → `\"request.x required\"`\n- request: a field that was optional is now required, with the same type → `\"request.x required\"`\n- request: any other type change → `\"request.x changed\"`. From required to optional is fine\n\nNew response fields, new optional request fields and removed request fields break nothing.\n\nExample: `breaking({\"request\": {}, \"response\": {\"id\": \"int\"}}, {\"request\": {}, \"response\": {}})` → `[\"response.id removed\"]`.",
+  "functionSignature": "def breaking(old: dict, new: dict) -> list:",
+  "starterCode": "def breaking(old: dict, new: dict) -> list:\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        {
+          "request": {},
+          "response": {
+            "id": "int"
+          }
+        },
+        {
+          "request": {},
+          "response": {}
+        }
+      ],
+      "expected": [
+        "response.id removed"
+      ],
+      "description": "a field is gone"
+    },
+    {
+      "input": [
+        {
+          "request": {},
+          "response": {
+            "id": "int"
+          }
+        },
+        {
+          "request": {
+            "note": "str?"
+          },
+          "response": {
+            "id": "int",
+            "tags": "list"
+          }
+        }
+      ],
+      "expected": [],
+      "description": "only new things"
+    },
+    {
+      "input": [
+        {
+          "request": {
+            "qty": "int",
+            "note": "str?"
+          },
+          "response": {
+            "price": "int"
+          }
+        },
+        {
+          "request": {
+            "qty": "int?",
+            "note": "str"
+          },
+          "response": {
+            "price": "int?"
+          }
+        }
+      ],
+      "expected": [
+        "request.note required",
+        "response.price changed"
+      ],
+      "description": "optional in both directions"
+    },
+    {
+      "input": [
+        {
+          "request": {
+            "phone": "str"
+          },
+          "response": {
+            "phone": "str"
+          }
+        },
+        {
+          "request": {
+            "phone": "list"
+          },
+          "response": {
+            "phone": "list"
+          }
+        }
+      ],
+      "expected": [
+        "request.phone changed",
+        "response.phone changed"
+      ],
+      "description": "another type"
+    },
+    {
+      "input": [
+        {
+          "request": {},
+          "response": {}
+        },
+        {
+          "request": {
+            "city": "str"
+          },
+          "response": {}
+        }
+      ],
+      "expected": [
+        "request.city required"
+      ],
+      "description": "a new field you must send"
+    },
+    {
+      "input": [
+        {
+          "request": {
+            "old": "str"
+          },
+          "response": {}
+        },
+        {
+          "request": {},
+          "response": {}
+        }
+      ],
+      "expected": [],
+      "description": "a request field is gone"
+    },
+    {
+      "input": [
+        {
+          "request": {
+            "a": "int?"
+          },
+          "response": {}
+        },
+        {
+          "request": {
+            "a": "str"
+          },
+          "response": {}
+        }
+      ],
+      "expected": [
+        "request.a changed"
+      ],
+      "description": "another type and required: changed"
+    },
+    {
+      "input": [
+        {
+          "request": {
+            "a": "int?",
+            "b": "str"
+          },
+          "response": {
+            "c": "int"
+          }
+        },
+        {
+          "request": {
+            "a": "int?",
+            "b": "str"
+          },
+          "response": {
+            "c": "int"
+          }
+        }
+      ],
+      "expected": [],
+      "description": "nothing changed"
+    }
+  ],
+  "solutionCode": "def breaking(old: dict, new: dict) -> list:\n    found = []\n    for name, kind in old[\"response\"].items():\n        if name not in new[\"response\"]:\n            found.append(f\"response.{name} removed\")\n        elif new[\"response\"][name] != kind:\n            found.append(f\"response.{name} changed\")\n    for name, kind in new[\"request\"].items():\n        before = old[\"request\"].get(name)\n        optional = kind.endswith(\"?\")\n        if before is None:\n            if not optional:\n                found.append(f\"request.{name} required\")\n        elif before.rstrip(\"?\") != kind.rstrip(\"?\"):\n            found.append(f\"request.{name} changed\")\n        elif before.endswith(\"?\") and not optional:\n            found.append(f\"request.{name} required\")\n    return sorted(found)",
+  "hints": [
+    "Look at the two directions one after the other.",
+    "For the response, walk through the **old** fields. For the request, walk through the **new** ones.",
+    "`kind.rstrip(\"?\")` gives the type without the mark."
+  ],
+  "explanation": "You may give more and ask for less. Giving less or asking for more breaks somebody."
+}

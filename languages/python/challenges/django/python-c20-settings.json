@@ -1,0 +1,142 @@
+{
+  "id": "python-c20-settings",
+  "track": "python-pt3",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "configuration",
+    "dictionaries",
+    "types"
+  ],
+  "title": "Settings Order",
+  "whyMatters": "Half of all \"it works on my machine\" problems are settings.",
+  "prompt": "Write `settings(defaults, file, env)`. `defaults` has every setting with its real type. `file` is the text of a `.env` file. `env` is a dict of texts from the server.\n\n1. `env` wins over `file`, and `file` wins over `defaults`\n2. a line in the file is `NAME=value`. Skip empty lines and lines that start with `#`. Remove spaces around the name and the value. The value may contain `=`\n3. names that are not in `defaults` are ignored\n4. the value gets the type of the default: `int`, `str` or `bool`. For `bool`, the texts `1`, `true` and `yes` are `True` in any letter case, and all others are `False`\n\nExample: `settings({\"PORT\": 8000}, \"PORT=9000\", {})` → `{\"PORT\": 9000}`.",
+  "functionSignature": "def settings(defaults: dict, file: str, env: dict) -> dict:",
+  "starterCode": "def settings(defaults: dict, file: str, env: dict) -> dict:\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        {
+          "PORT": 8000
+        },
+        "PORT=9000",
+        {}
+      ],
+      "expected": {
+        "PORT": 9000
+      },
+      "description": "a number from the file"
+    },
+    {
+      "input": [
+        {
+          "PORT": 8000
+        },
+        "PORT=9000",
+        {
+          "PORT": "7000"
+        }
+      ],
+      "expected": {
+        "PORT": 7000
+      },
+      "description": "the server wins"
+    },
+    {
+      "input": [
+        {
+          "DEBUG": true
+        },
+        "DEBUG=false",
+        {}
+      ],
+      "expected": {
+        "DEBUG": false
+      },
+      "description": "the text false is not True"
+    },
+    {
+      "input": [
+        {
+          "DEBUG": false
+        },
+        "",
+        {
+          "DEBUG": "YES"
+        }
+      ],
+      "expected": {
+        "DEBUG": true
+      },
+      "description": "any letter case"
+    },
+    {
+      "input": [
+        {
+          "KEY": ""
+        },
+        "# secret\n\n KEY = a=b= \nOTHER=1",
+        {
+          "PATH": "/bin"
+        }
+      ],
+      "expected": {
+        "KEY": "a=b="
+      },
+      "description": "comments, spaces, = and unknown names"
+    },
+    {
+      "input": [
+        {
+          "PORT": 8000,
+          "NAME": "kadai"
+        },
+        "",
+        {}
+      ],
+      "expected": {
+        "PORT": 8000,
+        "NAME": "kadai"
+      },
+      "description": "only defaults"
+    },
+    {
+      "input": [
+        {
+          "NAME": "kadai"
+        },
+        "NAME=",
+        {}
+      ],
+      "expected": {
+        "NAME": ""
+      },
+      "description": "an empty value is a value"
+    },
+    {
+      "input": [
+        {
+          "NAME": "kadai",
+          "DEBUG": true
+        },
+        "#NAME=x",
+        {
+          "NAME": "5",
+          "DEBUG": "0"
+        }
+      ],
+      "expected": {
+        "NAME": "5",
+        "DEBUG": false
+      },
+      "description": "a number as a name"
+    }
+  ],
+  "solutionCode": "def settings(defaults: dict, file: str, env: dict) -> dict:\n    texts = {}\n    for line in file.splitlines():\n        line = line.strip()\n        if line and not line.startswith(\"#\"):\n            name, _, value = line.partition(\"=\")\n            texts[name.strip()] = value.strip()\n    texts |= env\n    result = {}\n    for name, default in defaults.items():\n        if name not in texts:\n            result[name] = default\n        elif isinstance(default, bool):\n            result[name] = texts[name].lower() in (\"1\", \"true\", \"yes\")\n        else:\n            result[name] = type(default)(texts[name])\n    return result",
+  "hints": [
+    "`line.partition(\"=\")` cuts only at the first `=`.",
+    "Check `bool` before the others: `bool(\"false\")` is `True`.",
+    "`type(default)(text)` makes an `int` or a `str`."
+  ],
+  "explanation": "`isinstance(True, int)` is `True` as well, so the order of your checks matters."
+}

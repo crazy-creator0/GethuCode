@@ -1649,6 +1649,391 @@ def read_order(answer: str, menu: dict) -> list:
     ['Put the risky part in one `try`, and list the errors that can come.', '`type(qty) is not int` also refuses `True`.', 'Take the price from `menu[...]`. A missing item raises `KeyError`.'],
     'Structured output gives you the right shape. The rules of your shop still belong in your code.')
 
+# ── Chapters 17 to 20: caching, API design, monitoring, tooling ──────────────
+add(WEB, 'python-c17-clock', 'Cache With a Clock', 'medium', 'cache, ttl, dictionaries',
+    'Every cache in the world needs an answer to "how old may this be?"',
+    """
+Simulate a cache. Write `run(ttl, events)`. Events are in order of time:
+
+- `["set", time, key, value]` saves a value. It lives for `ttl` seconds
+- `["get", time, key]` asks for it
+
+Return a list with the answer to each `get`: the value, or `"miss"` if it was never saved or is too old. At exactly `ttl` seconds it is **too old**. A new `set` starts the time again. A `get` does not.
+
+Example: `run(10, [["set", 0, "tea", 12], ["get", 9, "tea"], ["get", 10, "tea"]])` → `[12, "miss"]`.
+""", 'run(ttl: int, events: list) -> list', """
+def run(ttl: int, events: list) -> list:
+    saved, answers = {}, []
+    for kind, time, key, *value in events:
+        if kind == "set":
+            saved[key] = (value[0], time + ttl)
+        elif key in saved and time < saved[key][1]:
+            answers.append(saved[key][0])
+        else:
+            answers.append("miss")
+    return answers
+""", [([10, [['set', 0, 'tea', 12], ['get', 9, 'tea'], ['get', 10, 'tea']]], 'just before and exactly at the end'), ([5, [['get', 0, 'tea']]], 'never saved'),
+      ([10, [['set', 0, 'tea', 12], ['set', 8, 'tea', 15], ['get', 17, 'tea'], ['get', 18, 'tea']]], 'a new value starts the time again'),
+      ([10, [['set', 0, 'tea', 12], ['get', 9, 'tea'], ['get', 12, 'tea']]], 'reading does not make it younger'), ([10, [['set', 0, 'sold', 0], ['set', 1, 'bun', 9], ['get', 5, 'sold'], ['get', 10, 'bun']]], '0 is a real value')],
+    ['Save the value together with the time when it ends.', 'A `get` is a hit only when `time < end`.', 'Do not test the value itself with `if`. It can be 0.'],
+    'Saving the end time is easier than saving the start time: one comparison is enough.')
+
+add(WEB, 'python-c17-fresh', 'Never Show Old Prices', 'medium-hard', 'cache-aside, invalidation, simulation',
+    '"There are only two hard things in computer science", and this is one of them.',
+    """
+Write `serve(prices, steps)` for a shop with a database and a cache. `prices` is the database at the start. The cache starts empty.
+
+- `["read", item]`: use the cache if the item is in it. If not, read the database (this counts as **one read**) and save the answer in the cache. An item that does not exist gives `None`, and that is saved too
+- `["change", item, price]`: change the database, and make sure that the next reader sees the new price. Do not write the price into the cache
+- `["restart"]`: the cache is empty again. The database is not
+
+Return `[answers, reads]`: the answer to every read, and the number of database reads. Do not change `prices`.
+
+Example: `serve({"tea": 12}, [["read", "tea"], ["read", "tea"]])` → `[[12, 12], 1]`.
+""", 'serve(prices: dict, steps: list) -> list', """
+def serve(prices: dict, steps: list) -> list:
+    database, cache = dict(prices), {}
+    answers, reads = [], 0
+    for kind, *rest in steps:
+        if kind == "restart":
+            cache.clear()
+        elif kind == "change":
+            item, price = rest
+            database[item] = price
+            cache.pop(item, None)
+        else:
+            item = rest[0]
+            if item not in cache:
+                reads += 1
+                cache[item] = database.get(item)
+            answers.append(cache[item])
+    return [answers, reads]
+""", [([{'tea': 12}, [['read', 'tea'], ['read', 'tea']]], 'the second one is a hit'), ([{'tea': 12}, [['read', 'tea'], ['change', 'tea', 15], ['read', 'tea'], ['read', 'tea']]], 'a new price'),
+      ([{'tea': 12}, [['change', 'tea', 15], ['read', 'tea']]], 'change before anybody asked'), ([{}, [['read', 'gold'], ['read', 'gold'], ['change', 'gold', 9], ['read', 'gold']]], 'missing, then new'),
+      ([{'tea': 12, 'bun': 9}, [['read', 'tea'], ['read', 'bun'], ['change', 'bun', 8], ['read', 'tea'], ['read', 'bun']]], 'only the changed item is forgotten'),
+      ([{'tea': 12}, [['read', 'tea'], ['restart'], ['read', 'tea']]], 'after a restart')],
+    ['`cache.pop(item, None)` does not crash when the item is not there.', 'Ask `if item not in cache`, not `if cache.get(item)`. A saved `None` is a hit.', 'Start with `dict(prices)`, so the dict you were given stays the same.'],
+    'Change the database first, then delete the key. The next reader loads the truth.')
+
+add(WEB, 'python-c17-once', 'Once Is Enough', 'hard', 'job queues, retries, idempotency',
+    'Queues promise "at least once". Making it "only once" is your job.',
+    """
+A queue can deliver the same job again. Write `worker(deliveries, broken)`.
+
+Each delivery is `[job_id, account, amount]`. `broken` maps a job ID to the number of deliveries that fail before one works. Go through the deliveries in order:
+
+- the job is already done → `"skip"`
+- this delivery fails → `"retry"`, and no money moves
+- otherwise add the amount to the account → `"done"`
+
+Return `[log, balances]`. `log` is a list of these words. `balances` has every account with a job that is done.
+
+Example: `worker([["j1", "ravi", 50], ["j1", "ravi", 50]], {})` → `[["done", "skip"], {"ravi": 50}]`.
+""", 'worker(deliveries: list, broken: dict) -> list', """
+def worker(deliveries: list, broken: dict) -> list:
+    done, failed = set(), {}
+    log, balances = [], {}
+    for job, account, amount in deliveries:
+        if job in done:
+            log.append("skip")
+        elif failed.get(job, 0) < broken.get(job, 0):
+            failed[job] = failed.get(job, 0) + 1
+            log.append("retry")
+        else:
+            done.add(job)
+            balances[account] = balances.get(account, 0) + amount
+            log.append("done")
+    return [log, balances]
+""", [([[['j1', 'ravi', 50], ['j1', 'ravi', 50]], {}], 'delivered twice'), ([[['j1', 'ravi', 50], ['j1', 'ravi', 50], ['j1', 'ravi', 50]], {'j1': 1}], 'fails, works, comes again'),
+      ([[['j1', 'ravi', 50], ['j2', 'ravi', 50]], {}], 'the same amount, but two jobs'), ([[['j1', 'ravi', 50], ['j2', 'meena', 20], ['j1', 'ravi', 50]], {'j1': 1}], 'another job in between'), ([[['j1', 'ravi', 50]] * 4, {'j1': 2}], 'works the third time'), ([[['j1', 'ravi', 50]], {'j1': 3}], 'never works')],
+    ['Remember the ID of a job, not the amount or the account.', 'Mark a job as done only when it worked.', 'Count for each job how often it has failed.'],
+    'Marking the job as done before the work would lose money when the work fails. In a database, both happen in one transaction.')
+
+add(WEB, 'python-c18-cursor', 'Next Page Please', 'medium-hard', 'pagination, cursors, sorting',
+    'Every feed you scroll works like this.',
+    """
+Write `page(rows, size, cursor)`. Each row is `[time, id]`. Return the next page, **newest first**. Rows with the same time are sorted by the larger `id` first. `rows` can be in any order.
+
+`cursor` is `None` for the first page. After that it is the last row of the page before, as `[time, id]`. That row may be deleted by now.
+
+Return a dict: `items` with up to `size` rows, and `next` with the cursor for the following page, or `None` if nothing is left.
+
+Example: `page([[1, 1], [2, 2], [3, 3]], 2, None)` → `{"items": [[3, 3], [2, 2]], "next": [2, 2]}`.
+""", 'page(rows: list, size: int, cursor: list | None) -> dict', """
+def page(rows: list, size: int, cursor: list | None) -> dict:
+    left = sorted((row for row in rows if cursor is None or row < cursor), reverse=True)
+    items = left[:size]
+    return {"items": items, "next": items[-1] if len(left) > size else None}
+""", [([[[1, 1], [2, 2], [3, 3]], 2, None], 'the first page'), ([[[1, 1], [2, 2], [3, 3]], 2, [2, 2]], 'the last page'), ([[[5, 1], [5, 2], [5, 3]], 2, [5, 3]], 'all at the same time'),
+      ([[[1, 1], [2, 2]], 2, None], 'exactly one page, so no next'), ([[], 5, None], 'nothing at all'), ([[[4, 9], [2, 2], [6, 1], [1, 7]], 2, [5, 5]], 'the row of the cursor was deleted'),
+      ([[[3, 1], [2, 8], [3, 4]], 1, [3, 4]], 'the same time, a smaller id')],
+    ['Python compares lists from left to right: `[5, 1] < [5, 3]`.', 'Keep the rows that are smaller than the cursor, then sort them with `reverse=True`.', 'There is a next page only if more than `size` rows are left.'],
+    'Comparing time and id together is what `WHERE (time, id) < (?, ?)` does in SQL. With the time alone, rows would get lost.')
+
+add(WEB, 'python-c18-breaking', 'Do Not Break Old Apps', 'hard', 'api versions, schemas, sets',
+    'Big companies run a check like this before every release.',
+    """
+Compare two versions of an API. Each has `"request"` and `"response"`, and these map a field to its type. A type that ends with `?` is optional: `"int?"`.
+
+Write `breaking(old, new)` that returns a **sorted** list of what breaks old clients:
+
+- response: a field is gone → `"response.x removed"`
+- response: the type is different in any way, also `int` → `int?` → `"response.x changed"`
+- request: a new field that is **not** optional → `"request.x required"`
+- request: a field that was optional is now required, with the same type → `"request.x required"`
+- request: any other type change → `"request.x changed"`. From required to optional is fine
+
+New response fields, new optional request fields and removed request fields break nothing.
+
+Example: `breaking({"request": {}, "response": {"id": "int"}}, {"request": {}, "response": {}})` → `["response.id removed"]`.
+""", 'breaking(old: dict, new: dict) -> list', """
+def breaking(old: dict, new: dict) -> list:
+    found = []
+    for name, kind in old["response"].items():
+        if name not in new["response"]:
+            found.append(f"response.{name} removed")
+        elif new["response"][name] != kind:
+            found.append(f"response.{name} changed")
+    for name, kind in new["request"].items():
+        before = old["request"].get(name)
+        optional = kind.endswith("?")
+        if before is None:
+            if not optional:
+                found.append(f"request.{name} required")
+        elif before.rstrip("?") != kind.rstrip("?"):
+            found.append(f"request.{name} changed")
+        elif before.endswith("?") and not optional:
+            found.append(f"request.{name} required")
+    return sorted(found)
+""", [([{'request': {}, 'response': {'id': 'int'}}, {'request': {}, 'response': {}}], 'a field is gone'), ([{'request': {}, 'response': {'id': 'int'}}, {'request': {'note': 'str?'}, 'response': {'id': 'int', 'tags': 'list'}}], 'only new things'),
+      ([{'request': {'qty': 'int', 'note': 'str?'}, 'response': {'price': 'int'}}, {'request': {'qty': 'int?', 'note': 'str'}, 'response': {'price': 'int?'}}], 'optional in both directions'),
+      ([{'request': {'phone': 'str'}, 'response': {'phone': 'str'}}, {'request': {'phone': 'list'}, 'response': {'phone': 'list'}}], 'another type'), ([{'request': {}, 'response': {}}, {'request': {'city': 'str'}, 'response': {}}], 'a new field you must send'),
+      ([{'request': {'old': 'str'}, 'response': {}}, {'request': {}, 'response': {}}], 'a request field is gone'), ([{'request': {'a': 'int?'}, 'response': {}}, {'request': {'a': 'str'}, 'response': {}}], 'another type and required: changed'), ([{'request': {'a': 'int?', 'b': 'str'}, 'response': {'c': 'int'}}, {'request': {'a': 'int?', 'b': 'str'}, 'response': {'c': 'int'}}], 'nothing changed')],
+    ['Look at the two directions one after the other.', 'For the response, walk through the **old** fields. For the request, walk through the **new** ones.', '`kind.rstrip("?")` gives the type without the mark.'],
+    'You may give more and ask for less. Giving less or asking for more breaks somebody.')
+
+add(WEB, 'python-c18-limit', 'Slow Down', 'medium-hard', 'rate limiting, sliding window, deque',
+    'This one function protects login pages all over the world.',
+    """
+Write `limiter(calls, limit, window)` with a **sliding window**. Each call is `[time, user]`, sorted by time.
+
+A call is allowed if the same user has fewer than `limit` **allowed** calls in the last `window` seconds. A call that is exactly `window` seconds old does not count any more. Refused calls never count.
+
+Return a list. For each call: `0` if it is allowed, or the number of seconds until the user can try again.
+
+Example: `limiter([[0, "a"], [1, "a"], [2, "a"]], 2, 10)` → `[0, 0, 8]`.
+""", 'limiter(calls: list, limit: int, window: int) -> list', """
+from collections import deque
+
+def limiter(calls: list, limit: int, window: int) -> list:
+    recent, answers = {}, []
+    for time, user in calls:
+        times = recent.setdefault(user, deque())
+        while times and times[0] <= time - window:
+            times.popleft()
+        if len(times) < limit:
+            times.append(time)
+            answers.append(0)
+        else:
+            answers.append(times[0] + window - time)
+    return answers
+""", [([[[0, 'a'], [1, 'a'], [2, 'a']], 2, 10], 'the third one waits'), ([[[0, 'a'], [9, 'a'], [10, 'a']], 1, 10], 'exactly at the border'), ([[[0, 'a'], [0, 'b'], [1, 'a'], [1, 'b']], 1, 5], 'each user alone'),
+      ([[[0, 'a'], [5, 'a'], [9, 'a'], [10, 'a'], [11, 'a']], 2, 10], 'refused calls do not count'), ([[], 3, 60], 'no calls'), ([[[58, 'a'], [59, 'a'], [60, 'a'], [61, 'a']], 2, 60], 'a new minute changes nothing')],
+    ['Keep a deque with the times of the allowed calls for each user.', 'Before you decide, throw away the times that are too old.', 'The user can try again when the **oldest** time leaves the window.'],
+    'If refused calls counted too, an impatient client could lock itself out for ever.')
+
+add(WEB, 'python-c19-percentile', 'The Slow Five Percent', 'medium', 'percentiles, grouping, metrics',
+    'Amazon, Google and your bank look at p95, not at the average.',
+    """
+Write `slow_routes(requests, limit)`. Each request is `[route, milliseconds]`.
+
+For each route find the **p95**: sort its times, and take the one at place `95 percent of the count, rounded up`. The first place is 1. For 20 times that is place 19, for 3 times it is place 3.
+
+Return `[route, p95]` for each route whose p95 is **above** `limit`. The slowest comes first. If two are equal, sort by the name of the route.
+
+Example: `slow_routes([["/menu", 40], ["/buy", 900]], 500)` → `[["/buy", 900]]`.
+""", 'slow_routes(requests: list, limit: int) -> list', """
+def slow_routes(requests: list, limit: int) -> list:
+    times = {}
+    for route, ms in requests:
+        times.setdefault(route, []).append(ms)
+    result = []
+    for route, values in times.items():
+        values.sort()
+        place = (len(values) * 95 + 99) // 100
+        if values[place - 1] > limit:
+            result.append([route, values[place - 1]])
+    return sorted(result, key=lambda pair: (-pair[1], pair[0]))
+""", [([[['/menu', 40], ['/buy', 900]], 500], 'one fast, one slow'), ([[['/menu', 10]] * 19 + [['/menu', 9000]], 500], 'one bad request in 20 is fine'), ([[['/menu', 10]] * 18 + [['/menu', 9000], ['/menu', 8000]], 500], 'two in 20 are not'),
+      ([[['/b', 700], ['/a', 700], ['/c', 800]], 500], 'equal ones by name'), ([[['/a', 500]], 500], 'exactly the limit'), ([[], 100], 'no requests'), ([[['/a', n] for n in range(1, 101)], 50], 'a hundred different times'), ([[['/a', 900], ['/a', 100], ['/a', 200]], 300], 'three times, not sorted')],
+    ['First collect the times of each route in a dict of lists.', 'Rounding up with whole numbers: `(n * 95 + 99) // 100`.', 'Sort with the key `(-p95, route)`.'],
+    'With floats, `math.ceil(0.95 * n)` can be one too high for some counts. Whole numbers are always exact.')
+
+add(WEB, 'python-c19-alert', 'Ring the Bell', 'medium-hard', 'alerts, state, monitoring',
+    'An alarm that rings all the time is switched off. Then the real one comes.',
+    """
+Every minute you get `[requests, errors]`. Write `alerts(minutes, percent, wait)` that says when to wake somebody.
+
+- a minute is **bad** if more than `percent` percent of its requests are errors. A minute without requests is not bad
+- after `wait` bad minutes in a row, the alarm starts: `["start", minute]`
+- when it is on, `wait` good minutes in a row end it: `["end", minute]`
+
+Minutes count from 0. Use the number of the minute in which the row is complete. While the alarm is on, it does not start again.
+
+Example: `alerts([[100, 9], [100, 9]], 5, 2)` → `[["start", 1]]`.
+""", 'alerts(minutes: list, percent: int, wait: int) -> list', """
+def alerts(minutes: list, percent: int, wait: int) -> list:
+    on, row, result = False, 0, []
+    for minute, (requests, errors) in enumerate(minutes):
+        bad = errors * 100 > percent * requests
+        row = row + 1 if bad != on else 0
+        if row == wait:
+            on, row = not on, 0
+            result.append(["start" if on else "end", minute])
+    return result
+""", [([[[100, 9], [100, 9]], 5, 2], 'two bad minutes'), ([[[100, 9], [100, 0], [100, 9]], 5, 2], 'not in a row'), ([[[100, 5], [100, 5]], 5, 1], 'exactly the limit is fine'), ([[[1000, 501]], 50, 1], 'just above the limit'), ([[[0, 0], [0, 0]], 0, 1], 'nobody was there'),
+      ([[[10, 9]] * 5 + [[10, 0]] * 2, 50, 2], 'rings once, then ends'), ([[[10, 9], [10, 9], [10, 0], [10, 9], [10, 0], [10, 0]], 50, 2], 'one good minute does not end it'), ([[[1, 1], [1, 0], [1, 1]], 0, 1], 'with wait 1 it follows every change')],
+    ['Avoid dividing: compare `errors * 100` with `percent * requests`.', 'Keep two things: is the alarm on, and how many minutes in a row speak against that.', 'When the row is broken, start counting from 0.'],
+    'Waiting in both directions stops the alarm from flickering on and off. In Prometheus, the first half is the word `for:` in a rule.')
+
+add(WEB, 'python-c19-trace', 'Follow One Request', 'hard', 'traces, trees, recursion',
+    'When five services are involved, only the trace knows who was slow.',
+    """
+A span is `[id, parent, name, start, end]`. The parent of the first span is `None`. Spans can come in any order.
+
+Write `slowest(spans)` that returns the way from the first span down to where the time went:
+
+- start at the first span
+- go to the child that took the **longest**. If two are equal, take the one that started first
+- stop when there are no children
+
+Return a list of `[name, own]`. `own` is the time of the span **minus** the time of all its direct children. Children never overlap.
+
+Example: `slowest([[1, None, "buy", 0, 100], [2, 1, "pay", 10, 90]])` → `[["buy", 20], ["pay", 80]]`.
+""", 'slowest(spans: list) -> list', """
+def slowest(spans: list) -> list:
+    children, current = {}, None
+    for span in spans:
+        if span[1] is None:
+            current = span
+        else:
+            children.setdefault(span[1], []).append(span)
+    path = []
+    while current:
+        below = children.get(current[0], [])
+        own = current[4] - current[3] - sum(c[4] - c[3] for c in below)
+        path.append([current[2], own])
+        current = min(below, key=lambda c: (c[3] - c[4], c[3]), default=None)
+    return path
+""", [([[[1, None, 'buy', 0, 100], [2, 1, 'pay', 10, 90]]], 'one child'), ([[[1, None, 'menu', 5, 9]]], 'only one span'), ([[[3, 2, 'sql', 20, 60], [2, 1, 'pay', 10, 70], [4, 1, 'mail', 70, 90], [1, None, 'buy', 0, 100]]], 'three levels, any order'),
+      ([[[1, None, 'buy', 0, 50], [2, 1, 'b', 20, 30], [3, 1, 'a', 5, 15]]], 'two equal children'), ([[[1, None, 'buy', 0, 90], [2, 1, 'fast', 0, 10], [3, 1, 'slow', 10, 80], [4, 2, 'x', 0, 10]]], 'the first child is not the slowest')],
+    ['Build a dict from a parent ID to the list of its children.', 'Walk down in a loop: current span, then its slowest child.', '`max` with the key `(duration, -start)` handles equal times.'],
+    'A large number in `own` means that the time was spent in this span itself. That is the place to look.')
+
+add(WEB, 'python-c20-version', 'Which Version Fits', 'medium-hard', 'versions, comparison, parsing',
+    'pip and uv answer this question thousands of times for one install.',
+    """
+Write `best(versions, rule)` that returns the **newest** version that fits, or the text `"no version"`.
+
+A version looks like `"2.10.1"` and has 1 to 3 numbers. Missing numbers are 0, so `"2.1"` and `"2.1.0"` are equal. A rule has one or more parts with commas between them, and all of them must fit. Each part starts with `==`, `!=`, `>=`, `<=`, `>` or `<`. There can be spaces.
+
+Return the version exactly as it is written in the list. No two versions in the list are equal.
+
+Example: `best(["2.9", "2.10", "3.0"], ">=2.4, <3")` → `"2.10"`.
+""", 'best(versions: list, rule: str) -> str', """
+import operator
+
+SIGNS = {"==": operator.eq, "!=": operator.ne, ">=": operator.ge, "<=": operator.le, ">": operator.gt, "<": operator.lt}
+
+def numbers(version):
+    parts = [int(n) for n in version.split(".")]
+    return parts + [0] * (3 - len(parts))
+
+def best(versions: list, rule: str) -> str:
+    checks = []
+    for part in rule.split(","):
+        part = part.strip()
+        sign = next(s for s in SIGNS if part.startswith(s))
+        checks.append((SIGNS[sign], numbers(part[len(sign):].strip())))
+    good = [v for v in versions if all(check(numbers(v), wanted) for check, wanted in checks)]
+    return max(good, key=numbers, default="no version")
+""", [([['2.9', '2.10', '3.0'], '>=2.4, <3'], '10 is more than 9'), ([['1.0', '2.0'], '>2'], '2.0 is not above 2'), ([['1.4.1', '1.4.9', '1.5'], '>=1.4.2,<1.5'], 'only a patch'), ([['2.1.0', '2.0'], '==2.1'], 'missing numbers are 0'),
+      ([['1.0', '1.1', '1.2'], '<=1.2,!=1.2'], 'one version is broken'), ([['1.0'], '>= 5'], 'nothing fits'), ([['3', '10', '9.9.9'], '>0'], 'one number is enough'), ([['1.9', '2.0'], '< 2'], 'below 2')],
+    ['Turn a version into a list of three whole numbers.', 'Check the signs with two characters before the ones with one. `">=2"` also starts with `">"`.', 'The module `operator` has a function for each sign: `operator.ge(a, b)`.'],
+    'Real versions can also have parts such as `rc1`. The package `packaging` handles all of them.')
+
+add(WEB, 'python-c20-settings', 'Settings Order', 'medium', 'configuration, dictionaries, types',
+    'Half of all "it works on my machine" problems are settings.',
+    """
+Write `settings(defaults, file, env)`. `defaults` has every setting with its real type. `file` is the text of a `.env` file. `env` is a dict of texts from the server.
+
+1. `env` wins over `file`, and `file` wins over `defaults`
+2. a line in the file is `NAME=value`. Skip empty lines and lines that start with `#`. Remove spaces around the name and the value. The value may contain `=`
+3. names that are not in `defaults` are ignored
+4. the value gets the type of the default: `int`, `str` or `bool`. For `bool`, the texts `1`, `true` and `yes` are `True` in any letter case, and all others are `False`
+
+Example: `settings({"PORT": 8000}, "PORT=9000", {})` → `{"PORT": 9000}`.
+""", 'settings(defaults: dict, file: str, env: dict) -> dict', """
+def settings(defaults: dict, file: str, env: dict) -> dict:
+    texts = {}
+    for line in file.splitlines():
+        line = line.strip()
+        if line and not line.startswith("#"):
+            name, _, value = line.partition("=")
+            texts[name.strip()] = value.strip()
+    texts |= env
+    result = {}
+    for name, default in defaults.items():
+        if name not in texts:
+            result[name] = default
+        elif isinstance(default, bool):
+            result[name] = texts[name].lower() in ("1", "true", "yes")
+        else:
+            result[name] = type(default)(texts[name])
+    return result
+""", [([{'PORT': 8000}, 'PORT=9000', {}], 'a number from the file'), ([{'PORT': 8000}, 'PORT=9000', {'PORT': '7000'}], 'the server wins'), ([{'DEBUG': True}, 'DEBUG=false', {}], 'the text false is not True'),
+      ([{'DEBUG': False}, '', {'DEBUG': 'YES'}], 'any letter case'), ([{'KEY': ''}, '# secret\n\n KEY = a=b= \nOTHER=1', {'PATH': '/bin'}], 'comments, spaces, = and unknown names'), ([{'PORT': 8000, 'NAME': 'kadai'}, '', {}], 'only defaults'),
+      ([{'NAME': 'kadai'}, 'NAME=', {}], 'an empty value is a value'), ([{'NAME': 'kadai', 'DEBUG': True}, '#NAME=x', {'NAME': '5', 'DEBUG': '0'}], 'a number as a name')],
+    ['`line.partition("=")` cuts only at the first `=`.', 'Check `bool` before the others: `bool("false")` is `True`.', '`type(default)(text)` makes an `int` or a `str`.'],
+    '`isinstance(True, int)` is `True` as well, so the order of your checks matters.')
+
+add(WEB, 'python-c20-secrets', 'Secret in the Commit', 'medium-hard', 'regex, security, git',
+    'Robots find a password on GitHub within minutes. This check finds it before.',
+    """
+Write `leaks(diff)`. `diff` is a text from `git diff`. Return `[file, line, kind]` for each problem, in order.
+
+- `+++ b/app.py` starts a new file. Its name is `app.py`
+- `@@ -3,4 +10,6 @@` says: the next line has the number `10` in the new file. After the 10 there may be no comma
+- a line that starts with `+` is new, and with a space it is unchanged. Both count as one line in the new file. A line with `-` is gone and does not count
+- look only at **new** lines
+- `"aws key"`: `AKIA` and then 16 capital letters or digits
+- `"password"`: the word `password` in any letter case, maybe spaces, `=`, maybe spaces, and then a text in `"` or `'` that is not empty
+
+If a line has both, report `"aws key"` first. Lines before the first `+++` do not matter.
+""", 'leaks(diff: str) -> list', r'''
+import re
+
+KINDS = [("aws key", re.compile(r"AKIA[A-Z0-9]{16}")), ("password", re.compile(r"""password\s*=\s*(["'])(?!\1).+?\1""", re.IGNORECASE))]
+
+def leaks(diff: str) -> list:
+    found, file, number = [], None, 0
+    for line in diff.splitlines():
+        if line.startswith("+++ b/"):
+            file = line[6:]
+        elif line.startswith("@@"):
+            number = int(re.search(r"\+(\d+)", line)[1])
+        elif file and line[:1] in ("+", " "):
+            if line[0] == "+":
+                found += [[file, number, kind] for kind, pattern in KINDS if pattern.search(line)]
+            number += 1
+    return found
+''', [(['--- a/app.py\n+++ b/app.py\n@@ -1,2 +1,3 @@\n import os\n+PASSWORD = "chai"\n x = 1'], 'a password in line 2'),
+      (['+++ b/app.py\n@@ -1 +1 @@\n-password = "old"\n+password = os.environ["DB"]'], 'removed, and a good line'),
+      (['+++ b/a.py\n@@ -3,4 +10,3 @@\n x\n-y\n+k = "AKIAABCDEFGHIJKLMNOP"\n@@ -30 +50 @@\n+db_password=\'x\''], 'two places in one file'),
+      (['+++ b/a.py\n@@ -0,0 +1 @@\n+password = ""\n+++ b/b.py\n@@ -0,0 +1 @@\n+PassWord="1" # AKIA1234567890ABCDEF'], 'empty is fine, then both in one line'), (['+++ b/a.py\n@@ -1 +1 @@\n password = "old"\n+k = "AKIA123"'], 'not new, and too short'), ([''], 'no changes')],
+    ['Go through the lines and remember the file and the line number.', 'Test for `+++` before you test for `+`.', '`re.search(r"\\+(\\d+)", line)[1]` finds the number after the plus.'],
+    'Tools such as gitleaks work the same way, with hundreds of patterns. A found secret must be changed, also when the commit is deleted.')
+
 # ── Chapter 21: Django basics ────────────────────────────────────────────────
 add(WEB, 'python-c21-urls', 'Path Converter', 'medium', 'django urls, path converters, parsing',
     'When a page gives 404, the reason is usually here: the pattern and the address do not match piece by piece.',

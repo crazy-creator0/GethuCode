@@ -1,0 +1,116 @@
+{
+  "id": "python-c20-version",
+  "track": "python-pt3",
+  "type": "code",
+  "difficulty": "medium-hard",
+  "concepts": [
+    "versions",
+    "comparison",
+    "parsing"
+  ],
+  "title": "Which Version Fits",
+  "whyMatters": "pip and uv answer this question thousands of times for one install.",
+  "prompt": "Write `best(versions, rule)` that returns the **newest** version that fits, or the text `\"no version\"`.\n\nA version looks like `\"2.10.1\"` and has 1 to 3 numbers. Missing numbers are 0, so `\"2.1\"` and `\"2.1.0\"` are equal. A rule has one or more parts with commas between them, and all of them must fit. Each part starts with `==`, `!=`, `>=`, `<=`, `>` or `<`. There can be spaces.\n\nReturn the version exactly as it is written in the list. No two versions in the list are equal.\n\nExample: `best([\"2.9\", \"2.10\", \"3.0\"], \">=2.4, <3\")` → `\"2.10\"`.",
+  "functionSignature": "def best(versions: list, rule: str) -> str:",
+  "starterCode": "def best(versions: list, rule: str) -> str:\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          "2.9",
+          "2.10",
+          "3.0"
+        ],
+        ">=2.4, <3"
+      ],
+      "expected": "2.10",
+      "description": "10 is more than 9"
+    },
+    {
+      "input": [
+        [
+          "1.0",
+          "2.0"
+        ],
+        ">2"
+      ],
+      "expected": "no version",
+      "description": "2.0 is not above 2"
+    },
+    {
+      "input": [
+        [
+          "1.4.1",
+          "1.4.9",
+          "1.5"
+        ],
+        ">=1.4.2,<1.5"
+      ],
+      "expected": "1.4.9",
+      "description": "only a patch"
+    },
+    {
+      "input": [
+        [
+          "2.1.0",
+          "2.0"
+        ],
+        "==2.1"
+      ],
+      "expected": "2.1.0",
+      "description": "missing numbers are 0"
+    },
+    {
+      "input": [
+        [
+          "1.0",
+          "1.1",
+          "1.2"
+        ],
+        "<=1.2,!=1.2"
+      ],
+      "expected": "1.1",
+      "description": "one version is broken"
+    },
+    {
+      "input": [
+        [
+          "1.0"
+        ],
+        ">= 5"
+      ],
+      "expected": "no version",
+      "description": "nothing fits"
+    },
+    {
+      "input": [
+        [
+          "3",
+          "10",
+          "9.9.9"
+        ],
+        ">0"
+      ],
+      "expected": "10",
+      "description": "one number is enough"
+    },
+    {
+      "input": [
+        [
+          "1.9",
+          "2.0"
+        ],
+        "< 2"
+      ],
+      "expected": "1.9",
+      "description": "below 2"
+    }
+  ],
+  "solutionCode": "import operator\n\nSIGNS = {\"==\": operator.eq, \"!=\": operator.ne, \">=\": operator.ge, \"<=\": operator.le, \">\": operator.gt, \"<\": operator.lt}\n\ndef numbers(version):\n    parts = [int(n) for n in version.split(\".\")]\n    return parts + [0] * (3 - len(parts))\n\ndef best(versions: list, rule: str) -> str:\n    checks = []\n    for part in rule.split(\",\"):\n        part = part.strip()\n        sign = next(s for s in SIGNS if part.startswith(s))\n        checks.append((SIGNS[sign], numbers(part[len(sign):].strip())))\n    good = [v for v in versions if all(check(numbers(v), wanted) for check, wanted in checks)]\n    return max(good, key=numbers, default=\"no version\")",
+  "hints": [
+    "Turn a version into a list of three whole numbers.",
+    "Check the signs with two characters before the ones with one. `\">=2\"` also starts with `\">\"`.",
+    "The module `operator` has a function for each sign: `operator.ge(a, b)`."
+  ],
+  "explanation": "Real versions can also have parts such as `rc1`. The package `packaging` handles all of them."
+}

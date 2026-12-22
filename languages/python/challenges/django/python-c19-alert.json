@@ -1,0 +1,250 @@
+{
+  "id": "python-c19-alert",
+  "track": "python-pt3",
+  "type": "code",
+  "difficulty": "medium-hard",
+  "concepts": [
+    "alerts",
+    "state",
+    "monitoring"
+  ],
+  "title": "Ring the Bell",
+  "whyMatters": "An alarm that rings all the time is switched off. Then the real one comes.",
+  "prompt": "Every minute you get `[requests, errors]`. Write `alerts(minutes, percent, wait)` that says when to wake somebody.\n\n- a minute is **bad** if more than `percent` percent of its requests are errors. A minute without requests is not bad\n- after `wait` bad minutes in a row, the alarm starts: `[\"start\", minute]`\n- when it is on, `wait` good minutes in a row end it: `[\"end\", minute]`\n\nMinutes count from 0. Use the number of the minute in which the row is complete. While the alarm is on, it does not start again.\n\nExample: `alerts([[100, 9], [100, 9]], 5, 2)` → `[[\"start\", 1]]`.",
+  "functionSignature": "def alerts(minutes: list, percent: int, wait: int) -> list:",
+  "starterCode": "def alerts(minutes: list, percent: int, wait: int) -> list:\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          [
+            100,
+            9
+          ],
+          [
+            100,
+            9
+          ]
+        ],
+        5,
+        2
+      ],
+      "expected": [
+        [
+          "start",
+          1
+        ]
+      ],
+      "description": "two bad minutes"
+    },
+    {
+      "input": [
+        [
+          [
+            100,
+            9
+          ],
+          [
+            100,
+            0
+          ],
+          [
+            100,
+            9
+          ]
+        ],
+        5,
+        2
+      ],
+      "expected": [],
+      "description": "not in a row"
+    },
+    {
+      "input": [
+        [
+          [
+            100,
+            5
+          ],
+          [
+            100,
+            5
+          ]
+        ],
+        5,
+        1
+      ],
+      "expected": [],
+      "description": "exactly the limit is fine"
+    },
+    {
+      "input": [
+        [
+          [
+            1000,
+            501
+          ]
+        ],
+        50,
+        1
+      ],
+      "expected": [
+        [
+          "start",
+          0
+        ]
+      ],
+      "description": "just above the limit"
+    },
+    {
+      "input": [
+        [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        0,
+        1
+      ],
+      "expected": [],
+      "description": "nobody was there"
+    },
+    {
+      "input": [
+        [
+          [
+            10,
+            9
+          ],
+          [
+            10,
+            9
+          ],
+          [
+            10,
+            9
+          ],
+          [
+            10,
+            9
+          ],
+          [
+            10,
+            9
+          ],
+          [
+            10,
+            0
+          ],
+          [
+            10,
+            0
+          ]
+        ],
+        50,
+        2
+      ],
+      "expected": [
+        [
+          "start",
+          1
+        ],
+        [
+          "end",
+          6
+        ]
+      ],
+      "description": "rings once, then ends"
+    },
+    {
+      "input": [
+        [
+          [
+            10,
+            9
+          ],
+          [
+            10,
+            9
+          ],
+          [
+            10,
+            0
+          ],
+          [
+            10,
+            9
+          ],
+          [
+            10,
+            0
+          ],
+          [
+            10,
+            0
+          ]
+        ],
+        50,
+        2
+      ],
+      "expected": [
+        [
+          "start",
+          1
+        ],
+        [
+          "end",
+          5
+        ]
+      ],
+      "description": "one good minute does not end it"
+    },
+    {
+      "input": [
+        [
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        0,
+        1
+      ],
+      "expected": [
+        [
+          "start",
+          0
+        ],
+        [
+          "end",
+          1
+        ],
+        [
+          "start",
+          2
+        ]
+      ],
+      "description": "with wait 1 it follows every change"
+    }
+  ],
+  "solutionCode": "def alerts(minutes: list, percent: int, wait: int) -> list:\n    on, row, result = False, 0, []\n    for minute, (requests, errors) in enumerate(minutes):\n        bad = errors * 100 > percent * requests\n        row = row + 1 if bad != on else 0\n        if row == wait:\n            on, row = not on, 0\n            result.append([\"start\" if on else \"end\", minute])\n    return result",
+  "hints": [
+    "Avoid dividing: compare `errors * 100` with `percent * requests`.",
+    "Keep two things: is the alarm on, and how many minutes in a row speak against that.",
+    "When the row is broken, start counting from 0."
+  ],
+  "explanation": "Waiting in both directions stops the alarm from flickering on and off. In Prometheus, the first half is the word `for:` in a rule."
+}

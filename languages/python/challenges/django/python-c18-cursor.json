@@ -1,0 +1,254 @@
+{
+  "id": "python-c18-cursor",
+  "track": "python-pt3",
+  "type": "code",
+  "difficulty": "medium-hard",
+  "concepts": [
+    "pagination",
+    "cursors",
+    "sorting"
+  ],
+  "title": "Next Page Please",
+  "whyMatters": "Every feed you scroll works like this.",
+  "prompt": "Write `page(rows, size, cursor)`. Each row is `[time, id]`. Return the next page, **newest first**. Rows with the same time are sorted by the larger `id` first. `rows` can be in any order.\n\n`cursor` is `None` for the first page. After that it is the last row of the page before, as `[time, id]`. That row may be deleted by now.\n\nReturn a dict: `items` with up to `size` rows, and `next` with the cursor for the following page, or `None` if nothing is left.\n\nExample: `page([[1, 1], [2, 2], [3, 3]], 2, None)` → `{\"items\": [[3, 3], [2, 2]], \"next\": [2, 2]}`.",
+  "functionSignature": "def page(rows: list, size: int, cursor: list | None) -> dict:",
+  "starterCode": "def page(rows: list, size: int, cursor: list | None) -> dict:\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            3,
+            3
+          ]
+        ],
+        2,
+        null
+      ],
+      "expected": {
+        "items": [
+          [
+            3,
+            3
+          ],
+          [
+            2,
+            2
+          ]
+        ],
+        "next": [
+          2,
+          2
+        ]
+      },
+      "description": "the first page"
+    },
+    {
+      "input": [
+        [
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            3,
+            3
+          ]
+        ],
+        2,
+        [
+          2,
+          2
+        ]
+      ],
+      "expected": {
+        "items": [
+          [
+            1,
+            1
+          ]
+        ],
+        "next": null
+      },
+      "description": "the last page"
+    },
+    {
+      "input": [
+        [
+          [
+            5,
+            1
+          ],
+          [
+            5,
+            2
+          ],
+          [
+            5,
+            3
+          ]
+        ],
+        2,
+        [
+          5,
+          3
+        ]
+      ],
+      "expected": {
+        "items": [
+          [
+            5,
+            2
+          ],
+          [
+            5,
+            1
+          ]
+        ],
+        "next": null
+      },
+      "description": "all at the same time"
+    },
+    {
+      "input": [
+        [
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            2
+          ]
+        ],
+        2,
+        null
+      ],
+      "expected": {
+        "items": [
+          [
+            2,
+            2
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "next": null
+      },
+      "description": "exactly one page, so no next"
+    },
+    {
+      "input": [
+        [],
+        5,
+        null
+      ],
+      "expected": {
+        "items": [],
+        "next": null
+      },
+      "description": "nothing at all"
+    },
+    {
+      "input": [
+        [
+          [
+            4,
+            9
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            6,
+            1
+          ],
+          [
+            1,
+            7
+          ]
+        ],
+        2,
+        [
+          5,
+          5
+        ]
+      ],
+      "expected": {
+        "items": [
+          [
+            4,
+            9
+          ],
+          [
+            2,
+            2
+          ]
+        ],
+        "next": [
+          2,
+          2
+        ]
+      },
+      "description": "the row of the cursor was deleted"
+    },
+    {
+      "input": [
+        [
+          [
+            3,
+            1
+          ],
+          [
+            2,
+            8
+          ],
+          [
+            3,
+            4
+          ]
+        ],
+        1,
+        [
+          3,
+          4
+        ]
+      ],
+      "expected": {
+        "items": [
+          [
+            3,
+            1
+          ]
+        ],
+        "next": [
+          3,
+          1
+        ]
+      },
+      "description": "the same time, a smaller id"
+    }
+  ],
+  "solutionCode": "def page(rows: list, size: int, cursor: list | None) -> dict:\n    left = sorted((row for row in rows if cursor is None or row < cursor), reverse=True)\n    items = left[:size]\n    return {\"items\": items, \"next\": items[-1] if len(left) > size else None}",
+  "hints": [
+    "Python compares lists from left to right: `[5, 1] < [5, 3]`.",
+    "Keep the rows that are smaller than the cursor, then sort them with `reverse=True`.",
+    "There is a next page only if more than `size` rows are left."
+  ],
+  "explanation": "Comparing time and id together is what `WHERE (time, id) < (?, ?)` does in SQL. With the time alone, rows would get lost."
+}
