@@ -1,0 +1,101 @@
+{
+  "id": "python-c13-p-ticks",
+  "track": "python-pt3",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "asyncio",
+    "cooperative scheduling"
+  ],
+  "title": "Yielding Counter",
+  "whyMatters": "A status panel yields control after each label.",
+  "prompt": "A status panel yields control after each label.\n\nIn an async function append each label with its one-based position as [position, label], awaiting asyncio.sleep(0) after each append. Return the list.\n\nExample: ticks(['tea', 'bus']) → [[1, 'tea'], [2, 'bus']]",
+  "functionSignature": "async def ticks(labels):",
+  "starterCode": "async def ticks(labels):\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          "tea",
+          "bus"
+        ]
+      ],
+      "expected": [
+        [
+          1,
+          "tea"
+        ],
+        [
+          2,
+          "bus"
+        ]
+      ],
+      "description": "Example"
+    },
+    {
+      "input": [
+        []
+      ],
+      "expected": [],
+      "description": "Empty or zero"
+    },
+    {
+      "input": [
+        [
+          "x"
+        ]
+      ],
+      "expected": [
+        [
+          1,
+          "x"
+        ]
+      ],
+      "description": "Single item"
+    },
+    {
+      "input": [
+        [
+          ""
+        ]
+      ],
+      "expected": [
+        [
+          1,
+          ""
+        ]
+      ],
+      "description": "Boundary"
+    },
+    {
+      "input": [
+        [
+          "a",
+          "a",
+          "b"
+        ]
+      ],
+      "expected": [
+        [
+          1,
+          "a"
+        ],
+        [
+          2,
+          "a"
+        ],
+        [
+          3,
+          "b"
+        ]
+      ],
+      "description": "Trap"
+    }
+  ],
+  "solutionCode": "async def ticks(labels):\n    import asyncio\n    out = []\n    for i,label in enumerate(labels,1):\n        out.append([i,label])\n        await asyncio.sleep(0)\n    return out",
+  "hints": [
+    "Yield without a wall-clock delay.",
+    "Enumerate from one to avoid shifting positions."
+  ],
+  "explanation": "Enumerate from one to avoid shifting positions. A zero sleep lets other tasks run."
+}

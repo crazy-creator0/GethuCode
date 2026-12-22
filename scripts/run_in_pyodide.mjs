@@ -13,4 +13,7 @@ py.FS.mkdirTree('/repo');
 py.FS.mount(py.FS.filesystems.NODEFS, { root }, '/repo');
 const script = '/repo/' + path.relative(root, path.resolve(process.argv[2])).split(path.sep).join('/');
 py.runPython(`import sys, os; os.chdir('/repo'); sys.path.insert(0, '/repo/scripts'); sys.argv = [${JSON.stringify(script)}, '/repo']`);
-await py.runPythonAsync(`exec(compile(open(${JSON.stringify(script)}).read(), ${JSON.stringify(script)}, 'exec'), {'__name__': '__main__'})`);
+await py.runPythonAsync(`scope = {'__name__': '__main__'}
+exec(compile(open(${JSON.stringify(script)}).read(), ${JSON.stringify(script)}, 'exec'), scope)
+if 'build' in scope:
+    await scope['build']()`);

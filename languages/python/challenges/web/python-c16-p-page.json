@@ -1,0 +1,103 @@
+{
+  "id": "python-c16-p-page",
+  "track": "python-pt3",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "pagination",
+    "JSON"
+  ],
+  "title": "Page Envelope",
+  "whyMatters": "A list endpoint returns a slice and a continuation offset.",
+  "prompt": "A list endpoint returns a slice and a continuation offset.\n\nThe starter returns only page contents. Extend it. For nonnegative start and positive size return a dictionary with items set to the requested slice and next set to start plus size only if more items remain, else None.\n\nExample: page([1, 2, 3], 0, 2) → {'items': [1, 2], 'next': 2}",
+  "functionSignature": "def page(items, start, size):",
+  "starterCode": "def page(items, start, size):\n    return {'items':items[start:start+size]}",
+  "testCases": [
+    {
+      "input": [
+        [
+          1,
+          2,
+          3
+        ],
+        0,
+        2
+      ],
+      "expected": {
+        "items": [
+          1,
+          2
+        ],
+        "next": 2
+      },
+      "description": "Example"
+    },
+    {
+      "input": [
+        [],
+        0,
+        1
+      ],
+      "expected": {
+        "items": [],
+        "next": null
+      },
+      "description": "Empty or zero"
+    },
+    {
+      "input": [
+        [
+          1
+        ],
+        0,
+        2
+      ],
+      "expected": {
+        "items": [
+          1
+        ],
+        "next": null
+      },
+      "description": "Single item"
+    },
+    {
+      "input": [
+        [
+          1,
+          2
+        ],
+        0,
+        2
+      ],
+      "expected": {
+        "items": [
+          1,
+          2
+        ],
+        "next": null
+      },
+      "description": "Boundary"
+    },
+    {
+      "input": [
+        [
+          1,
+          2
+        ],
+        4,
+        1
+      ],
+      "expected": {
+        "items": [],
+        "next": null
+      },
+      "description": "Trap"
+    }
+  ],
+  "solutionCode": "def page(items, start, size):\n    end = start+size\n    return {'items':items[start:end], 'next':end if end < len(items) else None}",
+  "hints": [
+    "Check for an item past the page.",
+    "The slice end is exclusive."
+  ],
+  "explanation": "The slice end is exclusive. An end equal to the length means there is no next page."
+}

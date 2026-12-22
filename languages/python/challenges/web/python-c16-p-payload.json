@@ -1,0 +1,64 @@
+{
+  "id": "python-c16-p-payload",
+  "track": "python-pt3",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "request shaping",
+    "strings"
+  ],
+  "title": "Search Payload",
+  "whyMatters": "A search box sends a query only for nonblank text.",
+  "prompt": "A search box sends a query only for nonblank text.\n\nReturn a dictionary with q set to trimmed text, or an empty dictionary for blank text.\n\nExample: payload(' tea ') → {'q': 'tea'}",
+  "functionSignature": "def payload(text):",
+  "starterCode": "def payload(text):\n    pass",
+  "testCases": [
+    {
+      "input": [
+        " tea "
+      ],
+      "expected": {
+        "q": "tea"
+      },
+      "description": "Example"
+    },
+    {
+      "input": [
+        ""
+      ],
+      "expected": {},
+      "description": "Empty or zero"
+    },
+    {
+      "input": [
+        "x"
+      ],
+      "expected": {
+        "q": "x"
+      },
+      "description": "Single item"
+    },
+    {
+      "input": [
+        "  "
+      ],
+      "expected": {},
+      "description": "Boundary"
+    },
+    {
+      "input": [
+        "a  b"
+      ],
+      "expected": {
+        "q": "a  b"
+      },
+      "description": "Trap"
+    }
+  ],
+  "solutionCode": "def payload(text):\n    return {'q':text.strip()} if text.strip() else {}",
+  "hints": [
+    "Trim only the edges.",
+    "Test the trimmed string before creating a key."
+  ],
+  "explanation": "Test the trimmed string before creating a key. Inner spaces remain intact."
+}

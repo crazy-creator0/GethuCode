@@ -1,0 +1,86 @@
+{
+  "id": "python-c16-p-changes",
+  "track": "python-pt3",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "JSON",
+    "partial updates"
+  ],
+  "title": "Request Patches",
+  "whyMatters": "An editor sends only changed fields.",
+  "prompt": "An editor sends only changed fields.\n\nReturn a shallow patch with new and changed keys from after, plus None for removed keys. Values are text or null. Explicit new nulls count.\n\nExample: changes({'a': 'x', 'b': 'y'}, {'a': 'z'}) → {'a': 'z', 'b': None}",
+  "functionSignature": "def changes(before, after):",
+  "starterCode": "def changes(before, after):\n    pass",
+  "testCases": [
+    {
+      "input": [
+        {
+          "a": "x",
+          "b": "y"
+        },
+        {
+          "a": "z"
+        }
+      ],
+      "expected": {
+        "a": "z",
+        "b": null
+      },
+      "description": "Example"
+    },
+    {
+      "input": [
+        {},
+        {}
+      ],
+      "expected": {},
+      "description": "Empty or zero"
+    },
+    {
+      "input": [
+        {},
+        {
+          "a": "x"
+        }
+      ],
+      "expected": {
+        "a": "x"
+      },
+      "description": "Single item"
+    },
+    {
+      "input": [
+        {
+          "x": null
+        },
+        {
+          "x": null
+        }
+      ],
+      "expected": {},
+      "description": "Boundary"
+    },
+    {
+      "input": [
+        {
+          "a": "x"
+        },
+        {
+          "b": null
+        }
+      ],
+      "expected": {
+        "b": null,
+        "a": null
+      },
+      "description": "Trap"
+    }
+  ],
+  "solutionCode": "def changes(before, after):\n    patch = {k:v for k,v in after.items() if k not in before or before[k] != v}\n    patch.update({k:None for k in before if k not in after})\n    return patch",
+  "hints": [
+    "Test membership separately from value.",
+    "Compare keys present in the new state first."
+  ],
+  "explanation": "Compare keys present in the new state first. A second pass adds deletions without confusing missing fields with nulls."
+}

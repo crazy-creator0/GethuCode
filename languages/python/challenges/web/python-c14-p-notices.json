@@ -1,0 +1,108 @@
+{
+  "id": "python-c14-p-notices",
+  "track": "python-pt3",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "authorization",
+    "filtering"
+  ],
+  "title": "Class Notices",
+  "whyMatters": "A school shows notices to their intended audience.",
+  "prompt": "A school shows notices to their intended audience.\n\nThe starter shows public notices only. Extend it. User is a class name or None for a guest. Each [title, audience] is public when audience is None. Return public and matching titles in order.\n\nExample: notices('A', [['Open', None], ['Exam', 'A'], ['Lab', 'B']]) → ['Open', 'Exam']",
+  "functionSignature": "def notices(user, rows):",
+  "starterCode": "def notices(user, rows):\n    return [t for t,g in rows if g is None]",
+  "testCases": [
+    {
+      "input": [
+        "A",
+        [
+          [
+            "Open",
+            null
+          ],
+          [
+            "Exam",
+            "A"
+          ],
+          [
+            "Lab",
+            "B"
+          ]
+        ]
+      ],
+      "expected": [
+        "Open",
+        "Exam"
+      ],
+      "description": "Example"
+    },
+    {
+      "input": [
+        null,
+        []
+      ],
+      "expected": [],
+      "description": "Empty or zero"
+    },
+    {
+      "input": [
+        "B",
+        [
+          [
+            "x",
+            "B"
+          ]
+        ]
+      ],
+      "expected": [
+        "x"
+      ],
+      "description": "Single item"
+    },
+    {
+      "input": [
+        null,
+        [
+          [
+            "y",
+            null
+          ],
+          [
+            "x",
+            "A"
+          ]
+        ]
+      ],
+      "expected": [
+        "y"
+      ],
+      "description": "Boundary"
+    },
+    {
+      "input": [
+        "A",
+        [
+          [
+            "a",
+            "AA"
+          ],
+          [
+            "b",
+            "A"
+          ]
+        ]
+      ],
+      "expected": [
+        "b"
+      ],
+      "description": "Trap"
+    }
+  ],
+  "solutionCode": "def notices(user, rows):\n    return [title for title,group in rows if group is None or group == user]",
+  "hints": [
+    "Check audience equality.",
+    "A public notice has no group restriction."
+  ],
+  "explanation": "A public notice has no group restriction. All other groups require an exact match."
+}

@@ -1,0 +1,68 @@
+{
+  "id": "python-c16-p-banner",
+  "track": "python-pt3",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "response handling",
+    "dictionaries"
+  ],
+  "title": "Response Banner",
+  "whyMatters": "A client displays a message after a save.",
+  "prompt": "A client displays a message after a save.\n\nRepair the starter. Return Saved when ok is exactly True. Otherwise return a nonempty error string or Try again if missing or empty.\n\nExample: banner({'ok': False, 'error': 'Busy'}) → 'Busy'",
+  "functionSignature": "def banner(reply):",
+  "starterCode": "def banner(reply):\n    if reply.get('ok') != False:\n        return 'Saved'\n    return reply.get('error') or 'Try again'",
+  "testCases": [
+    {
+      "input": [
+        {
+          "ok": false,
+          "error": "Busy"
+        }
+      ],
+      "expected": "Busy",
+      "description": "Example"
+    },
+    {
+      "input": [
+        {}
+      ],
+      "expected": "Try again",
+      "description": "Empty or zero"
+    },
+    {
+      "input": [
+        {
+          "ok": true
+        }
+      ],
+      "expected": "Saved",
+      "description": "Single item"
+    },
+    {
+      "input": [
+        {
+          "error": ""
+        }
+      ],
+      "expected": "Try again",
+      "description": "Boundary"
+    },
+    {
+      "input": [
+        {
+          "ok": "false",
+          "error": "Denied"
+        }
+      ],
+      "expected": "Denied",
+      "description": "Trap"
+    }
+  ],
+  "solutionCode": "def banner(reply):\n    if reply.get('ok') is True:\n        return 'Saved'\n    return reply.get('error') or 'Try again'",
+  "hints": [
+    "Check for an actual boolean.",
+    "Use identity to check success."
+  ],
+  "explanation": "Use identity to check success. Fall back when the error string is empty."
+}

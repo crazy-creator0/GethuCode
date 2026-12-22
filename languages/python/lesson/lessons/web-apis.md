@@ -568,6 +568,20 @@ Close the examples. Draw the dependency graph and define what a partial result l
 - [Python 3.12 coroutines, tasks, cancellation and timeouts](https://docs.python.org/3.12/library/asyncio-task.html)
 - [Python synchronization primitives](https://docs.python.org/3.12/library/asyncio-sync.html) and [asynchronous unit tests](https://docs.python.org/3.12/library/unittest.html#unittest.IsolatedAsyncioTestCase)
 
+#### Go deeper: Practice ladder
+
+Five problems, easy to hard. Try each one from a blank editor before you open a hint.
+
+**→ Challenge: Yielding Counter**
+
+**→ Challenge: Receipt Jobs**
+
+**→ Challenge: Partial Feed**
+
+**→ Challenge: Deadline Board**
+
+**→ Challenge: Cancelled Previews**
+
 ---
 
 **→ Challenge: Chapter 13 Knowledge Check — Concurrency & Asyncio**
@@ -1254,6 +1268,20 @@ Start with a permission grid and a diagram of the draft and published states. Us
 - [OWASP password storage](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html) and [argon2-cffi API](https://argon2-cffi.readthedocs.io/en/stable/api.html)
 - [OWASP authentication](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html), [authorization](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html) and [session management](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html)
 
+#### Go deeper: Practice ladder
+
+Five problems, easy to hard. Try each one from a blank editor before you open a hint.
+
+**→ Challenge: Public Profile**
+
+**→ Challenge: Strict Quantity**
+
+**→ Challenge: Class Notices**
+
+**→ Challenge: Field Errors**
+
+**→ Challenge: Team File Access**
+
 ---
 
 **→ Challenge: Chapter 14 Knowledge Check — Security & Best Practices**
@@ -1475,6 +1503,20 @@ Profile in production sparingly and never on every request — `cProfile` adds r
 **Local practice — Profiler**
 
 Profile 1,000 renders, record the slowest function by cumulative time and compare two implementations on the same inputs. Assert identical output before comparing the median of five timing runs.
+
+#### Go deeper: Practice ladder
+
+Five problems, easy to hard. Try each one from a blank editor before you open a hint.
+
+**→ Challenge: Health Rollup**
+
+**→ Challenge: Feature Switch**
+
+**→ Challenge: Compact Events**
+
+**→ Challenge: Restart Budget**
+
+**→ Challenge: Retry Clock**
 
 ### Animlab: Canvas Service Deployment
 
@@ -2030,6 +2072,20 @@ Close the worked files. A school offers workshops with limited seats. A student 
 - [MDN · Using Fetch](https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch)
 - [FastAPI · Handling errors](https://fastapi.tiangolo.com/tutorial/handling-errors/) and [cross-origin requests](https://fastapi.tiangolo.com/tutorial/cors/)
 - [SQLite · Transactions](https://www.sqlite.org/lang_transaction.html)
+
+#### Go deeper: Practice ladder
+
+Five problems, easy to hard. Try each one from a blank editor before you open a hint.
+
+**→ Challenge: Search Payload**
+
+**→ Challenge: Response Banner**
+
+**→ Challenge: Page Envelope**
+
+**→ Challenge: Request Patches**
+
+**→ Challenge: Stale Reply Guard**
 
 ### Fullstack Checklist
 

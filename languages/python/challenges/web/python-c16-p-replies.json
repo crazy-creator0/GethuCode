@@ -1,0 +1,132 @@
+{
+  "id": "python-c16-p-replies",
+  "track": "python-pt3",
+  "type": "code",
+  "difficulty": "hard",
+  "concepts": [
+    "race conditions",
+    "state"
+  ],
+  "title": "Stale Reply Guard",
+  "whyMatters": "Search responses may arrive after a newer request.",
+  "prompt": "Search responses may arrive after a newer request.\n\nEach [kind, integer request id, text] is a start or finish. Each start uses a fresh id, keeps the display and supersedes earlier requests. Only the first finish for the latest pending id updates it. Return displayed text after each event, initially empty.\n\nExample: replies([['start', 1, ''], ['finish', 1, 'tea']]) → ['', 'tea']",
+  "functionSignature": "def replies(events):",
+  "starterCode": "def replies(events):\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          [
+            "start",
+            1,
+            ""
+          ],
+          [
+            "finish",
+            1,
+            "tea"
+          ]
+        ]
+      ],
+      "expected": [
+        "",
+        "tea"
+      ],
+      "description": "Example"
+    },
+    {
+      "input": [
+        []
+      ],
+      "expected": [],
+      "description": "Empty or zero"
+    },
+    {
+      "input": [
+        [
+          [
+            "finish",
+            4,
+            "old"
+          ]
+        ]
+      ],
+      "expected": [
+        ""
+      ],
+      "description": "Single item"
+    },
+    {
+      "input": [
+        [
+          [
+            "start",
+            0,
+            ""
+          ],
+          [
+            "finish",
+            0,
+            "x"
+          ]
+        ]
+      ],
+      "expected": [
+        "",
+        "x"
+      ],
+      "description": "Boundary"
+    },
+    {
+      "input": [
+        [
+          [
+            "start",
+            1,
+            ""
+          ],
+          [
+            "start",
+            2,
+            ""
+          ],
+          [
+            "finish",
+            1,
+            "a"
+          ],
+          [
+            "finish",
+            2,
+            "b"
+          ],
+          [
+            "finish",
+            2,
+            "c"
+          ],
+          [
+            "start",
+            3,
+            ""
+          ]
+        ]
+      ],
+      "expected": [
+        "",
+        "",
+        "",
+        "b",
+        "b",
+        "b"
+      ],
+      "description": "Trap"
+    }
+  ],
+  "solutionCode": "def replies(events):\n    pending = None\n    display = ''\n    out = []\n    for kind,key,text in events:\n        if kind == 'start':\n            pending = key\n        elif pending == key:\n            display = text\n            pending = None\n        out.append(display)\n    return out",
+  "hints": [
+    "Remember just the pending request.",
+    "Starting overwrites the pending id."
+  ],
+  "explanation": "Starting overwrites the pending id. Clearing it on success blocks repeated replies while preserving the display."
+}

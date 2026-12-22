@@ -1,0 +1,123 @@
+{
+  "id": "python-c15-p-retry",
+  "track": "python-pt3",
+  "type": "code",
+  "difficulty": "hard",
+  "concepts": [
+    "backoff",
+    "fake clock"
+  ],
+  "title": "Retry Clock",
+  "whyMatters": "A test clock records retry times without sleeping.",
+  "prompt": "A test clock records retry times without sleeping.\n\nAttempt at second zero. Retry only 429 or 500–599 up to retries extra times with delays 1, 2, 4 and so on capped at cap seconds. Return [time, code] pairs for attempted codes only.\n\nExample: retry([503, 429, 200], 3, 5) → [[0, 503], [1, 429], [3, 200]]",
+  "functionSignature": "def retry(codes, retries, cap):",
+  "starterCode": "def retry(codes, retries, cap):\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          503,
+          429,
+          200
+        ],
+        3,
+        5
+      ],
+      "expected": [
+        [
+          0,
+          503
+        ],
+        [
+          1,
+          429
+        ],
+        [
+          3,
+          200
+        ]
+      ],
+      "description": "Example"
+    },
+    {
+      "input": [
+        [],
+        1,
+        2
+      ],
+      "expected": [],
+      "description": "Empty or zero"
+    },
+    {
+      "input": [
+        [
+          200
+        ],
+        4,
+        2
+      ],
+      "expected": [
+        [
+          0,
+          200
+        ]
+      ],
+      "description": "Single item"
+    },
+    {
+      "input": [
+        [
+          500,
+          200
+        ],
+        0,
+        1
+      ],
+      "expected": [
+        [
+          0,
+          500
+        ]
+      ],
+      "description": "Boundary"
+    },
+    {
+      "input": [
+        [
+          500,
+          500,
+          500,
+          404,
+          200
+        ],
+        5,
+        2
+      ],
+      "expected": [
+        [
+          0,
+          500
+        ],
+        [
+          1,
+          500
+        ],
+        [
+          3,
+          500
+        ],
+        [
+          5,
+          404
+        ]
+      ],
+      "description": "Trap"
+    }
+  ],
+  "solutionCode": "def retry(codes, retries, cap):\n    now = 0\n    out = []\n    for i,code in enumerate(codes[:retries+1]):\n        out.append([now,code])\n        if code != 429 and not 500 <= code <= 599:\n            break\n        now += min(cap, 2**i)\n    return out",
+  "hints": [
+    "Separate the attempt from the next delay.",
+    "Advance only after a retryable status."
+  ],
+  "explanation": "Advance only after a retryable status. Cap each delay individually before adding it to the clock."
+}

@@ -1,0 +1,77 @@
+{
+  "id": "python-c14-p-profile",
+  "track": "python-pt3",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "allowlists",
+    "response shaping"
+  ],
+  "title": "Public Profile",
+  "whyMatters": "A class directory publishes only public profile fields.",
+  "prompt": "A class directory publishes only public profile fields.\n\nReturn only present display and avatar fields, preserving nulls and ignoring every other key.\n\nExample: profile({'display': 'Jo', 'private': 'x'}) → {'display': 'Jo'}",
+  "functionSignature": "def profile(record):",
+  "starterCode": "def profile(record):\n    pass",
+  "testCases": [
+    {
+      "input": [
+        {
+          "display": "Jo",
+          "private": "x"
+        }
+      ],
+      "expected": {
+        "display": "Jo"
+      },
+      "description": "Example"
+    },
+    {
+      "input": [
+        {}
+      ],
+      "expected": {},
+      "description": "Empty or zero"
+    },
+    {
+      "input": [
+        {
+          "avatar": "a"
+        }
+      ],
+      "expected": {
+        "avatar": "a"
+      },
+      "description": "Single item"
+    },
+    {
+      "input": [
+        {
+          "avatar": null
+        }
+      ],
+      "expected": {
+        "avatar": null
+      },
+      "description": "Boundary"
+    },
+    {
+      "input": [
+        {
+          "Display": "Jo",
+          "display": "",
+          "other": 1
+        }
+      ],
+      "expected": {
+        "display": ""
+      },
+      "description": "Trap"
+    }
+  ],
+  "solutionCode": "def profile(record):\n    return {k:record[k] for k in ('display','avatar') if k in record}",
+  "hints": [
+    "Start with permitted keys.",
+    "Check membership before reading a field."
+  ],
+  "explanation": "Check membership before reading a field. A null value is different from an absent key."
+}

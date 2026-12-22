@@ -1,0 +1,89 @@
+{
+  "id": "python-c13-p-deadlines",
+  "track": "python-pt3",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "asyncio",
+    "timeouts"
+  ],
+  "title": "Deadline Board",
+  "whyMatters": "An offline simulator measures request delays in virtual ticks.",
+  "prompt": "An offline simulator measures request delays in virtual ticks.\n\nUse coroutines and a nonnegative virtual tick limit. Return each delay if at most limit and timeout otherwise. Never wait in real time.\n\nExample: deadlines([1, 4, 2], 2) → [1, 'timeout', 2]",
+  "functionSignature": "async def deadlines(delays, limit):",
+  "starterCode": "async def deadlines(delays, limit):\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          1,
+          4,
+          2
+        ],
+        2
+      ],
+      "expected": [
+        1,
+        "timeout",
+        2
+      ],
+      "description": "Example"
+    },
+    {
+      "input": [
+        [],
+        1
+      ],
+      "expected": [],
+      "description": "Empty or zero"
+    },
+    {
+      "input": [
+        [
+          1
+        ],
+        2
+      ],
+      "expected": [
+        1
+      ],
+      "description": "Single item"
+    },
+    {
+      "input": [
+        [
+          0
+        ],
+        0
+      ],
+      "expected": [
+        0
+      ],
+      "description": "Boundary"
+    },
+    {
+      "input": [
+        [
+          3,
+          0,
+          3,
+          2
+        ],
+        3
+      ],
+      "expected": [
+        3,
+        0,
+        3,
+        2
+      ],
+      "description": "Trap"
+    }
+  ],
+  "solutionCode": "async def deadlines(delays, limit):\n    import asyncio\n    async def run(delay):\n        for _ in range(min(delay, limit)):\n            await asyncio.sleep(0)\n        if delay > limit:\n            raise TimeoutError\n        return delay\n    results = await asyncio.gather(*(run(d) for d in delays), return_exceptions=True)\n    return ['timeout' if isinstance(x,TimeoutError) else x for x in results]",
+  "hints": [
+    "Separate virtual ticks from elapsed time.",
+    "Count only ticks within budget."
+  ],
+  "explanation": "Count only ticks within budget. Returning exceptions as results keeps slow jobs from hiding fast ones."
+}
