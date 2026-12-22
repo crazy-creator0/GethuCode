@@ -2901,145 +2901,345 @@ Start with a blank method. Run the smallest input first, then explain what chang
 
 ## Chapter 5 — Methods: Advanced Techniques
 
-> [!story] Hand over a pricing rule
-> Two branches charge different amounts per kilogram. Selvi wants one billing loop that can use either branch's rule.
+> [!story] Rules that travel
+> Selvi opens a second branch. Prices, discounts and delivery zones differ, but the work at the counter is the same. Nobody wants to copy the whole billing rule twice.
+> So Selvi writes one method and **hands in** the part that differs. This chapter is about methods that take other rules, give back rules, and can be called in more than one way.
 
-Concepts in this chapter: varargs, method overloading, functional interfaces, lambda closures (effectively final), `@FunctionalInterface`, default methods
+**What you will learn in this chapter:**
 
-### Lab 5.0 — Hand over a pricing rule
-
-Predict the output before pressing **Run**. IntUnaryOperator takes one int and returns one int. The rule remembers the rate when it is created. Reassigning that captured local variable would break the effectively-final requirement.
-
-```java
-int rate = 3;
-IntUnaryOperator price = kg -> kg * rate;
-int total = 0;
-for (int kg : new int[]{2, 4}) {
-    total += price.applyAsInt(kg);
-}
-System.out.println(total);
-```
-
-**Check your prediction.** The program prints `18`. Replace the rule with a flat fee plus weight. Why does adding the fee inside the loop matter?
+| Selvi's office | Java idea | Lab |
+|---|---|---|
+| One parcel or ten, the same counter | varargs | 5.1 |
+| The same job with different inputs | overloading | 5.2 |
+| Hand over a pricing rule | functional interfaces | 5.3 |
+| A rule that remembers the branch | closures | 5.4 |
+| One rule after the other | composition | 5.5 |
+| Your own kind of rule | `@FunctionalInterface`, default methods | 5.6 |
 
 ---
 
-### Lab 5.1 — Lambdas Capture (Effectively Final)
+### Lab 5.1 — Varargs: One or Ten, the Same Call
 
-A lambda can read variables from the enclosing scope — but Java requires them to be **effectively final** (never reassigned after initialization), unlike Python's mutable closures.
-
-```java
-static IntUnaryOperator makeMultiplier(int factor) {
-    return x -> x * factor;
-}
-
-IntUnaryOperator doubleIt = makeMultiplier(2);
-doubleIt.applyAsInt(5);  // 10
-```
-
-To simulate a mutable counter closure (which Python does trivially), wrap the state in an object:
+Three dots after the type mean "as many as you like, also none":
 
 ```java
-static IntSupplier makeCounter(int start) {
-    int[] count = {start};       // array as a mutable box
-    return () -> count[0]++;
-}
-```
-
-**🐍 Python vs Java:** Python's closures can freely read *and mutate* enclosing variables via `nonlocal`. Java's lambdas can only **read** effectively-final variables — you cannot reassign `count` after the lambda is created. The common workaround is wrapping the mutable state in a single-element array or an `AtomicInteger`, as shown above — a distinctly Java idiom with no Python parallel needed.
-
-**Mini-Lab:** Write a method `makeCounter(start)` that returns a counter — each call increments and returns the value.
-
-### Lab 5.2 — Varargs & Overloading
-
-Varargs (`...`) capture a variable number of arguments as an array — Java's `*args` equivalent, minus keyword arguments.
-
-```java
-static void log(String format, Object... values) {
-    System.out.printf(format, values);
+static int total(int fee, int... prices) {
+    int sum = fee;
+    for (int p : prices) sum += p;
+    return sum;
 }
 
-log("Score: %d, Level: %s%n", 95, "Pro");
+System.out.println(total(10));
+System.out.println(total(10, 5));
+System.out.println(total(10, 5, 20, 3));
+System.out.println(total(10, new int[]{1, 2}));
 ```
 
-Java has no `**kwargs`; instead, **method overloading** lets you define multiple versions of a method with different parameter lists:
+> [!ivlothaan]
+> Inside the method, `prices` is a normal array. The three dots only save the caller from writing `new int[]{...}`.
 
-```java
-static String describe(int n) { return "int: " + n; }
-static String describe(String s) { return "string: " + s; }
-static String describe(int n, String label) { return label + ": " + n; }
-```
+You have used varargs all along: `printf(pattern, values...)`, `List.of(a, b, c)` and `Math.max` in a loop of your own.
 
-**🐍 Python vs Java:** Java's varargs (`Object... values`) mirror Python's `*args`. But Python's `**kwargs` (arbitrary named arguments) has **no direct Java equivalent** — Java achieves similar flexibility through method overloading (multiple method signatures) or by passing a `Map<String, Object>` explicitly. Function calls in Java are resolved at compile time based on argument types, unlike Python's fully dynamic dispatch.
+| Rule | Example |
+|---|---|
+| only the **last** input may have dots | `total(int fee, int... prices)` |
+| only one of them per method | not `f(int... a, int... b)` |
+| no values gives an **empty** array, not `null` | `total(10)` has `prices.length == 0` |
 
-**Mini-Lab:** Write an overloaded `flexiblePrinter` method that accepts different argument combinations and formats them into a string.
-
-### Lab 5.3 — Functional Interfaces: Java's Decorator Substitute
-
-Java has no `@decorator` syntax, but functional interfaces + lambdas achieve similar "wrap a function" behavior.
-
-```java
-@FunctionalInterface
-interface Logged {
-    int apply(int x);
-}
-
-static Logged logCalls(Logged func) {
-    return x -> {
-        System.out.println("Calling with " + x);
-        return func.apply(x);
-    };
-}
-
-Logged add10 = logCalls(x -> x + 10);
-add10.apply(5);  // prints "Calling with 5", returns 15
-```
-
-Composing several wrappers manually simulates decorator stacking:
-
-```java local
-static Logged repeat(int n, Logged func) {
-    return x -> {
-        int result = x;
-        for (int i = 0; i < n; i++) result = func.apply(result);
-        return result;
-    };
-}
-```
-
-**🐍 Python vs Java:** Python's `@decorator` syntax sugar (`@log_calls def add(a, b): ...`) has no equivalent in Java. The *pattern* — wrapping one function's behavior around another — is achievable via functional interfaces and manual composition, as shown above, but it's noticeably more verbose and far less common in everyday Java code. Java developers reach for this pattern rarely; Spring's annotations (`@Transactional`, `@Cacheable` in Chapter 17) fill a similar niche using bytecode magic (proxies) instead of language syntax.
-
-**Mini-Lab:** Write a `timed` wrapper that prints how long a functional call took to run.
-
-### Animlab: Decorator Studio
-
-Build a collection of visual "wrapper" functional interfaces that each transform a function's string output. Stack them to compose effects.
-
-```java local
-Function<String, String> canvas = frame(doubled(emphasized(word -> word)));
-```
-
-Each wrapper transforms the output differently — one adds a border, one repeats it, one adds symbols. Composing them (via `Function.andThen`/`compose`) stacks the effects.
-
----
-
-### Lab 5.9 — Independent practice
-
-Start with a blank method. Run the smallest input first, then explain what changes at the boundary. For a repair, predict which test fails before editing.
-
-#### Go deeper: Practice ladder
+> [!mistake]
+> Reading `prices[0]` without a check. Someone will call the method with no prices, and then it crashes.
 
 **→ Challenge: Rush Surcharge**
+
+---
+
+### Lab 5.2 — Overloading: Same Name, Different Inputs
+
+```java
+static String label(String name) {
+    return label(name, 1);
+}
+
+static String label(String name, int copies) {
+    return (name + " ").repeat(copies).strip();
+}
+
+static String label(int number) {
+    return "No. " + number;
+}
+
+System.out.println(label("Anbu"));
+System.out.println(label("Anbu", 3));
+System.out.println(label(42));
+```
+
+Java picks the method by the **number and types** of the inputs, before the program runs.
+
+The short version calls the long one. That is how Java gives you default values: write the full rule once, and let the others fill in the usual answers.
+
+| Different enough? | Why |
+|---|---|
+| `f(int)` and `f(String)` | yes, other types |
+| `f(int)` and `f(int, int)` | yes, other number of inputs |
+| `int f(int)` and `String f(int)` | no, only the return type differs |
+| `f(int kg)` and `f(int cm)` | no, names do not count |
+
+> [!mistake]
+> Two overloads that do **different** jobs. If `send(String)` mails and `send(int)` deletes, give them different names.
+
+> [!try]
+> Add a `label(String name, String city)` that gives `Anbu / Salem`.
+
+---
+
+### Lab 5.3 — Hand Over a Rule
+
+In Chapter 4 you handed lambdas to streams. Now your own methods take them:
+
+```java
+static int bill(int[] weights, IntUnaryOperator price) {
+    int sum = 0;
+    for (int kg : weights) sum += price.applyAsInt(kg);
+    return sum;
+}
+
+int[] parcels = {2, 4};
+System.out.println(bill(parcels, kg -> kg * 3));
+System.out.println(bill(parcels, kg -> 10 + kg));
+System.out.println(bill(parcels, kg -> kg > 3 ? 50 : 20));
+```
+
+One loop, three price lists. The loop never has to change again.
+
+**The rule types you need most.** The ones that start with `Int` work on plain numbers and skip the boxing:
+
+| Type | In → out | Call it with |
+|---|---|---|
+| `Function<T, R>` | T → R | `apply` |
+| `UnaryOperator<T>` | T → the same T | `apply` |
+| `BiFunction<A, B, R>` | A and B → R | `apply` |
+| `Predicate<T>` | T → true or false | `test` |
+| `IntUnaryOperator` | int → int | `applyAsInt` |
+| `IntPredicate` | int → true or false | `test` |
+| `IntSupplier` | nothing → int | `getAsInt` |
+| `Runnable` | nothing → nothing | `run` |
+
+**Put rules in a map**, and a long `if` chain disappears:
+
+```java
+Map<String, IntUnaryOperator> branches = Map.of(
+    "Madurai", kg -> kg * 3,
+    "Salem", kg -> 10 + kg);
+
+for (String city : List.of("Madurai", "Salem", "Ooty")) {
+    IntUnaryOperator price = branches.getOrDefault(city, kg -> 0);
+    System.out.println(city + ": " + price.applyAsInt(6));
+}
+```
+
+> [!mistake]
+> Writing `price(kg)`. A rule in a box is an object, so you call its method: `price.applyAsInt(kg)`.
 
 **→ Challenge: Spot the Bug: Fragile Limit**
 
 **→ Challenge: Adjust All**
 
+---
+
+### Lab 5.4 — Closures: A Rule That Remembers
+
+A method can **give back** a rule. The rule keeps the values it saw when it was made:
+
+```java
+static IntUnaryOperator priceFor(int rate) {
+    return kg -> kg * rate;
+}
+
+IntUnaryOperator madurai = priceFor(3);
+IntUnaryOperator salem = priceFor(5);
+System.out.println(madurai.applyAsInt(10));
+System.out.println(salem.applyAsInt(10));
+```
+
+`priceFor` is long finished, but each rule still knows its own `rate`. Such a rule is called a **closure**.
+
+> [!analogy]
+> Selvi writes "3 per kilogram" on a slip and gives it to a helper. The helper leaves the room, and the slip still says 3.
+
+**The captured box must not change.** Java copies the value, so it insists that there is only one:
+
+```java
+int rate = 3;
+IntUnaryOperator price = kg -> kg * rate;
+System.out.println(price.applyAsInt(4));
+```
+
+Add `rate = 5;` at the end and run it again. The compiler answers: *local variables referenced from a lambda expression must be final or effectively final*.
+
+**When a rule must count**, keep the number in an object. The name still points to the same object, only its content changes:
+
+```java
+static IntSupplier tokens(int start) {
+    int[] next = {start};
+    return () -> next[0]++;
+}
+
+IntSupplier desk1 = tokens(100);
+IntSupplier desk2 = tokens(500);
+System.out.println(desk1.getAsInt() + " " + desk1.getAsInt());
+System.out.println(desk2.getAsInt());
+System.out.println(desk1.getAsInt());
+```
+
+Every call of `tokens` makes a new array, so the two desks do not disturb each other.
+
+> [!mistake]
+> Using one shared counter outside for all rules. Then both desks give out the same numbers. Make the state **inside** the factory method.
+
 **→ Challenge: Zone Rule**
+
+**→ Challenge: Counter Factory**
+
+---
+
+### Lab 5.5 — One Rule After the Other
+
+Rules can be joined like pipes:
+
+```java
+Function<String, String> clean = s -> s.strip();
+Function<String, String> big = s -> s.toUpperCase();
+Function<String, String> sticker = clean.andThen(big).andThen(s -> "[" + s + "]");
+System.out.println(sticker.apply("  salem "));
+
+IntUnaryOperator discount = p -> p - 20;
+IntUnaryOperator tax = p -> p * 2;
+System.out.println(discount.andThen(tax).applyAsInt(100));
+System.out.println(discount.compose(tax).applyAsInt(100));
+```
+
+`a.andThen(b)` does a first. `a.compose(b)` does b first. The last two lines show why the order matters: 160 or 180.
+
+**Questions can be joined too:**
+
+```java
+Predicate<String> isLong = s -> s.length() > 5;
+Predicate<String> isCity = s -> Character.isUpperCase(s.charAt(0));
+System.out.println(isLong.and(isCity).test("Madurai"));
+System.out.println(isLong.or(isCity).test("Ooty"));
+System.out.println(isLong.negate().test("Ooty"));
+```
+
+**Wrap a rule in another rule.** The original stays as it is, and the wrapper adds something around it:
+
+```java
+static Function<String, String> logged(Function<String, String> rule) {
+    return text -> {
+        System.out.println("in:  " + text);
+        String out = rule.apply(text);
+        System.out.println("out: " + out);
+        return out;
+    };
+}
+
+Function<String, String> shout = logged(s -> s + "!");
+shout.apply("ready");
+```
+
+Logging, timing, retrying and checking permissions are added to existing code in exactly this way. Spring does it for you with annotations such as `@Transactional`.
 
 **→ Challenge: Discount Then Tax**
 
-**→ Challenge: Counter Factory**
+---
+
+### Lab 5.6 — Your Own Kind of Rule
+
+If no ready-made type fits, describe your own. An interface with **one** open method can be written as a lambda:
+
+```java
+@FunctionalInterface
+interface Pricing {
+    int price(int kg, boolean fragile);
+
+    default Pricing plus(int fee) {
+        return (kg, fragile) -> price(kg, fragile) + fee;
+    }
+
+    static Pricing flat(int amount) {
+        return (kg, fragile) -> amount;
+    }
+}
+
+Pricing normal = (kg, fragile) -> kg * 3 + (fragile ? 15 : 0);
+System.out.println(normal.price(4, true));
+System.out.println(normal.plus(100).price(4, true));
+System.out.println(Pricing.flat(50).price(99, false));
+```
+
+| Word | Meaning |
+|---|---|
+| `@FunctionalInterface` | "exactly one open method". The compiler checks it for you |
+| open method | has no body, the lambda fills it in |
+| `default` method | has a body, every rule gets it for free |
+| `static` method | belongs to the interface, often used to build common rules |
+
+> [!ivlothaan]
+> A good name beats a general type. `Pricing` tells the reader more than `BiFunction<Integer, Boolean, Integer>`.
+
+> [!mistake]
+> Adding a second open method later. All lambdas for this type stop compiling. Give new methods a body with `default`.
+
+---
+
+#### Go deeper: Methods
+
+#### Which overload wins?
+
+```java
+static String kind(int n) { return "int"; }
+static String kind(long n) { return "long"; }
+static String kind(Integer n) { return "Integer"; }
+static String kind(Object o) { return "Object"; }
+
+byte small = 5;
+System.out.println(kind(small));
+System.out.println(kind(5));
+System.out.println(kind(5L));
+System.out.println(kind(Integer.valueOf(5)));
+System.out.println(kind("five"));
+```
+
+Java tries in this order: an exact fit or a wider number type, then boxing, then varargs. It never guesses at run time.
+
+#### Java always passes a copy
+
+```java
+static void change(int n, int[] box) {
+    n = 99;
+    box[0] = 99;
+    box = new int[]{-1};
+}
+
+int n = 1;
+int[] box = {1};
+change(n, box);
+System.out.println(n + " " + box[0]);
+```
+
+For a number, the copy is the number. For an object, the copy is the **address**. So a method can change what is inside your object, but it can never make your variable point somewhere else.
+
+#### Recursion or loop?
+
+A method may call itself, as Chapter 4B shows. Each open call needs memory, and after some thousand levels Java stops with `StackOverflowError`. Java does not turn recursion into a loop for you, so use a loop for long lists.
+
+#### Interview questions people really ask
+
+| Question | Short answer |
+|---|---|
+| Overloading or overriding? | Overloading: same name, other inputs, chosen by the compiler. Overriding: a subclass replaces a method, chosen while running |
+| Is Java pass by reference? | No. It always passes a copy, and for objects that is a copy of the address |
+| What does effectively final mean? | The variable gets a value once and never again, even without the word `final` |
+| Why did interfaces get default methods? | So that `List` and others could get new methods without breaking old classes |
 
 ---
 
@@ -3047,150 +3247,498 @@ Start with a blank method. Run the smallest input first, then explain what chang
 
 ## Chapter 6 — OOP: Classes & Objects
 
-> [!story] Separate desks, separate balances
-> A clerk accidentally put both desk labels on the same cash drawer. Selvi needs to see which changes are shared.
+> [!story] The cash drawer
+> For weeks the cash drawer stood open on the counter, and everyone took change. In the evening the sum was wrong, and nobody knew why.
+> Now Selvi has a drawer with a lock. You cannot reach in. You ask it: "pay in 50", "pay out 20", and it says no if there is not enough. That is an **object**: data with a guard around it.
 
-Concepts in this chapter: `class`, constructors, `this`, encapsulation (getters/setters), `equals`/`hashCode`/`toString`, inheritance, `super`, records, interfaces
+**What you will learn in this chapter:**
 
-### Lab 6.0 — Separate desks, separate balances
-
-Predict the output before pressing **Run**. An object variable stores a reference. Copying the reference makes a second way to reach the same object. Constructing a new object creates separate state.
-
-```java
-List<Integer> first = new ArrayList<>();
-List<Integer> second = first;
-second.add(20);
-System.out.println(first.size());
-```
-
-**Check your prediction.** The program prints `1`. Replace first on the second line with new ArrayList<>() and predict the new size.
+| Selvi's office | Java idea | Lab |
+|---|---|---|
+| The plan and the drawers built from it | class, object, constructor | 6.1 |
+| A lock on the drawer | `private`, encapsulation | 6.2 |
+| Two names for one drawer | references | 6.3 |
+| "Is it the same parcel?" | `equals`, `hashCode`, `toString` | 6.4 |
+| Different tickets, one question | interfaces, polymorphism | 6.5 |
+| A special kind of ticket | inheritance | 6.6 |
+| When a card is enough | records and enums | 6.7 |
 
 ---
 
-### Lab 6.1 — Classes: Blueprints for Objects
+### Lab 6.1 — A Plan and the Things Built from It
 
-A class bundles data and behavior. Java requires explicit access modifiers and a constructor — there's no auto-generated `__init__`.
+```java
+class Parcel {
+    String city;
+    int kg;
 
-```java local
-class Player {
-    private String name;
-    private int health;
-
-    Player(String name, int health) {
-        this.name = name;
-        this.health = health;
+    Parcel(String city, int kg) {
+        this.city = city;
+        this.kg = kg;
     }
 
-    void attack(Player other) {
-        other.health -= 10;
+    int price() {
+        return 30 + kg * 12;
     }
+}
+
+Parcel a = new Parcel("Salem", 2);
+Parcel b = new Parcel("Ooty", 5);
+System.out.println(a.city + " " + a.price());
+System.out.println(b.city + " " + b.price());
+```
+
+| Part | Meaning |
+|---|---|
+| `class Parcel { }` | the plan |
+| `String city;` | a **field**: every parcel has its own |
+| `Parcel(String city, int kg)` | the **constructor**: runs once when a parcel is made. No return type |
+| `this.city = city;` | the field of this parcel gets the value that was handed in |
+| `int price()` | a **method**: works with the fields of this parcel |
+| `new Parcel("Salem", 2)` | build one |
+
+> [!ivlothaan]
+> The class is the plan. `new` builds an object from it. Two objects have the same fields, but their own values.
+
+**`static` belongs to the plan**, not to a single object:
+
+```java
+class Token {
+    static int made = 0;
+    final int number;
+
+    Token() {
+        made++;
+        number = made;
+    }
+}
+
+Token first = new Token();
+Token second = new Token();
+System.out.println(first.number + " " + second.number + " " + Token.made);
+```
+
+> [!mistake]
+> - `city = city;` in the constructor changes nothing: it copies the input to itself. You need `this.city`.
+> - Using fields from `main` without an object. The message is *non-static variable cannot be referenced from a static context*.
+> - Adding a constructor with inputs removes the free empty one. `new Parcel()` then no longer compiles.
+
+**→ Challenge: Parcel Accessor**
+
+---
+
+### Lab 6.2 — A Lock on the Drawer
+
+```java
+class Drawer {
+    private int cash;
+
+    Drawer(int start) {
+        if (start < 0) throw new IllegalArgumentException("start must not be below 0");
+        cash = start;
+    }
+
+    boolean payOut(int amount) {
+        if (amount <= 0 || amount > cash) return false;
+        cash -= amount;
+        return true;
+    }
+
+    int cash() {
+        return cash;
+    }
+}
+
+Drawer d = new Drawer(100);
+System.out.println(d.payOut(30) + " " + d.cash());
+System.out.println(d.payOut(500) + " " + d.cash());
+```
+
+`private` means: only code inside this class can touch it. Nobody outside can write `d.cash = -5`. So the rule "never below zero" is checked in one place, and it always holds.
+
+| Word | Who can use it |
+|---|---|
+| `private` | only this class |
+| nothing | classes in the same package |
+| `protected` | the same package and subclasses |
+| `public` | everyone |
+
+> [!ivlothaan]
+> Fields `private`, methods for what others may **do**. Do not add a setter for every field: `setCash(...)` would open the lock again.
+
+**Lists need care.** If you hand out your own list, others can change it:
+
+```java
+class Route {
+    private final List<String> stops = new ArrayList<>();
+
+    void add(String city) {
+        stops.add(city);
+    }
+
+    List<String> stops() {
+        return List.copyOf(stops);
+    }
+}
+
+Route r = new Route();
+r.add("Salem");
+List<String> seen = r.stops();
+r.add("Erode");
+System.out.println(seen + " " + r.stops());
+```
+
+> [!mistake]
+> Thinking that `final` protects the list. `final` only means that the name always points to the same list. What is **in** it can still change.
+
+**→ Challenge: Wallet Drawer**
+
+**→ Challenge: Parcel Lockers**
+
+---
+
+### Lab 6.3 — Two Names for One Object
+
+```java
+class Drawer {
+    int cash = 100;
+}
+
+Drawer a = new Drawer();
+Drawer b = a;
+b.cash = 5;
+System.out.println(a.cash);
+
+Drawer c = new Drawer();
+System.out.println(c.cash);
+System.out.println((a == b) + " " + (a == c));
+```
+
+There are three names but only **two** drawers, because only `new` builds one.
+
+> [!analogy]
+> A variable is not the drawer. It is a slip of paper with the address of the drawer. `b = a` copies the slip.
+
+**No address at all** is `null`:
+
+```java
+String city = null;
+System.out.println(city == null);
+System.out.println("Salem".equals(city));
+System.out.println(Objects.requireNonNullElse(city, "unknown"));
+try {
+    System.out.println(city.length());
+} catch (NullPointerException e) {
+    System.out.println("There is no object to ask");
 }
 ```
 
-**🐍 Python vs Java:** Python's `__init__(self, name, health=100)` becomes Java's constructor `Player(String name, int health)` — no default parameter values are allowed directly (you overload the constructor instead). Python's implicit `self` becomes Java's explicit `this`, only needed to disambiguate a field from a parameter of the same name.
+`"Salem".equals(city)` is safe because the known text stands on the left.
 
-**Mini-Lab:** Define a `Book` class with title, author, and a method that returns a formatted string.
+> [!mistake]
+> Filling a list with the same object again and again. If you make the object **before** the loop, the list holds one object many times. Make it inside the loop.
 
-### Lab 6.2 — Encapsulation & Object Methods
+**→ Challenge: Spot the Bug: Two Counters**
 
-Getters/setters replace Python's `@property`. Overriding `toString()`, `equals()`, and `hashCode()` replaces Python's dunder methods.
+---
 
-```java local
-class Circle {
-    private final double radius;
+### Lab 6.4 — "Is It the Same Parcel?"
 
-    Circle(double radius) { this.radius = radius; }
+Java does not know what "the same" means for your class. Without help it compares addresses:
 
-    double getArea() {
-        return 3.14159 * radius * radius;
-    }
+```java
+class Address {
+    final String city;
+    final int pin;
 
-    @Override
-    public String toString() {
-        return "Circle(" + radius + ")";
+    Address(String city, int pin) {
+        this.city = city;
+        this.pin = pin;
     }
 
     @Override
     public boolean equals(Object o) {
-        if (!(o instanceof Circle other)) return false;
-        return this.radius == other.radius;
+        return o instanceof Address other && city.equals(other.city) && pin == other.pin;
     }
 
     @Override
     public int hashCode() {
-        return Double.hashCode(radius);
-    }
-}
-```
-
-**🐍 Python vs Java:** Python's `@property def area(self): ...` becomes a plain Java method `getArea()` (by convention, not enforced) — Java has no property syntax that lets you call `circle.area` without parentheses. Python's `__repr__` maps to `toString()`; `__eq__` maps to `equals()`; there's no dunder for `__lt__`/`__add__` — instead you implement `Comparable<T>` (a `compareTo` method) for ordering, and operator overloading (`+`) doesn't exist in Java at all.
-
-**Mini-Lab:** Extend `Circle` to implement `Comparable<Circle>`, and add a `getCircumference()` method.
-
-### Lab 6.3 — Inheritance & Records
-
-Inheritance shares behavior; `super` calls the parent — same concept as Python, different keyword.
-
-```java local
-class Enemy extends Player {
-    private final int damage;
-
-    Enemy(String name, int health, int damage) {
-        super(name, health);
-        this.damage = damage;
+        return Objects.hash(city, pin);
     }
 
     @Override
-    void attack(Player other) {
-        other.health -= this.damage;
+    public String toString() {
+        return city + " " + pin;
     }
 }
+
+Address a = new Address("Salem", 636001);
+Address b = new Address("Salem", 636001);
+System.out.println(a == b);
+System.out.println(a.equals(b));
+System.out.println(Set.of(a).contains(b));
+System.out.println(a);
 ```
 
-`record` auto-generates the constructor, accessors, `equals`, `hashCode`, and `toString` — Java's answer to `@dataclass`:
+| Method | Used by |
+|---|---|
+| `equals` | `list.contains`, `indexOf`, `remove`, tests |
+| `hashCode` | `HashMap` and `HashSet`, to find the right drawer |
+| `toString` | `println`, `+` with text, log lines |
 
-```java local
-record Config(int width, int height, String bgChar) {
-    Config() { this(80, 24, "."); }   // custom "default" constructor
-}
-```
+> [!ivlothaan]
+> Write `equals` and `hashCode` **together**, from the same fields. Equal objects must have equal hash codes.
 
-**🐍 Python vs Java:** Python's `class Enemy(Player):` becomes Java's `class Enemy extends Player` — single inheritance only, exactly like Python restricted to one base class (Java has no multiple inheritance of classes, only of interfaces). Python's `@dataclass class Config: width: int = 80` becomes Java's `record Config(int width, int height, String bgChar)`, but Java records can't give per-field default values directly in the declaration — you add an overloaded constructor instead, as shown above.
+`@Override` tells the compiler "this replaces an existing method". If you make a typing mistake, it warns you.
 
-**Mini-Lab:** Use a `record` to define an `Inventory` with items (`List<String>`), capacity (`int`), and a method to check if full.
-
-### Animlab: Character Builder
-
-Build a class hierarchy of game characters. Base class `Character` with getters for health/alive status, `Comparable` for comparison, a `record` for stats. Subclasses `Warrior`, `Mage`, `Archer` each with unique attack styles. Render stats as ASCII art.
-
-```java local
-abstract class Character implements Comparable<Character> {
-    boolean isAlive() { ... }
-    public int compareTo(Character other) { ... }
-}
-
-record Stats(int strength, int agility, int intellect) {}
-```
-
----
-
-### Lab 6.9 — Independent practice
-
-Start with a blank method. Run the smallest input first, then explain what changes at the boundary. For a repair, predict which test fails before editing.
-
-#### Go deeper: Practice ladder
-
-**→ Challenge: Parcel Accessor**
+> [!mistake]
+> Writing `equals(Address other)`. That is a new method with another input. Collections call `equals(Object o)` and never see yours. With `@Override` the compiler would have told you.
 
 **→ Challenge: Spot the Bug: Same Address**
 
-**→ Challenge: Wallet Drawer**
+---
+
+### Lab 6.5 — Interfaces: One Question, Different Answers
+
+An **interface** says what something can do, not how:
+
+```java
+interface Transport {
+    int cost(int km);
+
+    default String quote(int km) {
+        return getClass().getSimpleName() + ": Rs " + cost(km);
+    }
+}
+
+class Bike implements Transport {
+    public int cost(int km) {
+        return km * 4;
+    }
+}
+
+class Van implements Transport {
+    public int cost(int km) {
+        return 100 + km * 9;
+    }
+}
+
+List<Transport> fleet = List.of(new Bike(), new Van());
+for (Transport t : fleet) {
+    System.out.println(t.quote(10));
+}
+```
+
+The loop does not know which vehicle it has. It asks for the cost, and each object answers in its own way. This is **polymorphism**.
+
+> [!ivlothaan]
+> No `if (type == bike)`. A new vehicle is a new class, and the loop stays as it is.
+
+| Use in real life | Interface | Classes behind it |
+|---|---|---|
+| Lists | `List` | `ArrayList`, `LinkedList` |
+| Payments | `PaymentMethod` | card, UPI, cash |
+| Storage | `ParcelStore` | database, file, memory for tests |
+
+A class can implement many interfaces, and that is why most Java code prefers them to inheritance.
+
+> [!mistake]
+> Forgetting `public` on the method in the class. All interface methods are public, and Java complains about *weaker access*.
+
+---
+
+### Lab 6.6 — Inheritance: A Special Kind of Ticket
+
+```java
+class Ticket {
+    protected final int km;
+
+    Ticket(int km) {
+        this.km = km;
+    }
+
+    int price() {
+        return km * 4;
+    }
+}
+
+class StudentTicket extends Ticket {
+    StudentTicket(int km) {
+        super(km);
+    }
+
+    @Override
+    int price() {
+        return super.price() / 2;
+    }
+}
+
+Ticket t = new StudentTicket(10);
+System.out.println(t.price());
+System.out.println(t instanceof StudentTicket);
+```
+
+`extends` takes over everything from `Ticket`. `super(km)` calls its constructor, and `super.price()` calls the version that was replaced.
+
+The variable says `Ticket`, but the **object** is a `StudentTicket`. The object decides which `price` runs.
+
+**When should you inherit?** Only when "is a" is true, always:
+
+| Sentence | Better |
+|---|---|
+| A student ticket **is a** ticket | inheritance is fine |
+| A van **has an** engine | a field: `private final Engine engine;` |
+| A stack **is a** list? No, you may not insert in the middle | a field, with only the methods you allow |
+
+**An abstract class** is a plan with a gap. It cannot be built, only extended:
+
+```java
+abstract class Report {
+    abstract String body();
+
+    final String print() {
+        return "== Report ==\n" + body();
+    }
+}
+
+class DayReport extends Report {
+    String body() {
+        return "12 parcels";
+    }
+}
+
+System.out.println(new DayReport().print());
+```
+
+> [!mistake]
+> Extending a class only to reuse two methods. The subclass gets **all** methods, also the ones that make no sense for it. Prefer a field.
 
 **→ Challenge: Fare Override**
 
-**→ Challenge: Spot the Bug: Two Counters**
+---
 
-**→ Challenge: Parcel Lockers**
+### Lab 6.7 — When a Card Is Enough
+
+Many classes only carry data. For them you already know something shorter:
+
+```java
+record Address(String city, int pin) {
+    Address {
+        city = city.strip();
+        if (pin < 100000 || pin > 999999) throw new IllegalArgumentException("pin needs 6 digits");
+    }
+}
+
+System.out.println(new Address(" Salem ", 636001));
+System.out.println(new Address("Salem", 636001).equals(new Address("Salem", 636001)));
+```
+
+You get the constructor, the readers, `equals`, `hashCode` and `toString` for free. That is the whole of Lab 6.4 in one line.
+
+**An enum can carry data and rules as well:**
+
+```java
+enum Size {
+    SMALL(5, 40), LARGE(25, 90);
+
+    final int maxKg;
+    final int price;
+
+    Size(int maxKg, int price) {
+        this.maxKg = maxKg;
+        this.price = price;
+    }
+
+    static Size forWeight(int kg) {
+        for (Size s : values()) {
+            if (kg <= s.maxKg) return s;
+        }
+        throw new IllegalArgumentException("too heavy: " + kg);
+    }
+}
+
+Size s = Size.forWeight(12);
+System.out.println(s + " costs " + s.price);
+```
+
+| You need | Take |
+|---|---|
+| data that does not change | `record` |
+| a fixed set of choices | `enum` |
+| something that changes and guards a rule | `class` with private fields |
+| "can do this", with many forms | `interface` |
+
+> [!try]
+> Turn the `Drawer` from Lab 6.2 into a record. Which part does not fit any more?
+
+---
+
+#### Go deeper: Objects
+
+#### Build it step by step
+
+With many optional values, a constructor becomes unreadable: `new Parcel("Salem", 2, true, false, null)`. A **builder** gives each value a name:
+
+```java
+class Label {
+    private final String text;
+
+    private Label(Builder b) {
+        text = b.city + (b.fragile ? " FRAGILE" : "") + (b.note.isEmpty() ? "" : " (" + b.note + ")");
+    }
+
+    static class Builder {
+        private final String city;
+        private boolean fragile;
+        private String note = "";
+
+        Builder(String city) {
+            this.city = city;
+        }
+
+        Builder fragile() {
+            fragile = true;
+            return this;
+        }
+
+        Builder note(String note) {
+            this.note = note;
+            return this;
+        }
+
+        Label build() {
+            return new Label(this);
+        }
+    }
+
+    public String toString() {
+        return text;
+    }
+}
+
+System.out.println(new Label.Builder("Salem").fragile().note("2nd floor").build());
+System.out.println(new Label.Builder("Ooty").build());
+```
+
+Each step returns `this`, so the calls can be chained. You have seen it with `StringBuilder`.
+
+#### Four words you will hear in every interview
+
+| Word | In one sentence |
+|---|---|
+| Encapsulation | Data is private, and methods guard the rules |
+| Abstraction | Show what it does, hide how |
+| Inheritance | A special kind takes over from a general kind |
+| Polymorphism | The same call, and the object decides what happens |
+
+#### Interview questions people really ask
+
+| Question | Short answer |
+|---|---|
+| Interface or abstract class? | An interface is a promise, and you can have many. An abstract class shares fields and code, and you can have one |
+| Can a constructor be inherited? | No, but you call it with `super(...)` |
+| Can you override a static method? | No, it is only hidden. Static methods belong to the class |
+| Why composition over inheritance? | A field can be swapped and shows only what you want. A parent class cannot |
 
 ---
 
@@ -3198,135 +3746,342 @@ Start with a blank method. Run the smallest input first, then explain what chang
 
 ## Chapter 7 — Type System
 
-> [!story] Choose the right box
-> Selvi stores parcel numbers and customer names on different shelves. Swapping their labels would make billing unreliable.
+> [!story] The right shelf for every kind
+> One helper once put a sack of rice on the letter shelf. The shelf broke. Since then every shelf has a sign, "letters only" or "sacks only", and the checking counter reads the sign before anything is put there.
+> Java's types are these signs. In this chapter you write your own: shelves that work for **any** kind, and lists of kinds that are **complete**.
 
-Concepts in this chapter: generics (`<T>`), bounded type parameters, wildcards (`? extends`/`? super`), sealed interfaces, `var` inference, `Optional` as a type
+**What you will learn in this chapter:**
 
-### Lab 7.0 — Choose the right box
-
-Predict the output before pressing **Run**. A type parameter is a placeholder chosen at the call site. The same method can return a String for one caller and an Integer for another without an unchecked cast.
-
-```java
-static <T> T choose(T left, T right, boolean first) {
-    return first ? left : right;
-}
-String label = choose("North", "South", false);
-System.out.println(label);
-```
-
-**Check your prediction.** The program prints `South`. Try two integers instead. Assign the result to an Integer before printing it.
+| Selvi's office | Java idea | Lab |
+|---|---|---|
+| A shelf for any kind | generic classes and methods | 7.1 |
+| "Only things that can be weighed" | bounded types | 7.2 |
+| Read from it or put into it | wildcards | 7.3 |
+| What is in this box? | `instanceof` and patterns | 7.4 |
+| The complete list of kinds | sealed types | 7.5 |
 
 ---
 
-### Lab 7.1 — Java Was Always Statically Typed
+### Lab 7.1 — Generics: One Shelf for Any Kind
 
-Unlike Python (gradual typing added later via hints), Java has required types from day one — but `var` (Java 10+) reduces the verbosity for local variables.
-
-```java local
-static double total(List<Double> items) {
-    return items.stream().mapToDouble(Double::doubleValue).sum();
-}
-
-static Optional<String> find(String name, String defaultValue) { ... }
-
-var scores = new ArrayList<Integer>();  // type inferred from the right side
-```
-
-**🐍 Python vs Java:** Python's optional type hints (`def total(items: list[float]) -> float:`) are advisory only — nothing stops you from passing the wrong type at runtime. Java's types (`List<Double> items`) are **enforced by the compiler** — passing a `List<String>` simply won't compile. `var` narrows the *typing gap* somewhat (you don't repeat the type on both sides), but the type is still fixed at compile time, just inferred rather than written twice.
-
-**Mini-Lab:** Write a method that takes a `List<String>` and returns a `Map<String, Integer>` of each string's length.
-
-### Lab 7.2 — Generics & Bounded Types
-
-Generic methods work with any type; bounded type parameters restrict what that type must support.
+Without generics you would need `StringBox`, `ParcelBox` and so on. With a **type parameter** you write it once:
 
 ```java
-static <T> T first(List<T> items) {
-    return items.get(0);
+class Box<T> {
+    private T item;
+
+    void put(T item) {
+        this.item = item;
+    }
+
+    T take() {
+        T out = item;
+        item = null;
+        return out;
+    }
 }
 
-static <T extends Comparable<T>> T maxItem(List<T> items) {
-    return items.stream().max(Comparable::compareTo).orElseThrow();
-}
+Box<String> letters = new Box<>();
+letters.put("Dear Anbu");
+String text = letters.take();
+System.out.println(text);
+
+Box<Integer> numbers = new Box<>();
+numbers.put(42);
+System.out.println(numbers.take() + 1);
 ```
 
-Interfaces define structural contracts — Java's `Protocol`-equivalent, but it must be declared explicitly (no structural typing):
+> [!ivlothaan]
+> `T` is a blank on the sign. `Box<String>` fills it in. From then on, the compiler checks that only strings go in and out.
+
+**A method can have its own blank.** It stands before the return type:
 
 ```java
-interface Drawable {
-    String render();
+static <T> T firstOr(List<T> items, T other) {
+    return items.isEmpty() ? other : items.get(0);
 }
 
-static void display(Drawable art) {
-    System.out.println(art.render());
-}
+System.out.println(firstOr(List.of("Raj", "Anbu"), "nobody"));
+System.out.println(firstOr(new ArrayList<Integer>(), 0));
 ```
 
-**🐍 Python vs Java:** Python's `TypeVar('T')` and `def first(items: list[T]) -> T` map closely to Java's `<T> T first(List<T> items)`. Python's `Protocol` (structural typing — "quacks like a duck, so it fits") has **no equivalent** in Java: Java's `interface` requires **explicit** implementation (`class Foo implements Drawable`) — a class must declare it implements the interface, even if it happens to have the right methods. This is a real philosophical difference: Python trusts shape, Java trusts declared contracts.
+You do not say which type it is. Java works it out from what you hand in.
 
-**Mini-Lab:** Define a `Comparable`-bounded generic `maxItem` function, and a `Drawable` interface with two implementing classes.
-
-### Lab 7.3 — Sealed Interfaces & Advanced Patterns
-
-`sealed` (Java 17+) restricts which classes may implement an interface — a closed, exhaustive alternative to Python's `Literal`.
+**Two blanks** are fine as well:
 
 ```java
-sealed interface Shape permits Circle, Square, Triangle {}
-
-record Circle(double radius) implements Shape {}
-record Square(double side) implements Shape {}
-record Triangle(double base, double height) implements Shape {}
-
-static double area(Shape shape) {
-    return switch (shape) {
-        case Circle c -> Math.PI * c.radius() * c.radius();
-        case Square s -> s.side() * s.side();
-        case Triangle t -> 0.5 * t.base() * t.height();
-    };
-}
-```
-
-Because `Shape` is `sealed`, the compiler knows these are the *only* three cases — the `switch` above needs no `default` branch.
-
-**🐍 Python vs Java:** Python's `Literal["box", "line", "dots"]` restricts a *value*; Java's `sealed interface ... permits A, B, C` restricts *which classes can exist* — a stronger, structural guarantee the compiler actually checks (exhaustiveness in `switch`). There's no precise Python equivalent; the closest conceptual cousin is a tagged union enforced by a type checker, which Python's dynamic runtime can't fully replicate.
-
-**Mini-Lab:** Define a sealed interface `PlayerProfile` for a player's level tier (Bronze, Silver, Gold), each with different bonus fields.
-
-### Animlab: Type Safe Engine
-
-Build a fully typed configuration engine. `Drawable` interface for renderable objects, a `record` for config schemas, generics for collections, `sealed` for constrained values.
-
-```java local
-interface Renderable {
-    String render();
+record Pair<A, B>(A left, B right) {
+    Pair<B, A> swap() {
+        return new Pair<>(right, left);
+    }
 }
 
-sealed interface ConfigStyle permits Minimal, Detailed, Full {}
-record Minimal() implements ConfigStyle {}
-record Detailed() implements ConfigStyle {}
-record Full() implements ConfigStyle {}
+Pair<String, Integer> p = new Pair<>("Salem", 3);
+System.out.println(p.swap());
 ```
 
----
+| Name by habit | Stands for |
+|---|---|
+| `T` | any type |
+| `E` | an element of a collection |
+| `K`, `V` | key and value |
+| `R` | a result |
 
-### Lab 7.9 — Independent practice
-
-Start with a blank method. Run the smallest input first, then explain what changes at the boundary. For a repair, predict which test fails before editing.
-
-#### Go deeper: Practice ladder
+> [!mistake]
+> - `List list = new ArrayList();` without `< >`. It compiles with a warning, but nothing is checked any more, and the crash comes much later.
+> - `Box<int>`. Only objects fit, so write `Box<Integer>`.
 
 **→ Challenge: Typed Default**
 
-**→ Challenge: Safe Cast**
+**→ Challenge: Last Nonempty Box**
+
+**→ Challenge: Pair Reversal**
+
+---
+
+### Lab 7.2 — "Only Things That Can Be Weighed"
+
+A plain `T` could be anything, so you can hardly do anything with it. `extends` narrows it down:
+
+```java
+static <T extends Number> double sum(List<T> items) {
+    double total = 0;
+    for (T n : items) total += n.doubleValue();
+    return total;
+}
+
+System.out.println(sum(List.of(1, 2, 3)));
+System.out.println(sum(List.of(1.5, 2.5)));
+```
+
+Because every `T` is a `Number`, `doubleValue()` is allowed. `sum(List.of("a"))` does not compile.
+
+**"Can be compared"** is the bound you will see most:
+
+```java
+static <T extends Comparable<T>> T biggest(List<T> items) {
+    T best = items.get(0);
+    for (T x : items) {
+        if (x.compareTo(best) > 0) best = x;
+    }
+    return best;
+}
+
+System.out.println(biggest(List.of(4, 9, 2)));
+System.out.println(biggest(List.of("Salem", "Theni", "Erode")));
+```
+
+One method finds the largest number, the last name in the alphabet or the latest date.
+
+**Make your own type comparable**, and `sort` understands it:
+
+```java
+record Parcel(String city, int kg) implements Comparable<Parcel> {
+    public int compareTo(Parcel other) {
+        return Integer.compare(kg, other.kg);
+    }
+}
+
+List<Parcel> all = new ArrayList<>(List.of(new Parcel("Salem", 9), new Parcel("Ooty", 2)));
+Collections.sort(all);
+System.out.println(all);
+```
+
+> [!mistake]
+> Comparing with `>`. That works for plain numbers only. For objects use `compareTo`, and look at whether the answer is above or below 0.
 
 **→ Challenge: Bounded Sum**
 
-**→ Challenge: Last Nonempty Box**
+---
+
+### Lab 7.3 — Wildcards: Read from It or Put into It
+
+This surprises everyone: a `List<Integer>` is **not** a `List<Number>`. Otherwise someone could put a `2.5` into your list of whole numbers.
+
+If you only want to **read**, say so with `? extends`:
+
+```java
+static double total(List<? extends Number> items) {
+    double sum = 0;
+    for (Number n : items) sum += n.doubleValue();
+    return sum;
+}
+
+List<Integer> whole = List.of(1, 2);
+List<Double> parts = List.of(0.5, 0.25);
+System.out.println(total(whole) + total(parts));
+```
+
+If you only want to **put in**, say `? super`:
+
+```java
+static void addTokens(List<? super Integer> target) {
+    for (int i = 1; i <= 3; i++) target.add(i);
+}
+
+List<Number> numbers = new ArrayList<>(List.of(0.5));
+List<Object> things = new ArrayList<>(List.of("start"));
+addTokens(numbers);
+addTokens(things);
+System.out.println(numbers);
+System.out.println(things);
+```
+
+| You want to | Write | Remember |
+|---|---|---|
+| take things out | `? extends T` | the list **produces** for you |
+| put things in | `? super T` | the list **consumes** from you |
+| do both | `T` | no wildcard |
+
+> [!ivlothaan]
+> Producer extends, consumer super. People call it **PECS**. You mostly need it when you write methods for others.
+
+---
+
+### Lab 7.4 — "What Is in This Box?"
+
+Data from outside often arrives as `Object`. Ask before you use it:
+
+```java
+static String describe(Object o) {
+    if (o instanceof String s) return "text with " + s.length() + " letters";
+    if (o instanceof Integer n && n > 100) return "a big number";
+    if (o instanceof Number) return "a number";
+    return "something else";
+}
+
+System.out.println(describe("tea"));
+System.out.println(describe(500));
+System.out.println(describe(2.5));
+System.out.println(describe(null));
+```
+
+`o instanceof String s` asks **and** gives you a box `s` of the right type. `null` is never an instance of anything, so the last line is safe.
+
+**Records can be taken apart in the same step:**
+
+```java
+record Point(int x, int y) { }
+
+Object o = new Point(3, 4);
+if (o instanceof Point(int x, int y)) {
+    System.out.println(x * x + y * y);
+}
+```
+
+> [!mistake]
+> A cast without a question: `(String) o`. If it is not a string, the program stops with `ClassCastException`.
+
+**→ Challenge: Safe Cast**
 
 **→ Challenge: Mixed Payment Types**
 
-**→ Challenge: Pair Reversal**
+---
+
+### Lab 7.5 — Sealed Types: The Complete List
+
+Sometimes you know **all** the kinds there are. `sealed` tells the compiler:
+
+```java
+sealed interface Delivery permits Door, Locker, Pickup { }
+record Door(String street) implements Delivery { }
+record Locker(int number) implements Delivery { }
+record Pickup() implements Delivery { }
+
+static String instruction(Delivery d) {
+    return switch (d) {
+        case Door(String street) -> "Drive to " + street;
+        case Locker(int number) -> "Put it into locker " + number;
+        case Pickup() -> "Keep it at the counter";
+    };
+}
+
+System.out.println(instruction(new Door("Temple Road")));
+System.out.println(instruction(new Locker(7)));
+System.out.println(instruction(new Pickup()));
+```
+
+There is no `default`, and that is the point. Add a fourth kind next year, and the compiler shows you **every** switch that does not handle it yet.
+
+> [!analogy]
+> A form with "other" at the end hides new cases. A form without it forces you to add a line.
+
+**A result that is either good or bad** is a favourite use:
+
+```java
+sealed interface Result permits Ok, Failed { }
+record Ok(int value) implements Result { }
+record Failed(String reason) implements Result { }
+
+static Result parse(String text) {
+    try {
+        return new Ok(Integer.parseInt(text));
+    } catch (NumberFormatException e) {
+        return new Failed("not a number: " + text);
+    }
+}
+
+for (String s : List.of("12", "x")) {
+    String line = switch (parse(s)) {
+        case Ok ok -> "value " + ok.value();
+        case Failed f -> "problem, " + f.reason();
+    };
+    System.out.println(line);
+}
+```
+
+> [!mistake]
+> Adding `default` "to be safe". It switches the check off, and a forgotten case becomes a silent bug.
+
+> [!try]
+> Add a `Drone(int km)` to the deliveries. Which line does the compiler point at?
+
+---
+
+#### Go deeper: Types
+
+#### Generics exist only for the compiler
+
+```java
+List<String> a = new ArrayList<>();
+List<Integer> b = new ArrayList<>();
+System.out.println(a.getClass() == b.getClass());
+```
+
+After the check, Java throws the type in `< >` away. This is called **erasure**. It is why you cannot write `new T()`, `T[]` or `o instanceof List<String>` with an unknown object.
+
+#### When `var` helps and when it hides
+
+| Good | Better not |
+|---|---|
+| `var names = new ArrayList<String>();` | `var x = load();` |
+| `for (var e : map.entrySet())` | `var n = 5 / 2;` when you wanted a double |
+
+`var` is not a type without a sign. The compiler fills in the sign for you, once. It works only for local variables.
+
+#### Make wrong things impossible to write
+
+```java
+record Kg(int value) { }
+record Rupees(int value) { }
+
+static Rupees fee(Kg weight) {
+    return new Rupees(30 + weight.value() * 12);
+}
+
+System.out.println(fee(new Kg(5)));
+```
+
+With two plain `int` inputs someone will mix them up. With two small types the compiler refuses.
+
+#### Interview questions people really ask
+
+| Question | Short answer |
+|---|---|
+| Why is `List<Integer>` not a `List<Number>`? | You could add a double through the second name and break the first |
+| What is type erasure? | Generic types are checked by the compiler and gone at run time |
+| `Comparable` or `Comparator`? | `Comparable`: the type knows its own natural order. `Comparator`: an order from outside, as many as you like |
+| What does `sealed` give you? | A complete list of subtypes, so a switch can be checked for missing cases |
 
 ---
 
@@ -3334,143 +4089,416 @@ Start with a blank method. Run the smallest input first, then explain what chang
 
 ## Chapter 8 — Error Handling & Logging
 
-> [!story] Keep the import running
-> One parcel label is unreadable. Selvi still needs the valid weights after the damaged entry.
+> [!story] The torn label
+> One morning a label is torn. A new helper stops the whole belt and goes home. Two hundred good parcels wait because of a single bad one.
+> Selvi shows how it is done: put the torn one aside, write in the book what happened, and keep the belt running. This chapter does the same for programs.
 
-Concepts in this chapter: `try`/`catch`/`finally`, checked vs unchecked exceptions, custom exceptions, try-with-resources, SLF4J logging, MDC (correlation IDs)
+**What you will learn in this chapter:**
 
-### Lab 8.0 — Keep the import running
+| Selvi's office | Java idea | Lab |
+|---|---|---|
+| Put the torn one aside | `try` and `catch` | 8.1 |
+| Always lock the door at the end | `finally`, try-with-resources | 8.2 |
+| Say clearly what is wrong | `throw`, your own exceptions | 8.3 |
+| "It broke because..." | causes and stack traces | 8.4 |
+| One bad row, the rest goes on | recovering in a loop | 8.5 |
+| The book on the counter | logging | 8.6 |
 
-Predict the output before pressing **Run**. The position of try determines how much work is abandoned when parsing fails. Catch only the conversion error inside the loop so the next row still runs.
+---
+
+### Lab 8.1 — `try` and `catch`
+
+When something goes wrong, Java **throws** an exception. If nobody catches it, the program stops:
 
 ```java
-String[] labels = {"4", "bad", "6"};
-int total = 0;
-for (String label : labels) {
+String label = "4x";
+try {
+    int kg = Integer.parseInt(label);
+    System.out.println("weight " + kg);
+} catch (NumberFormatException e) {
+    System.out.println("cannot read this label: " + e.getMessage());
+}
+System.out.println("next parcel, please");
+```
+
+As soon as `parseInt` fails, Java jumps to `catch`. The line with "weight" is skipped. After that the program goes on normally.
+
+> [!ivlothaan]
+> `try`: this may fail. `catch`: if it does, do this. Then life goes on.
+
+**Different problems, different answers:**
+
+```java
+static String read(String[] rows, int i) {
     try {
-        total += Integer.parseInt(label);
+        return "row " + Integer.parseInt(rows[i]);
     } catch (NumberFormatException e) {
-        continue;
+        return "not a number";
+    } catch (ArrayIndexOutOfBoundsException e) {
+        return "no such row";
     }
 }
-System.out.println(total);
+
+String[] rows = {"7", "x"};
+System.out.println(read(rows, 0));
+System.out.println(read(rows, 1));
+System.out.println(read(rows, 9));
 ```
 
-**Check your prediction.** The program prints `10`. Replace bad with -3. Parsing accepts it. Where would a nonnegative weight rule belong?
+Two kinds with the same answer share one block: `catch (A | B e)`.
 
----
+**The ones you will meet every week:**
 
-### Lab 8.1 — Exceptions: Graceful Failure
+| Exception | Means |
+|---|---|
+| `NullPointerException` | you used a name that points to nothing |
+| `NumberFormatException` | this text is not a number |
+| `ArrayIndexOutOfBoundsException` | this position does not exist |
+| `ClassCastException` | the object is of another type |
+| `IllegalArgumentException` | the value handed in makes no sense |
+| `IllegalStateException` | right call, wrong moment |
 
-Handle errors where they happen, let others propagate.
-
-```java local
-int result;
-try {
-    result = riskyOperation();
-} catch (IllegalArgumentException e) {
-    result = defaultValue();
-} finally {
-    cleanup();
-}
-```
-
-**🐍 Python vs Java:** Java splits exceptions into two families Python doesn't distinguish: **checked** exceptions (like `IOException`) that the compiler *forces* you to either catch or declare with `throws`, and **unchecked** exceptions (like `IllegalArgumentException`, extending `RuntimeException`) that behave like Python's exceptions — no obligation to catch them. Python's `except...else` clause (runs only if no exception) has no Java equivalent; you simulate it with a boolean flag or restructure the code.
-
-**Mini-Lab:** Write a safe division method that returns an `Optional<Integer>` (empty on division by zero) instead of crashing.
-
-### Lab 8.2 — Custom Exceptions & Chaining
-
-Domain-specific exceptions clarify intent — extend `RuntimeException` for unchecked, `Exception` for checked.
-
-```java
-// fails on purpose: the width is negative
-class CanvasException extends RuntimeException {
-    CanvasException(String message) { super(message); }
-    CanvasException(String message, Throwable cause) { super(message, cause); }
-}
-
-class InvalidDimensionException extends CanvasException {
-    InvalidDimensionException(String message) { super(message); }
-}
-
-throw new InvalidDimensionException("width must be positive");
-```
-
-Chain exceptions to preserve the original cause:
-
-```java local
-try {
-    parseConfig();
-} catch (IOException e) {
-    throw new CanvasException("Failed to load config", e);
-}
-```
-
-**🐍 Python vs Java:** Python's `raise InvalidDimension("...") from cause` maps to Java's `throw new CanvasException("...", cause)` — the second constructor argument is the chained cause, retrievable later via `.getCause()`. Python's exception hierarchy is entirely dynamic; Java's is fixed at compile time by which class you `extends`.
-
-**Mini-Lab:** Create an exception hierarchy for a data validation system: `ValidationException` → `TypeValidationException`, `RangeValidationException`, `FormatValidationException`.
-
-### Lab 8.3 — Logging & Correlation IDs
-
-SLF4J (with Logback underneath) is Java's standard logging facade — the equivalent of Python's `logging` module.
-
-```java local
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.slf4j.MDC;
-
-Logger logger = LoggerFactory.getLogger(MyClass.class);
-
-MDC.put("requestId", requestId);
-logger.info("Processing canvas");
-```
-
-**🐍 Python vs Java:** Python's `logging.getLogger(__name__)` becomes Java's `LoggerFactory.getLogger(MyClass.class)` — Java loggers are typically named after the class, not the module. Python's `contextvars.ContextVar` for correlation IDs maps to Java's `MDC` (Mapped Diagnostic Context) — both attach request-scoped metadata that automatically appears in every subsequent log line.
-
-**Mini-Lab:** Configure a Logback logger with a custom pattern that includes timestamp, level, and message. Log 3 events.
-
-### Animlab: Robust Pipeline
-
-Build a data processing pipeline with error handling at every stage. Custom exceptions for different failure types, a collected list of errors for batch processing, structured logging with correlation IDs, graceful fallbacks.
-
-```java local
-static List<Result> processBatch(List<Item> items) {
-    List<Result> results = new ArrayList<>();
-    List<Exception> errors = new ArrayList<>();
-    for (Item item : items) {
-        try {
-            results.add(processOne(item));
-        } catch (IllegalArgumentException e) {
-            errors.add(e);
-        }
-    }
-    if (!errors.isEmpty()) {
-        throw new BatchProcessingException("Batch errors", errors);
-    }
-    return results;
-}
-```
-
----
-
-### Lab 8.9 — Independent practice
-
-Start with a blank method. Run the smallest input first, then explain what changes at the boundary. For a repair, predict which test fails before editing.
-
-#### Go deeper: Practice ladder
+> [!mistake]
+> - An empty `catch { }`. The error is gone and nobody will ever know. At least log it.
+> - `catch (Exception e)` around everything. It also hides your own typing mistakes. Catch what you expect.
+> - Using exceptions for normal decisions. If you can ask first, ask first.
 
 **→ Challenge: Read a Token**
 
 **→ Challenge: Spot the Bug: Missing Row**
 
+---
+
+### Lab 8.2 — Always Lock the Door
+
+`finally` runs in every case, with or without an error, even after a `return`:
+
+```java
+static String work(boolean fail) {
+    System.out.println("open the door");
+    try {
+        if (fail) throw new IllegalStateException("power cut");
+        return "work done";
+    } catch (IllegalStateException e) {
+        return "stopped: " + e.getMessage();
+    } finally {
+        System.out.println("lock the door");
+    }
+}
+
+System.out.println(work(false));
+System.out.println(work(true));
+```
+
+**For files and connections there is something better.** Whatever you open in the round brackets is closed for you, in reverse order:
+
+```java
+class Door implements AutoCloseable {
+    final String name;
+
+    Door(String name) {
+        this.name = name;
+        System.out.println("open " + name);
+    }
+
+    public void close() {
+        System.out.println("close " + name);
+    }
+}
+
+try (Door front = new Door("front"); Door back = new Door("back")) {
+    System.out.println("working");
+}
+```
+
+> [!ivlothaan]
+> If it can be closed, open it inside `try ( ... )`. Then you cannot forget it.
+
+> [!mistake]
+> `return` inside `finally`. It replaces the real answer and swallows the error. Only clean up there.
+
+---
+
+### Lab 8.3 — Say Clearly What Is Wrong
+
+Do not let a wrong value travel on. Stop it at the door with `throw`:
+
+```java
+static int fee(int kg) {
+    if (kg <= 0) {
+        throw new IllegalArgumentException("kg must be above 0, but was " + kg);
+    }
+    return 30 + kg * 12;
+}
+
+System.out.println(fee(2));
+try {
+    fee(-3);
+} catch (IllegalArgumentException e) {
+    System.out.println(e.getMessage());
+}
+```
+
+A good message says what was expected **and** what came in. You will read it at night.
+
+**Your own exception** is a small class. It can carry data:
+
+```java
+class OutOfStockException extends RuntimeException {
+    final int left;
+
+    OutOfStockException(int wanted, int left) {
+        super("wanted " + wanted + ", only " + left + " left");
+        this.left = left;
+    }
+}
+
+static void order(int wanted, int stock) {
+    if (wanted > stock) throw new OutOfStockException(wanted, stock);
+    System.out.println("sent " + wanted);
+}
+
+try {
+    order(2, 5);
+    order(9, 5);
+} catch (OutOfStockException e) {
+    System.out.println(e.getMessage());
+    order(e.left, 5);
+}
+```
+
+**Two families:**
+
+| Family | Extends | The compiler | Use it for |
+|---|---|---|---|
+| unchecked | `RuntimeException` | says nothing | mistakes in the program, wrong values |
+| checked | `Exception` | forces the caller to catch it or add `throws` | things outside your control, such as files and network |
+
+```java
+static String load(boolean broken) throws java.io.IOException {
+    if (broken) throw new java.io.IOException("disk not ready");
+    return "data";
+}
+
+try {
+    System.out.println(load(false));
+    System.out.println(load(true));
+} catch (java.io.IOException e) {
+    System.out.println("try again later: " + e.getMessage());
+}
+```
+
+> [!mistake]
+> Returning `-1` or `null` as a secret sign for "error". Someone will forget to check it and calculate with -1.
+
 **→ Challenge: Error Receipt**
 
-**→ Challenge: Recover a Batch**
+---
+
+### Lab 8.4 — "It Broke Because..."
+
+A low-level error means little to the people above. Wrap it in your own words, and **keep the cause**:
+
+```java
+static int readWeight(String label) {
+    try {
+        return Integer.parseInt(label);
+    } catch (NumberFormatException e) {
+        throw new IllegalStateException("label of parcel 17 is damaged", e);
+    }
+}
+
+try {
+    readWeight("4x");
+} catch (IllegalStateException e) {
+    System.out.println(e.getMessage());
+    System.out.println("because: " + e.getCause().getMessage());
+}
+```
+
+The second input, `e`, is the cause. Without it the real reason would be lost.
+
+**Reading a stack trace.** On your computer it looks like this:
+
+```text
+Exception in thread "main" java.lang.IllegalStateException: label of parcel 17 is damaged
+    at Office.readWeight(Office.java:12)
+    at Office.main(Office.java:4)
+Caused by: java.lang.NumberFormatException: For input string: "4x"
+    at java.base/java.lang.Integer.parseInt(Integer.java:661)
+    at Office.readWeight(Office.java:10)
+```
+
+1. Go to the **last** `Caused by`. That is the real problem.
+2. Read the message: the text was `"4x"`.
+3. Find the first line with **your** file name: `Office.java:10`. Start there.
+
+> [!ivlothaan]
+> Last "Caused by", then the first line that is yours. This saves hours.
 
 **→ Challenge: Deepest Cause**
 
+---
+
+### Lab 8.5 — One Bad Row, the Rest Goes On
+
+Where you put the `try` decides how much is lost:
+
+```java
+String[] labels = {"4", "bad", "6"};
+
+int total = 0;
+List<String> rejected = new ArrayList<>();
+for (String label : labels) {
+    try {
+        total += Integer.parseInt(label);
+    } catch (NumberFormatException e) {
+        rejected.add(label);
+    }
+}
+System.out.println("total " + total + ", rejected " + rejected);
+```
+
+| `try` is | After one bad row |
+|---|---|
+| **inside** the loop | only this row is lost |
+| **around** the loop | everything behind it is lost too |
+
+Keep the rejected rows. "3 of 200 rows failed: rows 17, 58 and 91" is a report somebody can work with.
+
+**Try again, but not forever.** A network may be back a moment later:
+
+```java
+int[] calls = {0};
+Supplier<String> network = () -> {
+    calls[0]++;
+    if (calls[0] < 3) throw new IllegalStateException("no answer");
+    return "parcel data";
+};
+
+String answer = null;
+for (int attempt = 1; attempt <= 5 && answer == null; attempt++) {
+    try {
+        answer = network.get();
+    } catch (IllegalStateException e) {
+        System.out.println("attempt " + attempt + ": " + e.getMessage());
+    }
+}
+System.out.println(answer == null ? "gave up" : answer);
+```
+
+> [!mistake]
+> Trying again when the **request** is wrong. "Not a number" will still not be a number the fifth time. Retry only what can fix itself.
+
+**→ Challenge: Recover a Batch**
+
+---
+
+### Lab 8.6 — The Book on the Counter: Logging
+
+`println` is for the user. A **log** is for the people who look after the program. Every line has a time, a level and a place:
+
+```java local
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+class Office {
+    private static final Logger log = LoggerFactory.getLogger(Office.class);
+
+    void accept(String id, int kg) {
+        log.info("parcel {} accepted, {} kg", id, kg);
+        if (kg > 25) {
+            log.warn("parcel {} is heavy", id);
+        }
+        try {
+            send(id);
+        } catch (IllegalStateException e) {
+            log.error("parcel {} could not be sent", id, e);
+        }
+    }
+
+    void send(String id) {
+        throw new IllegalStateException("van is full");
+    }
+}
+```
+
+SLF4J is the usual logging library, and Spring Boot brings it along. The `{}` are filled in with the values. An exception as the **last** value prints the whole stack trace.
+
+| Level | For |
+|---|---|
+| `error` | something failed, and a person should look at it |
+| `warn` | strange, but we could go on |
+| `info` | the important steps of the day |
+| `debug` | details for finding a bug, normally switched off |
+
+**Follow one request through many lines** with a number that is the same in all of them:
+
+```text
+10:02:11 INFO  [req-7f3] order received
+10:02:11 INFO  [req-9a1] order received
+10:02:12 ERROR [req-7f3] stock service did not answer
+```
+
+This is called a **correlation id**. Without it you cannot tell which order had the problem.
+
+> [!mistake]
+> - Passwords, card numbers or whole customer records in the log. Many people can read logs.
+> - Logging **and** throwing the same error on every level. Then one problem appears five times. Log it where you handle it.
+
 **→ Challenge: Failure Bursts**
+
+---
+
+#### Go deeper: Errors
+
+#### Which one is thrown when closing fails too?
+
+```java
+class Loud implements AutoCloseable {
+    public void close() {
+        throw new IllegalStateException("closing failed");
+    }
+}
+
+try (Loud l = new Loud()) {
+    throw new IllegalArgumentException("work failed");
+} catch (IllegalArgumentException e) {
+    System.out.println(e.getMessage());
+    System.out.println("also: " + e.getSuppressed()[0].getMessage());
+}
+```
+
+try-with-resources keeps the first error and attaches the second. An old `finally` block would have lost the first one.
+
+#### The family tree
+
+```text
+Throwable
+ ├─ Error                 the machine is in trouble (OutOfMemoryError). Do not catch
+ └─ Exception             checked: the compiler asks you to handle it
+     └─ RuntimeException  unchecked: NullPointerException, IllegalArgumentException...
+```
+
+A `catch` also takes all children. So put the special one **before** the general one. The other way round does not compile.
+
+#### Answer with a value or with an exception?
+
+| Situation | Good answer |
+|---|---|
+| a search may find nothing | `Optional` |
+| the caller handed in nonsense | `IllegalArgumentException` |
+| many rows, some may be bad | a list of good ones and a list of problems |
+| two normal outcomes | a sealed result type (Lab 7.5) |
+
+#### Interview questions people really ask
+
+| Question | Short answer |
+|---|---|
+| `throw` or `throws`? | `throw` starts an exception. `throws` in the method line warns the caller |
+| Checked or unchecked? | Checked: the compiler forces you to deal with it. Unchecked: subclasses of `RuntimeException` |
+| Does `finally` always run? | Yes, unless the JVM itself stops, for example with `System.exit` |
+| `final`, `finally`, `finalize`? | A value that stays, a block that always runs, and an old method you should not use |
 
 ---
 
@@ -3478,118 +4506,390 @@ Start with a blank method. Run the smallest input first, then explain what chang
 
 ## Chapter 9 — I/O, Files & CLI
 
-> [!story] Preserve empty fields
-> A clerk exports three columns but sometimes leaves the last one blank. Selvi needs to distinguish a blank phone number from a missing column.
+> [!story] The book that stays
+> Every evening the computer at the counter is switched off, and everything in its memory is gone. The book on the shelf is still there the next morning.
+> A **file** is that book. This chapter writes into it, reads from it, and copes with pages that other people filled in badly.
 
-Concepts in this chapter: `java.nio.file.Path`/`Files`, `Scanner`, Jackson (CSV/JSON), `java.util.regex`, `picocli` (CLI args)
+**What you will learn in this chapter:**
 
-### Lab 9.0 — Preserve empty fields
+| Selvi's office | Java idea | Lab |
+|---|---|---|
+| Write it down, read it again | `Files` and `Path` | 9.1 |
+| Which book on which shelf? | folders and paths | 9.2 |
+| A book with a million lines | reading line by line | 9.3 |
+| Lists from other offices | CSV and JSON | 9.4 |
+| Finding a pattern in the text | regular expressions | 9.5 |
+| Orders on the command line | `args` and flags | 9.6 |
 
-Predict the output before pressing **Run**. String.split accepts a regex and a limit. A negative limit retains trailing empty fields. This shortcut is for unquoted data only. A comma inside quoted CSV needs a real parser.
-
-```java
-String row = "A7,Salem,";
-String[] parts = row.split(",", -1);
-System.out.println(parts.length);
-```
-
-**Check your prediction.** The program prints `3`. Remove the negative limit. Compare the widths before using parts[2].
-
----
-
-### Lab 9.1 — Paths & File I/O with `java.nio.file`
-
-`java.nio.file` is the modern Java way to handle files — parallel to Python's `pathlib`.
-
-```java
-Path dataDir = Path.of("data");
-Files.createDirectories(dataDir);
-Path file = dataDir.resolve("notes.txt");
-Files.writeString(file, "Hello from Java Lab");
-String content = Files.readString(file);
-```
-
-**🐍 Python vs Java:** Python's `Path("data") / "notes.txt"` becomes Java's `Path.of("data").resolve("notes.txt")` — same idea (path composition), but `/` operator overloading doesn't exist in Java. Python's `file.write_text(...)`/`file.read_text()` map almost verbatim to `Files.writeString(...)`/`Files.readString(...)`.
-
-**Mini-Lab:** Write a method that takes a directory path, lists all `.txt` files, and returns their sizes.
-
-### Lab 9.2 — CSV, JSON & Regex
-
-Jackson handles JSON (CSV needs a small library like `commons-csv`, since Java has no built-in CSV reader):
-
-```java local
-ObjectMapper mapper = new ObjectMapper();
-List<Map<String, Object>> rows = mapper.readValue(
-    new File("data.json"), new TypeReference<>() {}
-);
-mapper.writerWithDefaultPrettyPrinter().writeValue(new File("out.json"), rows);
-```
-
-Regex for pattern matching:
-
-```java local
-import java.util.regex.*;
-
-Matcher matcher = Pattern.compile("error: (\\w+)").matcher(logLine);
-if (matcher.find()) {
-    String code = matcher.group(1);
-}
-```
-
-**🐍 Python vs Java:** Python's built-in `csv`/`json` modules become external Jackson/`commons-csv` dependencies in Java — nothing this common ships in the JDK itself. Python's `re.search(r"error: (\w+)", line)` becomes Java's `Pattern.compile(...).matcher(line)` — note the doubled backslash (`\\w`) since Java string literals need escaping that Python's raw strings (`r"..."`) avoid.
-
-**Mini-Lab:** Read a CSV of scores, compute averages, write results as JSON.
-
-### Lab 9.3 — CLI with picocli
-
-`picocli` builds command-line tools with annotations — parallel to Python's `argparse`.
-
-```java local
-@Command(name = "canvastool")
-class CanvasTool implements Runnable {
-    @Parameters(index = "0", description = "Input file")
-    String input;
-
-    @Option(names = "--format", defaultValue = "json")
-    String format;
-
-    public void run() { ... }
-}
-```
-
-**🐍 Python vs Java:** Python's `argparse.ArgumentParser()` + `add_argument(...)` is imperative (build a parser object step by step); `picocli` is declarative (annotate fields, and the library builds the parser for you). Both produce `--help` text automatically and validate types.
-
-**Mini-Lab:** Build a CLI tool that takes a file path and optional `--uppercase` flag, reads the file, and prints its content (optionally uppercased).
-
-### Animlab: File Explorer
-
-Build a CLI tool that explores a directory tree, analyzes CSV/JSON data files, generates a visual ASCII report, and writes the results. Uses `java.nio.file` for walking, Jackson/`commons-csv` for parsing, regex for pattern matching, `picocli` for CLI.
-
-```java local
-static String explore(String path, String pattern) {
-    // Walk directory, analyze files, return ASCII report
-}
-```
+> [!tip] Files on this page
+> When you press **Run**, the program gets a small, empty disk inside your browser. It is new for every run and never touches your real files.
 
 ---
 
-### Lab 9.9 — Independent practice
+### Lab 9.1 — Write It Down, Read It Again
 
-Start with a blank method. Run the smallest input first, then explain what changes at the boundary. For a repair, predict which test fails before editing.
+```java
+Path book = Path.of("parcels.txt");
+Files.writeString(book, "Salem,2\nErode,5\n");
 
-#### Go deeper: Practice ladder
+System.out.println(Files.exists(book));
+System.out.println(Files.readString(book));
+
+for (String line : Files.readAllLines(book)) {
+    System.out.println("line: " + line);
+}
+```
+
+A `Path` is only the **name** of a place. `Files` does the work.
+
+| Tool | Does |
+|---|---|
+| `Files.writeString(p, text)` | write the text. An old file is **replaced** |
+| `Files.readString(p)` | the whole file as one text |
+| `Files.write(p, lines)` | write a list, one line each |
+| `Files.readAllLines(p)` | read a list of lines |
+| `Files.exists(p)` | is it there? |
+| `Files.size(p)` | how many bytes |
+| `Files.delete(p)` | remove it. Fails if it is not there |
+
+**Add to the end** instead of replacing:
+
+```java
+Path log = Path.of("log.txt");
+Files.writeString(log, "09:00 open\n");
+Files.writeString(log, "17:00 close\n", StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+System.out.print(Files.readString(log));
+```
+
+**The file may be missing.** Nearly everything here can throw an `IOException`, and the compiler makes you think about it:
+
+```java
+static String load(Path p) {
+    try {
+        return Files.readString(p);
+    } catch (NoSuchFileException e) {
+        return "no such file: " + e.getMessage();
+    } catch (IOException e) {
+        return "cannot read: " + e.getMessage();
+    }
+}
+
+System.out.println(load(Path.of("nothing-here.txt")));
+```
+
+> [!mistake]
+> Asking `Files.exists(p)` first and then reading without a `try`. Someone can delete the file between the two lines. Catch the error anyway.
+
+---
+
+### Lab 9.2 — Which Book on Which Shelf?
+
+```java
+Path p = Path.of("data", "2026", "salem.csv");
+System.out.println(p);
+System.out.println(p.getFileName());
+System.out.println(p.getParent());
+System.out.println(p.getParent().resolve("erode.csv"));
+```
+
+> [!ivlothaan]
+> Build paths with `Path.of` and `resolve`, never by gluing text with `"/"` or `"\\"`. Then the program runs on Windows and on Linux.
+
+**Folders:**
+
+```java
+Files.createDirectories(Path.of("data/2026"));
+Files.writeString(Path.of("data/2026/salem.csv"), "a");
+Files.writeString(Path.of("data/2026/erode.csv"), "b");
+Files.writeString(Path.of("data/readme.txt"), "c");
+
+try (Stream<Path> files = Files.walk(Path.of("data"))) {
+    files.filter(f -> f.toString().endsWith(".csv"))
+        .map(f -> f.getFileName().toString())
+        .sorted()
+        .forEach(System.out::println);
+}
+```
+
+`Files.list` shows one folder, `Files.walk` also goes into all folders below. Both hold on to the disk, so open them in `try ( ... )`.
+
+> [!mistake] A door for attackers
+> Never build a path from what a user typed without a check. With `../../passwords.txt` they walk out of your folder. Clean the path with `normalize()` and check that it still starts with your folder.
 
 **→ Challenge: File Extension**
 
-**→ Challenge: Read Flags**
+---
+
+### Lab 9.3 — A Book with a Million Lines
+
+`readAllLines` puts everything into memory. For big files go line by line:
+
+```java
+Files.writeString(Path.of("log.txt"), "OK\nERROR disk\nOK\nERROR net\n");
+
+try (Stream<String> lines = Files.lines(Path.of("log.txt"))) {
+    System.out.println(lines.filter(l -> l.startsWith("ERROR")).count());
+}
+
+try (BufferedReader in = Files.newBufferedReader(Path.of("log.txt"))) {
+    String line;
+    int number = 0;
+    while ((line = in.readLine()) != null) {
+        number++;
+        if (line.startsWith("ERROR")) System.out.println(number + ": " + line);
+    }
+}
+```
+
+`readLine()` gives `null` at the end of the file. The strange-looking line `(line = in.readLine()) != null` reads a line, keeps it and asks whether there was one.
+
+| File | Take |
+|---|---|
+| small settings file | `readString` |
+| a list you need as a whole | `readAllLines` |
+| large, filter or count | `Files.lines` in `try ( ... )` |
+| large, with your own state per line | `BufferedReader` |
+
+> [!mistake]
+> Forgetting `try ( ... )`. The file stays open, and on Windows nobody can delete it.
 
 **→ Challenge: Log Tail**
 
+---
+
+### Lab 9.4 — Lists from Other Offices: CSV and JSON
+
+**CSV** is a table as text. For simple files, `split` is enough:
+
+```java
+record Parcel(String city, double kg) { }
+
+String csv = """
+    city,kg
+    Salem,2.5
+    Erode,1.0
+    """;
+List<Parcel> parcels = csv.lines()
+    .skip(1)
+    .map(line -> line.split(","))
+    .map(f -> new Parcel(f[0], Double.parseDouble(f[1])))
+    .toList();
+System.out.println(parcels);
+```
+
+`skip(1)` leaves out the header.
+
+**Empty columns at the end disappear** unless you ask for them:
+
+```java
+System.out.println("A7,Salem,".split(",").length);
+System.out.println("A7,Salem,".split(",", -1).length);
+```
+
+> [!mistake]
+> Splitting CSV that has quotes: `"Salem, North",2`. The comma inside the quotes is not a border. Real files from Excel contain this, so use a library such as Apache Commons CSV.
+
+**JSON** is the language of web APIs. Java has no JSON reader of its own, so everybody uses a library. **Jackson** is the usual one, and Spring Boot brings it along:
+
+```java local
+import com.fasterxml.jackson.databind.ObjectMapper;
+import java.util.List;
+
+public class JsonDemo {
+    public record Parcel(String city, double kg) { }
+
+    public static void main(String[] args) throws Exception {
+        ObjectMapper json = new ObjectMapper();
+
+        String text = json.writeValueAsString(new Parcel("Salem", 2.5));
+        System.out.println(text);
+
+        Parcel back = json.readValue("{\"city\":\"Ooty\",\"kg\":4}", Parcel.class);
+        System.out.println(back.city());
+
+        List<Parcel> many = List.of(json.readValue("[{\"city\":\"Erode\",\"kg\":1}]", Parcel[].class));
+        System.out.println(many.size());
+    }
+}
+```
+
+It prints:
+
+```text
+{"city":"Salem","kg":2.5}
+Ooty
+1
+```
+
+| | CSV | JSON |
+|---|---|---|
+| Shape | one flat table | objects and lists inside each other |
+| Good for | Excel, exports, big tables | web APIs, settings |
+| Types | everything is text | text, number, true/false, null |
+
 **→ Challenge: Spot the Bug: Field Width**
+
+**→ Challenge: Quoted Column Count**
+
+---
+
+### Lab 9.5 — Finding a Pattern: Regular Expressions
+
+A regular expression describes **what text looks like**:
+
+```java
+System.out.println("636001".matches("\\d{6}"));
+System.out.println("63600".matches("\\d{6}"));
+System.out.println("tea   bun  milk".replaceAll("\\s+", " "));
+System.out.println(Arrays.toString("a, b;c".split("[,;]\\s*")));
+```
+
+| Piece | Means | Piece | Means |
+|---|---|---|---|
+| `\d` | a digit | `+` | one or more |
+| `\w` | letter, digit or `_` | `*` | none or more |
+| `\s` | space, tab or new line | `?` | maybe one |
+| `.` | any character | `{6}` | exactly six |
+| `[abc]` | one of these | `^` and `$` | start and end |
+
+In Java text you write every backslash twice: `"\\d"`.
+
+**Find all places and pick out parts.** Round brackets make groups:
+
+```java
+import java.util.regex.*;
+
+Pattern p = Pattern.compile("(?<city>[A-Z][a-z]+)-(\\d+)");
+Matcher m = p.matcher("Salem-12 and Ooty-7");
+while (m.find()) {
+    int count = Integer.parseInt(m.group(2));
+    System.out.println(m.group("city") + " has " + count);
+}
+```
+
+> [!mistake]
+> - `matches` wants the **whole** text to fit, `find` looks for a piece.
+> - `"a.b".split(".")` gives nothing at all, because the dot means "any character". Write `"\\."`.
+> - A regular expression for everything. For "starts with" there is `startsWith`.
+
+---
+
+### Lab 9.6 — Orders on the Command Line
+
+You start a tool with words behind it, and they arrive in `args`:
+
+```text
+java Office.java salem --kg=5 --quiet
+```
+
+```java
+static String handle(String[] args) {
+    String city = "";
+    int kg = 1;
+    boolean quiet = false;
+    for (String a : args) {
+        if (a.equals("--quiet")) {
+            quiet = true;
+        } else if (a.startsWith("--kg=")) {
+            kg = Integer.parseInt(a.substring("--kg=".length()));
+        } else {
+            city = a;
+        }
+    }
+    return quiet ? "" : city + " " + kg + " kg";
+}
+
+System.out.println(handle(new String[]{"salem", "--kg=5"}));
+System.out.println(handle(new String[]{"ooty"}));
+```
+
+| Habit | Meaning |
+|---|---|
+| `--quiet` | a switch, on or off |
+| `--kg=5` | an option with a value |
+| `salem` | the thing to work on |
+| `--` | from here on, nothing is an option any more |
+| exit code 0 / not 0 | it worked / it failed. Set it with `System.exit(1)` |
+
+**For real tools use a library.** picocli builds the help text and checks the types:
+
+```java local
+import picocli.CommandLine;
+import picocli.CommandLine.Command;
+import picocli.CommandLine.Option;
+import picocli.CommandLine.Parameters;
+
+@Command(name = "office", mixinStandardHelpOptions = true, description = "Books a parcel.")
+public class OfficeCli implements Runnable {
+    @Parameters(description = "where the parcel goes")
+    String city;
+
+    @Option(names = "--kg", description = "weight, default ${DEFAULT-VALUE}", defaultValue = "1")
+    int kg;
+
+    public void run() {
+        System.out.println(city + " " + kg + " kg");
+    }
+
+    public static void main(String[] args) {
+        System.exit(new CommandLine(new OfficeCli()).execute(args));
+    }
+}
+```
+
+> [!mistake]
+> Passwords on the command line. Everyone on the machine can see them in the list of processes. Read them from an environment variable: `System.getenv("DB_PASSWORD")`.
+
+**→ Challenge: Read Flags**
 
 **→ Challenge: Last Option**
 
-**→ Challenge: Quoted Column Count**
+---
+
+#### Go deeper: Files
+
+#### Text has an encoding
+
+```java
+String s = "₹40";
+System.out.println(s.length());
+System.out.println(s.getBytes(java.nio.charset.StandardCharsets.UTF_8).length);
+```
+
+There are three characters but five bytes, because `₹` needs three. `Files.readString` and `writeString` use UTF-8. If you see `â‚¹` instead of `₹`, someone read UTF-8 with another encoding.
+
+#### Never destroy the old file
+
+If the power fails in the middle of writing, the file is half empty. So write a second file and swap at the end:
+
+```java
+Path real = Path.of("stock.txt");
+Files.writeString(real, "old");
+Path temp = Path.of("stock.tmp");
+Files.writeString(temp, "new");
+Files.move(temp, real, StandardCopyOption.REPLACE_EXISTING);
+System.out.println(Files.readString(real) + " " + Files.exists(temp));
+```
+
+#### A date is not a text
+
+```java
+LocalDate sent = LocalDate.parse("2026-12-30");
+System.out.println(sent.plusDays(3));
+System.out.println(sent.getDayOfWeek());
+System.out.println(java.time.temporal.ChronoUnit.DAYS.between(sent, LocalDate.of(2027, 1, 14)));
+```
+
+Write dates into files as `2026-12-30`. They sort correctly as text, and nobody mixes up day and month.
+
+#### Interview questions people really ask
+
+| Question | Short answer |
+|---|---|
+| `File` or `Path`? | `Path` with `Files`. `File` is old and reports errors badly |
+| Why a buffer? | One large read from the disk is much faster than many small ones |
+| What does try-with-resources need? | A class that implements `AutoCloseable` |
+| Bytes or characters? | `InputStream` reads bytes, `Reader` reads characters and needs an encoding |
 
 ---
 
@@ -3597,125 +4897,74 @@ Start with a blank method. Run the smallest input first, then explain what chang
 
 ## Chapter 10 — SQL & Databases
 
-> [!story] All or nothing
-> A bulk dispatch has two withdrawals. The second one is too large, so Selvi must keep the original stock.
+> [!story] The room with the ledgers
+> The office now has three counters, and all three want to write in the same book at the same time. Selvi hires a bookkeeper. You no longer touch the book. You hand in a slip: "give me all parcels for Salem", "move 200 rupees". The bookkeeper takes care of order, speed and mistakes.
+> That bookkeeper is a **database**, and the slips are written in **SQL**.
 
-Concepts in this chapter: JDBC, `PreparedStatement`, transactions, Spring Data JPA / Hibernate, Flyway migrations
+**What you will learn in this chapter:**
 
-### Lab 10.0 — All or nothing
+| Selvi's office | Java idea | Lab |
+|---|---|---|
+| Tables, keys and slips | the ideas of SQL | 10.1 |
+| Talking to the bookkeeper | JDBC | 10.2 |
+| Never glue a slip together | `PreparedStatement` | 10.3 |
+| All or nothing | transactions | 10.4 |
+| Two people, one row | locking with versions | 10.5 |
+| Let Java write the slips | Spring Data JPA | 10.6 |
+| Changing the ledger safely | migrations with Flyway | 10.7 |
 
-Predict the output before pressing **Run**. This in-memory model uses a trial balance. In a database use a transaction, commit only after every operation succeeds and roll back on failure. A transaction also needs concurrency control when buyers compete.
+> [!tip] New to SQL?
+> Do the [SQL playground](./backend/index.html#sql) first. It runs a real database in your browser. This chapter is about using one **from Java**.
+
+---
+
+### Lab 10.1 — Tables, Keys and Slips
+
+A table is a list of records with the same columns:
+
+```text
+ customer                 parcel
+ id | name                id | customer_id | city  | kg
+ ---+-------              ---+-------------+-------+----
+  1 | Anbu                 1 |           1 | Salem |  2
+  2 | Meena                2 |           1 | Ooty  |  5
+                           3 |           2 | Salem |  1
+```
+
+| Word | Meaning |
+|---|---|
+| primary key | the number that belongs to one row only (`parcel.id`) |
+| foreign key | a pointer to a row in another table (`customer_id`) |
+| `SELECT ... WHERE` | which rows do I want? |
+| `JOIN` | put rows of two tables together |
+| `GROUP BY` | one line per group |
+| index | a sorted extra list that makes searching fast |
+
+**You already know these ideas from streams:**
 
 ```java
-int stock = 5;
-int trial = stock;
-for (int demand : new int[]{2, 4}) {
-    trial -= demand;
-    if (trial < 0) break;
-}
-if (trial >= 0) stock = trial;
-System.out.println(stock);
+record Customer(int id, String name) { }
+record Parcel(int id, int customerId, String city, int kg) { }
+
+List<Customer> customers = List.of(new Customer(1, "Anbu"), new Customer(2, "Meena"));
+List<Parcel> parcels = List.of(new Parcel(1, 1, "Salem", 2), new Parcel(2, 1, "Ooty", 5), new Parcel(3, 2, "Salem", 1));
+
+// SELECT id FROM parcel WHERE city = 'Salem' ORDER BY kg
+System.out.println(parcels.stream().filter(p -> p.city().equals("Salem"))
+    .sorted(Comparator.comparingInt(Parcel::kg)).map(Parcel::id).toList());
+
+// SELECT c.name, SUM(p.kg) FROM customer c JOIN parcel p ON p.customer_id = c.id GROUP BY c.name
+Map<Integer, String> names = new HashMap<>();
+for (Customer c : customers) names.put(c.id(), c.name());
+Map<String, Integer> kgPerName = new TreeMap<>();
+for (Parcel p : parcels) kgPerName.merge(names.get(p.customerId()), p.kg(), Integer::sum);
+System.out.println(kgPerName);
 ```
 
-**Check your prediction.** The program prints `5`. Change 4 to 3. Verify that selling the last item succeeds.
+The difference: with SQL, the **database** does this work, and only the result travels to your program.
 
----
-
-### Lab 10.1 — JDBC: The Raw Connection
-
-JDBC is Java's lowest-level database API — parallel to Python's `sqlite3` module.
-
-```java local
-try (Connection conn = DriverManager.getConnection("jdbc:sqlite:gallery.db")) {
-    conn.createStatement().execute(
-        "CREATE TABLE IF NOT EXISTS canvases (id INTEGER PRIMARY KEY, title TEXT, content TEXT)");
-
-    PreparedStatement stmt = conn.prepareStatement(
-        "INSERT INTO canvases (title, content) VALUES (?, ?)");
-    stmt.setString(1, "My Art");
-    stmt.setString(2, "*** Java ***");
-    stmt.executeUpdate();
-}
-```
-
-**🐍 Python vs Java:** Python's `sqlite3.connect(...)` with `?` placeholders maps almost exactly to JDBC's `DriverManager.getConnection(...)` with `PreparedStatement` — both use parameterized queries to avoid SQL injection. Java's try-with-resources (`try (Connection conn = ...)`) auto-closes the connection, similar to Python's `with sqlite3.connect(...) as conn:`.
-
-**Mini-Lab:** Create a table, insert 3 rows, query them back, format as an ASCII table.
-
-### Lab 10.2 — Spring Data JPA: The ORM Way
-
-Spring Data JPA (built on Hibernate) is Java's SQLAlchemy-equivalent — annotated entities, repository interfaces.
-
-```java local
-@Entity
-@Table(name = "canvases")
-class Canvas {
-    @Id @GeneratedValue
-    Long id;
-    String title;
-    String content;
-}
-
-interface CanvasRepository extends JpaRepository<Canvas, Long> {
-    List<Canvas> findByTitleContaining(String keyword);
-}
-
-// Usage:
-canvasRepository.save(new Canvas("Hello", "World"));
-```
-
-**🐍 Python vs Java:** Python's SQLAlchemy `class Canvas(Base): __tablename__ = ...` with `Column(...)` becomes Java's `@Entity` annotated class with `@Id`/`@GeneratedValue`. The biggest difference: Spring Data JPA lets you **derive queries from method names** — `findByTitleContaining(keyword)` auto-generates the SQL, no query-writing needed, a level of "magic" SQLAlchemy doesn't offer out of the box.
-
-**Mini-Lab:** Define a `User` entity with name and email, write a repository method that finds users by email domain.
-
-### Animlab: Canvas Gallery DB
-
-Build a database-backed gallery for ASCII art. JPA entity for artworks, Spring Data repository for queries, parameterized search, `@Transactional` for batch operations.
-
-```java local
-interface CanvasRepository extends JpaRepository<Canvas, Long> {
-    List<Canvas> findByTitleContainingIgnoreCase(String keyword);
-}
-```
-
-### Lab 10.4 — Flyway Migrations
-
-Schema evolution is version-controlled with SQL migration files — Java's Alembic-equivalent.
-
-```bash
-mkdir -p src/main/resources/db/migration
-```
-
-Migrations are plain SQL files named by version:
-
-```sql
--- V1__create_canvases.sql
-CREATE TABLE canvases (id BIGINT PRIMARY KEY, title TEXT, content TEXT);
-
--- V2__add_canvas_color.sql
-ALTER TABLE canvases ADD COLUMN color TEXT;
-```
-
-Flyway runs automatically on Spring Boot startup, or manually:
-
-```bash
-mvn flyway:migrate
-mvn flyway:info
-```
-
-**🐍 Python vs Java:** Alembic auto-generates migration scripts from model diffs (`alembic revision --autogenerate`); Flyway takes the opposite approach — you write **plain versioned SQL files** yourself (`V1__...sql`, `V2__...sql`), and Flyway just tracks which have run. Less "magic", more explicit control over the exact SQL executed.
-
-**Mini-Lab:** Write a Flyway migration that adds a `color` column to the Canvas table, and run it.
-
----
-
-### Lab 10.9 — Independent practice
-
-Start with a blank method. Run the smallest input first, then explain what changes at the boundary. For a repair, predict which test fails before editing.
-
-#### Go deeper: Practice ladder
-
-**→ Challenge: Bind Slots**
+> [!mistake]
+> Loading the whole table and filtering in Java. With ten rows nobody notices. With ten million the server falls over. Let `WHERE` do it.
 
 **→ Challenge: Unique Keys**
 
@@ -3723,9 +4972,332 @@ Start with a blank method. Run the smallest input first, then explain what chang
 
 **→ Challenge: Join Cardinality**
 
+---
+
+### Lab 10.2 — JDBC: Talking to the Bookkeeper
+
+JDBC is the part of Java that talks to every database. You will use it on your PC. Make a folder with this `pom.xml`. It brings **H2**, a small database that needs no installation:
+
+```xml
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>office</groupId>
+  <artifactId>office</artifactId>
+  <version>1.0</version>
+  <properties>
+    <maven.compiler.release>21</maven.compiler.release>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+  </properties>
+  <dependencies>
+    <dependency>
+      <groupId>com.h2database</groupId>
+      <artifactId>h2</artifactId>
+      <version>2.2.224</version>
+    </dependency>
+  </dependencies>
+</project>
+```
+
+Save this as `src/main/java/Office.java`:
+
+```java local
+import java.sql.*;
+
+public class Office {
+    public static void main(String[] args) throws SQLException {
+        try (Connection db = DriverManager.getConnection("jdbc:h2:mem:office")) {
+            try (Statement s = db.createStatement()) {
+                s.execute("CREATE TABLE parcel (id INT PRIMARY KEY, city VARCHAR(50) NOT NULL, kg INT)");
+                s.execute("INSERT INTO parcel VALUES (1, 'Salem', 2), (2, 'Ooty', 5), (3, 'Salem', 1)");
+            }
+            try (PreparedStatement q = db.prepareStatement("SELECT id, kg FROM parcel WHERE city = ? ORDER BY kg")) {
+                q.setString(1, "Salem");
+                try (ResultSet rows = q.executeQuery()) {
+                    while (rows.next()) {
+                        System.out.println(rows.getInt("id") + ": " + rows.getInt("kg") + " kg");
+                    }
+                }
+            }
+        }
+    }
+}
+```
+
+Start it with `mvn -q compile exec:java -Dexec.mainClass=Office`. It prints:
+
+```text
+3: 1 kg
+1: 2 kg
+```
+
+| Object | Is |
+|---|---|
+| `Connection` | the open line to the database |
+| `PreparedStatement` | a slip with blanks |
+| `ResultSet` | the answer. `next()` goes to the next row and says whether there is one |
+
+> [!ivlothaan]
+> Open the line, hand in the slip, walk through the rows. All three go into `try ( ... )`, so that they are closed.
+
+> [!mistake]
+> - Reading before `rows.next()`. You stand **in front of** the first row.
+> - Counting the blanks from 0. The first `?` is number **1**.
+> - A new connection for every query. That is slow, so real programs keep a pool of open ones. Spring Boot does it for you with HikariCP.
+
+---
+
+### Lab 10.3 — Never Glue a Slip Together
+
+Somebody types their name into a search box. This is what happens if you glue it into the SQL text:
+
+```java
+String typed = "x' OR '1'='1";
+String sql = "SELECT * FROM customer WHERE name = '" + typed + "'";
+System.out.println(sql);
+```
+
+Read the result. The condition is now "name is x **or 1 = 1**", which is always true. The visitor gets **every** customer. This attack is called **SQL injection**.
+
+**The cure is the question mark:**
+
+```java local
+PreparedStatement q = db.prepareStatement("SELECT * FROM customer WHERE name = ?");
+q.setString(1, typed);
+```
+
+The database receives the slip and the value **separately**. Whatever is in the value, it is only ever a name.
+
+| Safe | Not safe |
+|---|---|
+| `WHERE name = ?` and `setString` | `"... '" + name + "'"` |
+| `IN (?, ?, ?)` with one blank per value | gluing a list together |
+| a column name from a fixed list of your own | a column name from the web address |
+
+> [!mistake]
+> "I remove the quotes myself." Attackers know more tricks than you do. Use `?`, always, also for numbers.
+
+**→ Challenge: Bind Slots**
+
+---
+
+### Lab 10.4 — All or Nothing: Transactions
+
+Two hundred rupees move from one drawer to another. That is **two** steps. If the power fails in between, the money is gone. A transaction ties the steps together:
+
+```java local
+static void move(Connection db, int from, int to, int amount) throws SQLException {
+    db.setAutoCommit(false);
+    try (PreparedStatement take = db.prepareStatement("UPDATE drawer SET cash = cash - ? WHERE id = ? AND cash >= ?");
+         PreparedStatement give = db.prepareStatement("UPDATE drawer SET cash = cash + ? WHERE id = ?")) {
+        take.setInt(1, amount);
+        take.setInt(2, from);
+        take.setInt(3, amount);
+        if (take.executeUpdate() != 1) throw new SQLException("not enough money");
+        give.setInt(1, amount);
+        give.setInt(2, to);
+        if (give.executeUpdate() != 1) throw new SQLException("no such drawer");
+        db.commit();
+    } catch (SQLException e) {
+        db.rollback();
+        throw e;
+    } finally {
+        db.setAutoCommit(true);
+    }
+}
+```
+
+`commit` makes everything real. `rollback` acts as if nothing had ever happened.
+
+**The same idea in plain Java**, to watch it step by step. Work on a copy, and swap it in only at the end:
+
+```java
+static Map<String, Integer> move(Map<String, Integer> cash, String from, String to, int amount) {
+    Map<String, Integer> trial = new TreeMap<>(cash);
+    trial.merge(from, -amount, Integer::sum);
+    if (trial.get(from) < 0) return cash;
+    trial.merge(to, amount, Integer::sum);
+    return trial;
+}
+
+Map<String, Integer> cash = new TreeMap<>(Map.of("A", 300, "B", 50));
+cash = move(cash, "A", "B", 200);
+System.out.println(cash);
+cash = move(cash, "A", "B", 200);
+System.out.println(cash);
+```
+
+A database promises four things, and people call them **ACID**:
+
+| Letter | Word | In simple words |
+|---|---|---|
+| A | Atomic | all or nothing |
+| C | Consistent | the rules of the tables always hold |
+| I | Isolated | others do not see half-done work |
+| D | Durable | what is committed survives a power cut |
+
+> [!mistake]
+> Calling a slow web service inside a transaction. The rows stay locked all that time, and everyone else waits.
+
 **→ Challenge: Stock Transaction**
 
+---
+
+### Lab 10.5 — Two People, One Row
+
+Two helpers open the same parcel at the same time. Both change it and save. The second save silently wipes out the first one. A **version number** prevents that:
+
+```java
+class Row {
+    String city = "Salem";
+    int version = 1;
+
+    boolean save(String newCity, int versionIRead) {
+        if (versionIRead != version) return false;
+        city = newCity;
+        version++;
+        return true;
+    }
+}
+
+Row row = new Row();
+int anbuRead = row.version;
+int meenaRead = row.version;
+System.out.println(row.save("Ooty", anbuRead));
+System.out.println(row.save("Erode", meenaRead));
+System.out.println(row.city + ", version " + row.version);
+```
+
+Meena must read the row again and decide. In SQL it is a single line:
+
+```sql
+UPDATE parcel SET city = 'Erode', version = version + 1 WHERE id = 7 AND version = 1;
+```
+
+If it changes 0 rows, somebody was faster.
+
+| Way | How | Good when |
+|---|---|---|
+| optimistic | version number, check at the end | two people rarely want the same row |
+| pessimistic | `SELECT ... FOR UPDATE` locks the row | they often do, for example the last ticket |
+
 **→ Challenge: Revision Race**
+
+---
+
+### Lab 10.6 — Let Java Write the Slips: Spring Data JPA
+
+For simple reading and saving you do not have to write SQL. You describe the table as a class:
+
+```java local
+import jakarta.persistence.*;
+import java.util.List;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+
+@Entity
+class Parcel {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    Long id;
+
+    @Column(nullable = false)
+    String city;
+
+    int kg;
+
+    @Version
+    int version;
+
+    protected Parcel() { }
+
+    Parcel(String city, int kg) {
+        this.city = city;
+        this.kg = kg;
+    }
+}
+
+interface ParcelRepository extends JpaRepository<Parcel, Long> {
+    List<Parcel> findByCityOrderByKg(String city);
+
+    @Query("select sum(p.kg) from Parcel p where p.city = :city")
+    Long totalKg(String city);
+}
+```
+
+There is **no class** behind the interface. Spring reads the method name `findByCityOrderByKg` and writes the SQL itself.
+
+| Part | Does |
+|---|---|
+| `@Entity` | this class is a table |
+| `@Id`, `@GeneratedValue` | primary key, filled in by the database |
+| `@Version` | the version check from Lab 10.5, for free |
+| empty constructor | JPA needs it to build objects |
+| `save`, `findById`, `findAll`, `deleteById` | come with `JpaRepository` |
+
+> [!mistake] The slowest bug in Java backends
+> You load 100 customers and then ask each one for its parcels. That makes 1 + 100 queries, and it is called the **N+1 problem**. Switch on `spring.jpa.show-sql=true` while you develop and count. The cure is one query with `join fetch`.
+
+> [!try]
+> What would the method `findByKgGreaterThan(int kg)` do? And `countByCity(String city)`?
+
+---
+
+### Lab 10.7 — Changing the Ledger Safely: Flyway
+
+Your table needs a new column. On your PC you type it in by hand. And on the server? And on the laptops of your colleagues? Write every change into a numbered file:
+
+```sql
+-- src/main/resources/db/migration/V1__create_parcel.sql
+CREATE TABLE parcel (id BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY, city VARCHAR(50) NOT NULL, kg INT NOT NULL);
+
+-- src/main/resources/db/migration/V2__add_version.sql
+ALTER TABLE parcel ADD COLUMN version INT DEFAULT 0 NOT NULL;
+```
+
+At the start, Flyway looks into its own small table to see which numbers have already run, and runs only the new ones.
+
+| Rule | Why |
+|---|---|
+| Never change a file that has already run | other databases have the old version, and Flyway stops with a checksum error |
+| New column: with a default, or nullable | old rows need a value |
+| Renaming: add, copy, remove later | the old program may still run while you deploy |
+
+> [!mistake]
+> `spring.jpa.hibernate.ddl-auto=update` on a real server. It guesses changes from your classes. Use Flyway for changes and `validate` to check.
+
+---
+
+#### Go deeper: Databases
+
+#### What an index really does
+
+```java
+List<Integer> ids = new ArrayList<>();
+for (int i = 0; i < 100; i++) ids.add(i * 3);
+int steps = 0;
+int lo = 0;
+int hi = ids.size() - 1;
+while (lo <= hi) {
+    steps++;
+    int mid = (lo + hi) / 2;
+    if (ids.get(mid) == 222) break;
+    if (ids.get(mid) < 222) lo = mid + 1;
+    else hi = mid - 1;
+}
+System.out.println("found in " + steps + " steps instead of 75");
+```
+
+An index is a sorted extra list, stored as a tree. Reading gets much faster, and writing a little slower, because the index has to be updated too. Put one on columns you search by, above all on foreign keys.
+
+#### Interview questions people really ask
+
+| Question | Short answer |
+|---|---|
+| `Statement` or `PreparedStatement`? | `PreparedStatement`: safe against injection and faster when repeated |
+| `INNER JOIN` or `LEFT JOIN`? | Inner: only rows with a partner. Left: all rows of the left table, with `NULL` where nothing fits |
+| `WHERE` or `HAVING`? | `WHERE` filters rows before grouping, `HAVING` filters the groups |
+| What is the N+1 problem? | One query for the list and one more for each item in it |
+| JDBC or JPA? | JPA for normal saving and loading, SQL for reports and large changes |
 
 ---
 
@@ -3733,140 +5305,406 @@ Start with a blank method. Run the smallest input first, then explain what chang
 
 ## Chapter 11 — Testing
 
-> [!story] Catch an off-by-one error
-> The depot promises free delivery at 500 paise. A developer accidentally required more than 500.
+> [!story] The scale is checked every morning
+> Before the first customer comes, Selvi puts a weight of exactly 5 kg on the scale. Does it show 5? Good. If not, everything weighed today would be wrong.
+> That takes ten seconds, and nobody has to trust anybody. A **test** is this known weight for your code. Once written, it checks the same thing every day.
 
-Concepts in this chapter: JUnit 5, `@Test`, `@ParameterizedTest`, Mockito mocks, AssertJ assertions, JaCoCo coverage
+**What you will learn in this chapter:**
 
-### Lab 11.0 — Catch an off-by-one error
+| Selvi's office | Java idea | Lab |
+|---|---|---|
+| A known weight on the scale | what a test is | 11.1 |
+| A machine that does all checks | JUnit 5 | 11.2 |
+| 4.9, 5.0 and 5.1 | edge cases, parameterized tests | 11.3 |
+| "It must say no" | testing errors | 11.4 |
+| A toy van instead of the real one | fakes and Mockito | 11.5 |
+| First the weight, then the scale | test-driven development | 11.6 |
 
-Predict the output before pressing **Run**. A test is most useful where two plausible implementations disagree. Expected values here come from the written policy, independently of the method being checked.
+---
+
+### Lab 11.1 — A Known Weight on the Scale
+
+A test needs three things: a start, an action, and an answer you know **before**:
+
+```java
+static int fee(int kg) {
+    return kg > 20 ? 100 : 30 + kg * 3;
+}
+
+static void check(String what, int expected, int actual) {
+    System.out.println((expected == actual ? "ok    " : "WRONG ") + what
+        + (expected == actual ? "" : ": expected " + expected + ", got " + actual));
+}
+
+check("a light parcel", 36, fee(2));
+check("a heavy parcel", 100, fee(50));
+check("exactly 20 kg", 90, fee(20));
+check("one more", 95, fee(21));
+```
+
+The last line fails. Is the method wrong or the test? Look at the written rule, not at the code. That question is what testing is about.
+
+| Step | Name | Here |
+|---|---|---|
+| prepare | arrange | choose the weight |
+| do it | act | `fee(2)` |
+| compare | assert | is it 36? |
+
+> [!ivlothaan]
+> A test is code that runs your code and compares. That is all. The tools only make it comfortable.
+
+> [!mistake]
+> Copying the expected value from the output of the program. Then you test that the code does what it does, also when it is wrong. Work it out by hand.
+
+**→ Challenge: First Failing Case**
+
+---
+
+### Lab 11.2 — JUnit 5: The Machine That Does All Checks
+
+Add this to the `<dependencies>` of the `pom.xml` from Lab 10.2:
+
+```xml
+<dependency>
+  <groupId>org.junit.jupiter</groupId>
+  <artifactId>junit-jupiter</artifactId>
+  <version>5.10.2</version>
+  <scope>test</scope>
+</dependency>
+```
+
+The code to test, in `src/main/java/Fees.java`:
+
+```java local
+public class Fees {
+    public static int fee(int kg) {
+        if (kg <= 0) throw new IllegalArgumentException("kg must be above 0");
+        return kg > 20 ? 100 : 30 + kg * 3;
+    }
+}
+```
+
+And the test, in `src/test/java/FeesTest.java`:
+
+```java local
+import static org.junit.jupiter.api.Assertions.*;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+class FeesTest {
+    @Test
+    @DisplayName("a light parcel pays per kilogram")
+    void lightParcel() {
+        assertEquals(36, Fees.fee(2));
+    }
+
+    @Test
+    void heavyParcelHasAFixedPrice() {
+        assertEquals(100, Fees.fee(21));
+        assertEquals(100, Fees.fee(500));
+    }
+}
+```
+
+`mvn test` runs all of them. The first value is the **expected** one. The other way round, the error message lies to you.
+
+| Check | Asks |
+|---|---|
+| `assertEquals(expected, actual)` | are they equal? |
+| `assertEquals(0.3, x, 0.0001)` | nearly equal, for `double` |
+| `assertTrue(x)` / `assertFalse(x)` | yes or no? |
+| `assertNull(x)` | is it `null`? |
+| `assertArrayEquals(a, b)` | the same content? |
+| `assertAll(...)` | check everything, then report all problems together |
+
+**Something before every test** goes into `@BeforeEach`:
+
+```java local
+import static org.junit.jupiter.api.Assertions.*;
+
+import java.util.*;
+import org.junit.jupiter.api.*;
+
+class QueueTest {
+    Deque<String> queue;
+
+    @BeforeEach
+    void freshQueue() {
+        queue = new ArrayDeque<>();
+        queue.offer("Anbu");
+    }
+
+    @Test
+    void firstComeFirstServed() {
+        queue.offer("Raj");
+        assertEquals("Anbu", queue.poll());
+    }
+
+    @Test
+    void startsWithOnePerson() {
+        assertEquals(1, queue.size());
+    }
+}
+```
+
+> [!mistake]
+> Tests that need each other, such as "test 2 works only after test 1". JUnit promises no order. Every test starts fresh.
+
+**→ Challenge: Flaky Runs**
+
+---
+
+### Lab 11.3 — 4.9, 5.0 and 5.1: The Edges
+
+Bugs live at the edges. If the rule says "free from 500 rupees", three values decide everything:
 
 ```java
 int[] bills = {499, 500, 501};
 for (int bill : bills) {
-    boolean policy = bill >= 500;
-    boolean actual = bill > 500;
-    if (actual != policy) System.out.println(bill);
+    boolean rule = bill >= 500;
+    boolean code = bill > 500;
+    System.out.println(bill + (rule == code ? " same answer" : " <- this value finds the bug"));
 }
 ```
 
-**Check your prediction.** The program prints `500`. Repair the operator. Explain why testing only 501 gave false confidence.
+Whoever tests only 100 and 1000 will never find it.
 
----
+| Input | Always try |
+|---|---|
+| number | 0, 1, -1, the limit, one below, one above |
+| text | empty, only spaces, one letter, very long, `null` |
+| list | empty, one item, two equal ones |
+| date | end of the month, 29 February, change of the year |
 
-### Lab 11.1 — JUnit 5 Basics
-
-JUnit discovers and runs `@Test`-annotated methods — Java's pytest-equivalent.
-
-```java local
-// CanvasTest.java
-import static org.junit.jupiter.api.Assertions.*;
-import org.junit.jupiter.api.Test;
-
-class CanvasTest {
-    @Test
-    void canvasCreatesBox() {
-        String result = asciiCanvas("Hi");
-        assertTrue(result.contains("Hi"));
-        assertTrue(result.startsWith("╔"));
-        assertTrue(result.endsWith("╝"));
-    }
-}
-```
-
-Run: `mvn test`
-
-**🐍 Python vs Java:** pytest discovers any function named `test_*`; JUnit requires the explicit `@Test` annotation. Both frameworks auto-discover test *classes*/*files*, but JUnit's annotation-driven style is more explicit about what is and isn't a test.
-
-**Mini-Lab:** Write 3 test methods for `asciiCanvas` from Chapter 1.
-
-### Lab 11.2 — Parameterized Tests
-
-`@ParameterizedTest` runs the same test body across multiple inputs.
+**The same test with many values:**
 
 ```java local
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
-@ParameterizedTest
-@CsvSource({"A,11", "Hello,15", "'',0"})
-void canvasWidth(String word, int expectedLen) {
-    String result = asciiCanvas(word);
-    if (!word.isEmpty()) {
-        String[] lines = result.split("\n");
-        assertEquals(expectedLen, lines[0].length());
+class FeeEdgesTest {
+    @ParameterizedTest(name = "{0} kg costs {1}")
+    @CsvSource({"1, 33", "20, 90", "21, 100"})
+    void edges(int kg, int expected) {
+        assertEquals(expected, Fees.fee(kg));
     }
 }
 ```
 
-**🐍 Python vs Java:** pytest's `@pytest.mark.parametrize("word,expected_len", [...])` maps closely to JUnit's `@ParameterizedTest` with `@CsvSource` (or `@MethodSource` for complex objects) — same goal, slightly more ceremony to wire up the data source.
+Each line counts as a test of its own, with its own name in the report.
 
-**Mini-Lab:** Write a parameterized test for `mathChain` with 5 cases.
+**→ Challenge: Boundary Detector**
 
-### Lab 11.3 — Mockito & Property Tests
+**→ Challenge: Parameter Matrix**
 
-Mockito mocks dependencies; jqwik brings property-based testing to the JVM.
+**→ Challenge: Spot the Bug: Tolerance Band**
+
+---
+
+### Lab 11.4 — "It Must Say No"
+
+A check that never refuses is worthless. So test the error too:
+
+```java local
+import static org.junit.jupiter.api.Assertions.*;
+
+import org.junit.jupiter.api.Test;
+
+class FeeErrorsTest {
+    @Test
+    void refusesZero() {
+        IllegalArgumentException e = assertThrows(IllegalArgumentException.class, () -> Fees.fee(0));
+        assertTrue(e.getMessage().contains("above 0"));
+    }
+}
+```
+
+`assertThrows` takes a lambda, because it has to **run** the code itself and catch the exception. In plain Java it looks like this:
+
+```java
+static boolean refuses(Runnable code) {
+    try {
+        code.run();
+        return false;
+    } catch (IllegalArgumentException e) {
+        return true;
+    }
+}
+
+System.out.println(refuses(() -> { throw new IllegalArgumentException("no"); }));
+System.out.println(refuses(() -> System.out.println("no complaint")));
+```
+
+> [!mistake]
+> `try { fee(0); } catch (...) { assertTrue(true); }`. If nothing is thrown, the test is green anyway.
+
+---
+
+### Lab 11.5 — A Toy Van Instead of the Real One
+
+You want to test the order desk, but it sends real text messages. So give it a **fake** that only remembers:
+
+```java
+interface Messenger {
+    void send(String to, String text);
+}
+
+class Desk {
+    private final Messenger messenger;
+
+    Desk(Messenger messenger) {
+        this.messenger = messenger;
+    }
+
+    void deliver(String name, boolean paid) {
+        if (paid) messenger.send(name, "Your parcel is on the way");
+    }
+}
+
+class FakeMessenger implements Messenger {
+    final List<String> sent = new ArrayList<>();
+
+    public void send(String to, String text) {
+        sent.add(to);
+    }
+}
+
+FakeMessenger fake = new FakeMessenger();
+Desk desk = new Desk(fake);
+desk.deliver("Anbu", true);
+desk.deliver("Raj", false);
+System.out.println(fake.sent.equals(List.of("Anbu")) ? "ok" : "WRONG " + fake.sent);
+```
+
+It works because `Desk` **gets** its messenger instead of building one itself. This is called **dependency injection**, and Spring is built on it.
+
+**Mockito** makes such fakes for you:
 
 ```java local
 import static org.mockito.Mockito.*;
 
-@Test
-void testLoadCanvas() {
-    FileReader mockReader = mock(FileReader.class);
-    when(mockReader.read()).thenReturn("test data");
-    String result = loadCanvas(mockReader);
-    assertEquals("test data", result);
+import org.junit.jupiter.api.Test;
+
+class DeskTest {
+    interface Messenger {
+        void send(String to, String text);
+    }
+
+    record Desk(Messenger messenger) {
+        void deliver(String name, boolean paid) {
+            if (paid) messenger.send(name, "Your parcel is on the way");
+        }
+    }
+
+    @Test
+    void tellsOnlyThoseWhoPaid() {
+        Messenger messenger = mock(Messenger.class);
+        Desk desk = new Desk(messenger);
+
+        desk.deliver("Anbu", true);
+        desk.deliver("Raj", false);
+
+        verify(messenger).send(eq("Anbu"), anyString());
+        verifyNoMoreInteractions(messenger);
+    }
 }
 ```
 
-```java local
-import net.jqwik.api.*;
+You need the dependency `org.mockito:mockito-core:5.11.0` with the scope `test`.
 
-@Property
-void canvasAlwaysHasBorder(@ForAll @StringLength(min = 1, max = 20) String word) {
-    String result = asciiCanvas(word);
-    assertTrue(result.startsWith("╔"));
-}
-```
+| Tool | Does |
+|---|---|
+| `mock(X.class)` | an object that does nothing and remembers everything |
+| `when(m.price("A")).thenReturn(40)` | gives a fixed answer |
+| `verify(m).send(...)` | was it called exactly once like this? |
+| `verify(m, never()).send(...)` | was it never called? |
 
-**🐍 Python vs Java:** Python's `unittest.mock.patch` decorator and Java's `Mockito.mock(...)` do the same job with different mechanics — Java mocks are explicit objects you pass in (favoring constructor/dependency injection), while Python patches modules/attributes directly. Python's `hypothesis` and Java's `jqwik` are near-identical in philosophy: both generate random inputs to test invariants (`@given` vs `@Property`/`@ForAll`).
-
-**Mini-Lab:** Mock a database connection and test that a method handles DB errors gracefully.
-
-### Animlab: Test the Canvas
-
-Write a comprehensive test suite for the entire canvas system. `@BeforeEach` fixtures for reusable test data, parameterized edge cases, Mockito mocks for file I/O, jqwik property tests for rendering invariants.
-
-```java local
-@Property
-void canvasInvariant(@ForAll @StringLength(min = 1, max = 30) String word) {
-    String result = asciiCanvas(word);
-    String[] lines = result.split("\n");
-    assertEquals(3, lines.length);
-    assertEquals(lines[0].length(), lines[1].length());
-}
-```
-
----
-
-### Lab 11.9 — Independent practice
-
-Start with a blank method. Run the smallest input first, then explain what changes at the boundary. For a repair, predict which test fails before editing.
-
-#### Go deeper: Practice ladder
-
-**→ Challenge: First Failing Case**
-
-**→ Challenge: Spot the Bug: Tolerance Band**
-
-**→ Challenge: Parameter Matrix**
+> [!mistake]
+> Mocking everything. Then the test only checks your mocks. Fake what is slow or outside: network, clock, mail. Use the real thing for plain logic.
 
 **→ Challenge: Mock Sequence**
 
-**→ Challenge: Flaky Runs**
+---
 
-**→ Challenge: Boundary Detector**
+### Lab 11.6 — First the Weight, Then the Scale
+
+In **test-driven development** you write the test first:
+
+1. **Red**: write a small test. It fails, because the code is not there yet.
+2. **Green**: write just enough code to make it pass.
+3. **Clean**: tidy up. The tests watch over you.
+
+Let us build a token label: `T-007` for 7.
+
+```java
+static String label(int n) {
+    return "T-%03d".formatted(n);
+}
+
+Map<Integer, String> cases = new TreeMap<>(Map.of(7, "T-007", 42, "T-042", 999, "T-999", 1000, "T-1000"));
+for (var e : cases.entrySet()) {
+    String got = label(e.getKey());
+    System.out.println((got.equals(e.getValue()) ? "ok    " : "WRONG ") + e.getKey() + " -> " + got);
+}
+```
+
+The case with 1000 made us think **before** the first line of code: should it be cut or get longer?
+
+> [!tip] Tests and AI
+> An AI tool writes code in seconds. You decide what is **right**. Write the edge cases yourself, let the tool write the code, and let your tests judge it.
+
+> [!try]
+> Set `return "T-1"` and see which lines turn wrong. Then add a case for 0.
+
+---
+
+#### Go deeper: Testing
+
+#### How many tests of which kind?
+
+| Kind | Tests | How many | Speed |
+|---|---|---|---|
+| unit | one class | many | thousandths of a second |
+| integration | your code with a real database | some | seconds |
+| end to end | the whole application through the browser | few | minutes |
+
+For real databases in tests, people use **Testcontainers**. It starts one in Docker and throws it away at the end.
+
+#### 100% coverage proves little
+
+```java
+static int max(int a, int b) {
+    return a > b ? a : a;
+}
+
+System.out.println(max(5, 3) == 5);
+System.out.println(max(3, 5) == 5);
+```
+
+With the first line alone, every line has run, and the bug is still there. Coverage shows what you did **not** test. It does not say that the rest is right.
+
+**A better question:** if I break the code on purpose, does a test turn red? Tools such as **PIT** do this automatically, and it is called mutation testing.
+
+#### A test that sometimes fails
+
+| Cause | Cure |
+|---|---|
+| uses today's date | hand in a `Clock` and fix it in the test |
+| waits with `Thread.sleep` | wait for the event itself, with a time limit |
+| depends on the order of a `HashSet` | compare sets or sort first |
+| shares data with another test | build everything fresh in `@BeforeEach` |
+
+#### Interview questions people really ask
+
+| Question | Short answer |
+|---|---|
+| Mock or stub? | A stub gives fixed answers. With a mock you also check **how** it was called |
+| What makes a good unit test? | Fast, independent, repeatable, with one clear reason to fail |
+| Should you test private methods? | No, test them through the public ones. If that is hard, the class does too much |
+| `@BeforeEach` or `@BeforeAll`? | Before every test, or once for the whole class (then it must be `static`) |
 
 ---
 
@@ -3874,7 +5712,9 @@ Start with a blank method. Run the smallest input first, then explain what chang
 
 ### Independent assessment — Parcel Audit
 
-Audit an import of id:paise rows. Require exactly two fields, a nonblank trimmed id and a trimmed positive int amount. Keep only the first valid row per case-sensitive id. Count all other rows as rejected. Return accepted count, long total and rejected count joined with slashes. Work without hints and test a failure followed by a valid retry.
+This one is a real exam: no hints and no solution. Everything you need is in Chapters 3, 8 and 9.
+
+Audit an import of `id:paise` rows. Require exactly two fields, an id that is not blank after trimming, and a positive whole amount after trimming. Keep only the first valid row for each id, and treat capital and small letters as different. Every other row counts as rejected. Return the accepted count, the total (as a `long`) and the rejected count, joined with slashes. Think of a bad row that is followed by a valid one with the same id.
 
 **→ Challenge: Independent Project — Parcel Audit**
 
