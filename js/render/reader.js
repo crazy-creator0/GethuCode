@@ -28,8 +28,11 @@ import { openMetaphorList, openMetaphor, METAPHORS } from './metaphor.js';
 import { trapFocus, releaseFocus } from '../utils/focus.js';
 import { showToast } from '../utils/toast.js';
 import { runJava, warmJava } from '../engine/java/client.js';
+import { runPhpCode, warmPhp } from '../engine/php/client.js';
+import { phpResultDoc } from '../engine/php/preview.js';
 import { highlightJava } from '../utils/javaHighlight.js';
 import { highlightPython } from '../utils/pythonHighlight.js';
+import { highlightPhp } from '../utils/phpHighlight.js';
 
 let READER_STATE = {
   lessonId: null,  // current lesson id string
@@ -2253,7 +2256,7 @@ function gcPreviewRuntime(getBox) {
 
 /** Blocks that run only when the learner presses ▶ Run. The others show their result at once. */
 function runsOnClick(lang) {
-  return lang === 'python' || lang === 'java' || (lang === 'sql' && VIEW.lessonId === 'sql') ||
+  return lang === 'python' || lang === 'java' || lang === 'php' || (lang === 'sql' && VIEW.lessonId === 'sql') ||
     ((lang === 'javascript' || lang === 'js') && VIEW.lessonId === 'node');
 }
 
@@ -2479,11 +2482,20 @@ window.updateTutorialPreview = function (id, lang, opts) {
     previewEl.gcRetry = runIt;
     runIt();
 
-    // ── PHP previews: simulate PHP execution ──
+    // ── PHP: real PHP 8.4 (js/engine/php), one fresh start for each run or request ──
   } else if (lang === 'php') {
-    let phpDoc = buildPhpPreview(code);
-    onPreviewLoad(previewEl);
-    previewEl.srcdoc = phpDoc;
+    if (!opts.run) {
+      previewEl.style.height = '64px';
+      previewEl.srcdoc = pyVizPlaceholderDoc(opts.edited ? '✏️ Code changed. Press <b>▶ Run</b> to run it again.' : '<b>▶ Run</b> to run this as real PHP.');
+      return;
+    }
+    const inputs = [...(codeEl.closest('.live-code-block')?.querySelectorAll('.code-comment-pill') || [])].map(p => p.textContent.replace(/^input:\s*/i, '') + '\n').join('');
+    const turn = previewEl.__phpTurn = (previewEl.__phpTurn || 0) + 1;
+    previewEl.style.height = '76px';
+    previewEl.srcdoc = pyVizLoadingDoc({ lang });
+    runPhpCode(code, inputs).then(function (result) {
+      if (previewEl.__phpTurn === turn) previewEl.srcdoc = phpResultDoc(result);
+    });
 
     // ── Go / Rust previews: show highlighted code display ──
   } else if (['go', 'golang', 'rust', 'rs'].indexOf(lang) !== -1) {
@@ -2731,102 +2743,21 @@ let QUIZ_DATA = {
     {"after":23,"q":"Two modules both need only core. How can they be built?","options":["At the same time, after core","Only one after the other","Before core","Not at all"],"answer":0,"explanation":"They do not need each other, so nothing forces an order between them."},
   ],
   php: [
-    {
-      after: 1, q: "How do you output text in PHP?",
-      options: ["echo", "print.out", "console.log", "System.out"],
-      answer: 0,
-      explanation: "echo is a language construct used to output one or more strings in PHP."
-    },
-    {
-      after: 2, q: "All variables in PHP start with which symbol?",
-      options: ["$", "@", "%", "#"],
-      answer: 0,
-      explanation: "In PHP, variables are represented by a dollar sign followed by the name of the variable."
-    },
-    {
-      after: 3, q: "What is the difference between == and ===?",
-      options: ["=== checks value and type, == only checks value", "They are exactly the same", "== is for strings, === is for numbers", "=== assigns a value"],
-      answer: 0,
-      explanation: "=== is the identical operator, meaning it returns true if the variables are equal AND of the same type."
-    },
-    {
-      after: 4, q: "Which function gets the length of a string?",
-      options: ["strlen()", "str_len()", "length()", "size()"],
-      answer: 0,
-      explanation: "strlen() is the built-in function to get the length of a string in PHP."
-    },
-    {
-      after: 5, q: "How do you declare an array in modern PHP?",
-      options: ["$arr = []", "$arr = array()", "$arr = {}", "$arr = new Array()"],
-      answer: 0,
-      explanation: "Since PHP 5.4, the short array syntax [] is the standard and preferred way."
-    },
-    {
-      after: 6, q: "How do you access the value of 'name' in an associative array $user?",
-      options: ["$user['name']", "$user.name", "$user->name", "$user[name]"],
-      answer: 0,
-      explanation: "Associative arrays use strings as keys, accessed via square brackets: $user['name']."
-    },
-    {
-      after: 7, q: "Which superglobal array holds form data sent via POST?",
-      options: ["$_POST", "$_GET", "$_REQUEST", "$_FORM"],
-      answer: 0,
-      explanation: "$_POST is an associative array of variables passed via the HTTP POST method."
-    },
-    {
-      after: 8, q: "How do you loop through an associative array?",
-      options: ["foreach ($arr as $key => $value)", "for ($arr as $key:$value)", "while ($arr)", "loop ($arr)"],
-      answer: 0,
-      explanation: "The foreach construct provides an easy way to iterate over arrays and objects."
-    },
-    {
-      after: 9, q: "What does include_once do?",
-      options: ["Includes a file, but only if it hasn't been included already", "Includes a file only once per server restart", "Forces a fatal error if the file is missing", "Includes the first line of a file"],
-      answer: 0,
-      explanation: "include_once ensures that if the code from a file has already been included, it will not be included again."
-    },
-    {
-      after: 10, q: "How do you instantiate a class in PHP?",
-      options: ["$obj = new ClassName();", "obj = ClassName()", "ClassName obj = new ClassName();", "$obj = ClassName::new();"],
-      answer: 0,
-      explanation: "The 'new' keyword is used to create an instance of a class."
-    },
-    {
-      after: 11, q: "Which operator accesses a property of an object?",
-      options: ["->", ".", "::", "=>"],
-      answer: 0,
-      explanation: "The object operator (->) is used to access methods and properties of an object."
-    },
-    {
-      after: 12, q: "What is PDO?",
-      options: ["A database access layer providing a uniform method of access to multiple databases", "PHP Data Objects - a JSON parser", "A templating engine", "A routing framework"],
-      answer: 0,
-      explanation: "PHP Data Objects (PDO) extension defines a lightweight, consistent interface for accessing databases."
-    },
-    {
-      after: 13, q: "How do you bind a parameter in a PDO prepared statement?",
-      options: ["$stmt->bindParam(':name', $name);", "$stmt->bind(':name', $name);", "$stmt->addParam(':name', $name);", "$stmt->set(':name', $name);"],
-      answer: 0,
-      explanation: "bindParam() binds a parameter to a specified variable name in a SQL statement."
-    },
-    {
-      after: 14, q: "Which function returns a JSON representation of a value?",
-      options: ["json_encode()", "json_decode()", "to_json()", "parse_json()"],
-      answer: 0,
-      explanation: "json_encode() returns the JSON representation of a value."
-    },
-    {
-      after: 15, q: "What is Composer in the PHP ecosystem?",
-      options: ["A dependency manager", "A built-in web server", "A framework", "An ORM"],
-      answer: 0,
-      explanation: "Composer is a tool for dependency management in PHP, similar to npm for Node."
-    },
-    {
-      after: 16, q: "How do you throw an exception?",
-      options: ["throw new Exception('Error');", "raise Exception('Error');", "catch new Exception('Error');", "error('Error');"],
-      answer: 0,
-      explanation: "The throw keyword triggers an exception, and new Exception() creates the exception object."
-    },
+    {"after":1,"q":"A visitor looks at the source of your page in the browser. What do they see of your PHP code?","options":["All of it","Only the comments","Nothing, only what it has printed","Only the variables"],"answer":2,"explanation":"PHP runs on the server. The browser gets the result."},
+    {"after":2,"q":"What does match do when no case fits and there is no default?","options":["It throws an UnhandledMatchError","It returns null","It takes the last case","It returns false"],"answer":0,"explanation":"match never stays silent. switch does."},
+    {"after":3,"q":"$b = $a; and $a is an array. Then you change $b. What happens to $a?","options":["It changes, too","It becomes empty","PHP stops with an error","Nothing, $b is a copy"],"answer":3,"explanation":"Arrays are values and get copied. Objects are not."},
+    {"after":4,"q":"What does a function with yield give back when you call it?","options":["An array","A generator that waits","The first value","null"],"answer":1,"explanation":"Nothing inside has run yet. The first foreach step starts it."},
+    {"after":5,"q":"A sorted list has 1,000,000 entries. How many looks does binary search need at most?","options":["About 1,000","500,000","About 20","1,000,000"],"answer":2,"explanation":"Every look throws away half: 2 to the power of 20 is about a million."},
+    {"after":6,"q":"Which text gives null with Paper::tryFrom()?","options":["An empty enum","Every text","The name instead of the object","One that no case has"],"answer":3,"explanation":"tryFrom gives null for unknown values, from throws a ValueError."},
+    {"after":7,"q":"Where does declare(strict_types=1) count?","options":["For the calls in this file","In the whole project","Only inside of functions","For the visitor's browser"],"answer":0,"explanation":"So it must stand at the top of every file."},
+    {"after":8,"q":"Which of these should you repair instead of catching?","options":["PDOException because of a busy database","TypeError","A timeout of a partner","JsonException for data from outside"],"answer":1,"explanation":"Everything in the Error family is a mistake in the code."},
+    {"after":9,"q":"new DateTimeImmutable('2026-01-31') and then +1 month. What comes out?","options":["2026-02-28","2026-02-31","An exception","2026-03-03"],"answer":3,"explanation":"There is no 31 February, so PHP counts on into March."},
+    {"after":10,"q":"What must be true so that rollBack() can bring back the old data?","options":["The table has an index","commit() was called","beginTransaction() was called before the changes","The changes are in one PHP function"],"answer":2,"explanation":"Without a transaction every statement is saved at once."},
+    {"after":11,"q":"Your class is in cart.php but called Cart. It works on Windows. And on the server?","options":["It works, too","Class not found, Linux distinguishes big and small letters","It works after composer update","Only the tests fail"],"answer":1,"explanation":"PSR-4 wants exactly the same name: Cart.php."},
+    {"after":12,"q":"Which status fits: the JSON is fine, but count is -5?","options":["422","400","500","404"],"answer":0,"explanation":"400 means that you could not even read it."},
+    {"after":13,"q":"Why is hash('sha256', $password) not good enough for passwords?","options":["It is too short","It can be decrypted","It is so fast that billions can be tried","It needs the internet"],"answer":2,"explanation":"password_hash is slow on purpose and adds a salt."},
+    {"after":14,"q":"You have deployed new code, but the queue still runs the old one. What is missing?","options":["composer update","A new database","A reload in the browser","php artisan queue:restart"],"answer":3,"explanation":"A worker loads the classes once and keeps them in memory."},
+    {"after":15,"q":"What do you do first when a task looks too big?","options":["Look for a framework","Solve one small example by hand","Write all classes","Start with the special cases"],"answer":1,"explanation":"If you can do it by hand, you can write it down as steps."},
   ],
   python: [
     {
@@ -3550,6 +3481,7 @@ function syntaxHighlight(code, lang) {
 
   if (l === 'java') return highlightJava(String(code), escHtml);
   if (l === 'python') return highlightPython(String(code), escHtml);
+  if (l === 'php') return highlightPhp(String(code), escHtml);
   if (l === 'html') {
     // Tag names (colored red/pink like in VS Code)
     e = e.replace(/(&lt;\/?)([\w-]+)/g, '$1\x01hl-tag\x02$2\x03');
@@ -3620,14 +3552,6 @@ function syntaxHighlight(code, lang) {
     // String literals
     e = e.replace(/(&quot;[^&\n]*?&quot;|&#39;[^&\n]*?&#39;)/g,
       '\x01hl-string\x02$1\x03');
-  } else if (l === 'php') {
-    e = e.replace(/(\/\/.*|(?<!&)#.*)/g, '\x01hl-comment\x02$1\x03');
-    e = e.replace(/(\/\*[\s\S]*?\*\/)/g, '\x01hl-comment\x02$1\x03');
-    e = e.replace(/(&quot;[^&\n]*?&quot;|&#39;[^&\n]*?&#39;)/g, '\x01hl-string\x02$1\x03');
-    e = e.replace(/\b(\$[a-zA-Z_]\w*)/g, '\x01hl-keyword\x02$1\x03');
-    e = e.replace(/\b(echo|print|function|return|if|else|foreach|for|while|class|new|null|true|false|public|private|protected|static|const|namespace|use|require|include|require_once|include_once|try|catch|throw|array|isset|empty|unset|die|exit|var_dump|count)\b/g,
-      '\x01hl-keyword\x02$1\x03');
-    e = e.replace(/(&lt;\?php|&lt;\?|\?&gt;)/g, '\x01hl-keyword\x02$1\x03');
   } else if (l === 'go' || l === 'golang') {
     e = e.replace(/(\/\/.*)/g, '\x01hl-comment\x02$1\x03');
     e = e.replace(/(\/\*[\s\S]*?\*\/)/g, '\x01hl-comment\x02$1\x03');
@@ -3852,8 +3776,8 @@ function parseMarkdownBlock(md, lessonId, chapterNum) {
         }
         // ```python local = code that needs a real server or a library the browser can't run
         // (FastAPI, Django, Redis…): shown highlighted and copyable, with a "run it on your PC" note.
-        if (lc === 'python local' || lc === 'python-local' || lc === 'java local' || lc === 'js local') {
-          const localLang = lc === 'js local' ? 'javascript' : lc.startsWith('java') ? 'java' : 'python';
+        if (lc === 'python local' || lc === 'python-local' || lc === 'java local' || lc === 'js local' || lc === 'php local') {
+          const localLang = lc === 'js local' ? 'javascript' : lc === 'php local' ? 'php' : lc.startsWith('java') ? 'java' : 'python';
           let lcode = codeBuf.replace(/\n$/, '');
           out.push('<div class="live-code-block is-local">' +
             '<div class="code-block-header"><span class="code-lang-pill">' + localLang + '</span>' +
@@ -3861,7 +3785,7 @@ function parseMarkdownBlock(md, lessonId, chapterNum) {
             '<button class="code-copy-btn" data-target="' + id + '" data-lang="' + localLang + '" title="Copy code">📋</button></div>' +
             '<div class="code-block-body"><pre><code id="' + id + '" class="lang-pylocal" contenteditable="false" spellcheck="false">' +
             syntaxHighlight(lcode, localLang) + '</code></pre></div>' +
-            '<div class="code-local-note">' + (localLang === 'java' ? 'Read it here. This is a piece of a bigger program or it needs extra packages, so it runs on your computer and not on this page.' : 'Read it here. This example needs a real server or package (see the imports), so copy it and run it on your computer with <code>pip install</code> + <code>python</code>.') + '</div>' +
+            '<div class="code-local-note">' + (localLang === 'java' || localLang === 'php' ? 'Read it here. This is a piece of a bigger program or it needs extra packages, so it runs on your computer and not on this page.' : 'Read it here. This example needs a real server or package (see the imports), so copy it and run it on your computer with <code>pip install</code> + <code>python</code>.') + '</div>' +
             '</div>');
           codeBuf = ''; codeLang = ''; inCode = false;
           i++; continue;
@@ -3872,7 +3796,7 @@ function parseMarkdownBlock(md, lessonId, chapterNum) {
         // For Python and Java: "# input: value" or "// input: value" lines become pill badges in the header (they are the keyboard input).
         // Other comments stay in the code, where the learner can read them.
         let commentPills = '';
-        if (lc === 'python' || lc === 'java') {
+        if (lc === 'python' || lc === 'java' || lc === 'php') {
           let lines = codeBuf.split(/\r?\n/);
           let codeLines = [];
           let pills = [];
@@ -4069,6 +3993,7 @@ function initPreviewsIn(container) {
   if (container.querySelector('code.lang-python')) {
     (window.requestIdleCallback || function (f) { return setTimeout(f, 1500); })(function () { warmPython(); }, { timeout: 4000 });
   }
+  if (container.querySelector('code.lang-php')) (window.requestIdleCallback || function (f) { return setTimeout(f, 1500); })(function () { warmPhp(); }, { timeout: 4000 });
   if (container.querySelector('code.lang-java')) (window.requestIdleCallback || function (f) { return setTimeout(f, 1500); })(function () { warmJava(); }, { timeout: 4000 });
   setTimeout(function () {
     // Bind input handler for contenteditable code blocks
@@ -4780,48 +4705,6 @@ export function renderLesson(lessonId) {
 
 function escapeScriptTag(s) {
   return s.replace(/<\/script>/gi, '<\\/script>');
-}
-
-export function transpilePhpToJS(code) {
-  let js = code;
-  // Strip php tags
-  js = js.replace(/<\?php/g, '');
-  js = js.replace(/\?>/g, '');
-  // Find undeclared php variables and add `let` where assigned (only the first assignment)
-  // We can just add let to any assignment if it hasn't been declared, or use a sloppy regex.
-  // Actually, Javascript allows variables starting with $ if not in strict mode, but strict mode is safer. Let's just blindly add let for new variables.
-  js = js.replace(/(^|;|{|}|\s)\$([a-zA-Z0-9_]+)\s*=/g, '$1let $$$2 =');
-  // Replace print statements
-  js = js.replace(/\becho\b([^;]+);/g, 'print($1);');
-  js = js.replace(/\bprint_r\((.*?)\);/g, 'print($1);');
-  js = js.replace(/\bvar_dump\((.*?)\);/g, 'print($1);');
-  return js;
-}
-
-export function buildPhpPreview(code) {
-  let jsCode = escapeScriptTag(transpilePhpToJS(code));
-  let pyDoc = [
-    '<!DOCTYPE html><html><head><style>',
-    '.section-label{display:flex;align-items:center;gap:6px;padding:5px 12px;background:#181825;border-bottom:1px solid #313244;font-size:10px;text-transform:uppercase;letter-spacing:0.05em;color:#6c7086;font-family:monospace}',
-    '.section-label .dot{width:6px;height:6px;border-radius:50%;display:inline-block}',
-    'body{margin:0;padding:0;font-family:monospace;background:#1e1e2e;color:#cdd6f4;font-size:14px;white-space:pre-wrap}',
-    '.out{color:#a6e3a1}',
-    '.err{color:#f38ba8; background:rgba(243,139,168,0.1); padding:10px; border-radius:8px; display:inline-block; margin-top:8px; border-left:4px solid #f38ba8}',
-    '</style></head><body>',
-    '<div class="section-label"><span class="dot" style="background:#a6e3a1"></span> Terminal Output</div>',
-    '<div id="output" style="padding:16px;line-height:1.6"></div>',
-    '<script>',
-    'window.out = document.getElementById("output");',
-    'window.print = function(){let a=Array.from(arguments).map(function(x){return typeof x==="object"?JSON.stringify(x):x});window.out.innerHTML+="<span class=\\"out\\">"+a.join(" ")+"</span>\\n";};',
-    'window.onerror = function(msg) { window.out.innerHTML+="<span class=\\"err\\">✖ Error: "+msg+"</span>\\n"; return true; };',
-    '</script>',
-    '<script>',
-    'try{',
-    jsCode,
-    '}catch(e){window.out.innerHTML+="<span class=\\"err\\">✖ Error: "+e.message+"</span>\\n"}',
-    '</script></body></html>'
-  ];
-  return pyDoc.join('\n');
 }
 
 export function transpilePythonToJS(code) {

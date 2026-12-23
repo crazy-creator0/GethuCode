@@ -1,0 +1,5 @@
+.env
+vendor/
+*.db
+*.db-*
+.phpunit.cache/

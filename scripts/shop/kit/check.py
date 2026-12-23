@@ -17,6 +17,7 @@ import re
 import secrets
 import shlex
 import shutil
+import signal
 import socket
 import sqlite3
 import subprocess
@@ -45,6 +46,8 @@ START, TESTS, PASSED, README_WORDS = {
     "python": ("python -m uvicorn app:app --host 127.0.0.1 --port {port}", "python -m pytest -q", r"(\d+) passed",
                ("requirements.txt", ".env", "pytest")),
     "node": ("node app.js", "npm test", r"\bpass (\d+)|Tests:? .*?(\d+) passed", ("npm install", ".env", "npm test")),
+    "php": ("php -S 127.0.0.1:{port} -t public public/index.php", "composer test", r"OK \((\d+) test|Tests: +(\d+)",
+            ("composer install", ".env", "composer test")),
 }[LANGUAGE]
 checks = []
 
@@ -135,9 +138,10 @@ class Shop:
         line = custom.read_text("utf-8").strip() if custom.exists() else START
         command = program(line.replace("{port}", str(self.port)))
         env = {**os.environ, "SHOP_DB": str(self.folder / "shop.db"), "SHOP_ADMIN_EMAIL": ADMIN[0],
-               "SHOP_ADMIN_PASSWORD": ADMIN[1], "SHOP_PAY_SECRET": PAY_SECRET, "PORT": str(self.port), "PYTHONUNBUFFERED": "1", **self.changes}
+               "SHOP_ADMIN_PASSWORD": ADMIN[1], "SHOP_PAY_SECRET": PAY_SECRET, "PORT": str(self.port), "PYTHONUNBUFFERED": "1",
+               "PHP_CLI_SERVER_WORKERS": "8", **self.changes}   # PHP: really answer several people at once (not on Windows)
         with self.log.open("ab") as log:
-            self.process = subprocess.Popen(command, cwd=ROOT, env=env, stdout=log, stderr=log)
+            self.process = subprocess.Popen(command, cwd=ROOT, env=env, stdout=log, stderr=log, start_new_session=os.name != "nt")
         end = time.monotonic() + wait
         while time.monotonic() < end and self.process.poll() is None:
             try:
@@ -150,12 +154,20 @@ class Shop:
 
     def stop(self):
         if self.process and self.process.poll() is None:
-            self.process.terminate()
+            self.end(signal.SIGTERM)
             try:
                 self.process.wait(10)
             except subprocess.TimeoutExpired:
-                self.process.kill()
+                self.end(getattr(signal, "SIGKILL", signal.SIGTERM))
                 self.process.wait()
+
+    def end(self, how):
+        """Also stops the helpers that your shop has started."""
+        if os.name == "nt":
+            self.process.kill()
+        else:
+            with contextlib.suppress(ProcessLookupError):
+                os.killpg(self.process.pid, how)
 
     def restart(self):
         self.stop()
@@ -366,7 +378,7 @@ def pages(shop):
 
 @promise(2, "A wrong limit, offset or sort gets 422")
 def bad_query(shop):
-    for query in ({"limit": 0}, {"limit": 101}, {"limit": "ten"}, {"offset": -1}, {"sort": "stock; DROP TABLE products"}):
+    for query in ({"limit": 0}, {"limit": 101}, {"limit": "ten"}, {"limit": "10abc"}, {"offset": -1}, {"offset": "x"}, {"sort": "stock; DROP TABLE products"}):
         find(shop, **query).want(422)
     find(shop, limit=100).want(200)
 

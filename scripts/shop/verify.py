@@ -1,7 +1,8 @@
-"""Prove that the checker is fair and strict. Needs the packages of kit/requirements.txt, or Node 24 for "node":
+"""Prove that the checker is fair and strict. Needs the packages of kit/requirements.txt, Node 24 for "node", or PHP 8.3 and Composer for "php":
 
     python scripts/shop/verify.py                 the Python kit, about a minute
     python scripts/shop/verify.py node            the Node.js kit
+    python scripts/shop/verify.py php             the PHP kit
     python scripts/shop/verify.py node admin.js   only the broken shops of one file
 
 1. An empty kit fails every day.
@@ -44,6 +45,14 @@ http.createServer((req, res) => {
   if (req.url === '/' && %d < 9 || LATER.some(route => req.url.startsWith(route))) return res.writeHead(404).end('{}');
   shop(req, res);
 }).listen(env.PORT);
+'''
+GATE_PHP = '''<?php
+$path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
+foreach (%s as $route) {
+    if (str_starts_with($path, $route)) { http_response_code(404); echo '{}'; return; }
+}
+if ($path === '/' && %d < 9) { http_response_code(404); echo '{}'; return; }
+return require 'public/index.php';
 '''
 ROUTES = {3: ["/signup", "/login", "/logout", "/me"], 4: ["/cart"], 5: ["/orders"], 7: ["/payments"], 8: ["/admin"]}
 
@@ -173,24 +182,88 @@ BROKEN_NODE = [
     (10, ".dockerignore", ".env\n", ""),
     (10, ".gitignore", ".env\n", ""),
 ]
+BROKEN_PHP = [
+    (1, "src/Settings.php", "$get('SHOP_DB') ?: 'shop.db'", "'mine.db'"),
+    (1, "src/Catalog.php", "return $product ?? throw new ShopError(404, 'No such product');", "return $product ?? [];"),
+    (1, "src/App.php", "Response::json($e->status, ['detail' =>", "Response::json($e->status, ['error' =>"),
+    (2, "src/Catalog.php", "$where = 'instr(lower(name), lower(?)) > 0';", "$where = \"name LIKE '%' || ? || '%'\";"),
+    (2, "src/Catalog.php", "instr(lower(name), lower(?))", "instr(name, ?)"),
+    (2, "src/Catalog.php", "'price_paise DESC, id'", "'price_paise DESC, id DESC'"),
+    (2, "src/Catalog.php", "'total' => $this->db->value(\"SELECT count(*) FROM products WHERE $where\", ...$values)", "'total' => min($limit, $this->db->value(\"SELECT count(*) FROM products WHERE $where\", ...$values))"),
+    (2, "src/Catalog.php", "'limit', 1, 100", "'limit', 1"),
+    (2, "src/Catalog.php", "'offset', 0)", "'offset', -5)"),
+    (2, "src/Check.php", "!is_string($text) || !preg_match('/^-?\\d{1,15}$/D', $text)", "!is_string($text)"),
+    (3, "src/Accounts.php", "strtolower(Check::text($data['email'] ?? null, 'email', max: 200))", "Check::text($data['email'] ?? null, 'email', max: 200)"),
+    (3, "src/Accounts.php", "readLogin($request, 8)", "readLogin($request, 7)"),
+    (3, "src/Accounts.php", "password_hash($password, PASSWORD_DEFAULT); // takes", "throw new ShopError(401, 'Unknown email'); // takes"),
+    (3, "src/Accounts.php", "'DELETE FROM sessions WHERE token_hash = ?', self::tokenHash($this->token($request))", "'DELETE FROM sessions WHERE user_id = ?', $this->needUser($request)['id']"),
+    (3, "src/Accounts.php", "        $this->db->run('DELETE FROM sessions WHERE token_hash = ?', self::tokenHash($this->token($request)));\n", ""),
+    (3, "src/Accounts.php", "'/^bearer +(", "'/^(?:bearer +)?("),
+    (3, "src/Accounts.php", "$hash = password_hash($password, PASSWORD_DEFAULT)", "$hash = $password"),
+    (4, "src/Check.php", "!is_int($value) || $value < $min", "!is_numeric($value) || $value < $min"),
+    (4, "src/Check.php", "!is_int($value) || $value < $min", "!is_int($value = (int) $value) || $value < $min"),
+    (4, "src/Cart.php", "'quantity', 1)", "'quantity', 0)"),
+    (4, "src/Cart.php", "quantity = excluded.quantity", "quantity = quantity + excluded.quantity"),
+    (4, "src/Cart.php", "WHERE user_id = ? ORDER BY", "WHERE user_id > ? - 99 ORDER BY"),
+    (4, "src/Cart.php", "$quantity > $product['stock']", "$quantity >= $product['stock']"),
+    (4, "src/Cart.php", "$quantity > $product['stock']", "!$product"),
+    (5, "src/Orders.php", "WHERE user_id = ? AND key = ?", "WHERE ? AND key = ?"),
+    (5, "src/Database.php", "$this->pdo->exec('ROLLBACK')", "$this->pdo->exec('COMMIT')"),
+    (5, "src/Orders.php", " WHERE id = ? AND stock >= ?", " WHERE id = ? AND ? > 0"),
+    (5, "src/Orders.php", "        $this->cart->clear($userId);\n", ""),
+    (5, "src/Orders.php", "return [200, $before]", "return [201, $before]"),
+    (6, "src/Orders.php", "WHERE id = ? AND user_id = ?", "WHERE id = ? AND ? > 0"),
+    (6, "src/Orders.php", "throw new ShopError(404, 'No such order') : ", "throw new ShopError(404, $this->db->row('SELECT 1 FROM orders WHERE id = ?', (int) $id) ? 'Not yours' : 'No such order') : "),
+    (6, "src/Orders.php", "ORDER BY id DESC", "ORDER BY id"),
+    (6, "src/Orders.php", " WHERE id = ? AND status = ?', $to, $id, $from)", " WHERE id = ?', $to, $id)"),
+    (6, "src/Orders.php", "SET stock = stock + ? WHERE", "SET stock = stock + 0 * ? WHERE"),
+    (7, "src/Payments.php", "if (!hash_equals(", "if ($request->header('X-Shop-Signature') !== '' && !hash_equals("),
+    (7, "src/Payments.php", "if (!hash_equals($expected, $request->header('X-Shop-Signature')))", "if (false)"),
+    (7, "src/Payments.php", "'sha256', $request->body,", "'sha256', json_encode(json_decode($request->body)),"),
+    (7, "src/Payments.php", "AND total_paise = ?", "AND total_paise >= ?"),
+    (7, "src/Payments.php", " || $type !== 'payment.captured'", ""),
+    (7, "src/Payments.php", "!$this->orders->move($order, 'pending', 'paid')", "!$this->db->run(\"UPDATE orders SET status = 'paid' WHERE id = ?\", $order)"),
+    (8, "src/Accounts.php", "if ($this->needUser($request)['role'] !== 'admin')", "if (!$this->needUser($request))"),
+    (8, "src/App.php", "                $accounts->needShopkeeper($r);\n", ""),
+    (8, "src/Admin.php", "if (array_key_exists($field, $data))", "if (isset($data[$field]))"),
+    (8, "src/Admin.php", "if (array_key_exists($field, $data))", "if (!empty($data[$field]))"),
+    (8, "src/Admin.php", "wholeNumber($value, $field, 1)", "wholeNumber($value, $field, 0)"),
+    (8, "src/Check.php", "$trim ? trim($value) : $value", "$value"),
+    (8, "src/Admin.php", "'paid', 'shipped')) {", "'pending', 'shipped')) {"),
+    (8, "src/Admin.php", "\"status IN ('paid', 'shipped')\"", "\"status = 'paid'\""),
+    (8, "src/Admin.php", "\"status IN ('paid', 'shipped')\"", "\"status <> 'cancelled'\""),
+    (8, "src/Orders.php", "SELECT product_id, name, price_paise, quantity, price_paise * quantity AS line_paise\n            FROM order_items",
+     "SELECT product_id, p.name, p.price_paise, quantity, p.price_paise * quantity AS line_paise\n            FROM order_items JOIN products p ON p.id = product_id"),
+    (9, "public/static/index.html", '<label>Search <input name="q" type="search" /></label>', '<input name="q" type="search" />'),
+    (9, "public/static/index.html", "/static/shop.css", "/static/style.css"),
+    (10, "src/Settings.php", "$value !== false ? $value : (string) ($values[$name] ?? '')", "$value ?: (string) ($values[$name] ?? '')"),
+    (10, "src/App.php", "$id = bin2hex(random_bytes(6))", "$id = '1'"),
+    (10, "tests/ShopTest.php", "$this->assertSame($before - 2, $this->stock())", "$this->assertSame($before, $this->stock())"),
+    (10, ".dockerignore", ".env\n", ""),
+    (10, ".gitignore", ".env\n", ""),
+]
 LANGUAGES = {
     "python": ("reference", GATE_PYTHON, "gate.py", "python -m uvicorn gate:app --port {port}", BROKEN_PYTHON),
     "node": ("reference-node", GATE_NODE, "gate.js", "node gate.js", BROKEN_NODE),
+    "php": ("reference-php", GATE_PHP, "gate.php", "php -S 127.0.0.1:{port} -t public gate.php", BROKEN_PHP),
 }
 ONLY = sys.argv[1:]
 LANGUAGE = ONLY.pop(0) if ONLY and ONLY[0] in LANGUAGES else "python"
 REFERENCE, GATE, GATE_FILE, GATE_START, BROKEN = LANGUAGES[LANGUAGE]
-MODULES = None   # Node packages, installed once for all copies
+MODULES = None   # the packages of Node.js or PHP, installed once for all copies
 
 
 def make(folder, reference=True):
     for name, text in kit_files(LANGUAGE):
         (folder / name).write_text(text, "utf-8")
     if MODULES:
-        (folder / "node_modules").symlink_to(MODULES, target_is_directory=True)
+        if MODULES.name == "vendor":
+            shutil.copytree(MODULES, folder / "vendor", symlinks=True)   # Composer finds src from where vendor really is
+        else:
+            (folder / "node_modules").symlink_to(MODULES, target_is_directory=True)
     if not reference:
         return
-    shutil.copytree(HERE / REFERENCE, folder, dirs_exist_ok=True, ignore=shutil.ignore_patterns("__pycache__", "node_modules", ".pytest_cache", "*.db"))
+    shutil.copytree(HERE / REFERENCE, folder, dirs_exist_ok=True, ignore=shutil.ignore_patterns("__pycache__", "node_modules", "vendor", ".phpunit*", ".pytest_cache", "*.db"))
     (folder / "gitignore.txt").rename(folder / ".gitignore")
     plan = folder / "PLAN.md"
     plan.write_text(plan.read_text("utf-8").replace("\nTODO\n", "\nThe database decides, in one step that nobody can split, and everybody else waits.\n"), "utf-8")
@@ -262,6 +335,13 @@ if __name__ == "__main__":
         shutil.copy(HERE / REFERENCE / "package.json", packages.name)
         subprocess.run([shutil.which("npm"), "install", "--silent", "--no-audit", "--no-fund"], cwd=packages.name, check=True)
         MODULES = Path(packages.name) / "node_modules"
+    if LANGUAGE == "php":
+        os.environ["COMPOSER_ALLOW_SUPERUSER"] = "1"
+        packages = tempfile.TemporaryDirectory()
+        shutil.copy(HERE / "kit-php/composer.json", packages.name)
+        (Path(packages.name) / "src").mkdir()
+        subprocess.run([shutil.which("composer"), "install", "--quiet", "--no-interaction"], cwd=packages.name, check=True)
+        MODULES = Path(packages.name) / "vendor"
     bad = 0
     with ThreadPoolExecutor(max(2, (os.cpu_count() or 2))) as pool:
         for ok, title, text in pool.map(lambda job: job[0](job[1]), jobs):

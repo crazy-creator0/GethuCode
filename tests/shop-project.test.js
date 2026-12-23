@@ -11,7 +11,8 @@ const daysOf = id => read(LESSONS.find(l => l.id === id).path).split(/\n(?=## )/
 const SHARED = ['check.py', 'products.json', 'PLAN.md', '.env.example'];
 const SHOPS = [
   { id: 'python-shop', goal: 'python', language: 'python', folder: 'kit', zip: 'shop.zip', reference: 'reference' },
-  { id: 'node-shop', goal: 'backend-node', language: 'node', folder: 'kit-node', zip: 'shop-node.zip', reference: 'reference-node' }
+  { id: 'node-shop', goal: 'backend-node', language: 'node', folder: 'kit-node', zip: 'shop-node.zip', reference: 'reference-node' },
+  { id: 'php-shop', goal: 'backend-php', language: 'php', folder: 'kit-php', zip: 'shop-php.zip', reference: 'reference-php' }
 ];
 
 /** File name -> text for each entry of a ZIP. */
