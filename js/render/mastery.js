@@ -67,8 +67,8 @@ const javaSkills = [
   ['basic', 'Values and control flow', 15, /^java-c[12]-/],
   ['collections', 'Collections and streams', 15, /^java-c[34]-/],
   ['dsa', 'Algorithms', 15, /^java-c4[bc]-/],
-  ['core', 'Core Java', 15, /^java-c(?:[5-9]|10|11)-/],
-  ['web', 'Web and operations', 15, /^java-c(?:1[2-9]|13b|20)-/],
+  ['core', 'Core Java', 15, /^java-c(?:[5-9]|10|11b?)-/],
+  ['web', 'Web and operations', 15, /^java-c(?:1[2-9]|13[bc]|20)-/],
   ['knowledge', 'Knowledge checks', 10, /^java-kc-/]
 ].map(([key, name, weight, pattern]) => ({ key, name, weight, test: c => !c.assessment && pattern.test(c.id) }));
 javaSkills.push({ key: 'assessment', name: 'Independent projects', weight: 15, test: c => !!c.assessment });

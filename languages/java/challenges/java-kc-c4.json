@@ -25,5 +25,6 @@
       "correct": false
     }
   ],
-  "explanation": "`filter` keeps 2 and 3, then `map` turns them into 20 and 30."
+  "explanation": "`filter` keeps 2 and 3, then `map` turns them into 20 and 30.",
+  "difficulty": "review"
 }

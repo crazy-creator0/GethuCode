@@ -1,0 +1,53 @@
+{
+  "id": "java-c4-sum-duplicates",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "sum duplicates",
+    "debugging"
+  ],
+  "title": "Spot the Bug: Repeated Destinations",
+  "whyMatters": "Rejecting duplicates loses the busiest route.",
+  "prompt": "Repair the implementation. Return the largest number of occurrences of any exact city name, or zero for an empty manifest. Entries are non-null.",
+  "functionSignature": "static int busiest(String[] cities)",
+  "starterCode": "import java.util.*;\n\npublic class Main {\n    static int busiest(String[] cities) {\n        Map<String,Integer> m = Arrays.stream(cities).collect(java.util.stream.Collectors.toMap(s -> s, s -> 1));\n        return m.isEmpty() ? 0 : Collections.max(m.values());\n    }\n}",
+  "testCases": [
+    {
+      "call": "busiest(new String[]{\"E\",\"W\",\"E\"})",
+      "description": "repeat",
+      "expected": "2"
+    },
+    {
+      "call": "busiest(new String[]{})",
+      "description": "empty",
+      "expected": "0"
+    },
+    {
+      "call": "busiest(new String[]{\"A\"})",
+      "description": "one",
+      "expected": "1"
+    },
+    {
+      "call": "busiest(new String[]{\"N\",\"n\"})",
+      "description": "case matters",
+      "expected": "1"
+    },
+    {
+      "call": "busiest(new String[]{\"A\",\"A\",\"A\"})",
+      "description": "all equal",
+      "expected": "3"
+    },
+    {
+      "call": "busiest(new String[]{\"A\",\"B\",\"A\",\"B\"})",
+      "description": "tie",
+      "expected": "2"
+    }
+  ],
+  "solutionCode": "import java.util.*;\n\npublic class Main {\n    static int busiest(String[] cities) {\n        Map<String,Integer> m = Arrays.stream(cities).collect(java.util.stream.Collectors.toMap(s -> s, s -> 1, Integer::sum));\n        return m.isEmpty() ? 0 : Collections.max(m.values());\n    }\n}",
+  "hints": [
+    "Try a destination twice.",
+    "Supply a merge function as the third argument."
+  ],
+  "explanation": "Integer::sum combines counts for repeated keys. Keeping only the last entry loses earlier scans. A merge loop is another option. Expected O(n) time and O(k) space."
+}

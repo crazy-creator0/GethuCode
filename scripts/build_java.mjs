@@ -1,3 +1,4 @@
+import { labs } from './java/labs.mjs';
 /**
  * Builds the Java exercises: node scripts/build_java.mjs [ch3]
  * Specs live in scripts/java/chN.mjs. Expected values come from running each solution in the
@@ -7,7 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { nodeJava, gradeJava } from './java_engine.mjs';
 
-const only = process.argv.slice(2);
+const only = process.argv.slice(2).filter(x => x !== '--labs');
 const root = 'languages/java/challenges';
 const indent = (s, n) => s.split('\n').map(l => (l ? ' '.repeat(n) + l : l)).join('\n');
 
@@ -24,11 +25,13 @@ let made = 0;
 for (const file of fs.readdirSync('scripts/java').filter(f => /^ch\d+[bc]?\.mjs$/.test(f)).sort((a, b) => parseInt(a.slice(2), 10) - parseInt(b.slice(2), 10))) {
   const ch = file.slice(2, -4);
   if (only.length && !only.includes(`ch${ch}`)) continue;
-  const specs = (await import(`./java/${file}`)).default;
+  const original = (await import(`./java/${file}`)).default;
+  const specs = original.concat(labs[ch] || []);
   const dir = path.join(root, `ch${ch.replace(/^\d+/, n => n.padStart(2, '0'))}`);
-  fs.rmSync(dir, { recursive: true, force: true });
+  // Write replacements only after grading. The track tests flag obsolete files.
   fs.mkdirSync(dir, { recursive: true });
   for (const [i, s] of specs.entries()) {
+    if (process.argv.includes('--labs') && i < original.length) continue;
     const blank = '// Write your code here';
     const starterCode = s.starter || program(s, s.bug || blank);
     const solutionCode = s.solution || program(s, s.body || s.sol);
@@ -58,5 +61,16 @@ for (const file of fs.readdirSync('scripts/java').filter(f => /^ch\d+[bc]?\.mjs$
   }
   console.log(file, specs.length);
 }
+const metaFile = 'languages/java/meta.json';
+const meta = JSON.parse(fs.readFileSync(metaFile, 'utf8'));
+const chapters = [...fs.readFileSync('languages/java/lesson/tutorial.md', 'utf8').matchAll(/^## Chapter (\w+) /gm)];
+meta.lessonChapters = chapters.filter(m => /^\d+$/.test(m[1])).length;
+meta.readerEntries = chapters.length;
+const activities = fs.readdirSync(root, { recursive: true }).filter(f => f.endsWith('.json'))
+  .map(file => JSON.parse(fs.readFileSync(path.join(root, file), 'utf8')));
+meta.challengeCount = activities.length;
+meta.codingExercises = activities.filter(c => c.type === 'code').length;
+meta.knowledgeChecks = activities.filter(c => c.type === 'mcq').length;
+fs.writeFileSync(metaFile, JSON.stringify(meta, null, 2) + '\n');
 console.log(made, 'exercises written');
 process.exit(0);

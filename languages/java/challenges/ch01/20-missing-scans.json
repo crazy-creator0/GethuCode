@@ -1,0 +1,53 @@
+{
+  "id": "java-c1-missing-scans",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "missing scans",
+    "debugging"
+  ],
+  "title": "Spot the Bug: Unscanned Crates",
+  "whyMatters": "Unscanned crates should not crash the nightly total.",
+  "prompt": "Repair the implementation. Sum every present reading in the non-null array, including signed corrections. Ignore null elements. Return zero when there are no readings.",
+  "functionSignature": "static long scanned(Integer[] weights)",
+  "starterCode": "import java.util.*;\n\npublic class Main {\n    static long scanned(Integer[] weights) {\n        int n = 0;\n        for (Integer w : weights) n += w;\n        return n;\n    }\n}",
+  "testCases": [
+    {
+      "call": "scanned(new Integer[]{2, null, 7})",
+      "description": "blank between readings",
+      "expected": "9"
+    },
+    {
+      "call": "scanned(new Integer[]{})",
+      "description": "empty rack",
+      "expected": "0"
+    },
+    {
+      "call": "scanned(new Integer[]{null})",
+      "description": "no reading",
+      "expected": "0"
+    },
+    {
+      "call": "scanned(new Integer[]{0})",
+      "description": "scanned zero",
+      "expected": "0"
+    },
+    {
+      "call": "scanned(new Integer[]{Integer.MAX_VALUE, 1})",
+      "description": "past int range",
+      "expected": "2147483648"
+    },
+    {
+      "call": "scanned(new Integer[]{7, -2})",
+      "description": "correction",
+      "expected": "5"
+    }
+  ],
+  "solutionCode": "import java.util.*;\n\npublic class Main {\n    static long scanned(Integer[] weights) {\n        long n = 0;\n        for (Integer w : weights) if (w != null) n += w;\n        return n;\n    }\n}",
+  "hints": [
+    "Which operator unboxes the value?",
+    "Guard before adding and choose a wide accumulator."
+  ],
+  "explanation": "A long accumulator widens each non-null reading after the guard. Counting null as a scan would also corrupt a future mean. O(n) time and O(1) extra space."
+}

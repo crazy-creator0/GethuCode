@@ -21,5 +21,6 @@
       "correct": true
     }
   ],
-  "explanation": "CORS controls cross-origin browser access. Server authorization is still required."
+  "explanation": "CORS controls cross-origin browser access. Server authorization is still required.",
+  "difficulty": "review"
 }

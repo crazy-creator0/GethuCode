@@ -49,8 +49,10 @@ function renderSidebar() {
   summary.setAttribute('aria-live', 'polite');
   summary.setAttribute('aria-label', 'Progress summary');
   const overall = overallStats(STATE);
-  const yourLang = langMeta(STATE.langPref);
-  const langStat = languageStats(STATE, STATE.langPref);
+  const rmGoal = currentGoal();
+  const activeLanguage = rmGoal?.id === 'backend-java' ? 'java' : STATE.langPref;
+  const yourLang = langMeta(activeLanguage);
+  const langStat = languageStats(STATE, activeLanguage);
   summary.innerHTML =
     '<div class="sidebar-summary-label">📊 Progress</div>' +
     '<div class="ring-row"><div class="ring-label">Overall</div><div class="ring-frac">' + overall.passed + '/' + overall.total + '</div></div>' +
@@ -59,7 +61,6 @@ function renderSidebar() {
   sb.appendChild(summary);
 
   // My roadmap: the chosen goal's stages, in order, right under the progress summary.
-  const rmGoal = currentGoal();
   const rmBox = document.createElement('div');
   rmBox.className = 'sidebar-roadmap';
   let rmHtml = '<button type="button" class="sb-rm-open">🗺 ' + (rmGoal ? 'My roadmap · ' + escHtml(rmGoal.name) + (rmGoal.lang ? ' (' + escHtml(rmGoal.lang) + ')' : '') : 'Pick your roadmap') + ' →</button>';

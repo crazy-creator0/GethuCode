@@ -21,5 +21,6 @@
       "correct": true
     }
   ],
-  "explanation": "Sequence 4 is missing. A later sequence alone cannot confirm delivery of earlier data."
+  "explanation": "Sequence 4 is missing. A later sequence alone cannot confirm delivery of earlier data.",
+  "difficulty": "review"
 }

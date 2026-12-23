@@ -1,2 +1,4 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+/languages/**/lesson/**/*.md text eol=lf
+/scripts/shop/kit/** text eol=lf

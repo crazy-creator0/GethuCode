@@ -21,5 +21,6 @@
       "correct": false
     }
   ],
-  "explanation": "Both variables can point to one object. A mutation through either reference becomes visible to the other."
+  "explanation": "Both variables can point to one object. A mutation through either reference becomes visible to the other.",
+  "difficulty": "review"
 }

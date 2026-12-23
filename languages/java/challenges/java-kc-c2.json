@@ -25,5 +25,6 @@
       "correct": false
     }
   ],
-  "explanation": "`i` is 0, then 2, then 4. The next value is 6, and `6 < 5` is false, so the loop ends after 3 laps."
+  "explanation": "`i` is 0, then 2, then 4. The next value is 6, and `6 < 5` is false, so the loop ends after 3 laps.",
+  "difficulty": "review"
 }

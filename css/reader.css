@@ -1855,6 +1855,18 @@
 [data-theme="light"] .reader-callout.callout-try .callout-head { color: #b0236a; }
 .reader-callout p.callout-li { padding-left: 14px; text-indent: -12px; margin: 3px 0; }
 
+.java-model { margin: 1.25rem 0; padding: 1rem; border: 1px solid var(--accent); border-radius: 14px; overflow-wrap: anywhere; }
+.java-model > div, .java-model > section { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; margin-block: .8rem; }
+.java-model button { border: 1px solid currentColor; border-radius: 8px; background: transparent; color: inherit; padding: .55em .8em; font: inherit; cursor: pointer; white-space: normal; }
+.java-model button[aria-pressed=true] { color: var(--accent); box-shadow: inset 0 -3px currentColor; }
+.java-model button:disabled { opacity: .55; cursor: default; }
+.java-model > section code { flex: 1 1 32%; text-align: center; padding: .8rem; white-space: pre-wrap; overflow-wrap: anywhere; min-width: 0; background: color-mix(in srgb, var(--accent) 12%, transparent); }
+@media(max-width: 520px) {
+  .java-model > section { flex-direction: column; }
+  .java-model > section code { width: 100%; box-sizing: border-box; }
+  .java-model > section strong { transform: rotate(90deg); }
+}
+
 .recall-card {
   margin: 1rem 0;
   padding: 1rem;

@@ -1,1 +1,34 @@
-{"id":"java","label":"Java","color":"var(--lang-java)","lessonChapters":20,"challengeCount":86,"concepts":["java","null-safety","streams","lambdas","exceptions","logging","jdbc","jpa","spring-boot","spring-security","junit","mockito","sql","testing","security","devops","concurrency","async","websockets","caching","docker","ci-cd"]}
+{
+  "id": "java",
+  "label": "Java",
+  "color": "var(--lang-java)",
+  "lessonChapters": 20,
+  "challengeCount": 210,
+  "concepts": [
+    "java",
+    "null-safety",
+    "streams",
+    "lambdas",
+    "exceptions",
+    "logging",
+    "jdbc",
+    "jpa",
+    "spring-boot",
+    "spring-security",
+    "junit",
+    "mockito",
+    "sql",
+    "testing",
+    "security",
+    "devops",
+    "concurrency",
+    "async",
+    "websockets",
+    "caching",
+    "docker",
+    "ci-cd"
+  ],
+  "readerEntries": 25,
+  "codingExercises": 185,
+  "knowledgeChecks": 25
+}

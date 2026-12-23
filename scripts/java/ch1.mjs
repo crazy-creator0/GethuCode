@@ -40,11 +40,14 @@ export default [
   {
     id: 'average', title: 'Honest Average', diff: 'easy', concepts: ['int division', 'double'],
     why: 'An average that silently drops its decimals is one of the most common beginner bugs in real reports.',
-    prompt: 'Return the average weight of three parcels as a `double`, with its decimals.\n\nExample: `average(1, 2, 2)` returns `1.6666666666666667`',
-    m: 'static double average(int a, int b, int c)', body: 'return (a + b + c) / 3.0;',
-    tests: [['average(1, 2, 2)', 'keeps the decimals'], ['average(3, 3, 3)', 'a whole average'], ['average(0, 0, 1)', 'below one'], ['average(10, 11, 13)', 'bigger numbers']],
-    hints: ['int / int gives an int, even when the method returns a double.', 'Make one side a double: divide by `3.0`.'],
-    expl: 'Dividing by 3.0 makes Java use decimal division. (a + b + c) / 3 would drop the decimals before they are returned.'
+    prompt: 'Return the average weight of three parcel readings as a `double`, with its decimals. Accept the full int range including signed adjustments.\n\nExample: `average(1, 2, 2)` returns `1.6666666666666667`',
+    m: 'static double average(int a, int b, int c)', body: 'return ((long) a + b + c) / 3.0;',
+    tests: [['average(1, 2, 2)', 'keeps the decimals'], ['average(3, 3, 3)', 'a whole average'], ['average(0, 0, 1)', 'below one'], ['average(10, 11, 13)', 'bigger numbers'],
+      ['average(Integer.MAX_VALUE, Integer.MAX_VALUE, Integer.MAX_VALUE)', 'largest weights'],
+      ['average(Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE)', 'negative extreme'],
+      ['average(Integer.MAX_VALUE, Integer.MAX_VALUE, Integer.MIN_VALUE)', 'mixed signs, the first two already overflow']],
+    hints: ['int / int gives an int, even when the method returns a double.', 'Widen the first operand before adding. Divide the long sum by `3.0`.'],
+    expl: 'Java evaluates the sum first. Casting a to long makes both additions wide enough for any three ints. A cast around the completed sum comes too late. Dividing by 3.0 preserves the fractional part.'
   },
   {
     id: 'seconds', title: 'Clock Maker', diff: 'medium', concepts: ['remainder', 'formatted'],
