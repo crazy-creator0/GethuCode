@@ -64,7 +64,56 @@ export async function verifyWorkshop(browser, origin) {
       await page.locator('#check').click();
       await page.locator('[role=status]').filter({ hasText: 'Passed' }).waitFor();
     }
+    await page.getByRole('link', { name: 'SQL visualizer' }).click();
+    await page.locator('#lesson').selectOption('join');
+    await page.locator('#option').selectOption('LEFT');
+    await fits();
+    assert.equal(await page.locator('#flow path').count(), 7);
+    await page.locator('#traceRow').click();
+    assert.equal(await page.locator('#flow .bright').count(), 2);
+    await page.locator('#after tbody tr').last().click();
+    assert.equal(await page.locator('#flow .bright').count(), 1);
+    await page.locator('#next').click();
+    assert.match(await page.locator('#progress').innerText(), /SELECT/);
+    await page.locator('#back').click();
+    if (width === 1366) {
+      await page.locator('#sql').fill('SELECT 1');
+      await page.locator('#check').click();
+      await page.locator('#status').filter({ hasText: 'Try again' }).waitFor({ timeout: 90000 });
+      assert.equal(await page.locator('#result table').count(), 3);
+      await page.locator('#sql').fill(await page.locator('#answer').textContent());
+      await page.locator('#check').click();
+      await page.locator('#status').filter({ hasText: 'Passed' }).waitFor();
+      await verifyGuidedQueries(page);
+    }
     assert.deepEqual(errors, []);
     await page.close();
+  }
+}
+
+async function verifyGuidedQueries(page) {
+  const comparisons = await page.evaluate(async () => {
+    const { lessons, trace } = await import(new URL('visual-model.js', location.href).href);
+    const worker = new Worker('./sqlite.js');
+    const results = [];
+    try {
+      for (const [id, , , , options] of lessons) {
+        for (const option of options) {
+          const model = trace(id, option);
+          const result = await new Promise((resolve, reject) => {
+            worker.onmessage = (e) => resolve(e.data);
+            worker.onerror = () => reject(Error('Failed to load SQLite'));
+            worker.postMessage({ visual: true, sql: model.sql, reference: '' });
+          });
+          results.push([id, option, result.rows ?? result.error, model.steps.at(-1).output.rows]);
+        }
+      }
+    } finally {
+      worker.terminate();
+    }
+    return results;
+  });
+  for (const [id, option, actual, expected] of comparisons) {
+    assert.deepEqual(actual, expected, id + ' / ' + option);
   }
 }

@@ -2868,6 +2868,8 @@ Concepts in this chapter: `sqlite3`, parameterized queries, transactions, SQLAlc
 
 ### Lab 10.1 — SQLite: Embedded Database
 
+**Visual SQL** · [Follow individual rows through a filter and sort](./backend/visual-sql.html#filter). Change the minimum quantity, then try [grouping and filtering totals](./backend/visual-sql.html#total). Click a result to trace its inputs.
+
 **Start with a question.** Which cities earned at least 750 from delivered orders? A cancelled sale must never increase revenue. Before writing SQL, decide what one row means at the start and at the end.
 
 | city | amount | status |
@@ -2997,7 +2999,9 @@ Use SQLAlchemy with in-memory SQLite. Insert users with addresses ana@example.or
 
 **Explain the Result** · [Investigate a join that inflates revenue](#lab/python-reasoning/16/16.1)
 
-Four tools separate a beginner from a backend developer. All of them run here in SQLite.
+[Watch a JOIN split a row](./backend/visual-sql.html#join) · [Count missing matches](./backend/visual-sql.html#count) · [Compare running totals](./backend/visual-sql.html#window)
+
+Each example below runs in SQLite. For each result, explain what a single row represents.
 
 ```python
 import sqlite3

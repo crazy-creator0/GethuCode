@@ -1166,6 +1166,8 @@ Keep both numbers so reports can be combined. If known is zero, the mean is unde
 
 [Python 3.12 · SQLite in Python](https://docs.python.org/3.12/library/sqlite3.html)
 
+[Trace the matching rows](./backend/visual-sql.html#join) · [See how EXISTS avoids duplicates](./backend/visual-sql.html#exists)
+
 ### Lab 16.1 — A join multiplied my revenue
 
 **Predict first.** A library shop records one sale per receipt and zero or more tags per receipt. The two receipts are worth 50 each. Predict the row count, the sum, and the sum of distinct amounts.
