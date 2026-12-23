@@ -1001,7 +1001,7 @@ except AttributeError as error:
     print(error)
 ```
 
-**When is an object deleted?** Python counts the names that point to it. At zero, the memory is free. Two objects that point to each other never reach zero, so a **garbage collector** looks for such circles.
+**When is an object deleted?** CPython uses reference counting. Strong references include entries in containers as well as names. Its cyclic collector can reclaim unreachable cycles. Other implementations can collect at different times, and allocated storage may stay with the interpreter for reuse. Predict what keeps the cup alive after deleting both names.
 
 ```python
 import weakref
@@ -1012,13 +1012,17 @@ class Cup:
 cup = Cup()
 watch = weakref.ref(cup)
 other = cup
+basket = [cup]
 del cup
 print("still here:", watch() is not None)
 del other
-print("still here:", watch() is not None)
+assert watch() is basket[0]
+print("in basket:", watch() is not None)
+basket.clear()
+print("after clearing:", watch() is not None)
 ```
 
-`del cup` removes a **name**, not the object. A `weakref` watches without counting.
+`del cup` removes a **name**, not the object. A `weakref` observes without keeping the object alive. Use `with` for deterministic resource cleanup rather than relying on collection timing.
 
 **`eval` and `exec` run text as code.** Never give them text from a user. For reading data, use `json.loads` or `ast.literal_eval`.
 
@@ -1186,7 +1190,7 @@ class Stats: ...
 ### Lab 6.6 — Workshop: Who owns this list?
 
 > [!tip]
-> This workshop was written for files on your PC. On this page you can still press Run: each block runs with the blocks above it already loaded, so imports of your own files are shown as comments. Blocks marked "Run on your PC" need Python installed locally.
+> This workshop was written for files on your PC. Examples run independently here. If an example needs earlier code, open **Choose earlier setup**, select the examples it needs and press **Run** or **Copy with setup**. Local imports are shown as comments. Blocks marked "Run on your PC" need Python installed locally.
 
 **Your goal** — Turn a dictionary into a class that keeps its promises. Predict which objects change when you edit a list, then design a different class from a blank file.
 
@@ -1897,7 +1901,7 @@ def process_batch(items: list) -> list:
 ### Lab 8.4 — Workshop: Did we sell out, or did the import fail?
 
 > [!tip]
-> This workshop was written for files on your PC. On this page you can still press Run: each block runs with the blocks above it already loaded, so imports of your own files are shown as comments. Blocks marked "Run on your PC" need Python installed locally.
+> This workshop was written for files on your PC. Examples run independently here. If an example needs earlier code, open **Choose earlier setup**, select the examples it needs and press **Run** or **Copy with setup**. Local imports are shown as comments. Blocks marked "Run on your PC" need Python installed locally.
 
 **Goal** — Read a traceback, decide which function should handle a failure, and prove that cleanup and logging work on both paths. Finish by designing an independent file importer.
 
@@ -2860,6 +2864,41 @@ Build a register that a librarian can save, reopen and query for overdue books o
 
 ---
 
+### Lab 9.9 — Validate a messy CSV before analysis
+
+An ID is a label. Keep leading zeros. The source may contain a comma inside a quoted city, an empty amount or an impossible date. This contract accepts nonnegative whole minor units. Never silently replace unknown amounts with zero.
+
+```python
+import csv
+from datetime import date
+from io import StringIO
+
+source = StringIO("""id,city,day,amount
+001,"East, Market",2026-02-01,0
+002,South,2026-02-29,40
+003,North,2026-02-03,
+004,West,2026-02-04,120
+""")
+rows = list(csv.DictReader(source))
+accepted, rejected = [], []
+for row in rows:
+    try:
+        day = date.fromisoformat(row["day"])
+        if not row["amount"].isdecimal():
+            raise ValueError("expected whole minor units")
+        accepted.append((row["id"], row["city"], day, int(row["amount"])))
+    except ValueError as error:
+        rejected.append((row["id"], str(error)))
+assert len(accepted) + len(rejected) == len(rows)
+assert [r[0] for r in rejected] == ["002", "003"]
+assert accepted[0][:2] == ("001", "East, Market")
+print(accepted, rejected)
+```
+
+**Try a changed file.** Add a duplicate ID and a missing field. Decide whether to reject all duplicates or only later copies. Write the reason alongside each rejected record. For a real export open the file with encoding="utf-8-sig" and newline="". Reconcile the input row count again.
+
+---
+
 ## Chapter 10 — SQL & Databases
 
 **Backend workshop** — Use SQLite in the browser to inspect a join and roll back a price change. [SQL playground](./backend/index.html#sql)
@@ -3267,7 +3306,7 @@ In a local MongoDB test collection, insert two documents tagged "sky" and a thir
 ### Lab 10.6 — Workshop: SQL and databases
 
 > [!tip]
-> This workshop was written for files on your PC. On this page you can still press Run: each block runs with the blocks above it already loaded, so imports of your own files are shown as comments. Blocks marked "Run on your PC" need Python installed locally.
+> This workshop was written for files on your PC. Examples run independently here. If an example needs earlier code, open **Choose earlier setup**, select the examples it needs and press **Run** or **Copy with setup**. Local imports are shown as comments. Blocks marked "Run on your PC" need Python installed locally.
 
 **Goal** — Starting with a blank file, design related tables, answer questions with SQL and prove a failed write leaves the database intact. You need functions, lists, tuples and exceptions. Python includes sqlite3. No database server or extra packages are required.
 
@@ -3755,7 +3794,7 @@ The browser provides the Chapter 1 renderer as `python_c1_project.ascii_canvas`.
 ### Lab 11.4 — Workshop: Would your tests notice the wrong bill?
 
 > [!tip]
-> This workshop was written for files on your PC. On this page you can still press Run: each block runs with the blocks above it already loaded, so imports of your own files are shown as comments. Blocks marked "Run on your PC" need Python installed locally.
+> This workshop was written for files on your PC. Examples run independently here. If an example needs earlier code, open **Choose earlier setup**, select the examples it needs and press **Run** or **Copy with setup**. Local imports are shown as comments. Blocks marked "Run on your PC" need Python installed locally.
 
 **Goal** — Write a test that fails for a specific wrong behavior, fix the code and prove the test still protects the rule. Then write four tests of your own and run them against deliberately faulty implementations.
 
@@ -4584,7 +4623,7 @@ def test_graphql_canvas_query():
 ### Lab 12.5 — Workshop: Build your first HTTP API with FastAPI
 
 > [!tip]
-> This workshop was written for files on your PC. On this page you can still press Run: each block runs with the blocks above it already loaded, so imports of your own files are shown as comments. Blocks marked "Run on your PC" need Python installed locally.
+> This workshop was written for files on your PC. Examples run independently here. If an example needs earlier code, open **Choose earlier setup**, select the examples it needs and press **Run** or **Copy with setup**. Local imports are shown as comments. Blocks marked "Run on your PC" need Python installed locally.
 
 **Your task** — Build an API that lists dishes and accepts an order. A customer chooses the dish and quantity. The server calculates the price. By the end you will build a second API from a blank file and explain each decision.
 

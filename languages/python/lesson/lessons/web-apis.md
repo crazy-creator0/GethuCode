@@ -201,7 +201,7 @@ Try repeated words and an empty list. Compare limits of 1 and 3. The results sho
 ### Lab 13.4 — Workshop: What can run while we wait?
 
 > [!tip]
-> This workshop was written for files on your PC. On this page you can still press Run: each block runs with the blocks above it already loaded, so imports of your own files are shown as comments. Blocks marked "Run on your PC" need Python installed locally.
+> This workshop was written for files on your PC. Examples run independently here. If an example needs earlier code, open **Choose earlier setup**, select the examples it needs and press **Run** or **Copy with setup**. Local imports are shown as comments. Blocks marked "Run on your PC" need Python installed locally.
 
 **Goal** — Decide which operations can overlap, keep the event loop responsive, and prove that a cancelled or competing task leaves shared state consistent. You will build a small asynchronous program without external services.
 
@@ -941,15 +941,23 @@ print(cursor.fetchall())
 
 ### Lab 14.4 — JWT Authentication
 
-Add token-based auth to the Canvas API using `python-jose` and `passlib`:
+This local fragment needs the Canvas app, User model, account lookup, OAuth2 dependency, FastAPI, python-jose and passlib. Supply a private, randomly generated signing key through JWT_SECRET before startup. Keep it outside source control. Missing or blank configuration must stop startup. Never print the key or log tokens.
 
 ```python local
+import os
+from datetime import UTC, datetime, timedelta
+from fastapi import Depends, HTTPException
 from jose import JWTError, jwt
 from passlib.context import CryptContext
-from datetime import datetime, timedelta
+
+def signing_key():
+    key = os.environ["JWT_SECRET"]
+    if not key.strip():
+        raise ValueError("JWT_SECRET is empty")
+    return key
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
-SECRET_KEY = os.getenv("JWT_SECRET", "change-me-in-production")
+SECRET_KEY = signing_key()
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 30
 
@@ -961,12 +969,12 @@ def verify_password(plain: str, hashed: str) -> bool:
 
 def create_access_token(data: dict) -> str:
     to_encode = data.copy()
-    to_encode.update({"exp": datetime.utcnow() + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)})
+    to_encode.update({"exp": datetime.now(UTC) + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)})
     return jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
 
 def get_current_user(token: str = Depends(oauth2_scheme)) -> User:
     try:
-        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM], options={"require_exp": True})
         user_id = payload.get("sub")
         if user_id is None:
             raise HTTPException(status_code=401, detail="Invalid token")
@@ -980,7 +988,7 @@ def get_current_user(token: str = Depends(oauth2_scheme)) -> User:
 # Protected endpoint
 @app.get("/users/me")
 def read_users_me(current_user: User = Depends(get_current_user)):
-    return current_user
+    return {"id": current_user.id}
 ```
 
 **Mini-Lab:** Add a login endpoint that verifies credentials, returns a JWT, and protects the create/delete canvas endpoints with `Depends(get_current_user)`.
@@ -1156,7 +1164,7 @@ Inspect the response headers from the local frontend route. Compare script-src a
 ### Lab 14.6 — Workshop: Who can see this receipt?
 
 > [!tip]
-> This workshop was written for files on your PC. On this page you can still press Run: each block runs with the blocks above it already loaded, so imports of your own files are shown as comments. Blocks marked "Run on your PC" need Python installed locally.
+> This workshop was written for files on your PC. Examples run independently here. If an example needs earlier code, open **Choose earlier setup**, select the examples it needs and press **Run** or **Copy with setup**. Local imports are shown as comments. Blocks marked "Run on your PC" need Python installed locally.
 
 **Goal** — Write and test a rule that protects a private record even when the interface makes a mistake. You will use functions, dictionaries, exceptions and tests. Review [HTTP and FastAPI](python-12-http-fastapi.md) for request basics and [SQL and databases](python-10-sql-databases.md) for row selection.
 
@@ -2044,7 +2052,7 @@ Now implement the client side of the same API in JavaScript. A header is a plain
 ### Lab 16.4 — Workshop: From a click to a committed order
 
 > [!tip]
-> This workshop was written for files on your PC. On this page you can still press Run: each block runs with the blocks above it already loaded, so imports of your own files are shown as comments. Blocks marked "Run on your PC" need Python installed locally.
+> This workshop was written for files on your PC. Examples run independently here. If an example needs earlier code, open **Choose earlier setup**, select the examples it needs and press **Run** or **Copy with setup**. Local imports are shown as comments. Blocks marked "Run on your PC" need Python installed locally.
 
 **Build** a page that reads a menu, submits a quantity and displays a receipt. **Prove** that two tabs can show the same last item while only one purchase succeeds. Then apply the idea to a different problem from an empty editor.
 

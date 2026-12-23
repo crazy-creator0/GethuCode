@@ -30,3 +30,27 @@ describe('roadmap', () => {
     for (const it of items.filter(i => i.track)) expect(itemStats(it).total, it.name).toBeGreaterThan(0);
   });
 });
+
+describe('Data analyst route', () => {
+  const route = GOALS.find(g => g.id === 'data');
+  it('teaches files and tests before analysis and assigns each data exercise once', () => {
+    const [core, data, projects] = route.stages.slice(2, 5);
+    expect(core.items[0].chapters).toEqual(['8', '9', '10', '11']);
+    expect(projects.soon).toBeUndefined();
+    expect(projects.items.filter(it => it.lab).map(it => it.lab)).toEqual(['28/28.6', '30/30.6']);
+    const challenges = projects.items.filter(it => it.challenge);
+    expect(challenges.map(it => it.challenge)).toEqual(data.items[0].exclude);
+    for (const item of challenges) expect(itemStats(item).total).toBe(1);
+    expect(itemStats(data.items[0]).total + challenges.length).toBe(42);
+  });
+
+  it('points manual checkpoints at numbered labs', () => {
+    for (const item of route.stages.flatMap(s => s.items).filter(it => it.lab)) {
+      const source = fs.readFileSync(LESSONS.find(l => l.id === item.lesson).path, 'utf8');
+      const [chapter, lab] = item.lab.split('/');
+      const content = source.split('## Chapter ' + chapter + ' ')[1].split('## Chapter ')[0];
+      expect(content).toContain('### Lab ' + lab + ' ');
+      expect(itemStats(item).total).toBe(1);
+    }
+  });
+});
