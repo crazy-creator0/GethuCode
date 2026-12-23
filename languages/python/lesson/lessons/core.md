@@ -208,6 +208,7 @@ print(repr(value))
 **`map(function, items)`** calls the function on every item. **`filter(function, items)`** keeps items where the function returns true. Both give a lazy iterator, so wrap them in `list()` to see the result.
 
 ```python
+# uses from above: add_tax
 prices = [120, 45, 300, 80]
 with_tax = list(map(add_tax, prices))
 big = list(filter(lambda p: p > 100, with_tax))
@@ -219,6 +220,7 @@ print(list(map(lambda a, b: a * b, [12, 10], [3, 2])))
 **`reduce(function, items, start)`** folds a list into one value, two at a time. It lives in `functools`.
 
 ```python
+# uses from above: prices
 from functools import reduce
 
 total = reduce(lambda acc, p: acc + p, prices, 0)
@@ -238,6 +240,7 @@ Lap table for `reduce(lambda acc, p: acc + p, [120, 45, 300, 80], 0)`:
 **Comprehension or map?** Both are fine. Most Python code prefers a comprehension when you would need a `lambda`:
 
 ```python
+# uses from above: prices
 print([p * 2 for p in prices if p > 50])
 print(list(map(lambda p: p * 2, filter(lambda p: p > 50, prices))))
 print(sorted(["vada", "tea", "coffee"], key=len))
@@ -817,6 +820,7 @@ except ValueError as error:
 Inheritance shares behavior; `super()` calls the parent:
 
 ```python
+# uses from above: Player
 class Enemy(Player):
     def __init__(self, name, health, damage):
         super().__init__(name, health)
@@ -1175,6 +1179,8 @@ In the real program you pass a function that sends an SMS. In a test you pass `m
 Build a class hierarchy of game characters. Base class `Character` with properties for health/alive status, dunders for comparison, dataclass for stats. Subclasses `Warrior`, `Mage`, `Archer` each with unique attack styles. Render stats as ASCII art.
 
 ```python
+from dataclasses import dataclass
+
 class Character:
     @property
     def alive(self) -> bool: ...
@@ -1317,6 +1323,7 @@ class Basket:
 Save the caller as **demo.py** beside basket.py.
 
 ```python
+# uses from above: Basket
 # On your PC this file starts with: from basket import Basket
 
 mine = Basket()
@@ -1381,6 +1388,7 @@ Kavi wants one receipt for a phone and one for a narrow paper roll. Should a bas
 Save as **receipts.py**. Both formatters promise to accept a basket and return text.
 
 ```python
+# uses from above: Basket
 from abc import ABC, abstractmethod
 # On your PC this file starts with: from basket import Basket
 
@@ -1697,6 +1705,8 @@ print(shout("tea"), shout(None))
 Build a fully typed configuration engine. Protocol for renderable objects, TypedDict for config schemas, TypeVar for generic collections, Literal for constrained values.
 
 ```python
+from typing import Literal, Protocol, TypedDict
+
 class Renderable(Protocol):
     def render(self) -> str: ...
 
@@ -2027,6 +2037,7 @@ This lab accepts Python's integer text syntax, including whitespace and a leadin
 Run this small probe as **cause.py** next to stock.py.
 
 ```python
+# uses from above: CountError, parse_count
 # On your PC this file starts with: from stock import CountError, parse_count
 
 try:
@@ -2045,6 +2056,11 @@ Expect `Row 2: expected an integer` and `ValueError`. The phrase `from exc` reco
 Append this block to **stock.py**. A context manager prepares something on entry and finishes it on exit. With this generator-based manager, the body of the with statement runs at yield. If the body raises, control returns to the generator at yield and the finally block still runs.
 
 ```python
+# uses from above: CountError, log, read_total
+from contextlib import contextmanager
+from time import perf_counter
+from uuid import uuid4
+
 @contextmanager
 def timed(run_id):
     start = perf_counter()
@@ -2076,6 +2092,7 @@ def refresh(path, previous):
 Save as **demo.py**. The temporary directory disappears automatically when the example finishes.
 
 ```python
+# uses from above: refresh
 import logging
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -2357,6 +2374,9 @@ print(os.path.splitext("report.final.csv"))
 **Walk every folder.** `os.walk` visits a folder and everything below it. Each step gives the folder path, its sub-folders and its files.
 
 ```python
+# uses from above: base
+import os
+
 for folder, subfolders, files in os.walk(base):
     depth = folder[len(base):].count(os.sep)
     print("  " * depth + (os.path.basename(folder) or "base"), sorted(files))
@@ -2365,6 +2385,8 @@ for folder, subfolders, files in os.walk(base):
 **Rename, copy and delete.**
 
 ```python
+# uses from above: base
+import os
 import shutil
 
 orders = os.path.join(base, "orders")
@@ -2380,6 +2402,8 @@ print(os.path.exists(base))
 **Environment variables and the current folder.**
 
 ```python
+import os
+
 print(os.getcwd())
 print(os.environ.get("SHOP_MODE", "development"))
 ```
@@ -3146,7 +3170,7 @@ def import_canvases(items: list[tuple[str, str]]) -> None:
 
 The same pattern with SQLAlchemy's ORM session — a session is a transaction boundary:
 
-```python
+```python local
 def transfer_canvas(session: Session, canvas_id: int, new_owner_id: int) -> None:
     try:
         canvas = session.get(Canvas, canvas_id)
@@ -3393,6 +3417,7 @@ You should see Tea, Idli and Dosa in ID order. The cancelled order deliberately 
 Create **lab.py** next to shop.py. Append each remaining worked Python block in order. Run `python lab.py` after each addition.
 
 ```python
+# uses from above: build
 # On your PC this file starts with: from shop import build
 from contextlib import closing
 import sqlite3
@@ -3419,6 +3444,9 @@ Dev          no orders                (4, NULL)
 ```
 
 ```python
+# uses from above: build
+from contextlib import closing
+
 with closing(build()) as db:
     print(db.execute("""
         SELECT c.id, o.id
@@ -3437,6 +3465,9 @@ The aliases c and o shorten column references. An INNER JOIN keeps matched pairs
 Order 12 contains two lines. If you count joined rows you count it twice. First write the three paid receipt totals on paper, then group them by day.
 
 ```python
+# uses from above: build
+from contextlib import closing
+
 with closing(build()) as db:
     print(db.execute("""
         SELECT o.day, COUNT(DISTINCT o.id), SUM(l.qty * l.unit_paise)
@@ -3458,6 +3489,10 @@ WHERE keeps paid rows before grouping. GROUP BY makes one group per day. HAVING 
 One sale must reduce stock and create a receipt with a line. Sketch the state after each write. What should remain if the third step fails?
 
 ```python
+# uses from above: build
+import sqlite3
+from contextlib import closing
+
 def sell_one(db, customer_id, item_id):
     with db:
         change = db.execute(
@@ -3493,6 +3528,9 @@ The invalid customer makes the second write fail. With this connection's default
 #### 7. Inspect the cost of a query
 
 ```python
+# uses from above: build
+from contextlib import closing
+
 with closing(build()) as db:
     plan = "EXPLAIN QUERY PLAN SELECT id FROM orders WHERE customer_id = ?"
     print(db.execute(plan, (1,)).fetchall())

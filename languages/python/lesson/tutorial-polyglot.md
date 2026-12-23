@@ -79,6 +79,7 @@ sum(map(lambda x: x * x, nums))          # 30
 Python idiom note: in real Python code, **list comprehensions** are usually preferred over `map`/`filter` because they read more naturally:
 
 ```python
+# uses from above: nums
 doubled = [x * 2 for x in nums]
 evens = [x for x in nums if x % 2 == 0]
 ```
@@ -245,7 +246,7 @@ class InMemoryStorage(Storage):
 
 **The idea:** No real backend is one file. You split code into modules, and pull in third-party libraries via a package manager. Knowing the *pattern* — manifest file + lockfile + virtual/isolated environment — helps you navigate any language's ecosystem fast.
 
-```python
+```python local
 # my_service/db.py
 def get_connection(): ...
 
@@ -275,7 +276,7 @@ pip freeze > requirements.txt
 
 **The idea:** Almost every backend framework in every language follows the same shape: define a route (URL + method), receive a request object, return a response object. Once you've built one API in one framework, reading another framework's docs is mostly pattern-matching to this shape.
 
-```python
+```python local
 # FastAPI example
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
@@ -470,7 +471,7 @@ def test_send_welcome_email_calls_mailer():
 
 **The idea:** A backend service isn't done when it runs locally — it needs to read config from the environment (never hardcode secrets), log in a structured way ops teams can search, and expose a health check endpoint so orchestrators (Docker, Kubernetes) know it's alive. This "operational skeleton" looks the same everywhere.
 
-```python
+```python local
 import os
 import logging
 import json

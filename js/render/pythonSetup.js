@@ -1,6 +1,26 @@
 // A code sample runs alone unless the learner explicitly chooses prerequisites.
 // Resolve code at click time so editing an earlier block affects both Run and Copy.
+// A lesson can name what an example needs: its first line `# uses from above: Basket, build`
+// selects the nearest earlier example that defines each name, and what that example needs itself.
 const sources = new WeakMap();
+
+const definitionOf = name => new RegExp('^(?:(?:(?:async )?def |class )' + name + '\\b|' + name + '\\s*(?:=(?!=)|:)|(?:from .+ )?import .*\\b' + name + '\\b)', 'm');
+
+/** Positions of the earlier examples that example `index` says it uses, in chapter order. */
+export function neededSetup(codes, index) {
+  const needed = new Set();
+  const visit = i => {
+    const names = /^\s*# uses from above: (.+)$/m.exec(codes[i])?.[1].split(',') || [];
+    for (const name of names) {
+      const at = codes.slice(0, i).findLastIndex(code => definitionOf(name.trim()).test(code));
+      if (at < 0 || needed.has(at)) continue;
+      needed.add(at);
+      visit(at);
+    }
+  };
+  visit(index);
+  return [...needed].sort((a, b) => a - b);
+}
 
 export function setupFor(code) {
   return (sources.get(code)?.choices || []).filter(item => item.check.checked)
@@ -15,7 +35,7 @@ export function suggestPythonSetup(code, error) {
   const name = error?.type === 'NameError' && error.msg.match(/^name '([a-zA-Z_]\w*)' is not defined$/)?.[1];
   hint.textContent = '';
   if (!name) return;
-  const definition = new RegExp('^(?:(?:(?:async )?def |class )' + name + '\\b|' + name + '\\s*(?:=(?!=)|:)|(?:from .+ )?import .*\\b' + name + '\\b)', 'm');
+  const definition = definitionOf(name);
   const candidates = [];
   for (let i = index - 1; i >= 0 && candidates.length < 3; i--) {
     if (definition.test(cells[i].innerText)) candidates.unshift(i + 1);
@@ -25,6 +45,7 @@ export function suggestPythonSetup(code, error) {
 
 export function mountPythonSetup(container) {
   const cells = [...container.querySelectorAll('code.lang-python[contenteditable="true"]')];
+  const texts = cells.map(cell => cell.textContent);
   cells.forEach((code, index) => {
     if (!index || sources.has(code)) return;
     const block = code.closest('.live-code-block');
@@ -60,9 +81,9 @@ export function mountPythonSetup(container) {
     panel.append(list);
     const choices = [];
     sources.set(code, { cells, index, hint, choices });
-    panel.ontoggle = () => {
-      if (!panel.open) return;
-      if (!choices.length) cells.slice(0, index).forEach((node, i) => {
+    const buildChoices = () => {
+      if (choices.length) return;
+      cells.slice(0, index).forEach((node, i) => {
         const check = document.createElement('input');
         check.type = 'checkbox';
         check.onchange = () => {
@@ -75,12 +96,21 @@ export function mountPythonSetup(container) {
         list.append(label);
         choices.push({ node, number: i + 1, check, text });
       });
+    };
+    panel.ontoggle = () => {
+      if (!panel.open) return;
+      buildChoices();
       for (const item of choices) {
         const content = item.node.innerText;
         item.text.textContent = item.number + ' · ' + content.split('\n').filter(line => line.trim()).slice(0, 2).join(' ').slice(0, 105);
         item.text.title = content;
       }
     };
+    const needed = neededSetup(texts, index);
+    if (needed.length) {
+      buildChoices();
+      for (const i of needed) choices[i].check.checked = true;
+    }
     update();
     block.querySelector('.code-block-body').before(panel);
   });
