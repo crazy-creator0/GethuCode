@@ -61,6 +61,7 @@ function renderToast(item) {
   item.element = el;
 
   requestAnimationFrame(function() {
+    if (el._dismissed) return;
     el.classList.remove('toast-enter');
     el.classList.add('toast-show');
   });
@@ -73,7 +74,8 @@ function dismiss(el) {
   if (el._dismissed) return;
   el._dismissed = true;
   clearTimeout(el._hideTimer);
-  el.classList.remove('toast-show');
+  // Without toast-enter here, renderToast's while loop would count this one forever.
+  el.classList.remove('toast-show', 'toast-enter');
   el.classList.add('toast-exit');
   setTimeout(function() {
     if (el.parentNode) el.parentNode.removeChild(el);
