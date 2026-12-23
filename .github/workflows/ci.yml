@@ -42,9 +42,23 @@ jobs:
       - run: node scripts/check_node.mjs
       - run: python3 scripts/shop/verify.py node
 
+  # The same for PHP: the page runs it as WebAssembly, and Ubuntu brings the real one.
+  php-lesson:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: php -v && php -m | grep -E "pdo_sqlite|mbstring"
+      - run: node scripts/check_php.mjs
+      - run: python3 scripts/shop/verify.py php
+
   build:
     runs-on: ubuntu-latest
-    needs: [lint, test, node-lesson]
+    needs: [lint, test, node-lesson, php-lesson]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

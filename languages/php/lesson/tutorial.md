@@ -1,2109 +1,2918 @@
-# PHP Lab
+# PHP: From the First Line to Your Own Backend
 
-## Chapter 1 — First Light
+## Chapter 1 — First Steps
 
-Welcome to the PHP Lab. Every tool you learn here produces something you can see, touch, and remix. This isn't a lecture — it's a workshop. By the end you'll have built a real PHP backend that a JavaScript frontend talks to over the wire.
+> [!story]
+> Thara has a print shop in Sivakasi. Somebody comes to the counter and says what they need. Thara prints **one** sheet, only for this person, hands it over and clears the table. The next customer starts with an empty table. PHP works exactly like this shop: a visitor asks for a page, PHP prints it fresh for this one visitor, and then it forgets everything.
 
----
+**What you will learn in this chapter:**
 
-### Lab 1.1 — First Signal: `echo`
+| Idea | Lab |
+|---|---|
+| What PHP Does | 1.1 |
+| Install and Start It | 1.2 |
+| Print, Variables, Quotes | 1.3 |
+| Read Text and Clean It | 1.4 |
+| Numbers and Money | 1.5 |
 
-Your first tool is `echo`. It sends text to the output — your window into what PHP is doing.
+### Lab 1.1 — What PHP Does
 
-```php
-<?php
-echo "Hello, PHP Lab!";
-```
+PHP runs on the **server**. The browser never sees your PHP code. It only gets what your code has printed.
 
-`echo` can take multiple comma-separated arguments, and `print_r`/`var_dump` reveal structure:
-
-```php
-<?php
-echo "Hello", " ", "PHP", " ", "Lab";
-// Hello PHP Lab
-
-echo "Loading...";
-echo "Done";
-// Loading...Done
-```
-
-**Mini-Lab:** Echo a row of 5 symbols using string concatenation to create a pattern.
-
-```
-# > # > #
-```
-
-**→ Challenge: First Light**
-
----
-
-### Lab 1.2 — Variables: Your Lab Notebook
-
-Variables store values so you can reuse and transform them. Every PHP variable starts with `$`.
+| | JavaScript in the browser | PHP |
+|---|---|---|
+| Runs where? | on the visitor's device | on your server |
+| Can the visitor read the code? | yes | no |
+| Database, files, passwords | no | yes |
+| How long does it live? | as long as the tab is open | one request, a few milliseconds |
 
 ```php
 <?php
-$name = "PHP";
-$age = 30;
-$version = 8.3;
+echo "Vanakkam!\n";
+echo 'Today we print ', 2 + 3, " posters.\n";
 ```
 
-PHP uses `$camelCase` or `$snake_case` for variable names (community leans `$camelCase` in OOP code, `$snake_case` in procedural). A variable holds whatever you assign — no type declaration required.
+`<?php` says: from here on it is PHP. `echo` prints. `\n` is a line break. Every instruction ends with `;`.
+
+> [!tip]
+> The examples on this page run in real PHP, inside of your browser. Press **▶ Run**, then change something and run it again. Blocks with the sign 💻 need your own computer.
+
+### Lab 1.2 — Install and Start It
+
+You can do most of this course here. For your own projects install PHP 8.4 or newer (at the end of 2026 the newest one is 8.6).
+
+| System | How |
+|---|---|
+| Windows | download the ZIP from [windows.php.net](https://windows.php.net/download), unpack it to `C:\php` and add this folder to `PATH` |
+| Mac | `brew install php` |
+| Ubuntu | `sudo apt install php-cli php-sqlite3 php-mbstring php-curl` |
+
+```bash
+php --version              # PHP 8.4 or newer
+php hello.php              # runs a file in the terminal
+php -S localhost:8000      # a small web server for the current folder
+php -r 'echo 7 * 6;'       # one line without a file
+```
+
+| File | Meaning |
+|---|---|
+| `hello.php` | your program |
+| `php.ini` | the settings of PHP. `php --ini` shows where it is |
+| `index.php` | what the web server shows when somebody opens the folder |
+
+> [!mistake]
+> **"could not find driver" or "Call to undefined function mb_strlen()".** An extension is switched off. In `php.ini` remove the `;` in front of `extension=pdo_sqlite` or `extension=mbstring` and start again.
+
+### Lab 1.3 — Print, Variables, Quotes
+
+A variable is a labelled box. In PHP every label starts with `$`.
 
 ```php
 <?php
-$message = "hello";
-$message = strtoupper($message); // now "HELLO"
+$customer = 'Mani';
+$cards = 100;
+
+echo "Customer: $customer\n";      // double quotes look inside for variables
+echo 'Customer: $customer', "\n";  // single quotes print exactly what is there
+echo "Order: {$cards}x cards\n"; // braces show where the name ends
+echo 'Text ' . 'plus ' . "text\n"; // a dot joins texts, not a +
 ```
 
-Swap two variables using a temporary or list assignment:
+| Kind | Example | Looks for variables? |
+|---|---|---|
+| single quotes | `'Rs 10'` | no |
+| double quotes | `"Hello $name\n"` | yes, and `\n` is a line break |
+| heredoc | `<<<TEXT` … `TEXT;` | yes, good for many lines |
 
 ```php
 <?php
-[$a, $b] = [$b, $a];
+$name = 'Divya';
+echo <<<LETTER
+    Dear $name,
+    your cards are ready.
+    LETTER;
 ```
 
-**Mini-Lab:** Declare 3 variables (string, int, float) and echo them inside a double-quoted string with interpolation.
+> [!mistake]
+> **`"Name: " + $name`.** The `+` is only for numbers. PHP stops with "Unsupported operand types" or "non-numeric value". Texts are joined with a dot.
 
-```
-Language: PHP | Age: 30 | Version: 8.3
-```
+**→ Challenge: Two Kinds of Quotes**
 
-**→ Challenge: Variable Canvas**
+### Lab 1.4 — Read Text and Clean It
 
----
-
-### Lab 1.3 — Types: The Material Palette
-
-Every value in PHP has a type. `gettype()` and `var_dump()` reveal what you're working with.
-
-| Type | Example | `gettype()` says |
-|------|---------|-------------------|
-| `int` | `42` | `integer` |
-| `float` | `3.14` | `double` |
-| `string` | `"hello"` | `string` |
-| `bool` | `true` | `boolean` |
-| `null` | `null` | `NULL` |
-| `array` | `[1,2,3]` | `array` |
-
-Convert between types with casts or functions:
+In the terminal `fgets(STDIN)` reads one line. The line break at the end comes along, so clean it with `trim`.
 
 ```php
 <?php
-(string) 42;     // "42"
-(int) "42";      // 42
-(float) 3;        // 3.0
-(bool) 1;         // true
-settype($x, "integer");
-```
-
-**Mini-Lab:** Create 5 variables of different types, then echo the type name of each using `gettype()`.
-
-**→ Challenge: Type Lab**
-
----
-
-### Lab 1.4 — Arithmetic: The Transformation Engine
-
-PHP's arithmetic operators turn numbers into new numbers.
-
-| Op | Meaning | Example |
-|----|---------|---------|
-| `+` | add | `5 + 3` → `8` |
-| `-` | subtract | `5 - 3` → `2` |
-| `*` | multiply | `5 * 3` → `15` |
-| `/` | divide | `5 / 2` → `2.5` |
-| `intdiv()` | int divide | `intdiv(5, 2)` → `2` |
-| `%` | modulo | `5 % 2` → `1` |
-| `**` | power | `5 ** 2` → `25` |
-
-Precedence follows math rules — `**` before `*` before `+`. Use `()` to control order.
-
-```php
-<?php
-$result = (5 + 3) * 2 ** 3 % 6;
-//         (8)   * 8       % 6
-//         64 % 6
-//         4
-```
-
-**Mini-Lab:** Write an expression using at least 4 different operators that produces exactly `7`.
-
-**→ Challenge: Arithmetic Engine**
-
----
-
-### Lab 1.5 — Strings: Your Creative Medium
-
-Strings are the most versatile material in the lab. You can combine, repeat, and transform them.
-
-**Combine and repeat:**
-
-```php
-<?php
-"Ph" . "p";           // "Php"
-str_repeat("Ha", 3);   // "HaHaHa"
-strlen("PHP");         // 3
-```
-
-**Built-in functions transform strings:**
-
-```php
-<?php
-trim("  hello world  ");            // "hello world"
-strtoupper("hello");                 // "HELLO"
-strtolower("HELLO");                 // "hello"
-str_replace(",", " | ", "a,b,c");   // "a | b | c"
-substr_count("hello", "l");          // 2
-str_pad("hi", 11, "=", STR_PAD_BOTH); // "====hi====="
-```
-
-**Chain them via nested calls — the real power:**
-
-```php
-<?php
-$result = str_replace(" ", "_", strtoupper(trim("  messy input  ")));
-// "MESSY_INPUT"
-```
-
-Each function returns a new string; wrap the next function around that result — PHP doesn't have method-chaining on plain strings, so nesting (or a small pipeline helper) plays the same role.
-
-**String interpolation embeds variables directly:**
-
-```php
-<?php
-$name = "PHP";
-$version = 8.3;
-echo "Welcome to {$name} v{$version}";
-// "Welcome to PHP v8.3"
-```
-
-**Mini-Lab:** Take `"  php is fun  "` and nest at least 3 functions to produce `"PHP_IS_FUN"`.
-
-**→ Challenge: String Alchemist**
-
----
-
-### Lab 1.6 — Functions: Your Own Tools
-
-A function packages a reusable transformation. `function` defines it, `return` sends back the result.
-
-```php
-<?php
-function double(int $n): int {
-    return $n * 2;
-}
-```
-
-Call it like any built-in:
-
-```php
-<?php
-double(5); // 10
-```
-
-**Functions call other functions — this is function chaining:**
-
-```php
-<?php
-function shout(string $text): string {
-    return strtoupper($text) . "!";
-}
-
-function frame(string $text): string {
-    return "*** {$text} ***";
-}
-
-// Chain them:
-$result = frame(shout("php"));
-// "*** PHP! ***"
-```
-
-Each function does one thing. Combined, they produce something neither could alone.
-
-**Parameters, default values, and returns are the glue:**
-
-```php
-<?php
-function addPrefix(string $word, string $prefix): string {
-    return $prefix . $word;
-}
-
-function repeatWord(string $word, int $times): string {
-    return str_repeat($word . " ", $times);
-}
-
-// Chain:
-repeatWord(addPrefix("cat", "super-"), 3);
-// "super-cat super-cat super-cat "
-```
-
-**Mini-Lab:** Write two functions — one that capitalizes and adds `!`, one that wraps in a decorative line. Chain them.
-
-**→ Challenge: Function Composer**
-
----
-
-### Lab 1.7 — Input: The Conversation Starts
-
-On the command line, PHP reads input with `readline()` or `fgets(STDIN)`. On the web, input arrives via `$_GET`, `$_POST`, or the request body — you'll meet those properly in Chapter 12.
-
-```php
-<?php
-echo "Enter your name: ";
+// input:   Anbu Selvan
+// input: 2
 $name = trim(fgets(STDIN));
-echo "Hello, {$name}!\n";
+$count = (int) fgets(STDIN);
+
+echo "[$name]\n";
+echo strtoupper($name), "\n";
+echo str_repeat('=', strlen($name)), "\n";
+echo "$count posters\n";
 ```
 
-Convert input to work with numbers:
+| Function | What it does |
+|---|---|
+| `trim($t)` | removes spaces and line breaks at both ends |
+| `strtolower($t)`, `strtoupper($t)` | small letters, big letters |
+| `str_replace('a', 'b', $t)` | swaps every `a` for a `b` |
+| `str_contains($t, 'x')` | is it in there? |
+| `substr($t, 0, 3)` | the first 3 letters |
+| `explode(',', $t)`, `implode(', ', $list)` | cut into a list, join a list |
+
+One surprise: the old functions count **bytes**, not letters. `é` has two bytes, `த` has three.
 
 ```php
 <?php
-echo "How old are you? ";
-$age = (int) trim(fgets(STDIN));
-echo "Next year you'll be " . ($age + 1) . "\n";
+$word = 'தமிழ்';
+echo strlen($word), " bytes\n";
+echo mb_strlen($word), " characters\n";     // the signs above the letters count, too
+echo mb_strtoupper('é'), ' ', mb_substr('Renée', 0, 4), "\n";
 ```
 
-**Mini-Lab:** Ask for a word and a number, then print the word repeated that many times inside a frame.
+> [!tip]
+> For everything that people write (names, addresses, messages) use the functions with `mb_`.
 
+**→ Challenge: A Visiting Card**
+
+### Lab 1.5 — Numbers and Money
+
+```php
+<?php
+var_dump(7 / 2);          // 3.5, a float
+var_dump(6 / 2);          // 3, an int
+var_dump(intdiv(7, 2));   // 3, whole times
+var_dump(7 % 2);          // 1, the rest
+var_dump(0.1 + 0.2 === 0.3);
 ```
-Word: PHP
-Count: 3
 
-*** PHP PHP PHP ***
+`var_dump` shows the value **and** its type. It is your best friend when something is strange. The last line says `false`: a `float` can't store 0.1 exactly. So shops never calculate money with floats. They count the smallest coin in whole numbers.
+
+```php
+<?php
+$pricePaise = 1999;                      // Rs 19.99
+$sum = $pricePaise * 3;
+$tax = (int) round($sum * 18 / 100);     // round once, on purpose
+
+echo $sum, ' + ', $tax, "\n";
+echo 'Rs ', number_format(($sum + $tax) / 100, 2), "\n";
+echo 'Rs ', number_format(1234567.5, 2), "\n";
 ```
 
-**→ Challenge: ASCII Canvas Builder**
+| Type | Example | For |
+|---|---|---|
+| `int` | `100` | counting, money in paise |
+| `float` | `3.5` | measuring: weight, distance |
+| `string` | `'A4'` | text, also phone numbers and postcodes |
+| `bool` | `true` | yes or no |
+| `null` | `null` | nothing here |
+
+> [!mistake]
+> **A phone number as a number.** `(int) '044 123'` is 44. The zero at the start is gone. If you never calculate with it, it is text.
+
+**→ Challenge: Money Without Surprises**
+
+> [!try]
+> What does `var_dump('5' + 3)` show? And `var_dump('5' . 3)`? Guess first, then run it in one of the boxes above.
 
 ---
 
-### Synthesis Project — ASCII Canvas Builder
+## Chapter 2 — Decisions and Loops
 
-Combine everything: variables, types, string functions, functions, chaining, and input. Build a function that transforms a word into a multi-line ASCII art display.
+> [!story]
+> A helper is alone in the shop for the first time. "If they want more than 500, it is cheaper," said Thara. "If the paper is empty, call me. And print until the pile is finished." The helper asks back: "Is *exactly* 500 cheaper, too?" Thara smiles. Whoever asks this question will become a good printer. And a good programmer.
 
-```php
-<?php
-function asciiCanvas(string $word): string {
-    // ...
-}
-```
+**What you will learn in this chapter:**
 
-**Requirements (hard+):**
-- Declare at least 4 variables
-- Nest at least 3 string functions on the word (e.g., `strtoupper(trim(str_pad(...)))`)
-- Build and chain at least 2 helper functions of your own
-- Produce a multi-line string with a decorative border, a transformed and centered word, and a visual pattern above/below
-- The result must change meaningfully based on the input word
+| Idea | Lab |
+|---|---|
+| Ask Exactly | 2.1 |
+| If and Match | 2.2 |
+| Zero, False and Nothing | 2.3 |
+| Loops | 2.4 |
 
-**Example output for `"Php"`:**
+### Lab 2.1 — Ask Exactly
 
-```
-╔════════════════════╗
-║  ★ PHP ★           ║
-║  PHP PHP           ║
-║  ★ PHP ★           ║
-╚════════════════════╝
-```
-
-Your canvas can look different — be creative. The tests check the structure, not the exact art style.
-
-**→ Challenge: ASCII Canvas Builder**
-
----
-
-## Chapter 2 — Control Flow: The Decision Engine
-
-Concepts in this chapter: `if`/`elseif`/`else`, comparison operators, truthiness, `for` loops, `foreach`, `while`/`do-while`, `break`/`continue`, `match`, ternary/null-coalescing operators
-
-### Lab 2.1 — Branching: The Crossroads
-
-`if`/`elseif`/`else` lets code choose different paths based on conditions.
+PHP has two ways to compare. `==` first tries to make both sides equal in type. `===` doesn't touch anything: type and value must be the same.
 
 ```php
 <?php
-$score = 85;
-if ($score >= 90) {
-    $grade = "A";
-} elseif ($score >= 80) {
-    $grade = "B";
+var_dump('10' == 10);       // true: the text becomes a number
+var_dump('10' === 10);      // false: text is not a number
+var_dump('1e3' == '1000');  // true! both look like numbers
+var_dump(null == false);    // true
+var_dump(null === false);   // false
+```
+
+Use `===` and `!==` always. Then there is nothing to remember.
+
+If a value stands alone in an `if`, PHP asks: does it count as `false`?
+
+| Counts as false | Counts as true |
+|---|---|
+| `false`, `null` | every object |
+| `0`, `0.0` | every other number, also `-1` |
+| `''` and `'0'` | every other text, also `'0.0'` and `' '` |
+| `[]` | every array with something in it |
+
+**→ Challenge: What Counts as Nothing?**
+
+### Lab 2.2 — If and Match
+
+```php
+<?php
+$sheets = 120;
+
+if ($sheets === 0) {
+    echo "Empty\n";
+} elseif ($sheets < 200) {
+    echo "Order paper soon\n";
 } else {
-    $grade = "C";
+    echo "Enough\n";
 }
 ```
 
-Truthiness: values are falsy in boolean context if they are `0`, `0.0`, `""`, `"0"`, `[]`, `null`, or `false`. Everything else is truthy.
+`match` compares with `===`, needs no `break` and **gives back a value**:
 
 ```php
 <?php
-if ($name) { // works for any non-empty, non-"0" string
-    echo "Hello, {$name}";
+$size = 'A3';
+$paise = match ($size) {
+    'A5', 'A4' => 200,
+    'A3' => 500,
+    default => throw new InvalidArgumentException("No price for $size"),
+};
+echo $paise, "\n";
+
+$count = 500;
+echo match (true) {            // the first true line wins
+    $count >= 500 => 'big',
+    $count >= 100 => 'medium',
+    default => 'small',
+}, "\n";
+```
+
+| | `switch` | `match` |
+|---|---|---|
+| Compares with | `==` | `===` |
+| Forgot `break`? | runs on into the next case | can't happen |
+| No case fits | silence | `UnhandledMatchError` |
+| Gives a value | no | yes |
+
+> [!ivlothaan]
+> Borders decide. Write down for each step: what happens **at** the border, and one before it? 99, 100, 499, 500. These four numbers find almost every mistake in a price list.
+
+**→ Challenge: The Price Goes Down**
+
+### Lab 2.3 — Zero, False and Nothing
+
+Many functions of PHP answer with a position **or** with `false`. The first position is 0, and 0 counts as false. So this is wrong:
+
+```php
+<?php
+$text = 'Urgent: 100 posters';
+
+if (strpos($text, 'Urgent')) {        // 0 counts as false
+    echo "found\n";
+} else {
+    echo "not found (wrong!)\n";
+}
+
+var_dump(strpos($text, 'Urgent') !== false);  // right
+var_dump(str_contains($text, 'Urgent'));      // shorter
+```
+
+For "nothing there" there are three small helpers:
+
+```php
+<?php
+$order = ['item' => 'card', 'note' => null];
+
+echo $order['colour'] ?? 'black', "\n";   // missing or null? take this one
+$order['copies'] ??= 1;                   // set it only if nothing is there
+echo $order['copies'], "\n";
+
+$customer = null;
+var_dump($customer?->name);               // no object: null instead of an error
+```
+
+| Question | Write |
+|---|---|
+| Is it there and not `null`? | `isset($a['x'])` |
+| Is the key there, even with `null`? | `array_key_exists('x', $a)` |
+| Give me a stand-in | `$a['x'] ?? 'default'` |
+
+**→ Challenge: Fix the Search That Misses the First Word**
+
+### Lab 2.4 — Loops
+
+```php
+<?php
+for ($i = 1; $i <= 3; $i++) {
+    echo "Sheet $i\n";
+}
+
+$paper = 1000;
+$cuts = 0;
+while ($paper > 100) {
+    $paper = intdiv($paper, 2);
+    $cuts++;
+}
+echo "$cuts cuts, $paper mm left\n";
+
+foreach (['card', 'poster', 'mug'] as $number => $item) {
+    if ($item === 'mug') {
+        continue;              // skip this one
+    }
+    echo $number + 1, ". $item\n";
 }
 ```
 
-The ternary and null-coalescing operators shorten simple branches:
+| Loop | Take it when |
+|---|---|
+| `foreach` | you go through a list. This is the normal case |
+| `for` | you need to count |
+| `while` | you don't know how many times |
+| `break`, `continue` | stop the loop, go on with the next one |
+
+> [!mistake]
+> **The loop without an end.** In a `while`, something must change that ends it. On this page such a program is stopped after a few seconds. On a server it blocks one worker until the time limit.
+
+**→ Challenge: Pack the Boxes**
+
+> [!try]
+> Print a small triangle: one star in the first line, two in the second, up to five. `str_repeat` helps.
+
+---
+
+## Chapter 3 — Arrays
+
+> [!story]
+> On Thara's wall hangs a box with many drawers. Some drawers have numbers: 0, 1, 2. Others have names: "visiting cards", "posters". And in some drawers there is a smaller box with drawers again. PHP has only **one** kind of box for all of this: the array.
+
+**What you will learn in this chapter:**
+
+| Idea | Lab |
+|---|---|
+| Lists | 3.1 |
+| Keys With Names | 3.2 |
+| Boxes in Boxes | 3.3 |
+| Sort by Several Rules | 3.4 |
+| Change Whole Lists | 3.5 |
+| Copies and References | 3.6 |
+
+### Lab 3.1 — Lists
 
 ```php
 <?php
-$label = $score >= 60 ? "pass" : "fail";
-$username = $_GET['user'] ?? "guest"; // null coalescing
+$jobs = ['card', 'poster'];
+$jobs[] = 'banner';                 // add at the end
+echo count($jobs), ' ', $jobs[0], "\n";
+
+array_unshift($jobs, 'urgent');     // add at the front
+$last = array_pop($jobs);           // take from the end
+print_r($jobs);
+
+[$first, $second] = $jobs;          // take apart
+echo "$first, $second, $last\n";
+echo implode(' | ', [...$jobs, 'more']), "\n";
 ```
 
-**Mini-Lab:** Write code that takes a number and returns `"positive"`, `"negative"`, or `"zero"`.
+| I need | Write |
+|---|---|
+| a part of it | `array_slice($a, 0, 3)` |
+| is it in there? | `in_array('card', $a, true)`, always with `true` |
+| the last entry | `$a[array_key_last($a)]` |
+| numbers from 1 to 5 | `range(1, 5)` |
 
-**→ Challenge: Grade Classifier**
+> [!mistake]
+> **`$jobs[5]` in a list with three entries.** You get a warning and `null`, and the program goes on with the wrong value. Ask with `??` or `isset` if you aren't sure.
 
-### Lab 2.2 — Loops: Repetition Creates Pattern
-
-`for` counts through a range. `foreach` iterates over any array.
+### Lab 3.2 — Keys With Names
 
 ```php
 <?php
-for ($i = 0; $i < 5; $i++) {
-    echo str_repeat("#", $i) . "\n"; // pyramid of hashes
+$stock = ['A4' => 500, 'A3' => 120];
+$stock['A5'] = 80;
+unset($stock['A3']);
+
+foreach ($stock as $size => $sheets) {
+    echo "$size: $sheets\n";
+}
+
+$votes = [];
+foreach (['red', 'blue', 'red', 'red'] as $colour) {
+    $votes[$colour] = ($votes[$colour] ?? 0) + 1;   // count
+}
+arsort($votes);
+print_r($votes);
+```
+
+The array keeps the order in which you have added things. Looking for a **key** is one step, no matter how big the array is. Looking for a **value** (`in_array`) goes through everything.
+
+> [!mistake]
+> **`$a['1']` and `$a[1]` are the same key.** PHP turns texts that look like whole numbers into numbers. After a `foreach` such a key is an `int`.
+
+**→ Challenge: Count the Orders**
+
+### Lab 3.3 — Boxes in Boxes
+
+Data from a database or an API is almost always a list of arrays with names.
+
+```php
+<?php
+$jobs = [
+    ['item' => 'card', 'count' => 100, 'tags' => ['urgent']],
+    ['item' => 'poster', 'count' => 5, 'tags' => []],
+];
+
+echo $jobs[0]['tags'][0], "\n";
+foreach ($jobs as ['item' => $item, 'count' => $count]) {
+    echo "$count x $item\n";
+}
+
+$bySize = [];
+foreach ([['A4', 'card'], ['A3', 'poster'], ['A4', 'letter']] as [$size, $item]) {
+    $bySize[$size][] = $item;          // makes the inner list by itself
+}
+echo json_encode($bySize), "\n";
+print_r(array_column($jobs, 'count', 'item'));
+```
+
+**→ Challenge: One Bill for Each Customer**
+
+### Lab 3.4 — Sort by Several Rules
+
+`usort` needs a function that compares two entries. The "spaceship" `<=>` gives -1, 0 or 1.
+
+```php
+<?php
+$staff = [['Mani', 25], ['Divya', 30], ['Anbu', 25]];
+
+usort($staff, fn($a, $b) => $b[1] <=> $a[1]);                       // the oldest first
+echo implode(', ', array_column($staff, 0)), "\n";
+
+usort($staff, fn($a, $b) => [$a[1], $a[0]] <=> [$b[1], $b[0]]);     // age, then name
+echo implode(', ', array_column($staff, 0)), "\n";
+```
+
+| Function | Sorts by | Keys |
+|---|---|---|
+| `sort`, `rsort` | value | new: 0, 1, 2 |
+| `asort`, `arsort` | value | stay |
+| `ksort`, `krsort` | key | stay |
+| `usort` | your rule | new |
+| `uasort`, `uksort` | your rule | stay |
+
+> [!mistake]
+> **`$sorted = sort($list)`.** `sort` changes the array itself and gives back `true`. So `$sorted` is only `true`.
+
+**→ Challenge: What Is Printed Next?**
+
+### Lab 3.5 — Change Whole Lists
+
+```php
+<?php
+$prices = [100, 250, 40];
+
+$withTax = array_map(fn($p) => $p * 118 / 100, $prices);        // each one
+$big = array_filter($prices, fn($p) => $p >= 100);              // only some
+$sum = array_reduce($prices, fn($sum, $p) => $sum + $p, 0);     // all into one
+
+echo implode(' ', $withTax), "\n", implode(' ', $big), "\n", $sum, "\n";
+echo array_sum($prices), ' ', max($prices), "\n";               // ready made
+```
+
+| | You give | You get |
+|---|---|---|
+| `array_map` | a function that changes one entry | as many entries as before |
+| `array_filter` | a function that says yes or no | fewer entries, with the **old keys** |
+| `array_reduce` | a function that adds one entry to the result | one value |
+
+> [!mistake]
+> **The order of the parameters.** `array_map(function, array)`, but `array_filter(array, function)`. Nobody can remember it. Let your editor show it.
+
+**→ Challenge: The List That Became an Object**
+
+### Lab 3.6 — Copies and References
+
+If you hand over an array, PHP hands over a **copy**. The original is safe. (Behind the scenes it only copies when you really change something, so it is fast.)
+
+```php
+<?php
+function doubled(array $prices): array
+{
+    foreach ($prices as $i => $price) {
+        $prices[$i] = $price * 2;
+    }
+    return $prices;
+}
+$old = [1, 2];
+$new = doubled($old);
+echo json_encode($old), ' ', json_encode($new), "\n";
+
+$a = 5;
+$b = &$a;       // & makes a second label for the same box
+$b++;
+echo $a, "\n";
+```
+
+References with `&` are allowed, but you rarely need them. The most famous trap is a `foreach` with `&`:
+
+**→ Challenge: The Last Price Is Wrong**
+
+> [!try]
+> Take the list `$staff` from Lab 3.4 and make an array with the names as keys and the ages as values. Find one way with `foreach` and one with `array_column`.
+
+---
+
+## Chapter 4 — Functions
+
+> [!story]
+> "Cut, fold, glue." In the past Thara explained every step again, for every order. Now a machine stands there with a sign: *paper in, box out*. Nobody has to know what is inside. Two small machines in a row make a whole production line. And one of them even remembers what it did last time.
+
+**What you will learn in this chapter:**
+
+| Idea | Lab |
+|---|---|
+| Parameters That Explain Themselves | 4.1 |
+| Functions as Values | 4.2 |
+| Closures Remember | 4.3 |
+| Generators: One After the Other | 4.4 |
+| Recursion | 4.5 |
+
+### Lab 4.1 — Parameters That Explain Themselves
+
+```php
+<?php
+function price(int $count, int $paise = 200, bool $express = false): int
+{
+    $sum = $count * $paise;
+    return $express ? $sum * 2 : $sum;
+}
+
+echo price(10), "\n";
+echo price(10, 300), "\n";
+echo price(10, express: true), "\n";   // by name: everybody sees what true means
+```
+
+| Part | Meaning |
+|---|---|
+| `int $count` | only whole numbers. Otherwise a `TypeError` |
+| `= 200` | if you leave it out, it is 200 |
+| `: int` | what comes back. `: void` means nothing |
+| `?int` | an int or `null` |
+| `int ...$many` | any number of values, as an array |
+
+Variables inside of a function are only known there. What it needs comes in as a parameter, what it has done goes out with `return`.
+
+```php
+<?php
+function total(int ...$prices): int
+{
+    return array_sum($prices);
+}
+echo total(1, 2, 3), ' ', total(...[4, 5]), "\n";
+```
+
+**→ Challenge: Labels in Every Shape**
+
+### Lab 4.2 — Functions as Values
+
+A function can be put into a variable and handed over like a number.
+
+```php
+<?php
+$double = fn(int $x) => $x * 2;          // short: one expression
+$shout = strtoupper(...);                // three dots: a function that exists already
+
+echo $double(4), ' ', $shout('sale'), "\n";
+
+function twice(callable $f, mixed $value): mixed
+{
+    return $f($f($value));
+}
+echo twice($double, 5), "\n";
+echo twice(fn($t) => "<$t>", 'poster'), "\n";
+```
+
+Since PHP 8.5 there is a pipe for this. The value on the left goes into the function on the right:
+
+```php local
+$slug = ' Wedding Card '
+    |> trim(...)
+    |> strtolower(...)
+    |> (fn($t) => str_replace(' ', '-', $t));
+```
+
+**→ Challenge: A Chain of Small Steps**
+
+### Lab 4.3 — Closures Remember
+
+`fn` sees all variables from outside, but only as a copy. A longer `function` must say with `use` what it wants to take along. With `&` it takes the real box.
+
+```php
+<?php
+function counter(): Closure
+{
+    $count = 0;
+    return function () use (&$count): int {
+        return ++$count;
+    };
+}
+$a = counter();
+$b = counter();
+echo $a(), $a(), $a(), ' ', $b(), "\n";    // each one has its own memory
+
+$rate = 18;
+$tax = fn(int $p) => intdiv($p * $rate, 100);
+$rate = 99;                                // too late, the function has its copy
+echo $tax(1000), "\n";
+```
+
+**→ Challenge: Remember the Answer**
+
+### Lab 4.4 — Generators: One After the Other
+
+`return` ends a function. `yield` hands out one value and **waits**, until somebody wants the next one.
+
+```php
+<?php
+function numbers(): Generator
+{
+    for ($i = 1; ; $i++) {          // endless, and still no problem
+        echo "(make $i) ";
+        yield $i;
+    }
+}
+foreach (numbers() as $n) {
+    echo "use $n\n";
+    if ($n === 3) {
+        break;
+    }
 }
 ```
 
-`while` and `do-while` loop until a condition fails:
+| | Array | Generator |
+|---|---|---|
+| Memory for a million rows | all of them | one row |
+| Go through it twice | yes | no |
+| `count()`, `$x[5]` | yes | no |
+| Good for | small and medium lists | big files, exports, endless rows |
+
+**→ Challenge: A Million Rows, a Few at a Time**
+
+### Lab 4.5 — Recursion
+
+A function may call itself. Every recursion needs two things: a **smallest case** that answers at once, and a step that makes the problem **smaller**.
 
 ```php
 <?php
-$count = 0;
-while ($count < 5) {
-    echo str_repeat(".", $count) . "\n";
-    $count++;
+$menu = ['Print' => ['Cards' => ['Wedding' => [], 'Visiting' => []], 'Posters' => []], 'Mugs' => []];
+
+function show(array $items, int $level = 0): void
+{
+    foreach ($items as $name => $children) {
+        echo str_repeat('  ', $level), $name, "\n";
+        show($children, $level + 1);       // an empty list: the loop does nothing, the end
+    }
+}
+show($menu);
+```
+
+> [!ivlothaan]
+> Don't follow the calls in your head, down to the floor and up again. Trust the function: "If `show` works for the smaller menu, what do I still have to do here?" Then check the smallest case.
+
+**→ Challenge: Boxes in Boxes**
+
+> [!try]
+> Write `countdown(int $n)` with recursion: it prints 3, 2, 1, Go! What is the smallest case?
+
+---
+
+## Chapter 5 — DSA: Think Like a Problem Solver
+
+> [!story]
+> Before Diwali, 60,000 addresses lie on the table. "Is there anybody in here twice?" asks a customer. The helper takes the first address and compares it with all the others, then the second one ... At the tenth address Thara stops it: "Like this we'll sit here until Pongal." Thara takes a shelf with letters and puts each address away once. If one is already lying there, it is found. The same work, but a better **way**. That is all that DSA means.
+
+**What you will learn in this chapter:**
+
+| Idea | Lab |
+|---|---|
+| Count the Steps | 5.1 |
+| Remember What You Saw | 5.2 |
+| The Moving Window | 5.3 |
+| Stack and Queue | 5.4 |
+| Half and Half Again | 5.5 |
+| Sort First, Then Think | 5.6 |
+| The Heap Knows the Smallest | 5.7 |
+| Ways Through a Graph | 5.8 |
+| Build the Answer From Small Ones | 5.9 |
+| What Comes First? | 5.10 |
+
+### Lab 5.1 — Count the Steps
+
+Don't measure seconds. Count how the steps grow when the data gets ten times bigger.
+
+```php
+<?php
+function stepsNested(int $n): int { $steps = 0; for ($i = 0; $i < $n; $i++) for ($j = 0; $j < $n; $j++) $steps++; return $steps; }
+function stepsOnce(int $n): int { $steps = 0; for ($i = 0; $i < $n; $i++) $steps++; return $steps; }
+function stepsHalf(int $n): int { $steps = 0; while ($n > 1) { $n = intdiv($n, 2); $steps++; } return $steps; }
+
+foreach ([10, 100, 1000] as $n) {
+    printf("n = %4d   half: %2d   once: %4d   nested: %7d\n", $n, stepsHalf($n), stepsOnce($n), stepsNested($n));
 }
 ```
 
-`break` exits early, `continue` skips to the next iteration:
+| Name | 1,000 entries | 1,000,000 entries | For example |
+|---|---|---|---|
+| O(1) | 1 | 1 | `$a['key']`, `isset`, `$a[] = $x` |
+| O(log n) | 10 | 20 | binary search, heap |
+| O(n) | 1,000 | 1,000,000 | one loop, `in_array`, `array_sum` |
+| O(n log n) | 10,000 | 20,000,000 | `sort` |
+| O(n²) | 1,000,000 | 1,000,000,000,000 | a loop in a loop |
+
+> [!mistake]
+> **The hidden loop.** `in_array`, `array_search`, `array_shift` and `array_merge` are loops inside. Put into your own loop, they make O(n²) out of O(n).
+
+**→ Challenge: Which One Is Still Fast Tomorrow?**
+
+### Lab 5.2 — Remember What You Saw
+
+The strongest tool in PHP is the array with keys. Ask yourself: "Which question do I ask again and again?" Then make the answer a key.
 
 ```php
 <?php
-for ($n = 2; $n < 10; $n++) {
-    $isPrime = true;
-    for ($x = 2; $x < $n; $x++) {
-        if ($n % $x === 0) {
-            $isPrime = false;
-            break;
+$addresses = ['5 Car St', '9 Main Rd', '5 Car St', '1 Hill St'];
+
+$seen = [];
+foreach ($addresses as $i => $address) {
+    if (isset($seen[$address])) {
+        echo "$address: number $i is the same as number {$seen[$address]}\n";
+    }
+    $seen[$address] ??= $i;
+}
+
+$blocked = array_flip(['Mani', 'Ravi']);      // values become keys
+var_dump(isset($blocked['Ravi']));
+```
+
+**→ Challenge: Two Rolls, One Job**
+
+### Lab 5.3 — The Moving Window
+
+"The best three days in a row." Don't add up three numbers each time. Move the window by one: one number comes in, one goes out.
+
+```php
+<?php
+$sales = [2, 9, 4, 7, 1, 8];
+$sum = $sales[0] + $sales[1] + $sales[2];
+$best = $sum;
+for ($end = 3; $end < count($sales); $end++) {
+    $sum += $sales[$end] - $sales[$end - 3];
+    echo "days ", $end - 1, " to ", $end + 1, ": $sum\n";
+    $best = max($best, $sum);
+}
+echo "best: $best\n";
+```
+
+Sometimes the window has no fixed size. Then the end moves on step by step, and the start only follows when a rule is broken.
+
+**→ Challenge: The Longest Row Without a Repeat**
+
+### Lab 5.4 — Stack and Queue
+
+| | Stack | Queue |
+|---|---|---|
+| Like | a pile of plates | people at the counter |
+| Who comes out? | the **last** one in | the **first** one in |
+| In PHP | `$s[] = $x` and `array_pop($s)` | `SplQueue`: `enqueue`, `dequeue` |
+| For | undo, brackets, going back | jobs, waiting lists, near before far |
+
+```php
+<?php
+$undo = [];
+$text = '';
+foreach (['Hello', ' world', '!!!'] as $part) {
+    $undo[] = $text;       // remember the state before
+    $text .= $part;
+}
+$text = array_pop($undo);
+echo $text, "\n";
+
+$queue = new SplQueue();
+$queue->enqueue('Mani');
+$queue->enqueue('Divya');
+echo $queue->dequeue(), ' is next, ', count($queue), " waiting\n";
+```
+
+> [!mistake]
+> **`array_shift` as a queue.** It takes the first entry and then gives **all** others a new number. With 50,000 jobs you will feel it. `SplQueue` doesn't have this problem.
+
+**→ Challenge: Is the Template Complete?**
+
+### Lab 5.5 — Half and Half Again
+
+In a **sorted** list you don't have to look at everything. Open it in the middle. Too small? Then throw away the left half.
+
+```php
+<?php
+$numbers = [3, 8, 15, 21, 40, 77, 92];
+$want = 40;
+$low = 0;
+$high = count($numbers) - 1;
+while ($low <= $high) {
+    $middle = intdiv($low + $high, 2);
+    echo "look at position $middle: {$numbers[$middle]}\n";
+    if ($numbers[$middle] === $want) {
+        echo "found\n";
+        break;
+    }
+    if ($numbers[$middle] < $want) {
+        $low = $middle + 1;
+    } else {
+        $high = $middle - 1;
+    }
+}
+```
+
+20 looks are enough for a million entries. The index of a database works with the same idea.
+
+> [!mistake]
+> **`$low = $middle` instead of `$middle + 1`.** If two entries are left, the middle is the first one again, and the loop never ends.
+
+**→ Challenge: The First Free Number**
+
+### Lab 5.6 — Sort First, Then Think
+
+After sorting, equal and similar things are next to each other. Many hard questions become one simple loop.
+
+```php
+<?php
+$arrivals = [545, 540, 610, 541, 700];     // minutes since midnight
+sort($arrivals);
+
+$closest = null;
+for ($i = 1; $i < count($arrivals); $i++) {
+    $gap = $arrivals[$i] - $arrivals[$i - 1];
+    if ($closest === null || $gap < $closest) {
+        $closest = $gap;
+    }
+}
+echo "The two closest customers came $closest minute(s) apart\n";
+```
+
+Without sorting you would have to compare everybody with everybody.
+
+**→ Challenge: When Is the Machine Busy?**
+
+### Lab 5.7 — The Heap Knows the Smallest
+
+You always need the smallest one, but new ones keep coming. Sorting again each time is too slow. A **heap** gives you the smallest one in a few steps.
+
+```php
+<?php
+$heap = new SplMinHeap();
+foreach ([40, 10, 30, 20] as $minutes) {
+    $heap->insert($minutes);
+}
+echo $heap->extract(), ' ';
+$heap->insert(5);
+echo $heap->extract(), ' ', $heap->extract(), "\n";
+
+$jobs = new SplPriorityQueue();          // the highest priority first
+$jobs->insert('normal letter', 1);
+$jobs->insert('wedding tomorrow', 9);
+echo $jobs->extract(), "\n";
+```
+
+| Need | Take |
+|---|---|
+| everything in order, once | `sort` |
+| always the next smallest, while new ones come in | `SplMinHeap` |
+| the same with a name and a priority | `SplPriorityQueue` |
+| only the smallest, once | `min` |
+
+**→ Challenge: Three Machines, Many Jobs**
+
+### Lab 5.8 — Ways Through a Graph
+
+A graph is: things, and connections between them. Streets, friends, links. Store the neighbours of each thing.
+
+```php
+<?php
+$next = ['Shop' => ['Temple', 'Mill'], 'Temple' => ['Shop', 'Station'], 'Mill' => ['Shop'], 'Station' => ['Temple']];
+
+$distance = ['Shop' => 0];
+$queue = new SplQueue();
+$queue->enqueue('Shop');
+while (!$queue->isEmpty()) {
+    $place = $queue->dequeue();
+    foreach ($next[$place] as $neighbour) {
+        if (!isset($distance[$neighbour])) {          // never visit twice
+            $distance[$neighbour] = $distance[$place] + 1;
+            $queue->enqueue($neighbour);
         }
     }
-    if ($isPrime) {
-        echo "{$n} is prime\n";
+}
+print_r($distance);
+```
+
+This is **breadth first**: first everything one street away, then two. With a stack instead of a queue it would be **depth first**: follow one way to its end, then go back.
+
+**→ Challenge: The Shortest Way Through the City**
+
+### Lab 5.9 — Build the Answer From Small Ones
+
+How many ways are there to climb 5 steps if you take one or two at a time? The last move was a one or a two. So: ways(5) = ways(4) + ways(3).
+
+```php
+<?php
+$calls = 0;
+function ways(int $n): int
+{
+    global $calls;
+    $calls++;
+    return $n <= 1 ? 1 : ways($n - 1) + ways($n - 2);
+}
+echo ways(20), " ways, $calls calls\n";
+
+$ways = [1, 1];                         // small answers first
+for ($n = 2; $n <= 20; $n++) {
+    $ways[$n] = $ways[$n - 1] + $ways[$n - 2];
+}
+echo $ways[20], " ways, 19 steps\n";
+```
+
+The first version solves the same small questions thousands of times. The second one writes every answer down. This is **dynamic programming**, and it is always the same recipe:
+
+1. Which smaller question helps me?
+2. Which answers do I know without work? (Here: 0 and 1.)
+3. Fill the table from small to big.
+
+**→ Challenge: Fewest Sheets of Paper**
+
+### Lab 5.10 — What Comes First?
+
+"Print before you cut, cut before you fold." If things need each other, start with those that need nothing. Cross them out everywhere, and look again.
+
+```php
+<?php
+$needs = ['fold' => ['cut'], 'cut' => ['print'], 'print' => []];
+while ($needs) {
+    $ready = array_keys(array_filter($needs, fn($list) => $list === []));
+    echo 'now: ', implode(', ', $ready), "\n";
+    foreach ($ready as $step) {
+        unset($needs[$step]);
     }
+    $needs = array_map(fn($list) => array_values(array_diff($list, $ready)), $needs);
 }
 ```
 
-**Mini-Lab:** Use a loop to print a diamond pattern where the height is given by a variable.
+Think about what happens if `print` needs `fold`. Nobody can start. Such a circle must be found, otherwise the loop never ends.
 
-**→ Challenge: Loop Weaver**
+**→ Challenge: What Must Be Printed First?**
 
-### Lab 2.3 — Match: Structural Branching (PHP 8+)
-
-`match` branches on strict value equality and returns an expression — more concise than an `if` chain, and it throws if nothing matches.
-
-```php
-<?php
-function describe(mixed $value): string {
-    return match (true) {
-        $value === 0 => "zero",
-        is_int($value) && $value > 0 => "positive int {$value}",
-        is_array($value) && count($value) === 2 => "list with two items",
-        default => "something else",
-    };
-}
-```
-
-**Mini-Lab:** Write a `match` that handles the string `"on"` or `"off"`, an int between 1-10, and a default.
-
-**→ Challenge: Match Master**
-
-### Animlab: Pattern Forge
-
-Synthesize everything: use nested loops and conditionals to generate complex ASCII patterns. The function takes a pattern type and size, then produces a geometric ASCII art piece.
-
-```php
-<?php
-function patternForge(string $pattern, int $size): string {
-    // ...
-}
-```
-
-**Possible patterns:** `"checkerboard"`, `"diamond"`, `"pyramid"`, `"spiral"`
-
-Each pattern requires creative use of loops and conditionals — calculating row/column values, deciding when to print which character, building the output line by line.
-
-**→ Challenge: Pattern Forge**
+> [!try]
+> Take one exercise of this chapter and write down: how many steps for 10 entries, how many for 10,000? Then explain it to somebody who doesn't write code.
 
 ---
 
-## Chapter 3 — Collections: Indexed, Associative & Nested Arrays
+## Chapter 6 — Classes and Objects
 
-Concepts in this chapter: indexed arrays, associative arrays, `array_push`/`array_merge`/`sort`, slicing with `array_slice`, `array_key_exists`, `foreach` with keys, nested structures, set-like operations with `array_unique`/`array_intersect`/`array_diff`
+> [!story]
+> A new helper asks: "What is an order, actually?" Thara takes an empty form from the drawer. Name, item, number of sheets, and a stamp for "paid". "This form is the **class**. Fill one in, and you have an **object**. And you don't write into the total by hand. The form calculates it by itself, otherwise somebody will write nonsense there."
 
-### Lab 3.1 — Indexed Arrays: Ordered Palettes
+**What you will learn in this chapter:**
 
-Arrays hold sequences you can modify — push, insert, remove, sort. In PHP, a single `array` type covers both lists and maps.
+| Idea | Lab |
+|---|---|
+| A Class and Its Objects | 6.1 |
+| Values That Never Change | 6.2 |
+| Enums: Only These Values | 6.3 |
+| Interfaces: Different Inside, Same Outside | 6.4 |
+| Inherit Less, Hand Over More | 6.5 |
 
-```php
-<?php
-$colors = ["red", "green", "blue"];
-$colors[] = "yellow";       // append
-sort($colors);
-$second = $colors[1];        // "green"
-$subset = array_slice($colors, 1, 2); // ["green", "yellow"]
-```
-
-**Mini-Lab:** Take an array of numbers, sort them descending with `rsort()`, and return every second element.
-
-**→ Challenge: List Crafter**
-
-### Lab 3.2 — Fixed-Shape Data & Multiple Returns
-
-PHP has no true immutable tuple, but you can return a small array (or a `readonly` class, see Ch. 7) to carry fixed grouped data and destructure it on return.
+### Lab 6.1 — A Class and Its Objects
 
 ```php
 <?php
-function minMax(array $nums): array {
-    return [min($nums), max($nums)];
-}
+final class Printer
+{
+    private int $sheets = 0;                    // only this class can touch it
 
-[$low, $high] = minMax([3, 1, 7, 2]); // array destructuring
-```
-
-**Mini-Lab:** Write a function that returns `[sum, count, average]` for an array of numbers.
-
-**→ Challenge: Tuple Reporter**
-
-### Lab 3.3 — Associative Arrays: Key-Value Maps
-
-Associative arrays map keys to values — fast lookups, flexible structures.
-
-```php
-<?php
-$counts = [];
-foreach ($words as $word) {
-    $counts[$word] = ($counts[$word] ?? 0) + 1;
-}
-
-// keys(), values(), and iteration:
-foreach ($counts as $word => $count) {
-    echo "{$word}: {$count}\n";
-}
-```
-
-**Mini-Lab:** Count character frequencies in a string using an associative array, then return the top 3 with `arsort()`.
-
-**→ Challenge: Frequency Map**
-
-### Lab 3.4 — Set-Like Operations
-
-PHP has no native `Set` type, but array functions cover the same ground on arrays of unique values.
-
-```php
-<?php
-$a = [1, 2, 3, 4];
-$b = [3, 4, 5, 6];
-array_intersect($a, $b); // [3, 4]
-array_unique(array_merge($a, $b)); // union, deduplicated
-array_diff($a, $b);       // [1, 2]
-```
-
-**Mini-Lab:** Given two arrays, return the elements that appear in both, uniquely.
-
-**→ Challenge: Set Alchemist**
-
-### Animlab: Mosaic Builder
-
-Build a color-mosaic text grid. Take a palette (associative array of char→color), a template grid (array of arrays), and render it as a colored ASCII mosaic.
-
-```php
-<?php
-function mosaicBuilder(array $palette, array $grid): string {
-    // ...
-}
-```
-
-Uses indexed arrays for the grid, associative arrays for palette mapping, `array_unique` for color validation, and `array_map`/`array_filter` for transformation.
-
-**→ Challenge: Mosaic Builder**
-
----
-
-## Chapter 4 — Functional Transforms & Generators
-
-Concepts in this chapter: `array_map`, `array_filter`, `array_reduce`, arrow functions (`fn`), nested transforms, generator functions with `yield`, lazy iteration
-
-### Lab 4.1 — array_map/filter/reduce: Expressive Data Transformation
-
-`array_map` and `array_filter` replace manual loops with a single expression:
-
-```php
-<?php
-$squares = array_map(fn($x) => $x ** 2, array_filter(range(0, 9), fn($x) => $x % 2 === 0));
-// [0, 4, 16, 36, 64]
-```
-
-`array_reduce` folds a list down to one value:
-
-```php
-<?php
-$total = array_reduce([1, 2, 3, 4], fn($carry, $x) => $carry + $x, 0);
-// 10
-```
-
-Build associative arrays from a loop when a comprehension doesn't exist directly:
-
-```php
-<?php
-$squareMap = array_combine(range(0, 4), array_map(fn($x) => $x ** 2, range(0, 4)));
-$evens = array_values(array_filter(range(0, 9), fn($x) => $x % 2 === 0));
-```
-
-**Mini-Lab:** Use `array_combine` and `array_flip` to swap keys and values of an associative array (assume values are unique).
-
-**→ Challenge: Comprehension Studio**
-
-### Lab 4.2 — Generators: Lazy Power
-
-Generator functions use `yield` — they produce values on demand, not all at once, saving memory on large sequences.
-
-```php
-<?php
-function bigSquaresSum(): int {
-    $sum = 0;
-    foreach (range(1, 1000000) as $x) {
-        $sum += $x ** 2; // no intermediate array created
+    public function __construct(private string $name, private int $limit = 3)
+    {
     }
-    return $sum;
-}
 
-function fibonacci(int $limit): Generator {
-    [$a, $b] = [0, 1];
-    while ($a < $limit) {
-        yield $a;
-        [$a, $b] = [$b, $a + $b];
-    }
-}
-
-foreach (fibonacci(50) as $n) {
-    echo $n . " ";
-}
-```
-
-**Mini-Lab:** Write a generator that yields every nth line of an array of strings (simulating a file).
-
-**→ Challenge: Generator Pipeline**
-
-### Lab 4.3 — SPL Iterators: Composable Iteration
-
-The Standard PHP Library ships iterator building blocks similar to `itertools`:
-
-```php
-<?php
-$combined = new AppendIterator();
-$combined->append(new ArrayIterator([1, 2]));
-$combined->append(new ArrayIterator([3, 4]));
-// 1, 2, 3, 4
-
-function cycle(array $items): Generator {
-    while (true) {
-        foreach ($items as $item) {
-            yield $item;
+    public function print(int $sheets): void
+    {
+        if ($this->sheets + $sheets > $this->limit) {
+            throw new RuntimeException("$this->name has not enough paper");
         }
+        $this->sheets += $sheets;
+        echo "$this->name: $this->sheets of $this->limit\n";
     }
 }
+
+$big = new Printer('Big one', 100);
+$small = new Printer('Small one');
+$big->print(60);
+$small->print(2);
+$big->print(30);
 ```
 
-**Mini-Lab:** Use your `cycle()` generator with a `break` after N items to create a repeating pattern of symbols of length n.
+| Word | Meaning |
+|---|---|
+| `$this->name` | the name of **this** object |
+| `private` | only code inside of the class |
+| `public` | everybody |
+| `private string $name` in the constructor | declares the property and fills it at once |
+| `final` | nobody may inherit from it. A good start for every class |
 
-**→ Challenge: itertools Artist**
+> [!mistake]
+> **`$this->$name`.** There is one `$` too many. PHP then looks for a property whose name is **in** the variable `$name`.
 
-### Animlab: Infinite Pattern Stream
+### Lab 6.2 — Values That Never Change
 
-Build a generator pipeline that produces an infinite stream of visual patterns. Chain generator functions to transform the stream step by step — no intermediate arrays.
+Objects aren't copied when you hand them over. Both variables point to the same object:
 
 ```php
 <?php
-function patternStream(string $kind): Generator {
-    // ...
+final class Box { public int $weight = 1; }
+
+$a = new Box();
+$b = $a;
+$b->weight = 99;
+echo $a->weight, "\n";       // 99!
+
+$c = clone $a;               // now a real copy
+$c->weight = 5;
+echo $a->weight, "\n";
+```
+
+This is useful for a printer, but dangerous for a price or a date. Make such values `readonly`. Whoever wants another value gets a new object:
+
+```php
+<?php
+final readonly class Size
+{
+    public function __construct(public int $width, public int $height)
+    {
+    }
+
+    public function turned(): Size
+    {
+        return new Size($this->height, $this->width);
+    }
+
+    public function __toString(): string
+    {
+        return "$this->width x $this->height mm";
+    }
+}
+$a4 = new Size(210, 297);
+echo $a4, ' / ', $a4->turned(), "\n";
+var_dump($a4 == new Size(210, 297));     // same content
+var_dump($a4 === new Size(210, 297));    // the same object?
+
+try {
+    $a4->width = 1;
+} catch (Error $e) {
+    echo $e->getMessage(), "\n";
 }
 ```
 
-Generators for wave patterns, noise patterns, or fractal-inspired sequences. The pipeline: `baseGenerator() -> transform() -> format() -> limit()`.
+**→ Challenge: Money That Can't Go Wrong**
 
-**→ Challenge: Infinite Pattern Stream**
+### Lab 6.3 — Enums: Only These Values
 
----
-
-## Chapter 5 — Functions: Advanced Techniques
-
-Concepts in this chapter: closures & `use`, arrow functions, variadics (`...$args`), named arguments, first-class callable syntax, higher-order "decorator" functions, static closures
-
-### Lab 5.1 — Closures: Functions Remember
-
-A closure captures variables from the enclosing scope via `use`.
+A status as text invites mistakes: `'ready'`, `'Ready'`, `'redy'`. An **enum** knows all values that exist.
 
 ```php
 <?php
-function makeMultiplier(float $factor): Closure {
-    return function (float $x) use ($factor): float {
-        return $x * $factor;
-    };
-}
+enum Paper: string
+{
+    case Matt = 'matt';
+    case Glossy = 'glossy';
+    case Kraft = 'kraft';
 
-$double = makeMultiplier(2);
-$double(5); // 10
-```
+    public function label(): string
+    {
+        return ucfirst($this->value) . ' paper';
+    }
 
-Capture by reference with `use (&$var)` when the closure needs to mutate the outer variable.
-
-**Mini-Lab:** Write a function `makeCounter(int $start)` that returns a closure — each call increments and returns the counter (hint: capture by reference).
-
-**→ Challenge: Closure Counter**
-
-### Lab 5.2 — Variadics, Named Args & Arrow Functions
-
-`...$args` captures any number of extra arguments as an array.
-
-```php
-<?php
-function logLine(string $format, ...$values): void {
-    echo vsprintf($format, $values);
-}
-
-logLine("Score: %d, Level: %s\n", 95, "Pro");
-```
-
-Named arguments let callers skip positional order; `fn` creates single-expression arrow functions that auto-capture outer variables:
-
-```php
-<?php
-function createCanvas(string $word, string $style = "box", int $width = 20) { /* ... */ }
-createCanvas(word: "Hi", width: 30);
-
-$multiplier = 3;
-$triple = fn($x) => $x * $multiplier; // auto-captures $multiplier
-```
-
-**Mini-Lab:** Write a function `flexiblePrinter` that takes any number of positional arguments plus named options, and formats them into a string.
-
-**→ Challenge: Flex Args**
-
-### Lab 5.3 — Higher-Order "Decorators": Wrapping Power
-
-PHP has no `@decorator` syntax, but a higher-order function achieves the same wrapping behavior around a callable.
-
-```php
-<?php
-function logCalls(callable $func): Closure {
-    return function (...$args) use ($func) {
-        echo "Calling function\n";
-        return $func(...$args);
-    };
-}
-
-$add = logCalls(fn($a, $b) => $a + $b);
-$add(2, 3);
-```
-
-Parametrized wrappers add another layer:
-
-```php
-<?php
-function repeatCall(int $n): Closure {
-    return function (callable $func) use ($n): Closure {
-        return function (...$args) use ($func, $n) {
-            $results = [];
-            for ($i = 0; $i < $n; $i++) {
-                $results[] = $func(...$args);
-            }
-            return $results;
+    public function costs(): int
+    {
+        return match ($this) {
+            self::Matt, self::Kraft => 100,
+            self::Glossy => 150,
         };
-    };
+    }
 }
+
+$paper = Paper::from('glossy');                   // text from a form or a database
+echo $paper->name, ' ', $paper->label(), ' ', $paper->costs(), "\n";
+var_dump(Paper::tryFrom('silk'));                 // unknown: null
+echo implode(', ', array_column(Paper::cases(), 'value')), "\n";
 ```
 
-**Mini-Lab:** Write a `timerWrap(callable $func)` higher-order function that prints how long the wrapped function took to run.
+| | Unknown text |
+|---|---|
+| `Paper::from($text)` | throws a `ValueError` |
+| `Paper::tryFrom($text)` | gives `null` |
 
-**→ Challenge: Decorator Chain**
+**→ Challenge: An Order Can't Go Backwards**
 
-### Animlab: Decorator Studio
+### Lab 6.4 — Interfaces: Different Inside, Same Outside
 
-Build a collection of visual wrapper functions that each transform a callable's string output. Stack them to compose effects.
+An interface is a promise: "whoever has me can do this". The code that uses it doesn't want to know more.
 
 ```php
 <?php
-$canvas = frame(doubleUp(emphasize(fn($word) => $word)));
-echo $canvas("php");
+interface Message
+{
+    public function send(string $to, string $text): void;
+}
+
+final class Letter implements Message
+{
+    public function send(string $to, string $text): void
+    {
+        echo "printing a letter to $to: $text\n";
+    }
+}
+
+final class Phone implements Message
+{
+    public function send(string $to, string $text): void
+    {
+        echo "SMS to $to: ", substr($text, 0, 10), "\n";
+    }
+}
+
+function tellReady(Message $way, string $customer): void
+{
+    $way->send($customer, 'Your order is ready');
+}
+
+foreach ([new Letter(), new Phone()] as $way) {
+    tellReady($way, 'Mani');
+}
 ```
 
-Each wrapper transforms the output differently — one adds a border, one repeats it, one adds symbols. Composing them stacks the effects, just like stacked decorators.
+> [!ivlothaan]
+> If you write `if ($way instanceof Phone) ... elseif ($way instanceof Letter) ...`, stop for a moment. Each new way would need another line, in every place like this. Let the object do it itself, behind an interface.
 
-**→ Challenge: Decorator Studio**
+**→ Challenge: Three Ways to Deliver**
+
+### Lab 6.5 — Inherit Less, Hand Over More
+
+A class can inherit from another one with `extends`. It takes over everything and may change parts of it.
+
+```php
+<?php
+abstract class Product
+{
+    public function __construct(protected string $name)
+    {
+    }
+
+    abstract public function price(): int;
+
+    public function line(): string
+    {
+        return "$this->name: {$this->price()}";
+    }
+}
+final class Poster extends Product
+{
+    public function price(): int
+    {
+        return 5000;
+    }
+}
+echo (new Poster('A3 poster'))->line(), "\n";
+
+trait Logs                                     // code to paste into several classes
+{
+    private array $log = [];
+    public function log(string $text): void { $this->log[] = $text; }
+    public function lines(): string { return implode(' / ', $this->log); }
+}
+final class Machine { use Logs; }
+$m = new Machine();
+$m->log('on');
+$m->log('off');
+echo $m->lines(), "\n";
+```
+
+| | Use it for |
+|---|---|
+| hand over an object in the constructor | almost everything |
+| `interface` | several classes for the same job |
+| `abstract class` | the same frame, one step is different |
+| `trait` | small helpers without a connection |
+| `static` | functions that need no object, and named constructors like `Order::fromArray()` |
+
+> [!mistake]
+> **`extends` to save typing.** If `Cart extends Database`, then a cart **is** a database, with all its methods. Better: the cart **gets** a database in its constructor.
+
+**→ Challenge: All Customers Share One Cart**
+
+> [!try]
+> Write an enum `Day` with a method `isOpen()`. The shop is closed on Sundays. Which case comes first in `Day::cases()`?
 
 ---
 
-## Chapter 6 — OOP: Classes & Objects
+## Chapter 7 — Types You Can Trust
 
-Concepts in this chapter: `class`, `__construct`, `$this`, visibility (`public`/`protected`/`private`), constructor promotion, magic methods, inheritance, `parent::`, interfaces, traits, `readonly` properties, enums
+> [!story]
+> On an order it says: "12 cards". The new machine reads it, takes 12, and throws the word away. Fine. On the next one it says "a dozen". The machine reads 0 and prints nothing. No alarm, no lamp. "I'd rather have a machine that stops and asks," says Thara. PHP can be both. You decide it in the first line of the file.
 
-### Lab 6.1 — Classes: Blueprints for Objects
+**What you will learn in this chapter:**
 
-A class bundles data and behavior. Constructor promotion is PHP's shorthand for assigning constructor args straight to properties.
+| Idea | Lab |
+|---|---|
+| Strict From the First Line | 7.1 |
+| The Words for Types | 7.2 |
+| Check Once, at the Door | 7.3 |
+| Lists With a Type | 7.4 |
 
-```php
-<?php
-class Player {
-    public function __construct(
-        public string $name,
-        public int $health = 100,
-    ) {}
+### Lab 7.1 — Strict From the First Line
 
-    public function attack(Player $other): void {
-        $other->health -= 10;
-    }
-}
-```
-
-**Mini-Lab:** Define a `Book` class with title, author, and a method that returns a formatted string.
-
-**→ Challenge: Class Architect**
-
-### Lab 6.2 — Properties & Magic Methods
-
-PHP's "dunder"-equivalents are magic methods: `__toString`, `__get`, `__set`, and comparison is handled by implementing interfaces like `Stringable` or writing explicit compare methods.
+Without the first line PHP bends values into shape:
 
 ```php
 <?php
-class Circle {
-    public function __construct(private float $radius) {}
-
-    public function area(): float {
-        return 3.14159 * $this->radius ** 2;
-    }
-
-    public function __toString(): string {
-        return "Circle({$this->radius})";
-    }
-
-    public function equals(Circle $other): bool {
-        return $this->radius === $other->radius;
-    }
+function sheets(int $n): string
+{
+    return "printing $n sheets\n";
 }
+echo sheets('12');       // a text becomes a number
+echo sheets(true);       // yes becomes 1
 ```
 
-**Mini-Lab:** Extend `Circle` with a `lessThan()` comparison method, an `add()` method that returns a new merged `Circle`, and a `circumference()` method.
-
-**→ Challenge: Dunder Builder**
-
-### Lab 6.3 — Inheritance, Interfaces & Readonly
-
-Inheritance shares behavior; `parent::` calls the parent. `readonly` properties can only be set once (great for value objects).
-
-```php
-<?php
-class Enemy extends Player {
-    public function __construct(
-        string $name,
-        int $health,
-        public int $damage,
-    ) {
-        parent::__construct($name, $health);
-    }
-
-    public function attack(Player $other): void {
-        $other->health -= $this->damage;
-    }
-}
-
-final class Config {
-    public function __construct(
-        public readonly int $width = 80,
-        public readonly int $height = 24,
-        public readonly string $bgChar = ".",
-    ) {}
-}
-```
-
-**Mini-Lab:** Define a readonly `Inventory` class with items (array), capacity (int), and a method to check if it's full.
-
-**→ Challenge: Dataclass Designer**
-
-### Animlab: Character Builder
-
-Build a class hierarchy of game characters. Base class `Character` with a `alive` getter, comparison methods, a readonly `Stats` value object. Subclasses `Warrior`, `Mage`, `Archer` each with unique attack styles. Render stats as ASCII art.
-
-```php
-<?php
-abstract class Character {
-    public function isAlive(): bool { /* ... */ }
-    abstract public function attack(Character $other): void;
-}
-
-final class Stats {
-    public function __construct(
-        public readonly int $strength,
-        public readonly int $agility,
-    ) {}
-}
-```
-
-**→ Challenge: Character Builder**
-
----
-
-## Chapter 7 — Type System
-
-Concepts in this chapter: scalar type declarations, `?Type` nullable, union types (`|`), `never`, interfaces as contracts (structural via `instanceof`), `enum` (backed & pure), generics via PHPDoc templates, `declare(strict_types=1)`
-
-### Lab 7.1 — Gradual, Strict Typing
-
-Type declarations document intent and are enforced at runtime when `strict_types` is on.
+With it, PHP stops:
 
 ```php
 <?php
 declare(strict_types=1);
 
-function total(array $items): float {
-    return array_sum($items);
+function sheets(int $n): string
+{
+    return "printing $n sheets\n";
 }
-
-function find(string $name, ?string $default = null): ?string {
-    // ...
-    return $default;
+echo sheets(12);
+try {
+    echo sheets('12');
+} catch (TypeError $e) {
+    echo 'Stopped: ', explode(',', $e->getMessage())[0], "\n";
 }
 ```
 
-**Mini-Lab:** Add type declarations to an existing function that takes an array of strings and returns an associative array of lengths.
+| | Without | With `strict_types=1` |
+|---|---|---|
+| `'12'` for `int` | 12 | `TypeError` |
+| `1.5` for `int` | 1 and a hint | `TypeError` |
+| `5` for `float` | 5.0 | 5.0, this is always allowed |
+| applies to | the calls in **this** file | the calls in **this** file |
 
-**→ Challenge: Type Annotator**
+Write `declare(strict_types=1);` as the first line in every file.
 
-### Lab 7.2 — Interfaces & Generics via PHPDoc
+**→ Challenge: Who Turned "12 cards" Into 12?**
 
-Interfaces define a contract any implementer must satisfy. PHP doesn't have native generics, so tools like PHPStan/Psalm read `@template` PHPDoc tags for generic-like checking.
+### Lab 7.2 — The Words for Types
 
 ```php
 <?php
-interface Drawable {
-    public function render(): string;
+declare(strict_types=1);
+
+function findPrice(string $item): ?int              // int or null
+{
+    return ['card' => 200, 'poster' => 5000][$item] ?? null;
+}
+function show(int|string $id): string               // one of the two
+{
+    return is_int($id) ? "number $id" : "code $id";
+}
+function stopHere(string $why): never               // never comes back
+{
+    throw new RuntimeException($why);
 }
 
-function display(Drawable $art): void {
-    echo $art->render();
+var_dump(findPrice('mug'));
+echo show(7), ', ', show('A-7'), "\n";
+try {
+    stopHere('no paper');
+} catch (RuntimeException $e) {
+    echo $e->getMessage(), "\n";
+}
+```
+
+| Type | Means |
+|---|---|
+| `?int` | `int` or `null` |
+| `int\|string` | one of them |
+| `Countable&Iterator` | both at once |
+| `mixed` | everything. Honest, but it helps nobody |
+| `void` | gives nothing back |
+| `never` | throws or ends the program |
+| `self`, `static` | an object of this class |
+
+> [!tip]
+> `?int` in the answer is a question to everybody who calls the function: "And what if there is none?" That is good. A forgotten `false` or `-1` doesn't ask.
+
+### Lab 7.3 — Check Once, at the Door
+
+Data from forms, files and other servers can be anything. Check it in **one** place, right at the door, and make an object out of it. Behind the door everybody can rely on it.
+
+```php
+<?php
+declare(strict_types=1);
+
+final readonly class Phone
+{
+    private function __construct(public string $digits)
+    {
+    }
+
+    public static function parse(string $text): self
+    {
+        $digits = preg_replace('/[\s-]+/', '', $text);
+        if (!preg_match('/^[6-9]\d{9}$/', $digits)) {
+            throw new InvalidArgumentException("Not a phone number: $text");
+        }
+        return new self($digits);
+    }
 }
 
+function call(Phone $phone): void      // no check here: a Phone is always right
+{
+    echo "calling $phone->digits\n";
+}
+
+call(Phone::parse('98400 12-345'));
+try {
+    call(Phone::parse('12345'));
+} catch (InvalidArgumentException $e) {
+    echo $e->getMessage(), "\n";
+}
+```
+
+PHP brings checks for common things:
+
+```php
+<?php
+var_dump(filter_var('mani@example.com', FILTER_VALIDATE_EMAIL));
+var_dump(filter_var('12 cards', FILTER_VALIDATE_INT));
+var_dump(filter_var('80', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 100]]));
+var_dump(ctype_digit('0123'), ctype_digit(''));
+```
+
+> [!mistake]
+> **`(int) $_POST['count']` as a check.** `(int) 'twelve'` is 0, and `(int) '12abc'` is 12. That is no check, it is guessing. Check first, then convert.
+
+**→ Challenge: From an Array to an Order**
+
+### Lab 7.4 — Lists With a Type
+
+PHP can't say "a list of jobs" in a type. It only knows `array`. But the comment above the function can, and tools read it:
+
+```php local
 /**
- * @template T
- * @param T[] $items
- * @return T
+ * @param list<Job> $jobs                          0, 1, 2 ... all are Job
+ * @return array<string, int>                      text keys, int values
  */
-function first(array $items): mixed {
-    return $items[0];
-}
+function sheetsByPaper(array $jobs): array { /* ... */ }
+
+/** @var array{name: string, count: int, note?: string} $row   exactly these keys */
 ```
 
-**Mini-Lab:** Define a `Comparable` interface with a `compareTo()` method, and write a generic-style `maxItem(array $items): mixed` function.
+**PHPStan** reads your code without running it and finds wrong types, forgotten `null` and calls to methods that don't exist:
 
-**→ Challenge: Protocol Craft**
+```bash
+composer require --dev phpstan/phpstan
+vendor/bin/phpstan analyse src --level 5      # 0 is mild, 10 is strict
+```
 
-### Lab 7.3 — Enums & Union Types
-
-`enum` gives you a fixed set of named cases; backed enums attach a scalar value. Union types (`|`) constrain a parameter to one of several types.
+When a list is important, give it its own class. Then PHP itself takes care of what is inside:
 
 ```php
 <?php
-enum CanvasStyle: string {
-    case Box = "box";
-    case Line = "line";
-    case Dots = "dots";
-}
+final class Names implements IteratorAggregate, Countable
+{
+    private array $names;
 
-function resize(int|float $value): int|float {
-    return $value * 2;
+    public function __construct(string ...$names)    // PHP checks every single one
+    {
+        $this->names = $names;
+    }
+    public function getIterator(): Iterator { return new ArrayIterator($this->names); }   // foreach
+    public function count(): int { return count($this->names); }                          // count()
 }
-
-final class CanvasConfig {
-    public function __construct(
-        public readonly int $width,
-        public readonly int $height,
-        public readonly CanvasStyle $style,
-    ) {}
+$names = new Names('Mani', 'Divya');
+foreach ($names as $name) {
+    echo $name, ' ';
 }
+echo count($names), "\n";
 ```
 
-**Mini-Lab:** Define a `Level` backed enum (Bronze/Silver/Gold) for a player profile with name and skills array.
+**→ Challenge: A List That Only Takes Jobs**
 
-**→ Challenge: Typed Config**
-
-### Animlab: Type Safe Engine
-
-Build a fully typed configuration engine. `Drawable` interface for renderable objects, a config value object with typed/readonly properties, an `enum` for constrained style values, `strict_types` everywhere.
-
-```php
-<?php
-interface Renderable {
-    public function render(): string;
-}
-
-enum ConfigStyle {
-    case Minimal;
-    case Detailed;
-    case Full;
-}
-```
-
-**→ Challenge: Type Safe Engine**
+> [!try]
+> Add `declare(strict_types=1);` to one of your older solutions. Does it still work?
 
 ---
 
-## Chapter 8 — Error Handling & Logging
+## Chapter 8 — When Things Go Wrong
 
-Concepts in this chapter: `try`/`catch`/`finally`, `throw`, custom exception hierarchies, catching multiple types (`catch (A|B $e)`), PSR-3 logging, correlation IDs
+> [!story]
+> The big machine stops. A bad printer hits it and goes on. A good one looks at the lamp: paper jam? Clear it and go on. Motor burnt out? Call somebody who can repair it. And in both cases a line goes into the book, with the time. The customer at the counter hears only: "I'm sorry, it takes a little longer."
 
-### Lab 8.1 — Exceptions: Graceful Failure
+**What you will learn in this chapter:**
 
-Handle errors where they happen, let others propagate.
+| Idea | Lab |
+|---|---|
+| Throw and Catch | 8.1 |
+| Your Own Exceptions | 8.2 |
+| Try Again | 8.3 |
+| One Place for All Errors | 8.4 |
+
+### Lab 8.1 — Throw and Catch
+
+An exception stops the function and climbs up until somebody catches it.
 
 ```php
 <?php
+function cut(int $width, int $parts): int
+{
+    if ($parts < 1) {
+        throw new InvalidArgumentException('At least one part');
+    }
+    return intdiv($width, $parts);
+}
+
 try {
-    $result = riskyOperation();
-} catch (ValueError $e) {
-    $result = defaultValue();
+    echo cut(100, 4), "\n";
+    echo cut(100, 0), "\n";
+    echo "never printed\n";
+} catch (InvalidArgumentException $e) {
+    echo 'Caught: ', $e->getMessage(), "\n";
 } finally {
-    cleanup();
+    echo "The machine is switched off, in every case\n";
 }
 ```
 
-**Mini-Lab:** Write a safe division function that returns `null` on division by zero instead of throwing.
-
-**→ Challenge: Safe Executor**
-
-### Lab 8.2 — Custom Exceptions & Chaining
-
-Domain-specific exceptions clarify intent. The second constructor argument of `Exception` lets you chain a previous exception as the cause.
+If nobody catches it, the program ends:
 
 ```php
 <?php
-class CanvasError extends Exception {}
-class InvalidDimension extends CanvasError {}
-class RenderError extends CanvasError {}
-
-throw new InvalidDimension("width must be positive", previous: $cause);
+// fails on purpose
+echo "start\n";
+throw new RuntimeException('Out of ink');
 ```
 
-**Mini-Lab:** Create an exception hierarchy for a data validation system: `ValidationError` as a base, with `TypeMismatchError`, `RangeError`, `FormatError` subclasses.
+| Family | Examples | Who made the mistake? |
+|---|---|---|
+| `Exception` | `RuntimeException`, `PDOException`, `JsonException` | the world: network, files, input |
+| `Error` | `TypeError`, `DivisionByZeroError` | you. Repair the code, don't catch it |
+| `Throwable` | both | only for the one place at the very top |
 
-**→ Challenge: Exception Hierarchy**
+### Lab 8.2 — Your Own Exceptions
 
-### Lab 8.3 — Logging & Correlation
-
-PSR-3 (`Psr\Log\LoggerInterface`) is PHP's standard logging contract — libraries like Monolog implement it. Attach a correlation/request ID to every log line for tracing.
+With your own classes you can catch exactly one kind of problem. The old exception comes along as `previous`, so the real reason isn't lost.
 
 ```php
 <?php
-use Monolog\Logger;
-use Monolog\Handler\StreamHandler;
+final class OrderNotSaved extends RuntimeException
+{
+}
 
-$logger = new Logger('canvas');
-$logger->pushHandler(new StreamHandler('php://stdout', Logger::INFO));
+function save(array $order): void
+{
+    try {
+        json_encode($order, JSON_THROW_ON_ERROR);
+    } catch (JsonException $e) {
+        throw new OrderNotSaved("Order {$order['id']} was not saved", previous: $e);
+    }
+}
 
-$requestId = bin2hex(random_bytes(8));
-$logger->info("Processing canvas", ['request_id' => $requestId]);
+try {
+    save(['id' => 7, 'note' => "\xB1"]);       // a broken letter
+} catch (OrderNotSaved $e) {
+    echo $e->getMessage(), "\n";
+    echo 'because: ', $e->getPrevious()->getMessage(), "\n";
+}
 ```
 
-**Mini-Lab:** Configure a logger with a formatter that includes timestamp, level, and message. Log 3 events.
+> [!mistake]
+> **Catch and be silent.** `catch (Exception $e) {}` is like unscrewing the warning lamp. If you can't do anything about it here, don't catch it here.
 
-**→ Challenge: Log Builder**
+**→ Challenge: The Error Nobody Hears**
 
-### Animlab: Robust Pipeline
+### Lab 8.3 — Try Again
 
-Build a data processing pipeline with error handling at every stage. Custom exceptions for different failure types, an aggregate exception for batch processing, structured logging with correlation IDs, graceful fallbacks.
+Some problems go away by themselves: a busy server, a short break in the network. Others never do: a wrong password doesn't get better the third time.
 
 ```php
 <?php
-function processBatch(array $items): array {
-    $results = [];
-    $errors = [];
-    foreach ($items as $item) {
-        try {
-            $results[] = processOne($item);
-        } catch (ValueError $e) {
-            $errors[] = $e;
+function fetchPrice(int $attempt): int
+{
+    if ($attempt < 3) {
+        throw new RuntimeException('partner is busy');
+    }
+    return 4200;
+}
+
+for ($attempt = 1; $attempt <= 5; $attempt++) {
+    try {
+        $price = fetchPrice($attempt);
+        echo "price: $price\n";
+        break;
+    } catch (RuntimeException $e) {
+        echo "attempt $attempt: {$e->getMessage()}\n";
+        usleep(1000 * 2 ** $attempt);          // wait a little longer each time
+    }
+}
+```
+
+| Try again | Don't try again |
+|---|---|
+| no connection, time is over | wrong password, wrong data |
+| status 429, 502, 503 | status 400, 401, 404, 422 |
+| "database is locked" | a mistake in your own code |
+
+Be careful with everything that can't be repeated: a payment that went through, but whose answer got lost, must not run twice. Send a number of your own with it, so that the partner recognises it.
+
+**→ Challenge: Try Again, but Not Forever**
+
+### Lab 8.4 — One Place for All Errors
+
+Warnings are easy to miss. Turn them into exceptions at the start of the program. And at the very top, catch everything that nobody else could handle.
+
+```php
+<?php
+set_error_handler(function (int $level, string $text, string $file, int $line): never {
+    throw new ErrorException($text, 0, $level, $file, $line);
+});
+set_exception_handler(function (Throwable $e): void {
+    echo '[log] ', $e::class, ': ', $e->getMessage(), "\n";     // for you
+    echo "Something went wrong. We are looking into it.\n";       // for the visitor
+});
+
+$order = ['item' => 'card'];
+echo $order['count'];            // was only a warning before
+echo "never printed\n";
+```
+
+| Setting in `php.ini` | On your PC | On the server |
+|---|---|---|
+| `display_errors` | `On` | `Off`, always |
+| `log_errors` | `On` | `On` |
+| `error_reporting` | `E_ALL` | `E_ALL` |
+
+A line in the log should answer: when, what, for which order, in which request. Many projects use **Monolog** for it:
+
+```php local
+$log = new Monolog\Logger('shop');
+$log->pushHandler(new Monolog\Handler\StreamHandler('php://stderr', Monolog\Level::Info));
+$log->error('Order was not saved', ['order' => 7, 'exception' => $e]);
+```
+
+> [!mistake]
+> **Passwords and card numbers in the log.** Many people can read logs, and they are kept for a long time. Log the id of the customer, never the whole form.
+
+**→ Challenge: One Place for All Errors**
+
+> [!try]
+> In Lab 8.4, remove the first handler and run it again. What is different now?
+
+---
+
+## Chapter 9 — Files, JSON and Dates
+
+> [!story]
+> A customer brings a memory stick: "All 2,000 guests are in this file." Thara opens it. In line 312 somebody has typed a phone number into the field for the city. Line 700 is empty. The dates are written in three different ways. Thara isn't surprised. *Every* file from outside looks like this.
+
+**What you will learn in this chapter:**
+
+| Idea | Lab |
+|---|---|
+| Read and Write Files | 9.1 |
+| CSV From Excel | 9.2 |
+| JSON | 9.3 |
+| Dates and Times | 9.4 |
+| Patterns: Regular Expressions | 9.5 |
+
+### Lab 9.1 — Read and Write Files
+
+```php
+<?php
+file_put_contents('jobs.txt', "card\nposter\n");
+file_put_contents('jobs.txt', "banner\n", FILE_APPEND | LOCK_EX);
+
+print_r(file('jobs.txt', FILE_IGNORE_NEW_LINES));     // all lines as a list
+
+$handle = fopen('jobs.txt', 'r');                     // line by line, for big files
+while (($line = fgets($handle)) !== false) {
+    echo strtoupper($line);
+}
+fclose($handle);
+
+mkdir('done');
+rename('jobs.txt', 'done/jobs.txt');
+var_dump(is_file('jobs.txt'), glob('done/*.txt'));
+```
+
+| Way | Memory | For |
+|---|---|---|
+| `file_get_contents` | the whole file | small files |
+| `file` | the whole file, as lines | small lists |
+| `fopen` and `fgets` | one line | everything big |
+
+> [!mistake]
+> **`while ($line = fgets($handle))`.** A last line with only a `0` counts as false, and your loop ends too early. Compare with `!== false`.
+
+In your programs write paths with `__DIR__ . '/data/jobs.txt'`. Otherwise PHP looks in the folder from which somebody started it.
+
+### Lab 9.2 — CSV From Excel
+
+`explode(',', $line)` works until the first address with a comma. PHP has its own functions for CSV:
+
+```php
+<?php
+$out = fopen('guests.csv', 'w');
+fputcsv($out, ['name', 'city'], escape: '');
+fputcsv($out, ['Mani "M" Kumar', '5, Car Street'], escape: '');
+fclose($out);
+echo file_get_contents('guests.csv');
+
+$in = fopen('guests.csv', 'r');
+$names = fgetcsv($in, escape: '');
+while (($row = fgetcsv($in, escape: '')) !== false) {
+    print_r(array_combine($names, $row));
+}
+```
+
+| Trap | Way out |
+|---|---|
+| three hidden bytes at the start | cut off `"\xEF\xBB\xBF"` |
+| `;` instead of `,` | look at the first line, then give the right separator |
+| a cell that starts with `=` | in exports put a `'` in front, or Excel runs it as a formula |
+| `escape: ''` | write it always. Without it PHP 8.4 and newer complains, and backslashes go wrong |
+
+**→ Challenge: Read the Customer List**
+
+### Lab 9.3 — JSON
+
+```php
+<?php
+$order = ['id' => 7, 'item' => 'அட்டை', 'price' => 12.0, 'tags' => []];
+
+echo json_encode($order), "\n";
+echo json_encode($order, JSON_UNESCAPED_UNICODE | JSON_PRESERVE_ZERO_FRACTION), "\n";
+
+$back = json_decode('{"id": 7, "tags": ["new"]}', true, flags: JSON_THROW_ON_ERROR);
+echo $back['tags'][0], "\n";
+
+var_dump(json_decode('{"id": 7,}', true));        // broken: silent null
+try {
+    json_decode('{"id": 7,}', true, flags: JSON_THROW_ON_ERROR);
+} catch (JsonException $e) {
+    echo $e->getMessage(), "\n";
+}
+```
+
+| | |
+|---|---|
+| `true` as second value | objects become arrays with keys |
+| `JSON_THROW_ON_ERROR` | an exception instead of a silent `null` |
+| `[]` in PHP | becomes `[]`. If you need `{}`, write `(object) []` |
+| `json_validate($text)` | only asks: is it JSON? |
+
+**→ Challenge: Settings That Survive**
+
+### Lab 9.4 — Dates and Times
+
+Always take `DateTimeImmutable`. Every change gives you a **new** date, and the old one stays.
+
+```php
+<?php
+$start = new DateTimeImmutable('2026-12-24 10:00', new DateTimeZone('Asia/Kolkata'));
+$ready = $start->modify('+10 days');
+
+echo $start->format('d.m.Y H:i'), ' > ', $ready->format('D, j M Y'), "\n";
+echo $start->setTimezone(new DateTimeZone('UTC'))->format('H:i T'), "\n";
+echo $start->diff($ready)->days, " days\n";
+var_dump($ready > $start);
+
+$date = DateTimeImmutable::createFromFormat('!d/m/Y', '31/12/2026');
+echo $date->format('Y-m-d'), "\n";
+echo (new DateTimeImmutable('2026-01-31'))->modify('+1 month')->format('Y-m-d'), "\n";
+```
+
+Look at the last line. One month after 31 January is 3 March, because there is no 31 February. For the end of a month write `'last day of next month'`.
+
+> [!tip]
+> Store times in **UTC** and show them in the time zone of the visitor. For a birthday or a holiday store only the date.
+
+> [!mistake]
+> **A text as a date without a check.** `createFromFormat('Y-m-d', '2026-02-30')` doesn't fail, it makes 2 March out of it. Format the result again and compare it with the input.
+
+**→ Challenge: Ready in Three Working Days**
+
+### Lab 9.5 — Patterns: Regular Expressions
+
+```php
+<?php
+$text = 'Call 98400-12345 or 97900 55555 before 6 pm.';
+
+preg_match_all('/\b\d{5}[- ]?\d{5}\b/', $text, $found);
+print_r($found[0]);
+
+if (preg_match('/(?<hour>\d+)\s*(?<half>am|pm)/i', $text, $m)) {
+    echo "hour {$m['hour']}, {$m['half']}\n";
+}
+echo preg_replace('/\d(?=\d{2})/', '*', '9840012345'), "\n";
+echo preg_replace('/\s+/', ' ', "too   many \n spaces"), "\n";
+```
+
+| Sign | Means |
+|---|---|
+| `\d`, `\w`, `\s` | digit, letter or digit or `_`, space |
+| `+`, `*`, `?`, `{2,4}` | one or more, any number, maybe one, two to four |
+| `[a-f]`, `[^,]` | one of these, everything except a comma |
+| `^`, `$`, `\b` | start, end, border of a word |
+| `(...)`, `(?<name>...)` | keep this part, with a name |
+| `i`, `u` behind the pattern | ignore big and small, work with real letters (Tamil, é) |
+
+> [!ivlothaan]
+> A pattern is good for the **shape**: five digits, a dash, a word. For the **meaning** (does this day exist? is this HTML complete?) take a function that was made for it.
+
+**→ Challenge: Find the Orders in a Message**
+
+> [!try]
+> Write a pattern for a car number like `TN 58 AB 1234`. Does yours also work without spaces?
+
+---
+
+## Chapter 10 — Databases with PDO
+
+> [!story]
+> The order book is full, and three helpers want to write in it at the same time. Thara buys a filing cabinet with a clerk in front of it. Nobody takes papers out by themselves any more. You fill in a request form: "Bring me the orders of customer ___". The empty line is important. If customers could write the **whole** form, one of them would write: "... and then burn the rest."
+
+**What you will learn in this chapter:**
+
+| Idea | Lab |
+|---|---|
+| Connect and Ask | 10.1 |
+| Never Glue Values Into SQL | 10.2 |
+| Transactions | 10.3 |
+| One Home for the SQL | 10.4 |
+| Ask Once, Not a Hundred Times | 10.5 |
+| Change the Tables Later | 10.6 |
+
+### Lab 10.1 — Connect and Ask
+
+**PDO** speaks with many databases: SQLite, MySQL, PostgreSQL. On this page we use SQLite. It needs no server, the whole database is one file (or only in memory).
+
+```php
+<?php
+$db = new PDO('sqlite::memory:');
+$db->exec('CREATE TABLE orders (id INTEGER PRIMARY KEY, item TEXT NOT NULL, sheets INT NOT NULL)');
+$db->exec("INSERT INTO orders (item, sheets) VALUES ('card', 100), ('poster', 5)");
+
+$rows = $db->query('SELECT * FROM orders ORDER BY sheets')->fetchAll(PDO::FETCH_ASSOC);
+echo json_encode($rows), "\n";
+echo $db->query('SELECT COUNT(*) FROM orders')->fetchColumn(), " orders\n";
+print_r($db->query('SELECT item, sheets FROM orders')->fetchAll(PDO::FETCH_KEY_PAIR));
+```
+
+| Fetch | Gives |
+|---|---|
+| `fetchAll(PDO::FETCH_ASSOC)` | a list of rows with names |
+| `fetch(PDO::FETCH_ASSOC)` | the next row, or `false` |
+| `fetchColumn()` | one single value |
+| `fetchAll(PDO::FETCH_COLUMN)` | one column as a list |
+| `fetchAll(PDO::FETCH_KEY_PAIR)` | first column as key, second as value |
+
+For a real server the first line looks like this. The password comes from the environment, never from the code:
+
+```php local
+$db = new PDO('mysql:host=db;dbname=shop;charset=utf8mb4', 'shop', getenv('DB_PASSWORD'), [
+    PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+    PDO::ATTR_EMULATE_PREPARES => false,
+]);
+```
+
+### Lab 10.2 — Never Glue Values Into SQL
+
+```php
+<?php
+$db = new PDO('sqlite::memory:');
+$db->exec("CREATE TABLE users (name TEXT, secret TEXT); INSERT INTO users VALUES ('mani', 'tea'), ('divya', 'paper')");
+
+$name = "x' OR '1'='1";                                    // what a stranger types
+
+$bad = $db->query("SELECT * FROM users WHERE name = '$name'")->fetchAll(PDO::FETCH_ASSOC);
+echo 'glued: ', count($bad), " users\n";
+
+$query = $db->prepare('SELECT * FROM users WHERE name = ?');
+$query->execute([$name]);
+echo 'prepared: ', count($query->fetchAll()), " users\n";
+```
+
+With `prepare` the form is finished before the value arrives. The value can be whatever it wants. It stays a value.
+
+```php
+<?php
+$db = new PDO('sqlite::memory:');
+$db->exec("CREATE TABLE orders (id INTEGER PRIMARY KEY, item TEXT, sheets INT)");
+
+$save = $db->prepare('INSERT INTO orders (item, sheets) VALUES (:item, :sheets)');
+foreach ([['card', 100], ['poster', 5], ['mug', 1]] as [$item, $sheets]) {
+    $save->execute(['item' => $item, 'sheets' => $sheets]);      // one form, many values
+}
+echo 'last id: ', $db->lastInsertId(), "\n";
+
+$ids = [1, 3];
+$marks = implode(',', array_fill(0, count($ids), '?'));          // ?,?
+$query = $db->prepare("SELECT item FROM orders WHERE id IN ($marks)");
+$query->execute($ids);
+echo implode(' ', $query->fetchAll(PDO::FETCH_COLUMN)), "\n";
+```
+
+> [!mistake]
+> **`ORDER BY ?`.** A `?` can only stand for a value, not for a column. If the visitor may choose the order, take it from your own list: `['name' => 'name', 'date' => 'created_at'][$_GET['sort'] ?? ''] ?? 'name'`.
+
+**→ Challenge: Search Without a Hole**
+
+### Lab 10.3 — Transactions
+
+Several changes that only make sense together belong into a transaction.
+
+```php
+<?php
+$db = new PDO('sqlite::memory:');
+$db->exec("CREATE TABLE cash (name TEXT, paise INT CHECK (paise >= 0)); INSERT INTO cash VALUES ('shop', 1000), ('mani', 0)");
+
+$db->beginTransaction();
+try {
+    $db->exec("UPDATE cash SET paise = paise + 5000 WHERE name = 'mani'");
+    $db->exec("UPDATE cash SET paise = paise - 5000 WHERE name = 'shop'");     // below zero: refused
+    $db->commit();
+} catch (PDOException $e) {
+    $db->rollBack();
+    echo "Not possible, everything back\n";
+}
+print_r($db->query('SELECT * FROM cash')->fetchAll(PDO::FETCH_KEY_PAIR));
+```
+
+> [!mistake]
+> **First look, then write.** `SELECT sheets`, check in PHP, then `UPDATE`. Between the two steps somebody else can take the last sheets. Put the check into the UPDATE: `... WHERE item = ? AND sheets >= ?`, and look at `rowCount()`.
+
+**→ Challenge: All or Nothing**
+
+### Lab 10.4 — One Home for the SQL
+
+A **repository** is a class that knows the SQL for one kind of thing. Everybody else asks it and gets objects.
+
+```php
+<?php
+final readonly class Customer
+{
+    public function __construct(public ?int $id, public string $name)
+    {
+    }
+}
+final class CustomerRepository
+{
+    public function __construct(private PDO $db)
+    {
+    }
+    public function add(string $name): Customer
+    {
+        $this->db->prepare('INSERT INTO customers (name) VALUES (?)')->execute([$name]);
+        return new Customer((int) $this->db->lastInsertId(), $name);
+    }
+    /** @return list<Customer> */
+    public function all(): array
+    {
+        $rows = $this->db->query('SELECT * FROM customers ORDER BY name')->fetchAll(PDO::FETCH_ASSOC);
+        return array_map(fn($row) => new Customer((int) $row['id'], $row['name']), $rows);
+    }
+}
+
+$db = new PDO('sqlite::memory:');
+$db->exec('CREATE TABLE customers (id INTEGER PRIMARY KEY, name TEXT NOT NULL)');
+$customers = new CustomerRepository($db);
+$customers->add('Mani');
+$customers->add('Divya');
+foreach ($customers->all() as $c) {
+    echo "$c->id: $c->name\n";
+}
+```
+
+**→ Challenge: One Home for the SQL**
+
+### Lab 10.5 — Ask Once, Not a Hundred Times
+
+```php
+<?php
+$db = new PDO('sqlite::memory:');
+$db->exec("CREATE TABLE customers (id INTEGER PRIMARY KEY, name TEXT);
+  CREATE TABLE orders (id INTEGER PRIMARY KEY, customer_id INT, paise INT);
+  INSERT INTO customers VALUES (1, 'Mani'), (2, 'Divya'), (3, 'Anbu');
+  INSERT INTO orders (customer_id, paise) VALUES (1, 500), (2, 700), (1, 300)");
+
+$sql = 'SELECT customers.name, COUNT(orders.id) AS orders, COALESCE(SUM(orders.paise), 0) AS paise
+        FROM customers LEFT JOIN orders ON orders.customer_id = customers.id
+        GROUP BY customers.id ORDER BY paise DESC';
+foreach ($db->query($sql, PDO::FETCH_ASSOC) as $row) {
+    echo implode("\t", $row), "\n";
+}
+```
+
+One question, all numbers. The database is made for joining, counting and sorting. Let it do that. The track **SQL & Databases** shows you much more of it.
+
+**→ Challenge: 101 Questions to the Database**
+
+### Lab 10.6 — Change the Tables Later
+
+Your program is live, and now the orders need a column for the colour. You can't start again with an empty database. Write each change as a step with a number. The database remembers which steps it has seen.
+
+```php
+<?php
+$steps = [
+    1 => 'CREATE TABLE orders (id INTEGER PRIMARY KEY, item TEXT NOT NULL)',
+    2 => "ALTER TABLE orders ADD COLUMN colour TEXT NOT NULL DEFAULT 'black'",
+    3 => 'CREATE INDEX orders_item ON orders (item)',
+];
+
+function migrate(PDO $db, array $steps): int
+{
+    $done = (int) $db->query('PRAGMA user_version')->fetchColumn();
+    foreach ($steps as $number => $sql) {
+        if ($number > $done) {
+            $db->beginTransaction();
+            $db->exec($sql);
+            $db->exec("PRAGMA user_version = $number");
+            $db->commit();
         }
     }
-    if ($errors) {
-        throw new BatchError("Batch errors", $errors);
-    }
-    return $results;
+    return count($steps) - $done;
 }
+
+$db = new PDO('sqlite::memory:');
+echo migrate($db, $steps), " steps, ";
+echo migrate($db, $steps), " steps\n";
 ```
 
-**→ Challenge: Robust Pipeline**
+Never change a step that has already run somewhere. Write a new one. Laravel and Doctrine have the same idea ready to use.
+
+> [!try]
+> Add a step 4 to the example that creates a table `customers`. What does the third call of `migrate` say?
 
 ---
 
-## Chapter 9 — I/O, Files & CLI
+## Chapter 11 — Composer, Namespaces and Tests
 
-Concepts in this chapter: `fopen`/`file_get_contents`/`file_put_contents`, `SplFileInfo`/`glob`, `fgetcsv`/CSV writing, `json_encode`/`json_decode`, `preg_match`, temp files, CLI `$argv`/`getopt`
+> [!story]
+> Two suppliers both deliver a "Type 7 cutter", and they aren't the same. Since then every part carries the name of its maker: *Sri Tools, Type 7*. And before a repaired machine prints for customers again, Thara runs three sheets through it: a normal one, the thinnest and the thickest. It takes one minute. The one time Thara skipped it, 4,000 wedding cards went into the bin.
 
-### Lab 9.1 — Paths & File I/O
+**What you will learn in this chapter:**
 
-PHP's file functions are simple and direct; `glob()` and `SplFileInfo` handle directory walking.
+| Idea | Lab |
+|---|---|
+| Namespaces and Autoload | 11.1 |
+| Composer | 11.2 |
+| Tests With PHPUnit | 11.3 |
+| Stand-Ins for the World | 11.4 |
+| Tools That Read Along | 11.5 |
 
-```php
-<?php
-$dataDir = __DIR__ . '/data';
-if (!is_dir($dataDir)) {
-    mkdir($dataDir);
-}
-$file = $dataDir . '/notes.txt';
-file_put_contents($file, "Hello from PHP Lab");
-$content = file_get_contents($file);
-```
+### Lab 11.1 — Namespaces and Autoload
 
-**Mini-Lab:** Write a function that takes a directory path, lists all `.txt` files with `glob()`, and returns their sizes.
-
-**→ Challenge: File Explorer**
-
-### Lab 9.2 — CSV, JSON & Regex
-
-Read/write structured data:
+A namespace is the surname of a class. Two classes `Cart` can live side by side if the surname is different.
 
 ```php
 <?php
-$rows = [];
-if (($handle = fopen("data.csv", "r")) !== false) {
-    $header = fgetcsv($handle);
-    while (($row = fgetcsv($handle)) !== false) {
-        $rows[] = array_combine($header, $row);
-    }
-    fclose($handle);
+namespace Shop\Order;
+
+final class Cart
+{
 }
 
-file_put_contents("data.json", json_encode($rows, JSON_PRETTY_PRINT));
+echo Cart::class, "\n";             // the full name
+echo namespace\Cart::class, "\n";
+echo \strlen('abc'), "\n";          // \ in front: from the top, no surname
+echo (new \DateTimeImmutable('2026-01-01'))->format('Y'), "\n";
 ```
 
-Regex for pattern matching:
+In other files you write `use Shop\Order\Cart;` at the top and then only `Cart`.
+
+How does PHP find the file? When it meets an unknown class, it calls a function that you have registered:
 
 ```php
 <?php
-if (preg_match('/error: (\w+)/', $logLine, $matches)) {
-    $code = $matches[1];
-}
+spl_autoload_register(function (string $class): void {
+    echo "PHP asks for: $class\n";
+    eval('namespace Shop; class Mug { public string $colour = "blue"; }');   // here: require 'src/Mug.php'
+});
+$mug = new Shop\Mug();
+echo $mug->colour, "\n";
+new Shop\Mug();                     // known by now, nobody asks again
 ```
 
-**Mini-Lab:** Read a CSV of scores, compute averages, write results as JSON.
+| Rule of PSR-4 | Example |
+|---|---|
+| the prefix belongs to a folder | `Shop\` is `src/` |
+| further parts are folders | `Shop\Order\Cart` is `src/Order/Cart.php` |
+| one class, one file | same name, same big and small letters |
 
-**→ Challenge: Data Converter**
+> [!mistake]
+> **`cart.php` instead of `Cart.php`.** Windows and Mac don't care, Linux does. So it works for you and breaks on the server: "Class not found".
 
-### Lab 9.3 — CLI Scripts
+**→ Challenge: Where Does This Class Live?**
 
-Build command-line tools with `$argv` or the friendlier `getopt()`.
+### Lab 11.2 — Composer
 
-```php
-<?php
-// usage: php tool.php input.txt --uppercase
-$options = getopt("", ["uppercase"]);
-$inputFile = $argv[1] ?? null;
+Composer gets packages and writes the autoload function for you. Install it from [getcomposer.org](https://getcomposer.org).
 
-if (!$inputFile) {
-    fwrite(STDERR, "Usage: php tool.php <file> [--uppercase]\n");
-    exit(1);
-}
-
-$content = file_get_contents($inputFile);
-echo isset($options['uppercase']) ? strtoupper($content) : $content;
+```bash
+composer init --name=thara/shop --autoload=src/ --no-interaction
+composer require monolog/monolog          # for the program
+composer require --dev phpunit/phpunit    # only for you
+composer install                          # everything from the lock file
+composer audit                            # known security holes?
 ```
 
-**Mini-Lab:** Build a CLI tool that takes a file path and optional `--uppercase` flag, reads the file, and prints its content (optionally uppercased).
+| File | What it is | In git? |
+|---|---|---|
+| `composer.json` | what you want: names and ranges like `^3.0` | yes |
+| `composer.lock` | the exact version of everything | yes |
+| `vendor/` | the packages | no |
 
-**→ Challenge: CLI Builder**
+```php local
+// index.php, the only require in the whole project
+require __DIR__ . '/vendor/autoload.php';
 
-### Animlab: File Explorer
+use Shop\Order\Cart;
 
-Build a CLI tool that explores a directory tree, analyzes CSV/JSON data files, generates a visual ASCII report, and writes the results. Uses `glob`/`SplFileInfo` for walking, `fgetcsv`/`json_decode` for parsing, `preg_match` for pattern matching, `getopt` for CLI.
-
-```php
-<?php
-function explore(string $path, string $pattern = "*"): string {
-    // Walk directory, analyze files, return ASCII report
-}
+$cart = new Cart();
 ```
 
-**→ Challenge: File Explorer**
+`^3.2` allows 3.2 up to below 4. `~3.2.1` allows only 3.2.x.
 
----
+**→ Challenge: Install or Update?**
 
-## Chapter 10 — SQL & Databases
+### Lab 11.3 — Tests With PHPUnit
 
-Concepts in this chapter: `PDO`, prepared statements, transactions, fetch modes, a lightweight query-builder pattern, migration scripts
+A test calls your code and compares the answer with what it should be.
 
-### Lab 10.1 — PDO & SQLite: Embedded Database
-
-SQLite requires no server — perfect for learning, and PDO is PHP's uniform database interface.
-
-```php
-<?php
-$pdo = new PDO('sqlite:gallery.db');
-$pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-
-$pdo->exec("CREATE TABLE IF NOT EXISTS canvases (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    title TEXT,
-    content TEXT
-)");
-
-$stmt = $pdo->prepare("INSERT INTO canvases (title, content) VALUES (?, ?)");
-$stmt->execute(["My Art", "*** PHP ***"]);
-```
-
-**Mini-Lab:** Create a table, insert 3 rows, query them back, format as ASCII table.
-
-**→ Challenge: SQLite Studio**
-
-### Lab 10.2 — A Repository Pattern
-
-PHP doesn't ship a built-in ORM, but the community standard (Doctrine, or a hand-rolled repository) wraps PDO behind typed model classes:
-
-```php
-<?php
-final class User {
-    public function __construct(
-        public readonly int $id,
-        public readonly string $name,
-        public readonly string $email,
-    ) {}
-}
-
-final class UserRepository {
-    public function __construct(private PDO $pdo) {}
-
-    public function findByEmailDomain(string $domain): array {
-        $stmt = $this->pdo->prepare("SELECT * FROM users WHERE email LIKE ?");
-        $stmt->execute(["%@{$domain}"]);
-        return array_map(
-            fn($row) => new User((int) $row['id'], $row['name'], $row['email']),
-            $stmt->fetchAll(PDO::FETCH_ASSOC)
-        );
-    }
-}
-```
-
-**Mini-Lab:** Define a `User` repository with a method that finds users by email domain, using a parameterized `LIKE` query.
-
-**→ Challenge: ORM Designer**
-
-### Animlab: Canvas Gallery DB
-
-Build a database-backed gallery for ASCII art. SQLite schema for artworks, a repository class for queries, parameterized search, transaction management for batch operations.
-
-```php
-<?php
-function searchGallery(PDO $pdo, string $keyword): array {
-    $stmt = $pdo->prepare("SELECT id, title FROM canvases WHERE title LIKE ?");
-    $stmt->execute(["%{$keyword}%"]);
-    return $stmt->fetchAll(PDO::FETCH_ASSOC);
-}
-```
-
-**→ Challenge: Canvas Gallery**
-
-### Lab 10.4 — Migrations
-
-Schema evolution is version-controlled with migration scripts. Frameworks like Laravel/Doctrine ship migration tooling; in plain PHP you write small numbered SQL/PHP files and a tiny runner.
-
-```php
-<?php
-// migrations/0002_add_canvas_color.php
-return [
-    'up' => fn(PDO $pdo) => $pdo->exec("ALTER TABLE canvases ADD COLUMN color TEXT DEFAULT 'white'"),
-    'down' => fn(PDO $pdo) => $pdo->exec("ALTER TABLE canvases DROP COLUMN color"),
-];
-```
-
-```php
-<?php
-// migrate.php — runner
-$applied = $pdo->query("SELECT name FROM migrations")->fetchAll(PDO::FETCH_COLUMN);
-foreach (glob(__DIR__ . '/migrations/*.php') as $file) {
-    $name = basename($file);
-    if (!in_array($name, $applied, true)) {
-        (require $file)['up']($pdo);
-        $pdo->prepare("INSERT INTO migrations (name) VALUES (?)")->execute([$name]);
-    }
-}
-```
-
-**Mini-Lab:** Write a migration that adds a `color` column to the Canvas table, run it with the mini runner above, and confirm it's tracked as applied.
-
-**→ Challenge: Migration Manager**
-
----
-
-## Chapter 11 — Testing
-
-Concepts in this chapter: PHPUnit basics, data providers (parametrize), mocking with PHPUnit's `createMock`, code coverage, property-style testing
-
-### Lab 11.1 — PHPUnit Basics
-
-PHPUnit discovers and runs `test*` methods inside classes extending `TestCase`.
-
-```php
-<?php
+```php local
+// tests/PriceTest.php
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-final class CanvasTest extends TestCase {
-    public function testCanvasCreatesBox(): void {
-        $result = asciiCanvas("Hi");
-        $this->assertStringContainsString("Hi", $result);
-        $this->assertStringStartsWith("╔", $result);
-        $this->assertStringEndsWith("╝", $result);
-    }
-}
-```
-
-Run: `vendor/bin/phpunit CanvasTest.php`
-
-**Mini-Lab:** Write 3 test methods for `asciiCanvas` from Chapter 1.
-
-**→ Challenge: Test Basics**
-
-### Lab 11.2 — Data Providers (Parametrize)
-
-Data providers supply reusable test context across many cases:
-
-```php
-<?php
-use PHPUnit\Framework\Attributes\DataProvider;
-
-final class CanvasWidthTest extends TestCase {
-    public static function wordCases(): array {
+final class PriceTest extends TestCase
+{
+    public static function amounts(): array
+    {
         return [
-            ["A", 11],
-            ["Hello", 15],
-            ["", 0],
+            'one below the border' => [99, 300],
+            'exactly at the border' => [100, 250],
         ];
     }
 
-    #[DataProvider('wordCases')]
-    public function testCanvasWidth(string $word, int $expectedLen): void {
-        $result = asciiCanvas($word);
-        if ($word !== "") {
-            $lines = explode("\n", $result);
-            $this->assertSame($expectedLen, strlen($lines[0]));
-        }
+    #[DataProvider('amounts')]
+    public function testPriceForOneCard(int $count, int $expected): void
+    {
+        self::assertSame($expected, priceForOne($count));
+    }
+
+    public function testRefusesZero(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        priceForOne(0);
     }
 }
 ```
-
-**Mini-Lab:** Write a data-provider test for `mathChain` with 5 cases.
-
-**→ Challenge: Fixture Forge**
-
-### Lab 11.3 — Mocks & Fuzz-Style Tests
-
-Mock external dependencies; loop over random inputs for a cheap property-test style check.
-
-```php
-<?php
-final class LoadCanvasTest extends TestCase {
-    public function testReadCanvas(): void {
-        $mockFs = $this->createMock(FileReaderInterface::class);
-        $mockFs->method('read')->willReturn('test data');
-
-        $result = loadCanvas($mockFs, 'fake.txt');
-        $this->assertSame('test data', $result);
-    }
-
-    public function testCanvasAlwaysHasBorder(): void {
-        foreach (range(1, 50) as $_) {
-            $word = substr(bin2hex(random_bytes(5)), 0, random_int(1, 10));
-            $this->assertStringStartsWith("╔", asciiCanvas($word));
-        }
-    }
-}
-```
-
-**Mini-Lab:** Mock a database connection and test that a function handles DB errors gracefully.
-
-**→ Challenge: Mock Test**
-
-### Animlab: Test the Canvas
-
-Write a comprehensive test suite for the entire canvas system. Reusable fixtures, data-provider edge cases, mocks for file I/O, fuzz-style checks for rendering invariants.
-
-```php
-<?php
-public function testCanvasInvariant(): void {
-    foreach (range(1, 30) as $_) {
-        $word = substr(bin2hex(random_bytes(5)), 0, random_int(1, 10));
-        $result = asciiCanvas($word);
-        $lines = explode("\n", $result);
-        $this->assertCount(3, $lines);
-        $this->assertSame(strlen($lines[0]), strlen($lines[1]));
-    }
-}
-```
-
-**→ Challenge: Test the Canvas**
-
----
-
-## Chapter 12 — Web APIs in PHP
-
-Concepts in this chapter: PHP's built-in web server, front-controller routing, request/response objects, simple dependency injection, middleware, `php.ini` basics
-
-### Lab 12.1 — First API Endpoint
-
-Plain PHP needs no framework to serve JSON — a front controller plus a tiny router gets you there fast.
-
-```php
-<?php
-// public/index.php — the single entry point
-declare(strict_types=1);
-
-header('Content-Type: application/json');
-
-$method = $_SERVER['REQUEST_METHOD'];
-$path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
-
-if ($method === 'POST' && $path === '/canvas') {
-    $body = json_decode(file_get_contents('php://input'), true);
-    $word = $body['word'] ?? '';
-    echo json_encode(['canvas' => asciiCanvas($word)]);
-    exit;
-}
-
-http_response_code(404);
-echo json_encode(['error' => 'Not found']);
-```
-
-Run: `php -S localhost:8000 -t public`
-
-**Mini-Lab:** Add a GET route `/health` that returns `{"status": "ok"}`.
-
-**→ Challenge: API Basics**
-
-### Lab 12.2 — A Tiny Router Class & Validation
-
-As routes grow, wrap the dispatch logic in a small `Router` class, and validate input before touching your domain logic.
-
-```php
-<?php
-final class Router {
-    private array $routes = [];
-
-    public function add(string $method, string $path, callable $handler): void {
-        $this->routes[] = [$method, $path, $handler];
-    }
-
-    public function dispatch(string $method, string $path): void {
-        foreach ($this->routes as [$m, $p, $handler]) {
-            if ($m === $method && $p === $path) {
-                $handler();
-                return;
-            }
-        }
-        http_response_code(404);
-        echo json_encode(['error' => 'Not found']);
-    }
-}
-
-function requireUser(array $body): array {
-    if (empty($body['word']) || strlen($body['word']) > 50) {
-        http_response_code(422);
-        echo json_encode(['error' => 'word is required, max 50 chars']);
-        exit;
-    }
-    return $body;
-}
-```
-
-**Mini-Lab:** Add `GET /canvases/{id}` and `DELETE /canvases/{id}` routes to the router, extracting `{id}` from the path.
-
-**→ Challenge: Router Builder**
-
-### Animlab: Canvas API Service
-
-Turn the canvas gallery into a web API with CRUD endpoints, input validation, a shared PDO connection injected into each handler, CORS headers, and a `/health` check.
-
-```php
-<?php
-function getDb(): PDO {
-    static $pdo = null;
-    if ($pdo === null) {
-        $pdo = new PDO('sqlite:gallery.db');
-        $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-    }
-    return $pdo;
-}
-
-$router->add('POST', '/canvases', function () {
-    $body = requireUser(json_decode(file_get_contents('php://input'), true) ?? []);
-    $stmt = getDb()->prepare("INSERT INTO canvases (title, content) VALUES (?, ?)");
-    $stmt->execute([$body['word'], asciiCanvas($body['word'])]);
-    http_response_code(201);
-    echo json_encode(['id' => getDb()->lastInsertId(), 'title' => $body['word']]);
-});
-
-$router->add('GET', '/canvases', function () {
-    $rows = getDb()->query("SELECT id, title FROM canvases")->fetchAll(PDO::FETCH_ASSOC);
-    echo json_encode($rows);
-});
-
-$router->add('GET', '/canvases/{id}', function (int $id) {
-    $stmt = getDb()->prepare("SELECT * FROM canvases WHERE id = ?");
-    $stmt->execute([$id]);
-    $canvas = $stmt->fetch(PDO::FETCH_ASSOC);
-    if (!$canvas) {
-        http_response_code(404);
-        echo json_encode(['error' => 'Canvas not found']);
-        return;
-    }
-    echo json_encode($canvas);
-});
-
-$router->add('DELETE', '/canvases/{id}', function (int $id) {
-    getDb()->prepare("DELETE FROM canvases WHERE id = ?")->execute([$id]);
-    echo json_encode(['deleted' => $id]);
-});
-```
-
-**→ Challenge: Canvas API**
-
-### Lab 12.3 — Testing the API
-
-Test your endpoints by driving them through PHPUnit and a lightweight HTTP client (or by calling your handler functions directly, injecting a fake `PDO`).
-
-```php
-<?php
-final class ApiTest extends TestCase {
-    public function testCanvasEndpoint(): void {
-        $response = $this->post('/canvas', ['word' => 'Test']);
-        $this->assertSame(200, $response->status);
-        $this->assertStringContainsString('Test', $response->json()['canvas']);
-    }
-
-    public function testHealthEndpoint(): void {
-        $response = $this->get('/health');
-        $this->assertSame(200, $response->status);
-        $this->assertSame(['status' => 'ok'], $response->json());
-    }
-
-    public function testValidationError(): void {
-        $response = $this->post('/canvas', ['word' => '']);
-        $this->assertSame(422, $response->status);
-    }
-
-    public function testNotFound(): void {
-        $response = $this->get('/canvases/999');
-        $this->assertSame(404, $response->status);
-    }
-}
-```
-
-**Mini-Lab:** Write tests for all CRUD endpoints in the Canvas API — 201 on create, 200 on read, 404 on missing, 422 on invalid input.
-
-**→ Challenge: API Test Suite**
-
----
-
-## Chapter 13 — Concurrency: Fibers & Background Work
-
-Concepts in this chapter: PHP's request-per-process model, `Fiber` (PHP 8.1+) for cooperative concurrency, queued/background jobs, process pools with `pcntl`, why "async" looks different in PHP
-
-### Lab 13.1 — Fibers: Cooperative Pausing
-
-A `Fiber` can pause mid-function and resume later — the building block async libraries use under the hood.
-
-```php
-<?php
-$fiber = new Fiber(function (): void {
-    echo "start\n";
-    $value = Fiber::suspend('paused');
-    echo "resumed with {$value}\n";
-});
-
-$result = $fiber->start(); // "start", returns 'paused'
-$fiber->resume('hello');    // "resumed with hello"
-```
-
-**Mini-Lab:** Write 3 fibers that each suspend with a different message; resume them in a different order than they were started.
-
-**→ Challenge: Fiber Basics**
-
-### Lab 13.2 — Why PHP Favors Request-Per-Process
-
-Unlike Python's `asyncio`, a typical PHP request runs start-to-finish in one process — concurrency for I/O-heavy backends usually comes from running many worker processes (PHP-FPM) in parallel, not from `await` inside one request. For genuine async event loops, libraries like ReactPHP or Swoole build an event loop on top of `Fiber`/streams.
-
-```php
-<?php
-// ReactPHP-style concept (requires react/event-loop):
-// $loop->addTimer(1.0, fn() => echo "one second later\n");
-```
-
-**Mini-Lab:** Explain (in a code comment) why `sleep(1)` inside a PHP-FPM request blocks only that worker, not the whole server — and what setting controls how many workers run concurrently.
-
-**→ Challenge: Concurrency Model**
-
-### Lab 13.3 — Background Jobs & Process Pools
-
-For real concurrent work, dispatch to a queue (e.g. a `jobs` table polled by a worker script) or fork worker processes with `pcntl_fork` on CLI.
-
-```php
-<?php
-// enqueue.php
-$pdo->prepare("INSERT INTO jobs (payload, status) VALUES (?, 'pending')")
-    ->execute([json_encode(['word' => 'Php'])]);
-
-// worker.php — run as: php worker.php (looped, or via supervisor)
-while (true) {
-    $job = $pdo->query("SELECT * FROM jobs WHERE status = 'pending' LIMIT 1")->fetch();
-    if ($job) {
-        renderCanvas(json_decode($job['payload'], true)['word']);
-        $pdo->prepare("UPDATE jobs SET status = 'done' WHERE id = ?")->execute([$job['id']]);
-    }
-    sleep(1);
-}
-```
-
-**Mini-Lab:** Write a function that processes 10 queued items, limiting active work to 2 at a time by tracking an in-flight counter.
-
-**→ Challenge: Job Queue Limiter**
-
-### Animlab: Async Canvas Renderer
-
-Render multiple canvases using Fibers for cooperative pausing, plus a simple job-queue table for true parallel work across PHP-FPM workers. Simulate rate limiting with an in-flight counter and timeouts with `Fiber` suspend/resume.
-
-```php
-<?php
-function renderGallery(array $words): array {
-    // Fiber-based cooperative rendering, or enqueue + worker pattern
-}
-```
-
-**→ Challenge: Async Canvas Renderer**
-
----
-
-## Chapter 13B — WebSockets & Real-Time
-
-Concepts in this chapter: WebSocket servers in PHP (Ratchet/Swoole), message handling loops, the broadcast pattern, connection lifecycle
-
-### Lab 13B.1 — WebSocket Server
-
-Plain PHP-FPM can't hold long-lived socket connections — a WebSocket server needs a long-running process, typically built with **Ratchet** (built on ReactPHP) or **Swoole**.
-
-```php
-<?php
-use Ratchet\MessageComponentInterface;
-use Ratchet\ConnectionInterface;
-
-class EchoServer implements MessageComponentInterface {
-    public function onOpen(ConnectionInterface $conn): void {}
-    public function onMessage(ConnectionInterface $from, $msg): void {
-        $from->send("Echo: {$msg}");
-    }
-    public function onClose(ConnectionInterface $conn): void {}
-    public function onError(ConnectionInterface $conn, \Exception $e): void {
-        $conn->close();
-    }
-}
-```
-
-**Mini-Lab:** Create a WebSocket echo server with Ratchet. Connect with a JS `WebSocket` client, send a message, verify the echo response.
-
-### Lab 13B.2 — Broadcast Pattern
-
-Real-time apps need to broadcast messages to all connected clients.
-
-```php
-<?php
-class ChatServer implements MessageComponentInterface {
-    protected \SplObjectStorage $clients;
-
-    public function __construct() {
-        $this->clients = new \SplObjectStorage();
-    }
-
-    public function onOpen(ConnectionInterface $conn): void {
-        $this->clients->attach($conn);
-    }
-
-    public function onMessage(ConnectionInterface $from, $msg): void {
-        foreach ($this->clients as $client) {
-            if ($client !== $from) {
-                $client->send($msg);
-            }
-        }
-    }
-
-    public function onClose(ConnectionInterface $conn): void {
-        $this->clients->detach($conn);
-    }
-
-    public function onError(ConnectionInterface $conn, \Exception $e): void {
-        $conn->close();
-    }
-}
-```
-
-**Mini-Lab:** Build a chat room where every connected client receives messages from all other clients.
-
-**→ Challenge: Real-Time Chat**
-
----
-
-## Chapter 14 — Security
-
-Concepts in this chapter: SQL injection prevention, input validation, path traversal/SSRF prevention, secret management, dependency auditing (`composer audit`), CORS, password hashing
-
-### Lab 14.1 — Injection Prevention
-
-Never build SQL with string interpolation — always use PDO prepared statements.
-
-```php
-<?php
-// BAD — SQL injection vulnerability:
-$query = "SELECT * FROM users WHERE name = '{$name}'";
-
-// GOOD — parameterized:
-$stmt = $pdo->prepare("SELECT * FROM users WHERE name = ?");
-$stmt->execute([$name]);
-```
-
-**Mini-Lab:** Fix a vulnerable query function that concatenates user input directly into SQL.
-
-**→ Challenge: Injection Guard**
-
-### Lab 14.2 — Input Validation, Path Safety & Secrets
-
-Validate all inputs; keep secrets out of code and out of version control by loading them from environment variables (`.env` + a loader like `vlucas/phpdotenv`).
-
-```php
-<?php
-function validateWord(string $word): string {
-    if (!preg_match('/^[a-zA-Z ]{1,50}$/', $word)) {
-        throw new InvalidArgumentException("invalid word");
-    }
-    return $word;
-}
-
-// Secrets from environment:
-$databaseUrl = getenv('DATABASE_URL');
-if ($databaseUrl === false) {
-    throw new RuntimeException("DATABASE_URL not set");
-}
-```
-
-**Mini-Lab:** Add input validation to a function that takes a filename — reject paths containing `..` or a leading `/` to prevent path traversal.
-
-**→ Challenge: Validation Shield**
-
-### Lab 14.3 — Dependency Auditing
-
-Scan dependencies for known vulnerabilities with Composer's built-in auditor.
 
 ```bash
-composer audit
+vendor/bin/phpunit tests
 ```
 
-Integrate into CI/CD:
-
-```yaml
-- name: Security audit
-  run: composer audit
-```
-
-**Mini-Lab:** Run `composer audit` on a project and interpret the output (or simulate the audit check in code by listing hypothetical advisories).
-
-**→ Challenge: Security Audit**
-
-### Animlab: Secure Gallery
-
-Harden the Canvas API: parameterized queries everywhere, input validation on every endpoint, secrets via environment variables (never hardcoded), a CORS origin whitelist, a `composer audit` CI step.
+The core of every test tool fits into a few lines. Here it is, with a bug in the function under test:
 
 ```php
 <?php
-// Every DB query MUST use parameterized values:
-$stmt = $pdo->prepare("SELECT * FROM canvases WHERE title LIKE ?");
-$stmt->execute(["%{$search}%"]);
+function priceForOne(int $count): int
+{
+    return $count > 100 ? 250 : 300;       // the bug sits at the border
+}
+foreach (['one below' => [99, 300], 'at the border' => [100, 250], 'above' => [101, 250]] as $name => [$count, $expected]) {
+    $got = priceForOne($count);
+    echo $got === $expected ? "ok    $name\n" : "FAIL  $name: expected $expected, got $got\n";
+}
+```
 
-// Every input MUST be validated:
-function validateSearch(string $q): string {
-    if (strlen($q) < 1 || strlen($q) > 100) {
-        throw new InvalidArgumentException("q must be 1-100 chars");
+| `assertSame` | `assertEquals` |
+|---|---|
+| compares with `===` | compares with `==` |
+| your normal choice | for objects with the same content |
+
+> [!ivlothaan]
+> Write the test, then break your code on purpose. Does the test turn red? If not, it tests nothing.
+
+**→ Challenge: Write the Tests, We Bring the Bugs**
+
+### Lab 11.4 — Stand-Ins for the World
+
+A test must not send real mails or wait until midnight. So a class doesn't create such things itself. It **gets** them. In the test you hand in a stand-in.
+
+```php
+<?php
+interface Mailer
+{
+    public function send(string $to, string $text): void;
+}
+final class FakeMailer implements Mailer
+{
+    public array $sent = [];
+    public function send(string $to, string $text): void
+    {
+        $this->sent[] = $to;                  // only writes it down
     }
-    return $q;
 }
-```
-
-**→ Challenge: Secure Gallery**
-
-### Lab 14.4 — JWT Authentication
-
-Add token-based auth to the Canvas API using `firebase/php-jwt` and PHP's built-in `password_hash`/`password_verify`.
-
-```php
-<?php
-use Firebase\JWT\JWT;
-use Firebase\JWT\Key;
-
-const SECRET_KEY = null; // load from getenv('JWT_SECRET') in real code
-const ALGORITHM = 'HS256';
-const ACCESS_TOKEN_EXPIRE_MINUTES = 30;
-
-function hashPassword(string $password): string {
-    return password_hash($password, PASSWORD_BCRYPT);
-}
-
-function verifyPassword(string $plain, string $hashed): bool {
-    return password_verify($plain, $hashed);
-}
-
-function createAccessToken(array $data, string $secret): string {
-    $payload = $data + ['exp' => time() + ACCESS_TOKEN_EXPIRE_MINUTES * 60];
-    return JWT::encode($payload, $secret, ALGORITHM);
-}
-
-function getCurrentUser(string $token, string $secret): array {
-    try {
-        $payload = (array) JWT::decode($token, new Key($secret, ALGORITHM));
-        if (!isset($payload['sub'])) {
-            throw new RuntimeException("Invalid token");
+final class Checkout
+{
+    public function __construct(private Mailer $mailer)
+    {
+    }
+    public function pay(string $customer, int $paise): bool
+    {
+        if ($paise <= 0) {
+            return false;
         }
-        return $payload;
-    } catch (\Exception $e) {
-        http_response_code(401);
-        echo json_encode(['error' => 'Invalid token']);
-        exit;
+        $this->mailer->send($customer, 'Thank you');
+        return true;
     }
 }
 
-// Protected endpoint
-if ($path === '/users/me') {
-    $token = str_replace('Bearer ', '', $_SERVER['HTTP_AUTHORIZATION'] ?? '');
-    $user = getCurrentUser($token, getenv('JWT_SECRET'));
-    echo json_encode($user);
-}
+$mailer = new FakeMailer();
+$checkout = new Checkout($mailer);
+$checkout->pay('mani@example.com', 0);
+$checkout->pay('divya@example.com', 500);
+var_dump($mailer->sent === ['divya@example.com']);
 ```
 
-**Mini-Lab:** Add a login endpoint that verifies credentials, returns a JWT, and protects the create/delete canvas endpoints by checking the `Authorization` header.
+| Comes in from outside | Why |
+|---|---|
+| time | "valid until midnight" in one millisecond |
+| mail, SMS, payment | nothing real happens |
+| randomness | the same result every time |
+| database | an empty SQLite in memory for each test |
 
-**→ Challenge: JWT Auth Service**
+**→ Challenge: A Clock You Can Turn**
 
----
+### Lab 11.5 — Tools That Read Along
 
-## Chapter 15 — Production & DevOps
+| Tool | Finds | Command |
+|---|---|---|
+| PHPUnit | wrong results | `vendor/bin/phpunit` |
+| PHPStan | wrong types, forgotten `null` | `vendor/bin/phpstan analyse src` |
+| Pint or PHP-CS-Fixer | untidy code, and repairs it | `vendor/bin/pint` |
+| `composer audit` | packages with known holes | `composer audit` |
 
-Concepts in this chapter: PSR-3 structured JSON logging, `.env` configuration, `composer.json`, Docker multi-stage builds with PHP-FPM + Nginx, GitHub Actions, profiling (`Xdebug`, `microtime`)
-
-### Lab 15.1 — Structured Logging
-
-Move beyond `echo` — production logging with Monolog's JSON formatter:
-
-```php
-<?php
-use Monolog\Logger;
-use Monolog\Handler\StreamHandler;
-use Monolog\Formatter\JsonFormatter;
-
-$logger = new Logger('canvas');
-$handler = new StreamHandler('php://stdout', Logger::INFO);
-$handler->setFormatter(new JsonFormatter());
-$logger->pushHandler($handler);
-```
-
-**Mini-Lab:** Configure structured JSON logging for the canvas API — include `request_id`, `word`, and `render_time_ms` in each log entry.
-
-**→ Challenge: Log Config**
-
-### Lab 15.2 — Configuration with `.env`
-
-Environment-based configuration keeps secrets and per-environment values out of code:
-
-```php
-<?php
-// .env
-// DATABASE_URL=sqlite:///gallery.db
-// JWT_SECRET=change-me
-// MAX_CANVAS_SIZE=100
-
-require 'vendor/autoload.php';
-$dotenv = Dotenv\Dotenv::createImmutable(__DIR__);
-$dotenv->load();
-
-final class Settings {
-    public readonly string $databaseUrl;
-    public readonly string $jwtSecret;
-    public readonly int $maxCanvasSize;
-
-    public function __construct() {
-        $this->databaseUrl = $_ENV['DATABASE_URL'] ?? 'sqlite:///gallery.db';
-        $this->jwtSecret = $_ENV['JWT_SECRET'] ?? throw new RuntimeException('JWT_SECRET required');
-        $this->maxCanvasSize = (int) ($_ENV['MAX_CANVAS_SIZE'] ?? 100);
-    }
-}
-```
-
-**Mini-Lab:** Create a `Settings` class with database URL, API key (secret), and debug mode. Load from `.env`.
-
-**→ Challenge: Config Manager**
-
-### Lab 15.3 — Packaging & Docker
-
-Package with `composer.json`:
+Put them into `composer.json`. Then `composer check` runs all of them, for you and on GitHub:
 
 ```json
 {
-    "name": "yourname/canvas-service",
-    "require": {
-        "php": ">=8.3",
-        "firebase/php-jwt": "^6.0",
-        "monolog/monolog": "^3.0",
-        "vlucas/phpdotenv": "^5.0"
-    }
-}
-```
-
-Multi-stage Docker build (PHP-FPM + Nginx):
-
-```dockerfile
-FROM composer:2 AS vendor
-WORKDIR /app
-COPY composer.json composer.lock ./
-RUN composer install --no-dev --optimize-autoloader
-
-FROM php:8.3-fpm
-COPY --from=vendor /app/vendor /var/www/vendor
-COPY . /var/www
-WORKDIR /var/www
-CMD ["php-fpm"]
-```
-
-**Mini-Lab:** Write a GitHub Actions workflow that runs lint (`php -l`), static analysis (`phpstan`), and tests (`phpunit`) on every push.
-
-**→ Challenge: Package & Deploy**
-
-### Animlab: Canvas Service Deployment
-
-Package the entire canvas system as a production service. Structured JSON logging, `.env`-based config, Docker multi-stage build (PHP-FPM + Nginx), GitHub Actions CI/CD pipeline (lint → static-analyze → test → audit → build), simple profiling with `microtime(true)`.
-
-```php
-<?php
-// One command to start the complete service:
-// docker compose up
-
-// One CI pipeline to verify everything:
-// .github/workflows/ci.yml
-```
-
-**→ Challenge: Canvas Service Deployment**
-
----
-
-## Chapter 16 — Fullstack Bridge: Frontend Meets Backend
-
-The final chapter brings everything together. Your PHP backend serves data; a frontend (vanilla JS files) renders it. You build both sides and the bridge between them — this is the ideology behind the whole book: every backend concept eventually shows up on screen through a `.js` file that fetches, receives, and renders it.
-
-### The Bridge Pattern
-
-```text
-[Vanilla JS / Vue / React]  ←→  [PHP Backend]  ←→  [MySQL/SQLite]
-            │                        │
-            │   CORS headers         │   PDO models
-            │   JWT in headers       │   Prepared statements
-            │   JSON responses       │   Migration scripts
-            ▼                        ▼
-      Browser runtime          PHP-FPM / built-in server
-```
-
-### CORS Configuration
-
-Your frontend on `localhost:5173` cannot talk to your backend on `localhost:8000` without explicit permission:
-
-```php
-<?php
-$allowedOrigin = getenv('FRONTEND_URL') ?: 'http://localhost:5173';
-header("Access-Control-Allow-Origin: {$allowedOrigin}");
-header("Access-Control-Allow-Credentials: true");
-header("Access-Control-Allow-Methods: GET, POST, DELETE, OPTIONS");
-header("Access-Control-Allow-Headers: Content-Type, Authorization");
-
-if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
-    http_response_code(204);
-    exit;
-}
-```
-
-### Fullstack Data Flow
-
-```php
-<?php
-// 1. Frontend sends request with JWT
-// 2. Backend validates token
-// 3. Backend queries database
-// 4. Backend returns JSON
-// 5. Frontend renders the response
-
-if ($path === '/api/canvases' && $method === 'GET') {
-    $user = getCurrentUser($token, $jwtSecret);
-    $stmt = $pdo->prepare("SELECT id, title, content FROM canvases WHERE user_id = ?");
-    $stmt->execute([$user['sub']]);
-    $canvases = array_map(
-        fn($c) => ['id' => $c['id'], 'title' => $c['title'], 'preview' => substr($c['content'], 0, 50)],
-        $stmt->fetchAll(PDO::FETCH_ASSOC)
-    );
-    echo json_encode($canvases);
-}
-```
-
-### Frontend Integration (Vanilla JS Example)
-
-```javascript
-// api.js — bridge between frontend and PHP backend
-const API = 'http://localhost:8000';
-
-async function fetchCanvases() {
-  const res = await fetch(`${API}/api/canvases`, {
-    headers: { Authorization: `Bearer ${getToken()}` },
-  });
-  if (!res.ok) throw new Error('Failed to fetch');
-  return res.json();
-}
-
-async function createCanvas(word, style) {
-  const res = await fetch(`${API}/api/canvases`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${getToken()}`,
-    },
-    body: JSON.stringify({ word, style }),
-  });
-  if (res.status !== 201) throw new Error('Failed to create');
-  return res.json();
-}
-```
-
-### Lab 16.1 — Auth Flow Integration
-
-```php
-<?php
-// backend — login endpoint returns JWT
-if ($path === '/api/auth/login' && $method === 'POST') {
-    $body = json_decode(file_get_contents('php://input'), true);
-    $stmt = $pdo->prepare("SELECT * FROM users WHERE email = ?");
-    $stmt->execute([$body['email'] ?? '']);
-    $user = $stmt->fetch(PDO::FETCH_ASSOC);
-
-    if (!$user || !verifyPassword($body['password'] ?? '', $user['hashed_password'])) {
-        http_response_code(401);
-        echo json_encode(['error' => 'Invalid credentials']);
-        exit;
-    }
-
-    $token = createAccessToken(['sub' => (string) $user['id']], getenv('JWT_SECRET'));
-    echo json_encode(['access_token' => $token, 'token_type' => 'bearer']);
-}
-```
-
-```javascript
-// frontend — store token and attach to requests
-async function login(email, password) {
-  const res = await fetch(`${API}/api/auth/login`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email, password }),
-  });
-  const data = await res.json();
-  localStorage.setItem('token', data.access_token);
-  return data;
-}
-```
-
-### Lab 16.2 — Fullstack Feature: Gallery App
-
-Build a complete gallery where users log in, create ASCII canvases, browse their gallery, and delete canvases.
-
-```php
-<?php
-// Backend API surface
-// POST   /api/auth/register    Create account
-// POST   /api/auth/login       Get JWT
-// GET    /api/canvases         List my canvases
-// POST   /api/canvases         Create canvas
-// DELETE /api/canvases/{id}    Delete canvas
-```
-
-```javascript
-// Frontend app structure
-// pages/
-//   login.html     — login/register form
-//   gallery.html   — list canvases, create new, delete
-// js/
-//   api.js         — all fetch calls with auth headers
-//   auth.js        — token storage, redirect on 401
-//   render.js      — DOM manipulation
-```
-
-**Mini-Lab:** Build the gallery frontend: login page, gallery listing, create form, delete button. Wire every button to the PHP backend through authenticated fetch calls.
-
-**→ Challenge: Fullstack Gallery App**
-
-### Lab 16.3 — Error Handling Across the Bridge
-
-Errors must flow cleanly from database → backend → frontend → user:
-
-```php
-<?php
-// Backend: structured error responses
-class AppError extends Exception {
-    public function __construct(string $message, public readonly int $status = 400) {
-        parent::__construct($message);
-    }
-}
-
-function handleAppError(AppError $e): void {
-    http_response_code($e->status);
-    echo json_encode(['error' => $e->getMessage()]);
-}
-
-// Usage in routes
-throw new AppError("Canvas not found", 404);
-```
-
-```javascript
-// Frontend: consistent error handling
-async function apiCall(url, options) {
-  try {
-    const res = await fetch(url, options);
-    if (!res.ok) {
-      const body = await res.json().catch(() => ({}));
-      throw new Error(body.error || `HTTP ${res.status}`);
-    }
-    return await res.json();
-  } catch (err) {
-    showToast(err.message);
-    throw err;
+  "scripts": {
+    "check": ["pint --test", "phpstan analyse src --level 6", "phpunit tests"]
   }
 }
 ```
 
-**Mini-Lab:** Add error handling to the gallery app — show user-friendly messages for network errors, auth expiry (auto-redirect to login on 401), and validation errors (display field-level messages).
-
-**→ Challenge: Resilient Bridge**
+> [!try]
+> Make a folder on your PC, run the commands from Lab 11.2, and write one class with one test. This is how every PHP project starts.
 
 ---
 
-### Fullstack Checklist
+## Chapter 12 — The Web: Requests and Answers
 
-| Layer | Tool | What It Does |
-|-------|------|---------------|
-| Backend | Plain PHP + PDO (or Laravel/Slim) | API endpoints + validation |
-| Auth | `firebase/php-jwt` + `password_hash` | JWT tokens + password hashing |
-| Database | PDO + SQLite/MySQL | Prepared statements + migrations |
-| Frontend | HTML/CSS/JS (or Vue/React) | UI that consumes the API |
-| Bridge | `fetch` + CORS headers | HTTP communication + security |
-| Errors | Structured JSON + try/catch | Consistent error UX |
-| Deploy | Docker Compose (PHP-FPM + Nginx) | One command: everything runs |
+> [!story]
+> The counter opens. A customer hands over a slip: *what* they want, *how*, and sometimes a filled-in form. Thara reads it, does the work, and gives back a sheet with a stamp: "done", "not found" or "that's not possible". Then the table is cleared. The next customer gets a clean table, even if it is the same person again. If Thara should recognise them, they must bring their customer card.
+
+**What you will learn in this chapter:**
+
+| Idea | Lab |
+|---|---|
+| One Request, One Life | 12.1 |
+| Read the URL, Print Safe HTML | 12.2 |
+| Forms | 12.3 |
+| A Router | 12.4 |
+| A JSON API | 12.5 |
+
+### Lab 12.1 — One Request, One Life
+
+```php
+<?php
+$visits = 0;
+$visits++;
+echo "Visit number $visits, {$_SERVER['REQUEST_METHOD']} {$_SERVER['REQUEST_URI']}\n";
+
+// try: GET /
+// try: GET /menu?page=2
+```
+
+Each line with `try:` sends one request to this file. Below **▶ Run** you see the status, the headers and the body of every answer. The number is always 1: PHP starts from zero for each request. That sounds like a weakness, but it is the great strength of PHP. A mistake in one request can't damage the next one.
+
+| Variable | Holds |
+|---|---|
+| `$_SERVER['REQUEST_METHOD']` | `GET`, `POST`, `PUT`, `DELETE` |
+| `$_SERVER['REQUEST_URI']` | `/menu?page=2` |
+| `$_GET` | what comes after the `?` |
+| `$_POST` | the fields of a form |
+| `$_COOKIE`, `$_SESSION` | the customer card (Chapter 13) |
+| `php://input` | the raw body, for JSON |
+| `$_SERVER['HTTP_X_KEY']` | the header `X-Key` |
+
+What has to stay goes into a file, a database or the session:
+
+```php
+<?php
+$visits = is_file('visits.txt') ? (int) file_get_contents('visits.txt') : 0;
+file_put_contents('visits.txt', ++$visits, LOCK_EX);
+echo "Visit number $visits\n";
+
+// try: GET /
+// try: GET /
+```
+
+### Lab 12.2 — Read the URL, Print Safe HTML
+
+PHP and HTML can stand in one file. `<?= $x ?>` is short for `<?php echo $x ?>`.
+
+```php
+<?php
+$name = is_string($_GET['name'] ?? null) ? $_GET['name'] : 'friend';
+?>
+<h2>Vanakkam, <?= htmlspecialchars($name) ?>!</h2>
+<?php if ($name === 'friend'): ?>
+  <p>Tell me your name in the address bar.</p>
+<?php endif ?>
+
+// try: GET /
+// try: GET /?name=Mani
+// try: GET /?name=%3Cu%3Ebig%3C/u%3E
+```
+
+Look at the last answer. The visitor sent `<u>big</u>`. Thanks to `htmlspecialchars` it stays harmless text. Without it the visitor could write HTML and JavaScript into **your** page. This is called **XSS**.
+
+| Goes into | Protect with |
+|---|---|
+| HTML text and `value="..."` | `htmlspecialchars($x)` |
+| a part of a URL | `rawurlencode($x)` or `http_build_query([...])` |
+| JavaScript on the page | `json_encode($x, JSON_HEX_TAG \| JSON_HEX_AMP)` |
+| SQL | a `?` and `execute` |
+
+> [!mistake]
+> **Protecting at the entrance.** Don't store `&lt;b&gt;` in the database. Store what the person wrote, and protect it at the moment you print it. Only there do you know if it goes into HTML, a URL or a mail.
+
+> [!mistake]
+> **"Cannot modify header information - headers already sent".** Something was printed before `header()` or `http_response_code()`: a space in front of `<?php` is enough. First think, then print.
+
+**→ Challenge: A Search Page**
+
+### Lab 12.3 — Forms
+
+```php
+<?php
+$problem = null;
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $count = filter_var($_POST['count'] ?? '', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+    if ($count === false) {
+        http_response_code(422);
+        $problem = 'Please enter a number from 1.';
+    } else {
+        file_put_contents('orders.txt', "$count\n", FILE_APPEND);
+        header('Location: /thanks', true, 303);
+        exit;
+    }
+}
+?>
+<form method="post">
+  <input name="count" value="<?= htmlspecialchars((string) ($_POST['count'] ?? '')) ?>">
+  <button>Order</button>
+  <?= $problem ? '<p>' . htmlspecialchars($problem) . '</p>' : '' ?>
+</form>
+
+// try: GET /
+// try: POST / count=ten
+// try: POST / count=10
+```
+
+| Step | Why |
+|---|---|
+| check on the **server** | `required` in HTML is only a help. Everybody can send a request without your form |
+| show the form again, filled in | nobody wants to type everything twice |
+| 422 | "I understood you, but the data is wrong" |
+| 303 after success | a reload of the page doesn't order again |
+| `exit` after `Location` | otherwise the rest of the file still runs |
+
+**→ Challenge: The Order Form**
+
+### Lab 12.4 — A Router
+
+In old projects each page is a file: `orders.php`, `order_edit.php`. Today **one** file gets all requests and decides who answers. It is called the *front controller*.
+
+```php
+<?php
+$path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
+
+[$status, $text] = match (true) {
+    $path === '/' => [200, 'Welcome'],
+    preg_match('#^/orders/(?<id>\d+)$#', $path, $m) === 1 => [200, "Order {$m['id']}"],
+    default => [404, 'This page does not exist'],
+};
+http_response_code($status);
+echo $text;
+
+// try: GET /
+// try: GET /orders/7?print=1
+// try: GET /orders/abc
+```
+
+Only `public/` with `index.php`, pictures and CSS may be reached from outside. Everything else stays one folder higher: your classes, the `.env` file, the uploads.
+
+```bash
+php -S localhost:8000 -t public public/index.php
+```
+
+**→ Challenge: A Small Router**
+
+### Lab 12.5 — A JSON API
+
+```php
+<?php
+$body = file_get_contents('php://input');
+$order = json_decode($body, true);
+
+header('Content-Type: application/json');
+if (!is_array($order) || !is_string($order['item'] ?? null)) {
+    http_response_code(422);
+    echo json_encode(['error' => 'item is missing']);
+    exit;
+}
+http_response_code(201);
+header('Location: /orders/1');
+echo json_encode(['id' => 1, 'item' => $order['item']]);
+
+// try: POST /orders {"item": "card"}
+// try: POST /orders {"count": 5}
+```
+
+| Status | Say it when |
+|---|---|
+| 200, 201, 204 | fine, created, fine and nothing to say |
+| 400 | I can't even read this |
+| 401, 403 | who are you? / I know you, but you may not |
+| 404, 405 | not here / not with this method |
+| 409 | doesn't fit to what is there already |
+| 422 | readable, but the data is wrong |
+| 429 | too many requests |
+| 500 | our mistake |
+
+> [!ivlothaan]
+> A good API is boring. The same names everywhere, the same shape for every error, and the right status. Then other people can use it without asking you.
+
+**→ Challenge: An API for Orders**
+
+> [!try]
+> Take the example with the visits and add `// try: DELETE /`, which sets the number back to 0.
+
+---
+
+## Chapter 13 — Login and Safety
+
+> [!story]
+> Somebody calls: "This is Mani. Please change the delivery address of my order." The voice sounds nice. But Thara asks for the number on the customer card. Later a letter arrives with Mani's name on it, and the signature looks strange. Thara compares it with the one in the book. Trust is good. A signature is better.
+
+**What you will learn in this chapter:**
+
+| Idea | Lab |
+|---|---|
+| Passwords | 13.1 |
+| Sessions and Forged Forms | 13.2 |
+| Signed Tokens | 13.3 |
+| Logged In Is Not Allowed | 13.4 |
+| Uploads | 13.5 |
+| The Last Look Before You Go Live | 13.6 |
+
+### Lab 13.1 — Passwords
+
+Nobody may know the passwords, not even you. You only store a **hash**: a fingerprint that can't be turned back.
+
+```php
+<?php
+// changes every time
+$hash = password_hash('tea-and-paper', PASSWORD_DEFAULT, ['cost' => 5]);   // cost only for this page
+echo $hash, "\n";
+echo password_hash('tea-and-paper', PASSWORD_DEFAULT, ['cost' => 5]), "\n";
+
+var_dump(password_verify('tea-and-paper', $hash));
+var_dump(password_verify('Tea-and-paper', $hash));
+```
+
+The same password gives a different hash each time, because a random **salt** is mixed in. It stands inside of the hash, so `password_verify` finds it.
+
+| | Good? |
+|---|---|
+| `password_hash` | yes. Slow on purpose |
+| `md5`, `sha1`, `hash('sha256', ...)` | no. A graphics card tries billions per second |
+| encrypting the passwords | no. Whoever has the key has everything |
+| "at least one special sign" | better: at least 10 letters, and no password from the known lists |
+
+**→ Challenge: A Safe Login**
+
+### Lab 13.2 — Sessions and Forged Forms
+
+`session_start()` gives the visitor a cookie with a random number. On the server PHP keeps the data for this number.
+
+```php
+<?php
+session_start();
+if ($_SERVER['REQUEST_URI'] === '/login') {
+    session_regenerate_id(true);        // a new number after the login
+    $_SESSION['user'] = 'Mani';
+} elseif ($_SERVER['REQUEST_URI'] === '/logout') {
+    $_SESSION = [];
+    session_destroy();
+}
+echo 'Hello ', $_SESSION['user'] ?? 'stranger';
+
+// changes every time
+// try: GET /
+// try: POST /login
+// try: GET /
+// try: POST /logout
+// try: GET /
+```
+
+The cookie needs three settings. Without them it is easier to steal:
+
+```php local
+session_start([
+    'cookie_httponly' => true,    // JavaScript can't read it
+    'cookie_secure' => true,      // only over https
+    'cookie_samesite' => 'Lax',   // not with forms from other websites
+    'use_strict_mode' => true,    // only numbers that we have given out
+]);
+```
+
+The browser sends the cookie along **by itself**. So another website could contain a hidden form that orders something in your shop, in the name of your customer. This attack is called **CSRF**. The protection: a secret value in every form, which the other site can't know.
+
+**→ Challenge: A Form Nobody Else Can Send**
+
+### Lab 13.3 — Signed Tokens
+
+A signature is a hash with a secret. Everybody can read the text, but only you can make the signature.
+
+```php
+<?php
+$secret = 'only-the-server-knows';
+$text = 'order=7&until=1798700000';
+$link = $text . '&sig=' . hash_hmac('sha256', $text, $secret);
+echo $link, "\n";
+
+[$body, $sig] = explode('&sig=', str_replace('order=7', 'order=8', $link));    // somebody plays with it
+var_dump(hash_equals(hash_hmac('sha256', $body, $secret), $sig));
+```
+
+| | Session | Signed token (JWT) |
+|---|---|---|
+| Where is the data? | on the server | in the token, readable for everybody |
+| Log out at once | easy: delete it | hard: it stays valid until its time is over |
+| Good for | your own website | links in mails, other servers, apps |
+
+> [!mistake]
+> **`$a === $b` for signatures.** It stops at the first different letter. Whoever measures the time exactly can guess letter by letter. `hash_equals` always takes the same time.
+
+**→ Challenge: A Ticket Nobody Can Forge**
+
+### Lab 13.4 — Logged In Is Not Allowed
+
+Two different questions: *Who are you?* (login) and *May you do this?* (permission). The second one must be asked for **every** thing, every time.
+
+```php
+<?php
+final readonly class User { public function __construct(public int $id, public bool $admin = false) {} }
+final readonly class Bill { public function __construct(public int $id, public int $userId) {} }
+
+function maySee(User $user, Bill $bill): bool
+{
+    return $user->admin || $user->id === $bill->userId;
+}
+$bill = new Bill(7, userId: 1);
+var_dump(maySee(new User(1), $bill), maySee(new User(2), $bill), maySee(new User(3, admin: true), $bill));
+```
+
+> [!tip]
+> For strange things answer 404 instead of 403. Then nobody learns that bill number 8 exists.
+
+**→ Challenge: The Bill of a Stranger**
+
+### Lab 13.5 — Uploads
+
+```php local
+$file = $_FILES['photo'];
+if ($file['error'] !== UPLOAD_ERR_OK) {
+    exit('The upload did not work');
+}
+$name = storedName($file['name'], file_get_contents($file['tmp_name']));   // from the exercise
+move_uploaded_file($file['tmp_name'], __DIR__ . '/../uploads/' . $name);
+```
+
+| What the visitor sends | Can you trust it? |
+|---|---|
+| `$_FILES['x']['name']` | no: `../../index.php`, `photo.php.jpg` |
+| `$_FILES['x']['type']` | no: the browser writes whatever it wants |
+| `$_FILES['x']['size']` | yes, PHP has measured it |
+| the first bytes of the content | better, but still no proof |
+
+For pictures it is best to read and write them again (with GD or Imagick). Then everything hidden inside is gone.
+
+**→ Challenge: A Name for the Upload**
+
+### Lab 13.6 — The Last Look Before You Go Live
+
+| Question | Right answer |
+|---|---|
+| Is there any variable inside of an SQL text? | no, only `?` |
+| Does every `echo` in HTML have `htmlspecialchars`? | yes, or the template does it (Twig, Blade) |
+| Do all forms that change something have a token? | yes |
+| Does every query for private data ask for the owner? | yes |
+| Are there secrets in git? | no, they are in the environment |
+| Does the visitor see error messages? | no, `display_errors = Off` |
+| Can somebody try 10,000 passwords? | no, after a few tries they must wait |
+| Is `unserialize` used on data from outside? | no, `json_decode` |
+| Are the packages up to date? | `composer audit` says yes |
+
+A few headers help the browser to protect your visitors:
+
+```php
+<?php
+header("Content-Security-Policy: default-src 'self'");
+header('X-Content-Type-Options: nosniff');
+header('Referrer-Policy: same-origin');
+header_remove('X-Powered-By');
+echo 'ok';
+
+// try: GET /
+```
+
+> [!try]
+> Open one of your own PHP pages from Chapter 12 and go through the table. Did you find something?
+
+---
+
+## Chapter 14 — Laravel and Production
+
+> [!story]
+> The shop has grown. Thara doesn't build machines any more, but buys a whole print line: paper goes in at the front, finished boxes come out at the back. The new helper thinks it is magic. Thara opens the cover: "Look: a cutter, a folder, a belt. You know all of these. Only somebody else has put them together." A framework is exactly this.
+
+**What you will learn in this chapter:**
+
+| Idea | Lab |
+|---|---|
+| Who Builds the Objects? | 14.1 |
+| A Tour Through Laravel | 14.2 |
+| Eloquent | 14.3 |
+| Caching | 14.4 |
+| Jobs in the Back Room | 14.5 |
+| PHP on a Real Server | 14.6 |
+
+### Lab 14.1 — Who Builds the Objects?
+
+A class says in its constructor what it needs. But somebody has to build all of it. PHP can look at a class while the program runs. This is **reflection**:
+
+```php
+<?php
+final class Log {}
+final class Mailer
+{
+    public function __construct(public Log $log, public string $from = 'shop@example.com')
+    {
+    }
+}
+
+foreach ((new ReflectionClass(Mailer::class))->getConstructor()->getParameters() as $parameter) {
+    $type = $parameter->getType();
+    echo $parameter->getName(), ' needs ', $type->getName(), $type->isBuiltin() ? ' (a simple value)' : ' (a class)', "\n";
+}
+$log = (new ReflectionClass('Log'))->newInstance();      // build it from its name
+echo $log::class, "\n";
+```
+
+A **container** uses this to build everything by itself. Every big framework has one.
+
+**→ Challenge: The Heart of Laravel**
+
+### Lab 14.2 — A Tour Through Laravel
+
+**Laravel** is the most popular PHP framework. At the end of 2026 version 13 is the current one. It needs PHP 8.3 or newer.
+
+```bash
+composer create-project laravel/laravel printshop
+cd printshop
+php artisan make:model Order --migration --controller
+php artisan migrate
+php artisan serve
+```
+
+| Folder | You know it as | Chapter |
+|---|---|---|
+| `routes/web.php`, `routes/api.php` | the router | 12.4 |
+| `app/Http/Controllers` | the function behind a route | 12.5 |
+| `app/Models` | repository and object in one | 10.4 |
+| `database/migrations` | the numbered steps | 10.6 |
+| `resources/views` | HTML with `htmlspecialchars` built in: `{{ $name }}` | 12.2 |
+| `tests` | PHPUnit | 11.3 |
+
+A route, a check and an answer. If the check fails, Laravel sends the visitor back to the form with the messages, or answers with 422 to an API:
+
+```php local
+// routes/web.php
+use App\Http\Controllers\OrderController;
+use Illuminate\Support\Facades\Route;
+
+Route::get('/orders', [OrderController::class, 'index']);
+Route::post('/orders', [OrderController::class, 'store']);
+Route::get('/orders/{order}', [OrderController::class, 'show']);   // finds the order by its id, or 404
+```
+
+```php local
+// app/Http/Controllers/OrderController.php
+namespace App\Http\Controllers;
+
+use App\Models\Order;
+use Illuminate\Http\Request;
+
+class OrderController extends Controller
+{
+    public function index()
+    {
+        return Order::latest()->paginate(20);
+    }
+
+    public function store(Request $request)
+    {
+        $data = $request->validate([
+            'item' => ['required', 'in:card,poster,banner'],
+            'count' => ['required', 'integer', 'min:1', 'max:10000'],
+        ]);
+        $order = Order::create($data);
+        return response()->json($order, 201);
+    }
+
+    public function show(Order $order)
+    {
+        return $order;
+    }
+}
+```
+
+### Lab 14.3 — Eloquent
+
+In Laravel a class stands for a table, and an object for a row.
+
+```php local
+// database/migrations/..._create_orders_table.php, inside of up()
+Schema::create('orders', function (Blueprint $table) {
+    $table->id();
+    $table->string('item');
+    $table->unsignedInteger('count');
+    $table->timestamps();
+});
+```
+
+```php local
+// app/Models/Order.php
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+class Order extends Model
+{
+    protected $fillable = ['item', 'count'];     // only these may come from a form
+}
+```
+
+```php local
+$big = Order::where('count', '>=', 500)->orderByDesc('count')->get();
+$order = Order::findOrFail(7);                   // or 404
+$order->update(['count' => 200]);
+```
+
+| Convenient | What you should know |
+|---|---|
+| `$order->customer->name` | sends SQL at this moment. In a loop that is N+1 |
+| `Order::create($request->all())` | only safe with `$fillable`, better `$request->validated()` or `validate()` |
+| `Order::all()` | loads the whole table. Better `paginate` or `chunkById` |
+
+**→ Challenge: Why Is the Laravel Page Slow?**
+
+### Lab 14.4 — Caching
+
+The fastest query is the one you don't send. But a cache can be wrong: it still shows the old value.
+
+```php
+<?php
+function topItems(): string
+{
+    $file = 'top.cache';
+    if (is_file($file) && time() - filemtime($file) < 60) {
+        return 'from the cache: ' . file_get_contents($file);
+    }
+    $value = 'posters, cards';                 // imagine a slow query
+    file_put_contents($file, $value, LOCK_EX);
+    return "calculated: $value";
+}
+echo topItems(), "\n", topItems(), "\n";
+```
+
+| Good to cache | Not good |
+|---|---|
+| the front page, top lists, exchange rates | the cart, the balance of one customer |
+| results that may be a minute old | "how many are left?" in the moment of buying |
+
+In real projects the cache is **Redis** or APCu (in the memory of the server), not a file.
+
+**→ Challenge: Calculate Once an Hour**
+
+### Lab 14.5 — Jobs in the Back Room
+
+Everything that takes long and doesn't change the answer goes into a **queue**: mails, invoices as PDF, small pictures, calls to partners. The request only writes down the job. A **worker**, a second PHP program that never ends, does it.
+
+```php local
+// in the controller
+SendInvoice::dispatch($order);        // takes a millisecond
+
+// app/Jobs/SendInvoice.php
+class SendInvoice implements ShouldQueue
+{
+    use Queueable;
+
+    public int $tries = 3;
+    public array $backoff = [10, 60];
+
+    public function __construct(public Order $order) {}
+
+    public function handle(): void
+    {
+        Mail::to($this->order->email)->send(new InvoiceMail($this->order));
+    }
+}
+```
+
+```bash
+php artisan make:job SendInvoice
+php artisan queue:work --max-time=3600     # start again after an hour, for fresh memory
+```
+
+> [!mistake]
+> **The worker doesn't know your new code.** It has loaded the classes once and keeps them. After each deploy: `php artisan queue:restart`.
+
+**→ Challenge: The Worker in the Back Room**
+
+### Lab 14.6 — PHP on a Real Server
+
+`php -S` is only for you. On a server it looks like this:
+
+| Part | Job |
+|---|---|
+| nginx or Caddy | takes the requests, sends pictures and CSS itself |
+| **PHP-FPM** | a group of PHP processes. One process, one request |
+| **OPcache** | keeps the translated code in memory. Without it PHP reads all files again each time |
+| FrankenPHP, Laravel Octane | keep the whole program in memory. Faster, but then nothing is cleared between two visitors |
+
+How many processes do you need? If a request takes 50 ms, one process does 20 per second. 10 processes do 200. But each one needs memory, about 50 MB. If all are busy, the next visitors wait.
+
+A small image for Docker:
+
+```dockerfile
+FROM composer:2 AS packages
+WORKDIR /app
+COPY composer.json composer.lock ./
+RUN composer install --no-dev --no-scripts --optimize-autoloader
+
+FROM php:8.4-fpm-alpine
+RUN docker-php-ext-install pdo_mysql opcache
+COPY docker/php.ini /usr/local/etc/php/conf.d/shop.ini
+WORKDIR /app
+COPY --from=packages /app/vendor ./vendor
+COPY . .
+USER www-data
+```
+
+```ini
+; docker/php.ini
+display_errors = Off
+log_errors = On
+opcache.validate_timestamps = 0    ; the code never changes inside of the image
+memory_limit = 128M
+max_execution_time = 30
+```
+
+| Before each deploy | After it |
+|---|---|
+| tests and PHPStan are green | open the page `/up`: does the shop answer? |
+| `composer install --no-dev` | look into the log for five minutes |
+| the migration also works with the **old** code | you know how to go back |
+
+> [!try]
+> Install Laravel on your PC with the commands from Lab 14.2 and add the route `/orders`. Which parts do you recognise from your own router?
+
+---
+
+## Chapter 15 — Projects and Final Check
+
+> [!story]
+> "Today I'm not here," says Thara and puts the keys on the table. The helper swallows. Then the first customer comes in, and the second one. In the evening the pile is finished. One mistake, found and repaired. Thara looks at the book, nods, and hangs a second name on the door.
+
+**What you will learn in this chapter:**
+
+| Idea | Lab |
+|---|---|
+| How to Start When Nobody Helps | 15.1 |
+| Three Projects | 15.2 |
+| Final Check | 15.3 |
+| Where to Go From Here | 15.4 |
+
+### Lab 15.1 — How to Start When Nobody Helps
+
+1. **Read the task twice.** Write down every rule as one example: input and output.
+2. **Do the smallest thing that works.** One customer, one line, no special cases.
+3. **Run it** after every small step. Not after 80 lines.
+4. **Then the borders:** nothing, one, a lot, wrong, twice.
+5. **Tidy up** when everything works, not before.
+
+```php
+<?php
+// Step 2 of an invoice: one line that I calculate by hand first: 3 x 1250 = 3750
+$line = 'poster;3;1250';
+[$item, $count, $paise] = explode(';', $line);
+printf("%-10s %3d %10s\n", $item, $count, number_format($count * $paise / 100, 2));
+```
+
+| Stuck? | Try |
+|---|---|
+| "I don't know where to begin" | solve one example with pencil and paper, and look at your hands |
+| "It gives the wrong number" | `var_dump` in the middle. Is it still right there? |
+| "It worked a minute ago" | go back to that point, and take smaller steps |
+
+### Lab 15.2 — Three Projects
+
+There are no hints from here on. You have done every part of it before.
+
+| Project | Needs chapters |
+|---|---|
+| The Invoice Printer | 1, 2, 3 |
+| Book the Big Machine | 6, 9, 10 |
+| The Payment Message | 10, 12, 13 |
+
+**→ Challenge: Project: The Invoice Printer**
+
+**→ Challenge: Project: Book the Big Machine**
+
+**→ Challenge: Project: The Payment Message**
+
+### Lab 15.3 — Final Check
+
+Two last questions. You can answer both without running anything.
+
+**→ Challenge: Final Check: Read Like a Reviewer**
+
+**→ Challenge: Final Check: Where Did the Number Go?**
+
+### Lab 15.4 — Where to Go From Here
+
+| You want to | Next step |
+|---|---|
+| prove that you can do it alone | the next stage of this roadmap: build a shop in 10 days, on your own PC |
+| get a job with PHP | build a small project with Laravel, put it online with tests, and write a good README |
+| work with WordPress | you know the language now. Learn hooks, themes and plugins |
+| understand databases better | the track **SQL & Databases** |
+
+> [!ivlothaan]
+> You don't have to know everything by heart. Nobody does. You have to know that it **exists**, how to look it up, and how to check if it works. You can do that now.
+
+> [!try]
+> Explain to somebody in three sentences what happens between typing an address and seeing the page. If you can do that, you have understood the web.

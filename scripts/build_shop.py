@@ -14,6 +14,7 @@ SHARED = ("check.py", "products.json", "PLAN.md", ".env.example")
 KITS = {
     "python": ("kit", "shop.zip", "python -m uvicorn app:app --host 127.0.0.1 --port PORT"),
     "node": ("kit-node", "shop-node.zip", "node app.js"),
+    "php": ("kit-php", "shop-php.zip", "php -S 127.0.0.1:PORT -t public public/index.php"),
 }
 
 
