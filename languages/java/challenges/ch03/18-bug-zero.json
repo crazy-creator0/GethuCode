@@ -1,0 +1,43 @@
+{
+  "id": "java-c3-bug-zero",
+  "track": "java",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "minimum",
+    "debugging"
+  ],
+  "title": "Spot the Bug: The Coldest Room",
+  "whyMatters": "A bad start value gives a believable wrong answer, and nothing crashes.",
+  "prompt": "This method should find the lowest temperature. `coldest(new int[]{21, 18, 25})` must be `18`, but it gives `0`. The array always has at least one value.\n\n**Find and fix the bug.**",
+  "functionSignature": "static int coldest(int[] rooms)",
+  "starterCode": "public class Main {\n    static int coldest(int[] rooms) {\n        int lowest = 0;\n        for (int t : rooms) {\n            if (t < lowest) {\n                lowest = t;\n            }\n        }\n        return lowest;\n    }\n}",
+  "testCases": [
+    {
+      "call": "coldest(new int[]{21, 18, 25})",
+      "description": "the example",
+      "expected": "18"
+    },
+    {
+      "call": "coldest(new int[]{-3, 4})",
+      "description": "below zero",
+      "expected": "-3"
+    },
+    {
+      "call": "coldest(new int[]{7})",
+      "description": "one room",
+      "expected": "7"
+    },
+    {
+      "call": "coldest(new int[]{5, 6, 1200})",
+      "description": "a very hot one",
+      "expected": "5"
+    }
+  ],
+  "solutionCode": "public class Main {\n    static int coldest(int[] rooms) {\n        int lowest = rooms[0];\n        for (int t : rooms) {\n            if (t < lowest) {\n                lowest = t;\n            }\n        }\n        return lowest;\n    }\n}",
+  "hints": [
+    "Is there a room with 0 degrees? Where does the 0 come from?",
+    "Start with a value that is really in the array."
+  ],
+  "explanation": "No room was ever colder than the made-up 0. Start with the first real value."
+}

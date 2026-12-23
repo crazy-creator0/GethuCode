@@ -1,0 +1,42 @@
+{
+  "id": "java-c3-bug-shared",
+  "track": "java",
+  "type": "code",
+  "difficulty": "hard",
+  "concepts": [
+    "array references",
+    "copy",
+    "debugging"
+  ],
+  "title": "Spot the Bug: The Shelf Someone Else Sorted",
+  "whyMatters": "The method gives the right answer and quietly breaks the data of its caller. Such bugs show up far away from their cause.",
+  "prompt": "`middle` returns the middle price, and its answer is right. But after the call, the **caller's** array is in another order. It must stay as it was.\n\nThe array always has an odd number of values.\n\n**Find and fix the bug.**",
+  "functionSignature": "static int middle(int[] prices)",
+  "starterCode": "import java.util.*;\n\npublic class Main {\n    static int middle(int[] prices) {\n        Arrays.sort(prices);\n        return prices[prices.length / 2];\n    }\n}",
+  "testCases": [
+    {
+      "setup": "int[] a = {30, 10, 20};",
+      "call": "middle(a) + \" \" + Arrays.toString(a)",
+      "description": "the answer and the array afterwards",
+      "expected": "\"20 [30, 10, 20]\""
+    },
+    {
+      "setup": "int[] a = {5, 9, 1, 7, 3};",
+      "call": "middle(a) + \" \" + Arrays.toString(a)",
+      "description": "five values",
+      "expected": "\"5 [5, 9, 1, 7, 3]\""
+    },
+    {
+      "setup": "int[] a = {4};",
+      "call": "middle(a) + \" \" + Arrays.toString(a)",
+      "description": "one value",
+      "expected": "\"4 [4]\""
+    }
+  ],
+  "solutionCode": "import java.util.*;\n\npublic class Main {\n    static int middle(int[] prices) {\n        int[] copy = Arrays.copyOf(prices, prices.length);\n        Arrays.sort(copy);\n        return copy[copy.length / 2];\n    }\n}",
+  "hints": [
+    "Look at Lab 3.1: what is copied when you hand an array to a method?",
+    "Sort a copy: `Arrays.copyOf(prices, prices.length)`."
+  ],
+  "explanation": "An array variable holds only the address. Sorting through it changes the one array that everybody shares."
+}

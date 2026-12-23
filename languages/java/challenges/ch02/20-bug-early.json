@@ -1,0 +1,48 @@
+{
+  "id": "java-c2-bug-early",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "return in a loop",
+    "debugging"
+  ],
+  "title": "Spot the Bug: The Guard Who Looks Once",
+  "whyMatters": "A check that stops too early looks fine in a quick test and lets bad data through.",
+  "prompt": "A code is fine if **all** its characters are digits. `allDigits(\"12a4\")` must be `false`, but it gives `true`.\n\n**Find and fix the bug.**",
+  "functionSignature": "static boolean allDigits(String code)",
+  "starterCode": "public class Main {\n    static boolean allDigits(String code) {\n        for (int i = 0; i < code.length(); i++) {\n            if (Character.isDigit(code.charAt(i))) {\n                return true;\n            } else {\n                return false;\n            }\n        }\n        return true;\n    }\n}",
+  "testCases": [
+    {
+      "call": "allDigits(\"12a4\")",
+      "description": "a letter inside",
+      "expected": "false"
+    },
+    {
+      "call": "allDigits(\"1234\")",
+      "description": "only digits",
+      "expected": "true"
+    },
+    {
+      "call": "allDigits(\"x1\")",
+      "description": "a letter in front",
+      "expected": "false"
+    },
+    {
+      "call": "allDigits(\"123x\")",
+      "description": "a letter at the end",
+      "expected": "false"
+    },
+    {
+      "call": "allDigits(\"\")",
+      "description": "empty text",
+      "expected": "true"
+    }
+  ],
+  "solutionCode": "public class Main {\n    static boolean allDigits(String code) {\n        for (int i = 0; i < code.length(); i++) {\n            if (!Character.isDigit(code.charAt(i))) {\n                return false;\n            }\n        }\n        return true;\n    }\n}",
+  "hints": [
+    "How many laps does the loop make for \"12a4\"?",
+    "One bad character is enough for `false`. When can you be sure of `true`?"
+  ],
+  "explanation": "\"No\" can be said at the first bad character. \"Yes\" can be said only after the last one, so it belongs behind the loop."
+}

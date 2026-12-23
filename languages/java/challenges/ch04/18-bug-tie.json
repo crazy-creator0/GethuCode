@@ -1,0 +1,44 @@
+{
+  "id": "java-c4-bug-tie",
+  "track": "java",
+  "type": "code",
+  "difficulty": "hard",
+  "concepts": [
+    "Comparator",
+    "reversed",
+    "debugging"
+  ],
+  "title": "Spot the Bug: The Upside-Down Tie",
+  "whyMatters": "With two sorting rules, a small test often looks right although the second rule is wrong.",
+  "prompt": "Longer names come first. Names of the **same length** go from A to Z. For `[Raj, Anbu, Mala, Bo]` it must return `[Anbu, Mala, Raj, Bo]`, but it gives `[Mala, Anbu, Raj, Bo]`.\n\n**Find and fix the bug.**",
+  "functionSignature": "static List<String> order(List<String> names)",
+  "starterCode": "import java.util.*;\nimport java.util.stream.*;\n\npublic class Main {\n    static List<String> order(List<String> names) {\n        return names.stream()\n            .sorted(Comparator.comparing(String::length)\n                .thenComparing(Comparator.naturalOrder())\n                .reversed())\n            .toList();\n    }\n}",
+  "testCases": [
+    {
+      "call": "order(List.of(\"Raj\", \"Anbu\", \"Mala\", \"Bo\"))",
+      "description": "the example",
+      "expected": "[\"Anbu\", \"Mala\", \"Raj\", \"Bo\"]"
+    },
+    {
+      "call": "order(List.of(\"b\", \"a\", \"c\"))",
+      "description": "all the same length",
+      "expected": "[\"a\", \"b\", \"c\"]"
+    },
+    {
+      "call": "order(List.of(\"a\", \"bbb\", \"cc\"))",
+      "description": "all different lengths",
+      "expected": "[\"bbb\", \"cc\", \"a\"]"
+    },
+    {
+      "call": "order(List.of())",
+      "description": "empty list",
+      "expected": "[]"
+    }
+  ],
+  "solutionCode": "import java.util.*;\nimport java.util.stream.*;\n\npublic class Main {\n    static List<String> order(List<String> names) {\n        return names.stream()\n            .sorted(Comparator.comparing(String::length)\n                .reversed()\n                .thenComparing(Comparator.naturalOrder()))\n            .toList();\n    }\n}",
+  "hints": [
+    "Which rules does `.reversed()` turn around when it stands at the end?",
+    "Turn only the length around, then add the second rule."
+  ],
+  "explanation": "reversed() turns around everything written before it. Put it right behind the rule it is meant for."
+}

@@ -1,0 +1,44 @@
+{
+  "id": "java-c4-bug-sorted",
+  "track": "java",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "sorted",
+    "stream result",
+    "debugging"
+  ],
+  "title": "Spot the Bug: The Belt That Goes Nowhere",
+  "whyMatters": "A stream never changes the list it came from, and many people expect that it does.",
+  "prompt": "`inOrder(List.of(\"Salem\", \"Erode\", \"Ooty\"))` must return `[Erode, Ooty, Salem]`, but the list comes back in the old order.\n\n**Find and fix the bug.**",
+  "functionSignature": "static List<String> inOrder(List<String> cities)",
+  "starterCode": "import java.util.*;\nimport java.util.stream.*;\n\npublic class Main {\n    static List<String> inOrder(List<String> cities) {\n        cities.stream().sorted();\n        return cities;\n    }\n}",
+  "testCases": [
+    {
+      "call": "inOrder(List.of(\"Salem\", \"Erode\", \"Ooty\"))",
+      "description": "the example",
+      "expected": "[\"Erode\", \"Ooty\", \"Salem\"]"
+    },
+    {
+      "call": "inOrder(List.of(\"A\", \"B\"))",
+      "description": "already sorted",
+      "expected": "[\"A\", \"B\"]"
+    },
+    {
+      "call": "inOrder(List.of(\"B\", \"A\", \"B\"))",
+      "description": "one city twice",
+      "expected": "[\"A\", \"B\", \"B\"]"
+    },
+    {
+      "call": "inOrder(List.of())",
+      "description": "empty list",
+      "expected": "[]"
+    }
+  ],
+  "solutionCode": "import java.util.*;\nimport java.util.stream.*;\n\npublic class Main {\n    static List<String> inOrder(List<String> cities) {\n        return cities.stream().sorted().toList();\n    }\n}",
+  "hints": [
+    "Who gets the result of `sorted()`?",
+    "End the belt with `toList()` and return **that** list."
+  ],
+  "explanation": "Without an end operation the belt does not even start. And the original list would stay as it is anyway."
+}

@@ -1,0 +1,43 @@
+{
+  "id": "java-c1-bug-lost",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "immutable strings",
+    "debugging"
+  ],
+  "title": "Spot the Bug: The Label That Never Changes",
+  "whyMatters": "Java throws the new text away without a warning, and even experienced people miss it.",
+  "prompt": "`label(\"  salem \")` must return `\"SALEM\"`, but the text comes back exactly as it went in.\n\n**Find and fix the bug.**",
+  "functionSignature": "static String label(String city)",
+  "starterCode": "public class Main {\n    static String label(String city) {\n        city.strip();\n        city.toUpperCase();\n        return city;\n    }\n}",
+  "testCases": [
+    {
+      "call": "label(\"  salem \")",
+      "description": "the example",
+      "expected": "\"SALEM\""
+    },
+    {
+      "call": "label(\"Ooty\")",
+      "description": "no spaces",
+      "expected": "\"OOTY\""
+    },
+    {
+      "call": "label(\"\")",
+      "description": "empty text",
+      "expected": "\"\""
+    },
+    {
+      "call": "label(\" new delhi\")",
+      "description": "a space in the middle stays",
+      "expected": "\"NEW DELHI\""
+    }
+  ],
+  "solutionCode": "public class Main {\n    static String label(String city) {\n        return city.strip().toUpperCase();\n    }\n}",
+  "hints": [
+    "Watch `city` in the step view. Does it ever change?",
+    "A String never changes. `strip()` gives you a **new** text, and somebody has to keep it."
+  ],
+  "explanation": "Methods of String return a new text. If you do not store or return it, it is lost."
+}

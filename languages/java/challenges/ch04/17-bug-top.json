@@ -1,0 +1,44 @@
+{
+  "id": "java-c4-bug-top",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "sorted",
+    "limit",
+    "debugging"
+  ],
+  "title": "Spot the Bug: The Wrong Winners",
+  "whyMatters": "In a pipeline the order of the steps is part of the logic.",
+  "prompt": "This method should return the `n` highest scores, the best first. For `[10, 50, 20, 90]` and 2 it must return `[90, 50]`, but it gives `[50, 10]`.\n\n**Find and fix the bug.**",
+  "functionSignature": "static List<Integer> top(List<Integer> scores, int n)",
+  "starterCode": "import java.util.*;\nimport java.util.stream.*;\n\npublic class Main {\n    static List<Integer> top(List<Integer> scores, int n) {\n        return scores.stream()\n            .limit(n)\n            .sorted(Comparator.reverseOrder())\n            .toList();\n    }\n}",
+  "testCases": [
+    {
+      "call": "top(List.of(10, 50, 20, 90), 2)",
+      "description": "the example",
+      "expected": "[90, 50]"
+    },
+    {
+      "call": "top(List.of(3, 1, 2), 5)",
+      "description": "fewer scores than n",
+      "expected": "[3, 2, 1]"
+    },
+    {
+      "call": "top(List.of(1, 7, 7), 2)",
+      "description": "two equal ones",
+      "expected": "[7, 7]"
+    },
+    {
+      "call": "top(List.of(4, 5), 0)",
+      "description": "none wanted",
+      "expected": "[]"
+    }
+  ],
+  "solutionCode": "import java.util.*;\nimport java.util.stream.*;\n\npublic class Main {\n    static List<Integer> top(List<Integer> scores, int n) {\n        return scores.stream()\n            .sorted(Comparator.reverseOrder())\n            .limit(n)\n            .toList();\n    }\n}",
+  "hints": [
+    "Which numbers are still on the belt after `limit(2)`?",
+    "Sort everything first, then cut."
+  ],
+  "explanation": "limit took the first two of the list, whatever they were. The best ones were gone before the sorting began."
+}

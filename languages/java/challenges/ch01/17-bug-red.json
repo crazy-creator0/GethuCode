@@ -1,0 +1,38 @@
+{
+  "id": "java-c1-bug-red",
+  "track": "java",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "compiler errors",
+    "debugging"
+  ],
+  "title": "Spot the Bug: Three Red Lines",
+  "whyMatters": "A program that does not compile is the friendliest kind of broken: Java tells you the line.",
+  "prompt": "A parcel costs 30 rupees plus 12 for each kilogram, so `fee(2)` must be `54`. This program does not even start.\n\n**Fix all three mistakes.** Repair the first one the compiler names, then run it again.",
+  "functionSignature": "static int fee(int kg)",
+  "starterCode": "public class Main {\n    static int fee(int kg) {\n        int base = \"30\";\n        int total = base + kg * 12\n        return totl;\n    }\n}",
+  "testCases": [
+    {
+      "call": "fee(2)",
+      "description": "the example",
+      "expected": "54"
+    },
+    {
+      "call": "fee(0)",
+      "description": "an empty box",
+      "expected": "30"
+    },
+    {
+      "call": "fee(10)",
+      "description": "a heavy box",
+      "expected": "150"
+    }
+  ],
+  "solutionCode": "public class Main {\n    static int fee(int kg) {\n        int base = 30;\n        int total = base + kg * 12;\n        return total;\n    }\n}",
+  "hints": [
+    "Read only the first message. The compiler sometimes gets confused after it.",
+    "One line gives text to an int, one line has no end, and one name is spelled in two ways."
+  ],
+  "explanation": "A wrong type, a missing semicolon and a spelling mistake. Compiler errors look bad, but nothing wrong was ever calculated."
+}

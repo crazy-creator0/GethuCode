@@ -1,0 +1,48 @@
+{
+  "id": "java-c2-bug-open",
+  "track": "java",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "&& and ||",
+    "debugging"
+  ],
+  "title": "Spot the Bug: The Shop That Never Closes",
+  "whyMatters": "Mixing up \"and\" and \"or\" is behind many doors that let everyone in.",
+  "prompt": "The office is open from 9 until before 17. `open(20)` must be `false`, but this method says `true` for every hour.\n\n**Find and fix the bug.**",
+  "functionSignature": "static boolean open(int hour)",
+  "starterCode": "public class Main {\n    static boolean open(int hour) {\n        return hour >= 9 || hour < 17;\n    }\n}",
+  "testCases": [
+    {
+      "call": "open(20)",
+      "description": "late evening",
+      "expected": "false"
+    },
+    {
+      "call": "open(12)",
+      "description": "noon",
+      "expected": "true"
+    },
+    {
+      "call": "open(9)",
+      "description": "opening time",
+      "expected": "true"
+    },
+    {
+      "call": "open(17)",
+      "description": "closing time",
+      "expected": "false"
+    },
+    {
+      "call": "open(3)",
+      "description": "night",
+      "expected": "false"
+    }
+  ],
+  "solutionCode": "public class Main {\n    static boolean open(int hour) {\n        return hour >= 9 && hour < 17;\n    }\n}",
+  "hints": [
+    "Read the condition aloud for 20: is it at least 9? Is it below 17?",
+    "With `||` one true side is enough. Here both must be true."
+  ],
+  "explanation": "Every number is at least 9 or below 17, so the \"or\" was always true."
+}

@@ -708,6 +708,14 @@ In the challenge, put this in a method and **return** the lines joined with `"\n
 
 **→ Challenge: Spot the Bug: The Free Discount**
 
+Three more. The first one does not start at all, the other two run and give a wrong answer.
+
+**→ Challenge: Spot the Bug: Three Red Lines**
+
+**→ Challenge: Spot the Bug: The Cheap Gift Wrap**
+
+**→ Challenge: Spot the Bug: The Label That Never Changes**
+
 ---
 
 **→ Challenge: Chapter 1 Knowledge Check — First Light**
@@ -730,6 +738,7 @@ In the challenge, put this in a method and **return** the lines joined with `"\n
 | Rows and columns | loops inside loops | 2.3C |
 | Until the queue is empty | `while`, `break`, `continue` | 2.4 |
 | One counter per kind | `switch` | 2.5 |
+| Where did it go wrong? | finding a bug step by step | 2.6 |
 
 ---
 
@@ -1368,6 +1377,94 @@ System.out.println(prime + " after " + laps + " laps");
 
 ---
 
+### Lab 2.6 — Find the Bug in Five Steps
+
+Everybody writes bugs, every day. The difference is how you look for them. Beginners change something and hope. Do this instead:
+
+| Step | Ask yourself |
+|---|---|
+| 1. Repeat | Which **smallest** input shows the problem? |
+| 2. Expect | What should come out? Work it out by hand |
+| 3. Look | Where does a value differ from your own for the first time? |
+| 4. Fix | Change **one** thing |
+| 5. Test again | The failing input, one that worked before, and the edges |
+
+**There are three kinds of bugs**, and each one shows itself differently:
+
+| Kind | What you see | Where to look |
+|---|---|---|
+| does not compile | red text, nothing runs | the **first** message, and the line above it |
+| crashes | the name of an error and a line number | that line: which value was not allowed? |
+| wrong answer | no message at all | print the values, or use the step view |
+
+**A crash tells you a lot.** Run this and read the message:
+
+```java
+// fails on purpose
+String city = "Ooty";
+System.out.println(city.charAt(4));
+```
+
+The name says *index out of bounds*. "Ooty" has four letters, with the positions 0 to 3. There is no position 4.
+
+**A wrong answer tells you nothing**, so you have to ask. This method should add up all the even numbers from 1 to n. For 6 we expect 2 + 4 + 6 = 12:
+
+```java
+static int evenSum(int n) {
+    int sum = 0;
+    for (int i = 1; i < n; i++) {
+        if (i % 2 == 0) {
+            sum += i;
+        }
+        System.out.println("i=" + i + " sum=" + sum);
+    }
+    return sum;
+}
+
+System.out.println(evenSum(6));
+```
+
+Read the lines. The sums 2 and 6 are right. But the last lap is `i=5`. Lap 6 never happens, so the bug is in `i < n`. It has to be `i <= n`.
+
+> [!ivlothaan]
+> Do not stare at the code. Print the values and find the **first** line that differs from what you expected. The bug is right there or just before it.
+
+**Then test again, with more than one input:**
+
+```java
+static int evenSum(int n) {
+    int sum = 0;
+    for (int i = 1; i <= n; i++) {
+        if (i % 2 == 0) {
+            sum += i;
+        }
+    }
+    return sum;
+}
+
+int[] inputs = {6, 5, 1, 0};
+int[] expected = {12, 6, 0, 0};
+for (int k = 0; k < inputs.length; k++) {
+    int got = evenSum(inputs[k]);
+    System.out.println((got == expected[k] ? "ok    " : "WRONG ") + inputs[k] + " gave " + got);
+}
+```
+
+The broken version gave the right answer for 5. Whoever tests only 5 thinks that everything is fine.
+
+> [!mistake]
+> - Changing three things at once. If it works then, you do not know why. If it does not, you have new bugs.
+> - Repairing only the example, such as `if (n == 6) return 12;`. The bug is still there for 8.
+> - Forgetting to take the `println` lines out again.
+
+> [!tip] Asking an AI for help
+> First do steps 1 to 3 yourself. "For 6 it gives 6 instead of 12, and the loop stops at 5" gets a good answer. "It does not work" gets a guess. Then test the answer yourself, because it can be wrong too.
+
+> [!try]
+> Break the correct version on purpose: write `i % 2 == 1`, or start with `sum = 1`. Which inputs notice it, and which do not?
+
+---
+
 ### Synthesis Project — Pattern Forge
 
 You will write one method that can draw different patterns. A grid is a loop inside a loop, and one question decides what goes into each place:
@@ -1404,6 +1501,14 @@ Only the question changes from pattern to pattern:
 This one counts, but not right. Watch it run lap by lap and find the lap where it goes wrong.
 
 **→ Challenge: Spot the Bug: The Loop That Counts Wrong**
+
+The next three never crash. Use the five steps from Lab 2.6.
+
+**→ Challenge: Spot the Bug: The Shop That Never Closes**
+
+**→ Challenge: Spot the Bug: The Guard Who Looks Once**
+
+**→ Challenge: Spot the Bug: The Price That Falls Through**
 
 ---
 
@@ -2120,6 +2225,14 @@ This program breaks one of the rules from Lab 3.2. Run it, read the name of the 
 
 **→ Challenge: Spot the Bug: The List That Bites**
 
+In the last of these three, the **answer** is right and something else is broken.
+
+**→ Challenge: Spot the Bug: The Coldest Room**
+
+**→ Challenge: Spot the Bug: The Counter That Forgets**
+
+**→ Challenge: Spot the Bug: The Shelf Someone Else Sorted**
+
 ---
 
 **→ Challenge: Chapter 3 Knowledge Check — Collections**
@@ -2683,6 +2796,14 @@ This is what data work looks like in every company: read, clean, filter, group, 
 This one compiles without a complaint and crashes when it runs. Read the message slowly, it says exactly what is wrong.
 
 **→ Challenge: Spot the Bug: The Used-Up Belt**
+
+Three wrong answers without any error message. Follow one item along the belt.
+
+**→ Challenge: Spot the Bug: The Belt That Goes Nowhere**
+
+**→ Challenge: Spot the Bug: The Wrong Winners**
+
+**→ Challenge: Spot the Bug: The Upside-Down Tie**
 
 ---
 

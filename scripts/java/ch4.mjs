@@ -138,5 +138,41 @@ export default [
     tests: [['range(List.of(4, 9, 2))', 'the example'], ['range(List.of(5))', 'one number'], ['range(List.of(-3, -8))', 'below zero']],
     hints: ['A stream can be used once. After `min()` the belt is empty and closed.', 'Open a new stream from the list for the second question.'],
     expl: 'The list is the storage and can be read many times. The stream is one trip along the belt.'
+  },
+  {
+    id: 'bug-sorted', title: 'Spot the Bug: The Belt That Goes Nowhere', diff: 'easy', concepts: ['sorted', 'stream result', 'debugging'],
+    why: 'A stream never changes the list it came from, and many people expect that it does.',
+    prompt: '`inOrder(List.of("Salem", "Erode", "Ooty"))` must return `[Erode, Ooty, Salem]`, but the list comes back in the old order.\n\n**Find and fix the bug.**',
+    imp: ['java.util.*', 'java.util.stream.*'],
+    m: 'static List<String> inOrder(List<String> cities)',
+    bug: 'cities.stream().sorted();\nreturn cities;',
+    body: 'return cities.stream().sorted().toList();',
+    tests: [['inOrder(List.of("Salem", "Erode", "Ooty"))', 'the example'], ['inOrder(List.of("A", "B"))', 'already sorted'], ['inOrder(List.of("B", "A", "B"))', 'one city twice'], ['inOrder(List.of())', 'empty list']],
+    hints: ['Who gets the result of `sorted()`?', 'End the belt with `toList()` and return **that** list.'],
+    expl: 'Without an end operation the belt does not even start. And the original list would stay as it is anyway.'
+  },
+  {
+    id: 'bug-top', title: 'Spot the Bug: The Wrong Winners', diff: 'medium', concepts: ['sorted', 'limit', 'debugging'],
+    why: 'In a pipeline the order of the steps is part of the logic.',
+    prompt: 'This method should return the `n` highest scores, the best first. For `[10, 50, 20, 90]` and 2 it must return `[90, 50]`, but it gives `[50, 10]`.\n\n**Find and fix the bug.**',
+    imp: ['java.util.*', 'java.util.stream.*'],
+    m: 'static List<Integer> top(List<Integer> scores, int n)',
+    bug: 'return scores.stream()\n    .limit(n)\n    .sorted(Comparator.reverseOrder())\n    .toList();',
+    body: 'return scores.stream()\n    .sorted(Comparator.reverseOrder())\n    .limit(n)\n    .toList();',
+    tests: [['top(List.of(10, 50, 20, 90), 2)', 'the example'], ['top(List.of(3, 1, 2), 5)', 'fewer scores than n'], ['top(List.of(1, 7, 7), 2)', 'two equal ones'], ['top(List.of(4, 5), 0)', 'none wanted']],
+    hints: ['Which numbers are still on the belt after `limit(2)`?', 'Sort everything first, then cut.'],
+    expl: 'limit took the first two of the list, whatever they were. The best ones were gone before the sorting began.'
+  },
+  {
+    id: 'bug-tie', title: 'Spot the Bug: The Upside-Down Tie', diff: 'hard', concepts: ['Comparator', 'reversed', 'debugging'],
+    why: 'With two sorting rules, a small test often looks right although the second rule is wrong.',
+    prompt: 'Longer names come first. Names of the **same length** go from A to Z. For `[Raj, Anbu, Mala, Bo]` it must return `[Anbu, Mala, Raj, Bo]`, but it gives `[Mala, Anbu, Raj, Bo]`.\n\n**Find and fix the bug.**',
+    imp: ['java.util.*', 'java.util.stream.*'],
+    m: 'static List<String> order(List<String> names)',
+    bug: 'return names.stream()\n    .sorted(Comparator.comparing(String::length)\n        .thenComparing(Comparator.naturalOrder())\n        .reversed())\n    .toList();',
+    body: 'return names.stream()\n    .sorted(Comparator.comparing(String::length)\n        .reversed()\n        .thenComparing(Comparator.naturalOrder()))\n    .toList();',
+    tests: [['order(List.of("Raj", "Anbu", "Mala", "Bo"))', 'the example'], ['order(List.of("b", "a", "c"))', 'all the same length'], ['order(List.of("a", "bbb", "cc"))', 'all different lengths'], ['order(List.of())', 'empty list']],
+    hints: ['Which rules does `.reversed()` turn around when it stands at the end?', 'Turn only the length around, then add the second rule.'],
+    expl: 'reversed() turns around everything written before it. Put it right behind the rule it is meant for.'
   }
 ];

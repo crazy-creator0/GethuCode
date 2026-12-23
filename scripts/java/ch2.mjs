@@ -162,5 +162,38 @@ export default [
     tests: [["count(\"banana\", 'a')", 'the example'], ["count(\"tea\", 'z')", 'not there'], ["count(\"\", 'a')", 'empty text'], ["count(\"aaa\", 'a')", 'every letter']],
     hints: ['Run it in the step view. What is `i` when it stops?', 'The last position of "banana" is 5, but its length is 6.'],
     expl: 'With <= the loop asks for position 6, which does not exist. Loops over positions use < length().'
+  },
+  {
+    id: 'bug-open', title: 'Spot the Bug: The Shop That Never Closes', diff: 'easy', concepts: ['&& and ||', 'debugging'],
+    why: 'Mixing up "and" and "or" is behind many doors that let everyone in.',
+    prompt: 'The office is open from 9 until before 17. `open(20)` must be `false`, but this method says `true` for every hour.\n\n**Find and fix the bug.**',
+    m: 'static boolean open(int hour)',
+    bug: 'return hour >= 9 || hour < 17;',
+    body: 'return hour >= 9 && hour < 17;',
+    tests: [['open(20)', 'late evening'], ['open(12)', 'noon'], ['open(9)', 'opening time'], ['open(17)', 'closing time'], ['open(3)', 'night']],
+    hints: ['Read the condition aloud for 20: is it at least 9? Is it below 17?', 'With `||` one true side is enough. Here both must be true.'],
+    expl: 'Every number is at least 9 or below 17, so the "or" was always true.'
+  },
+  {
+    id: 'bug-early', title: 'Spot the Bug: The Guard Who Looks Once', diff: 'medium', concepts: ['return in a loop', 'debugging'],
+    why: 'A check that stops too early looks fine in a quick test and lets bad data through.',
+    prompt: 'A code is fine if **all** its characters are digits. `allDigits("12a4")` must be `false`, but it gives `true`.\n\n**Find and fix the bug.**',
+    m: 'static boolean allDigits(String code)',
+    bug: 'for (int i = 0; i < code.length(); i++) {\n    if (Character.isDigit(code.charAt(i))) {\n        return true;\n    } else {\n        return false;\n    }\n}\nreturn true;',
+    body: 'for (int i = 0; i < code.length(); i++) {\n    if (!Character.isDigit(code.charAt(i))) {\n        return false;\n    }\n}\nreturn true;',
+    tests: [['allDigits("12a4")', 'a letter inside'], ['allDigits("1234")', 'only digits'], ['allDigits("x1")', 'a letter in front'], ['allDigits("123x")', 'a letter at the end'], ['allDigits("")', 'empty text']],
+    hints: ['How many laps does the loop make for "12a4"?', 'One bad character is enough for `false`. When can you be sure of `true`?'],
+    expl: '"No" can be said at the first bad character. "Yes" can be said only after the last one, so it belongs behind the loop.'
+  },
+  {
+    id: 'bug-fall', title: 'Spot the Bug: The Price That Falls Through', diff: 'medium', concepts: ['switch', 'break', 'debugging'],
+    why: 'Old Java code is full of this kind of switch, and you will have to read it.',
+    prompt: 'A small box costs 40, a medium one 60 and a large one 90. Anything else costs 0. `price("small")` must be `40`, but it gives `0`.\n\n**Find and fix the bug.**',
+    m: 'static int price(String size)',
+    bug: 'int cost = 0;\nswitch (size) {\n    case "small":\n        cost = 40;\n    case "medium":\n        cost = 60;\n    case "large":\n        cost = 90;\n    default:\n        cost = 0;\n}\nreturn cost;',
+    body: 'return switch (size) {\n    case "small" -> 40;\n    case "medium" -> 60;\n    case "large" -> 90;\n    default -> 0;\n};',
+    tests: [['price("small")', 'the example'], ['price("medium")', 'medium'], ['price("large")', 'large'], ['price("huge")', 'unknown size']],
+    hints: ['Step through it. Where does the program go after `cost = 40`?', 'Add `break;` after each case, or use the arrow form from Lab 2.5.'],
+    expl: 'Without break, the old switch runs on into all the cases below. The arrow form never does that.'
   }
 ];
