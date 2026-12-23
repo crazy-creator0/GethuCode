@@ -1,3 +1,4 @@
+import { setupFor, mountPythonSetup, suggestPythonSetup } from './pythonSetup.js';
 import { mountRecall } from './recall.js';
 import { assistEditor } from './editorAssist.js';
 import { esc, renderApp, updateSidebarChapters } from './layout.js';
@@ -2435,16 +2436,11 @@ window.updateTutorialPreview = function (id, lang, opts) {
       let m = p.textContent.match(/^input:\s*(.*)$/i);
       if (m) inputs.push(m[1]);
     });
-    // Earlier Python blocks in this lesson run first, so a block can use names defined above it.
-    // Java blocks are complete on their own.
-    let prelude = [];
-    let scope = codeEl.closest('.reader-content, .reader-body, article, main') || document;
-    let all = Array.prototype.slice.call(scope.querySelectorAll('code.lang-python'));
-    for (let k = 0; !isJava && k < all.length && all[k] !== codeEl; k++) prelude.push(all[k].innerText);
     let runIt = function () {
       previewEl.style.height = '76px';
       previewEl.srcdoc = pyVizLoadingDoc({ lang });
-      (isJava ? runJava(code, inputs.map(function (x) { return x + '\n'; }).join('')) : tracePython(code, inputs, 15000, prelude.slice(-40))).then(function (result) {
+      (isJava ? runJava(code, inputs.map(function (x) { return x + '\n'; }).join('')) : tracePython(code, inputs, 15000, setupFor(codeEl))).then(function (result) {
+        if (!isJava) suggestPythonSetup(codeEl, result.error);
         let nLines = code.replace(/\n$/, '').split('\n').length;
         previewEl.style.height = Math.min(720, 300 + Math.min(nLines, 16) * 20) + 'px';
         previewEl.srcdoc = pyVizDoc(code, result, { lang });
@@ -4038,6 +4034,7 @@ const CALLOUT_LABELS = {
 // Also binds input/click handlers programmatically (avoids CSP blocking inline handlers).
 // Called after chapter HTML is injected into the DOM.
 function initPreviewsIn(container) {
+  mountPythonSetup(container);
   // Lessons with Python start loading the engine in the background, so the first ▶ Run is quick.
   if (container.querySelector('code.lang-python')) {
     (window.requestIdleCallback || function (f) { return setTimeout(f, 1500); })(function () { warmPython(); }, { timeout: 4000 });

@@ -1880,3 +1880,9 @@
 }
 .recall-card small { display: block; color: var(--text-muted); }
 .recall-card button { margin: .6rem .5rem 0 0; white-space: normal; }
+
+.python-setup { padding: 8px 14px; background: var(--bg-raised); color: var(--text); font: 14px/1.5 system-ui,sans-serif; }
+.python-setup summary, .python-setup label { cursor: pointer; }
+.python-setup > div { max-height: 14rem; overflow: auto; }
+.python-setup label { display: flex; gap: 8px; align-items: baseline; padding: 6px 0; overflow-wrap: anywhere; }
+.python-setup input { flex: none; width: auto; }

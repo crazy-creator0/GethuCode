@@ -57,7 +57,7 @@ function renderPythonHome(){
           '<div class="gc-stage-desc">' + escHtml(PY_MAP_TEXT[id]) + '</div>' +
         '</div>' +
         '<div class="gc-stage-side">' +
-          (score ? `<span class="gc-count">${score.mastered ? '🏆 Mastered' : 'Mastery'} · ${score.overall}%</span>` : '') +
+          (score ? `<span class="gc-count">${score.mastered ? (id === 'python-extras' ? '🏆 Exercises mastered' : '🏆 Mastered') : 'Mastery'} · ${score.overall}%</span>` : '') +
           (labs ? '<span class="gc-count">' + labs.done + ' of ' + labs.total + ' labs</span>' : '') +
           (st.total ? '<span class="gc-count">' + st.passed + ' of ' + st.total + ' challenges</span>' : '') +
           ('<button class="gc-btn gc-btn-ghost" data-lesson="' + id + '">Read</button>' +
