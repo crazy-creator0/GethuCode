@@ -10645,3 +10645,425 @@ Draft a review for a teammate who has never run the service. Include the busines
 **Independent checkpoint.** In a clean copy, follow only your instructions. Record the revision, build command, test count, artifact name and known limitations. Add a change log entry and a decision record comparing two implementation options. Ask another learner to reproduce a failure from the incident note. After a day, change the maximum quantity and list the smallest set of tests and documentation that must change.
 
 **→ Challenge: Chapter 20B Knowledge Check — From Local Edit to Reviewed Release**
+
+---
+
+## Chapter 21 — From One Service to Reliable Messaging
+
+> [!story] A parcel booked, a notification lost
+> The booking service saved an order and stopped before sending its event. Decide what belongs in one transaction, where retries should occur and when a second service is worth operating.
+
+**What you will learn in this chapter:**
+
+| At the office | Java idea | Lab |
+|---|---|---|
+| Draw the smallest useful boundary | modular monolith and service ownership | 21.1 |
+| Close the commit-to-publish gap | outbox, retries and deduplication | 21.2 |
+| Choose the transport by replay needs | queues, logs and cache invalidation | 21.3 |
+| Recover across service boundaries | sagas, consistency and incident evidence | 21.4 |
+
+---
+
+### Lab 21.1 — Draw the smallest useful boundary
+
+Open the Chapter 12B workshop. Add a requirement to send a dispatch notice after a booking. Write a failure policy before selecting a framework. If the email provider is down, may stock still be reserved? Here the answer is yes, provided a durable notification obligation remains.
+
+```text
+HTTP adapter → Booking application → inventory + receipts
+                                  → notification outbox
+Relay → broker → notification worker → provider
+```
+
+**First design.** Keep modules in one deployable application. The booking module owns receipts. Inventory owns stock. A notification port accepts an immutable event. Give each module a public contract and keep repository details private. Test that notification code cannot silently rewrite a receipt. A local database transaction can still cover the reservation and the outbox.
+
+**Second design.** Suppose notifications must scale separately during campaigns. Move the worker across a process boundary and let it own its delivery records. Keep a stable event contract. Record added failure paths for network partitions, stale schemas and unavailable consumers. An API gateway can route requests and apply shared limits. Discovery resolves changing service locations. Neither transfers responsibility for checking ownership of a business record.
+
+**Decision task.** Write an architecture decision record with a measured bottleneck, two designs, ownership, on-call cost and a rollback plan. If there is no independent capacity, release or isolation requirement, keep the modules together. The next experiments can run on paper without installing a broker.
+
+---
+
+### Lab 21.2 — Close the commit-to-publish gap
+
+Run this crash simulation. The first relay attempt delivered a message and stopped before marking its row sent. The second publishes again. Predict the difference between message deliveries and business effects.
+
+```java
+import java.util.*;
+List<String> outbox = new ArrayList<>(List.of("E7"));
+List<String> broker = new ArrayList<>();
+broker.add(outbox.get(0));
+broker.add(outbox.remove(0));
+Set<String> processed = new HashSet<>();
+int notices = 0;
+for (String event : broker) {
+    if (processed.add(event)) notices++;
+}
+System.out.println(broker.size());
+System.out.println(notices);
+```
+
+Two deliveries produce one effect in this process. Clear the set between deliveries to model a restart. Revisit why keeping an in-memory set cannot provide durable deduplication.
+
+| Failure point | Durable state | Next safe action |
+|---|---|---|
+| Before booking commit | No receipt and no event | Retry the same request key |
+| After commit, before publish | Receipt and pending outbox row | Relay the stored event ID |
+| After publish, before sent marker | A duplicate may arrive | Consumer checks the original ID |
+| After consumer commit, before acknowledgement | Effect and processed ID both exist | Acknowledge replay without repeating the effect |
+
+**Implement the boundary.** Write the outbox row inside the reservation transaction. Store event ID, aggregate ID, sequence, type, schema version and payload. A relay claims a bounded batch, publishes, waits for the appropriate confirmation and records progress. Recover abandoned claims. In the consumer insert the ID into a uniquely constrained inbox and update local business state in one transaction. Acknowledge only after commit. An external email call is outside that transaction. Choose a provider idempotency key or a reconciliation procedure.
+
+**Change the order.** Deliver versions 4, 6, 5 for the same parcel. Applying a full snapshot differs from applying a delta. Explain when to buffer a gap, fetch a snapshot or reject a stale update.
+
+**→ Challenge: Replay the Outbox Once**
+
+---
+
+### Lab 21.3 — Choose the transport by replay needs
+
+A driver wants an immediate price. An analyst wants yesterday’s events again. A worker wants one available task. Choose a different contract for each.
+
+| Need | First experiment | Failure to demonstrate |
+|---|---|---|
+| Immediate quote | Synchronous HTTP with an explicit deadline | No response does not establish no work |
+| Replayable history | Kafka topic partitioned by parcel ID | Ordering is scoped to a partition. Rewind an offset and see duplicates |
+| Work distribution | RabbitMQ queue, manual acknowledgements and bounded prefetch | Stop a consumer before acknowledgement and observe redelivery |
+| Frequently read status | Redis cache with a TTL and a versioned value | An old fill can overwrite a fresh value after invalidation |
+
+**Reason about acknowledgement.** A RabbitMQ publisher confirm reports the broker side of publication. A consumer acknowledgement reports processing from the consumer’s perspective. For Kafka compare committing an offset before the effect with committing afterward. One order risks loss, the other repeat delivery. Neither alone includes an arbitrary external database update.
+
+**Repair a poison message.** Feed version 99 to a worker that understands version 1. Preserve the event ID and failure reason, isolate it after bounded attempts and alert on age and count. Test a corrected consumer on a copy before replay. Keep the original key on replay. Avoid a tight requeue loop.
+
+<details>
+<summary>Contract evolution experiment</summary>
+
+Add an optional hub field. Run the old consumer with the new payload, then the new consumer with yesterday’s payload. Supply a documented default only where the meaning remains correct. Changing weight units under the same field name can silently corrupt a valid number. Publish an explicit new unit and plan the migration.
+
+</details>
+
+---
+
+### Lab 21.4 — Recover across service boundaries
+
+A booking reserves stock, requests a courier and then confirms delivery. A courier timeout leaves the result unknown. Draw states RESERVED, COURIER_PENDING, CONFIRMED and RELEASED. Allow one transition per state and record the command ID before retrying.
+
+**Paper drill.** The courier accepted the request but its response disappeared. Query by the same key before compensating. If definitively rejected, release the reservation exactly once. If unknown, keep the operation pending and surface it for reconciliation. A saga coordinates local transactions and compensating actions. Compensation is a new business action and can fail too.
+
+**Partition drill.** When the stock owner is unavailable, do not promise the final item from a stale replica. For a read-only tracking page show the last known location with a timestamp. The two requests have different consistency and availability requirements.
+
+**Observe the system.** Propagate a trace context and a correlation ID through the request, outbox and worker. Track pending age, queue depth, deduplicated events, delivery attempts, p95 latency and reconciliation count. Keep customer IDs out of metric labels. Explain which signal would reveal a stopped relay before customers report missing messages.
+
+**Independent checkpoint.** Draw a trace of one duplicate after restart. Hand a teammate the inbox rows and two timestamps. They should be able to tell why an effect occurred once and whether notification delivery is still uncertain. Continue to Chapters 22–24 for three independent submissions.
+
+**→ Challenge: Chapter 21 Knowledge Check — From One Service to Reliable Messaging**
+
+---
+
+## Chapter 22 — Independent Core Java Application
+
+> [!story] The night shift has three files named final. Which one paid the drivers?
+> Build a deterministic manifest reconciler from a blank directory. Another shift must be able to reproduce your report from the same input.
+
+**What you will learn in this chapter:**
+
+| At the office | Java idea | Lab |
+|---|---|---|
+| Write the contract before the parser | input grammar and acceptance criteria | 22.1 |
+| Separate decisions from file handling | records, validation and aggregation | 22.2 |
+| Make the report reproducible | failure recovery and tests | 22.3 |
+| Submit the reconciliation evidence | independent project checkpoint | 22.4 |
+| Change the rule after a week | transfer and regression design | 22.5 |
+
+---
+
+### Lab 22.1 — Write the contract before the parser
+
+Use JDK 21 locally. Build a CLI named `Manifest` that takes an input path and an output path. Create a UTF-8 fixture called `shift.txt` with these exact lines. There is no header, escaping, trimming or quoting.
+
+```text
+007|N|120
+7|S|80
+007|N|120
+03|N|0
+03|N|40
+09|W|90
+10|S|
+bad
+```
+
+One physical line represents one attempt. Split on the literal pipe and keep trailing empty fields. Reject in this order, stopping at the first reason.
+
+1. `SHAPE` for anything other than three fields, including a blank line.
+2. `ID` unless the identifier is one to twelve ASCII digits. Keep the text.
+3. `ZONE` unless the destination is N or S.
+4. `GRAMS` unless the weight is one to five ASCII digits with value 1 through 50000.
+5. `DUP` if that ID has already been **accepted** anywhere in this run.
+
+A final newline terminates the last row. An empty file contains zero rows. Accept up to one million rows. Use long totals. Before coding, draw the set and north total after each of the first five rows. Why could a valid delivery vanish if the parser records a key too soon?
+
+---
+
+### Lab 22.2 — Separate decisions from file handling
+
+Start with a pure decision on a single row. A record such as `Parcel(String id, String zone, int grams)` can carry success. A reason enum carries failure. Give the caller the line number so the parser never has to print. Keep one set for the whole run and two counters per zone.
+
+Try this smaller experiment. Predict both lengths before running. A pipe is a regex operator, so use a character class to treat it literally.
+
+```java
+String row = "10|S|";
+System.out.println(row.split("[|]").length);
+System.out.println(row.split("[|]", -1).length);
+```
+
+The first result is 2. The second is 3. Discarding the last field turns a weight problem into a structural error. Now replace the row with `"||"`. Which reason wins?
+
+Implement validation first, then accumulation, then file access. A list of all input lines is unnecessary. If rejections dominate, stream them to a temporary file and copy them below the two totals when assembling the report. Explain why the set still grows with the number of unique parcels.
+
+**→ Challenge: Spot the Bug: Reconcile a Shift**
+
+---
+
+### Lab 22.3 — Make the report reproducible
+
+Compile with `javac --release 21 Manifest.java` and run `java Manifest shift.txt report.txt`. Produce UTF-8 with LF line endings, one final LF and no timestamp. Each summary is zone, accepted count and total grams. Rejections follow in source order.
+
+```text
+N|2|160
+S|1|80
+3|DUP
+4|GRAMS
+6|ZONE
+7|GRAMS
+8|SHAPE
+```
+
+Run twice and compare bytes. An empty file still produces both summaries with zeros. Test 50000, 50001, a blank row in the middle, a non-ASCII digit, and two valid rows with the same ID in different zones. Generate 50000 distinct northern IDs with 50000 grams each. The answer is 2500000000. Explain the failure if the accumulator is an int.
+
+Reject identical input and output paths, including aliases to an existing file. On unreadable input or publication failure, exit nonzero and leave the previous report intact. Use Chapter 9B's same-directory temporary file technique, close it before moving and fail clearly if atomic replacement is unavailable. Inject a failure before the move and check that a sentinel report survives. Clean up temporary files on failure.
+
+---
+
+### Lab 22.4 — Submit the reconciliation evidence
+
+Close the walkthrough. Rebuild and run from a fresh directory using only the commands in your README. Include your source, fixture generator, executable tests, sample report and an explanation of one rejected design. This is a local self-check. The website cannot inspect your files.
+
+Award five points for each demonstrated result.
+
+- Both exact reports and rejection precedence pass.
+- Leading zeros, duplicates across zones and the large total pass.
+- Repeated runs match and a forced write failure preserves the previous report.
+- A second person can rebuild, run the tests and explain the memory bound from your notes.
+
+Mark this lab complete after all four demonstrations. Record any missing evidence as a specific failing test. Passing the short exercise alone does not certify the application.
+
+---
+
+### Lab 22.5 — Change the rule after a week
+
+Without reopening the parser, write a test for a second depot where IDs are unique only within each zone. Use `01|N|4`, `01|S|6` and `01|N|7`. The new report accepts two and rejects line 3. The original policy accepts only one.
+
+Select the policy at the application boundary. A composite key record gives field-wise equality. Explain what would go wrong if you concatenated unrestricted text fields without a separator. Run both policies against the original suite and document exactly which assertions change.
+
+**→ Challenge: Chapter 22 Knowledge Check — Independent Core Java Application**
+
+---
+
+## Chapter 23 — Production-Oriented Backend Application
+
+> [!story] A confirmation disappears after the last box leaves the shelf. The client retries.
+> Build a local reservation API that survives overlapping buyers, lost replies and a process restart. Show exactly where its guarantees end.
+
+**What you will learn in this chapter:**
+
+| At the office | Java idea | Lab |
+|---|---|---|
+| Design from the client inward | HTTP contracts and test fixtures | 23.1 |
+| Make two buyers collide | transactions and concurrent integration tests | 23.2 |
+| Restart between commit and reply | persistence, migrations and operability | 23.3 |
+| Hand over a deployment rehearsal | independent service checkpoint | 23.4 |
+| Change the ownership model | tenant isolation and design review | 23.5 |
+
+---
+
+### Lab 23.1 — Design from the client inward
+
+Extract the [reference workshop](./java/reservation.zip) in a separate directory. Read `DeskClientLab.java` before looking at the server. Start your own JDK 21 project in a clean directory. Use Chapters 10B and 12B for the Spring Boot and JDBC setup. Keep the API on `127.0.0.1:8081`. GitHub Pages serves the lessons. You run the server locally.
+
+Begin with a single product BOX and one unit. Accept `POST /reservations` with an `Order-Key` header containing 1 to 64 ASCII letters, digits, underscores or hyphens and a JSON body such as `{"quantity":1}`. Require a positive integer. For validly shaped requests return JSON with fields `id` (the key) and `status`. Predict the five sequential responses before starting the client.
+
+| Key | Quantity | HTTP | Status | Remaining |
+|---|---|---|---|---|
+| A | 1 | 201 | reserved | 0 |
+| A | 1 | 200 | reserved | 0 |
+| A | 2 | 409 | key-reused | 0 |
+| B | 1 | 409 | sold-out | 0 |
+| B | 0 | 400 | invalid | 0 |
+
+Start your service on a fresh database. From the workshop folder run `java -ea DeskClientLab.java`. Its assertions check status codes. Write your own tests for response bodies, missing headers, malformed JSON and invalid quantities, including fractional input. Configure strict decoding so 1.5 cannot silently reserve one unit.
+
+**→ Challenge: The Lost Reservation Reply**
+
+---
+
+### Lab 23.2 — Make two buyers collide
+
+Write down the invariant before choosing an isolation level. With no replenishment, remaining stock plus the sum of committed quantities must equal opening stock, and remaining stock must never be negative.
+
+Try a broken version in a disposable test first. Two connections each read stock 1. Each writes 0 and inserts a different receipt. The stock column looks plausible. **Count the receipts.** The invariant now reads 0 + 2 = 1, which is false.
+
+Protect the order key with a database uniqueness constraint. Claim the key and conditionally decrement stock in the same transaction. Use an update predicate like `WHERE sku = ? AND remaining >= ?`. A zero update count must roll back the key claim. Handle the specific key conflict outside the failed transaction and read the winning record in a fresh one. Do not classify an unrelated constraint error as a replay.
+
+Use a start gate with two worker threads and independent connections. Release both before either request is awaited. Bound the waits and shut down the workers. Repeat with a fresh database per test.
+
+- Different keys for the last unit must yield one 201 and one sold-out 409.
+- Equal keys and quantities must yield one 201 and one replay 200.
+- Throw after decrement and before commit. Assert stock 1 and zero receipts, then retry successfully.
+
+Read the rows from a separate transaction after both workers finish. Explain why a unit test with a mocked repository cannot prove these properties.
+
+---
+
+### Lab 23.3 — Restart between commit and reply
+
+The workshop uses in-memory H2. Prove the limitation by restarting it after a sale. For your project choose a persistent local database, for example file-backed H2. Keep the data file outside build output. Apply a versioned migration once to create tables and seed BOX. Disable startup scripts that reset stock. Record the database engine and version beside your test results.
+
+On a fresh store send A, discard the successful response, stop the service and restart using the same database path. Send A again. Expect 200, one receipt and stock 0. Run the workshop client only against a **fresh** store when testing the full sequence.
+
+Now add a nullable request reference with a second migration. Back up a stopped local database. Start the old binary against a copy of the upgraded schema and retest the replay. If it cannot read the schema, block rollback until you have a compatible build. Restoring an earlier backup would discard later reservations.
+
+Log a generated request ID, outcome and elapsed time. Count new bookings separately from replays. Force a connection failure in a disposable test and verify a temporary error response without stack traces or secrets. Document why this single-user exercise still needs identity, access checks, capacity testing and operational review before public use.
+
+---
+
+### Lab 23.4 — Hand over a deployment rehearsal
+
+Package the service and reconstruct it on loopback from the README with no IDE. Provide source, migrations, test commands, a diagram of transaction boundaries and a short incident procedure for a client reporting a lost reply. Keep private data and credentials out of the bundle.
+
+Score each demonstration out of five, giving full credit only with reproducible evidence.
+
+- HTTP contract including body checks and rejection cases.
+- Both concurrent histories and a forced rollback with exact database counts.
+- Restart replay, compatible migration and a rehearsed rollback decision.
+- A fresh build and a trace that distinguishes an internal failure from sold-out stock.
+
+Mark complete at 20/20. Use the local logs and assertions for this self-check. The browser exercise checks one decision in isolation.
+
+---
+
+### Lab 23.5 — Change the ownership model
+
+One week later the same key can arrive from two authenticated shops. Write the failing integration test first. With two units available, both shops may reserve using A. Each shop's replay must read only its own receipt. A request claiming another shop in its JSON must never select the tenant.
+
+Derive the scope from verified identity. Change the constraint and every lookup together to use `(shop_id, order_key)`. Decide how to assign older rows before making the new column mandatory. Explain why retaining a global unique key would still block the second shop, even with a correctly scoped read.
+
+**→ Challenge: Chapter 23 Knowledge Check — Production-Oriented Backend Application**
+
+---
+
+## Chapter 24 — Performance Investigation and Incident Response
+
+> [!story] The depot processes the same volume every minute. By lunch each minute takes longer.
+> Reproduce a slowdown on a local JVM, test competing explanations, repair the cause and write a report another engineer can verify.
+
+**What you will learn in this chapter:**
+
+| At the office | Java idea | Lab |
+|---|---|---|
+| Take the first incident call | impact, hypotheses and containment | 24.1 |
+| Reproduce on a fixed workload | operation counts and profiling | 24.2 |
+| Prove the smallest safe repair | complexity and regression tests | 24.3 |
+| Deliver a blameless incident report | independent incident checkpoint | 24.4 |
+| Reopen the case a week later | out-of-order events and retention | 24.5 |
+
+---
+
+### Lab 24.1 — Take the first incident call
+
+A shift supervisor reports that label reconciliation is falling behind. A batch contains 2000 scans of 1000 labels. Each label counts once per batch. Tomorrow the same labels may return. The service has no requirement to keep individual scans after a batch closes.
+
+Before running the reproduction, make an incident log with four columns for time, observation, hypothesis and next test. Rank three explanations. A slow remote call suggests blocked threads. Growing retained state suggests an increasing live set after collection. Repeated searches suggest increasing CPU work per equally sized batch. What evidence would make you abandon each theory?
+
+For a live queue you would first protect incoming work. Pause new dispatch if the input remains durable, record the last committed batch and assess the backlog. Do not acknowledge unfinished work. This lab uses generated data on your own machine. There is no live queue.
+
+---
+
+### Lab 24.2 — Reproduce on a fixed workload
+
+Save this as `IncidentLab.java`. Compile with `javac --release 21 IncidentLab.java` and run `java -ea IncidentLab 8`. The program deliberately retains history. Read the counters before profiling.
+
+```java local
+// IncidentLab.java
+import java.util.*;
+
+class IncidentLab {
+    record Scan(int batch, int id) {}
+    static final List<Scan> history = new ArrayList<>();
+    static long probes;
+
+    static boolean first(Scan scan) {
+        for (Scan old : history) {
+            probes++;
+            if (old.equals(scan)) return false;
+        }
+        history.add(scan);
+        return true;
+    }
+
+    public static void main(String[] args) {
+        int batches = args.length == 0 ? 8 : Integer.parseInt(args[0]);
+        if (batches < 1 || batches > 64) throw new IllegalArgumentException();
+        int accepted = 0;
+        for (int b = 0; b < batches; b++) {
+            long start = probes;
+            for (int i = 0; i < 2000; i++)
+                if (first(new Scan(b, i % 1000))) accepted++;
+            System.out.println(b + " " + history.size() + " " + (probes - start));
+        }
+        System.out.println("accepted=" + accepted);
+        assert accepted == batches * 1000;
+    }
+}
+```
+
+Columns are zero-based batch, retained entries and comparisons for that batch. Batch 0 prints `0 1000 1000000`. Unique arrivals do 0 through 999 comparisons. Repeats do 1 through 1000. Every later batch adds 2000 searches past each previous block of 1000. Predict batch 7 before scrolling.
+
+For a longer sample use `java -ea -XX:StartFlightRecording=filename=before.jfr,settings=profile IncidentLab 32` on JDK 21. Run `jfr summary before.jfr` and `jfr print --events jdk.ExecutionSample before.jfr`. Look for application frames in sampled stacks. Short runs can have few samples. Report that uncertainty. A retained-entry counter measures references in this list, not total heap bytes.
+
+---
+
+### Lab 24.3 — Prove the smallest safe repair
+
+Batch 7 prints `7 8000 15000000`. The run accepts 8000. Doubling batches from 8 to 16 doubles useful work but increases total comparisons from 64 million to 256 million. The static list keeps every old scan reachable, and each new search traverses those older batches. More heap leaves the comparisons unchanged.
+
+Start with a characterization test using two batches of `[7, 8, 7]`. Expect four total. Also test zero scans, one label repeated and disjoint batches. Make two separate changes so you can attribute the effects.
+
+1. Scope the list to one batch. Pass it into the method. Peak entries stay at 1000 and comparisons stay at one million per full batch. Check the accepted count again.
+2. Use a fresh `HashSet<Integer>` per batch. Let the result of `add` decide whether to count the scan. Count set insertion **attempts**, including repeats. There are 2000 per full batch. One call can perform several comparisons. Do not report a set call as one equality comparison.
+
+Replay the same sizes on the same JDK, machine and JVM settings. Check the totals before collecting timings. Record warm-up policy, five independent runs, median and range. Capture a second recording with the same settings and a new filename. If a fast run yields no samples, state the limitation and rely on the deterministic counts for work growth. See Chapter 11B for profiling techniques.
+
+**→ Challenge: Bound the Scanner History**
+
+---
+
+### Lab 24.4 — Deliver a blameless incident report
+
+Write a one-page report. Include the user-visible symptom, a timeline separating observations from hypotheses, the retaining path, the cost of each search and why the fixture rules out network delay. Mark any simulated times as such. Attach commands and before/after tables.
+
+Give five points for each item you can reproduce locally.
+
+- Exact baseline counters and accepted totals at two workload sizes.
+- A stack sample or a documented sampling limitation plus deterministic growth evidence.
+- Tests for within-batch duplicates and cross-batch reuse, with bounded state after the fix.
+- A recovery plan covering backlog drain, alert thresholds, ownership and rollback.
+
+Mark complete at 20/20. Describe a staged rollout that compares counts side by side before switching readers. Stop on any mismatch. Keep one writer responsible for acknowledgements so the comparison cannot double-apply side effects. Name the alert that would reveal recurrence.
+
+---
+
+### Lab 24.5 — Reopen the case a week later
+
+A scanner now sends late duplicates for either of the last two completed batches. Construct a failing sequence with batches 5, 6 and a repeat of 5. A fresh set per request would count the late duplicate again.
+
+Design a bounded window keyed by explicit batch identity. Specify who closes a batch, which IDs remain available, when to evict them and how to route anything older for reconciliation. Explain why two retained batches alone do not bound memory unless batch size is also bounded. Write tests at the eviction boundary. If a restart can occur within the window, decide which state must survive it.
+
+**→ Challenge: Chapter 24 Knowledge Check — Performance Investigation and Incident Response**

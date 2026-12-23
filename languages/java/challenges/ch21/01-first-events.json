@@ -1,0 +1,52 @@
+{
+  "id": "java-c21-first-events",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "event deduplication"
+  ],
+  "title": "Replay the Outbox Once",
+  "whyMatters": "A relay can publish a committed event twice after a crash.",
+  "prompt": "For equal-length non-null arrays, return the sum of the first change per distinct event ID. IDs are non-null case-sensitive strings. Ignore later occurrences even if their value differs. Changes may be negative. Empty input gives zero.\n\nExample: `delivered(new String[]{\"A\",\"B\",\"A\"}, new int[]{4,-2,4})` returns `2`.",
+  "functionSignature": "static long delivered(String[] ids, int[] changes)",
+  "starterCode": "import java.util.*;\n\npublic class Main {\n    static long delivered(String[] ids, int[] changes) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "delivered(new String[]{\"A\",\"B\",\"A\"}, new int[]{4,-2,4})",
+      "description": "nonadjacent redelivery",
+      "expected": "2"
+    },
+    {
+      "call": "delivered(new String[]{}, new int[]{})",
+      "description": "no events",
+      "expected": "0"
+    },
+    {
+      "call": "delivered(new String[]{\"X\"}, new int[]{-1})",
+      "description": "one reversal",
+      "expected": "-1"
+    },
+    {
+      "call": "delivered(new String[]{\"A\",\"A\"}, new int[]{0,8})",
+      "description": "zero is still an event",
+      "expected": "0"
+    },
+    {
+      "call": "delivered(new String[]{\"A\",\"a\"}, new int[]{3,7})",
+      "description": "case matters",
+      "expected": "10"
+    },
+    {
+      "call": "delivered(new String[]{\"1\",\"2\"}, new int[]{2147483647,2})",
+      "description": "large total",
+      "expected": "2147483649"
+    }
+  ],
+  "solutionCode": "import java.util.*;\n\npublic class Main {\n    static long delivered(String[] ids, int[] changes) {\n        Set<String> seen = new HashSet<>();\n        long total = 0;\n        for (int i = 0; i < ids.length; i++) {\n            if (seen.add(ids[i])) total += changes[i];\n        }\n        return total;\n    }\n}",
+  "hints": [
+    "Use identity rather than the size or sign of the change.",
+    "Set.add reports whether this is the first occurrence."
+  ],
+  "explanation": "Keep one set across the entire delivery sequence. Comparing adjacent IDs misses separated repeats. Expected O(n) time for bounded-length IDs and O(n) space. A real consumer also needs durable transactional state."
+}

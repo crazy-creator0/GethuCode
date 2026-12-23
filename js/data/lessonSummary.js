@@ -750,6 +750,61 @@ export const SUMMARY_PARTS = [
             "note": "A teammate cannot reproduce yesterday’s release. Recreate the build from a clean folder, isolate a regression and hand over a change that somebody else can verify.",
             "watch": "Keep machine-specific settings out of the repository and test the packaged artifact from a clean directory."
           },
+          {
+            "key": "21",
+            "idx": 30,
+            "title": "From One Service to Reliable Messaging",
+            "covers": [
+              "modular monolith and service ownership",
+              "outbox, retries and deduplication",
+              "queues, logs and cache invalidation",
+              "sagas, consistency and incident evidence"
+            ],
+            "note": "The booking service saved an order and stopped before sending its event. Decide what belongs in one transaction, where retries should occur and when a second service is worth operating.",
+            "watch": "A broker acknowledgement alone cannot prove that a consumer committed its business effect."
+          },
+          {
+            "key": "22",
+            "idx": 31,
+            "title": "Independent Core Java Application",
+            "covers": [
+              "input grammar and acceptance criteria",
+              "records, validation and aggregation",
+              "failure recovery and tests",
+              "independent project checkpoint",
+              "transfer and regression design"
+            ],
+            "note": "Build a deterministic manifest reconciler from a blank directory. Another shift must be able to reproduce your report from the same input.",
+            "watch": "An invalid first row must never claim an identifier. Keep leading zeros and report original line numbers."
+          },
+          {
+            "key": "23",
+            "idx": 32,
+            "title": "Production-Oriented Backend Application",
+            "covers": [
+              "HTTP contracts and test fixtures",
+              "transactions and concurrent integration tests",
+              "persistence, migrations and operability",
+              "independent service checkpoint",
+              "tenant isolation and design review"
+            ],
+            "note": "Build a local reservation API that survives overlapping buyers, lost replies and a process restart. Show exactly where its guarantees end.",
+            "watch": "A successful retry must find the original result even when no stock remains. A rolled-back attempt must leave its key free."
+          },
+          {
+            "key": "24",
+            "idx": 33,
+            "title": "Performance Investigation and Incident Response",
+            "covers": [
+              "impact, hypotheses and containment",
+              "operation counts and profiling",
+              "complexity and regression tests",
+              "independent incident checkpoint",
+              "out-of-order events and retention"
+            ],
+            "note": "Reproduce a slowdown on a local JVM, test competing explanations, repair the cause and write a report another engineer can verify.",
+            "watch": "A shorter time is weak evidence if the repair silently skipped work. Compare input, checksum, retained state and repeatable operation counts."
+          },
         ]
       },
       {

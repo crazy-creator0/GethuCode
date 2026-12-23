@@ -29,5 +29,9 @@ export const javaRecall = {
   "18.4": ["The first order timed out. What must a retry reuse?","Reuse the operation key and the same payload so a committed outcome can be replayed safely."],
   "19.3": ["Can a good median hide a serious delay?","Yes. A small fraction of requests can be very slow. Inspect tail percentiles and sample size."],
   "20.11": ["Which test separates rejection from a partial reservation?","Reject an oversized order and check the next valid order can still consume the entire original stock."],
-  "20B.2": ["Why can bisect mislead you when a test depends on timing?","A good commit may appear bad. Fix the schedule, clock or fixture before using results to discard half the history."]
+  "20B.2": ["Why can bisect mislead you when a test depends on timing?","A good commit may appear bad. Fix the schedule, clock or fixture before using results to discard half the history."],
+  "21.2": ["A worker crashes after publishing but before marking its outbox row. What happens on restart?","A retry may deliver the same event again. Commit its stable ID and the consumer effect together."],
+  "22.2": ["A rejected row and a valid row share an ID. At what point should the ID enter the seen set?","Only valid rows can claim the ID. Validate the fields first and add the ID when deciding acceptance."],
+  "23.2": ["How could two buyers get the last box even when the remaining count never goes negative?","Both might read one and write zero. Check the receipt count too, and make the stock update conditional in the transaction."],
+  "24.2": ["The heap grows after each shift. How do you distinguish a retained collection from temporary allocations?","Compare the live set after collection across equal loads and inspect the path from a root to surviving entries."]
 };

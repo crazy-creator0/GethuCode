@@ -39,6 +39,10 @@ export const REACT_CHAPTERS = {
 };
 
 export const JAVA_CHAPTERS = {
+  "24": "Performance Investigation and Incident Response",
+  "23": "Production-Oriented Backend Application",
+  "22": "Independent Core Java Application",
+  "21": "From One Service to Reliable Messaging",
   "12B": "From HTTP to a Committed Order",
   "10B": "One Box, Two Buyers",
   "20B": "From Local Edit to Reviewed Release",

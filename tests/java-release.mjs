@@ -36,6 +36,19 @@ export async function verifyJavaRelease(browser) {
         await toc.nth(i).evaluate(el => el.click());
         const chapter = page.locator('.chapter-page');
         await chapter.waitFor();
+        const recall = chapter.locator('.lab-panel .recall-card');
+        assert.equal(await recall.count(), 1, 'Recall in reader entry ' + i);
+        if (i === 11) {
+          await page.locator('.lab-pill').filter({ hasText: /^9B\.1$/ }).first().click();
+          const download = page.waitForEvent('download');
+          await chapter.locator('a[download="ClockLab.java"]').click();
+          const file = await download;
+          assert.equal(file.suggestedFilename(), 'ClockLab.java');
+          assert.match(readFileSync(await file.path(), 'utf8'), /class ClockLab/);
+          await recall.getByRole('button', { name: 'Compare reasoning' }).click();
+          await recall.getByRole('button', { name: 'Review tomorrow' }).click();
+          assert.match(await recall.innerText(), /Next review on this device/);
+        }
         links += await chapter.locator('.challenge-link.ex-card').count();
         assert.equal(await chapter.locator('.challenge-link:not(.ex-card):not(.animlab-link)').count(), 0);
         for (const host of await chapter.locator('.java-model').all()) {
@@ -81,6 +94,9 @@ export async function verifyJavaRelease(browser) {
       await page.locator('.challenge-meta').first().waitFor();
       assert.match(await page.locator('.challenge-meta').first().innerText(), /knowledge check/i);
       assert.doesNotMatch(await page.locator('.challenge-card').first().innerText(), /undefined/);
+      await page.reload();
+      await page.locator('.rm-item-btns [data-open="5:1"]').click();
+      await page.locator('.lab-panel:visible h3').filter({ hasText: 'Lab 22.4 ' }).first().waitFor();
       assert.deepEqual(errors, []);
       console.log('PASS Java reader, simulations and compiler retry', width);
       await page.close();

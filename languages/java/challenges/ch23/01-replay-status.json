@@ -1,0 +1,57 @@
+{
+  "id": "java-c23-replay-status",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "idempotency"
+  ],
+  "title": "The Lost Reservation Reply",
+  "whyMatters": "The client needs to know whether retrying a booking changed its meaning.",
+  "prompt": "Return \"invalid\" for requested quantity below 1. Otherwise original is either 0 for a new key or a positive saved quantity. An existing key returns \"replay\" for the same quantity and \"key-reused\" for any other. Only new keys check nonnegative stock, returning \"reserved\" if enough remains and \"sold-out\" otherwise. Inputs are ints.\n\nExample: `outcome(0, 2, 4)` returns `\"reserved\"`.",
+  "functionSignature": "static String outcome(int original, int requested, int stock)",
+  "starterCode": "import java.util.*;\n\npublic class Main {\n    static String outcome(int original, int requested, int stock) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "outcome(0, 2, 4)",
+      "description": "new reservation",
+      "expected": "\"reserved\""
+    },
+    {
+      "call": "outcome(0, 1, 0)",
+      "description": "empty shelf",
+      "expected": "\"sold-out\""
+    },
+    {
+      "call": "outcome(0, 1, 1)",
+      "description": "last unit",
+      "expected": "\"reserved\""
+    },
+    {
+      "call": "outcome(1, 1, 0)",
+      "description": "successful retry at zero",
+      "expected": "\"replay\""
+    },
+    {
+      "call": "outcome(1, 2, 0)",
+      "description": "changed payload",
+      "expected": "\"key-reused\""
+    },
+    {
+      "call": "outcome(2, 0, 2)",
+      "description": "invalid comes first",
+      "expected": "\"invalid\""
+    },
+    {
+      "call": "outcome(0, 2147483647, 2147483647)",
+      "description": "largest order",
+      "expected": "\"reserved\""
+    }
+  ],
+  "solutionCode": "import java.util.*;\n\npublic class Main {\n    static String outcome(int original, int requested, int stock) {\n        if (requested <= 0) return \"invalid\";\n        if (original != 0) return original == requested ? \"replay\" : \"key-reused\";\n        return stock >= requested ? \"reserved\" : \"sold-out\";\n    }\n}",
+  "hints": [
+    "Separate validation from the question of whether a sale is new.",
+    "Resolve saved quantities before comparing stock."
+  ],
+  "explanation": "A replay does not need a second supply of stock. This pure decision uses O(1) time and space. Persisting the decision safely requires a transaction."
+}

@@ -1,0 +1,26 @@
+{
+  "id": "java-kc-c24",
+  "track": "java",
+  "type": "mcq",
+  "difficulty": "review",
+  "title": "Chapter 24 Knowledge Check — Performance Investigation and Incident Response",
+  "concepts": [
+    "knowledge-check"
+  ],
+  "prompt": "A patch halves elapsed time but returns 8000 instead of 16000 for the same 16 batches. Can it ship?",
+  "options": [
+    {
+      "text": "Yes, if peak memory fell",
+      "correct": false
+    },
+    {
+      "text": "Yes, because throughput doubled",
+      "correct": false
+    },
+    {
+      "text": "No, restore the counting contract before comparing performance",
+      "correct": true
+    }
+  ],
+  "explanation": "The workload requires 1000 distinct labels per batch. A lower count suggests lost work. Time measurements cannot compensate for a failed correctness check."
+}

@@ -23,7 +23,7 @@ try {
   assert.deepEqual(files.slice().sort(), [
     'Main', 'MinuteQuota', 'DecimalLab', 'ColdLab', 'DispatchLab', 'RecoveryLab', 'TestBenchLab',
     'RetentionLab', 'ProfileLab', 'WorkerLab', 'PublishLab', 'RaceLab', 'PoolLab', 'QuoteLab',
-    'ClockLab', 'ReceiptLab', 'FileLab', 'RulesLab', 'PartnerLab'
+    'ClockLab', 'ReceiptLab', 'FileLab', 'RulesLab', 'PartnerLab', 'IncidentLab'
   ].map(name => name + '.java').sort());
   fs.writeFileSync(path.join(folder, 'QuotaCheck.java'), `package office;
 import java.time.*;
@@ -76,6 +76,7 @@ public class QuotaCheck {
     if (name === 'Main') assert.match(run('javap', '-c', name), /iadd/);
     if (name === 'ColdLab') assert.match(output.replace(/\r/g, ''), /base instance\n0\ncold instance\nTN\n4/);
     if (name === 'DispatchLab') assert.equal(output.trim(), 'ticket 2 base 9');
+    if (name === 'IncidentLab') assert.match(output.replace(/\r/g, ''), /0 1000 1000000\n[\s\S]*7 8000 15000000\naccepted=8000/);
     if (name === 'RaceLab') assert.equal(output.trim(), '1 vs 2');
     console.log('PASS', name);
   }

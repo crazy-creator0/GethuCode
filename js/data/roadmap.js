@@ -87,8 +87,13 @@ export const GOALS = [
         items: [{ name: 'Java, Chapters 12–20B', lesson: 'java', assessments: false, chapterIdx: 17, chapterMatch: '12', track: 'java', chapters: ['12', '12B', '13', '13B', '13C', '14', '15', '16', '17', '18', '19', '20', '20B'] }] },
       { title: 'Projects and capstone', hours: 40, why: 'Pass three independent projects and try the local shop in Chapter 20.',
         skills: ['planning', 'debugging', 'shipping'], items: ['11', '18', '20'].map((chapter, i) => ({ name: 'Java project, Chapter ' + chapter, lesson: 'java', track: 'java', chapterIdx: [15, 26, 28][i], chapterMatch: chapter, chapters: [chapter], assessments: true })) },
-      { title: 'Work 2x with AI', hours: 15, soon: 'Judge, fix and improve AI-written code',
-        why: 'Use AI as a fast helper while you stay the one who understands and decides.', skills: ['reviewing AI code', 'finding its bugs', 'good prompts'], items: [] }
+      { title: 'Architecture and professional capstones', hours: 45, why: 'Design reliable handoffs, then prove your work with local tests and an incident report.',
+        skills: ['messaging', 'file processing', 'service reliability', 'profiling'], items: [
+          { name: 'Java, Chapters 21–24', lesson: 'java', track: 'java', chapters: ['21', '22', '23', '24'], chapterIdx: 30, chapterMatch: '21' },
+          { name: 'Manifest reconciler evidence', lesson: 'java', lab: '22/22.4' },
+          { name: 'Reservation API evidence', lesson: 'java', lab: '23/23.4' },
+          { name: 'Incident report evidence', lesson: 'java', lab: '24/24.4' }
+        ] }
     ]
   },
   {

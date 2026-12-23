@@ -1,5 +1,75 @@
 /** Chapter demos for the Java track: one small real program per chapter, played line by line. */
 export const JAVA_DEMOS = {
+  "24": {
+    "lang": "java",
+    "title": "Which count is the contract?",
+    "watch": [
+      "IDs repeat within each batch.",
+      "IDs may recur in later batches.",
+      "Move the set outside the loop and predict the difference."
+    ],
+    "code": [
+      "int total = 0;",
+      "for (int batch = 0; batch < 2; batch++) {",
+      "    Set<Integer> ids = new HashSet<>();",
+      "    for (int id : new int[]{7, 8, 7}) ids.add(id);",
+      "    total += ids.size();",
+      "}",
+      "System.out.println(total);"
+    ]
+  },
+  "23": {
+    "lang": "java",
+    "title": "A replay at zero stock",
+    "watch": [
+      "The key already exists.",
+      "Stock is zero.",
+      "Try a different key and then a different quantity."
+    ],
+    "code": [
+      "Map<String, Integer> booked = new HashMap<>();",
+      "booked.put(\"A\", 1);",
+      "int stock = 0;",
+      "String key = \"A\";",
+      "int qty = 1;",
+      "Integer saved = booked.get(key);",
+      "if (saved != null) System.out.println(saved == qty ? 200 : 409);",
+      "else System.out.println(stock >= qty ? 201 : 409);"
+    ]
+  },
+  "22": {
+    "lang": "java",
+    "title": "When does an ID become taken?",
+    "watch": [
+      "The first weight is zero.",
+      "Short circuiting protects the set.",
+      "Reverse the two conditions and predict the lost row."
+    ],
+    "code": [
+      "Set<String> seen = new HashSet<>();",
+      "int[] grams = {0, 40, 50};",
+      "for (int g : grams) {",
+      "    if (g > 0 && seen.add(\"01\")) System.out.println(g);",
+      "}"
+    ]
+  },
+  "21": {
+    "lang": "java",
+    "title": "Follow an event replay",
+    "watch": [
+      "Two copies arrive for one event.",
+      "Which operation identifies the first copy?",
+      "What is lost when this process restarts?"
+    ],
+    "code": [
+      "Set<String> seen = new HashSet<>();",
+      "int notices = 0;",
+      "for (String event : List.of(\"17\", \"17\", \"19\")) {",
+      "    if (seen.add(event)) notices++;",
+      "}",
+      "System.out.println(notices);"
+    ]
+  },
   "12b": {
     "lang": "java",
     "title": "One retry, one result",

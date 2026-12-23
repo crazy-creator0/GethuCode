@@ -1,0 +1,53 @@
+{
+  "id": "java-c22-valid-load",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "manifest validation",
+    "debugging"
+  ],
+  "title": "Spot the Bug: Reconcile a Shift",
+  "whyMatters": "A broken first scan must leave the ID available for correction.",
+  "prompt": "Repair the supplied method. The equal-length non-null arrays contain already validated text IDs of 1 to 12 ASCII digits and raw weights. Accept the first weight from 1 through 50000 inclusive per exact ID. Return total accepted grams as long. Empty input gives zero.\n\nExample: `acceptedGrams(new String[]{\"007\",\"7\",\"007\"}, new int[]{120,80,30})` returns `200`.",
+  "functionSignature": "static long acceptedGrams(String[] ids, int[] grams)",
+  "starterCode": "import java.util.*;\n\npublic class Main {\n    static long acceptedGrams(String[] ids, int[] grams) {\n        Set<String> seen = new HashSet<>();\n        long total = 0;\n        for (int i = 0; i < grams.length; i++) {\n            if (seen.add(ids[i]) && grams[i] > 0 && grams[i] <= 50000) total += grams[i];\n        }\n        return total;\n    }\n}",
+  "testCases": [
+    {
+      "call": "acceptedGrams(new String[]{\"007\",\"7\",\"007\"}, new int[]{120,80,30})",
+      "description": "leading zeros",
+      "expected": "200"
+    },
+    {
+      "call": "acceptedGrams(new String[]{}, new int[]{})",
+      "description": "empty shift",
+      "expected": "0"
+    },
+    {
+      "call": "acceptedGrams(new String[]{\"0\"}, new int[]{1})",
+      "description": "minimum accepted",
+      "expected": "1"
+    },
+    {
+      "call": "acceptedGrams(new String[]{\"5\",\"5\"}, new int[]{0,40})",
+      "description": "corrected scan",
+      "expected": "40"
+    },
+    {
+      "call": "acceptedGrams(new String[]{\"1\",\"2\"}, new int[]{50000,50001})",
+      "description": "upper edge",
+      "expected": "50000"
+    },
+    {
+      "call": "acceptedGrams(new String[]{\"6\",\"6\",\"6\"}, new int[]{-1,70,80})",
+      "description": "only first valid",
+      "expected": "70"
+    }
+  ],
+  "solutionCode": "import java.util.*;\n\npublic class Main {\n    static long acceptedGrams(String[] ids, int[] grams) {\n        Set<String> seen = new HashSet<>();\n        long total = 0;\n        for (int i = 0; i < grams.length; i++) {\n            int g = grams[i];\n            if (g > 0 && g <= 50000 && seen.add(ids[i])) total += g;\n        }\n        return total;\n    }\n}",
+  "hints": [
+    "Trace a rejected scan followed by a good one.",
+    "Place the range checks to the left of the set insertion."
+  ],
+  "explanation": "Short-circuiting stops rejected rows changing the set. A numeric ID would lose leading zeros. Expected O(n) time and O(n) space."
+}
