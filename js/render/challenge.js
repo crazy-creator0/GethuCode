@@ -11,6 +11,7 @@ import { CHALLENGES } from '../data/challenges.js';
 import { getAllChallenges } from '../data/challengeLoader.js';
 import { executeChallenge, isPythonChallenge, isJavaChallenge, extractPythonFuncName, tracePython, warmPython, runSqlPreview } from '../engine/executor.js';
 import { sqlResultDoc, shopTablesHtml } from '../engine/sqlrun.js';
+import { nodePreviewDoc } from '../engine/nodekit.js';
 import { LESSONS } from '../data/lessons.js';
 import { runJava, warmJava } from '../engine/java/client.js';
 import { pyVizDoc, pyVizLoadingDoc, pyVizPlaceholderDoc } from './pyviz.js';
@@ -219,7 +220,7 @@ export function renderChallenge(track, chs, challenge) {
   }
   wrap.appendChild(crumb);
 
-  if (challenge.type === 'code' || challenge.type === 'ts-code' || challenge.type === 'react-code' || challenge.type === 'css-code' || challenge.type === 'html-code' || challenge.type === 'dom-code' || challenge.type === 'sql-code') {
+  if (challenge.type === 'code' || challenge.type === 'ts-code' || challenge.type === 'react-code' || challenge.type === 'css-code' || challenge.type === 'html-code' || challenge.type === 'dom-code' || challenge.type === 'sql-code' || challenge.type === 'node-code') {
     wrap.style.display = 'flex';
     wrap.style.flexDirection = 'column';
     wrap.style.height = '100%';
@@ -299,13 +300,31 @@ function formatInline(text) {
   return esc(String(text || '')).replace(/`([^`]+)`/g, '<code>$1</code>');
 }
 
-function formatPrompt(text) {
+export function formatPrompt(text) {
   var parts = String(text || '').split('```');
   return parts.map(function (part, i) {
     if (i % 2 === 1) return '<pre class="prompt-pre">' + esc(part.replace(/^[a-z]*\n/, '').replace(/\n$/, '')) + '</pre>';
     if (parts.length > 1) part = part.replace(i > 0 ? /^\n+/ : /$^/, '').replace(i < parts.length - 1 ? /\n+$/ : /$^/, '');
-    return esc(part).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>');
+    var html = esc(part).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+    // Lists and tables become real ones; a run of lines is taken together with the line breaks around it.
+    html = html.replace(/\n*((?:^|\n)- .+(?:\n- .+)*)\n*/g, function (all, list) { return promptList('ul', list, /^- /); })
+      .replace(/\n*((?:^|\n)1\. .+(?:\n\d+\. .+)*)\n*/g, function (all, list) { return promptList('ol', list, /^\d+\. /); })
+      .replace(/\n*((?:^|\n)\|.+(?:\n\|.+)+)\n*/g, function (all, rows) {
+        var cells = rows.trim().split('\n').filter(function (r) { return !/^\|[-| ]+\|$/.test(r); }).map(function (r) { return r.replace(/^\||\|$/g, '').split('|'); });
+        return '<table class="prompt-table">' + cells.map(function (row, k) { return '<tr>' + row.map(function (c) { return (k ? '<td>' : '<th>') + c.trim() + (k ? '</td>' : '</th>'); }).join('') + '</tr>'; }).join('') + '</table>';
+      });
+    return html.replace(/\n/g, '<br>');
   }).join('');
+}
+
+function promptList(tag, list, mark) {
+  return '<' + tag + ' class="prompt-list">' + list.trim().split('\n').map(function (l) { return '<li>' + l.replace(mark, '') + '</li>'; }).join('') + '</' + tag + '>';
+}
+
+/** A result value for the learner: short enough to read. */
+function shortValue(v) {
+  var text = JSON.stringify(v);
+  return text && text.length > 160 ? text.slice(0, 160) + '…' : text;
 }
 
 /** JSON test input -> Python literal, for the "watch it run" example call. */
@@ -357,6 +376,7 @@ function inferChallengeLang(challenge) {
   if (challenge.type === 'html-code') return 'HTML';
   if (challenge.type === 'dom-code') return 'JavaScript';
   if (challenge.type === 'sql-code') return 'SQL';
+  if (challenge.type === 'node-code') return 'Node.js';
   if (challenge.type === 'react-code') return 'JSX';
   var trackToLang = { python: 'python', java: 'java', go: 'go', rust: 'rust', php: 'php', ruby: 'ruby', csharp: 'csharp', kotlin: 'kotlin', swift: 'swift', html: 'html', css: 'css', jscore: 'javascript', node: 'javascript', react: 'jsx', vue: 'vue', angular: 'typescript', ts: 'typescript', tsreview: 'typescript', polyglot: 'javascript', sql: 'sql', testing: 'javascript' };
   return trackToLang[challenge.track] || 'javascript';
@@ -749,6 +769,10 @@ function updateLivePreview(challengeId, code) {
     setContent(code);
     return;
   }
+  if (challenge && challenge.type === 'node-code') {
+    iframe.srcdoc = nodePreviewDoc(code, challenge.setup);
+    return;
+  }
   if (challenge && challenge.type === 'sql-code') {
     // The learner's SQL on a fresh copy of the practice database.
     const turn = iframe.__sqlTurn = (iframe.__sqlTurn || 0) + 1;
@@ -992,7 +1016,7 @@ function renderTestResults(wrap, challenge, result) {
     row.innerHTML =
       '<span class="status">' + (r.pass ? '\u2713' : '\u2717') + '</span>' +
       '<span class="desc">' + esc(tc.description || 'Test case ' + (r.index + 1)) + '</span>' +
-      (r.pass ? '' : r.hint ? '<span class="detail">' + esc(r.hint) + '</span>' : '<span class="detail">expected ' + esc(JSON.stringify(r.expected)) + (r.error ? ', error: ' + esc(r.actual) : ', got ' + esc(JSON.stringify(r.actual))) + '</span>');
+      (r.pass ? '' : r.hint ? '<span class="detail">' + esc(r.hint) + '</span>' : '<span class="detail">expected ' + esc(shortValue(r.expected)) + (r.error ? ', error: ' + esc(r.actual) : ', got ' + esc(shortValue(r.actual))) + '</span>');
     wrap.appendChild(row);
   });
 
@@ -1208,7 +1232,7 @@ function renderStandardChallenge(card, challenge, isCompleted, isShowingSolution
     }
   }
 
-  if ((isCompleted || isShowingSolution) && challenge.solutionCode && challenge.type !== 'code' && challenge.type !== 'ts-code' && challenge.type !== 'react-code' && challenge.type !== 'css-code' && challenge.type !== 'html-code' && challenge.type !== 'dom-code' && challenge.type !== 'sql-code') {
+  if ((isCompleted || isShowingSolution) && challenge.solutionCode && challenge.type !== 'code' && challenge.type !== 'ts-code' && challenge.type !== 'react-code' && challenge.type !== 'css-code' && challenge.type !== 'html-code' && challenge.type !== 'dom-code' && challenge.type !== 'sql-code' && challenge.type !== 'node-code') {
     if (isShowingSolution) {
       const sandbox = document.createElement('div');
       sandbox.id = 'breakIt_' + challenge.id;
