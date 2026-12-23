@@ -1881,7 +1881,9 @@
 .recall-card small { display: block; color: var(--text-muted); }
 .recall-card button { margin: .6rem .5rem 0 0; white-space: normal; }
 
-.python-setup { padding: 8px 14px; background: var(--bg-raised); color: var(--text); font: 14px/1.5 system-ui,sans-serif; }
+.python-setup { padding: 6px 16px; background: var(--code-bg, #14181f); color: #9aa4b2; border-bottom: 1px solid #262b33; font: 13px/1.5 var(--sans, system-ui, sans-serif); }
+.python-setup[open] { color: #d5dbe4; }
+.python-setup button { color: inherit; border-color: #3a424e; }
 .python-setup summary, .python-setup label { cursor: pointer; }
 .python-setup > div { max-height: 14rem; overflow: auto; }
 .python-setup label { display: flex; gap: 8px; align-items: baseline; padding: 6px 0; overflow-wrap: anywhere; }

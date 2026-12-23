@@ -4625,6 +4625,7 @@ print(to_list(queue))
 **Reverse it.** Walk once and turn each arrow around. Keep three names: the previous node, the current node and the next node, so no box gets lost.
 
 ```python
+# uses from above: queue, to_list
 def reverse(head):
     prev = None
     while head:

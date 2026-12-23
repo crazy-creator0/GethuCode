@@ -67,6 +67,9 @@ Simulate five render jobs with different delays. Record the order in which they 
 Semaphore for rate limiting, to_thread for CPU-bound work:
 
 ```python
+# uses from above: fetch_data
+import asyncio
+
 sem = asyncio.Semaphore(3)
 
 async def limited_fetch(url):
@@ -355,6 +358,7 @@ A semaphore limits entries to the protected block. For a limit of two and five r
 Save as **deadline.py**. Predict the order of the last two print statements.
 
 ```python
+# uses from above: within
 import asyncio
 # On your PC this file starts with: from counter import within
 
@@ -407,6 +411,7 @@ class Stock:
 Save as **race.py** and run it. The barrier opens when both tasks have arrived.
 
 ```python
+# uses from above: Stock
 import asyncio
 # On your PC this file starts with: from counter import Stock
 
