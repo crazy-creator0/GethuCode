@@ -1,3 +1,4 @@
+import { mountJavaDownloads } from './javaPractice.js';
 import { mountJavaModels } from './javaModels.js';
 import { setupFor, mountPythonSetup, suggestPythonSetup } from './pythonSetup.js';
 import { mountRecall } from './recall.js';
@@ -3832,7 +3833,7 @@ function parseMarkdownBlock(md, lessonId, chapterNum) {
             '<button class="code-copy-btn" data-target="' + id + '" data-lang="' + localLang + '" title="Copy code">📋</button></div>' +
             '<div class="code-block-body"><pre><code id="' + id + '" class="lang-pylocal" contenteditable="false" spellcheck="false">' +
             syntaxHighlight(lcode, localLang) + '</code></pre></div>' +
-            '<div class="code-local-note">' + (localLang === 'java' ? 'Read it here. This is a piece of a bigger program or it needs extra packages, so it runs on your computer and not on this page.' : 'Read it here. This example needs a real server or package (see the imports), so copy it and run it on your computer with <code>pip install</code> + <code>python</code>.') + '</div>' +
+            '<div class="code-local-note">' + (localLang === 'java' ? 'Local JDK 21 · Run complete files on your computer. Add project fragments to the paths in the lab.' : 'Read it here. This example needs a real server or package (see the imports), so copy it and run it on your computer with <code>pip install</code> + <code>python</code>.') + '</div>' +
             '</div>');
           codeBuf = ''; codeLang = ''; inCode = false;
           i++; continue;
@@ -3868,7 +3869,7 @@ function parseMarkdownBlock(md, lessonId, chapterNum) {
         // Build the code block widget: header bar + editor + optional live preview
         let blk = '<div class="live-code-block">' +
           '<div class="code-block-header">' +
-          '<span class="code-lang-pill">' + escHtml(codeLang || 'code') + '</span>' +
+          '<span class="code-lang-pill">' + escHtml(lc === 'java' ? 'Java · browser' : codeLang || 'code') + '</span>' +
           (hasPreview ? '<span class="code-live-badge">⚡ Editable</span>' : '') +
           commentPills +
           '<button class="code-copy-btn" data-target="' + id + '" data-lang="' + escHtml(lc) + '" title="Copy code">📋</button>' +
@@ -4720,7 +4721,10 @@ export function renderLesson(lessonId) {
       drawLessonProgress();
 
       // Initialize live previews (delayed 200ms to allow iframe to mount)
-      if (lesson.id === 'java') mountJavaModels(contentArea);
+      if (lesson.id === 'java') {
+        mountJavaModels(contentArea);
+        mountJavaDownloads(contentArea);
+      }
       initPreviewsIn(contentArea);
 
       // Scroll so the chapter's info row sits just below the sticky HUD.

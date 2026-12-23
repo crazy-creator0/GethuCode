@@ -1,0 +1,57 @@
+{
+  "id": "java-c20b-bisect",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "binary search"
+  ],
+  "title": "Find the First Broken Build",
+  "whyMatters": "A reproducible regression test can narrow a long release history.",
+  "prompt": "The non-null results contain passing builds (0) followed by failing builds (1), possibly all one kind. Return the zero-based index of the first failure, or -1. Use O(log n) probes and do not modify input.\n\nExample: `firstBroken(new int[]{0,0,1,1})` returns `2`.",
+  "functionSignature": "static int firstBroken(int[] builds)",
+  "starterCode": "import java.util.*;\n\npublic class Main {\n    static int firstBroken(int[] builds) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "firstBroken(new int[]{0,0,1,1})",
+      "description": "middle",
+      "expected": "2"
+    },
+    {
+      "call": "firstBroken(new int[]{})",
+      "description": "empty",
+      "expected": "-1"
+    },
+    {
+      "call": "firstBroken(new int[]{1})",
+      "description": "first",
+      "expected": "0"
+    },
+    {
+      "call": "firstBroken(new int[]{0})",
+      "description": "never",
+      "expected": "-1"
+    },
+    {
+      "call": "firstBroken(new int[]{0,0,0,1})",
+      "description": "last",
+      "expected": "3"
+    },
+    {
+      "call": "firstBroken(new int[]{1,1,1})",
+      "description": "all broken",
+      "expected": "0"
+    },
+    {
+      "call": "firstBroken(new int[4096])",
+      "description": "long green history",
+      "expected": "-1"
+    }
+  ],
+  "solutionCode": "import java.util.*;\n\npublic class Main {\n    static int firstBroken(int[] builds) {\n        int left = 0, right = builds.length;\n        while (left < right) {\n            int mid = left + (right - left) / 2;\n            if (builds[mid] == 1) right = mid;\n            else left = mid + 1;\n        }\n        return left == builds.length ? -1 : left;\n    }\n}",
+  "hints": [
+    "A failure could be the first one.",
+    "Keep a half-open interval. Move the right endpoint to a failing midpoint."
+  ],
+  "explanation": "Discard half of the remaining candidates at each step. An intermittent test violates the ordering assumption. O(log n) time and O(1) additional space."
+}

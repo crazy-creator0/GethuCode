@@ -1,0 +1,57 @@
+{
+  "id": "java-c9c-framing",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "stream framing"
+  ],
+  "title": "Split Courier Frames",
+  "whyMatters": "A truncated message must wait until its final byte arrives.",
+  "prompt": "Parse a non-null stream of int values in 0..255. A frame has a length 1..64 then exactly that many bytes. Count complete frames. Ignore an incomplete final payload. Return -1 if any length you reach is invalid. Payload bytes are never lengths.\n\nExample: `complete(new int[]{2,65,66,1,0})` returns `2`.",
+  "functionSignature": "static int complete(int[] bytes)",
+  "starterCode": "import java.util.*;\n\npublic class Main {\n    static int complete(int[] bytes) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "complete(new int[]{2,65,66,1,0})",
+      "description": "two frames",
+      "expected": "2"
+    },
+    {
+      "call": "complete(new int[]{})",
+      "description": "empty",
+      "expected": "0"
+    },
+    {
+      "call": "complete(new int[]{1})",
+      "description": "only a length",
+      "expected": "0"
+    },
+    {
+      "call": "complete(new int[]{0})",
+      "description": "zero length",
+      "expected": "-1"
+    },
+    {
+      "call": "complete(new int[]{65})",
+      "description": "oversized",
+      "expected": "-1"
+    },
+    {
+      "call": "complete(new int[]{1,255,2,65})",
+      "description": "partial second",
+      "expected": "1"
+    },
+    {
+      "call": "complete(new int[]{64,0})",
+      "description": "incomplete maximum",
+      "expected": "0"
+    }
+  ],
+  "solutionCode": "import java.util.*;\n\npublic class Main {\n    static int complete(int[] bytes) {\n        int count = 0;\n        for (int i = 0; i < bytes.length;) {\n            int n = bytes[i++];\n            if (n < 1 || n > 64) return -1;\n            if (n > bytes.length - i) break;\n            i += n;\n            count++;\n        }\n        return count;\n    }\n}",
+  "hints": [
+    "Only read a length at the start of a frame.",
+    "Advance past the length before comparing with the remaining payload."
+  ],
+  "explanation": "Consume the header, check the remaining bytes, then jump over the payload. Counting every small byte as a header corrupts framing. O(n) worst-case time and O(1) space."
+}

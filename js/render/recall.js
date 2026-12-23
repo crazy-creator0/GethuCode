@@ -1,7 +1,7 @@
+import { javaRecall } from '../data/javaRecall.js';
 import { recall } from '../data/recall.js';
 
 const intervals = [1, 3, 7, 14, 30, 60];
-const key = 'gethucode.recall.v1';
 const day = 86400000;
 
 export function schedule(previous, remembered, now) {
@@ -11,12 +11,12 @@ export function schedule(previous, remembered, now) {
   return { level, due: now + (intervals[level] ?? 1) * day };
 }
 
-export function dueCards(history, now) {
-  return Object.keys(recall).filter(id => history[id]?.due <= now)
+export function dueCards(history, now, cards = recall) {
+  return Object.keys(cards).filter(id => history[id]?.due <= now)
     .sort((a, b) => history[a].due - history[b].due);
 }
 
-function read() {
+function read(key) {
   try {
     const saved = JSON.parse(localStorage.getItem(key));
     if (saved && typeof saved === 'object' && !Array.isArray(saved)) return saved;
@@ -36,20 +36,23 @@ function element(tag, text, action) {
 }
 
 export function mountRecall(root, lesson) {
-  if (!lesson.startsWith('python-')) return;
+  const java = lesson === 'java';
+  if (!java && !lesson.startsWith('python-')) return;
+  const cards = java ? javaRecall : recall;
+  const key = java ? 'gethucode.recall.java.v1' : 'gethucode.recall.v1';
   const reviews = element('div', '');
   reviews.setAttribute('aria-live', 'polite');
   root.prepend(reviews);
 
   function refresh() {
-    const due = dueCards(read(), Date.now());
+    const due = dueCards(read(key), Date.now(), cards);
     reviews.replaceChildren();
     if (!due.length) return;
     const queue = document.createElement('details');
     queue.className = 'recall-card';
     queue.append(element('summary', 'Recall without notes · ' + due.length + ' due'));
     const next = () => {
-      const pending = dueCards(read(), Date.now());
+      const pending = dueCards(read(key), Date.now(), cards);
       if (!pending.length) {
         reviews.replaceChildren(element('p', 'Review complete for today.'));
         return;
@@ -64,14 +67,14 @@ export function mountRecall(root, lesson) {
   function build(id, reviewing, next) {
     const box = element('section', '');
     box.className = reviewing ? 'recall-review' : 'recall-card';
-    const [question, answer] = recall[id];
+    const [question, answer] = cards[id];
     const notes = document.createElement('textarea');
     notes.rows = 2;
     notes.placeholder = 'Predict or explain in your own words. Your draft stays on this page.';
     notes.setAttribute('aria-label', 'Your reasoning for lab ' + id);
     box.append(element('strong', reviewing ? 'Recall · ' + id : 'Try a different situation'), element('p', question), notes);
     function rate(ok) {
-      const history = read();
+      const history = read(key);
       history[id] = schedule(history[id], ok, Date.now());
       try {
         localStorage.setItem(key, JSON.stringify(history));
@@ -92,12 +95,12 @@ export function mountRecall(root, lesson) {
   }
 
   refresh();
-  if (!['python-foundation', 'python-core', 'python-reasoning'].includes(lesson)) return;
+  if (!java && !['python-foundation', 'python-core', 'python-reasoning'].includes(lesson)) return;
   root.querySelectorAll('.lab-panel').forEach(panel => {
     const heading = panel.querySelector('.section-heading')?.textContent || '';
     const number = /^Lab\s+(\S+)/.exec(heading)?.[1];
     const id = lesson === 'python-reasoning' ? 'book-' + number : number;
-    if (!recall[id]) return;
+    if (!cards[id]) return;
     const footer = panel.querySelector('.lab-status, .lab-foot');
     panel.insertBefore(build(id, false), footer);
   });

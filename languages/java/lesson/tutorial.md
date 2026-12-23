@@ -29,6 +29,10 @@
 
 ### Lab 1.0 — From a file to a running program
 
+**Use this book in three passes.** Predict one output without running the code. Change one assumption and rerun it. Then close the example and solve a related challenge from memory. Browser boxes support a Java subset. Use the local file link and JDK 21 for operating system, reflection, network and concurrency labs.
+
+**Come back after a gap.** Every chapter has a “Try a different situation” prompt. Explain your reasoning before opening the comparison. Choose a review for tomorrow or mark your explanation complete. Successful reviews are spaced over 1, 3, 7, 14, 30 and 60 days on this browser. The Java practice card shows your most repeated unsolved activities. Keep local project reports in your own folder. Neither reading nor a self-rating proves you can reproduce the work.
+
 Selvi emails one file to another branch. Does the recipient need a compiler to run it? Try the full trip once with **JDK 21**. Save this as `Main.java` in an empty folder.
 
 ```java local
@@ -5617,6 +5621,8 @@ On March 9 the New York clock springs forward. Noon remains noon, while exactly 
 
 **Prove it.** Try November 1 at noon and predict 25 hours. Store an event instant with a tested UTC mapping in the database. For recurring appointments also keep the local rule and zone ID. Round-trip the same row in two process time zones and check the instant, including fractional-second precision.
 
+**→ Challenge: Spot the Bug: Two Clocks, One Shift**
+
 ---
 
 ### Lab 9B.2 — A receipt for two regions
@@ -5862,6 +5868,8 @@ TCP carries an ordered byte stream. A server binds and listens, accepts connecti
 Hold A after the first chunk. After the second, emit AB and retain C. After the third, emit CDE. Test a zero length, a declared size of 65 and end-of-stream with one missing byte. Specify which errors close the connection.
 
 **Try a different implementation.** A blocking read can wait for bytes. A non-blocking SocketChannel can return zero. A Selector reports channels ready for operations. Keep one partial frame per connection, flip buffers for reading and compact unread bytes before the next read. Do not spin while no bytes are ready. Compare this design with a virtual thread per blocking connection. Both need timeouts and bounded in-flight data.
+
+**→ Challenge: Split Courier Frames**
 
 ---
 
@@ -6358,6 +6366,8 @@ Open src/test/java/office/ReservationsTest.java. This first test is a **negative
 **Prove it is wrong.** Assert remaining stock plus committed quantity equals original supply. Add that assertion temporarily to the negative control and see it fail. Do not leave a deliberately broken route available to clients. The reproduction runs inside the test only.
 
 A JDBC connection represents a database session. With auto-commit, each completed statement usually commits independently. A pool such as HikariCP lends connections. Close a borrowed connection to return it. Hold one connection for a complete unit of work. Avoid waiting for a remote courier while holding a connection or row lock. Compare active, idle and waiting requests during a burst.
+
+**→ Challenge: Spot the Bug: The Oversold Shelf**
 
 ---
 
@@ -7686,6 +7696,8 @@ The first order creates a receipt. The second returns its existing result. The t
 **Debug in order.** The servlet filter chain surrounds dispatch. DispatcherServlet locates a handler through its mappings. Argument resolvers bind the header and a message converter reads JSON into Request. The controller checks the quantity before entering the service. Send malformed JSON and verify that the method breakpoint is never reached. Compare missing header, unsupported media type and a well-formed invalid quantity.
 
 **Practice.** Add a handler interceptor that records the matched route. Compare it with a filter that records all incoming requests. Use a controller advice to translate domain errors consistently. Test status, response schema and the Accept header. Avoid exposing internal stack traces.
+
+**→ Challenge: Spot the Bug: Replay the Original Receipt**
 
 ---
 
@@ -10596,6 +10608,8 @@ git switch -c capacity
 Change the line to `limit=8` and commit the tracked change with `git commit -am "Raise the van capacity"`. Switch back with `git switch main`. Change that same line to `limit=6` and commit it. Run `git merge capacity`. Inspect both sides with git status and git diff. If the tested safe maximum is six, keep that value and record the reason in the merge commit. Stage only the resolved file and finish the merge.
 
 **Diagnose a regression.** Add three small commits in a straight line to the practice project, one of which breaks a repeatable test. Use `git bisect start`, `git bisect bad` and `git bisect good practice-v1` only if the test exists and passes on that tag. Mark each candidate good or bad and finish with `git bisect reset`. Keep the regression test. Use git revert on an ordinary offending commit to preserve shared history. Rebase replays local commits on a new base and changes their identities. Agree before rewriting shared history.
+
+**→ Challenge: Find the First Broken Build**
 
 ---
 

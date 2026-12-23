@@ -67,8 +67,8 @@ const javaSkills = [
   ['basic', 'Values and control flow', 15, /^java-c[12]-/],
   ['collections', 'Collections and streams', 15, /^java-c[34]-/],
   ['dsa', 'Algorithms', 15, /^java-c4[bc]-/],
-  ['core', 'Core Java', 15, /^java-c(?:[5-9]|10|11b?)-/],
-  ['web', 'Web and operations', 15, /^java-c(?:1[2-9]|13[bc]|20)-/],
+  ['core', 'Core Java', 15, /^java-c(?:[5-8]|9[bc]?|10b?|11b?)-/],
+  ['web', 'Web and operations', 15, /^java-c(?:1[2-9]|12b|13[bc]|20b?)-/],
   ['knowledge', 'Knowledge checks', 10, /^java-kc-/]
 ].map(([key, name, weight, pattern]) => ({ key, name, weight, test: c => !c.assessment && pattern.test(c.id) }));
 javaSkills.push({ key: 'assessment', name: 'Independent projects', weight: 15, test: c => !!c.assessment });
@@ -97,16 +97,16 @@ function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&
 
 /** The mastery card shown on the track page. */
 export function masteryCardHtml(m) {
-  const assessment = m.label === 'Java' ? (m.capstone ? 'All projects passed ✓' : 'Three projects required') : m.capstone ? 'Assessment passed ✓' : 'Assessment required';
+  const assessment = m.label === 'Java' ? (m.capstone ? 'Three graded projects passed ✓' : 'Three graded projects required') : m.capstone ? 'Assessment passed ✓' : 'Assessment required';
   const action = m.next
     ? `<button type="button" class="btn outline mastery-next" data-cid="${esc(m.next.id)}">${esc(m.focus)} · ${esc(m.next.title)} →</button>`
     : '';
-  const guidance = `<p class="mastery-tip">Earn ${MASTERY_TARGET}% overall, pass at least half the exercises in each practice skill and pass ${m.label === 'Java' ? 'all three independent projects' : 'the independent assessment. You can unlock lessons without taking the assessment'}.</p>${action}`;
+  const guidance = `<p class="mastery-tip">Earn ${MASTERY_TARGET}% overall, pass at least half the exercises in each practice skill and pass ${m.label === 'Java' ? 'all three graded projects. Local project evidence is self-reviewed' : 'the independent assessment. You can unlock lessons without taking the assessment'}.</p>${action}`;
   const weakest = m.skills.slice().sort(function (a, b) { return a.pct - b.pct; })[0];
   return '<div class="mastery-card' + (m.mastered ? ' is-mastered' : '') + '">' +
     '<div class="mastery-head"><div><div class="mastery-label">Mastery score</div>' +
     '<div class="mastery-score">' + m.overall + '%<span> / ' + MASTERY_TARGET + '% needed</span></div></div>' +
-    '<div class="mastery-badge">' + (m.mastered ? '🏆 ' + esc(m.label || 'Track') + (m.label === 'Data Science' ? ' exercises mastered' : ' mastered') : m.independent ? assessment : m.capstone ? (m.projects ? 'Projects + capstone passed ✓' : 'Capstone passed ✓') : (m.projects ? 'Projects + capstone not done yet' : 'Capstone not done yet')) + '</div></div>' +
+    '<div class="mastery-badge">' + (m.mastered ? '🏆 ' + esc(m.label || 'Track') + (m.label === 'Data Science' || m.label === 'Java' ? ' exercises mastered' : ' mastered') : m.independent ? assessment : m.capstone ? (m.projects ? 'Projects + capstone passed ✓' : 'Capstone passed ✓') : (m.projects ? 'Projects + capstone not done yet' : 'Capstone not done yet')) + '</div></div>' +
     '<div class="mastery-bars">' + m.skills.map(function (s) {
       return '<div class="mastery-row"><span class="mastery-name">' + esc(s.name) + ' <small>(' + s.weight + '%)</small></span>' +
         '<span class="mastery-bar"><i style="width:' + s.pct + '%"></i></span><span class="mastery-pct">' + s.done + '/' + s.total + '</span></div>';

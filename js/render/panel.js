@@ -1,3 +1,4 @@
+import { javaPracticeCard } from './javaPractice.js';
 import { assistEditor } from './editorAssist.js';
 import { LANGUAGES, TRACKS, TIER_LABELS, PYTHON_SUB_TRACKS } from '../data/constants.js';
 import { escHtml } from '../utils/dom.js';
@@ -348,6 +349,7 @@ function renderTrackOverview(track, chs) {
     const mWrap = document.createElement('div');
     mWrap.innerHTML = masteryCardHtml(trackMastery(chs, id => isChallengePassed(STATE, id), mCfg.capstone, track.id));
     div.appendChild(mWrap.firstChild);
+    if (track.id === 'java') div.appendChild(javaPracticeCard(chs, STATE));
   }
 
   // ── Challenge list

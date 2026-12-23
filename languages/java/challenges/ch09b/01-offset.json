@@ -1,0 +1,53 @@
+{
+  "id": "java-c9b-offset",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "clock offsets",
+    "debugging"
+  ],
+  "title": "Spot the Bug: Two Clocks, One Shift",
+  "whyMatters": "A repeated hour should not turn a real shift into zero minutes.",
+  "prompt": "Repair the supplied method. Each local reading is a signed minute count from the same local calendar origin. Offsets are minutes east of UTC. Return elapsed minutes, or -1 if the end instant precedes the start. All four inputs are ints. No daily wrap.\n\nExample: `elapsed(60, 0, 180, 0)` returns `120`.",
+  "functionSignature": "static long elapsed(int start, int startOffset, int end, int endOffset)",
+  "starterCode": "import java.util.*;\n\npublic class Main {\n    static long elapsed(int start, int startOffset, int end, int endOffset) {\n        return Math.max(-1, end - start);\n    }\n}",
+  "testCases": [
+    {
+      "call": "elapsed(60, 0, 180, 0)",
+      "description": "ordinary shift",
+      "expected": "120"
+    },
+    {
+      "call": "elapsed(90, -240, 90, -300)",
+      "description": "repeated hour",
+      "expected": "60"
+    },
+    {
+      "call": "elapsed(90, -300, 210, -240)",
+      "description": "gap",
+      "expected": "60"
+    },
+    {
+      "call": "elapsed(0, 0, 330, 330)",
+      "description": "same instant",
+      "expected": "0"
+    },
+    {
+      "call": "elapsed(10, 0, 9, 0)",
+      "description": "invalid order",
+      "expected": "-1"
+    },
+    {
+      "call": "elapsed(Integer.MIN_VALUE, 0, Integer.MAX_VALUE, 0)",
+      "description": "wide duration",
+      "expected": "4294967295"
+    }
+  ],
+  "solutionCode": "import java.util.*;\n\npublic class Main {\n    static long elapsed(int start, int startOffset, int end, int endOffset) {\n        long minutes = ((long) end - endOffset) - ((long) start - startOffset);\n        return minutes < 0 ? -1 : minutes;\n    }\n}",
+  "hints": [
+    "Write both clock readings on one UTC timeline.",
+    "Subtract the offset from each reading using long arithmetic."
+  ],
+  "explanation": "Normalize first, then compare. Ignoring a change in offset loses an hour. O(1) time and space."
+}
