@@ -791,3 +791,8 @@ details.go-deeper[open] > summary { border-bottom: 1px solid var(--border); }
 .shop-tables { margin-top: 14px; font-size: 14.5px; }
 .shop-tables summary { cursor: pointer; font-weight: 600; color: var(--text-secondary, inherit); padding: 6px 0; }
 .shop-tables ul { margin: 6px 0 0; padding-left: 18px; line-height: 1.8; }
+
+/* Lists and tables inside an exercise text */
+.prompt-list { margin: 10px 0; padding-left: 22px; line-height: 1.65; }
+.prompt-table { margin: 12px 0; border-collapse: collapse; font-size: 14px; line-height: 1.5; }
+.prompt-table th, .prompt-table td { text-align: left; vertical-align: top; padding: 6px 10px; border: 1px solid var(--border); overflow-wrap: anywhere; }

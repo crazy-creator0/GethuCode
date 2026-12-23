@@ -15,6 +15,7 @@ import { nextPythonTracks, isChallengePassed, isTrackComplete, trackChallenges }
 import { saveProgress } from '../engine/state.js';
 import { tracePython, warmPython, runSqlPreview } from '../engine/executor.js';
 import { sqlResultDoc } from '../engine/sqlrun.js';
+import { nodePreviewDoc } from '../engine/nodekit.js';
 import { pyVizDoc, pyVizLoadingDoc, pyVizPlaceholderDoc } from './pyviz.js';
 import { pyDemoFor, showPythonDemo } from './pydemo.js';
 import { buildLabStepper, chapterLabs, foldDeeper } from './labsteps.js';
@@ -899,7 +900,7 @@ const CHAPTER_DEMOS = {
     }
   },
   node: {
-    1: {
+    4: {
       title: 'Server Request Flow',
       lang: 'javascript',
       starterCode: 'const http = require("http");\n\nconst server = http.createServer((req, res) => {\n  console.log(req.method, req.url);\n  res.statusCode = 200;\n  res.setHeader("Content-Type", "text/plain");\n  res.end("Hello from Node.js!\\n");\n});\n\nserver.listen(3000, () => {\n  console.log("Server running on port 3000");\n});\n\n// Simulate a request\nconsole.log("GET /");\nconsole.log("→ 200 OK");',
@@ -1463,7 +1464,7 @@ const CHAPTER_METAPHORS = {
     7: ['css-grid']
   },
   node: {
-    2: ['http']
+    4: ['http']
   }
 };
 
@@ -2250,6 +2251,12 @@ function gcPreviewRuntime(getBox) {
     '})();';
 }
 
+/** Blocks that run only when the learner presses ▶ Run. The others show their result at once. */
+function runsOnClick(lang) {
+  return lang === 'python' || lang === 'java' || (lang === 'sql' && VIEW.lessonId === 'sql') ||
+    ((lang === 'javascript' || lang === 'js') && VIEW.lessonId === 'node');
+}
+
 window.updateTutorialPreview = function (id, lang, opts) {
   opts = opts || {};
   let codeEl = document.getElementById(id);
@@ -2257,6 +2264,14 @@ window.updateTutorialPreview = function (id, lang, opts) {
   if (!codeEl || !previewEl) return; // elements might not exist yet — bail safely
 
   let code = codeEl.innerText; // innerText respects line breaks correctly
+
+  if (VIEW.lessonId === 'node' && (lang === 'js' || lang === 'javascript')) {
+    // The Node lesson runs in a small Node and Express made for this page (js/engine/nodekit.js).
+    previewEl.style.height = opts.run ? '76px' : '64px';
+    previewEl.srcdoc = opts.run ? nodePreviewDoc(code)
+      : pyVizPlaceholderDoc(opts.edited ? '✏️ Code changed. Press <b>▶ Run</b> to run it again.' : '<b>▶ Run</b> to start this in Node.');
+    return;
+  }
 
   // ── HTML previews: write the user's code wrapped in a full document ──
   if (lang === 'html') {
@@ -3225,13 +3240,13 @@ let QUIZ_DATA = {
       explanation: 'CommonJS (`require`/`module.exports`) is the legacy Node format. ES Modules (`import`/`export`) are the modern standard used in both Node and frontend frameworks.'
     },
     {
-      after: 2, q: 'In Express.js, how do you extract a dynamic variable from the URL path (e.g., `/users/:id`)?',
+      after: 5, q: 'In Express.js, how do you extract a dynamic variable from the URL path (e.g., `/users/:id`)?',
       options: ['req.body.id', 'req.query.id', 'req.params.id', 'req.url.id'],
       answer: 2,
       explanation: 'Dynamic route segments (like `:id`) are placed in the `req.params` object. Query strings (`?id=123`) go in `req.query`, and POST data goes in `req.body`.'
     },
     {
-      after: 3, q: 'Why is Node.js able to handle many concurrent connections despite being single-threaded?',
+      after: 2, q: 'Why is Node.js able to handle many concurrent connections despite being single-threaded?',
       options: ['It creates a new thread for every user', 'It runs in the browser', 'It uses a non-blocking, asynchronous Event Loop for I/O operations', 'It isn\'t single-threaded'],
       answer: 2,
       explanation: 'Node uses an Event Loop. When an async operation (like reading a file or hitting a database) happens, Node offloads it to the OS. The single thread is freed up immediately to handle the next request.'
@@ -3837,8 +3852,8 @@ function parseMarkdownBlock(md, lessonId, chapterNum) {
         }
         // ```python local = code that needs a real server or a library the browser can't run
         // (FastAPI, Django, Redis…): shown highlighted and copyable, with a "run it on your PC" note.
-        if (lc === 'python local' || lc === 'python-local' || lc === 'java local') {
-          const localLang = lc.startsWith('java') ? 'java' : 'python';
+        if (lc === 'python local' || lc === 'python-local' || lc === 'java local' || lc === 'js local') {
+          const localLang = lc === 'js local' ? 'javascript' : lc.startsWith('java') ? 'java' : 'python';
           let lcode = codeBuf.replace(/\n$/, '');
           out.push('<div class="live-code-block is-local">' +
             '<div class="code-block-header"><span class="code-lang-pill">' + localLang + '</span>' +
@@ -3905,7 +3920,7 @@ function parseMarkdownBlock(md, lessonId, chapterNum) {
             // Run/Refresh button re-runs updateTutorialPreview with latest code content
             '<button class="preview-reset-btn"' +
             ' data-target="' + id + '" data-lang="' + escHtml(lc) + '"' +
-            '>' + ((lc === 'python' || lc === 'java' || (lc === 'sql' && VIEW.lessonId === 'sql')) ? '▶ Run' : '↺ Refresh') + '</button>' +
+            '>' + (runsOnClick(lc) ? '▶ Run' : '↺ Refresh') + '</button>' +
             '</div>' +
             // sandbox attr restricts what the preview iframe can do (no top-level nav etc.)
             // Python and Java get a light placeholder; the iframe is only made on the first ▶ Run.
@@ -4066,7 +4081,7 @@ function initPreviewsIn(container) {
       window.updateTutorialPreview(id, lang); // render initial preview from code block content
       codeEl.addEventListener('input', function () {
         // Python and Java run only on ▶ Run; just mark the old result as out of date.
-        if (lang === 'python' || lang === 'java' || (lang === 'sql' && VIEW.lessonId === 'sql')) {
+        if (runsOnClick(lang)) {
           window.updateTutorialPreview(id, lang, { edited: true });
           return;
         }

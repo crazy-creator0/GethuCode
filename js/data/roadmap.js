@@ -5,7 +5,7 @@ import { labCounts } from '../engine/labs.js';
 
 /** Same rule as chapterOf() in render/exercise.js: 3 for python-c3-x, '4B' for python-c4b-x. */
 function chapterOf(c) {
-  const m = /^(?:python|html|css|js|ts|react|java|php|ai|sql)-(?:kc-)?c(\d+)([bc])?(?:-|$)/.exec(c && c.id || '');
+  const m = /^(?:python|html|css|js|ts|react|java|php|ai|sql|node)-(?:kc-)?c(\d+)([bc])?(?:-|$)/.exec(c && c.id || '');
   if (!m) return null;
   return m[2] ? m[1] + m[2].toUpperCase() : Number(m[1]);
 }
@@ -64,8 +64,8 @@ export const GOALS = [
           { name: 'Optional: algorithm patterns in Python (4C)', lesson: 'python-foundation', chapterIdx: 5, chapterMatch: '4C', track: 'python-foundation', chapters: ['4C'], optional: true }
         ] },
       { title: 'Node.js servers and APIs', hours: 35, why: 'Express routes, middleware, auth, real-time and the bugs that hit real servers.',
-        skills: ['Express', 'middleware', 'JWT & sessions', 'race conditions'],
-        items: [{ name: 'Node.js, Chapters 1–10', lesson: 'node', track: 'node' }] },
+        skills: ['Express', 'middleware', 'login & roles', 'race conditions', 'live updates', 'tests'],
+        items: [{ name: 'Node.js, Chapters 1–12', lesson: 'node', track: 'node' }] },
       { title: 'Databases: SQL', hours: 30, why: 'Every backend stores data. Learn queries, joins, indexes and transactions.',
         skills: ['SELECT & JOIN', 'GROUP BY', 'window functions', 'table design', 'indexes', 'transactions'],
         items: [{ name: 'SQL & Databases', lesson: 'sql', track: 'sql' }] },

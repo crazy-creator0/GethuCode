@@ -3,6 +3,7 @@ import { canvasHarness } from './canvasHarness.js';
 import { deploymentHarness } from './deploymentHarness.js';
 import { executeJava } from './java/client.js';
 import { runSql, gradeSql } from './sqlrun.js';
+import { gradeNode } from './nodekit.js';
 /** Extract the function name from a `function foo(...)` signature string. Defaults to 'solution'. */
 export function extractFuncName(signature){
   var match = signature.match(/function\s+([\w$]+)/) || signature.match(/^\s*class\s+(\w+)/) || signature.match(/^\s*(?:const|let|var)\s+(\w+)\s*=/);
@@ -106,7 +107,7 @@ function codeRunnerMain(DEFAULT_TIMEOUT, MAX_DEPTH) {
       send({ type: 'result', ok: false, results: [], error: 'Execution timed out (infinite loop or a promise that never settles?)' });
     }, d.timeout || DEFAULT_TIMEOUT);
     var fn;
-    try { validate(d.userCode); fn = load(d.userCode, d.funcName); }
+    try { if (!d.raw) validate(d.userCode); fn = load(d.userCode, d.funcName); }
     catch (err) { clearTimeout(timeoutId); send({ type: 'result', ok: false, results: [], error: '' + err.message }); return; }
     var results = [];
     var chain = Promise.resolve();
@@ -316,13 +317,14 @@ function validateUserCode(code) {
 }
 
 /** Execute JavaScript challenge code in a sandboxed iframe with test cases. Returns { ok, results, error }. */
-export function executeCode(userCode, testCases, funcName, timeoutMs) {
+export function executeCode(userCode, testCases, funcName, timeoutMs, opts) {
   timeoutMs = timeoutMs || DEFAULT_TIMEOUT_MS;
   return executeInSandbox(getCodeRunnerHtml(), {
     type: 'runCode',
     userCode: userCode,
     testCases: serializeTestCases(testCases),
-    funcName: funcName
+    funcName: funcName,
+    raw: !!(opts && opts.raw)
   }, timeoutMs).then(function(data) {
     if (data.error) {
       return {
@@ -1443,6 +1445,7 @@ export function executeChallenge(challenge, userCode){
     // JSX compiled in the TypeScript worker, then rendered with React in the DOM sandbox.
     return executeReact(challenge, userCode);
   }
+  if (challenge.type === 'node-code') return gradeNode(executeCode, challenge, userCode);
   if (challenge.type === 'sql-code') return gradeSql(executePython, challenge, userCode);
   if (challenge.type === 'dom-code') {
     // The learner's JavaScript on a fixed page, checked inside a script-only sandbox.
