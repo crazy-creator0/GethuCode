@@ -1713,8 +1713,10 @@ The next three never crash. Use the five steps from Lab 2.6.
 | One card per parcel | `record` | 3.3 |
 | The lookup book | `HashMap` | 3.4 |
 | Counting and sorting into bags | map patterns | 3.4B |
+| What really happens in a bucket | hashing, equality and resizing | 3.4C |
 | Each name only once | `Set` | 3.5 |
 | The pile and the queue | `ArrayDeque` | 3.6 |
+| Which container survives a busy shift? | iteration and collection costs | 3.6B |
 | Which one do I take? | choosing, `Collections` | 3.7 |
 
 ---
@@ -2147,6 +2149,41 @@ for (int i = 0; i < weights.length; i++) {
 
 ---
 
+### Lab 3.4C — What really happens in a bucket
+
+Two parcel IDs land in the same drawer. Does the new slip overwrite the old one? Trace the keys, then change the last lookup.
+
+[java-sim:buckets]
+
+```java
+import java.util.*;
+
+Map<Integer, String> labels = new HashMap<>(4);
+labels.put(1, "A");
+labels.put(5, "B");
+labels.put(1, "C");
+labels.put(null, null);
+System.out.println(labels.size());
+System.out.println(labels.containsKey(null));
+labels.put(2, "D");
+System.out.println(labels.get(5));
+```
+
+**Contract.** HashMap permits a null key and null values. Iteration order is unspecified. Good dispersion gives expected constant lookup. Many colliding keys can force many comparisons. If key equality changes after insertion, lookup behavior is unspecified. Remove before modifying or use stable keys.
+
+<details>
+<summary>OpenJDK 21 implementation model</summary>
+
+For non-null keys OpenJDK mixes the hash with its upper bits using `h ^ (h >>> 16)`. A power-of-two table indexes with `(capacity - 1) & hash`. A crowded bin may become a balanced tree once the table is large enough. A small table may resize instead. Equal hashes with keys that cannot be ordered can still require substantial searching. Never depend on bucket order.
+
+</details>
+
+**Debug it.** Use two separate arrays containing 5 as keys. Why does the second miss? Arrays inherit identity equality. A stable value such as the Integer ID makes a better key.
+
+**→ Challenge: Spot the Bug: Depot Identity**
+
+---
+
 ### Lab 3.5 — Set: Each One Only Once
 
 A set never holds the same thing twice, and it can tell you quickly whether something is in it:
@@ -2267,6 +2304,47 @@ System.out.println(ok && open.isEmpty());
 **→ Challenge: Matching Brackets**
 
 **→ Challenge: Token Queue**
+
+---
+
+### Lab 3.6B — Which container survives a busy shift?
+
+A clerk removes damaged entries while a display scrolls the queue. Decide whether the display needs a frozen snapshot or may see updates.
+
+```java
+import java.util.*;
+
+var scans = new ArrayList<>(List.of(5, -1, -1, 7));
+for (var it = scans.iterator(); it.hasNext();) {
+    if (it.next() < 0) it.remove();
+}
+System.out.println(scans);
+```
+
+Remove one minus sign and predict which entries remain. An enhanced for loop hides its iterator. Editing the list directly can throw ConcurrentModificationException. Fail-fast checks are best effort. Use Iterator.remove where supported or `removeIf(x -> x < 0)` for a bulk filter. ListIterator also moves backward and can set a value. Use forEach to visit without structural edits.
+
+| Requirement | First choice | Price or surprise |
+|---|---|---|
+| Jump to row 500 | ArrayList | Growing a full array copies references. Front insertion shifts a suffix |
+| Splice at a known cursor | LinkedList | Finding a node by index walks links. Each node carries overhead |
+| Queue or stack | ArrayDeque | Circular backing array in OpenJDK. No null elements |
+| Next urgent job | PriorityQueue | Heap head is minimal under its comparator. Iteration is unordered |
+| First scan per ID | HashSet or LinkedHashSet | Map-backed in OpenJDK. Linked order costs extra links |
+| Recent prices | LinkedHashMap | Access order is optional and a read can reorder entries |
+| Range of IDs | TreeMap or TreeSet | Balanced search tree. A comparator result of zero merges keys |
+| Concurrent counters | ConcurrentHashMap | Use merge or compute for one key. Iteration can see some changes |
+| Rare listener changes | CopyOnWriteArrayList | Iterator sees a snapshot. Writes copy the array |
+
+**Defend a choice.** Reject a TreeSet sorted only by weight if equal-weight parcels must both survive. Add a unique ID as a tie-breaker. For a screen updated each second estimate the copies caused by 1,000 writes. Snapshot and weakly consistent iterators make different promises, so avoid the vague term “fail-safe”.
+
+<details>
+<summary>Follow the interfaces on JDK 21</summary>
+
+Collection extends Iterable. List, Set and Queue specialize Collection. Deque extends Queue. Map holds key/value mappings separately. NavigableSet and NavigableMap refine sorted interfaces with floor and ceiling searches. SequencedCollection, SequencedSet and SequencedMap describe defined encounter order, including reversed views. Try `new ArrayList<>(List.of(1, 2)).reversed()` locally.
+
+Use EnumSet for compact flags and EnumMap for enum keys. IdentityHashMap compares references for object graphs. WeakHashMap can release keys that are no longer strongly reachable elsewhere unless a value holds its key alive. It cannot enforce a size bound.
+
+</details>
 
 ---
 
@@ -2436,6 +2514,7 @@ In the last of these three, the **answer** is right and something else is broken
 | Putting them in order | `Comparator`, `sorted` | 4.4 |
 | Sorting into bags | `Collectors` | 4.5 |
 | Maybe there is nothing | `Optional` | 4.6 |
+| How many slips crossed the belt? | laziness and collector mistakes | 4.6B |
 | A belt without an end | lazy streams | 4.7 |
 
 ---
@@ -2846,6 +2925,28 @@ find(parcels, "Salem").ifPresent(p -> System.out.println("Found " + p.city()));
 > - `Optional` for fields or method inputs. It is made for **answers**.
 
 **→ Challenge: Lightest Unpaid**
+
+---
+
+### Lab 4.6B — How many slips crossed the belt?
+
+[java-sim:pipeline]
+
+```java
+import java.util.*;
+
+var values = List.of(1, 2, 4, 6);
+System.out.println(values.stream().filter(n -> n % 2 == 0)
+    .map(n -> n * 10).limit(2).toList());
+```
+
+Move limit before filter. Only 20 survives. Stateless map transforms one input. Stateful sorted needs a buffer. Encounter order matters for a first result. Never rely on intermediate side effects for accounting. A stream cannot be reused after a terminal operation.
+
+**Troubleshoot totals.** The two-argument toMap collector rejects duplicate keys. Add a merge rule such as Integer::sum. Use groupingBy with downstream counting for frequencies, partitioningBy for two groups. Use flatMap to flatten nested lists, or mapMulti to emit zero or several values to a consumer. A reduction needs a neutral identity and associative combination. Subtraction fails this test. For a mutable result use collect with fresh containers, an accumulator and a combiner that merges partial results. Split the input at two positions and check that both combinations agree.
+
+**Predict the extra call.** `Optional.of(3).orElse(load())` calls load eagerly. `orElseGet(() -> load())` defers it. Use map for a plain result and flatMap when the function already returns an Optional. Choose orElseThrow for a required value, an empty list for zero matches. Close Files.lines with try-with-resources. Test a parallel version only with enough independent work to justify splitting and joining.
+
+**→ Challenge: Spot the Bug: Repeated Destinations**
 
 ---
 
@@ -3596,11 +3697,14 @@ A method may call itself, as Chapter 4B shows. Each open call needs memory, and 
 | Selvi's office | Java idea | Lab |
 |---|---|---|
 | The plan and the drawers built from it | class, object, constructor | 6.1 |
+| Before the constructor finishes | object initialization and dispatch | 6.1B |
 | A lock on the drawer | `private`, encapsulation | 6.2 |
 | Two names for one drawer | references | 6.3 |
 | "Is it the same parcel?" | `equals`, `hashCode`, `toString` | 6.4 |
 | Different tickets, one question | interfaces, polymorphism | 6.5 |
 | A special kind of ticket | inheritance | 6.6 |
+| What can the other branch see? | access, polymorphism and composition | 6.6B |
+| Seal a delivery snapshot | equality contracts and copying | 6.6C |
 | When a card is enough | records and enums | 6.7 |
 
 ---
@@ -3664,6 +3768,41 @@ System.out.println(first.number + " " + second.number + " " + Token.made);
 > - Adding a constructor with inputs removes the free empty one. `new Parcel()` then no longer compiles.
 
 **→ Challenge: Parcel Accessor**
+
+---
+
+### Lab 6.1B — Before the constructor finishes
+
+A refrigerated parcel logs zero only at creation. Predict both calls and run `java -ea ColdLab.java` on JDK 21.
+
+[java-sim:init]
+
+```java local
+// ColdLab.java
+class ColdLab {
+    static class Base {
+        static { System.out.println("base class"); }
+        { System.out.println("base instance"); }
+        Base() { System.out.println(read()); }
+        int read() { return -1; }
+    }
+    static final class Cold extends Base {
+        static { System.out.println("cold class"); }
+        int temperature = 4;
+        { System.out.println("cold instance"); }
+        Cold() { this("TN"); }
+        Cold(String id) { super(); System.out.println(id); }
+        @Override int read() { return temperature; }
+    }
+    public static void main(String[] args) {
+        Base parcel = new Cold();
+        assert parcel.read() == 4;
+        System.out.println(parcel.read());
+    }
+}
+```
+
+On Java 21 the first constructor call delegates using this(...) or super(...), explicitly or implicitly. The compiler supplies a default constructor only when no constructor is declared. Instance initializers execute once along a chain. Move the log outside the parent constructor to avoid observing unfinished state. Create a second Cold and cross out the lines that run only once.
 
 ---
 
@@ -3957,6 +4096,77 @@ System.out.println(new DayReport().print());
 
 ---
 
+### Lab 6.6B — What can the other branch see?
+
+In a subclass in another package, a protected instance member is accessible through this or a suitably typed subclass reference. A reference typed as the base alone does not give that access.
+
+| Member of a public class | Same class | Other class in package | External subclass | Unrelated external class |
+|---|---|---|---|---|
+| private | yes | no | no | no |
+| package access | yes | yes | no | no |
+| protected | yes | yes | restricted | no |
+| public | yes | yes | yes | yes |
+
+Assume independent top-level classes with accessible packages. Nested classes sharing a top-level declaration can access its private members. Create packages office and remote. Test one field with each modifier through `this` and an office.Base parameter. Record compile failures separately.
+
+```java local
+// DispatchLab.java
+class DispatchLab {
+    static class Ticket {
+        int fee = 2;
+        static String type() { return "base"; }
+        Number price() { return fee; }
+    }
+    static class Rush extends Ticket {
+        int fee = 9;
+        static String type() { return "rush"; }
+        @Override Integer price() { return fee; }
+    }
+    static String print(Ticket t) { return "ticket"; }
+    static String print(Rush r) { return "rush"; }
+    public static void main(String[] args) {
+        Ticket t = new Rush();
+        System.out.println(print(t) + " " + t.fee + " " + t.type() + " " + t.price());
+        assert t.price().intValue() == 9;
+    }
+}
+```
+
+The compiler selects the overload, hidden field and static method from Ticket. The runtime dispatches price to Rush, whose narrower Integer return is covariant. An override cannot reduce visibility or widen checked exceptions. Upcasting is safe. Guard a downcast with `instanceof Rush r` to avoid ClassCastException. Calling two unrelated overloads with null can be ambiguous.
+
+**Design exercise.** Replace inheritance with a Ticket holding a PricingPolicy interface. Swap holiday policies without multiplying ticket subclasses. Prefer an abstract base for shared state and invariants, a sealed hierarchy for a deliberately closed family. If unrelated interfaces supply the same default method, override it and choose explicitly with `First.super.method()`. A private interface helper can share implementation between defaults.
+
+<details>
+<summary>What does a nested object retain?</summary>
+
+A static nested class has no implicit enclosing instance. An inner class can access its enclosing object. A local class names an implementation in a method, an anonymous class supplies one inline. A lambda captures effectively final local values and uses the enclosing this. A long-lived listener capturing this can retain the entire office. Unregister it or pass a small independent snapshot.
+
+</details>
+
+---
+
+### Lab 6.6C — Seal a delivery snapshot
+
+Predict the effect of clearing the source before reading the receipt.
+
+```java
+import java.util.*;
+
+record Receipt(List<String> lines) {
+    Receipt { lines = List.copyOf(lines); }
+}
+var source = new ArrayList<>(List.of("sent"));
+var saved = new Receipt(source);
+source.clear();
+System.out.println(saved.lines());
+```
+
+Remove the compact constructor and replay. Final prevents reassignment of the component reference. The list structure can still change unless protected. List.copyOf rejects null elements and leaves the objects inside shared. Replace String with StringBuilder, append to one builder and explain the changed text. A deep snapshot must also copy or convert each mutable element. Publish a completed snapshot safely to readers.
+
+**Contract test.** Create three equivalent receipts. Check reflexivity, symmetry, transitivity, consistency, null rejection and equal hash codes. Two objects with the same toString need not be equal. getClass identifies the runtime class. A subclass adding equality fields can break symmetry with its parent. Prefer a final value type or composition. A shallow clone typically aliases nested fields. A named copy factory or copy constructor can document and validate exactly what is copied.
+
+---
+
 ### Lab 6.7 — When a Card Is Enough
 
 Many classes only carry data. For them you already know something shorter:
@@ -4098,6 +4308,7 @@ Each step returns `this`, so the calls can be chained. You have seen it with `St
 | "Only things that can be weighed" | bounded types | 7.2 |
 | Read from it or put into it | wildcards | 7.3 |
 | What is in this box? | `instanceof` and patterns | 7.4 |
+| Move parcels between different shelves | PECS, capture and runtime checks | 7.4B |
 | The complete list of kinds | sealed types | 7.5 |
 
 ---
@@ -4318,6 +4529,33 @@ if (o instanceof Point(int x, int y)) {
 
 ---
 
+### Lab 7.4B — Move parcels between different shelves
+
+```java
+import java.util.*;
+
+static <T> void move(List<? extends T> source, List<? super T> target) {
+    target.addAll(source);
+}
+List<Integer> counts = List.of(3, 7);
+List<Number> report = new ArrayList<>();
+move(counts, report);
+System.out.println(report);
+```
+
+Read an Integer as a Number. A List<Number> can also accept a Double, so treating List<Integer> as List<Number> would violate its contract. This is invariance. The source produces values and the destination consumes them. Two List<T> parameters would require the same element type. Try reversing the inputs and record the compilation error.
+
+**Try on JDK 21.** Use `Object[] a = new String[1]; a[0] = 1;`. Array covariance allows the first line but the store throws ArrayStoreException. A raw list can instead pollute a List<String> with a number. Compile with `-Xlint:unchecked` and find the later compiler-inserted cast that fails.
+
+<details>
+<summary>Capture, bridges and bounds</summary>
+
+A List<?> has an unknown but consistent element type. A helper `static <T> void repeat(List<T> x) { x.set(0, x.get(0)); }` can capture that type for a nonempty mutable list. Use `interface Shelf<K,V> { V find(K key); }` to relate inputs to results. Implement Shelf<String,Integer>, then inspect `javap -c -p` for a bridge forwarding an erased call. A bound such as `<T extends Number & Comparable<T>>` combines a class first with a recursive interface bound. Inference chooses a T satisfying all constraints. A reifiable List<?>[] can check its raw component at runtime, unlike List<String>[] creation.
+
+</details>
+
+---
+
 ### Lab 7.5 — Sealed Types: The Complete List
 
 Sometimes you know **all** the kinds there are. `sealed` tells the compiler:
@@ -4456,6 +4694,7 @@ With two plain `int` inputs someone will mix them up. With two small types the c
 | Say clearly what is wrong | `throw`, your own exceptions | 8.3 |
 | "It broke because..." | causes and stack traces | 8.4 |
 | One bad row, the rest goes on | recovering in a loop | 8.5 |
+| Keep the original failure | resource cleanup and recovery | 8.5B |
 | The book on the counter | logging | 8.6 |
 
 ---
@@ -4745,6 +4984,46 @@ System.out.println(answer == null ? "gave up" : answer);
 > Trying again when the **request** is wrong. "Not a number" will still not be a number the fifth time. Retry only what can fix itself.
 
 **→ Challenge: Recover a Batch**
+
+---
+
+### Lab 8.5B — Keep the original failure
+
+[java-sim:cleanup]
+
+```java local
+// RecoveryLab.java
+import java.io.*;
+class RecoveryLab {
+    record Input(String id) implements Closeable {
+        String read() throws IOException {
+            if (id.equals("bad")) throw new IOException("read");
+            return id;
+        }
+        public void close() throws IOException {
+            if (id.equals("bad")) throw new IOException("close");
+        }
+    }
+    public static void main(String[] args) {
+        int accepted = 0;
+        for (String id : new String[]{"bad", "good"}) {
+            try (var input = new Input(id)) {
+                System.out.println(input.read());
+                accepted++;
+            } catch (IOException failure) {
+                assert failure.getMessage().equals("read");
+                assert failure.getSuppressed()[0].getMessage().equals("close");
+                System.out.println(id + " " + failure);
+            }
+        }
+        assert accepted == 1;
+    }
+}
+```
+
+**Change the failure.** Add a second bad handle and verify two suppressed closes in reverse order. Catch outside the loop instead and see why the good file disappears. Closeable specializes AutoCloseable for I/O, narrows close failures to IOException and requires repeated closes to have no further effect.
+
+Throwable branches into Error and Exception. RuntimeException and Error families are unchecked. Use a checked exception for a caller expected to recover. Catch specific subtypes before broad ones and combine unrelated alternatives with multi-catch. Translate infrastructure failures to a domain error with the original cause. Log once where the recovery decision is made. Read “Caused by” for the origin and “Suppressed” for cleanup. Never return from finally to hide a failed read.
 
 ---
 
