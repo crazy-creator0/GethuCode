@@ -6321,6 +6321,110 @@ An index is a sorted extra list, stored as a tree. Reading gets much faster, and
 
 **→ Challenge: Chapter 10 Knowledge Check — SQL & Databases**
 
+## Chapter 10B — One Box, Two Buyers
+
+> [!story] Two receipts, one last box
+> The shelf shows zero, yet two buyers have receipts. Reproduce the lost update, design a transaction that protects the promise and verify both stock and receipts.
+
+**What you will learn in this chapter:**
+
+| At the office | Java idea | Lab |
+|---|---|---|
+| Make the race repeatable | lost updates and connection boundaries | 10B.1 |
+| Protect the decision | conditional updates and rollback | 10B.2 |
+| Observe isolation instead of guessing | concurrent sessions and query plans | 10B.3 |
+| Check what the ORM actually sends | entity lifecycle, locking and N+1 | 10B.4 |
+
+---
+
+### Lab 10B.1 — Make the race repeatable
+
+Download the [reservation workshop ZIP](./java/reservation.zip). Extract it into an empty directory. Use JDK 21 and Maven 3.9 or newer. Run these commands beside pom.xml. The first run downloads dependencies. The included database is disposable. There is no external account or shared database.
+
+```bash
+java -version
+mvn -version
+mvn "-Dtest=ReservationsTest#reproduceStaleReadWithoutUsingTiming" test
+```
+
+Open src/test/java/office/ReservationsTest.java. This first test is a **negative control**. It passes only when it exhibits the bad outcome. The barrier waits until both clients have read one. Both compute zero and independently record success.
+
+| Moment | Buyer A | Buyer B | Stock | Receipts |
+|---|---|---|---|---|
+| Start | read 1 | read 1 | 1 | 0 |
+| First write | set 0 and insert | waiting | 0 | 1 |
+| Last write | done | set 0 and insert | 0 | 2 |
+
+**Prove it is wrong.** Assert remaining stock plus committed quantity equals original supply. Add that assertion temporarily to the negative control and see it fail. Do not leave a deliberately broken route available to clients. The reproduction runs inside the test only.
+
+A JDBC connection represents a database session. With auto-commit, each completed statement usually commits independently. A pool such as HikariCP lends connections. Close a borrowed connection to return it. Hold one connection for a complete unit of work. Avoid waiting for a remote courier while holding a connection or row lock. Compare active, idle and waiting requests during a burst.
+
+---
+
+### Lab 10B.2 — Protect the decision
+
+The service creates the receipt and performs this update in one transaction. Count affected rows before returning success.
+
+```sql
+UPDATE stock
+SET available = available - ?
+WHERE sku = 'BOX' AND available >= ?;
+```
+
+Bind the same positive quantity twice. Test 0, −1, 1 and 2 against stock one. Invalid quantities must fail validation before SQL. For a competing buyer the update can affect zero rows without throwing. In Bookings.java, throwing SoldOut makes the transaction roll back the tentative receipt. The unique request key separately prevents duplicate submissions.
+
+```bash
+mvn "-Dtest=ReservationsTest#failedDebitRollsBackReceipt" test
+mvn "-Dtest=ReservationsTest#competingOrders" test
+```
+
+Expect a failed quantity-two reservation to leave stock one and zero receipts. For competing distinct orders expect statuses 201 and 409 in either order, stock zero and one receipt. Change the method locally to return normally when no row changed. Which assertion detects the extra receipt? Restore it.
+
+**JDBC exercise.** In a separate database use setAutoCommit(false), execute both statements on the same connection and commit once. Roll back on failure before returning the connection. For an optional audit detail create a savepoint, then roll back just that detail if business rules allow it. A failed reservation must roll back the whole order. For batch imports, bind parameters, addBatch and executeBatch in bounded groups. Inspect partial failures and define the batch transaction boundary. Request generated keys explicitly when the database assigns IDs. Test key ordering with your driver before pairing keys with inputs.
+
+---
+
+### Lab 10B.3 — Observe isolation instead of guessing
+
+Use two sessions in a disposable database that both sessions can access. A separate command-line process cannot see the workshop’s in-memory database. Seed one row, commit it, then start a transaction in A.
+
+| Experiment | Session B | Session A | Name of observation |
+|---|---|---|---|
+| Write but do not commit | Change the quantity, then roll back | Can a reader see the temporary value? | Dirty read |
+| Repeat one lookup | Commit an update between reads | Does the same row differ? | Non-repeatable read |
+| Repeat a range | Commit a matching insert | Does the result contain an extra row? | Phantom |
+
+Record whether the read blocks, sees a snapshot or fails. Test the actual engine and isolation level. PostgreSQL READ COMMITTED uses statement snapshots. Its REPEATABLE READ uses a transaction snapshot and also prevents phantom reads. SERIALIZABLE may reject an unsafe combination. Retry the complete transaction with a bounded policy when the failure is retryable.
+
+**Deadlock drill.** Draw A locking SKU 1 then 2 while B locks 2 then 1. Enforce one global SKU order. Verify a rolled-back transaction can be retried using its original key. A larger connection pool does not remove the cycle.
+
+**Plan drill.** For a report ordered by created_at and id, compare a deep OFFSET against a cursor containing both fields. Run EXPLAIN on a realistic synthetic dataset with and without a matching composite index. Record scanned rows, sort operations and write cost. Include tied timestamps. A single timestamp cursor can skip an order.
+
+---
+
+### Lab 10B.4 — Check what the ORM actually sends
+
+Start with the Chapter 10 persistence example. Add a shipment with three lines. New objects are transient. Persist inside a transaction to make them managed. Change a managed field, flush and inspect the SQL. Detach it, change it again and check the database from another transaction. Merge returns a managed copy. A removed entity is scheduled for deletion. A flush sends changes, while commit decides durability.
+
+**Find the hidden reads.** Fetch ten shipments, then print each lazy collection size within the transaction. Count SQL statements from a fresh persistence context. A parent query plus ten separate collection reads is N+1. Repeat with a DTO projection of ID and total, or a fetch join for a bounded detail view. Verify results as well as counts. Joining collections can multiply rows and distort paging. Page IDs first if necessary.
+
+<details>
+<summary>Three experiments with entity identity</summary>
+
+Look up the same ID twice in one persistence context. The first-level cache manages entity identity there. A second-level cache is optional and may share state across contexts. Clear the first context before comparing. Avoid hashing a transient entity by an ID that will change on persist.
+
+Model a shipment owning its lines. Cascade persist when their lifetimes belong together. Test orphan removal by detaching one owned line from the relationship. Never cascade removal to a shared customer without proving ownership.
+
+Run two independent transactions against a versioned entity. With optimistic locking expect a version conflict on a stale update. With a pessimistic write lock the second attempt may wait or time out. Compare observed latency and rejected updates. Apply schema changes as migrations. Test an upgrade from populated tables and a clean install.
+
+</details>
+
+**Exit test.** Explain why a conditional update, a transaction and a unique key each solve a different failure. Produce a failing schedule, a fixed schedule and a readback from a fresh connection.
+
+**→ Challenge: Chapter 10B Knowledge Check — One Box, Two Buyers**
+
+---
+
 ## Chapter 11 — Testing
 
 > [!story] The scale is checked every morning
@@ -7501,6 +7605,130 @@ Read one with `@Value("${office.max-kg}") int maxKg` in a constructor. On the se
 ---
 
 **→ Challenge: Chapter 12 Knowledge Check — Web APIs with Spring Boot**
+
+## Chapter 12B — From HTTP to a Committed Order
+
+> [!story] The client never received the reply
+> The order succeeded just before the connection dropped. Trace the request through Spring, reproduce the retry and prove that repeating it cannot charge stock twice.
+
+**What you will learn in this chapter:**
+
+| At the office | Java idea | Lab |
+|---|---|---|
+| Build the dependency graph | context, scopes and startup | 12B.1 |
+| Trace a request across the boundary | MVC dispatch, validation and responses | 12B.2 |
+| What the transaction proxy sees | AOP, rollback and propagation | 12B.3 |
+| Make failures part of the contract | API compatibility and overload behavior | 12B.4 |
+
+---
+
+### Lab 12B.1 — Build the dependency graph
+
+Use the [reservation workshop ZIP](./java/reservation.zip) from Chapter 10B. Extract a fresh copy. Open Desk.java, Reservations.java and Bookings.java beside schema.sql. Draw the dependencies before starting anything.
+
+```text
+Desk → application context
+Reservations → Bookings → JdbcTemplate → data source → H2
+```
+
+```bash
+mvn test
+mvn spring-boot:run
+```
+
+The tests start a temporary HTTP server on a random port. The interactive application listens only on 127.0.0.1 port 8081. Restarting clears the sample orders. Keep that terminal open for the next lab.
+
+**Predict a startup fault.** In a separate copy remove @Service from Bookings. The constructor of Reservations still requests that type. Find the first unsatisfied dependency in the cause chain. Restore the annotation. Now move Bookings outside the scanned package and repeat. A valid import resolves a Java name, while the application context still needs a bean definition.
+
+<details>
+<summary>Where did the database objects come from?</summary>
+
+SpringApplication builds an ApplicationContext. Component scanning finds the controller and service beneath the application package. Constructor injection supplies their dependencies. Configuration classes can provide explicit @Bean factory methods. Auto-configuration examines the classpath, properties and existing definitions. Inspect the conditions report with the debug option. A matching user bean can make a default configuration back off.
+
+The container instantiates, injects and initializes beans and can wrap them in proxies. It closes managed resources on context shutdown. Default singleton scope shares an instance within that context. Prototype creates instances when requested, while request scope follows a web request. Keep the current buyer out of singleton fields. A constructor cycle usually signals a missing boundary. Extract the shared rule.
+
+</details>
+
+---
+
+### Lab 12B.2 — Trace a request across the boundary
+
+Save the following as DeskClientLab.java outside the service project and run `java -ea DeskClientLab.java` in a second terminal against a freshly started workshop. Predict all five codes first.
+
+```java local
+// DeskClientLab.java
+import java.net.URI;
+import java.net.http.*;
+import java.time.Duration;
+class DeskClientLab {
+    public static void main(String[] args) throws Exception {
+        try (var client = HttpClient.newHttpClient()) {
+            String[] keys = {"A", "A", "A", "B", "B"};
+            int[] units = {1, 1, 2, 1, 0};
+            int[] expected = {201, 200, 409, 409, 400};
+            for (int i = 0; i < keys.length; i++) {
+                var request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:8081/reservations"))
+                    .timeout(Duration.ofSeconds(5))
+                    .header("Content-Type", "application/json")
+                    .header("Order-Key", keys[i])
+                    .POST(HttpRequest.BodyPublishers.ofString("{\"quantity\":" + units[i] + "}")).build();
+                var reply = client.send(request, HttpResponse.BodyHandlers.ofString());
+                System.out.println(reply.statusCode() + " " + reply.body());
+                assert reply.statusCode() == expected[i];
+            }
+        }
+    }
+}
+```
+
+The first order creates a receipt. The second returns its existing result. The third reuses the key with a different quantity. The fourth has a new key but no remaining stock. Both give 409 with different reasons. Zero fails input validation. Run the client a second time without restarting. Why does its first assertion fail?
+
+**Debug in order.** The servlet filter chain surrounds dispatch. DispatcherServlet locates a handler through its mappings. Argument resolvers bind the header and a message converter reads JSON into Request. The controller checks the quantity before entering the service. Send malformed JSON and verify that the method breakpoint is never reached. Compare missing header, unsupported media type and a well-formed invalid quantity.
+
+**Practice.** Add a handler interceptor that records the matched route. Compare it with a filter that records all incoming requests. Use a controller advice to translate domain errors consistently. Test status, response schema and the Accept header. Avoid exposing internal stack traces.
+
+---
+
+### Lab 12B.3 — What the transaction proxy sees
+
+Put a breakpoint inside reserve. Step out of the method and watch when the database work completes relative to the controller returning its response. A call from Reservations enters a managed proxy. Transaction advice opens or joins a transaction and invokes Bookings. An unchecked SoldOut escapes the method, causing rollback by default.
+
+**Mutation test.** On a disposable copy remove @Transactional. Run `mvn "-Dtest=ReservationsTest#failedDebitRollsBackReceipt" test`. The tentative insert can now survive a failed stock update. Restore the annotation and rerun. Then catch SoldOut inside reserve and return normally. Explain why that can also commit a receipt.
+
+A duplicate-key exception leaves the transactional method before the controller loads the original result. Calling another annotated method on this within the same bean normally bypasses proxy advice. Extract the operation into a different injected bean when you need a separate intercepted call. Test outside a test-managed transaction so an accidental outer transaction cannot hide a missing boundary.
+
+| Requirement | First design to test | Failure to look for |
+|---|---|---|
+| One receipt and its stock effect | REQUIRED joins an existing transaction or starts one | Swallowed exception or rollback-only marker |
+| An audit event that must survive independently | REQUIRES_NEW in a separate bean | Additional connections needed while outer ones remain held |
+| Roll back one optional detail | NESTED with supported savepoints | Transaction manager or database lacks support |
+
+A checked exception does not ordinarily trigger rollback by default. Choose an explicit rollback rule when required and test the resulting row counts. Never infer transaction success from an HTTP status alone.
+
+---
+
+### Lab 12B.4 — Make failures part of the contract
+
+Run the two tests separately. The first submits the same key simultaneously. The second submits distinct keys. Neither assumes which thread wins.
+
+```bash
+mvn "-Dtest=ReservationsTest#simultaneousRetries" test
+mvn "-Dtest=ReservationsTest#competingOrders" test
+```
+
+Expect 200 and 201 for identical retries. Expect 201 and 409 for competing buyers. Inspect both stock and receipts from outside the request transaction. The demo key is global in this single-user workshop. A real multi-user service must authenticate callers, scope keys and receipts to the authorized account and compare all fields that define an operation.
+
+**Contract test.** Write an OpenAPI description for the POST body, Order-Key, the response and each error reason. Add a filterable GET collection, a stable sort with a tie-breaker and a bounded page size. Compare an additive response field against renaming quantity. Replay a previous client to decide which change needs a version transition. Keep GET safe, make retries explicit for POST and define replacement semantics before adding PUT.
+
+**Incident drill.** Suppose the courier takes five seconds and your request budget is two. Give the dependency a shorter deadline. Retry only a transient failure with safe replay semantics and enough budget for bounded exponential backoff and jitter. Cap concurrent calls with a bulkhead. Open a circuit after sustained failure, then admit limited probes. Return pending instead of claiming a delivery that has not been confirmed.
+
+Trace a correlation ID across the controller, service and courier. Compare readiness with process liveness. Stop accepting work before shutdown, drain bounded queues within a deadline and leave durable unfinished work recoverable. Demonstrate how you would see each decision in a trace.
+
+**Checkpoint.** Submit five HTTP results, a database assertion that fails before repair and passes afterward, and a diagram marking the commit point. Continue with the larger failure scenario in Chapter 23.
+
+**→ Challenge: Chapter 12B Knowledge Check — From HTTP to a Committed Order**
+
+---
 
 ## Chapter 13 — Concurrency
 

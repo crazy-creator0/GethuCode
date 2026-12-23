@@ -39,6 +39,8 @@ export const REACT_CHAPTERS = {
 };
 
 export const JAVA_CHAPTERS = {
+  "12B": "From HTTP to a Committed Order",
+  "10B": "One Box, Two Buyers",
   "20B": "From Local Edit to Reviewed Release",
   "9C": "Reflection, Modules and HTTP Clients",
   "9B": "Time, Text and Reliable Files",

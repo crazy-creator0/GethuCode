@@ -1,5 +1,45 @@
 /** Chapter demos for the Java track: one small real program per chapter, played line by line. */
 export const JAVA_DEMOS = {
+  "12b": {
+    "lang": "java",
+    "title": "One retry, one result",
+    "watch": [
+      "Reserve a unit on the first request.",
+      "A repeated key must match its original data.",
+      "Try sending 2 for the last request."
+    ],
+    "code": [
+      "Map<String,Integer> receipts = new HashMap<>();",
+      "int supply = 1;",
+      "for (int qty : new int[]{1, 1}) {",
+      "    if (receipts.containsKey(\"P\")) {",
+      "        System.out.println(receipts.get(\"P\") == qty ? \"replay\" : \"conflict\");",
+      "    } else if (qty <= supply) {",
+      "        receipts.put(\"P\", qty);",
+      "        supply -= qty;",
+      "    }",
+      "}",
+      "System.out.println(supply);"
+    ]
+  },
+  "10b": {
+    "lang": "java",
+    "title": "Test conservation",
+    "watch": [
+      "Two reads see the same count.",
+      "Each writer assigns zero.",
+      "Check both receipts against the original supply."
+    ],
+    "code": [
+      "int stock = 1;",
+      "int a = stock, b = stock;",
+      "stock = a - 1;",
+      "stock = b - 1;",
+      "int receipts = 2;",
+      "System.out.println(stock);",
+      "System.out.println(stock + receipts == 1);"
+    ]
+  },
   "20b": {
     "lang": "java",
     "title": "Did a version constraint change?",

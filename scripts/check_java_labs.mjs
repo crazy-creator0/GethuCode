@@ -11,6 +11,10 @@ const run = (tool, ...args) => execFileSync(tool, args, { cwd: folder, encoding:
 try {
   const files = [];
   for (const [, name, code] of md.matchAll(/^```java local\n\/\/ (\w+\.java)\n([\s\S]*?)^```/gm)) {
+    if (name === 'DeskClientLab.java') {
+      assert.equal(fs.readFileSync('scripts/java/reservation/' + name, 'utf8').replace(/\r/g, ''), '// DeskClientLab.java\n' + code);
+      continue;
+    }
     if (!['MinuteQuota.java', 'Main.java'].includes(name) && !name.endsWith('Lab.java')) continue;
     assert(!files.includes(name), name);
     fs.writeFileSync(path.join(folder, name), code);

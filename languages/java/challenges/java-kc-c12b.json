@@ -1,0 +1,26 @@
+{
+  "id": "java-kc-c12b",
+  "track": "java",
+  "type": "mcq",
+  "difficulty": "review",
+  "title": "Chapter 12B Knowledge Check — From HTTP to a Committed Order",
+  "concepts": [
+    "knowledge-check"
+  ],
+  "prompt": "The database committed, but the response was lost. What should a retry with the same key and quantity do?",
+  "options": [
+    {
+      "text": "Return the stored receipt without another stock change",
+      "correct": true
+    },
+    {
+      "text": "Decrement again because there was no response",
+      "correct": false
+    },
+    {
+      "text": "Return success for any payload with the same key",
+      "correct": false
+    }
+  ],
+  "explanation": "The key identifies one request with a particular payload. Replaying its stored result is safe. A different payload must conflict and a lost response gives no evidence of rollback."
+}
