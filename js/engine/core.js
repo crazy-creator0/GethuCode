@@ -71,21 +71,30 @@ export function trackChallenges(trackId) {
 
 /** Return { passed, total } counts for challenges in a track. */
 export function trackStats(state, trackId) {
-  const chs = trackChallenges(trackId);
-  const passed = chs.filter(c => isChallengePassed(state, c.id)).length;
-  return { total: chs.length, passed, pct: chs.length ? Math.round(100 * passed / chs.length) : 0 };
+  const { passed, total } = countUnits(state, trackChallenges(trackId));
+  return { total, passed, pct: total ? Math.round(100 * passed / total) : 0 };
+}
+
+/** Count exercises. Versions of one task in several languages (same `alt`) count once, and one solved version is enough. */
+export function countUnits(state, chs) {
+  const units = new Map();
+  chs.forEach(c => {
+    const key = c.alt || c.id;
+    units.set(key, units.get(key) || isChallengePassed(state, c.id));
+  });
+  return { passed: [...units.values()].filter(Boolean).length, total: units.size };
 }
 
 /** Returns true when every challenge in the track has been passed. */
 export function isTrackComplete(state, trackId) {
-  const chs = trackChallenges(trackId);
-  return chs.length > 0 && chs.every(c => isChallengePassed(state, c.id));
+  const { passed, total } = trackStats(state, trackId);
+  return total > 0 && passed === total;
 }
 
 /** Every non-optional challenge passed (items with level 'mastery' are optional). */
 export function isTrackCoreComplete(state, trackId) {
-  const chs = trackChallenges(trackId).filter(c => c.level !== 'mastery');
-  return chs.length > 0 && chs.every(c => isChallengePassed(state, c.id));
+  const { passed, total } = countUnits(state, trackChallenges(trackId).filter(c => c.level !== 'mastery'));
+  return total > 0 && passed === total;
 }
 
 const _seen = new Set();

@@ -332,6 +332,16 @@ const ALL_TRACKS = [
     }
   },
   {
+    id: 'ai-work', name: 'Work 2x with AI', branch: 'advanced', tier: 5, deps: [],
+    context: {
+      analogy: 'A fast new helper who never says "I don\'t know". You taste every drink before it goes to a customer.',
+      why: 'AI writes code in seconds, and some of it is wrong. People who can check it, repair it and prove that it works are worth more, not less.',
+      connects: 'Uses the language you already know. The coding tasks exist in Python, JavaScript and Java, and one version is enough.',
+      leadsTo: 'Take your own project and build the next feature twice as fast, with tests.',
+      realWorld: 'Used in: code review, debugging, testing and data reports in every team that works with AI tools'
+    }
+  },
+  {
     id: 'state-management', name: 'State Management', branch: 'foundation', tier: 3, deps: [['react', 'vue', 'angular']],
     context: {
       analogy: 'State management is the whiteboard everyone in the office shares. Some information only you need (local), some the whole floor needs (global), and some is borrowed from a warehouse across town (server state).',
@@ -415,7 +425,7 @@ export const TIER_LABELS = {
 export const PYTHON_SUB_TRACKS = ['python-foundation', 'python-core', 'python-extras', 'python-web', 'python-polyglot', 'python-summarizer'];
 
 // Tracks that appear in the advanced sidebar for any language choice
-export const ADVANCED_COMMON_TRACKS = ['polyglot-survey', 'sql', 'testing', 'devops', 'security'];
+export const ADVANCED_COMMON_TRACKS = ['polyglot-survey', 'sql', 'testing', 'devops', 'security', 'ai-work'];
 
 export const LANGUAGES = ALL_LANGUAGES.filter(l => !COMING_SOON.has(l.id));
 export const TRACKS = ALL_TRACKS.filter(t => !COMING_SOON.has(t.id));

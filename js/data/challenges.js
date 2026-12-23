@@ -1,4 +1,5 @@
 import { FRONTEND_CHALLENGES } from './frontendChallenges.js';
+import { AI_WORK } from './aiWork.js';
 export const CHALLENGES = [
 
   /* ============ HTML FUNDAMENTALS ============ */
@@ -1862,3 +1863,4 @@ export const CHALLENGES = [
 
 // Hands-on frontend exercises come first in their tracks (beginner level), before the quizzes.
 CHALLENGES.unshift(...FRONTEND_CHALLENGES);
+CHALLENGES.push(...AI_WORK);

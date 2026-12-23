@@ -1,14 +1,22 @@
 /** Roadmap data: goals, their stages, and progress helpers (no DOM, so tests can import it). */
 import { STATE } from '../engine/app-context.js';
-import { trackChallenges, isChallengePassed } from '../engine/core.js';
+import { trackChallenges, countUnits } from '../engine/core.js';
 import { labCounts } from '../engine/labs.js';
 
 /** Same rule as chapterOf() in render/exercise.js: 3 for python-c3-x, '4B' for python-c4b-x. */
 function chapterOf(c) {
-  const m = /^(?:python|html|css|js|ts|react|java|php)-(?:kc-)?c(\d+)([bc])?(?:-|$)/.exec(c && c.id || '');
+  const m = /^(?:python|html|css|js|ts|react|java|php|ai)-(?:kc-)?c(\d+)([bc])?(?:-|$)/.exec(c && c.id || '');
   if (!m) return null;
   return m[2] ? m[1] + m[2].toUpperCase() : Number(m[1]);
 }
+
+/** The last stage of every goal. Its coding tasks exist in Python, JavaScript and Java: one version counts. */
+const AI_STAGE = {
+  title: 'Work 2x with AI', hours: 15,
+  why: 'Use AI as a fast helper while you stay the one who understands, checks and decides.',
+  skills: ['clear questions', 'reading AI code', 'finding its bugs', 'writing tests', 'safety', 'checking numbers'],
+  items: [{ name: 'Work 2x with AI, Chapters 1–9', lesson: 'ai-work', track: 'ai-work' }]
+};
 
 const GOAL_KEY = 'gethucode.goal';
 
@@ -39,8 +47,7 @@ export const GOALS = [
         why: 'Build something real from a blank page, with no step-by-step help. A checker on your PC tests every day.',
         skills: ['planning', 'transactions', 'payments', 'debugging', 'shipping'],
         items: [{ name: 'Build a shop in 10 days, on your own PC', lesson: 'python-shop', days: 10 }] },
-      { title: 'Work 2x with AI', hours: 15, soon: 'Judge, fix and improve AI-written code',
-        why: 'Use AI as a fast helper while you stay the one who understands and decides.', skills: ['reviewing AI code', 'finding its bugs', 'good prompts'], items: [] }
+      AI_STAGE
     ]
   },
   {
@@ -64,8 +71,7 @@ export const GOALS = [
         items: [{ name: 'SQL & Databases', lesson: 'sql', track: 'sql' }] },
       { title: 'Projects and capstone', hours: 40, soon: 'Build a shop backend on your own PC',
         why: 'Ship a real backend and prove you can do it without help.', skills: ['planning', 'debugging', 'shipping'], items: [] },
-      { title: 'Work 2x with AI', hours: 15, soon: 'Judge, fix and improve AI-written code',
-        why: 'Use AI as a fast helper while you stay the one who understands and decides.', skills: ['reviewing AI code', 'finding its bugs', 'good prompts'], items: [] }
+      AI_STAGE
     ]
   },
   {
@@ -86,8 +92,7 @@ export const GOALS = [
         items: [{ name: 'Java, Chapters 12–20', lesson: 'java', assessments: false, chapterIdx: 13, chapterMatch: '12', track: 'java', chapters: ['12', '13', '13B', '14', '15', '16', '17', '18', '19', '20'] }] },
       { title: 'Projects and capstone', hours: 40, why: 'Pass three independent projects and try the local shop in Chapter 20.',
         skills: ['planning', 'debugging', 'shipping'], items: ['11', '18', '20'].map((chapter, i) => ({ name: 'Java project, Chapter ' + chapter, lesson: 'java', track: 'java', chapterIdx: [12, 20, 22][i], chapterMatch: chapter, chapters: [chapter], assessments: true })) },
-      { title: 'Work 2x with AI', hours: 15, soon: 'Judge, fix and improve AI-written code',
-        why: 'Use AI as a fast helper while you stay the one who understands and decides.', skills: ['reviewing AI code', 'finding its bugs', 'good prompts'], items: [] }
+      AI_STAGE
     ]
   },
   {
@@ -108,8 +113,7 @@ export const GOALS = [
         items: [{ name: 'PHP, Chapters 12–16', lesson: 'php', chapterIdx: 11, chapterMatch: '12', track: 'php', chapters: ['12', '13', '14', '15', '16'] }] },
       { title: 'Projects and capstone', hours: 40, soon: 'Build a shop backend on your own PC',
         why: 'Ship a real backend and prove you can do it without help.', skills: ['planning', 'debugging', 'shipping'], items: [] },
-      { title: 'Work 2x with AI', hours: 15, soon: 'Judge, fix and improve AI-written code',
-        why: 'Use AI as a fast helper while you stay the one who understands and decides.', skills: ['reviewing AI code', 'finding its bugs', 'good prompts'], items: [] }
+      AI_STAGE
     ]
   },
   {
@@ -140,8 +144,7 @@ export const GOALS = [
         ] },
       { title: 'Projects and capstone', hours: 40, soon: 'State, build tools, performance, then a final frontend exam',
         why: 'Ship a full app and prove you can do it without help.', skills: ['planning', 'debugging', 'shipping'], items: [] },
-      { title: 'Work 2x with AI', hours: 15, soon: 'Judge, fix and improve AI-written code',
-        why: 'Use AI as a fast helper while you stay the one who understands and decides.', skills: ['reviewing AI code', 'finding its bugs', 'good prompts'], items: [] }
+      AI_STAGE
     ]
   },
   {
@@ -175,8 +178,7 @@ export const GOALS = [
           { name: 'School Results Analyzer', lesson: 'python-extras', track: 'python-extras', challenge: 'python-c28-cap-school' },
           { name: 'Final report and defence', lesson: 'python-extras', lab: '30/30.6' }
         ] },
-      { title: 'Work 2x with AI', hours: 15, soon: 'Judge, fix and improve AI-written analysis',
-        why: 'Use AI as a fast helper while you stay the one who checks the numbers.', skills: ['checking AI answers', 'spotting wrong numbers', 'good prompts'], items: [] }
+      AI_STAGE
     ]
   }
 ];
@@ -211,7 +213,7 @@ export function itemStats(item) {
   if (item.exclude) chs = chs.filter(c => !item.exclude.includes(c.id));
   if (item.assessments !== undefined) chs = chs.filter(c => !!c.assessment === item.assessments);
   if (item.chapters) chs = chs.filter(c => item.chapters.indexOf(String(chapterOf(c))) !== -1);
-  return { passed: chs.filter(c => isChallengePassed(STATE, c.id)).length, total: chs.length };
+  return countUnits(STATE, chs);
 }
 
 /** Stage states: done, now (the first unfinished real stage), next, or soon (being built). */

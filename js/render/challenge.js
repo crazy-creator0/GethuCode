@@ -9,7 +9,7 @@ import { STATE, PENDING_RESPONSE, LAST_RESULT, setPendingResponse, setLastResult
 import { VIEW } from '../engine/view-state.js';
 import { CHALLENGES } from '../data/challenges.js';
 import { getAllChallenges } from '../data/challengeLoader.js';
-import { executeChallenge, isPythonChallenge, extractPythonFuncName, tracePython, warmPython } from '../engine/executor.js';
+import { executeChallenge, isPythonChallenge, isJavaChallenge, extractPythonFuncName, tracePython, warmPython } from '../engine/executor.js';
 import { LESSONS } from '../data/lessons.js';
 import { runJava, warmJava } from '../engine/java/client.js';
 import { pyVizDoc, pyVizLoadingDoc, pyVizPlaceholderDoc } from './pyviz.js';
@@ -329,7 +329,7 @@ function pythonWatchCode(challenge, code) {
   return code.replace(/\s+$/, '') + '\n\n# Try it with the first example:\n' + example + '\n';
 }
 
-function isJavaCode(challenge) { return challenge.track === 'java' && challenge.type === 'code'; }
+function isJavaCode(challenge) { return isJavaChallenge(challenge) && challenge.type === 'code'; }
 
 /** Java needs a main method to run. An exercise that asks for a method gets one that calls it with the first example. */
 export function javaWatchCode(challenge, code) {
@@ -350,6 +350,7 @@ export function javaWatchCode(challenge, code) {
 
 function inferChallengeLang(challenge) {
   if (isPythonChallenge(challenge)) return 'python';
+  if (isJavaCode(challenge)) return 'java';
   if (challenge.lang) return challenge.lang;
   if (challenge.type === 'css-code') return 'CSS';
   if (challenge.type === 'html-code') return 'HTML';
@@ -716,6 +717,7 @@ function updateLivePreview(challengeId, code) {
   var challenge = CHALLENGES.find(function (c) { return c.id === challengeId; }) || getAllChallenges().find(function (c) { return c.id === challengeId; });
   var isCssCode = challenge && challenge.type === 'css-code';
   var lang = challenge && challenge.lang ? challenge.lang.toLowerCase() : '';
+  if (!lang && challenge && isJavaCode(challenge)) lang = 'java';
   if (!lang && challenge && challenge.track) {
     var trackToLang = { python: 'python', java: 'java', go: 'go', rust: 'rust', php: 'php', ruby: 'ruby', csharp: 'csharp', kotlin: 'kotlin', swift: 'swift', html: 'html', css: 'css', jscore: 'javascript', node: 'javascript', react: 'jsx', vue: 'vue', angular: 'typescript', ts: 'typescript', tsreview: 'typescript', polyglot: 'javascript', sql: 'sql', testing: 'javascript' };
     lang = trackToLang[challenge.track] || 'javascript';

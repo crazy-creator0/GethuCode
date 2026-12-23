@@ -22,6 +22,7 @@ export const LESSONS = [
   { id: 'modern-css', name: 'Modern CSS Tooling', desc: 'Tailwind CSS, CSS-in-JS, and Utility-First Design', path: 'lessons/modern-css/tutorial.md' },
   { id: 'pwa-apis', name: 'PWAs & Advanced Web APIs', desc: 'Service Workers, Offline Apps, and WebSockets', path: 'lessons/pwa-apis/tutorial.md' },
   { id: 'foundation-exam', name: 'Senior-Level Capstone & Exam', desc: 'Prove Senior-Level Mastery with a Capstone Project', path: 'lessons/foundation-exam/tutorial.md' },
+  { id: 'ai-work', name: 'Work 2x with AI', desc: 'Ask well, read AI code, find its bugs and prove it works (Ch 1–9)', path: 'lessons/ai-work/tutorial.md' },
   // Python sub-tracks — each points to a focused split file
   { id: 'python-foundation', name: 'Python: Foundations', desc: 'First Light through Sorting & Algorithms (Ch 1–4C)', path: 'languages/python/lesson/lessons/foundation.md' },
   { id: 'python-core', name: 'Python: Core', desc: 'Advanced Functions, OOP, Types, I/O, SQL, Testing & FastAPI (Ch 5–12)', path: 'languages/python/lesson/lessons/core.md' },

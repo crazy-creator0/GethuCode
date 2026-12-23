@@ -27,6 +27,13 @@ export function chapterKey(chapter) {
   return m ? m[1].toUpperCase() : chapter.slug;
 }
 
+/** Ids to solve. Versions of one task in several languages (same `alt`) become one entry, 'id1|id2': any of them is enough. */
+function altGroups(exercises) {
+  const groups = new Map();
+  exercises.forEach(c => groups.set(c.alt || c.id, (groups.get(c.alt || c.id) || []).concat(c.id)));
+  return [...groups.values()].map(ids => ids.join('|'));
+}
+
 /** One lab record. `exercises` are the challenges linked inside the lab, `extra` those in its "Go deeper" box. */
 export function makeLab(chapter, key, title, exercises, extra = []) {
   const required = exercises.filter(c => c.level !== 'mastery');
@@ -34,7 +41,7 @@ export function makeLab(chapter, key, title, exercises, extra = []) {
   const optional = exercises.length ? !required.length : !/^\d/.test(key) && /takeaway|summary|further reading|sources/i.test(title);
   return {
     id: chapterKey(chapter) + '/' + key, chapter: chapterKey(chapter), idx: chapter.index, title,
-    ids: (required.length ? required : exercises).map(c => c.id), optional,
+    ids: altGroups(required.length ? required : exercises), optional,
     links: exercises.concat(extra).map(c => c.id)
   };
 }
@@ -47,7 +54,7 @@ export function saveLabIndex(lessonId, labs) {
 /** { done, solved, total, manual } for one lab. */
 export function labStatus(state, lessonId, lab) {
   const total = lab.ids.length;
-  const solved = lab.ids.filter(id => isChallengePassed(state, id)).length;
+  const solved = lab.ids.filter(ids => ids.split('|').some(id => isChallengePassed(state, id))).length;
   const marked = !!(state.labs && state.labs[lessonId] && state.labs[lessonId][lab.id]);
   return { done: total ? solved === total : marked, solved, total, manual: !total };
 }
