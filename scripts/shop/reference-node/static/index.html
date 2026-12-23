@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Kavi's shop</title>
+    <link rel="stylesheet" href="/static/shop.css" />
+    <script src="/static/shop.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <h1>Kavi's shop</h1>
+      <p id="who">Not logged in</p>
+      <button id="logout" hidden>Log out</button>
+    </header>
+    <p id="message" role="status"></p>
+    <main>
+      <section aria-labelledby="shelf-title">
+        <h2 id="shelf-title">On the shelf</h2>
+        <form id="search">
+          <label>Search <input name="q" type="search" /></label>
+          <label>Category
+            <select name="category">
+              <option value="">All</option>
+              <option>tea</option><option>coffee</option><option>snacks</option>
+              <option>pickles</option><option>kitchen</option>
+            </select>
+          </label>
+          <label>Sort
+            <select name="sort">
+              <option value="">Our order</option>
+              <option value="price">Cheapest first</option>
+              <option value="-price">Dearest first</option>
+              <option value="name">Name</option>
+            </select>
+          </label>
+          <button>Search</button>
+        </form>
+        <ul id="products"></ul>
+      </section>
+      <aside>
+        <form id="account">
+          <h2>Log in or sign up</h2>
+          <label>Email <input name="email" type="email" autocomplete="username" required /></label>
+          <label>Password <input name="password" type="password" minlength="8" autocomplete="current-password" required /></label>
+          <button value="login">Log in</button>
+          <button value="signup">Sign up</button>
+        </form>
+        <section id="mine" hidden>
+          <h2>Your basket</h2>
+          <ul id="cart"></ul>
+          <p>Total: <strong id="total"></strong></p>
+          <button id="buy">Place the order</button>
+          <h2>Your orders</h2>
+          <ul id="orders"></ul>
+        </section>
+      </aside>
+    </main>
+  </body>
+</html>

@@ -965,9 +965,9 @@ test('zero cups are refused', () => {
   });
 }
 `,
-    [T('the server first, then the database', "const steps = [], on = {}; const proc = { once: (n, f) => { on[n] = f }, on: (n, f) => { on[n] = f } }; closeOnSignal({ close: cb => { steps.push('server closing'); setTimeout(() => { steps.push('server closed'); cb() }, 10) } }, { close: async () => { steps.push('db') } }, proc); on.SIGTERM(); await sleep(40); return [steps, proc.exitCode]", [['server closing', 'server closed', 'db'], 0]),
+    [T('the server first, then the database', "const steps = [], on = {}; const proc = { once: (n, f) => { on[n] = f }, on: (n, f) => { on[n] = f } }; closeOnSignal({ close: cb => { steps.push('server closing'); setTimeout(() => { steps.push('server closed'); cb?.() }, 10) } }, { close: async () => { steps.push('db') } }, proc); on.SIGTERM(); await sleep(40); return [steps, proc.exitCode]", [['server closing', 'server closed', 'db'], 0]),
       T('nothing happens without the signal', "const steps = []; closeOnSignal({ close: () => steps.push('x') }, { close: async () => steps.push('y') }, { once() {}, on() {} }); await sleep(5); return steps", []),
-      T('a problem with the database gives exit code 1', "const on = {}; const proc = { once: (n, f) => { on[n] = f }, on: (n, f) => { on[n] = f } }; closeOnSignal({ close: cb => cb() }, { close: async () => { throw new Error('stuck') } }, proc); on.SIGTERM(); await sleep(10); return proc.exitCode", 1)],
+      T('a problem with the database gives exit code 1', "const on = {}; const proc = { once: (n, f) => { on[n] = f }, on: (n, f) => { on[n] = f } }; closeOnSignal({ close: cb => cb?.() }, { close: async () => { throw new Error('stuck') } }, proc); on.SIGTERM(); await sleep(10); return proc.exitCode", 1)],
     ['The callback of `server.close` runs when the last answer is finished.', 'Put `await db.close()` into this callback.', '`try` / `catch` decides about the exit code.'],
     'Docker and all cloud services send SIGTERM and wait about 10 to 30 seconds. After that they switch the program off, whether it is ready or not.'),
 

@@ -69,8 +69,9 @@ export const GOALS = [
       { title: 'Databases: SQL', hours: 30, why: 'Every backend stores data. Learn queries, joins, indexes and transactions.',
         skills: ['SELECT & JOIN', 'GROUP BY', 'window functions', 'table design', 'indexes', 'transactions'],
         items: [{ name: 'SQL & Databases', lesson: 'sql', track: 'sql' }] },
-      { title: 'Projects and capstone', hours: 40, soon: 'Build a shop backend on your own PC',
-        why: 'Ship a real backend and prove you can do it without help.', skills: ['planning', 'debugging', 'shipping'], items: [] },
+      { title: 'Projects and capstone', hours: 40, why: 'Build a whole shop without seeing the code first. A checker tells you which promises it keeps.',
+        skills: ['planning', 'debugging', 'testing', 'shipping'],
+        items: [{ name: 'Build a shop in 10 days, on your own PC', lesson: 'node-shop', days: 10 }] },
       AI_STAGE
     ]
   },

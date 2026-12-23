@@ -33,7 +33,7 @@ export default [
     },
   },
   {
-    files: ['**/*.cjs', 'vite.config.js', 'vitest.config.js', 'scripts/*java*.mjs'],
+    files: ['**/*.cjs', 'vite.config.js', 'vitest.config.js', 'scripts/*java*.mjs', 'scripts/shop/**/*.js'],
     languageOptions: { globals: { ...globals.node } },
   },
   {

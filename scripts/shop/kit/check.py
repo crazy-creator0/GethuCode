@@ -5,9 +5,10 @@
     python check.py            all ten days
 
 It starts your shop by itself on a free port with an empty database, so your own shop.db is never touched.
-It starts it with:  python -m uvicorn app:app --host 127.0.0.1 --port PORT
+It starts it with:  @START@   (the port is also in the variable PORT)
 Another framework? Write your command in a file named start.txt, with {port} where the port goes.
 """
+import contextlib
 import hashlib
 import hmac
 import json
@@ -15,7 +16,9 @@ import os
 import re
 import secrets
 import shlex
+import shutil
 import socket
+import sqlite3
 import subprocess
 import sys
 import tempfile
@@ -36,6 +39,13 @@ GONE = 99999999
 DAYS = {1: "Open the shop", 2: "Find things", 3: "Who are you?", 4: "The basket", 5: "Checkout",
         6: "My orders", 7: "Getting paid", 8: "The shopkeeper's side", 9: "The shop page", 10: "Ship it"}
 PRODUCTS_SHA = "@PRODUCTS_SHA@"
+LANGUAGE = "@LANGUAGE@"
+# How each language starts the shop, runs its tests, counts them, and what its README must mention
+START, TESTS, PASSED, README_WORDS = {
+    "python": ("python -m uvicorn app:app --host 127.0.0.1 --port {port}", "python -m pytest -q", r"(\d+) passed",
+               ("requirements.txt", ".env", "pytest")),
+    "node": ("node app.js", "npm test", r"\bpass (\d+)|Tests:? .*?(\d+) passed", ("npm install", ".env", "npm test")),
+}[LANGUAGE]
 checks = []
 
 
@@ -100,6 +110,15 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
 opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect)
 
 
+def program(line):
+    """A command line as a list, with the real place of the program. Windows needs that for npm."""
+    name, *rest = shlex.split(line, posix=os.name != "nt")
+    found = sys.executable if name in ("python", "python3", "py") else shutil.which(name)
+    if not found:
+        sys.exit(f"This terminal cannot find the program '{name}'. Is it installed?")
+    return [found, *rest]
+
+
 class Shop:
     """Your shop, running on its own port with its own empty database."""
 
@@ -113,13 +132,10 @@ class Shop:
             s.bind(("127.0.0.1", 0))
             self.port = s.getsockname()[1]
         custom = ROOT / "start.txt"
-        line = custom.read_text("utf-8").strip() if custom.exists() else \
-            "python -m uvicorn app:app --host 127.0.0.1 --port {port}"
-        command = shlex.split(line.replace("{port}", str(self.port)), posix=os.name != "nt")
-        if command[0] in ("python", "python3", "py"):
-            command[0] = sys.executable
+        line = custom.read_text("utf-8").strip() if custom.exists() else START
+        command = program(line.replace("{port}", str(self.port)))
         env = {**os.environ, "SHOP_DB": str(self.folder / "shop.db"), "SHOP_ADMIN_EMAIL": ADMIN[0],
-               "SHOP_ADMIN_PASSWORD": ADMIN[1], "SHOP_PAY_SECRET": PAY_SECRET, "PYTHONUNBUFFERED": "1", **self.changes}
+               "SHOP_ADMIN_PASSWORD": ADMIN[1], "SHOP_PAY_SECRET": PAY_SECRET, "PORT": str(self.port), "PYTHONUNBUFFERED": "1", **self.changes}
         with self.log.open("ab") as log:
             self.process = subprocess.Popen(command, cwd=ROOT, env=env, stdout=log, stderr=log)
         end = time.monotonic() + wait
@@ -419,7 +435,7 @@ def logout(shop):
 
 @promise(3, "Passwords are stored with a slow, salted hash")
 def hashed(shop):
-    shop.signup()
+    people = [shop.signup() for _ in range(2)]   # both have the same password
     shop.stop()   # so that everything is written to the file
     data = b"".join(p.read_bytes() for p in shop.folder.glob("shop.db*"))
     true(shop.start(), "The shop did not start again.")
@@ -428,6 +444,22 @@ def hashed(shop):
         digest = hashlib.new(kind, PASSWORD.encode())
         true(digest.hexdigest().encode() not in data.lower() and digest.digest() not in data,
              f"The password is stored as plain {kind}. That is too fast to guess, and has no salt.")
+    first, second = (person_row(shop, email) for email in people)
+    for column in first or ():
+        value = first[column]
+        twins = isinstance(value, (str, bytes)) and len(value) >= 20 and value == (second or {}).get(column)
+        true(not twins or re.match(r"\d{4}-\d\d-\d\d", str(value)),
+             f"Two people with the same password have the same {column} in the database. Give each person a new random salt.")
+
+
+def person_row(shop, email):
+    """The row of the table that holds this email, whatever the table is called."""
+    with contextlib.closing(sqlite3.connect(shop.folder / "shop.db")) as db:
+        db.row_factory = sqlite3.Row
+        for (table,) in db.execute("SELECT name FROM sqlite_master WHERE type = 'table'").fetchall():
+            for row in db.execute('SELECT * FROM "{}"'.format(table.replace('"', '""'))):
+                if email in tuple(row):
+                    return dict(row)
 
 
 # ---------------------------------------------------------------- Day 4
@@ -904,13 +936,13 @@ def env_values(name):
 @promise(10, "Your own tests pass, at least ten of them")
 def own_tests(shop):
     try:
-        done = subprocess.run([sys.executable, "-m", "pytest", "-q"], cwd=ROOT, capture_output=True, timeout=300)
+        done = subprocess.run(program(TESTS), cwd=ROOT, env={**os.environ, "NO_COLOR": "1"}, capture_output=True, timeout=300)
     except subprocess.TimeoutExpired:
-        raise Broken("python -m pytest did not finish in 5 minutes.") from None
+        raise Broken(f"{TESTS} did not finish in 5 minutes.") from None
     text = done.stdout.decode("utf-8", "replace")
-    true(done.returncode == 0, "python -m pytest failed:\n" + "\n".join(text.splitlines()[-8:]))
-    found = re.search(r"(\d+) passed", text)
-    true(found and int(found[1]) >= 10, f"Only {found[1] if found else 0} tests passed. Write at least 10.")
+    true(done.returncode == 0, f"{TESTS} failed:\n" + "\n".join(text.splitlines()[-8:]))
+    count = max((int(next(filter(None, found.groups()))) for found in re.finditer(PASSED, text)), default=0)
+    true(count >= 10, f"Only {count} tests passed. Write at least 10.")
 
 
 @promise(10, "Without SHOP_PAY_SECRET the shop refuses to start")
@@ -937,7 +969,7 @@ def history(shop):
     count = int(git("rev-list", "--count", "HEAD"))
     true(count >= 10, f"There are {count} commits. One for each day is the least.")
     files = git("ls-files", "-z").split("\0")
-    bad = [f for f in files if Path(f).name == ".env" or re.search(r"\.(db|sqlite3?)(-\w+)?$", f) or f.startswith((".venv/", "venv/"))]
+    bad = [f for f in files if Path(f).name == ".env" or re.search(r"\.(db|sqlite3?)(-\w+)?$", f) or f.startswith((".venv/", "venv/", "node_modules/"))]
     true(not bad, f"These files must not be in Git: {', '.join(bad[:5])}")
     real, example = env_values(".env"), env_values(".env.example")
     true(real, "There is no .env file. Copy .env.example and change the values.")
@@ -955,7 +987,7 @@ def readme(shop):
     true(path.exists(), "README.md is missing.")
     text = path.read_text("utf-8", "replace")
     true(len(text.split()) >= 80, "README.md is very short.")
-    for word in ("requirements.txt", ".env", "pytest"):
+    for word in README_WORDS:
         true(word in text, f"README.md does not mention {word}.")
 
 
