@@ -2866,7 +2866,87 @@ Concepts in this chapter: `sqlite3`, parameterized queries, transactions, SQLAlc
 
 ### Lab 10.1 — SQLite: Embedded Database
 
-SQLite requires no server — perfect for learning:
+**Start with a question.** Which cities earned at least 750 from delivered orders? A cancelled sale must never increase revenue. Before writing SQL, decide what one row means at the start and at the end.
+
+| city | amount | status |
+|---|---|---|
+| Chennai | 500 | delivered |
+| Madurai | 300 | delivered |
+| Chennai | 200 | cancelled |
+| Coimbatore | 800 | delivered |
+| Chennai | 600 | delivered |
+| Madurai | 400 | delivered |
+
+**Predict the change.** Run with `step = 1`, then change it to 2, 3, 4 and 5. Each run starts with the same six rows. Predict which row disappears before moving on.
+
+```python
+import sqlite3
+
+step = 1
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE sales(city TEXT, amount INTEGER, status TEXT)")
+db.executemany("INSERT INTO sales VALUES (?, ?, ?)", [
+    ("Chennai", 500, "delivered"), ("Madurai", 300, "delivered"),
+    ("Chennai", 200, "cancelled"), ("Coimbatore", 800, "delivered"),
+    ("Chennai", 600, "delivered"), ("Madurai", 400, "delivered")
+])
+rows = " FROM sales WHERE status = 'delivered'"
+groups = "SELECT city, SUM(amount) AS revenue" + rows + " GROUP BY city"
+qualified = groups + " HAVING SUM(amount) >= 750"
+queries = [
+    "SELECT * FROM sales",
+    "SELECT *" + rows,
+    groups,
+    qualified,
+    qualified + " ORDER BY revenue DESC"
+]
+query = queries[step - 1]
+print(query)
+for row in db.execute(query):
+    print(row)
+db.close()
+```
+
+| Step | What to look for |
+|---|---|
+| 1 | FROM chooses the table. SELECT * shows all columns. One row is one order. |
+| 2 | WHERE tests individual orders. Five delivered orders remain. |
+| 3 | GROUP BY gives each city one result row. SUM adds amounts inside it. AS names the result revenue. |
+| 4 | HAVING tests totals. Madurai drops out at 700. Filtering individual amounts first would wrongly remove both Chennai orders. |
+| 5 | ORDER BY revenue DESC puts Chennai (1100) before Coimbatore (800). Earlier steps promise no particular order. |
+
+**Switch the question.** A courier counts deliveries instead of money. Show only cities with two or more completed deliveries. Write the query yourself by replacing the line `query = queries[step - 1]`. Which city disappears this time?
+
+#### Go deeper: Compare two ways to count
+
+```sql
+SELECT city, COUNT(*) AS deliveries
+FROM sales
+WHERE status = 'delivered'
+GROUP BY city
+HAVING COUNT(*) >= 2
+ORDER BY city;
+```
+
+Chennai and Madurai each have two. Coimbatore has one. You can also compute counts first and filter the resulting table. The outer WHERE now sees one row per city.
+
+```sql
+WITH totals AS (
+    SELECT city, COUNT(*) AS deliveries
+    FROM sales
+    WHERE status = 'delivered'
+    GROUP BY city
+)
+SELECT city, deliveries FROM totals
+WHERE deliveries >= 2
+ORDER BY city;
+```
+
+---
+
+**Try a fresh dataset.** In the [SQL playground](./backend/index.html#sql), find product IDs whose total ordered quantity is at least three. Inspect the orders table first. Which column should you sum? Check that a product with two orders of two would qualify.
+
+SQLite also supports a file for data you want to keep locally.
 
 ```python
 import sqlite3
