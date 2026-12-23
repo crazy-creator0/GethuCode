@@ -29,7 +29,8 @@ describe('Work 2x with AI', () => {
   });
 
   it('offers every coding task in Python, JavaScript and Java', () => {
-    const tasks = Object.groupBy(code, c => c.alt);
+    const tasks = {};
+    for (const c of code) (tasks[c.alt] ||= []).push(c);
     expect(Object.keys(tasks)).toHaveLength(9);
     for (const versions of Object.values(tasks)) {
       expect(versions.map(c => c.language)).toEqual(['python', 'javascript', 'java']);
