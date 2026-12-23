@@ -88,8 +88,8 @@ describe('Java lessons', () => {
   });
 
   it('put each exercise into its own chapter', () => {
-    expect(chapters).toHaveLength(25);
-    expect(all).toHaveLength(210);
+    expect(chapters).toHaveLength(28);
+    expect(all).toHaveLength(213);
     for (const c of all) {
       const n = /^java-(?:kc-)?c(\d+[bc]?)/.exec(c.id)[1];
       expect(byNumber[n].includes(`Challenge: ${c.title}**`), c.title).toBe(true);
@@ -122,7 +122,7 @@ describe('Java chapters', () => {
   const chapters = new Map(fs.readFileSync('languages/java/lesson/tutorial.md', 'utf8').split(/^## Chapter /m).slice(1)
     .map(text => [text.match(/^\w+/)[0], text]));
 
-  it.each(['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '11B', '12', '13', '13B', '13C', '14', '15', '16', '17', '18', '19', '20'])('chapter %s has one story, a chapter plan and labs in order', key => {
+  it.each(["1","2","3","4","4B","4C","5","6","7","8","9","9B","9C","10","11","11B","12","13","13B","13C","14","15","16","17","18","19","20","20B"])('chapter %s has one story, a chapter plan and labs in order', key => {
     const text = chapters.get(key);
     expect(text.match(/\[!story\]/g)).toHaveLength(1);
     expect(text).toContain('**What you will learn in this chapter:**');

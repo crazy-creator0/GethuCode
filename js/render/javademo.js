@@ -1,5 +1,50 @@
 /** Chapter demos for the Java track: one small real program per chapter, played line by line. */
 export const JAVA_DEMOS = {
+  "20b": {
+    "lang": "java",
+    "title": "Did a version constraint change?",
+    "watch": [
+      "Compare each segment as an integer.",
+      "Try comparing 10 with 9 as text.",
+      "Why would a qualifier need more rules?"
+    ],
+    "code": [
+      "int oldMinor = 9;",
+      "int newMinor = 10;",
+      "System.out.println(newMinor > oldMinor);",
+      "System.out.println(\"10\".compareTo(\"9\") > 0);"
+    ]
+  },
+  "9c": {
+    "lang": "java",
+    "title": "Read a partner response",
+    "watch": [
+      "Inspect the status first.",
+      "An error can have a body too.",
+      "Try an empty successful body."
+    ],
+    "code": [
+      "int status = 503;",
+      "String body = \"unavailable\";",
+      "boolean usable = status == 200 && !body.isBlank();",
+      "System.out.println(usable ? body : \"hold label\");"
+    ]
+  },
+  "9b": {
+    "lang": "java",
+    "title": "Time until closing",
+    "watch": [
+      "Times use minutes after midnight.",
+      "Cross midnight by adding one day.",
+      "Try matching the opening and closing time."
+    ],
+    "code": [
+      "int now = 23 * 60 + 50;",
+      "int closes = 15;",
+      "int wait = (closes - now + 1440) % 1440;",
+      "System.out.println(wait);"
+    ]
+  },
   "13c": {
     "lang": "java",
     "title": "Replay an unlucky schedule",

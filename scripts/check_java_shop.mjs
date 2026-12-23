@@ -11,7 +11,7 @@ try {
   const file = path.join(dir, 'Shop.java');
   let src = fs.readFileSync(file, 'utf8').replace(/\r/g, '');
   assert.equal(src, fs.readFileSync('scripts/java/Shop.java', 'utf8').replace(/\r/g, ''));
-  const lesson = fs.readFileSync('languages/java/lesson/tutorial.md', 'utf8').replace(/\r/g, '').split('### Lab 20.10')[1];
+  const lesson = fs.readFileSync('languages/java/lesson/tutorial.md', 'utf8').replace(/\r/g, '').split('### Lab 20.10')[1].split('\n## Chapter ')[0];
   const blocks = [...lesson.matchAll(/^```java local\n([\s\S]*?)^```/gm)];
   assert.equal(blocks.length, 3);
   assert.throws(() => run('java', ['Shop.java', '1']), /AssertionError/);

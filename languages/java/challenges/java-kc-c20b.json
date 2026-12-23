@@ -1,0 +1,26 @@
+{
+  "id": "java-kc-c20b",
+  "track": "java",
+  "type": "mcq",
+  "difficulty": "review",
+  "title": "Chapter 20B Knowledge Check — From Local Edit to Reviewed Release",
+  "concepts": [
+    "knowledge-check"
+  ],
+  "prompt": "A dependency change broke checkout and the last known good revision is tagged. What gives repeatable evidence of the first broken commit?",
+  "options": [
+    {
+      "text": "Compare current file sizes",
+      "correct": false
+    },
+    {
+      "text": "Reinstall the IDE and retry",
+      "correct": false
+    },
+    {
+      "text": "Run a deterministic regression test during a bisect between the good and bad revisions",
+      "correct": true
+    }
+  ],
+  "explanation": "A reproducible test gives each candidate a pass or fail. File sizes do not explain behavior. Reinstalling the editor changes the environment instead of isolating the change."
+}

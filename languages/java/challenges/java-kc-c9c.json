@@ -1,0 +1,26 @@
+{
+  "id": "java-kc-c9c",
+  "track": "java",
+  "type": "mcq",
+  "difficulty": "review",
+  "title": "Chapter 9C Knowledge Check — Reflection, Modules and HTTP Clients",
+  "concepts": [
+    "knowledge-check"
+  ],
+  "prompt": "The server returns HTTP 503 with a JSON error. What happens to a normal sendAsync call with a string body handler?",
+  "options": [
+    {
+      "text": "It always completes exceptionally",
+      "correct": false
+    },
+    {
+      "text": "It can complete with a response whose status the application must check",
+      "correct": true
+    },
+    {
+      "text": "It automatically retries until it gets 200",
+      "correct": false
+    }
+  ],
+  "explanation": "Receiving HTTP 503 is a completed exchange. Inspect statusCode before interpreting the body. A transport failure is a different path and a retry needs its own policy."
+}

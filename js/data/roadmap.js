@@ -1,3 +1,4 @@
+import javaMeta from '../../languages/java/meta.json';
 /** Roadmap data: goals, their stages, and progress helpers (no DOM, so tests can import it). */
 import { STATE } from '../engine/app-context.js';
 import { trackChallenges, isChallengePassed } from '../engine/core.js';
@@ -71,7 +72,7 @@ export const GOALS = [
   {
     id: 'backend-java', icon: '🛠️', name: 'Backend developer', group: 'backend', lang: 'Java', langIcon: '☕',
     build: 'APIs, servers and databases in Python, Node.js, Java or PHP',
-    note: 'Practise with 179 Java coding tasks and 23 knowledge checks. Run the Chapter 20 HTTP shop on your computer with JDK 21.',
+    note: `Practise with ${javaMeta.codingExercises} Java coding tasks and ${javaMeta.knowledgeChecks} knowledge checks. Run local projects with JDK 21. Record your evidence separately from graded practice.`,
     stages: [
       { title: 'Programming basics: Java', hours: 45, why: 'Types, decisions, loops, collections and streams in Java.',
         skills: ['types', 'if / loops', 'ArrayList & Map', 'streams'],
@@ -80,12 +81,12 @@ export const GOALS = [
         skills: ['recursion', 'backtracking', 'sorting', 'graphs'], items: [{ name: 'Java, Chapters 4B–4C', lesson: 'java', chapterIdx: 4, chapterMatch: '4B', track: 'java', chapters: ['4B', '4C'] }] },
       { title: 'Core Java', hours: 50, why: 'Methods, objects, types, files, tests and the JVM. Trace references and diagnose retained objects.',
         skills: ['OOP', 'generics', 'exceptions', 'JDBC & JPA', 'JUnit'],
-        items: [{ name: 'Java, Chapters 5–11B', lesson: 'java', assessments: false, chapterIdx: 6, chapterMatch: '5', track: 'java', chapters: ['5', '6', '7', '8', '9', '10', '11', '11B'] }] },
+        items: [{ name: 'Java, Chapters 5–11B', lesson: 'java', assessments: false, chapterIdx: 6, chapterMatch: '5', track: 'java', chapters: ['5', '6', '7', '8', '9', '9B', '9C', '10', '11', '11B'] }] },
       { title: 'Web with Spring Boot', hours: 55, why: 'APIs, concurrency, security, deployment and running services at scale.',
         skills: ['Spring Boot', 'thread safety', 'security', 'Docker', 'caching'],
-        items: [{ name: 'Java, Chapters 12–20', lesson: 'java', assessments: false, chapterIdx: 14, chapterMatch: '12', track: 'java', chapters: ['12', '13', '13B', '13C', '14', '15', '16', '17', '18', '19', '20'] }] },
+        items: [{ name: 'Java, Chapters 12–20B', lesson: 'java', assessments: false, chapterIdx: 16, chapterMatch: '12', track: 'java', chapters: ['12', '13', '13B', '13C', '14', '15', '16', '17', '18', '19', '20', '20B'] }] },
       { title: 'Projects and capstone', hours: 40, why: 'Pass three independent projects and try the local shop in Chapter 20.',
-        skills: ['planning', 'debugging', 'shipping'], items: ['11', '18', '20'].map((chapter, i) => ({ name: 'Java project, Chapter ' + chapter, lesson: 'java', track: 'java', chapterIdx: [12, 22, 24][i], chapterMatch: chapter, chapters: [chapter], assessments: true })) },
+        skills: ['planning', 'debugging', 'shipping'], items: ['11', '18', '20'].map((chapter, i) => ({ name: 'Java project, Chapter ' + chapter, lesson: 'java', track: 'java', chapterIdx: [14, 24, 26][i], chapterMatch: chapter, chapters: [chapter], assessments: true })) },
       { title: 'Work 2x with AI', hours: 15, soon: 'Judge, fix and improve AI-written code',
         why: 'Use AI as a fast helper while you stay the one who understands and decides.', skills: ['reviewing AI code', 'finding its bugs', 'good prompts'], items: [] }
     ]

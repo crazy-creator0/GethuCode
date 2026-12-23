@@ -1,0 +1,26 @@
+{
+  "id": "java-kc-c9b",
+  "track": "java",
+  "type": "mcq",
+  "difficulty": "review",
+  "title": "Chapter 9B Knowledge Check — Time, Text and Reliable Files",
+  "concepts": [
+    "knowledge-check"
+  ],
+  "prompt": "A depot promises the same local pickup time tomorrow across a spring clock change. Which operation best expresses that rule?",
+  "options": [
+    {
+      "text": "Add exactly 86,400 seconds to an Instant",
+      "correct": false
+    },
+    {
+      "text": "Add one calendar day to a ZonedDateTime and check the gap policy",
+      "correct": true
+    },
+    {
+      "text": "Discard the zone and append Z to a local timestamp",
+      "correct": false
+    }
+  ],
+  "explanation": "A calendar day follows local rules and can span 23 hours. Adding seconds expresses elapsed time. Appending Z incorrectly labels local time as UTC. Check gaps and overlaps explicitly."
+}

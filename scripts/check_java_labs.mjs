@@ -18,7 +18,8 @@ try {
   }
   assert.deepEqual(files.slice().sort(), [
     'Main', 'MinuteQuota', 'DecimalLab', 'ColdLab', 'DispatchLab', 'RecoveryLab', 'TestBenchLab',
-    'RetentionLab', 'ProfileLab', 'WorkerLab', 'PublishLab', 'RaceLab', 'PoolLab', 'QuoteLab'
+    'RetentionLab', 'ProfileLab', 'WorkerLab', 'PublishLab', 'RaceLab', 'PoolLab', 'QuoteLab',
+    'ClockLab', 'ReceiptLab', 'FileLab', 'RulesLab', 'PartnerLab'
   ].map(name => name + '.java').sort());
   fs.writeFileSync(path.join(folder, 'QuotaCheck.java'), `package office;
 import java.time.*;
@@ -51,6 +52,17 @@ public class QuotaCheck {
         assert hits.get() == 1;
     }
 }`);
+  const moduleFiles = [];
+  for (const [, name, code] of md.matchAll(/^```java local\n\/\/ src\/((?:desk\/|ink\/)?[\w-]+\.java)\n([\s\S]*?)^```/gm)) {
+    const file = path.join(folder, 'src', name);
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, code);
+    moduleFiles.push(file);
+  }
+  assert.equal(moduleFiles.length, 4);
+  run('javac', '--release', '21', '-d', 'out', ...moduleFiles);
+  assert.equal(run('java', '--module-path', 'out', '-m', 'dispatch/desk.Boot').trim(), '[007]');
+  console.log('PASS printer module');
   run('javac', '--release', '21', '-encoding', 'UTF-8', '-d', '.', ...files, 'QuotaCheck.java');
   run('java', '-ea', 'office.QuotaCheck');
   for (const file of files.filter(f => f !== 'MinuteQuota.java')) {

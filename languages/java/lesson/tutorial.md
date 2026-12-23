@@ -3117,6 +3117,18 @@ Three wrong answers without any error message. Follow one item along the belt.
 
 Concepts in this chapter: base cases, the call stack, smaller subproblems, memoization and backtracking
 
+**What you will learn in this chapter:**
+
+| Problem | Java idea | Lab |
+|---|---|---|
+| A smaller stack of parcels | base case | 4B.0 |
+| Draw the call stack | stack frames | 4B.1 |
+| Choose or skip | backtracking | 4B.2 |
+| Save a result for later | memoization | 4B.3 |
+| Independent practice | changed inputs | 4B.9 |
+
+---
+
 ### Lab 4B.0 — A smaller stack of parcels
 
 Predict the output before pressing **Run**. Each call owns its own index. At the end of the array there is nothing left to weigh, so return zero. Earlier calls wait for a number, then add their own weight on the way back.
@@ -3214,6 +3226,20 @@ Start with a blank method. Run the smallest input first, then explain what chang
 > The price board is already sorted. Selvi wants the first position charging at least 30, even when several prices tie.
 
 Concepts in this chapter: Big-O, binary search, two pointers, sliding windows, sets and graph traversal
+
+**What you will learn in this chapter:**
+
+| Problem | Java idea | Lab |
+|---|---|---|
+| Find the first expensive parcel | lower bound | 4C.0 |
+| Count the work | asymptotic cost | 4C.1 |
+| Narrow a pair search | two pointers | 4C.2 |
+| Slide a window | sliding windows | 4C.3 |
+| Visit each depot once | graph traversal | 4C.4 |
+| Dispatch under a deadline | algorithm selection | 4C.5 |
+| Independent practice | independent cases | 4C.9 |
+
+---
 
 ### Lab 4C.0 — Find the first expensive parcel
 
@@ -5535,6 +5561,355 @@ Write dates into files as `2026-12-30`. They sort correctly as text, and nobody 
 ---
 
 **→ Challenge: Chapter 9 Knowledge Check — I/O, Files & CLI**
+
+## Chapter 9B — Time, Text and Reliable Files
+
+> [!story] The promise that moved by an hour
+> A New York customer books a pickup for noon tomorrow. The Madurai desk promises 24 hours. Use a fixed clock to find a day on which those promises disagree, then export a reproducible receipt.
+
+**What you will learn in this chapter:**
+
+| At the office | Java idea | Lab |
+|---|---|---|
+| Tomorrow at noon | calendar arithmetic and elapsed time | 9B.1 |
+| A receipt for two regions | decimal policy, locale and identifiers | 9B.2 |
+| Replace a manifest without tearing it | NIO, buffers and atomic replacement | 9B.3 |
+| Keep configuration and output separate | standard APIs and data boundaries | 9B.4 |
+
+---
+
+### Lab 9B.1 — Tomorrow at noon
+
+A calendar appointment needs the depot’s zone. A stopwatch needs elapsed time. A receipt needs an instant shared by all branches. Predict the hour on each line before running `java -ea ClockLab.java` with JDK 21.
+
+```java local
+// ClockLab.java
+import java.time.*;
+import java.time.format.DateTimeFormatter;
+class ClockLab {
+    static ZonedDateTime pickup(Clock clock) {
+        return ZonedDateTime.now(clock).plus(Period.ofDays(1));
+    }
+    public static void main(String[] args) {
+        var zone = ZoneId.of("America/New_York");
+        var clock = Clock.fixed(Instant.parse("2025-03-08T17:00:00Z"), zone);
+        var start = ZonedDateTime.now(clock);
+        var next = pickup(clock);
+        var elapsed = start.plus(Duration.ofHours(24));
+        System.out.println(next);
+        System.out.println(elapsed);
+        System.out.println(next.withZoneSameInstant(ZoneId.of("Asia/Kolkata")));
+        assert next.getHour() == 12 && elapsed.getHour() == 13;
+        assert Duration.between(start, next).toHours() == 23;
+        var repeated = LocalDateTime.of(LocalDate.of(2025, 11, 2), LocalTime.of(1, 30));
+        assert zone.getRules().getValidOffsets(repeated).size() == 2;
+        var missing = LocalDateTime.parse("2025-03-09T02:30");
+        assert zone.getRules().getValidOffsets(missing).isEmpty();
+        var wire = next.toOffsetDateTime().format(DateTimeFormatter.ISO_OFFSET_DATE_TIME);
+        assert OffsetDateTime.parse(wire).toInstant().equals(next.toInstant());
+    }
+}
+```
+
+On March 9 the New York clock springs forward. Noon remains noon, while exactly 24 hours lands at 13:00. The same noon pickup appears at 21:30 in India. Passing a Clock lets a test replay the day without changing the computer clock.
+
+**Repair a booking form.** LocalDate plus LocalTime makes a wall time. Ask the zone for valid offsets before accepting it. Zero means a gap. Offer another time. Two means an overlap. Show both offsets and ask which occurrence. Convert the selected occurrence to an Instant. An offset records the difference from UTC at one moment. A region carries rules for future appointments.
+
+**Prove it.** Try November 1 at noon and predict 25 hours. Store an event instant with a tested UTC mapping in the database. For recurring appointments also keep the local rule and zone ID. Round-trip the same row in two process time zones and check the instant, including fractional-second precision.
+
+---
+
+### Lab 9B.2 — A receipt for two regions
+
+A manifest uses `TN-0007`. Another branch sends `TN-7`. Should they be merged? The schema says exactly four ASCII digits. Preserve them as text, reject bad input and round the charge only at the agreed boundary.
+
+```java local
+// ReceiptLab.java
+import java.math.*;
+import java.text.NumberFormat;
+import java.util.*;
+import java.util.regex.*;
+import static java.nio.charset.StandardCharsets.UTF_8;
+class ReceiptLab {
+    static final Pattern ID = Pattern.compile("([A-Z]{2})-([0-9]{4})");
+    public static void main(String[] args) {
+        String id = Objects.requireNonNull("TN-0007");
+        Matcher match = ID.matcher(id);
+        if (!match.matches()) throw new IllegalArgumentException(id);
+        assert match.group(2).equals("0007") && !ID.matcher("TN-7").matches();
+        var charge = new BigDecimal("12.345").setScale(2, RoundingMode.HALF_EVEN);
+        assert charge.toPlainString().equals("12.34");
+        var amount = NumberFormat.getCurrencyInstance(Locale.forLanguageTag("en-IN"));
+        amount.setCurrency(Currency.getInstance("INR"));
+        System.out.println(id + " " + amount.format(charge));
+        var encoded = Base64.getEncoder().encodeToString(id.getBytes(UTF_8));
+        assert Objects.equals(id, new String(Base64.getDecoder().decode(encoded), UTF_8));
+        System.out.println(UUID.nameUUIDFromBytes(id.getBytes(UTF_8)));
+        assert new BigInteger("99999999999999999999").add(BigInteger.ONE).toString().length() == 21;
+    }
+}
+```
+
+Run `java -ea ReceiptLab.java`. Keep the currency INR and switch only the display locale to France. Compare separators and symbol placement. The stored amount stays 12.34. Change the last 5 to 6 and predict 12.35. BigDecimal.equals considers scale. compareTo tests numeric order. A BigInteger can grow beyond long, but parsing a label numerically loses leading zeroes.
+
+**Try another context.** Base64 is reversible encoding. Keep sensitive data out of public receipts. A name-based UUID repeats for the same bytes. Use a generated ID per independent order and a separate stable retry key. A regex can validate structure without proving that an order exists.
+
+---
+
+### Lab 9B.3 — Replace a manifest without tearing it
+
+An importer reads a report while a writer is halfway through saving it. Write the complete replacement alongside the target. Only publish a successful file. Save as FileLab.java and run `java -ea FileLab.java`.
+
+```java local
+// FileLab.java
+import java.io.*;
+import java.nio.*;
+import java.nio.channels.FileChannel;
+import java.nio.file.*;
+import static java.nio.charset.StandardCharsets.UTF_8;
+import static java.nio.file.StandardCopyOption.*;
+class FileLab {
+    public static void main(String[] args) throws IOException {
+        Path dir = Files.createTempDirectory("manifest-");
+        Path live = dir.resolve("live.txt"), staged = dir.resolve("next.tmp");
+        try {
+            Files.writeString(live, "old", UTF_8);
+            ByteBuffer bytes = ByteBuffer.allocate(64);
+            bytes.put("007 சென்னை".getBytes(UTF_8));
+            bytes.flip();
+            try (var channel = FileChannel.open(staged, StandardOpenOption.CREATE_NEW,
+                    StandardOpenOption.WRITE)) {
+                while (bytes.hasRemaining()) channel.write(bytes);
+                channel.force(true);
+            }
+            assert Files.readString(live).equals("old");
+            try {
+                Files.move(staged, live, ATOMIC_MOVE, REPLACE_EXISTING);
+                assert Files.readString(live).startsWith("007");
+                System.out.println(Files.size(live) + " bytes published");
+            } catch (AtomicMoveNotSupportedException | FileAlreadyExistsException unavailable) {
+                assert Files.readString(live).equals("old");
+                System.out.println("Kept the previous version");
+            }
+        } finally {
+            Files.deleteIfExists(staged);
+            Files.deleteIfExists(live);
+            Files.deleteIfExists(dir);
+        }
+    }
+}
+```
+
+**Follow the bytes.** put advances position. flip sets the readable limit and rewinds position. A channel may write only part of the buffer. Compare byte size with String.length for Tamil. A Reader decodes bytes, a Writer encodes characters, and buffering reduces repeated small operations. Use byte streams for images.
+
+Atomic move support and replacement of an existing target depend on the filesystem. With ATOMIC_MOVE other options are ignored. For an unsupported replacement keep the old file or adopt versioned names with a coordinated switch. A rename alone cannot guarantee survival of a power loss.
+
+<details>
+<summary>Scale the experiment</summary>
+
+For a large import process one record at a time with a buffered reader. Close Files.walk streams after traversal and inspect BasicFileAttributes before choosing inputs. Treat WatchService notifications as prompts to rescan, including OVERFLOW. File locks may need cooperating writers. Test on the actual filesystem. Memory mapping enables random access but consumes address space. AsynchronousFileChannel reports completion later, so keep each buffer reserved until that operation finishes.
+
+</details>
+
+---
+
+### Lab 9B.4 — Keep configuration and output separate
+
+A rate sheet needs a fallback language and a sorted list of service codes. Store charging rules as configuration. Store labels in a ResourceBundle, for example `Messages.properties` with `receipt=Receipt` and `Messages_ta.properties` with `receipt=ரசீது`. Load with `ResourceBundle.getBundle("Messages", Locale.forLanguageTag("ta"))` in the folder on the classpath. Remove a translation and inspect the fallback.
+
+```java
+import java.util.*;
+int[] source = {30, 10, 20};
+int[] display = Arrays.copyOf(source, source.length);
+Arrays.sort(display);
+System.out.println(Arrays.binarySearch(display, 20));
+System.out.println(Arrays.equals(display, source));
+List<String> codes = new ArrayList<>(List.of("TN", "KL"));
+List<String> view = Collections.unmodifiableList(codes);
+codes.add("KA");
+System.out.println(view.size());
+```
+
+Predict 1, false and 3. Binary search needs the same order as the sort. An unmodifiable view still reflects edits through another reference. Replace it with List.copyOf and predict again.
+
+**Local extension.** Read a known UTF-8 configuration file with `Properties.load(Reader)`. Validate that the configured timeout is positive. Use `System.getProperty("java.version")` and `Runtime.getRuntime().availableProcessors()` to report the runtime. If a local build needs a subprocess, pass the trusted executable and each argument separately to ProcessBuilder. Try a fixed `java -version` command, redirect its error stream, consume output and check the exit status. Keep arbitrary form input out of commands.
+
+**Design check.** Java serialization stores an object graph. A serialVersionUID helps detect incompatible class changes. transient omits a field from default serialization. Avoid deserializing untrusted object streams. Exchange a versioned JSON record with size bounds, explicit fields and input validation. Test a missing required field and an unknown optional one.
+
+**→ Challenge: Chapter 9B Knowledge Check — Time, Text and Reliable Files**
+
+---
+
+## Chapter 9C — Reflection, Modules and HTTP Clients
+
+> [!story] Two shipping partners, one contract
+> A partner changes its response format. Build a small validator, find a provider and handle a failed HTTP request before the office prints a misleading label.
+
+**What you will learn in this chapter:**
+
+| At the office | Java idea | Lab |
+|---|---|---|
+| One rule on two forms | runtime annotations and reflection | 9C.1 |
+| Find a plug-in by contract | service discovery and module boundaries | 9C.2 |
+| A socket is only the beginning | transport, selectors and framing | 9C.3 |
+| Make one failure ordinary | loopback HTTP and timeouts | 9C.4 |
+
+---
+
+### Lab 9C.1 — One rule on two forms
+
+The town name is required on both labels and pickup requests. Can a validator find the marked field without knowing the record type? Run `java -ea RulesLab.java` locally.
+
+```java local
+// RulesLab.java
+import java.lang.annotation.*;
+import java.util.*;
+class RulesLab {
+    @Retention(RetentionPolicy.RUNTIME)
+    @Target(ElementType.RECORD_COMPONENT)
+    @interface Required {}
+    record Label(@Required String city, String note) {}
+    static List<String> errors(Record value) throws ReflectiveOperationException {
+        Class<?> type = value.getClass();
+        List<String> errors = new ArrayList<>();
+        for (var part : type.getRecordComponents()) {
+            if (!part.isAnnotationPresent(Required.class)) continue;
+            Object raw = part.getAccessor().invoke(value);
+            if (!(raw instanceof String text) || text.isBlank()) errors.add(part.getName());
+        }
+        return errors;
+    }
+    public static void main(String[] args) throws Exception {
+        assert errors(new Label("Salem", null)).isEmpty();
+        assert errors(new Label(null, "rush")).equals(List.of("city"));
+        System.out.println(errors(new Label("  ", "")));
+    }
+}
+```
+
+Expected output is `[city]`. Target chooses where the annotation is legal. Retention decides whether reflection sees it. Change RUNTIME to CLASS and rerun. Which assertion catches the silent disappearance? Add a second record and test two missing fields.
+
+**Under the hood.** Class<?> represents a type known at runtime. Compare getDeclaredFields, getDeclaredMethods and getDeclaredConstructors. Print names without assuming an order. Reading metadata does not grant private access. Invoking accessors can execute application logic and throw. Preserve the cause of InvocationTargetException. An annotation processor can instead check or generate code at compile time. For frequent validation, measure the cost before caching metadata that may retain plugin classes.
+
+---
+
+### Lab 9C.2 — Find a plug-in by contract
+
+Separate the public contract from one printer implementation. In a clean folder create the three files below. The directory names follow the packages.
+
+```java local
+// src/desk/Printer.java
+package desk;
+public interface Printer { String label(String id); }
+```
+
+```java local
+// src/ink/Plain.java
+package ink;
+public class Plain implements desk.Printer {
+    public String label(String id) { return "[" + id + "]"; }
+}
+```
+
+```java local
+// src/desk/Boot.java
+package desk;
+public class Boot {
+    public static void main(String[] args) {
+        Printer printer = java.util.ServiceLoader.load(Printer.class)
+                .findFirst().orElseThrow();
+        System.out.println(printer.label("007"));
+    }
+}
+```
+
+Create `src/module-info.java` with this descriptor.
+
+```java local
+// src/module-info.java
+module dispatch {
+    exports desk;
+    uses desk.Printer;
+    provides desk.Printer with ink.Plain;
+}
+```
+
+```bash
+javac -d out src/module-info.java src/desk/Printer.java src/desk/Boot.java src/ink/Plain.java
+java --module-path out -m dispatch/desk.Boot
+```
+
+Expect [007]. Remove provides, compile into a fresh directory and observe the missing provider. Remove uses instead to test the caller’s declaration. Exporting exposes public API to readable modules. Opening a package additionally permits deep reflection to authorized modules. Avoid opening everything. For a classpath deployment the service declaration belongs in META-INF/services.
+
+**Connect the dots.** Pass the printer into a constructor. The caller selects the implementation, while the business class depends only on Printer. A JDK dynamic proxy can wrap an interface call, record elapsed time and forward to the real object. Calling another method directly on that object bypasses the proxy. Test that distinction again in Chapter 12B.
+
+---
+
+### Lab 9C.3 — A socket is only the beginning
+
+Suppose the printer sends AB followed by CD. The reader gets A in one read and BCD in the next. Did the network lose a message?
+
+TCP carries an ordered byte stream. A server binds and listens, accepts connections, exchanges framed bytes and closes them. One write need not equal one read. UDP delivers individual datagrams without guaranteeing delivery or order. For a location update, compare dropping an old reading with losing an order confirmation.
+
+**Paper experiment.** Define messages as a one-byte length followed by that many UTF-8 bytes, with a maximum length of 64. Feed these three chunks into a decoder.
+
+```text
+[2, 65]
+[66, 3, 67]
+[68, 69]
+```
+
+Hold A after the first chunk. After the second, emit AB and retain C. After the third, emit CDE. Test a zero length, a declared size of 65 and end-of-stream with one missing byte. Specify which errors close the connection.
+
+**Try a different implementation.** A blocking read can wait for bytes. A non-blocking SocketChannel can return zero. A Selector reports channels ready for operations. Keep one partial frame per connection, flip buffers for reading and compact unread bytes before the next read. Do not spin while no bytes are ready. Compare this design with a virtual thread per blocking connection. Both need timeouts and bounded in-flight data.
+
+---
+
+### Lab 9C.4 — Make one failure ordinary
+
+Predict whether a 503 takes the exception path. Run `java -ea PartnerLab.java`. The temporary server binds only to the local computer and the operating system chooses a free port.
+
+```java local
+// PartnerLab.java
+import com.sun.net.httpserver.HttpServer;
+import java.net.*;
+import java.net.http.*;
+import java.time.Duration;
+import static java.nio.charset.StandardCharsets.UTF_8;
+class PartnerLab {
+    public static void main(String[] args) throws Exception {
+        var server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        server.createContext("/label", exchange -> {
+            try (exchange) {
+                boolean busy = exchange.getRequestURI().getQuery() != null;
+                byte[] bytes = (busy ? "later" : "007").getBytes(UTF_8);
+                exchange.sendResponseHeaders(busy ? 503 : 200, bytes.length);
+                exchange.getResponseBody().write(bytes);
+            }
+        });
+        server.start();
+        try (var client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(2)).build()) {
+            String base = "http://127.0.0.1:" + server.getAddress().getPort() + "/label";
+            for (String suffix : new String[]{"", "?busy"}) {
+                var request = HttpRequest.newBuilder(URI.create(base + suffix))
+                        .timeout(Duration.ofSeconds(3)).GET().build();
+                var result = client.sendAsync(request, HttpResponse.BodyHandlers.ofString()).join();
+                String label = result.statusCode() == 200 ? result.body() : "hold";
+                assert label.equals(suffix.isEmpty() ? "007" : "hold");
+                System.out.println(result.statusCode() + " " + label);
+            }
+        } finally { server.stop(0); }
+    }
+}
+```
+
+Expect `200 007` and `503 hold`. The request carries a method, target and headers. The response has a status, headers and body. The reusable client can pool connections. The connection timeout applies to establishing a new connection. A request deadline bounds waiting for a response.
+
+**Change it.** Replace sendAsync(...).join() with send(...). Here each join already waits before the next request starts. To overlap calls, start both futures first. Inject an unavailable local endpoint and distinguish a failed future from a received 503. Cancellation cannot prove that the server stopped. Never issue a fresh order blindly after a timeout.
+
+**→ Challenge: Chapter 9C Knowledge Check — Reflection, Modules and HTTP Clients**
+
+---
 
 ## Chapter 10 — SQL & Databases
 
@@ -9949,3 +10324,82 @@ Keep the method synchronized so a second checkout cannot run between looking up 
 Each service begins healthy. Parallel arrays give a service name and its HTTP response in time order. Two consecutive 5xx responses for the same service open an incident. More 5xx responses keep it open. Any other response resets that service. Return the total incidents opened, a slash and a sorted set of services still in an incident. Other services never interrupt a streak. Work without hints and test a failure followed by a valid retry.
 
 **→ Challenge: Independent Project — Release Monitor**
+
+---
+
+## Chapter 20B — From Local Edit to Reviewed Release
+
+> [!story] The build that only works on one laptop
+> A teammate cannot reproduce yesterday’s release. Recreate the build from a clean folder, isolate a regression and hand over a change that somebody else can verify.
+
+**What you will learn in this chapter:**
+
+| At the office | Java idea | Lab |
+|---|---|---|
+| Reproduce a teammate’s run | IDE and terminal parity | 20B.1 |
+| Resolve a conflict in a disposable repository | Git history and regression isolation | 20B.2 |
+| Trace a dependency to the packaged JAR | Maven and Gradle builds | 20B.3 |
+| Hand over the change | review, documentation and release evidence | 20B.4 |
+
+---
+
+### Lab 20B.1 — Reproduce a teammate’s run
+
+Open the Chapter 20 shop in IntelliJ IDEA with the project SDK set to 21. Use a local exercise copy. Record the project root, classpath, main class, arguments and working directory in a run configuration. Create a matching debug configuration. An IDE may choose a different runtime from your terminal. Compare `java -version`, `javac -version` and the runtime printed by the build.
+
+**Break it deliberately.** Start the unmodified kit with `java Shop.java 1`. Stop at quantity using a breakpoint. Step over parsing, inspect the caller, then navigate to the method implementation. Watch a valid quantity and blank text. Apply the Chapter 20 fix. Re-run the same command in a fresh terminal. Both should print PASS step 1.
+
+**Refactor without editing every caller.** Use Find Usages before Rename. Extract the validation expression into one pure method. Let auto-import propose an import, then check the package. Generate a constructor and a test, inspect the diff and run code inspections. Save a live template for a repeated test arrangement only after the test passes. Use Find Action to discover the shortcut on your operating system.
+
+---
+
+### Lab 20B.2 — Resolve a conflict in a disposable repository
+
+Use a new empty exercise directory, outside your existing repositories. Create `policy.txt` containing `limit=4`. Record this starting point and make two competing changes.
+
+```bash
+git init -b main
+git add policy.txt
+git commit -m "Set the starting parcel limit"
+git tag practice-v1
+git switch -c capacity
+```
+
+Change the line to `limit=8` and commit the tracked change with `git commit -am "Raise the van capacity"`. Switch back with `git switch main`. Change that same line to `limit=6` and commit it. Run `git merge capacity`. Inspect both sides with git status and git diff. If the tested safe maximum is six, keep that value and record the reason in the merge commit. Stage only the resolved file and finish the merge.
+
+**Diagnose a regression.** Add three small commits in a straight line to the practice project, one of which breaks a repeatable test. Use `git bisect start`, `git bisect bad` and `git bisect good practice-v1` only if the test exists and passes on that tag. Mark each candidate good or bad and finish with `git bisect reset`. Keep the regression test. Use git revert on an ordinary offending commit to preserve shared history. Rebase replays local commits on a new base and changes their identities. Agree before rewriting shared history.
+
+---
+
+### Lab 20B.3 — Trace a dependency to the packaged JAR
+
+Use the Chapter 12 project or another local project with its wrapper. Match the project’s build system. A first build needs network access unless dependencies and distributions are cached. On Windows use mvnw.cmd or gradlew.bat.
+
+```bash
+./mvnw -version
+./mvnw dependency:tree
+./mvnw clean verify
+```
+
+```bash
+./gradlew --version
+./gradlew dependencies --configuration runtimeClasspath
+./gradlew dependencyInsight --dependency jackson --configuration runtimeClasspath
+./gradlew clean build
+```
+
+Identify one direct dependency and follow a transitive dependency along two paths. Record the selected version and why it won. Maven scopes such as test keep libraries out of normal runtime use. Gradle separates implementation, runtimeOnly and testImplementation. Plugins execute build steps. A dependency supplies classes. A wrapper pins the build distribution. Also pin toolchains, plugins and dependencies and avoid floating versions.
+
+**Packaging drill.** Put application sources under src/main/java, resources under src/main/resources and tests under src/test/java. Move a dependency needed at startup to test scope in a practice copy. Predict whether compilation or startup fails first. Restore it, inspect the archive with `jar tf` and run the executable boot archive from target or build/libs using `java -jar`. A plain library archive need not contain a launch entry or its dependencies. For multiple modules build the root once and confirm the domain module can test without the HTTP adapter.
+
+---
+
+### Lab 20B.4 — Hand over the change
+
+Draft a review for a teammate who has never run the service. Include the business rule, one before/after input, a failing regression, the fix, the compatibility risk and the rollback decision. Review the diff for unrelated formatting and accidental local configuration before sharing it.
+
+**Write a small README.** Give the required JDK, first setup, clean build command, sample request, exact expected response and troubleshooting steps for an occupied port. Draw the request path from controller to repository. Use JavaDoc for a public method’s inputs, exceptions and guarantees. Save the endpoint contract and one error response next to the example.
+
+**Independent checkpoint.** In a clean copy, follow only your instructions. Record the revision, build command, test count, artifact name and known limitations. Add a change log entry and a decision record comparing two implementation options. Ask another learner to reproduce a failure from the incident note. After a day, change the maximum quantity and list the smallest set of tests and documentation that must change.
+
+**→ Challenge: Chapter 20B Knowledge Check — From Local Edit to Reviewed Release**
