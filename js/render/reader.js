@@ -1,3 +1,4 @@
+import { mountRecall } from './recall.js';
 import { assistEditor } from './editorAssist.js';
 import { esc, renderApp, updateSidebarChapters } from './layout.js';
 import { renderLessonSummary } from './lessonSummary.js';
@@ -4278,6 +4279,7 @@ function renderChapterPage(chapter, chapters, lesson, nextLesson, goToChapter, l
   bindLabLinks(contentDiv);
   foldDeeper(contentDiv);
   buildLabStepper(contentDiv, chapter, labs, progress);
+  mountRecall(contentDiv, lesson.id);
   wrap.appendChild(contentDiv);
 
   // ── Key Takeaways section from markdown convention ────────
