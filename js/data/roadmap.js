@@ -157,14 +157,24 @@ export const GOALS = [
           { name: 'Recursion (Chapter 4B)', lesson: 'python-foundation', chapterIdx: 4, chapterMatch: '4B', track: 'python-foundation', chapters: ['4B'] },
           { name: 'Algorithms & patterns (Chapter 4C)', lesson: 'python-foundation', chapterIdx: 5, chapterMatch: '4C', track: 'python-foundation', chapters: ['4C'] }
         ] },
-      { title: 'Data Science: NumPy, Pandas, charts and ML', hours: 50, why: 'Load, clean, group and summarise real data, show it in charts, and make first predictions.',
-        skills: ['NumPy arrays', 'DataFrames', 'cleaning', 'groupby', 'charts', 'scikit-learn'],
-        items: [{ name: 'Python Data Science', lesson: 'python-extras', track: 'python-extras' }] },
-      { title: 'Core Python: files, SQL and testing', hours: 40, why: 'Read files, query SQLite, handle errors and test your analysis code.',
-        skills: ['files & CSV', 'SQL with sqlite3', 'errors', 'pytest', 'type hints'],
-        items: [{ name: 'Python Core (Chapters 5–12)', lesson: 'python-core', track: 'python-core' }] },
-      { title: 'Projects and capstone', hours: 30, soon: 'A full data report from a messy dataset',
-        why: 'Answer a real question from a messy dataset, end to end.', skills: ['asking questions', 'cleaning', 'telling the story'], items: [] },
+      { title: 'Core Python: errors, files, SQL and tests', hours: 40,
+        why: 'Learn to reject malformed input and check results before analysing larger datasets.',
+        skills: ['exceptions', 'CSV', 'SQLite', 'pytest'],
+        items: [{ name: 'Core Python, Chapters 8–11', lesson: 'python-core', chapterIdx: 3, chapterMatch: '8', track: 'python-core', chapters: ['8', '9', '10', '11'] },
+          { name: 'Validate a messy CSV', lesson: 'python-core', lab: '9/9.9' }] },
+      { title: 'Data Science: NumPy, pandas, charts and ML', hours: 50,
+        why: 'Explore distributions, reconcile joins and compare a forecast with a baseline.',
+        skills: ['arrays', 'statistics', 'data quality', 'charts', 'validation'],
+        items: [{ name: 'Data Science, Chapters 25–30', lesson: 'python-extras', track: 'python-extras', exclude: ['python-c28-mastery', 'python-c28-cap-school'] }] },
+      { title: 'Projects and independent report', hours: 30,
+        why: 'Pass both coding projects. Build and defend a report on unseen data. Lab marks are self-reported.',
+        skills: ['reconciliation', 'reporting', 'recovery', 'limitations'],
+        items: [
+          { name: 'Independent analytics capstone', lesson: 'python-extras', lab: '28/28.6' },
+          { name: 'Delivery Quality Report', lesson: 'python-extras', track: 'python-extras', challenge: 'python-c28-mastery' },
+          { name: 'School Results Analyzer', lesson: 'python-extras', track: 'python-extras', challenge: 'python-c28-cap-school' },
+          { name: 'Final report and defence', lesson: 'python-extras', lab: '30/30.6' }
+        ] },
       { title: 'Work 2x with AI', hours: 15, soon: 'Judge, fix and improve AI-written analysis',
         why: 'Use AI as a fast helper while you stay the one who checks the numbers.', skills: ['checking AI answers', 'spotting wrong numbers', 'good prompts'], items: [] }
     ]
@@ -194,8 +204,11 @@ export function setGoal(id) {
 
 export function itemStats(item) {
   if (item.days) return { passed: (labCounts(STATE, item.lesson) || { done: 0 }).done, total: item.days };
+  if (item.lab) return { passed: STATE.labs?.[item.lesson]?.[item.lab] ? 1 : 0, total: 1 };
   if (!item.track) return { passed: 0, total: 0 };
   let chs = trackChallenges(item.track);
+  if (item.challenge) chs = chs.filter(c => c.id === item.challenge);
+  if (item.exclude) chs = chs.filter(c => !item.exclude.includes(c.id));
   if (item.assessments !== undefined) chs = chs.filter(c => !!c.assessment === item.assessments);
   if (item.chapters) chs = chs.filter(c => item.chapters.indexOf(String(chapterOf(c))) !== -1);
   return { passed: chs.filter(c => isChallengePassed(STATE, c.id)).length, total: chs.length };

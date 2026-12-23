@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 export async function verifyPythonLessons(page) {
+  await verifyReasoningBook(page);
+  await verifyDataExamples(page);
   const { LESSONS } = await import('../js/data/lessons.js');
   for (const { id, path } of LESSONS.filter(lesson => lesson.id.startsWith('python-'))) {
     const report = await page.evaluate(async ({ id, md }) => {
@@ -750,4 +752,104 @@ export async function verifyProjects(grade) {
     'limit is strict': code.replace('total >= 50', 'total > 50')
   }));
   await verifyCoreExamples(grade);
+}
+
+/** Exercise the rendered Python book with the same trace runner used by the Run button. */
+export async function verifyReasoningBook(page) {
+  const md = readFileSync('languages/python/lesson/lessons/reasoning.md', 'utf8');
+  const count = await page.evaluate(async text => {
+    const { parseChapters } = await import('/js/render/reader.js');
+    const { foldDeeper, chapterLabs, buildLabStepper } = await import('/js/render/labsteps.js');
+    const { mountRecall } = await import('/js/render/recall.js');
+    const { tracePython } = await import('/js/engine/executor.js');
+    const chapters = parseChapters(text, 'python-reasoning');
+    for (const chapter of chapters) {
+      const root = document.createElement('article');
+      root.innerHTML = chapter.html;
+      const labs = chapterLabs(root, chapter, () => null);
+      foldDeeper(root);
+      const blocks = [...root.querySelectorAll('code.lang-python')];
+      if (labs.length !== 2 || blocks.length !== 3 || !blocks[2].closest('details') || blocks[1].closest('details')) {
+        throw Error(chapter.title + ' needs two labs and a folded answer');
+      }
+      buildLabStepper(root, chapter, labs, { status: () => ({ done: false }), open() {} });
+      mountRecall(root, 'python-reasoning');
+      if (root.querySelectorAll('.lab-panel .recall-card').length !== 1) throw Error(chapter.title + ' missing review');
+
+      for (const [index, block] of blocks.entries()) {
+        const code = block.textContent;
+        const result = await tracePython(code, [], 15000, []);
+        const ok = index === 1
+          ? result.error?.type === 'NotImplementedError'
+          : !result.error && (index === 0 || result.output.includes('Checks passed'));
+        if (!ok) throw Error(chapter.title + ' block ' + index + ' ' + JSON.stringify(result.error || result.output));
+
+      }
+    }
+    return chapters.length;
+  }, md);
+  assert.equal(count, 18);
+  console.log(count, 'Python book chapters verified');
+}
+
+export async function verifyDataExamples(page) {
+  const source = readFileSync('languages/python/lesson/lessons/extras.md', 'utf8');
+  const report = await page.evaluate(async md => {
+    const { parseChapters } = await import('/js/render/reader.js');
+    const { tracePython } = await import('/js/engine/executor.js');
+    const { mountPythonSetup, setupFor, suggestPythonSetup } = await import('/js/render/pythonSetup.js');
+    const { chapterLabs } = await import('/js/render/labsteps.js');
+    const { GOALS } = await import('/js/data/roadmap.js');
+    const { trackChallenges } = await import('/js/engine/core.js');
+    let total = 0;
+    const errors = [];
+    const labs = [];
+    const exercises = trackChallenges('python-extras');
+    for (const chapter of parseChapters(md, 'python-extras')) {
+      const root = document.createElement('article');
+      root.innerHTML = chapter.html;
+      labs.push(...chapterLabs(root, chapter, name => exercises.find(c => c.title === name)));
+      for (const block of root.querySelectorAll('code.lang-python[contenteditable=true]')) {
+        const code = block.textContent;
+        const result = await tracePython(code, [], 30000, []);
+        total++;
+        if (result.error || (!result.output && !result.images?.length)) {
+          errors.push([chapter.title, code.slice(0, 65), result.error || 'No output']);
+        }
+        if (code.includes('Verified total') && !result.output.includes('999999000000')) errors.push('overflow');
+      }
+    }
+    const projects = GOALS.find(g => g.id === 'data').stages[4].items;
+    for (const item of projects) {
+      const lab = labs.find(l => item.lab ? item.lab === l.id : l.links.includes(item.challenge));
+      if (!lab || (item.lab && lab.ids.length)) errors.push('Unreachable project ' + item.name);
+    }
+    const root = document.createElement('div');
+    root.innerHTML = parseChapters('## Chapter 1 — Setup\n\n```python\nx = 2\n```\n\n```python\nprint(x)\n```', 'python-core')[0].html;
+    document.body.append(root);
+    try {
+      mountPythonSetup(root);
+      const [first, second] = root.querySelectorAll('code.lang-python');
+      const panel = root.querySelector('.python-setup');
+      if (setupFor(second).length) errors.push('Unexpected replay');
+      const missing = await tracePython(second.innerText, [], 15000, setupFor(second));
+      suggestPythonSetup(second, missing.error);
+      if (!panel.textContent.includes('Missing x? Check example 1') || setupFor(second).length) errors.push('Missing setup hint');
+      panel.open = true;
+      await new Promise(resolve => panel.addEventListener('toggle', resolve, { once: true }));
+      panel.querySelector('input').checked = true;
+      first.textContent = 'import no_such_test_module';
+      const failed = await tracePython(second.innerText, [], 15000, setupFor(second));
+      if (!failed.error?.msg.includes('Earlier example 1 failed')) errors.push('Missing setup failure');
+      first.textContent = 'x = 17';
+      const retried = await tracePython(second.innerText, [], 15000, setupFor(second));
+      if (retried.output.trim() !== '17') errors.push('Stale setup');
+    } finally {
+      root.remove();
+    }
+    return { total, errors };
+  }, source);
+  console.log('Standalone data examples', report.total, report.errors);
+  assert(report.total >= 50);
+  assert.deepEqual(report.errors, []);
 }

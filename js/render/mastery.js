@@ -106,11 +106,12 @@ export function masteryCardHtml(m) {
   return '<div class="mastery-card' + (m.mastered ? ' is-mastered' : '') + '">' +
     '<div class="mastery-head"><div><div class="mastery-label">Mastery score</div>' +
     '<div class="mastery-score">' + m.overall + '%<span> / ' + MASTERY_TARGET + '% needed</span></div></div>' +
-    '<div class="mastery-badge">' + (m.mastered ? '🏆 ' + esc(m.label || 'Track') + ' mastered' : m.independent ? assessment : m.capstone ? (m.projects ? 'Projects + capstone passed ✓' : 'Capstone passed ✓') : (m.projects ? 'Projects + capstone not done yet' : 'Capstone not done yet')) + '</div></div>' +
+    '<div class="mastery-badge">' + (m.mastered ? '🏆 ' + esc(m.label || 'Track') + (m.label === 'Data Science' ? ' exercises mastered' : ' mastered') : m.independent ? assessment : m.capstone ? (m.projects ? 'Projects + capstone passed ✓' : 'Capstone passed ✓') : (m.projects ? 'Projects + capstone not done yet' : 'Capstone not done yet')) + '</div></div>' +
     '<div class="mastery-bars">' + m.skills.map(function (s) {
       return '<div class="mastery-row"><span class="mastery-name">' + esc(s.name) + ' <small>(' + s.weight + '%)</small></span>' +
         '<span class="mastery-bar"><i style="width:' + s.pct + '%"></i></span><span class="mastery-pct">' + s.done + '/' + s.total + '</span></div>';
     }).join('') + '</div>' +
+    (m.label === 'Data Science' ? '<p class="mastery-tip">This score covers graded exercises. Defend the separate Lab 30.6 report with a reviewer. Its self-check does not certify a defence.</p>' : '') +
     (m.independent ? guidance : m.mastered ? '' : '<p class="mastery-tip">Next: practise <b>' + esc(weakest.name.toLowerCase()) + '</b>. Mastery needs ' + MASTERY_TARGET + '% across all skills <b>and</b> ' + (m.projects ? 'every project, the capstone and the final assessment' : 'the capstone') + ', not just finished lessons.</p>') +
     '</div>';
 }

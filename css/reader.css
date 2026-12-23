@@ -1866,3 +1866,37 @@
   .java-model > section code { width: 100%; box-sizing: border-box; }
   .java-model > section strong { transform: rotate(90deg); }
 }
+
+.recall-card {
+  margin: 1rem 0;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-inline-start: 4px solid var(--accent);
+  border-radius: 12px;
+  background: var(--bg-raised);
+  overflow-wrap: anywhere;
+}
+.recall-card summary { cursor: pointer; font-weight: 600; }
+.recall-review { margin-top: 1rem; }
+.recall-card textarea {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  padding: .75rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+  resize: vertical;
+}
+.recall-card small { display: block; color: var(--text-muted); }
+.recall-card button { margin: .6rem .5rem 0 0; white-space: normal; }
+
+.python-setup { padding: 6px 16px; background: var(--code-bg, #14181f); color: #9aa4b2; border-bottom: 1px solid #262b33; font: 13px/1.5 var(--sans, system-ui, sans-serif); }
+.python-setup[open] { color: #d5dbe4; }
+.python-setup button { color: inherit; border-color: #3a424e; }
+.python-setup summary, .python-setup label { cursor: pointer; }
+.python-setup > div { max-height: 14rem; overflow: auto; }
+.python-setup label { display: flex; gap: 8px; align-items: baseline; padding: 6px 0; overflow-wrap: anywhere; }
+.python-setup input { flex: none; width: auto; }

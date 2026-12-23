@@ -8,6 +8,8 @@ Concepts in this chapter: closures, `lambda`, `*args`/`**kwargs`, decorators, `@
 
 ### Lab 5.1 — Closures: Functions Remember
 
+**Explain the Result** · [Why callbacks remember the wrong value](#lab/python-reasoning/3/3.1)
+
 A closure captures variables from the enclosing scope:
 
 ```python
@@ -206,6 +208,7 @@ print(repr(value))
 **`map(function, items)`** calls the function on every item. **`filter(function, items)`** keeps items where the function returns true. Both give a lazy iterator, so wrap them in `list()` to see the result.
 
 ```python
+# uses from above: add_tax
 prices = [120, 45, 300, 80]
 with_tax = list(map(add_tax, prices))
 big = list(filter(lambda p: p > 100, with_tax))
@@ -217,6 +220,7 @@ print(list(map(lambda a, b: a * b, [12, 10], [3, 2])))
 **`reduce(function, items, start)`** folds a list into one value, two at a time. It lives in `functools`.
 
 ```python
+# uses from above: prices
 from functools import reduce
 
 total = reduce(lambda acc, p: acc + p, prices, 0)
@@ -236,6 +240,7 @@ Lap table for `reduce(lambda acc, p: acc + p, [120, 45, 300, 80], 0)`:
 **Comprehension or map?** Both are fine. Most Python code prefers a comprehension when you would need a `lambda`:
 
 ```python
+# uses from above: prices
 print([p * 2 for p in prices if p > 50])
 print(list(map(lambda p: p * 2, filter(lambda p: p > 50, prices))))
 print(sorted(["vada", "tea", "coffee"], key=len))
@@ -815,6 +820,7 @@ except ValueError as error:
 Inheritance shares behavior; `super()` calls the parent:
 
 ```python
+# uses from above: Player
 class Enemy(Player):
     def __init__(self, name, health, damage):
         super().__init__(name, health)
@@ -999,7 +1005,7 @@ except AttributeError as error:
     print(error)
 ```
 
-**When is an object deleted?** Python counts the names that point to it. At zero, the memory is free. Two objects that point to each other never reach zero, so a **garbage collector** looks for such circles.
+**When is an object deleted?** CPython uses reference counting. Strong references include entries in containers as well as names. Its cyclic collector can reclaim unreachable cycles. Other implementations can collect at different times, and allocated storage may stay with the interpreter for reuse. Predict what keeps the cup alive after deleting both names.
 
 ```python
 import weakref
@@ -1010,13 +1016,17 @@ class Cup:
 cup = Cup()
 watch = weakref.ref(cup)
 other = cup
+basket = [cup]
 del cup
 print("still here:", watch() is not None)
 del other
-print("still here:", watch() is not None)
+assert watch() is basket[0]
+print("in basket:", watch() is not None)
+basket.clear()
+print("after clearing:", watch() is not None)
 ```
 
-`del cup` removes a **name**, not the object. A `weakref` watches without counting.
+`del cup` removes a **name**, not the object. A `weakref` observes without keeping the object alive. Use `with` for deterministic resource cleanup rather than relying on collection timing.
 
 **`eval` and `exec` run text as code.** Never give them text from a user. For reading data, use `json.loads` or `ast.literal_eval`.
 
@@ -1169,6 +1179,8 @@ In the real program you pass a function that sends an SMS. In a test you pass `m
 Build a class hierarchy of game characters. Base class `Character` with properties for health/alive status, dunders for comparison, dataclass for stats. Subclasses `Warrior`, `Mage`, `Archer` each with unique attack styles. Render stats as ASCII art.
 
 ```python
+from dataclasses import dataclass
+
 class Character:
     @property
     def alive(self) -> bool: ...
@@ -1184,7 +1196,7 @@ class Stats: ...
 ### Lab 6.6 — Workshop: Who owns this list?
 
 > [!tip]
-> This workshop was written for files on your PC. On this page you can still press Run: each block runs with the blocks above it already loaded, so imports of your own files are shown as comments. Blocks marked "Run on your PC" need Python installed locally.
+> This workshop was written for files on your PC. Examples run independently here. If an example needs earlier code, open **Choose earlier setup**, select the examples it needs and press **Run** or **Copy with setup**. Local imports are shown as comments. Blocks marked "Run on your PC" need Python installed locally.
 
 **Your goal** — Turn a dictionary into a class that keeps its promises. Predict which objects change when you edit a list, then design a different class from a blank file.
 
@@ -1311,6 +1323,7 @@ class Basket:
 Save the caller as **demo.py** beside basket.py.
 
 ```python
+# uses from above: Basket
 # On your PC this file starts with: from basket import Basket
 
 mine = Basket()
@@ -1375,6 +1388,7 @@ Kavi wants one receipt for a phone and one for a narrow paper roll. Should a bas
 Save as **receipts.py**. Both formatters promise to accept a basket and return text.
 
 ```python
+# uses from above: Basket
 from abc import ABC, abstractmethod
 # On your PC this file starts with: from basket import Basket
 
@@ -1691,6 +1705,8 @@ print(shout("tea"), shout(None))
 Build a fully typed configuration engine. Protocol for renderable objects, TypedDict for config schemas, TypeVar for generic collections, Literal for constrained values.
 
 ```python
+from typing import Literal, Protocol, TypedDict
+
 class Renderable(Protocol):
     def render(self) -> str: ...
 
@@ -1895,7 +1911,7 @@ def process_batch(items: list) -> list:
 ### Lab 8.4 — Workshop: Did we sell out, or did the import fail?
 
 > [!tip]
-> This workshop was written for files on your PC. On this page you can still press Run: each block runs with the blocks above it already loaded, so imports of your own files are shown as comments. Blocks marked "Run on your PC" need Python installed locally.
+> This workshop was written for files on your PC. Examples run independently here. If an example needs earlier code, open **Choose earlier setup**, select the examples it needs and press **Run** or **Copy with setup**. Local imports are shown as comments. Blocks marked "Run on your PC" need Python installed locally.
 
 **Goal** — Read a traceback, decide which function should handle a failure, and prove that cleanup and logging work on both paths. Finish by designing an independent file importer.
 
@@ -2021,6 +2037,7 @@ This lab accepts Python's integer text syntax, including whitespace and a leadin
 Run this small probe as **cause.py** next to stock.py.
 
 ```python
+# uses from above: CountError, parse_count
 # On your PC this file starts with: from stock import CountError, parse_count
 
 try:
@@ -2039,6 +2056,11 @@ Expect `Row 2: expected an integer` and `ValueError`. The phrase `from exc` reco
 Append this block to **stock.py**. A context manager prepares something on entry and finishes it on exit. With this generator-based manager, the body of the with statement runs at yield. If the body raises, control returns to the generator at yield and the finally block still runs.
 
 ```python
+# uses from above: CountError, log, read_total
+from contextlib import contextmanager
+from time import perf_counter
+from uuid import uuid4
+
 @contextmanager
 def timed(run_id):
     start = perf_counter()
@@ -2070,6 +2092,7 @@ def refresh(path, previous):
 Save as **demo.py**. The temporary directory disappears automatically when the example finishes.
 
 ```python
+# uses from above: refresh
 import logging
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -2351,6 +2374,9 @@ print(os.path.splitext("report.final.csv"))
 **Walk every folder.** `os.walk` visits a folder and everything below it. Each step gives the folder path, its sub-folders and its files.
 
 ```python
+# uses from above: base
+import os
+
 for folder, subfolders, files in os.walk(base):
     depth = folder[len(base):].count(os.sep)
     print("  " * depth + (os.path.basename(folder) or "base"), sorted(files))
@@ -2359,6 +2385,8 @@ for folder, subfolders, files in os.walk(base):
 **Rename, copy and delete.**
 
 ```python
+# uses from above: base
+import os
 import shutil
 
 orders = os.path.join(base, "orders")
@@ -2374,6 +2402,8 @@ print(os.path.exists(base))
 **Environment variables and the current folder.**
 
 ```python
+import os
+
 print(os.getcwd())
 print(os.environ.get("SHOP_MODE", "development"))
 ```
@@ -2858,6 +2888,41 @@ Build a register that a librarian can save, reopen and query for overdue books o
 
 ---
 
+### Lab 9.9 — Validate a messy CSV before analysis
+
+An ID is a label. Keep leading zeros. The source may contain a comma inside a quoted city, an empty amount or an impossible date. This contract accepts nonnegative whole minor units. Never silently replace unknown amounts with zero.
+
+```python
+import csv
+from datetime import date
+from io import StringIO
+
+source = StringIO("""id,city,day,amount
+001,"East, Market",2026-02-01,0
+002,South,2026-02-29,40
+003,North,2026-02-03,
+004,West,2026-02-04,120
+""")
+rows = list(csv.DictReader(source))
+accepted, rejected = [], []
+for row in rows:
+    try:
+        day = date.fromisoformat(row["day"])
+        if not row["amount"].isdecimal():
+            raise ValueError("expected whole minor units")
+        accepted.append((row["id"], row["city"], day, int(row["amount"])))
+    except ValueError as error:
+        rejected.append((row["id"], str(error)))
+assert len(accepted) + len(rejected) == len(rows)
+assert [r[0] for r in rejected] == ["002", "003"]
+assert accepted[0][:2] == ("001", "East, Market")
+print(accepted, rejected)
+```
+
+**Try a changed file.** Add a duplicate ID and a missing field. Decide whether to reject all duplicates or only later copies. Write the reason alongside each rejected record. For a real export open the file with encoding="utf-8-sig" and newline="". Reconcile the input row count again.
+
+---
+
 ## Chapter 10 — SQL & Databases
 
 **Backend workshop** — Use SQLite in the browser to inspect a join and roll back a price change. [SQL playground](./backend/index.html#sql)
@@ -2866,7 +2931,89 @@ Concepts in this chapter: `sqlite3`, parameterized queries, transactions, SQLAlc
 
 ### Lab 10.1 — SQLite: Embedded Database
 
-SQLite requires no server — perfect for learning:
+**Visual SQL** · [Follow individual rows through a filter and sort](./backend/visual-sql.html#filter). Change the minimum quantity, then try [grouping and filtering totals](./backend/visual-sql.html#total). Click a result to trace its inputs.
+
+**Start with a question.** Which cities earned at least 750 from delivered orders? A cancelled sale must never increase revenue. Before writing SQL, decide what one row means at the start and at the end.
+
+| city | amount | status |
+|---|---|---|
+| Chennai | 500 | delivered |
+| Madurai | 300 | delivered |
+| Chennai | 200 | cancelled |
+| Coimbatore | 800 | delivered |
+| Chennai | 600 | delivered |
+| Madurai | 400 | delivered |
+
+**Predict the change.** Run with `step = 1`, then change it to 2, 3, 4 and 5. Each run starts with the same six rows. Predict which row disappears before moving on.
+
+```python
+import sqlite3
+
+step = 1
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE sales(city TEXT, amount INTEGER, status TEXT)")
+db.executemany("INSERT INTO sales VALUES (?, ?, ?)", [
+    ("Chennai", 500, "delivered"), ("Madurai", 300, "delivered"),
+    ("Chennai", 200, "cancelled"), ("Coimbatore", 800, "delivered"),
+    ("Chennai", 600, "delivered"), ("Madurai", 400, "delivered")
+])
+rows = " FROM sales WHERE status = 'delivered'"
+groups = "SELECT city, SUM(amount) AS revenue" + rows + " GROUP BY city"
+qualified = groups + " HAVING SUM(amount) >= 750"
+queries = [
+    "SELECT * FROM sales",
+    "SELECT *" + rows,
+    groups,
+    qualified,
+    qualified + " ORDER BY revenue DESC"
+]
+query = queries[step - 1]
+print(query)
+for row in db.execute(query):
+    print(row)
+db.close()
+```
+
+| Step | What to look for |
+|---|---|
+| 1 | FROM chooses the table. SELECT * shows all columns. One row is one order. |
+| 2 | WHERE tests individual orders. Five delivered orders remain. |
+| 3 | GROUP BY gives each city one result row. SUM adds amounts inside it. AS names the result revenue. |
+| 4 | HAVING tests totals. Madurai drops out at 700. Filtering individual amounts first would wrongly remove both Chennai orders. |
+| 5 | ORDER BY revenue DESC puts Chennai (1100) before Coimbatore (800). Earlier steps promise no particular order. |
+
+**Switch the question.** A courier counts deliveries instead of money. Show only cities with two or more completed deliveries. Write the query yourself by replacing the line `query = queries[step - 1]`. Which city disappears this time?
+
+#### Go deeper: Compare two ways to count
+
+```sql
+SELECT city, COUNT(*) AS deliveries
+FROM sales
+WHERE status = 'delivered'
+GROUP BY city
+HAVING COUNT(*) >= 2
+ORDER BY city;
+```
+
+Chennai and Madurai each have two. Coimbatore has one. You can also compute counts first and filter the resulting table. The outer WHERE now sees one row per city.
+
+```sql
+WITH totals AS (
+    SELECT city, COUNT(*) AS deliveries
+    FROM sales
+    WHERE status = 'delivered'
+    GROUP BY city
+)
+SELECT city, deliveries FROM totals
+WHERE deliveries >= 2
+ORDER BY city;
+```
+
+---
+
+**Try a fresh dataset.** In the [SQL playground](./backend/index.html#sql), find product IDs whose total ordered quantity is at least three. Inspect the orders table first. Which column should you sum? Check that a product with two orders of two would qualify.
+
+SQLite also supports a file for data you want to keep locally.
 
 ```python
 import sqlite3
@@ -2913,7 +3060,11 @@ Use SQLAlchemy with in-memory SQLite. Insert users with addresses ana@example.or
 
 ### Lab 10.2B — SQL Beyond the Basics
 
-Four tools separate a beginner from a backend developer. All of them run here in SQLite.
+**Explain the Result** · [Investigate a join that inflates revenue](#lab/python-reasoning/16/16.1)
+
+[Watch a JOIN split a row](./backend/visual-sql.html#join) · [Count missing matches](./backend/visual-sql.html#count) · [Compare running totals](./backend/visual-sql.html#window)
+
+Each example below runs in SQLite. For each result, explain what a single row represents.
 
 ```python
 import sqlite3
@@ -3019,7 +3170,7 @@ def import_canvases(items: list[tuple[str, str]]) -> None:
 
 The same pattern with SQLAlchemy's ORM session — a session is a transaction boundary:
 
-```python
+```python local
 def transfer_canvas(session: Session, canvas_id: int, new_owner_id: int) -> None:
     try:
         canvas = session.get(Canvas, canvas_id)
@@ -3179,7 +3330,7 @@ In a local MongoDB test collection, insert two documents tagged "sky" and a thir
 ### Lab 10.6 — Workshop: SQL and databases
 
 > [!tip]
-> This workshop was written for files on your PC. On this page you can still press Run: each block runs with the blocks above it already loaded, so imports of your own files are shown as comments. Blocks marked "Run on your PC" need Python installed locally.
+> This workshop was written for files on your PC. Examples run independently here. If an example needs earlier code, open **Choose earlier setup**, select the examples it needs and press **Run** or **Copy with setup**. Local imports are shown as comments. Blocks marked "Run on your PC" need Python installed locally.
 
 **Goal** — Starting with a blank file, design related tables, answer questions with SQL and prove a failed write leaves the database intact. You need functions, lists, tuples and exceptions. Python includes sqlite3. No database server or extra packages are required.
 
@@ -3266,6 +3417,7 @@ You should see Tea, Idli and Dosa in ID order. The cancelled order deliberately 
 Create **lab.py** next to shop.py. Append each remaining worked Python block in order. Run `python lab.py` after each addition.
 
 ```python
+# uses from above: build
 # On your PC this file starts with: from shop import build
 from contextlib import closing
 import sqlite3
@@ -3292,6 +3444,9 @@ Dev          no orders                (4, NULL)
 ```
 
 ```python
+# uses from above: build
+from contextlib import closing
+
 with closing(build()) as db:
     print(db.execute("""
         SELECT c.id, o.id
@@ -3310,6 +3465,9 @@ The aliases c and o shorten column references. An INNER JOIN keeps matched pairs
 Order 12 contains two lines. If you count joined rows you count it twice. First write the three paid receipt totals on paper, then group them by day.
 
 ```python
+# uses from above: build
+from contextlib import closing
+
 with closing(build()) as db:
     print(db.execute("""
         SELECT o.day, COUNT(DISTINCT o.id), SUM(l.qty * l.unit_paise)
@@ -3331,6 +3489,10 @@ WHERE keeps paid rows before grouping. GROUP BY makes one group per day. HAVING 
 One sale must reduce stock and create a receipt with a line. Sketch the state after each write. What should remain if the third step fails?
 
 ```python
+# uses from above: build
+import sqlite3
+from contextlib import closing
+
 def sell_one(db, customer_id, item_id):
     with db:
         change = db.execute(
@@ -3366,6 +3528,9 @@ The invalid customer makes the second write fail. With this connection's default
 #### 7. Inspect the cost of a query
 
 ```python
+# uses from above: build
+from contextlib import closing
+
 with closing(build()) as db:
     plan = "EXPLAIN QUERY PLAN SELECT id FROM orders WHERE customer_id = ?"
     print(db.execute(plan, (1,)).fetchall())
@@ -3667,7 +3832,7 @@ The browser provides the Chapter 1 renderer as `python_c1_project.ascii_canvas`.
 ### Lab 11.4 — Workshop: Would your tests notice the wrong bill?
 
 > [!tip]
-> This workshop was written for files on your PC. On this page you can still press Run: each block runs with the blocks above it already loaded, so imports of your own files are shown as comments. Blocks marked "Run on your PC" need Python installed locally.
+> This workshop was written for files on your PC. Examples run independently here. If an example needs earlier code, open **Choose earlier setup**, select the examples it needs and press **Run** or **Copy with setup**. Local imports are shown as comments. Blocks marked "Run on your PC" need Python installed locally.
 
 **Goal** — Write a test that fails for a specific wrong behavior, fix the code and prove the test still protects the rule. Then write four tests of your own and run them against deliberately faulty implementations.
 
@@ -4496,7 +4661,7 @@ def test_graphql_canvas_query():
 ### Lab 12.5 — Workshop: Build your first HTTP API with FastAPI
 
 > [!tip]
-> This workshop was written for files on your PC. On this page you can still press Run: each block runs with the blocks above it already loaded, so imports of your own files are shown as comments. Blocks marked "Run on your PC" need Python installed locally.
+> This workshop was written for files on your PC. Examples run independently here. If an example needs earlier code, open **Choose earlier setup**, select the examples it needs and press **Run** or **Copy with setup**. Local imports are shown as comments. Blocks marked "Run on your PC" need Python installed locally.
 
 **Your task** — Build an API that lists dishes and accepts an order. A customer chooses the dish and quantity. The server calculates the price. By the end you will build a second API from a blank file and explain each decision.
 

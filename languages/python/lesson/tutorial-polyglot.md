@@ -79,6 +79,7 @@ sum(map(lambda x: x * x, nums))          # 30
 Python idiom note: in real Python code, **list comprehensions** are usually preferred over `map`/`filter` because they read more naturally:
 
 ```python
+# uses from above: nums
 doubled = [x * 2 for x in nums]
 evens = [x for x in nums if x % 2 == 0]
 ```
@@ -245,7 +246,7 @@ class InMemoryStorage(Storage):
 
 **The idea:** No real backend is one file. You split code into modules, and pull in third-party libraries via a package manager. Knowing the *pattern* — manifest file + lockfile + virtual/isolated environment — helps you navigate any language's ecosystem fast.
 
-```python
+```python local
 # my_service/db.py
 def get_connection(): ...
 
@@ -275,7 +276,7 @@ pip freeze > requirements.txt
 
 **The idea:** Almost every backend framework in every language follows the same shape: define a route (URL + method), receive a request object, return a response object. Once you've built one API in one framework, reading another framework's docs is mostly pattern-matching to this shape.
 
-```python
+```python local
 # FastAPI example
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
@@ -312,25 +313,57 @@ def get_user(user_id: int):
 
 ---
 
-## Chapter 10 — Async with Semaphore: Rate-Limited Concurrency (Advanced)
+## Chapter 10 — Async with Semaphore: Bounded Concurrency (Advanced)
 
 **The idea:** Backend services often need to call many external things at once (APIs, databases) without overwhelming them. A semaphore is a counter that only lets N operations run concurrently — everything else waits its turn. This exact concurrency pattern appears, almost line-for-line, in every language with async support.
 
-```python
+**Local example (Python 3.11+, aiohttp).** A limit of two means at most two requests in flight. Ten quick requests can still start in one second. A quota on starts per second requires a separate rate limiter. Keep one session open until the whole group finishes or cancels.
+
+```python local
 import asyncio
 import aiohttp
 
 async def fetch_all(urls: list[str], max_concurrent: int) -> list[tuple[str, int]]:
+    if type(max_concurrent) is not int or max_concurrent < 1:
+        raise ValueError("Use a positive concurrency limit")
     sem = asyncio.Semaphore(max_concurrent)
+    timeout = aiohttp.ClientTimeout(total=10)
+    async with aiohttp.ClientSession(timeout=timeout) as session:
+        async def fetch_one(url):
+            async with sem:
+                async with session.get(url) as response:
+                    return url, response.status
 
-    async def fetch_one(url):
-        async with sem:
-            async with aiohttp.ClientSession() as session:
-                async with session.get(url) as resp:
-                    return (url, resp.status)
+        async with asyncio.TaskGroup() as group:
+            jobs = [group.create_task(fetch_one(url)) for url in urls]
+        return [job.result() for job in jobs]
+```
 
-    tasks = [fetch_one(url) for url in urls]
-    return await asyncio.gather(*tasks)
+**Measure the difference.** Predict the peak and the number of starts in the first second. Increase the sleep to 0.3 and compare. Event loop timing varies by machine.
+
+```python
+import asyncio
+from time import monotonic
+
+async def measure():
+    limit = asyncio.Semaphore(2)
+    starts = []
+    active = peak = 0
+    async def job():
+        nonlocal active, peak
+        async with limit:
+            starts.append(monotonic())
+            active += 1
+            peak = max(peak, active)
+            try:
+                await asyncio.sleep(0.01)
+            finally:
+                active -= 1
+    await asyncio.gather(*(job() for _ in range(10)))
+    assert peak <= 2 and active == 0
+    print("peak", peak, "starts in first second", sum(t - starts[0] < 1 for t in starts))
+
+await measure()
 ```
 
 Practise offline with a simulated request that yields control using `await asyncio.sleep(0)`.
@@ -353,33 +386,44 @@ Practise offline with a simulated request that yields control using `await async
 
 ```python
 import sqlite3
-from contextlib import contextmanager
+from contextlib import closing
 
-@contextmanager
-def get_db(path="app.db"):
-    conn = sqlite3.connect(path)
-    try:
-        yield conn
-    finally:
-        conn.close()
+def transfer_funds(db, source, target, cents):
+    if any(type(x) is not int for x in (source, target, cents)) or cents <= 0 or source == target:
+        raise ValueError("Invalid transfer")
+    with db:
+        debit = db.execute(
+            "UPDATE accounts SET balance=balance-? WHERE id=? AND balance>=?",
+            (cents, source, cents))
+        if debit.rowcount != 1:
+            raise ValueError("Source missing or funds insufficient")
+        credit = db.execute(
+            "UPDATE accounts SET balance=balance+? WHERE id=?", (cents, target))
+        if credit.rowcount != 1:
+            raise ValueError("Destination missing")
 
-def transfer_funds(from_id: int, to_id: int, amount: float):
-    with get_db() as conn:
-        cur = conn.cursor()
+with closing(sqlite3.connect(":memory:")) as db:
+    db.executescript("""
+        CREATE TABLE accounts(id INTEGER PRIMARY KEY, balance INTEGER NOT NULL
+            CHECK(typeof(balance)='integer' AND balance >= 0));
+        INSERT INTO accounts VALUES (1,100),(2,20);
+    """)
+    for args in [(1,3,30), (1,2,101), (3,2,1), (1,1,1), (1,2,0),
+                 (1,2,-1), (1,2,1.5), (1,2,True), (1,2,30)]:
+        success = args == (1,2,30)
         try:
-            cur.execute(
-                "UPDATE accounts SET balance = balance - ? WHERE id = ?",
-                (amount, from_id),
-            )
-            cur.execute(
-                "UPDATE accounts SET balance = balance + ? WHERE id = ?",
-                (amount, to_id),
-            )
-            conn.commit()
-        except Exception:
-            conn.rollback()
-            raise
+            transfer_funds(db, *args)
+        except ValueError:
+            assert not success
+        else:
+            assert success
+        balances = [r[0] for r in db.execute("SELECT balance FROM accounts ORDER BY id")]
+        assert balances == ([70, 50] if success else [100, 20])
+        assert sum(balances) == 120
+        print(args, balances)
 ```
+
+An UPDATE can succeed while changing zero rows. Both writes must affect exactly one account. Raising inside the connection context rolls back the debit if the destination is absent. Use integer minor units and a fresh connection with default transaction handling for this exercise. The connection context commits or rolls back the transaction. The outer closing context releases the connection.
 
 Notice the `?` placeholders — parameterized queries are how you avoid SQL injection in every language.
 
@@ -427,7 +471,7 @@ def test_send_welcome_email_calls_mailer():
 
 **The idea:** A backend service isn't done when it runs locally — it needs to read config from the environment (never hardcode secrets), log in a structured way ops teams can search, and expose a health check endpoint so orchestrators (Docker, Kubernetes) know it's alive. This "operational skeleton" looks the same everywhere.
 
-```python
+```python local
 import os
 import logging
 import json

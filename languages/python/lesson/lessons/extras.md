@@ -4,9 +4,9 @@
 
 Concepts in this chapter: `ndarray`, dtypes, shapes, indexing & slicing, broadcasting, vectorized math
 
-NumPy is the foundation of Python's data/scientific stack — a fast, C-backed array type that replaces slow Python loops with **vectorized** operations. Pandas, scikit-learn, PyTorch, and most of the PyData ecosystem are built directly on top of the `ndarray`, so the habits you build here — thinking in shapes and axes instead of loops — transfer everywhere else.
+NumPy represents arrays using a shape, a data type and strides (byte steps along each axis). Its compiled loops can process many numeric values with little Python overhead. Pandas and scikit-learn work with NumPy arrays. PyTorch provides its own tensor type.
 
-> 💡 **Why it matters:** a Python list stores pointers to individually-allocated objects scattered across memory. An `ndarray` stores raw, fixed-size values in one contiguous block, so NumPy can hand the actual looping off to compiled C code instead of the Python interpreter. That's the entire source of the speedup — same math, radically different memory layout.
+A numeric array often stores fixed-width values together. A slice can skip over memory without copying it. Object arrays hold references to Python objects. Layout, temporary allocations, data type and the operation all affect performance.
 
 ```bash
 pip install numpy
@@ -20,25 +20,26 @@ import numpy as np
 a = np.array([1, 2, 3, 4])
 b = np.array([[1, 2], [3, 4]])       # 2D array (matrix)
 
-np.zeros((3, 3))       # 3x3 array of zeros
-np.ones((2, 4))        # 2x4 array of ones
-np.full((2, 2), 7)     # 2x2 array filled with the value 7
-np.eye(3)              # 3x3 identity matrix
-np.arange(0, 10, 2)    # array([0, 2, 4, 6, 8]) — like range()
-np.linspace(0, 1, 5)   # 5 evenly spaced points between 0 and 1
+print(np.zeros((3, 3)))  # 3x3 array of zeros
+print(np.ones((2, 4)))  # 2x4 array of ones
+print(np.full((2, 2), 7))  # 2x2 array filled with the value 7
+print(np.eye(3))  # 3x3 identity matrix
+print(np.arange(0, 10, 2))  # array([0, 2, 4, 6, 8]) — like range()
+print(np.linspace(0, 1, 5))  # 5 evenly spaced points between 0 and 1
 
-a.shape   # (4,)
-b.shape   # (2, 2)
-a.dtype   # dtype('int64')
-a.ndim    # 1 — number of dimensions
-a.size    # 4 — total element count
+print(a.shape)  # (4,)
+print(b.shape)  # (2, 2)
+print(a.dtype)   # Default integer width depends on the runtime
+print(a.ndim)  # 1 — number of dimensions
+print(a.size)  # 4 — total element count
 ```
 
-Unlike a Python list, every element in a NumPy array shares one `dtype` — this is *why* it's fast:
+Each array has one dtype. Choose it deliberately when range or precision matters.
 
 ```python
-np.array([1, 2, 3], dtype=np.float32)
-np.array([1, "two", 3])   # upcasts everything to strings — dtypes must agree
+import numpy as np
+print(np.array([1, 2, 3], dtype=np.float32))
+print(np.array([1, "two", 3]))  # upcasts everything to strings — dtypes must agree
 ```
 
 > ⚠️ **Common pitfall:** mixing an `int` array with a single `float` (e.g. `np.array([1, 2, 3.0])`) silently upcasts the *whole* array to `float64`. Usually harmless, but it can quietly double memory use on large arrays or break code that assumes integer indices. When a calculation looks "off," check `.dtype` first.
@@ -106,42 +107,58 @@ np.array([1, "two", 3])   # upcasts everything to strings — dtypes must agree
 NumPy slicing extends Python's `[start:stop:step]` to multiple dimensions:
 
 ```python
+import numpy as np
 grid = np.array([[1, 2, 3], [4, 5, 6], [7, 8, 9]])
 
-grid[0]        # array([1, 2, 3]) — first row
-grid[:, 1]     # array([2, 5, 8]) — second column
-grid[1:, :2]   # rows 1+, first two columns
-grid[grid > 5] # array([6, 7, 8, 9]) — boolean mask
+print(grid[0])  # array([1, 2, 3]) — first row
+print(grid[:, 1])  # array([2, 5, 8]) — second column
+print(grid[1:, :2])  # rows 1+, first two columns
+print(grid[grid > 5])  # array([6, 7, 8, 9]) — boolean mask
 ```
 
 **Broadcasting** lets operations apply across mismatched shapes without writing a loop:
 
 ```python
-grid + 10          # adds 10 to every element
-grid * np.array([1, 0, -1])   # multiplies each column by a different scalar
+import numpy as np
+grid = np.arange(1, 10).reshape(3, 3)
+print(grid + 10)  # adds 10 to every element
+print(grid * np.array([1, 0, -1]))  # multiplies each column by a different scalar
 
 prices = np.array([10, 20, 30])
-prices * 1.1       # apply a 10% increase to every price at once — no for loop
+print(prices * 1.1)  # apply a 10% increase to every price at once — no for loop
 ```
 
 **The broadcasting rule**, in one sentence: NumPy compares shapes from the *right*, and two dimensions are compatible if they're equal or one of them is `1`. A `(3, 3)` grid broadcasts against a `(3,)` array because the trailing dimension matches (3 == 3); it would *not* broadcast against a `(2,)` array.
 
 ```python
-grid.shape                    # (3, 3)
-np.array([1, 0, -1]).shape    # (3,)   ✅ trailing dims match → broadcasts
-np.array([1, 0]).shape        # (2,)   ❌ ValueError: shapes (3,3) and (2,) not aligned
+import numpy as np
+grid = np.arange(1, 10).reshape(3, 3)
+short = np.array([1, 0])
+print(short.shape)
+try:
+    print(grid + short)
+except ValueError as error:
+    print("Trailing dimensions 3 and 2 conflict", error)
+
+g = np.arange(6).reshape(2, 3)
+print(g[g > 2].shape, g[[True, False]].shape)
+assert g[g > 2].shape == (3,)
+assert g[[True, False]].shape == (1, 3)
+print(g[:, ::2].strides, g[:, ::2].flags.c_contiguous)
 ```
 
-> ⚠️ **Common pitfall:** boolean masking (`grid[grid > 5]`) always returns a flat 1D array, even from a 2D grid — the original shape can't be preserved once you've thrown away some elements. If you need to keep the shape, use `np.where(grid > 5, grid, 0)` instead, which fills non-matching positions rather than dropping them.
+A same-shape boolean mask selects individual values into a one-dimensional result. A row mask selects whole rows and keeps the column dimension. Try np.where(g > 2, g, 0) to preserve the original shape. The stepped slice skips columns, so even a non-contiguous view can work.
 
 Compare the vectorized version to the loop it replaces:
 
 ```python
+import numpy as np
+prices = np.array([10, 20, 30])
 # Pure Python
 result = [p * 1.1 for p in prices]
 
-# NumPy — faster, and reads like the math itself
-result = prices * 1.1
+# Compare the vector operation against the loop
+print(result, prices * 1.1)
 ```
 
 **Mini-Lab:** Given a 5x5 grid of numbers, select all values greater than the grid's own mean using a boolean mask (no loops).
@@ -207,33 +224,51 @@ result = prices * 1.1
 The core NumPy habit: replace `for` loops with array-wide operations.
 
 ```python
+import numpy as np
 scores = np.array([88, 92, 79, 95, 60])
 
-scores.mean()     # 82.8
-scores.std()      # standard deviation
-scores.max(), scores.min()
-np.sqrt(scores)   # element-wise square root
-scores >= 90      # array([False, True, False, True, False])
+print(scores.mean())  # 82.8
+print(scores.std())  # standard deviation
+print(scores.max(), scores.min())
+print(np.sqrt(scores))  # element-wise square root
+print(scores >= 90)  # array([False, True, False, True, False])
 
 # "Curve" every score by 5 points, capped at 100
 curved = np.minimum(scores + 5, 100)
+print(curved)
 ```
 
 Timing the difference makes the point concrete:
 
 ```python
 import numpy as np
-from timeit import timeit
+from timeit import repeat
 
-big = np.arange(1_000_000)
+n = 1_000_000
+big = np.arange(n, dtype=np.int64)
+expected = n * (n - 1)
 
-# timeit runs the code string a few times and returns the seconds it took
-loop = timeit("sum(x * 2 for x in big)", globals={"big": big}, number=1)   # Python loop
-vec = timeit("(big * 2).sum()", globals={"big": big}, number=1)            # vectorized
-print(f"loop: {loop:.3f}s   vectorized: {vec:.4f}s   → about {loop / vec:.0f}x faster")
+# map keeps the million iterations out of the line-by-line visual trace.
+from operator import mul
+from itertools import repeat as copies
+
+def loop():
+    return sum(map(mul, map(int, big), copies(2)))
+
+def vector():
+    return int((big * 2).sum(dtype=np.int64))
+
+assert loop() == vector() == expected
+print("Forced 32-bit sum", (big * 2).sum(dtype=np.int32))
+print("Verified total", expected)
+for operation in (loop, vector):
+    times = repeat(operation, number=1, repeat=3)
+    print(operation.__name__, "best seconds", round(min(times), 6))
 ```
 
-On a million elements, the vectorized version is typically 20–50x faster — the exact multiplier depends on your CPU, but the gap only widens as arrays grow.
+Two implementations can agree and both overflow. The independent check doubles the sum of integers from zero through n minus one. For one million entries the correct total is 999,999,000,000. Compare it to a forced 32-bit sum. Which result wraps around?
+
+The iterator version doubles each element after converting it to a Python int. Timing includes conversion to Python integers in the loop and a temporary array in the vector version. Try several sizes before drawing conclusions. When the inputs are exactly this sequence, the formula avoids creating any array.
 
 > ⚠️ **Common pitfall:** vectorization isn't *always* faster. For very small arrays (a handful of elements), the fixed overhead of creating a NumPy call can outweigh the savings versus a plain Python loop or list comprehension. The rule of thumb: reach for NumPy when you're processing hundreds of elements or more, or when you'll run the operation repeatedly.
 
@@ -430,14 +465,17 @@ print(grid.sum(axis=0))    # [5 7 9] — sum DOWN each column
 print(grid.sum(axis=1))    # [ 6 15] — sum ACROSS each row
 ```
 
-Mental model: **the axis you name is the one that disappears from the result.** `grid` starts as shape `(2, 3)`. `sum(axis=0)` collapses axis 0 (the rows), leaving shape `(3,)` — one value per column. `sum(axis=1)` collapses axis 1 (the columns), leaving shape `(2,)` — one value per row. If the result's shape confuses you, this is the check to run.
+For a reduction such as sum with keepdims=False, the named dimension disappears. A (2, 3) grid gives three column sums with axis=0 and two row sums with axis=1.
 
 ```python
-grid.mean(axis=0)   # average of each column
-grid.max(axis=1)    # max of each row
+import numpy as np
+grid = np.arange(1, 7).reshape(2, 3)
+print(grid.sum(axis=1, keepdims=True).shape, grid.cumsum(axis=1).shape)
+print(grid.mean(axis=0))  # average of each column
+print(grid.max(axis=1))  # max of each row
 ```
 
-> ⚠️ **Common pitfall:** it's tempting to remember axis=0 as "rows" and axis=1 as "columns" and then get the direction backwards. The safer mental model is the one above — axis=N is the dimension that *collapses*, not the dimension you're "looking at." Test it on a small array whenever you're unsure; it's faster than debugging downstream.
+With keepdims=True the reduced dimension has length one. A cumulative sum along an axis keeps all positions. Predict (2, 1) versus (2, 3) before running.
 
 **Mini-Lab:** Given a 4x3 grid representing 4 students' scores across 3 tests, compute each student's average (per row) and each test's average (per column). *Stretch goal:* find which single student has the highest average using `np.argmax(grid.mean(axis=1))`.
 
@@ -505,21 +543,42 @@ grid.max(axis=1)    # max of each row
 </script>
 ```
 
+### Lab 26.1B — What is your denominator?
+
+Two branches met their service target for 1 of 2 and 90 of 100 visits. Would you give each branch equal influence, or each visit? Write both answers before running.
+
+```python
+import numpy as np
+met, visits = np.array([1, 90]), np.array([2, 100])
+rates = met / visits
+print("Typical branch", rates.mean(), "All visits", met.sum() / visits.sum())
+assert np.isclose(np.average(rates, weights=visits), 91 / 102)
+wait = np.array([2, 3, 3, 4, 5, 80])
+q1, median, q3 = np.quantile(wait, [0.25, 0.5, 0.75])
+iqr = q3 - q1
+print("Mean, median, IQR", wait.mean(), median, iqr)
+print("Population SD, sample SD", wait.std(), wait.std(ddof=1))
+print("Investigate", wait[wait > q3 + 1.5 * iqr])
+```
+
+The equal-branch average is 70%. The pooled visit rate is about 89.2%. For a full population divide the squared deviations by n. For the usual sample variance estimate use n minus one when n exceeds one. Verify the long wait against its record before excluding it. The median resists a single extreme value better than the mean.
+
 ### Lab 26.2 — Reshaping, Stacking & Linear Algebra
 
 Reshape changes an array's dimensions without changing its data:
 
 ```python
+import numpy as np
 flat = np.arange(12)
 grid = flat.reshape(3, 4)     # 3 rows, 4 columns
-grid.reshape(-1)              # flatten back — -1 means "infer this dimension"
-grid.T                        # transpose — swap rows/columns
+print(grid.reshape(-1))  # flatten back — -1 means "infer this dimension"
+print(grid.T)  # transpose — swap rows/columns
 
 a = np.array([1, 2, 3])
 b = np.array([4, 5, 6])
-np.vstack([a, b])   # stack as rows       → shape (2, 3)
-np.hstack([a, b])   # stack side by side  → shape (6,)
-np.stack([a, b])    # stack along a new axis → shape (2, 3), same as vstack here
+print(np.vstack([a, b]))  # stack as rows       → shape (2, 3)
+print(np.hstack([a, b]))  # stack side by side  → shape (6,)
+print(np.stack([a, b]))  # stack along a new axis → shape (2, 3), same as vstack here
 ```
 
 > ⚠️ **Common pitfall:** `reshape` requires the new shape's total element count to match the original exactly — `np.arange(12).reshape(3, 5)` raises `ValueError: cannot reshape array of size 12 into shape (3,5)` because 3×5=15 ≠ 12. When you don't want to do the arithmetic yourself, pass `-1` for one dimension and let NumPy infer it: `flat.reshape(3, -1)` figures out the column count automatically.
@@ -527,13 +586,14 @@ np.stack([a, b])    # stack along a new axis → shape (2, 3), same as vstack he
 Basic linear algebra — the operations that power everything from graphics to machine learning:
 
 ```python
+import numpy as np
 A = np.array([[1, 2], [3, 4]])
 B = np.array([[5, 6], [7, 8]])
 
-A @ B              # matrix multiplication (or np.matmul(A, B))
-A.T                # transpose
-np.linalg.det(A)   # determinant
-np.linalg.inv(A)   # inverse
+print(A @ B)  # matrix multiplication (or np.matmul(A, B))
+print(A.T)  # transpose
+print(np.linalg.det(A))  # determinant
+print(np.linalg.inv(A))  # inverse
 np.linalg.solve(A, np.array([1, 2]))  # solve Ax = b
 ```
 
@@ -602,12 +662,13 @@ np.linalg.solve(A, np.array([1, 2]))  # solve Ax = b
 NumPy's random module (via a `Generator`, the modern recommended API) drives simulation and sampling. Prefer `np.random.default_rng()` over the legacy `np.random.seed()` / `np.random.rand()` functions you'll see in older code — the `Generator` API has better statistical properties and, critically, lets you create *independent* generators for parallel work instead of relying on one shared global state:
 
 ```python
+import numpy as np
 rng = np.random.default_rng(seed=42)
 
-rng.integers(1, 100, size=5)       # 5 random ints in [1, 100)
-rng.random(5)                      # 5 floats in [0, 1)
-rng.normal(loc=0, scale=1, size=5) # 5 samples from a normal distribution
-rng.choice(["a", "b", "c"], size=3)
+print(rng.integers(1, 100, size=5))  # 5 random ints in [1, 100)
+print(rng.random(5))  # 5 floats in [0, 1)
+print(rng.normal(loc=0, scale=1, size=5))  # 5 samples from a normal distribution
+print(rng.choice(["a", "b", "c"], size=3))
 ```
 
 Passing a fixed `seed` makes the "random" sequence **reproducible** — the same seed always produces the same numbers, which matters enormously for debugging and for reproducible experiments/tests.
@@ -615,6 +676,7 @@ Passing a fixed `seed` makes the "random" sequence **reproducible** — the same
 Slices return **views**, not copies — mutating a slice mutates the original, a common source of bugs:
 
 ```python
+import numpy as np
 a = np.array([1, 2, 3, 4, 5])
 view = a[1:4]
 view[0] = 99
@@ -623,9 +685,18 @@ print(a)   # array([1, 99, 3, 4, 5]) — original changed!
 safe_copy = a[1:4].copy()   # explicit copy breaks the link
 ```
 
-> 💡 **Why NumPy does this:** returning a view instead of a copy avoids an unnecessary memory allocation every time you slice — for large arrays that matters. The tradeoff is that it's *your* job to call `.copy()` when you actually want an independent array. You can always check with `arr.base is not None` — if it's not `None`, you're looking at a view into someone else's data. Note this only applies to basic slicing (`a[1:4]`); *fancy indexing* like `a[[0, 2, 4]]` or boolean masking always returns a copy.
+Basic slicing of an array usually shares storage. Integer array and boolean indexing produce copies on retrieval. A base attribute alone cannot tell whether two specific regions overlap. Compare these slices.
 
-**Mini-Lab:** Seed a random generator, simulate 1000 dice rolls with `rng.integers(1, 7, size=1000)`, and report what fraction landed on 6 (it should land close to 1/6 ≈ 0.167 — the "law of large numbers" in action). Then demonstrate the view-vs-copy trap on a slice of your own array, and use `.base` to confirm which one is a view.
+```python
+import numpy as np
+matrix = np.arange(6).reshape(2, 3)
+left, right = matrix[:, :1], matrix[:, 1:]
+assert np.shares_memory(matrix, left)
+assert not np.shares_memory(left, right)
+print("overlap", np.shares_memory(left, right))
+```
+
+**Mini-Lab:** Seed a random generator, simulate 1000 dice rolls with `rng.integers(1, 7, size=1000)`, and report what fraction landed on 6 (it should land close to 1/6 ≈ 0.167 — the "law of large numbers" in action). Then demonstrate the view-vs-copy trap on a slice of your own array, and check with np.shares_memory against the original.
 
 **→ Challenge: Views & Copies**
 
@@ -722,10 +793,12 @@ safe_copy = a[1:4].copy()   # explicit copy breaks the link
 Represent an ASCII canvas as a 2D NumPy array of characters (or integer codes), and use array operations to transform it: rotate with `np.rot90`, mirror with `np.fliplr`, and overlay two canvases by broadcasting a boolean mask — all without manual nested loops.
 
 ```python
+import numpy as np
 canvas = np.full((10, 10), ".", dtype="<U1")
 canvas[3:7, 3:7] = "#"
 rotated = np.rot90(canvas)
 mirrored = np.fliplr(canvas)
+print(rotated, mirrored)
 ```
 
 **→ Challenge: Pixel Grid Engine**
@@ -800,16 +873,16 @@ A `Series` is a labeled 1D array; a `DataFrame` is a table of `Series` sharing a
 import pandas as pd
 
 s = pd.Series([10, 20, 30], index=["a", "b", "c"])
-s["b"]   # 20
+print(s["b"])  # 20
 
 df = pd.DataFrame({
     "title": ["Hello", "World", "Python"],
     "views": [120, 340, 85],
     "style": ["box", "star", "box"],
 })
-df.head()      # first 5 rows
+print(df.head())  # first 5 rows
 df.info()      # dtypes + non-null counts
-df.describe()  # quick stats for numeric columns
+print(df.describe())  # quick stats for numeric columns
 ```
 
 Reading real files is where pandas earns its keep — it has readers for nearly every common tabular format:
@@ -821,12 +894,10 @@ import pandas as pd
 open("canvases.csv", "w").write("title,views,style\nHello,120,box\nWorld,340,star\n")
 pd.DataFrame({"title": ["Python"], "views": [85], "style": ["box"]}).to_json("canvases.json")
 
-df = pd.read_csv("canvases.csv")
-print(df)
-df = pd.read_json("canvases.json")
-print(df)
-# df = pd.read_excel("canvases.xlsx")   # needs the openpyxl package (on your PC: pip install openpyxl)
-df.to_csv("output.csv", index=False)    # index=False avoids writing the row index as a column
+csv_df = pd.read_csv("canvases.csv")
+json_df = pd.read_json("canvases.json")
+print(csv_df, json_df)
+csv_df.to_csv("output.csv", index=False)
 print(open("output.csv").read())
 ```
 
@@ -899,27 +970,39 @@ print(open("output.csv").read())
 Two selectors matter most: `.loc` (label-based) and `.iloc` (position-based):
 
 ```python
-df.loc[0, "title"]        # value at row-label 0, column "title"
-df.iloc[0, 0]              # value at row position 0, column position 0
-df["title"]                 # whole column, as a Series
-df[["title", "views"]]     # multiple columns, as a DataFrame
-
-# Boolean filtering — the pandas equivalent of NumPy's boolean masks
-popular = df[df["views"] > 100]
-box_style = df[df["style"] == "box"]
-both = df[(df["views"] > 100) & (df["style"] == "box")]
+import pandas as pd
+df = pd.DataFrame({
+    "title": ["Hello", "World", "Python"],
+    "views": [120, 340, 85],
+    "style": ["box", "star", "box"]
+}, index=[10, 20, 30])
+print(df.loc[20, "title"], df.iloc[1, 0])
+mask = df["views"] > 100
+popular = df.loc[mask].copy()
+both = df.loc[mask & (df["style"] == "box")]
+print(popular["title"].tolist(), both["title"].tolist())
+assert both["title"].tolist() == ["Hello"]
+df["flag"] = False
+df.loc[mask, "flag"] = True
+print(df)
 ```
 
 > ⚠️ **Common pitfall:** you must use `&` and `|` (not Python's `and`/`or`) when combining boolean conditions on Series, and each condition needs its own parentheses because `&` binds more tightly than `>`/`==`. `df[df["views"] > 100 & df["style"] == "box"]` will raise a confusing error — always write `df[(cond1) & (cond2)]`.
 
 ```python
-df.sort_values("views", ascending=False)
-df.sort_values(["style", "views"])
+import pandas as pd
+df = pd.DataFrame({
+    "title": ["Hello", "World", "Python"],
+    "views": [120, 340, 85],
+    "style": ["box", "star", "box"]
+}, index=[10, 20, 30])
+print(df.sort_values("views", ascending=False))
+print(df.sort_values(["style", "views"]))
 ```
 
 For complex filters, `df.query("views > 100 and style == 'box'")` reads closer to plain English and avoids the `&`/parentheses trap above — worth knowing even though boolean masking is more common in practice.
 
-> ⚠️ **Common pitfall:** modifying a filtered DataFrame in place (`popular = df[df["views"] > 100]; popular["flag"] = True`) can trigger pandas' `SettingWithCopyWarning`, because `popular` may be a view or a copy depending on the operation — pandas can't always tell either. The fix is to be explicit: `popular = df[df["views"] > 100].copy()`.
+In pandas 2.2, chained assignment can warn or fail to update the parent. With Copy-on-Write (the default in pandas 3), modifying a selection will not update the parent. Use one df.loc assignment to change the parent, or .copy() for an explicitly independent working table.
 
 **Mini-Lab:** From your canvas `DataFrame`, select only canvases with `style == "box"` and `views` above the column's own mean, sorted by `views` descending.
 
@@ -984,38 +1067,62 @@ For complex filters, `df.query("views > 100 and style == 'box'")` reads closer t
 
 ### Lab 27.3 — Cleaning Data: Missing Values & Dtypes
 
+**Profile before filling.** Each row should represent one reading in minutes. Count repeated IDs before calculating means. Here the repeated record is an exact duplicate and negative readings are impossible.
+
+```python
+import pandas as pd
+df = pd.DataFrame({"id":[1,2,3,3,4,5], "site":["A","A","B","B",None,"B"],
+                   "minutes":[0,None,60,60,3,-1]})
+print("Repeated IDs", df.id.duplicated().sum(), "Impossible", (df.minutes < 0).sum())
+valid = df.drop_duplicates().loc[lambda x: x.minutes.isna() | (x.minutes >= 0)]
+profile = valid.groupby("site", dropna=False).minutes.agg(["size","count","mean","median"])
+profile["missing"] = profile["size"] - profile["count"]
+print(profile, valid.minutes.skew())
+print("Known mean", valid.minutes.mean(), "Zero-filled mean", valid.minutes.fillna(0).mean())
+assert profile.loc["A","size"] == 2 and profile.loc["A","count"] == 1
+```
+
+Repeat as a notebook and as a script. Restart both and check that the same rows survive. Explain why a missing site belongs in the denominator here and why a genuine zero is evidence.
+
 Real data is messy — pandas represents missing values as `NaN` and gives you tools to handle them deliberately rather than silently:
 
 ```python
+import pandas as pd
 df = pd.DataFrame({
     "title": ["Hello", "World", None],
     "views": [120, None, 85],
 })
 
-df.isna()               # boolean map of missing values (isnull() is an identical alias)
-df.isna().sum()          # count of missing values per column
-df.dropna()               # drop rows with any missing value
-df.dropna(subset=["title"])              # only consider this column when dropping
-df.fillna({"title": "Untitled", "views": 0})   # fill with different defaults per column
-df.fillna(method="ffill")                # forward-fill: carry the last valid value down
+print(df.isna())  # boolean map of missing values (isnull() is an identical alias)
+print(df.isna().sum())  # count of missing values per column
+print(df.dropna())  # drop rows with any missing value
+print(df.dropna(subset=["title"]))  # only consider this column when dropping
+print(df.fillna({"title": "Untitled", "views": 0}))  # fill with different defaults per column
+print(df.ffill())  # Demonstration only. Are adjacent records related?
 df["views"] = df["views"].astype("Int64")       # nullable integer dtype (capital I)
 
-df.duplicated()                 # find duplicate rows
-df.duplicated(subset=["title"]) # duplicate check on specific columns only
-df.drop_duplicates()
+print(df.duplicated())  # find duplicate rows
+print(df.duplicated(subset=["title"]))  # duplicate check on specific columns only
+print(df.drop_duplicates())
 ```
 
-> 💡 **Why it matters:** plain NumPy integer arrays can't represent missing values at all — there's no "NaN" for `int64`. That's why a numeric column with any gaps gets silently upcast to `float64` on read. Pandas' nullable `Int64` dtype (capital I) fixes this by tracking missingness separately, letting you keep whole numbers as whole numbers even with gaps in the data.
+Forward fill carries a value to later rows. Sort by time and group by customer first when that is the business rule. Never carry values across unrelated customers. Nullable Int64 preserves missing integers.
 
 Chaining cleanup steps, the same "chain of methods" idea from Lab 1.5:
 
 ```python
+import pandas as pd
+df = pd.DataFrame({
+    "title": ["Hello", "World", None],
+    "views": [120, None, 85],
+})
 clean = (
     df.dropna(subset=["title"])
       .fillna({"views": 0})
       .drop_duplicates()
       .reset_index(drop=True)
 )
+print(clean)
 ```
 
 **Mini-Lab:** Given a `DataFrame` with missing `title` and `views` values, drop rows missing a title, fill missing `views` with `0`, and reset the index — all in one chained expression.
@@ -1214,12 +1321,28 @@ print(df.groupby("style").agg(
 Group by multiple columns for finer breakdowns:
 
 ```python
+import pandas as pd
+
+df = pd.DataFrame({
+    "title":  ["Hello", "World", "Python", "River", "Sun"],
+    "author": ["Ana", "Ben", "Ana", "Ben", "Ana"],
+    "style":  ["box", "star", "box", "dots", "star"],
+    "views":  [120, 340, 85, 95, 60],
+})
 print(df.groupby(["style", "author"])["views"].sum())
 ```
 
 When you need the aggregate *back on every original row* instead of collapsed into one row per group — e.g. "what % of this style's total views does each canvas represent" — reach for `.transform()` instead of `.agg()`:
 
 ```python
+import pandas as pd
+
+df = pd.DataFrame({
+    "title":  ["Hello", "World", "Python", "River", "Sun"],
+    "author": ["Ana", "Ben", "Ana", "Ben", "Ana"],
+    "style":  ["box", "star", "box", "dots", "star"],
+    "views":  [120, 340, 85, 95, 60],
+})
 df["style_total"] = df.groupby("style")["views"].transform("sum")   # same length as df
 df["pct_of_style"] = df["views"] / df["style_total"]
 print(df)
@@ -1275,7 +1398,11 @@ print(df)
 
 ### Lab 28.2 — Merge, Join & Concat
 
-Combining tables mirrors SQL joins from Chapter 10 — same concepts, pandas syntax:
+[Visual SQL joins](./backend/visual-sql.html#join) · [Running totals by group](./backend/visual-sql.html#window)
+
+**Explain the Result** · [Check your totals before and after a join](#lab/python-reasoning/16/16.1)
+
+An equality join in SQL does not match NULL to NULL. Pandas merge can match missing keys together. Remove missing lookup keys when unknown customers must stay unmatched. Concatenating aligned columns keeps duplicates, unlike SQL UNION.
 
 ```python
 import pandas as pd
@@ -1290,10 +1417,25 @@ print(merged)
 print(pd.merge(canvases, authors, how="left", left_on="author_id", right_on="id"))   # LEFT JOIN
 print(pd.merge(canvases, authors, how="inner", left_on="author_id", right_on="id"))  # INNER JOIN
 
-# Stack DataFrames with the same columns (like SQL UNION)
+# Stacking aligned columns keeps duplicates like SQL UNION ALL
 jan = pd.DataFrame({"title": ["A"], "views": [10]})
 feb = pd.DataFrame({"title": ["B"], "views": [20]})
 print(pd.concat([jan, feb], ignore_index=True))
+assert len(pd.concat([jan, jan])) == 2
+orders = pd.DataFrame({"customer": ["A", None, "Z"], "amount": [100, 40, 60]})
+customers = pd.DataFrame({"customer": ["A", None], "region": ["South", "West"]})
+print("Null matches in pandas", len(orders.merge(customers, on="customer")))
+known = customers.dropna(subset=["customer"])
+report = orders.merge(known, on="customer", how="left", validate="many_to_one", indicator=True)
+assert len(report) == len(orders) and report.amount.sum() == orders.amount.sum() == 200
+assert report["_merge"].eq("left_only").sum() == 2
+print(report.groupby("region", dropna=False)["amount"].sum())
+try:
+    orders.merge(pd.concat([known, known]), on="customer", validate="many_to_one")
+except pd.errors.MergeError:
+    print("Duplicate customer rejected")
+else:
+    raise AssertionError("Ambiguous lookup accepted")
 ```
 
 Quick reference for which rows survive each join type: **inner** keeps only rows with a match on both sides; **left** keeps every row from the left table, filling unmatched right-side columns with `NaN`; **right** is the mirror of left; **outer** keeps every row from both sides. When merging, `indicator=True` adds a `_merge` column (`"left_only"`, `"right_only"`, `"both"`) that's invaluable for spotting exactly which rows failed to match — and `validate="one_to_many"` (or `"one_to_one"`, `"many_to_one"`) makes pandas raise an error instead of silently duplicating rows if your join key assumptions turn out to be wrong.
@@ -1363,6 +1505,14 @@ Quick reference for which rows survive each join type: **inner** keeps only rows
 Pandas has first-class datetime support — essential for any "activity over time" analysis:
 
 ```python
+import pandas as pd
+
+df = pd.DataFrame({
+    "title":  ["Hello", "World", "Python", "River", "Sun"],
+    "author": ["Ana", "Ben", "Ana", "Ben", "Ana"],
+    "style":  ["box", "star", "box", "dots", "star"],
+    "views":  [120, 340, 85, 95, 60],
+})
 df["created_at"] = pd.to_datetime(["2026-01-05", "2026-01-05", "2026-01-12", "2026-02-01", "2026-02-28"])
 
 timeline = df.set_index("created_at")            # resample needs a date index
@@ -1378,6 +1528,15 @@ print(df["created_at"].dt.is_month_end)          # boolean — handy for period-
 Pivot tables reshape long data into a summary grid, the pandas equivalent of a spreadsheet pivot:
 
 ```python
+import pandas as pd
+
+df = pd.DataFrame({
+    "title":  ["Hello", "World", "Python", "River", "Sun"],
+    "author": ["Ana", "Ben", "Ana", "Ben", "Ana"],
+    "style":  ["box", "star", "box", "dots", "star"],
+    "views":  [120, 340, 85, 95, 60],
+})
+df["created_at"] = pd.to_datetime(["2026-01-05", "2026-01-05", "2026-01-12", "2026-02-01", "2026-02-28"])
 pivot = df.pivot_table(
     values="views",
     index="style",
@@ -1391,6 +1550,14 @@ print(pivot)
 Prefer vectorized operations over `.apply()` when possible — `.apply()` runs a Python loop under the hood and loses NumPy's speed advantage:
 
 ```python
+import pandas as pd
+
+df = pd.DataFrame({
+    "title":  ["Hello", "World", "Python", "River", "Sun"],
+    "author": ["Ana", "Ben", "Ana", "Ben", "Ana"],
+    "style":  ["box", "star", "box", "dots", "star"],
+    "views":  [120, 340, 85, 95, 60],
+})
 # Slower — row-by-row Python function
 df["is_popular"] = df["views"].apply(lambda v: v > 100)
 
@@ -1521,6 +1688,28 @@ print(report)
 
 ---
 
+### Lab 28.3B — The same clock time twice
+
+Two events appear to arrive at 01:30. Look at the UTC offsets before treating them as duplicates. Our rule requires an offset on every input. Reject naive local timestamps at ingestion unless the source declares a time zone and an ambiguity policy.
+
+```python
+import pandas as pd
+events = pd.DataFrame({
+    "id": [1, 2, 3, 4], "units": [1, 2, 3, 4],
+    "time": ["2025-11-02T01:30:00-04:00", "2025-11-02T01:30:00-05:00",
+             "2025-11-02T01:30:00-05:00", "2025-11-04T02:00:00-05:00"]
+})
+events["time"] = pd.to_datetime(events["time"], utc=True)
+units = events.sort_values(["time", "id"]).set_index("time")["units"]
+daily = units.resample("D").sum(min_count=1)
+print(daily, units.rolling(2).sum(), units.rolling("24h").sum())
+assert daily.sum() == units.sum() == 10 and daily.isna().sum() == 1
+assert units.rolling(2).sum().iloc[-1] == 7
+assert units.rolling("24h").sum().iloc[-1] == 4
+```
+
+IDs break ties. Two records can span more than a day. The last 24 hours exclude the lower boundary by default. An empty UTC day stays unknown. Flag the first and last day if the export does not cover a full day.
+
 ### Lab 28.4 — Window calculations and data quality
 
 A grouped rolling calculation must be ordered by time within each group. Validate dates and quantities before calculating totals.
@@ -1577,6 +1766,42 @@ plt.close(ax.figure)
 
 Expected summary: A = 350, B = 150; one rejected row. Run in a dedicated output directory. Preserve the original data and never silently replace invalid amounts with zero.
 
+### Lab 28.5B — When the file will not fit
+
+Read only the columns required for the question. A final one-row chunk should never get the same weight as a full chunk. Predict the difference before changing chunksize.
+
+```python
+import pandas as pd
+import sqlite3
+from contextlib import closing
+from io import StringIO
+
+csv_data = "id,amount,note\n001,4,a\n002,6,b\n003,,c\n004,0,d\n005,90,e\n"
+total = count = 0
+with closing(sqlite3.connect(":memory:")) as db:
+    for part in pd.read_csv(StringIO(csv_data), usecols=["id","amount"],
+                            dtype={"id":"string", "amount":"Int64"}, chunksize=2):
+        total += int(part.amount.sum())
+        count += int(part.amount.count())
+        part.to_sql("sales", db, if_exists="append", index=False)
+    check = db.execute("SELECT SUM(amount), COUNT(amount) FROM sales").fetchone()
+reference = pd.read_csv(StringIO(csv_data)).amount.mean()
+assert check == (total, count) == (100, 4)
+assert total / count == reference
+print("Mean over known amounts", reference)
+```
+
+**Local measurement.** Generate a file larger than your chosen working-memory limit. Use an on-disk SQLite database, keeping ingestion separate from query timing. Compare the query above with projected Parquet columns. Record elapsed seconds, peak process memory and the known count. Separate native buffers from allocations visible to tracemalloc. Do not concatenate all chunks back together.
+
+```python local
+# Requires pandas, pyarrow and an existing sales.parquet export.
+from time import perf_counter
+import pandas as pd
+start = perf_counter()
+amount = pd.read_parquet("sales.parquet", columns=["amount"])["amount"]
+print(amount.sum(), amount.count(), perf_counter() - start)
+```
+
 ### Lab 28.6 — Independent analytics capstone
 
 Build a report from two CSV files: orders (order_id, customer_id, date, amount) and customers (customer_id, region). Use synthetic data only.
@@ -1604,7 +1829,7 @@ Four problems, medium to hard. Try each one from a blank editor before you open 
 ### Key Takeaways — Chapters 25–28
 
 - **Think in shapes and axes, not loops.** Every NumPy/pandas performance win in this unit came from replacing an explicit `for` loop with an operation that already knows how to walk the whole array.
-- **`axis=N` means "this dimension collapses,"** not "operate along this direction" — the single most common source of confusion when moving from 1D to 2D+ data.
+- A reduction can remove an axis. With keepdims=True it keeps a length-one dimension. A cumulative sum keeps the shape.
 - **Views vs. copies is a real bug source, not a technicality.** When a slice or a filtered DataFrame behaves unexpectedly, ask whether you're silently sharing memory with the original.
 - **`groupby` + `merge` + `pivot_table` cover most of what SQL does** for tabular analysis — if you know how to phrase a question in SQL, you already know how to phrase it in pandas.
 - **Missing data should be handled deliberately**, via explicit `dropna`/`fillna` calls you can point to — not left for downstream code to trip over.
@@ -1918,6 +2143,29 @@ print("Real growth:", (104 - 100) / 100 * 100, "%")
 
 **→ Challenge: Chapter 29 Knowledge Check — Charts**
 
+### Lab 29.5 — Defend the chart
+
+Suppose each reading comes from a different sampled branch. One extra branch never reported. Estimate uncertainty in the mean by repeatedly sampling whole branches with replacement. If rows repeat a branch, resample at the branch level. Sampling more rows cannot repair a biased sample.
+
+```python
+import numpy as np
+from scipy.stats import bootstrap
+import matplotlib.pyplot as plt
+
+times = np.array([9, 10, 11, 14, 13, 12, 18, 15])
+lo, hi = bootstrap((times,), np.mean, random_state=42, n_resamples=2000,
+                   method="percentile").confidence_interval
+avg = times.mean()
+assert lo <= avg <= hi
+print(f"8 of 9 branches reported. Mean {avg:.1f} minutes, 95% bootstrap interval {lo:.1f} to {hi:.1f}.")
+fig, ax = plt.subplots()
+ax.errorbar([avg], [0], xerr=[[avg-lo],[hi-avg]], fmt="o", capsize=6)
+ax.set(yticks=[], xlabel="Mean wait (minutes)", title="8 reported, 1 missing · 95% bootstrap interval")
+plt.show()
+```
+
+Write the printed summary as the chart’s text alternative. This small-sample interval describes uncertainty in a mean under the sampling assumptions. It cannot predict an individual wait. If branches with long queues report less often, explain the likely bias. A correlation between extra staff and longer waits could reflect managers assigning staff to busier branches. A causal claim needs a justified design.
+
 ## Chapter 30 — Machine Learning with scikit-learn
 
 Concepts in this chapter: features and target, fit and predict, train/test split, regression, classification, metrics, scaling, pipelines, cross-validation, clustering, data leakage
@@ -1990,52 +2238,40 @@ print(model.predict([[30, 1], [30, 0]]).round())
 
 ### Lab 30.2 — Testing a Model Fairly: Train/Test Split
 
-A student who memorises the answer sheet scores 100% on that sheet and fails the real exam. A model can do the same: perfect on the data it learned from, bad on new data. That is **overfitting**. To check honestly, hide some rows during training and test on them.
+**Decide what will be unknown.** Random splits suit independent examples from a similar population. Use grouped splits for unseen customers and chronological splits for future orders. Keep the final test set out of feature selection and tuning. This tiny demonstration has just three test rows, so its score cannot support a deployment decision.
 
 ```python
-from sklearn.model_selection import train_test_split
+import numpy as np
+from sklearn.dummy import DummyRegressor
+from sklearn.model_selection import train_test_split, cross_val_score, KFold
 from sklearn.linear_model import LinearRegression
 from sklearn.metrics import mean_absolute_error, r2_score
 
 X = [[t] for t in [24, 26, 27, 29, 30, 32, 33, 35, 36, 38, 25, 31]]
 y = [260, 240, 235, 210, 205, 180, 170, 150, 140, 120, 250, 195]
-
 X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=0)
-model = LinearRegression().fit(X_train, y_train)
-pred = model.predict(X_test)
-print("test rows:", len(X_test))
-print("MAE:", round(mean_absolute_error(y_test, pred), 1), "cups")
-print("R2:", round(r2_score(y_test, pred), 3))
-```
+folds = KFold(n_splits=3, shuffle=True, random_state=7)
+model = LinearRegression()
+loss = -cross_val_score(model, X_train, y_train, cv=folds, scoring="neg_mean_absolute_error")
+print("Fold MAE in cups", loss.round(2), "mean", loss.mean(), "spread (SD)", loss.std())
 
-| Metric | Means | Good value |
-|---|---|---|
-| MAE (mean absolute error) | on average, how far off, in the target's units | small |
-| RMSE | like MAE but punishes big misses more | small |
-| R² | share of the ups and downs the model explains | close to 1 |
-
-**Always compare with a simple baseline.** If "just guess the average" is nearly as good, the model adds little.
-
-```python
-from sklearn.dummy import DummyRegressor
-from sklearn.metrics import mean_absolute_error
-
+# Freeze the choice before evaluating the final holdout.
 base = DummyRegressor(strategy="mean").fit(X_train, y_train)
-print("baseline MAE:", round(mean_absolute_error(y_test, base.predict(X_test)), 1))
+pred = model.fit(X_train, y_train).predict(X_test)
+print("Test rows", len(y_test), "MAE", mean_absolute_error(y_test, pred))
+print("Mean baseline MAE", mean_absolute_error(y_test, base.predict(X_test)))
+print("Test R²", r2_score(y_test, pred))
+assert r2_score([1, 2, 3], [9, 9, 9]) < 0
+with np.errstate(divide="ignore", invalid="ignore"):
+    raw = r2_score([5, 5, 5], [5, 5, 5], force_finite=False)
+print("Constant target, perfect prediction, raw R²", raw)
+assert np.isnan(raw)
 ```
 
-**Cross-validation** repeats the split several times so one lucky split cannot fool you:
-
-```python
-from sklearn.model_selection import cross_val_score
-from sklearn.linear_model import LinearRegression
-
-scores = cross_val_score(LinearRegression(), X, y, cv=4, scoring="neg_mean_absolute_error")
-print("MAE per fold:", [round(-s, 1) for s in scores])
-```
+MAE measures average absolute error in cups. RMSE gives larger misses more weight. A negative R² means the predictions have more squared error than predicting the evaluation set mean. A constant target has zero variance. Raw R² is then undefined for a perfect fit, or minus infinity for an imperfect fit. The default finite replacements can hide that edge case.
 
 > [!mistake]
-> - Measuring on the training data. It always looks better than reality.
+> - Training scores can be optimistic. A small, easy test sample can also score better than training.
 > - Different `random_state` each run gives different numbers. Fix it so results can be repeated.
 > - For dates, a random split lets the model peek at the future. Train on older rows and test on newer ones.
 
@@ -2043,7 +2279,7 @@ print("MAE per fold:", [round(-s, 1) for s in scores])
 > Split, train on one part, score on the part it never saw, and beat a simple baseline.
 
 > [!try]
-> Change `test_size` to 0.5. Does the MAE go up or down? Why might fewer training rows hurt?
+> Compare training-fold losses to a median baseline without changing the holdout. What variability would make you hesitate?
 
 **→ Challenge: Fair Test Score**
 
@@ -2106,9 +2342,36 @@ print("recall:", recall_score(y_true, y_pred))
 
 ---
 
+### Lab 30.3B — Who will the model see tomorrow?
+
+An order appears today and its refund status arrives next week. Exclude that future status from today’s predictors. Predict new customers with disjoint customer groups. Predict future demand with an ordered time split, leaving a gap for late labels. Use a random split only when exchangeability is plausible.
+
+```python
+import numpy as np
+from sklearn.model_selection import GroupKFold, TimeSeriesSplit
+from sklearn.metrics import precision_score, recall_score, brier_score_loss
+
+x = np.arange(12)
+people = np.repeat(["a","b","c","d"], 3)
+for train, valid in GroupKFold(2).split(x, groups=people):
+    assert set(people[train]).isdisjoint(people[valid])
+for train, valid in TimeSeriesSplit(3, gap=1).split(x):
+    assert max(train) + 1 < min(valid)
+
+# Validation scores only. Keep the final time window sealed.
+actual = [0, 0, 1, 0, 1, 0]
+prob = np.array([0.05, 0.3, 0.45, 0.55, 0.85, 0.1])
+for threshold in [0.4, 0.8]:
+    pred = prob >= threshold
+    print(threshold, precision_score(actual, pred), recall_score(actual, pred))
+print("Probability error", brier_score_loss(actual, prob))
+```
+
+Choose the threshold using validation costs. A high threshold can miss positives. A Brier score measures squared probability error. To check calibration, compare observed rates with predicted probabilities in bins on enough independent cases. Record split dates and monitor class frequency and errors by segment as new labels arrive.
+
 ### Lab 30.4 — Preparing Data: Scaling, Text Columns and Pipelines
 
-Models need numbers on similar scales. A distance-based model such as k-nearest neighbours (KNN) compares rows by distance, so a feature measured in thousands drowns out one measured in units.
+KNN compares distances, so a feature with a wide numerical range can dominate. A decision tree usually needs no standardization because it splits at thresholds. Compare the same folds so differences in the data split cannot explain the comparison.
 
 ```python
 from sklearn.neighbors import KNeighborsClassifier
@@ -2124,11 +2387,16 @@ raw = KNeighborsClassifier(n_neighbors=3).fit(X, y)
 scaled = make_pipeline(StandardScaler(), KNeighborsClassifier(n_neighbors=3)).fit(X, y)
 print("without scaling:", raw.predict(new))
 print("with scaling:   ", scaled.predict(new))
+from sklearn.model_selection import StratifiedKFold, cross_val_score
+from sklearn.tree import DecisionTreeClassifier
+folds = StratifiedKFold(2, shuffle=True, random_state=3)
+for estimator in [raw, scaled, DecisionTreeClassifier(random_state=3)]:
+    print(type(estimator).__name__, cross_val_score(estimator, X, y, cv=folds))
 ```
 
-Visits clearly decide loyalty here, but without scaling the spend column (thousands) controls the distance. `StandardScaler` puts every column on the same scale.
+StandardScaler learns a mean and scale for each feature from training rows. These eight examples demonstrate mechanics only.
 
-**Text columns.** Models cannot read `"Chennai"`. `OneHotEncoder` turns one text column into several 0/1 columns. A `ColumnTransformer` applies the right step to each column, and a `Pipeline` keeps preparation and model together:
+**Categories and text.** For linear regression, encode nominal city labels with OneHotEncoder. Free text such as customer comments often needs a vocabulary-based transformation such as TfidfVectorizer. Some estimators accept categorical inputs directly. Keep learned transformations inside the pipeline.
 
 ```python
 import pandas as pd
@@ -2148,11 +2416,11 @@ prep = ColumnTransformer([
 ])
 model = Pipeline([("prep", prep), ("reg", LinearRegression())])
 model.fit(df[["city", "size"]], df["rent"])
-new = pd.DataFrame({"city": ["Chennai", "Madurai"], "size": [150, 150]})
+new = pd.DataFrame({"city": ["Chennai", "Salem"], "size": [150, 150]})
 print(model.predict(new).round(-2))
 ```
 
-**Data leakage.** If you scale using all rows before splitting, facts about the test rows leak into training and the score looks too good. Put the scaler **inside** the pipeline and split first. Then `fit` learns scaling from training rows only.
+**Data leakage.** Scaling before splitting leaks test information and can bias the estimate. Fit transformations inside each training fold. Salem is unseen here. With handle_unknown="ignore" its city indicators are all zero. That avoids an error but does not establish prediction quality.
 
 | Step | Tool |
 |---|---|
@@ -2165,11 +2433,11 @@ print(model.predict(new).round(-2))
 
 > [!mistake]
 > - `scaler.fit(all_rows)` before `train_test_split`: leakage.
-> - New data with a city never seen in training crashes `OneHotEncoder` unless `handle_unknown="ignore"`.
+> - Unknown categories raise an error with the default OneHotEncoder policy. Pick a deliberate fallback and monitor its frequency.
 > - Predicting with columns in a different order than training. Pass a DataFrame with the same column names.
 
 > [!ivlothaan]
-> Same scale, numbers for text, and everything inside a pipeline so the test rows stay unseen.
+> Choose preprocessing for the estimator and the meaning of each feature. Learn it from the training rows only.
 
 > [!try]
 > Add a row for Madurai with size 300 to `new`. Does the prediction make sense?
@@ -2234,3 +2502,55 @@ Load it in a FastAPI route (Chapter 12) and call `model.predict(...)` per reques
 ---
 
 **→ Challenge: Chapter 30 Knowledge Check — Machine Learning**
+
+### Lab 30.6 — Independent report and defence
+
+Use the earlier [analytics capstone](#lab/python-extras/28/28.6) as a starting point. A shop wants to forecast next month’s net revenue. Build a repeatable local pipeline and submit the files below to a reviewer. Work in integer paise. Use only these synthetic records, version 1. Customer IDs stay as text. Reject invalid dates, duplicate order IDs after their first valid appearance and missing or negative amounts. Retain unmatched customers as Unknown. Refunds belong to the original order month and are available before the following month.
+
+**customers.csv**
+
+```text
+customer,region
+001,North
+002,South
+```
+
+**orders.csv**
+
+```text
+id,customer,day,paise
+A,001,2025-01-05,1000
+B,002,2025-01-11,500
+C,001,2025-02-04,1800
+D,009,2025-03-10,1200
+E,002,2025-04-01,1600
+F,001,2025-05-10,2100
+G,002,2025-06-02,2000
+H,002,2025-02-30,200
+I,001,2025-02-10,
+G,002,2025-06-02,2000
+```
+
+**returns.csv**
+
+```text
+order_id,paise
+A,100
+C,200
+F,100
+```
+
+1. Create a command that reads the three files, saves rejected records with reasons and reconciles monthly and regional totals against valid orders minus refunds. Reject ambiguous customer keys and refunds exceeding their order.
+2. Compare a previous-month baseline with the mean of the previous two months. Forecast March through June one step at a time. Record MAE in paise and freeze your chosen rule. Write a prediction for July before opening the holdout.
+3. Save a chart with time, units, denominator, missing count and text alternative. Explain one source of uncertainty. Deliver a decision memo of at most 150 words. Include a limitation and what additional evidence could change the recommendation.
+4. Test a duplicate dimension key, unknown customer, empty batch, malformed input and a failure during publication. Stage output separately and publish only a validated batch. Run twice and compare file contents. Confirm a failed run preserves the last good report.
+
+#### Go deeper: Open only after saving the prediction
+
+Append order J for customer 002 on 2025-07-03 worth 1900 paise, with a 50 paise refund. Score the frozen forecast once. Report both validation and final error. One month cannot establish generalization.
+
+Audit the original six months separately. Ten input rows give seven accepted and three rejected. Net totals from January through June are 1400, 1600, 1200, 1600, 2000 and 2000 paise. They sum to 9800, including 1200 Unknown. July contributes 1850.
+
+---
+
+**Reviewer rubric (20 points).** Award up to four each for data contracts and rejections, reconciled totals, leakage-free comparison with the baseline, chart and limitations, and reproducible failure recovery. Ask the author to change the refund timing rule and explain which forecasts it affects. Mark this lab after the discussion. This is a self-recorded milestone separate from the automated exercise score.

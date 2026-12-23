@@ -178,6 +178,8 @@ print(bool(0), bool(1))
 
 ### Lab 1.3B — Change vs Replace
 
+**Explain the Result** · [Experiment with shared references](#lab/python-reasoning/1/1.1)
+
 > [!analogy]
 > A **string is a printed menu card**: you cannot change a printed letter, you print a new card. A **list is a whiteboard**: you can rub out and add things, and everyone looking at it sees the change.
 
@@ -467,9 +469,44 @@ print(keyword.iskeyword("class"), keyword.iskeyword("total"))
 
 ### Lab 1.4C — Operators: Shortcuts, Text and Bits
 
-You know the main operators. This lab has the rest, so no symbol in real code can surprise you.
+**One more or twice as many?** A step counter gets one new step. A game doubles your score. Both increase a number, but the amount added is different. Predict all three results before running. Then try 1, 0 and -3 as starting values.
 
-**Every assignment shortcut.** `x OP= y` means `x = x OP y`. It works for each of these:
+```python
+start = 4
+steps = start
+steps = steps + 1
+print(steps)
+
+steps = start
+steps += 1
+print(steps)
+
+score = start
+score += score
+print(score)
+```
+
+Read `steps = steps + 1` from the right. Look up the old 4, add 1, then bind the name to 5. In `steps += 1` the right side is still 1. In `score += score` the right side is the old score, so 4 becomes 8. Starting at 1 hides the difference because both give 2. A good test makes two plausible rules disagree.
+
+**Fix the typo.** Write `x += 1`. The two characters in `+=` form one operator. Splitting them as `x + = 1` is invalid. Writing `x = +1` is valid and replaces the old value with positive one.
+
+**Try another type.** Two editors are watching the same playlist. Predict what the second editor sees in each case.
+
+```python
+songs = ["A"]
+viewer = songs
+songs += ["B"]
+print(viewer)
+
+songs = ["A"]
+viewer = songs
+songs = songs + ["B"]
+print(viewer)
+```
+
+The first viewer sees both songs because list `+=` extends the original list. The second sees only A because `+` builds a new list. Choose based on whether other references should see the edit.
+
+**Number shortcuts.** For a simple name holding a built-in number, compare each row with its longer version. Reset x before every row.
 
 | Shortcut | Same as | With `x = 10` |
 |---|---|---|
@@ -2709,7 +2746,7 @@ prices = {("tea", "small"): 10, ("tea", "large"): 15}
 print(prices[("tea", "large")])
 ```
 
-- A tuple cannot change, so it can be a dict key and is safe to share.
+- A tuple fixes its element references. A nested list can still change. A tuple works as a dictionary key only when every element is hashable.
 - `(5,)` with the comma is a tuple. `(5)` is just the number 5 in brackets.
 - `a, b = b, a` swaps without a helper variable.
 - `first, *rest = ...` takes the first item and puts the rest in a list.
@@ -3231,9 +3268,23 @@ print(m.get("missing"))
 - Dicts keep the order you inserted keys (Python 3.7 and later). Sets have no order; use `sorted()` to print them nicely.
 - Deleting keys while looping over the dict crashes. Loop over `list(m)` instead.
 - `get` without a default quietly gives `None`, which can hide a typo in a key.
-- Keys must be **hashable**: strings, numbers, tuples yes; lists, dicts, sets no.
+- Keys must be **hashable**. Lists, dictionaries and mutable sets cannot be keys. For a tuple, check every element, including nested ones.
+
+```python
+pair = (1, 2)
+nested = (1, [])
+print(hash(pair))
+try:
+    hash(nested)
+except TypeError:
+    print("A list inside a tuple is still unhashable")
+nested[1].append("changed")
+print(nested)
+```
 
 #### Speed (Big-O)
+
+Dictionary and set lookups below are average costs for ordinary keys. Building a set from n items takes O(n) average time and up to O(n) extra space. A list append is amortized O(1) because occasional resizes copy many entries.
 
 | Operation | dict / set | list |
 |---|---|---|
@@ -4574,6 +4625,7 @@ print(to_list(queue))
 **Reverse it.** Walk once and turn each arrow around. Keep three names: the previous node, the current node and the next node, so no box gets lost.
 
 ```python
+# uses from above: queue, to_list
 def reverse(head):
     prev = None
     while head:

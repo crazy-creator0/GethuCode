@@ -13,11 +13,13 @@ import { renderApp } from './layout.js';
 export { GOALS, currentGoal, stageStates };
 
 function openItem(it) {
+  VIEW.labLink = it.lab || null;
+  VIEW.labOf = it.challenge || null;
   VIEW.lessonId = it.lesson;
   // Continue at the last lab when it belongs to this stage; else open the stage's first chapter.
   const at = nextLab(STATE, it.lesson);
   const here = at && (!it.chapters || it.chapters.includes(at.chapter));
-  VIEW.chapterIdx = here ? at.idx : typeof it.chapterIdx === 'number' ? it.chapterIdx : null;
+  VIEW.chapterIdx = it.lab || it.challenge ? null : here ? at.idx : typeof it.chapterIdx === 'number' ? it.chapterIdx : null;
   VIEW.trackId = null;
   VIEW.challengeId = null;
   VIEW.mobileNavOpen = false;
@@ -28,7 +30,7 @@ function openItem(it) {
 function openPractice(it) {
   VIEW.trackId = it.track;
   VIEW.lessonId = null;
-  VIEW.challengeId = null;
+  VIEW.challengeId = it.challenge || null;
   VIEW.mobileNavOpen = false;
   renderApp();
   window.scrollTo(0, 0);
@@ -59,19 +61,21 @@ export function renderRoadmap() {
     const langRow = langs.length ? '<div class="rm-langs" role="group" aria-label="Pick your backend language"><span class="rm-langs-label">Your language:</span>' +
       langs.map(g => '<button type="button" class="rm-lang' + (g.id === goal.id ? ' on' : '') + '" data-goal="' + g.id + '" aria-pressed="' + (g.id === goal.id) + '">' + g.langIcon + ' ' + escHtml(g.lang) + '</button>').join('') + '</div>' : '';
     body = langRow + '<div class="rm-summary"><b>' + goal.icon + ' ' + escHtml(goal.name) + (goal.lang ? ' · ' + escHtml(goal.lang) : '') + '</b> · ' + goal.stages.length + ' stages · about ' + totalHours +
-      ' hours · ' + doneCount + ' done</div>' + (goal.note ? '<p class="rm-note">' + escHtml(goal.note) + '</p>' : '') + '<ol class="rm-stages">' +
+      ' hours · ' + doneCount + ' done</div>' + (goal.note ? '<p class="rm-note">' + escHtml(goal.note) + '</p>' : '') +
+      (goal.id === 'data' ? '<p class="rm-note"><a class="gc-btn gc-btn-ghost" href="./backend/visual-sql.html" target="_blank" rel="noopener">Open SQL visualizer ↗</a> Trace joins, grouping and running totals before you write your own queries.</p>' : '') +
+      '<ol class="rm-stages">' +
       goal.stages.map(function (st, i) {
         const s = states[i];
         const badge = s.state === 'done' ? '✓ Done' : s.state === 'now' ? '📍 You are here' : s.state === 'soon' ? '🚧 Being built' : 'Up next';
         const items = st.items.map(function (it, k) {
-          const is = itemStats(it), labs = !it.days && labCounts(STATE, it.lesson, it.chapters);
+          const is = itemStats(it), labs = !it.days && !it.lab && !it.challenge && labCounts(STATE, it.lesson, it.chapters);
           return '<li class="rm-item' + (it.optional ? ' opt' : '') + '">' +
             '<div class="rm-item-top"><span class="rm-item-name">' + escHtml(it.name) + '</span>' +
             (labs ? '<span class="rm-item-count">' + labs.done + ' / ' + labs.total + ' labs</span>' : '') +
-            (is.total ? '<span class="rm-item-count">' + is.passed + ' / ' + is.total + (it.days ? ' days' : ' exercises') + '</span>' : '') + '</div>' +
+            (is.total ? '<span class="rm-item-count">' + is.passed + ' / ' + is.total + (it.days ? ' days' : it.lab ? ' lab (self-check)' : it.challenge ? ' project' : ' exercises') + '</span>' : '') + '</div>' +
             (is.total ? '<div class="rm-bar"><span style="width:' + pct(is) + '%"></span></div>' : '') +
             '<div class="rm-item-btns"><button type="button" class="rm-btn" data-open="' + i + ':' + k + '">' + (it.days ? '🛠️ Build' : '📖 Learn') + '</button>' +
-            (is.total && !it.days ? '<button type="button" class="rm-btn ghost" data-practice="' + i + ':' + k + '">⚡ Practice</button>' : '') + '</div></li>';
+            (is.total && !it.days && !it.lab ? '<button type="button" class="rm-btn ghost" data-practice="' + i + ':' + k + '">⚡ Practice</button>' : '') + '</div></li>';
         }).join('');
         const firstOpen = st.items.findIndex(it => !it.optional && (function (x) { return x.total === 0 || x.passed < x.total; })(itemStats(it)));
         return '<li class="rm-stage ' + s.state + (st.dsa ? ' dsa' : '') + '">' +
@@ -90,7 +94,7 @@ export function renderRoadmap() {
 
   div.innerHTML =
     '<header class="rm-hero"><h1 class="rm-h1">Your roadmap</h1>' +
-    '<p class="rm-sub">What do you want to become? Every lesson is open, and the stages show the best order. Each one ends with graded exercises, so you know you really learned it.</p>' +
+    '<p class="rm-sub">What do you want to become? Every lesson is open, and the stages show the best order. Track graded exercises and mark independent lab work when you finish it.</p>' +
     '<div class="rm-goals">' + goalCards + '</div>' +
     '<button type="button" class="rm-btn ghost rm-summary" data-summary>📖 Lesson summary: every chapter on one page</button></header>' + body +
     '<details class="rm-more"><summary>Other tracks to explore later</summary><p>Vue, Angular, Node.js, Go, Rust, testing, DevOps and security are in the ☰ menu. They are older and not yet rebuilt to the new standard, so they are not on the roadmap yet.</p></details>';
