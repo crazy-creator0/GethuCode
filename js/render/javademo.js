@@ -1,5 +1,21 @@
 /** Chapter demos for the Java track: one small real program per chapter, played line by line. */
 export const JAVA_DEMOS = {
+  "11b": {
+    "lang": "java",
+    "title": "Two labels, one parcel",
+    "watch": [
+      "Watch the two array references.",
+      "Change one element through the second variable.",
+      "Does dropping one reference delete the array?"
+    ],
+    "code": [
+      "int[] parcel = {5};",
+      "int[] alias = parcel;",
+      "alias[0] = 9;",
+      "alias = null;",
+      "System.out.println(parcel[0]);"
+    ]
+  },
   1: {
     lang: 'java',
     title: 'Selvi works out a parcel bill',

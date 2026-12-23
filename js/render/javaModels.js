@@ -1,5 +1,48 @@
 // Small deterministic teaching models. No compiler, dynamic evaluation or progress credit.
 export const models = {
+  machine: {
+    title: "Source to output",
+    question: "Which part rejects an incompatible operand type in your source?",
+    choices: ["GC","javac","JIT"], answer: 1,
+    explain: "javac checks source types. The JVM also verifies class files before using their instructions.",
+    steps: [
+      ["Source","Main.java","bill(30, 5)","A source file can describe more than one class."],
+      ["Compile","javac --release 21","Main.class · bytecode","Use javap -c to see the generated instructions."],
+      ["Load","application loader","class definition","Find the binary by name. Loader identity matters."],
+      ["Link","verify → prepare","static storage · symbolic references","Check bytecode, prepare storage and resolve references, possibly lazily."],
+      ["Initialize","first active use","static fields and blocks","Run required superclass initialization first."],
+      ["Interpret","iload_0, iload_1","operand stack [30, 5]","The current frame also holds the local slots."],
+      ["JIT","frequent calls","possible compiled machine code","HotSpot may inline a hot call. This tiny run might never compile it."],
+      ["Output","iadd → ireturn","println(35)","A collector can work during the program. It need not run for this call."]
+    ]
+  },
+  memory: {
+    title: "Who still holds the parcel?",
+    question: "main clears p. Can the parcel be collected while the static queue still contains it?",
+    choices: ["Yes","Only after a forced GC","No, the queue retains it"], answer: 2,
+    explain: "The root path through the static queue survives even when p goes out of scope.",
+    steps: [
+      ["Allocate","main · p","parcel #7","One object, one reference. The numbers are conceptual IDs."],
+      ["Call","main · p   send · copy","parcel #7","A new frame receives a copy of the reference."],
+      ["Enqueue","static queue[0]","parcel #7","Saving copy adds a strong reference outside the frame."],
+      ["Return","send frame removed","main · p → #7","Returning removes one path."],
+      ["Clear","main · p = null","queue[0] → #7","A heap dump could reveal this remaining path to a root."],
+      ["Release","queue.clear()","unreachable #7","Assuming no other paths, it is eligible for collection. Timing is unspecified."]
+    ]
+  },
+  frames: {
+    title: "Unwind the manifest",
+    question: "At sum(0), how many sum frames are active for sum(2)?",
+    choices: ["Two","Three","One"], answer: 1,
+    explain: "The base call needs its own frame. Each caller waits for the value of the smaller problem.",
+    steps: [
+      ["Call 2","sum(2)","2 + ?","Store n = 2 and suspend this calculation."],
+      ["Call 1","sum(2) → sum(1)","1 + ?","n = 1 lives in a different frame."],
+      ["Base","2 → 1 → 0","return 0","Three frames are live at this point."],
+      ["Pop","sum(1)","1 + 0 = 1","Return the intermediate value."],
+      ["Return","sum(2)","2 + 1 = 3","No sum frames remain after the return."]
+    ]
+  },
   buckets: {
     title: "Parcel lookup · capacity 4, load factor 0.75",
     question: "After inserting keys 1 and 5, what is size?",

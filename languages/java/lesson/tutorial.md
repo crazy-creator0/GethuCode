@@ -3129,6 +3129,8 @@ System.out.println(weigh(kg, 0));
 
 ### Lab 4B.1 — Draw the call stack
 
+[java-sim:frames]
+
 Write one row on paper every time a method begins. A return hands a value to the row immediately above. For the weights in the demo, the deepest call sees index 3. It returns zero without touching the array.
 
 | Index | Waiting calculation | Returns |
@@ -6350,6 +6352,110 @@ This one is a real exam: no hints and no solution. Everything you need is in Cha
 Audit an import of `id:paise` rows. Require exactly two fields, an id that is not blank after trimming, and a positive whole amount after trimming. Keep only the first valid row for each id, and treat capital and small letters as different. Every other row counts as rejected. Return the accepted count, the total (as a `long`) and the rejected count, joined with slashes. Think of a bad row that is followed by a valid one with the same id.
 
 **→ Challenge: Independent Project — Parcel Audit**
+
+## Chapter 11B — Inside the JVM
+
+> [!story] The price is right, but the desk gets slower
+> Selvi can prove that every price is correct. By noon, the same lookup takes twice as long. Follow a call and a parcel through the runtime before blaming the pricing rule.
+
+**What you will learn in this chapter:**
+
+| Selvi’s office | Java idea | Lab |
+|---|---|---|
+| Follow the price instruction | class loading and bytecode | 11B.1 |
+| Draw two frames and one object | stacks, heap and references | 11B.2 |
+| The queue that never emptied | GC roots, retention and reclamation | 11B.3 |
+| The first run is slower | JIT and reliable measurement | 11B.4 |
+
+---
+
+### Lab 11B.1 — Follow the price instruction
+
+[java-sim:machine]
+
+Compile Main from Lab 1.0. Use `javap -v Main` to locate the constant pool, method descriptor `(II)I` and the invocation of bill. `java -Xlog:class+load=info Main` on HotSpot prints many loads for one line of output. Find Main. Which classes provide the output stream?
+
+**Break the launch safely.** Run `java -cp missing-folder Main` from an empty practice directory. The launcher cannot find Main. Explicit `Class.forName("office.Missing")` reports ClassNotFoundException. Compiling a dependency, removing it from the runtime path and then using it from already compiled code can give NoClassDefFoundError. Failed class initialization can also cause later attempts to report that error.
+
+<details>
+<summary>Why can two identical names be incompatible?</summary>
+
+A runtime type includes its defining loader. An application loader usually delegates to its parent. The platform loader supplies many platform modules, the bootstrap loader defines fundamental classes such as Object. A custom loader can define another version of a plugin. A retained listener from an old plugin can keep its loader and classes alive. Loading obtains a definition, verification checks constraints, preparation establishes static storage and resolution translates symbolic references. An active use such as constructing an instance generally triggers initialization. Reading an inlined constant can skip it.
+
+</details>
+
+---
+
+### Lab 11B.2 — Draw two frames and one object
+
+[java-sim:memory]
+
+Revisit the demo and replace `alias = null` with `alias = new int[]{2}`. Draw the two objects. Which number does parcel[0] still contain? What if you assign the new array before the write?
+
+Each thread has a program counter and JVM stack. Each invocation creates a frame with local slots, an operand stack and a reference to the declaring class’s runtime constant pool. Object references can also live in fields and arrays. The heap is shared. The logical method area contains per-class structures including runtime constant pools. HotSpot uses native Metaspace for much class metadata. It also reserves memory for compiled code and thread stacks. A process can grow while the live Java heap stays flat.
+
+**Check your drawing.** In bill, int arguments occupy two local slots. A load copies a value onto the operand stack. iadd pops two values and pushes one. A return hands it to the caller. Recursive calls get separate frames, so unbounded recursion risks StackOverflowError.
+
+<details>
+<summary>What is specific to a JVM build?</summary>
+
+Native methods can use JNI and native stacks. The JVM specification leaves physical layouts open. HotSpot can allocate small objects using a thread-local allocation buffer within the heap. Object headers, alignment, reference width and whether an allocation survives optimization depend on the runtime. IDs in the simulation represent identity.
+
+</details>
+
+---
+
+### Lab 11B.3 — The queue that never emptied
+
+Run `java -ea RetentionLab.java`. Predict the number of entries after 1,000 completed deliveries. Compare an unbounded history with a rolling window.
+
+```java local
+// RetentionLab.java
+import java.util.*;
+class RetentionLab {
+    static final Deque<Integer> history = new ArrayDeque<>();
+    public static void main(String[] args) {
+        for (int id = 0; id < 1000; id++) history.addLast(id);
+        System.out.println(history.size());
+        history.clear();
+        for (int id = 0; id < 1000; id++) {
+            if (history.size() == 32) history.removeFirst();
+            history.addLast(id);
+        }
+        assert history.size() == 32 && history.getFirst() == 968;
+        System.out.println(history.size());
+    }
+}
+```
+
+Change the cap to 1 and test the oldest entry. Removing an entry only removes one strong path. A collector traces from roots such as live stack references and loaded classes. Unreachable cycles are reclaimable. Marking identifies live objects. Copying moves survivors. Compaction closes holes. Generational collectors exploit short-lived allocations by collecting young objects more frequently. Concurrent phases can overlap application work, but some phases still pause threads.
+
+**Incident drill.** Increasing allocation with a stable post-collection live set suggests churn. A rising live set under the same load suggests retention. Inspect a growing queue, static cache, forgotten listener, scheduled task or ThreadLocal on a pooled thread. Bound the queue, unregister on shutdown, cancel obsolete tasks and remove request state in finally. Explicitly close files and sockets. Waiting for GC is unreliable resource management.
+
+<details>
+<summary>Choose an experiment, then compare the evidence</summary>
+
+Soft references may be cleared under memory pressure. Weak references allow collection once only weak paths remain. Phantom references with a ReferenceQueue support post-mortem notifications without retrieving the object. System.gc() is a request with no immediate collection guarantee.
+
+For HotSpot compare Serial for small workloads, Parallel for throughput, G1 for region-based collection and pause targets, and ZGC or Shenandoah for low-pause concurrent work where supported. Record JDK distribution and collector. Compare the same workload with GC logs, throughput and tail latency. A target pause time is a goal.
+
+</details>
+
+---
+
+### Lab 11B.4 — The first run is slower
+
+Run `java -Xlog:gc -XX:+PrintCompilation RetentionLab` after compiling it. Do you actually see the method of interest compiled? It may finish too soon. Repeat the workload and consume a checksum to keep the result observable. Record startup separately from steady-state measurements.
+
+HotSpot may begin in the interpreter, collect profiles and tier up hot methods. Inlining exposes work across call boundaries. Escape analysis can enable scalar replacement of a short-lived object and elimination of unnecessary locking. Changing receiver types can invalidate an assumption and trigger deoptimization. Unused arithmetic can vanish through dead-code elimination.
+
+**Independent experiment.** Compare primitive and boxed totals with JMH. Use the same values in both cases, prepare them outside the timed method, return the total, warm up, run multiple forks and report allocation alongside time. Change the input size and repeat. Reject a speedup if the checksums differ. Explain whether setup time belongs in a cold-start service measurement.
+
+**Review.** Produce a bytecode listing, one stack diagram and the root path from a retained parcel. State which claims come from Java semantics and which depend on the JDK build.
+
+**→ Challenge: Chapter 11B Knowledge Check — Inside the JVM**
+
+---
 
 ## Chapter 12 — Web APIs with Spring Boot
 
