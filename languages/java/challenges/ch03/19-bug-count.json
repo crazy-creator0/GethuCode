@@ -1,0 +1,44 @@
+{
+  "id": "java-c3-bug-count",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "HashMap",
+    "counting",
+    "debugging"
+  ],
+  "title": "Spot the Bug: The Counter That Forgets",
+  "whyMatters": "Counting with a map is everyday work, and this mistake shows only when something comes twice.",
+  "prompt": "This method should count the parcels for each city. For `Salem, Ooty, Salem` it must return `{Ooty=1, Salem=2}`, but every city gets `1`.\n\n**Find and fix the bug.**",
+  "functionSignature": "static Map<String, Integer> perCity(List<String> cities)",
+  "starterCode": "import java.util.*;\n\npublic class Main {\n    static Map<String, Integer> perCity(List<String> cities) {\n        Map<String, Integer> counts = new TreeMap<>();\n        for (String city : cities) {\n            counts.put(city, 1);\n        }\n        return counts;\n    }\n}",
+  "testCases": [
+    {
+      "call": "perCity(List.of(\"Salem\", \"Ooty\", \"Salem\"))",
+      "description": "the example",
+      "expected": "{\"Ooty\"=1, \"Salem\"=2}"
+    },
+    {
+      "call": "perCity(List.of(\"A\", \"A\", \"A\"))",
+      "description": "three times",
+      "expected": "{\"A\"=3}"
+    },
+    {
+      "call": "perCity(List.of(\"A\", \"B\"))",
+      "description": "each once",
+      "expected": "{\"A\"=1, \"B\"=1}"
+    },
+    {
+      "call": "perCity(List.of())",
+      "description": "no parcels",
+      "expected": "{}"
+    }
+  ],
+  "solutionCode": "import java.util.*;\n\npublic class Main {\n    static Map<String, Integer> perCity(List<String> cities) {\n        Map<String, Integer> counts = new TreeMap<>();\n        for (String city : cities) {\n            counts.put(city, counts.getOrDefault(city, 0) + 1);\n        }\n        return counts;\n    }\n}",
+  "hints": [
+    "What does `put` do when the city is already in the map?",
+    "First get the old number (or 0), then store it plus 1."
+  ],
+  "explanation": "put replaces the old value. You have to read the old number before you write the new one."
+}

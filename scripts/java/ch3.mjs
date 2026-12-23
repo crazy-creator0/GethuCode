@@ -156,5 +156,40 @@ export default [
     tests: [['tidy(List.of("Raj", "", "Anbu", ""))', 'the example'], ['tidy(List.of("", "", "a"))', 'two in a row'], ['tidy(List.of("a", "b"))', 'nothing to remove'], ['tidy(List.of())', 'empty list']],
     hints: ['You cannot remove from a list while a for-each loop is walking through it.', 'Use `copy.removeIf(...)`, or build a second list with only the good names.'],
     expl: 'removeIf walks and removes in one safe step.'
+  },
+  {
+    id: 'bug-zero', title: 'Spot the Bug: The Coldest Room', diff: 'easy', concepts: ['minimum', 'debugging'],
+    why: 'A bad start value gives a believable wrong answer, and nothing crashes.',
+    prompt: 'This method should find the lowest temperature. `coldest(new int[]{21, 18, 25})` must be `18`, but it gives `0`. The array always has at least one value.\n\n**Find and fix the bug.**',
+    m: 'static int coldest(int[] rooms)',
+    bug: 'int lowest = 0;\nfor (int t : rooms) {\n    if (t < lowest) {\n        lowest = t;\n    }\n}\nreturn lowest;',
+    body: 'int lowest = rooms[0];\nfor (int t : rooms) {\n    if (t < lowest) {\n        lowest = t;\n    }\n}\nreturn lowest;',
+    tests: [['coldest(new int[]{21, 18, 25})', 'the example'], ['coldest(new int[]{-3, 4})', 'below zero'], ['coldest(new int[]{7})', 'one room'], ['coldest(new int[]{5, 6, 1200})', 'a very hot one']],
+    hints: ['Is there a room with 0 degrees? Where does the 0 come from?', 'Start with a value that is really in the array.'],
+    expl: 'No room was ever colder than the made-up 0. Start with the first real value.'
+  },
+  {
+    id: 'bug-count', title: 'Spot the Bug: The Counter That Forgets', diff: 'medium', concepts: ['HashMap', 'counting', 'debugging'],
+    why: 'Counting with a map is everyday work, and this mistake shows only when something comes twice.',
+    prompt: 'This method should count the parcels for each city. For `Salem, Ooty, Salem` it must return `{Ooty=1, Salem=2}`, but every city gets `1`.\n\n**Find and fix the bug.**',
+    imp: ['java.util.*'],
+    m: 'static Map<String, Integer> perCity(List<String> cities)',
+    bug: 'Map<String, Integer> counts = new TreeMap<>();\nfor (String city : cities) {\n    counts.put(city, 1);\n}\nreturn counts;',
+    body: 'Map<String, Integer> counts = new TreeMap<>();\nfor (String city : cities) {\n    counts.put(city, counts.getOrDefault(city, 0) + 1);\n}\nreturn counts;',
+    tests: [['perCity(List.of("Salem", "Ooty", "Salem"))', 'the example'], ['perCity(List.of("A", "A", "A"))', 'three times'], ['perCity(List.of("A", "B"))', 'each once'], ['perCity(List.of())', 'no parcels']],
+    hints: ['What does `put` do when the city is already in the map?', 'First get the old number (or 0), then store it plus 1.'],
+    expl: 'put replaces the old value. You have to read the old number before you write the new one.'
+  },
+  {
+    id: 'bug-shared', title: 'Spot the Bug: The Shelf Someone Else Sorted', diff: 'hard', concepts: ['array references', 'copy', 'debugging'],
+    why: 'The method gives the right answer and quietly breaks the data of its caller. Such bugs show up far away from their cause.',
+    prompt: '`middle` returns the middle price, and its answer is right. But after the call, the **caller\'s** array is in another order. It must stay as it was.\n\nThe array always has an odd number of values.\n\n**Find and fix the bug.**',
+    imp: ['java.util.*'],
+    m: 'static int middle(int[] prices)',
+    bug: 'Arrays.sort(prices);\nreturn prices[prices.length / 2];',
+    body: 'int[] copy = Arrays.copyOf(prices, prices.length);\nArrays.sort(copy);\nreturn copy[copy.length / 2];',
+    tests: [{ setup: 'int[] a = {30, 10, 20};', call: 'middle(a) + " " + Arrays.toString(a)', d: 'the answer and the array afterwards' }, { setup: 'int[] a = {5, 9, 1, 7, 3};', call: 'middle(a) + " " + Arrays.toString(a)', d: 'five values' }, { setup: 'int[] a = {4};', call: 'middle(a) + " " + Arrays.toString(a)', d: 'one value' }],
+    hints: ['Look at Lab 3.1: what is copied when you hand an array to a method?', 'Sort a copy: `Arrays.copyOf(prices, prices.length)`.'],
+    expl: 'An array variable holds only the address. Sorting through it changes the one array that everybody shares.'
   }
 ];

@@ -569,7 +569,7 @@ export const SUMMARY_PARTS = [
             note: "Your first Java programs: printing, typed variables, maths, strings, methods and reading input. The compiler checks all types before anything runs.",
             watch: "Compare strings with .equals(), not ==. == checks if it's the same object, not the same text." },
           { key: "2", idx: 1, title: "Decisions and Loops",
-            covers: ["if, else if, else", "&&, ||, ! and ? :", "Nested and guard checks", "for, for-each and four loop patterns", "Loops inside loops", "while, break, continue", "switch and enum", "Project: Pattern Forge"],
+            covers: ["if, else if, else", "&&, ||, ! and ? :", "Nested and guard checks", "for, for-each and four loop patterns", "Loops inside loops", "while, break, continue", "switch and enum", "Finding a bug in five steps", "Project: Pattern Forge"],
             note: "Choosing with if and switch, repeating with for and while, and the loop patterns you will use forever: add up, count, search, build.",
             watch: "A switch in the old style runs on into the next case without break. The arrow form (case X ->) cannot do that." },
           { key: "3", idx: 2, title: "Collections: Shelves, Lists and Lookup Books",

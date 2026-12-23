@@ -147,5 +147,38 @@ export default [
     tests: [['afterDiscount(200, 10)', 'ten percent'], ['afterDiscount(200, 0)', 'no discount'], ['afterDiscount(80, 50)', 'half price'], ['afterDiscount(99, 100)', 'free']],
     hints: ['Watch the step view: what is `part` after its line?', 'What is `10 / 100` when both are int?'],
     expl: '10 / 100 is 0 with ints. The double on the left does not help, because the division happens first.'
+  },
+  {
+    id: 'bug-red', title: 'Spot the Bug: Three Red Lines', diff: 'easy', concepts: ['compiler errors', 'debugging'],
+    why: 'A program that does not compile is the friendliest kind of broken: Java tells you the line.',
+    prompt: 'A parcel costs 30 rupees plus 12 for each kilogram, so `fee(2)` must be `54`. This program does not even start.\n\n**Fix all three mistakes.** Repair the first one the compiler names, then run it again.',
+    m: 'static int fee(int kg)',
+    starter: 'public class Main {\n    static int fee(int kg) {\n        int base = "30";\n        int total = base + kg * 12\n        return totl;\n    }\n}',
+    solution: 'public class Main {\n    static int fee(int kg) {\n        int base = 30;\n        int total = base + kg * 12;\n        return total;\n    }\n}',
+    tests: [['fee(2)', 'the example'], ['fee(0)', 'an empty box'], ['fee(10)', 'a heavy box']],
+    hints: ['Read only the first message. The compiler sometimes gets confused after it.', 'One line gives text to an int, one line has no end, and one name is spelled in two ways.'],
+    expl: 'A wrong type, a missing semicolon and a spelling mistake. Compiler errors look bad, but nothing wrong was ever calculated.'
+  },
+  {
+    id: 'bug-order', title: 'Spot the Bug: The Cheap Gift Wrap', diff: 'easy', concepts: ['operator order', 'debugging'],
+    why: 'A formula that looks right and gives a slightly wrong bill can cost a shop money for months.',
+    prompt: 'Each item costs `price` plus `wrap` for the gift paper. For 3 items, `bill(100, 20, 3)` must be `360`, but it gives `160`.\n\n**Find and fix the bug.**',
+    m: 'static int bill(int price, int wrap, int count)',
+    bug: 'return price + wrap * count;',
+    body: 'return (price + wrap) * count;',
+    tests: [['bill(100, 20, 3)', 'the example'], ['bill(100, 0, 3)', 'no wrapping'], ['bill(50, 5, 1)', 'one item'], ['bill(50, 5, 0)', 'no items']],
+    hints: ['Work out the wrong answer by hand. Which part happened first?', '`*` comes before `+`. Brackets change that.'],
+    expl: 'Without brackets, only the wrapping was multiplied. One item gives the right answer either way, so testing with 1 would hide this bug.'
+  },
+  {
+    id: 'bug-lost', title: 'Spot the Bug: The Label That Never Changes', diff: 'medium', concepts: ['immutable strings', 'debugging'],
+    why: 'Java throws the new text away without a warning, and even experienced people miss it.',
+    prompt: '`label("  salem ")` must return `"SALEM"`, but the text comes back exactly as it went in.\n\n**Find and fix the bug.**',
+    m: 'static String label(String city)',
+    bug: 'city.strip();\ncity.toUpperCase();\nreturn city;',
+    body: 'return city.strip().toUpperCase();',
+    tests: [['label("  salem ")', 'the example'], ['label("Ooty")', 'no spaces'], ['label("")', 'empty text'], ['label(" new delhi")', 'a space in the middle stays']],
+    hints: ['Watch `city` in the step view. Does it ever change?', 'A String never changes. `strip()` gives you a **new** text, and somebody has to keep it.'],
+    expl: 'Methods of String return a new text. If you do not store or return it, it is lost.'
   }
 ];

@@ -1,0 +1,43 @@
+{
+  "id": "java-c1-bug-order",
+  "track": "java",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "operator order",
+    "debugging"
+  ],
+  "title": "Spot the Bug: The Cheap Gift Wrap",
+  "whyMatters": "A formula that looks right and gives a slightly wrong bill can cost a shop money for months.",
+  "prompt": "Each item costs `price` plus `wrap` for the gift paper. For 3 items, `bill(100, 20, 3)` must be `360`, but it gives `160`.\n\n**Find and fix the bug.**",
+  "functionSignature": "static int bill(int price, int wrap, int count)",
+  "starterCode": "public class Main {\n    static int bill(int price, int wrap, int count) {\n        return price + wrap * count;\n    }\n}",
+  "testCases": [
+    {
+      "call": "bill(100, 20, 3)",
+      "description": "the example",
+      "expected": "360"
+    },
+    {
+      "call": "bill(100, 0, 3)",
+      "description": "no wrapping",
+      "expected": "300"
+    },
+    {
+      "call": "bill(50, 5, 1)",
+      "description": "one item",
+      "expected": "55"
+    },
+    {
+      "call": "bill(50, 5, 0)",
+      "description": "no items",
+      "expected": "0"
+    }
+  ],
+  "solutionCode": "public class Main {\n    static int bill(int price, int wrap, int count) {\n        return (price + wrap) * count;\n    }\n}",
+  "hints": [
+    "Work out the wrong answer by hand. Which part happened first?",
+    "`*` comes before `+`. Brackets change that."
+  ],
+  "explanation": "Without brackets, only the wrapping was multiplied. One item gives the right answer either way, so testing with 1 would hide this bug."
+}

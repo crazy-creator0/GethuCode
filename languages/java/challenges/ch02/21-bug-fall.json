@@ -1,0 +1,44 @@
+{
+  "id": "java-c2-bug-fall",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "switch",
+    "break",
+    "debugging"
+  ],
+  "title": "Spot the Bug: The Price That Falls Through",
+  "whyMatters": "Old Java code is full of this kind of switch, and you will have to read it.",
+  "prompt": "A small box costs 40, a medium one 60 and a large one 90. Anything else costs 0. `price(\"small\")` must be `40`, but it gives `0`.\n\n**Find and fix the bug.**",
+  "functionSignature": "static int price(String size)",
+  "starterCode": "public class Main {\n    static int price(String size) {\n        int cost = 0;\n        switch (size) {\n            case \"small\":\n                cost = 40;\n            case \"medium\":\n                cost = 60;\n            case \"large\":\n                cost = 90;\n            default:\n                cost = 0;\n        }\n        return cost;\n    }\n}",
+  "testCases": [
+    {
+      "call": "price(\"small\")",
+      "description": "the example",
+      "expected": "40"
+    },
+    {
+      "call": "price(\"medium\")",
+      "description": "medium",
+      "expected": "60"
+    },
+    {
+      "call": "price(\"large\")",
+      "description": "large",
+      "expected": "90"
+    },
+    {
+      "call": "price(\"huge\")",
+      "description": "unknown size",
+      "expected": "0"
+    }
+  ],
+  "solutionCode": "public class Main {\n    static int price(String size) {\n        return switch (size) {\n            case \"small\" -> 40;\n            case \"medium\" -> 60;\n            case \"large\" -> 90;\n            default -> 0;\n        };\n    }\n}",
+  "hints": [
+    "Step through it. Where does the program go after `cost = 40`?",
+    "Add `break;` after each case, or use the arrow form from Lab 2.5."
+  ],
+  "explanation": "Without break, the old switch runs on into all the cases below. The arrow form never does that."
+}
