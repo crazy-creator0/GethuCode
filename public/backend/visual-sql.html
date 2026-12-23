@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>SQL Visualizer · GethuCode</title>
+    <link rel="stylesheet" href="./workshop.css" />
+    <link rel="stylesheet" href="./visual-sql.css" />
+    <script type="module" src="./visual-sql.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <a class="brand" href="../app.html"><span>&gt;_</span> GethuCode</a>
+        <nav aria-label="SQL tools">
+          <a href="./visual-sql.html" aria-current="page">SQL visualizer</a
+          ><a href="./index.html#sql">SQL playground ↗</a>
+        </nav>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="heading">
+        <div>
+          <small class="eyebrow">DATA ANALYSIS / INTERACTIVE SQL</small>
+          <h1>Follow the rows</h1>
+        </div>
+        <div class="settings">
+          <label>Lesson<select id="lesson"></select></label
+          ><label
+            ><span id="parameter"></span
+            ><select id="option"></select
+          ></label>
+        </div>
+      </div>
+      <section class="studio" aria-label="Guided SQL">
+        <div class="query">
+          <div class="buttons"><b>Guided query</b><button id="copy">Copy SQL</button></div>
+          <div id="lines"></div>
+          <div class="hint">The highlighted clause controls this step. Read the arrows to follow the data.</div>
+        </div>
+        <div class="canvas">
+          <div class="buttons">
+            <small class="eyebrow" id="progress"></small>
+            <div class="row">
+              <button id="back" class="secondary" aria-label="Previous step">←</button>
+              <button id="play" class="secondary">▶ Play</button>
+              <button id="next">Next →</button>
+            </div>
+          </div>
+          <div aria-live="polite">
+            <h2 id="question"></h2>
+            <p id="note"></p>
+          </div>
+          <div id="diagram">
+            <div id="before"></div>
+            <svg aria-hidden="true" id="flow"></svg>
+            <div id="after"></div>
+          </div>
+          <div class="row trace-tools">
+            <button class="secondary" id="traceRow">Trace next row</button>
+            <button class="secondary" id="clearRow">All arrows</button>
+          </div>
+          <div id="description" aria-live="polite"></div>
+          <div id="steps" aria-label="Jump to a logical step"></div>
+        </div>
+      </section>
+      <p class="muted caption">
+        Select a row to isolate its connections. Faded rows contribute no output at this step. These are logical
+        transformations on sample data. SQLite may choose a different physical execution plan.
+      </p>
+      <section class="card guide">
+        <small class="eyebrow">READ THE RESULT</small>
+        <div class="prompts">
+          <div>
+            <h3>How it works</h3>
+            <p id="rule"></p>
+          </div>
+          <div>
+            <h3>Change one thing</h3>
+            <p id="experiment"></p>
+          </div>
+        </div>
+        <details id="transfer">
+          <summary id="transferQuestion"></summary>
+          <p id="transferAnswer"></p>
+        </details>
+      </section>
+      <section class="card" id="practice">
+        <div class="buttons">
+          <small class="eyebrow">YOUR TURN / SQLITE</small><button class="secondary" id="load">Load guided SQL</button>
+        </div>
+        <h2>Change the question</h2>
+        <p id="task"></p>
+        <details>
+          <summary>Inspect the original tables</summary>
+          <div id="schema" class="row"></div>
+        </details>
+        <label for="sql">Your SQL · one read-only query</label>
+        <textarea id="sql" spellcheck="false" rows="6" placeholder="SELECT …"></textarea>
+        <div class="row">
+          <button id="run">Run SQL</button><button class="secondary" id="check">Check my answer</button>
+        </div>
+        <p role="status" id="status">
+          The first run downloads SQLite via Pyodide. Custom queries run here. Arrows follow the guided query above.
+        </p>
+        <div class="scroll" id="result"></div>
+        <details>
+          <summary>Compare a solution</summary>
+          <pre id="answer"></pre>
+        </details>
+      </section>
+      <div class="buttons footer">
+        <a href="./index.html#sql">Open the free SQL playground</a><button id="more">Next lesson →</button>
+      </div>
+    </main>
+  </body>
+</html>

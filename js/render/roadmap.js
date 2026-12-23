@@ -59,7 +59,9 @@ export function renderRoadmap() {
     const langRow = langs.length ? '<div class="rm-langs" role="group" aria-label="Pick your backend language"><span class="rm-langs-label">Your language:</span>' +
       langs.map(g => '<button type="button" class="rm-lang' + (g.id === goal.id ? ' on' : '') + '" data-goal="' + g.id + '" aria-pressed="' + (g.id === goal.id) + '">' + g.langIcon + ' ' + escHtml(g.lang) + '</button>').join('') + '</div>' : '';
     body = langRow + '<div class="rm-summary"><b>' + goal.icon + ' ' + escHtml(goal.name) + (goal.lang ? ' · ' + escHtml(goal.lang) : '') + '</b> · ' + goal.stages.length + ' stages · about ' + totalHours +
-      ' hours · ' + doneCount + ' done</div>' + (goal.note ? '<p class="rm-note">' + escHtml(goal.note) + '</p>' : '') + '<ol class="rm-stages">' +
+      ' hours · ' + doneCount + ' done</div>' + (goal.note ? '<p class="rm-note">' + escHtml(goal.note) + '</p>' : '') +
+      (goal.id === 'data' ? '<p class="rm-note"><a class="gc-btn gc-btn-ghost" href="./backend/visual-sql.html" target="_blank" rel="noopener">Open SQL visualizer ↗</a> Trace joins, grouping and running totals before you write your own queries.</p>' : '') +
+      '<ol class="rm-stages">' +
       goal.stages.map(function (st, i) {
         const s = states[i];
         const badge = s.state === 'done' ? '✓ Done' : s.state === 'now' ? '📍 You are here' : s.state === 'soon' ? '🚧 Being built' : 'Up next';
