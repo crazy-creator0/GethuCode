@@ -10,16 +10,57 @@
 
 | Selvi's office | Java idea | Lab |
 |---|---|---|
+| From a file to a running program | JDK, bytecode and the JVM | 1.0 |
 | The notice board | `println`, `print`, `printf` | 1.1 |
 | Labelled boxes | variables | 1.2 |
 | The size of a box | types | 1.3 |
 | Working out the bill | arithmetic | 1.4 |
+| When the label is wider than the sum | promotion, precision and operators | 1.4B |
 | Writing on stickers | strings | 1.5 |
+| A missing scan is different from zero | wrappers, parsing and decimals | 1.5B |
+| Two labels with identical ink | pool, Unicode and text operations | 1.5C |
 | A rule everyone can use | methods | 1.6 |
 | Asking the customer | `Scanner` input | 1.7 |
 
 > [!tip] How to use this page
 > Boxes with **▶ Run** compile and run in a browser sandbox. Connect for the first compiler download. Local labs need a JDK on your computer. You see it move **one line at a time**, with the boxes in memory next to it. The first run takes a few seconds, because the compiler has to load. Change the code and run it again.
+
+---
+
+### Lab 1.0 — From a file to a running program
+
+Selvi emails one file to another branch. Does the recipient need a compiler to run it? Try the full trip once with **JDK 21**. Save this as `Main.java` in an empty folder.
+
+```java local
+// Main.java
+public class Main {
+    static int bill(int fee, int tax) { return fee + tax; }
+    public static void main(String[] args) {
+        System.out.println(bill(30, 5));
+    }
+}
+```
+
+```bash
+javac --release 21 Main.java
+javap -c Main
+java -cp . Main
+```
+
+1. A JDK is the developer kit. It supplies `javac`, `javap` and the runtime. JRE describes the runtime environment, including libraries and the JVM. A separate JRE download is unnecessary here.
+2. `javac` type-checks source and writes `Main.class`. Read `bill` in the disassembly. Two loads put values on an operand stack, `iadd` consumes them, `ireturn` sends 35 back. Change + to - in the source and run **without compiling**. Explain why it still prints 35.
+3. `java` finds the class through the classpath (dot means this folder), loads it and invokes the classic `public static void main(String[] args)` entry point. Compatible JVMs implement the bytecode on different operating systems. An older runtime may reject newer class files. Check both `java -version` and `javac -version`.
+
+**Break it twice.** Remove the semicolon. The compiler rejects the source. Restore it, change the expression to `fee / tax` and pass zero. Compilation succeeds, then the JVM reports ArithmeticException. Restore the original before continuing.
+
+<details>
+<summary>Move the class into a package</summary>
+
+Add `package office;` at the top. Run `javac -d out Main.java` then `java -cp out office.Main`. The loader searches beneath out for office/Main.class. An import shortens a name. Standard libraries come with the JDK. An external library also needs its JAR on the build and run paths. Named modules use a module path and declared dependencies in module-info.java.
+
+</details>
+
+**Check yourself.** Send only Main.class to a teammate with a compatible runtime. They can execute the compiled program. Editing it normally requires the source and another compile. Browser Run handles compilation for supported snippets. Use the local commands when inspecting the real JVM.
 
 ---
 
@@ -333,6 +374,50 @@ System.out.println(Math.max(3, 8) + Math.abs(-5));
 
 ---
 
+### Lab 1.4B — When the label is wider than the sum
+
+Two counters each hold two billion grams. Which total becomes negative? Predict all four lines before Run.
+
+```java
+int a = 2_000_000_000;
+int b = a;
+long wrong = a + b;
+long correct = (long) a + b;
+System.out.println(wrong + " " + correct);
+System.out.println(-7 / 3 + " " + -7 % 3 + " " + Math.floorDiv(-7, 3));
+int i = 2;
+System.out.println(i++ + ++i);
+System.out.println((-8 >> 1) + " " + (-8 >>> 1));
+```
+
+Addition chooses its type from the operands. Signed 32-bit two’s complement wraps to −294967296 before assignment. Widening first yields 4000000000. Going one below MIN_VALUE wraps the other way. Use `Math.addExact` or `Math.multiplyExact` to reject overflow. Underscores just separate digits. Division truncates toward zero, so -7 gives quotient -2 and remainder -1. Flooring gives -3.
+
+**Trace with a pencil.** Precedence groups operations. Java evaluates operands left to right. Postfix returns 2 and leaves 3, prefix leaves and returns 4. Rewrite this as three statements. Right shift copies the sign bit, unsigned right shift inserts zeroes. Mask with `flags & 1` to read the lowest bit, combine flags with `a | b` or toggle with `a ^ b`.
+
+```java
+byte small = 127;
+small += 1;
+System.out.println(small);
+double fraction = true ? 1 : 2.5;
+System.out.println(fraction);
+System.out.println(0.1 + 0.2);
+System.out.println(1.0 / 0.0);
+System.out.println(Double.isNaN(0.0 / 0.0));
+```
+
+A byte plus an int promotes to int. Compound assignment narrows back, here to -128. Try replacing it with `small = small + 1`. The conditional expression promotes 1 to double even when the other branch is skipped. Floating division can produce infinity or NaN. A very tiny magnitude can underflow to zero. Compare approximate measurements with a tolerance appropriate for their units.
+
+<details>
+<summary>Which variable gets a default?</summary>
+
+A primitive variable holds a value such as int or boolean. A reference holds a way to reach an object or null. Instance fields belong to one object. Static fields are shared per loaded class. Fields and array slots start with zero, false or null. A local must be definitely assigned on every path reaching a read. Try `int fee; System.out.println(fee);`. The declaration creates a name, the first assignment initializes it. A parameter can shadow a field, so `this.fee = fee` updates the current instance. Scope limits name use. A reachable object can live beyond that scope. Local `var` infers one fixed type from an initializer. Neither `var missing = null` nor a `var` field works.
+
+</details>
+
+**Repair.** Test three maximum readings in Honest Average. Explain why casting the completed sum fails even if the return type is double.
+
+---
+
 ### Lab 1.5 — Strings: Writing on Stickers
 
 A `String` is text. `+` glues text together, also with numbers:
@@ -420,6 +505,80 @@ System.out.println("a7".equalsIgnoreCase(typed));
 **→ Challenge: Name Tag**
 
 **→ Challenge: Same Pickup Code**
+
+---
+
+### Lab 1.5B — A missing scan is different from zero
+
+The scanner returns text. Parse valid digits. Preserve a missing scan until a business rule decides what it means.
+
+```java
+Integer quantity = null;
+System.out.println(quantity == null ? "rescan" : quantity + 10);
+Integer x = 42;
+Integer y = 42;
+System.out.println(x == y);
+System.out.println(Integer.valueOf("300").equals(Integer.valueOf(300)));
+System.out.println(Integer.parseInt("003") + 1);
+```
+
+Replace the first print with `System.out.println(quantity + 10);`. Java tries `quantity.intValue()` before addition, causing NullPointerException. Restore the guard. `parseInt` reads a primitive from text, `valueOf` returns a wrapper, `intValue` converts a Number. Blank text needs validation.
+
+**Predict again.** Boxing small int constants from −128 to 127 shares identity. Larger values may be cached too, so use value equality. Generics like List<Integer> need reference types. Prefer int, double, boolean and primitive streams for dense calculations. Integer, Double and Boolean can represent missing data but repeated boxing can add allocation and unboxing work.
+
+```java local
+// DecimalLab.java
+import java.math.*;
+class DecimalLab {
+    public static void main(String[] args) {
+        var fee = new BigDecimal("0.10");
+        var third = fee.divide(BigDecimal.valueOf(3), 2, RoundingMode.HALF_UP);
+        assert third.toPlainString().equals("0.03");
+        assert BigInteger.TWO.pow(100).bitLength() == 101;
+        System.out.println(fee.subtract(third.multiply(BigDecimal.valueOf(3))));
+    }
+}
+```
+
+**→ Challenge: Spot the Bug: Unscanned Crates**
+
+Run `java -ea DecimalLab.java`. Splitting ten cents three ways leaves one cent. Assign the remainder explicitly. BigInteger grows beyond long. Construct BigDecimal from decimal text to avoid embedding binary approximation. A repeating quotient needs a rounding rule. Change the fee to 0.11 and repair the check.
+
+---
+
+### Lab 1.5C — Two labels with identical ink
+
+Will reprinting a label reuse the same object? Choose a prediction, step through the references, then compare with Run.
+
+[java-sim:strings]
+
+```java
+String a = "AB";
+String b = "A" + "B";
+String c = new String("AB");
+System.out.println(a == b);
+System.out.println(a == c);
+System.out.println(a.equals(c));
+System.out.println(c.intern() == a);
+String tag = "A🚚";
+System.out.println(tag.length());
+System.out.println(tag.codePointCount(0, tag.length()));
+```
+
+Constant concatenation is folded and pooled. Replace `"A"` with a non-final variable and compare again. Runtime concatenation need not share identity with a literal. Immutable text can be shared without one customer changing another’s label. `intern()` returns a canonical reference. Compare nullable inputs with `java.util.Objects.equals(a, c)`.
+
+A Java char is one UTF-16 code unit. The truck occupies two. Count code points here to get two symbols including A. Combining marks can still make several code points look like one. Encode files explicitly as UTF-8. Test empty text, Tamil and emoji before slicing labels.
+
+**Try a realistic change.** Split `"TN.007"` with `split("\\.")`. Java decoding leaves a backslash for the regex engine. A plain dot matches almost any character. Keep 007 as text. Normalize machine keys with `toUpperCase(java.util.Locale.ROOT)`. `strip` follows Java whitespace rules, `trim` removes end characters up to U+0020. Compare `" ".isBlank()` and `" ".isEmpty()`.
+
+**→ Challenge: Spot the Bug: Short Label Printer**
+
+<details>
+<summary>Print 10,000 labels</summary>
+
+Repeatedly appending to an immutable prefix can copy the entire growing text each time. Accumulate in a local StringBuilder. StringBuffer synchronizes individual operations, which alone cannot protect a multi-step edit. For a fixed multiline template try a Java text block with a newline after the opening three quotes.
+
+</details>
 
 ---
 
@@ -738,6 +897,7 @@ Three more. The first one does not start at all, the other two run and give a wr
 | Rows and columns | loops inside loops | 2.3C |
 | Until the queue is empty | `while`, `break`, `continue` | 2.4 |
 | One counter per kind | `switch` | 2.5 |
+| Prove the last stop is visited | guards, labels and invariants | 2.5B |
 | Where did it go wrong? | finding a bug step by step | 2.6 |
 
 ---
@@ -1374,6 +1534,29 @@ System.out.println(prime + " after " + laps + " laps");
 | What does `for (;;)` do? | It is a loop without an end, the same as `while (true)` |
 
 **→ Challenge: Pocket Calculator**
+
+---
+
+### Lab 2.5B — Prove the last stop is visited
+
+Reject a missing route or an empty list before counting. For `route != null && !route.isEmpty()` draw the three feasible rows. Null skips the call, empty reaches it and fails, nonempty passes. Negating this guard gives `route == null || route.isEmpty()`. Return early and keep the normal path flat.
+
+```java
+int accepted = 0;
+routes:
+for (int r = 0; r < 4; r++) {
+    for (int stop = 0; stop < 3; stop++) {
+        if (r == 1) continue routes;
+        if (r == 3 && stop == 1) break routes;
+        accepted++;
+    }
+}
+System.out.println(accepted);
+```
+
+Before each iteration, accepted counts exactly the previously visited usable stops. Trace 3 + 0 + 3 + 1. Remove the first label from the continue and log how often the inner test runs. Test lengths 0, 1 and 3. A loop must both preserve its invariant and shrink the remaining work. If a while loop skips its increment on continue, trace two iterations with the same index.
+
+**Change the rule on JDK 21.** In Main, set `Object scan = null;` then `int size = switch (scan) { case null -> 0; case String s -> s.length(); default -> -1; };`. Test null, an empty string and an integer. A switch expression must cover its inputs. Without a null case a null selector normally throws, even with default. Arrow arms avoid traditional colon fall-through. Combine identical arms rather than repeating branches.
 
 ---
 
@@ -3004,6 +3187,31 @@ while (!queue.isEmpty()) {
 ```
 
 Expect 0, 1, 2, 3. Marking on discovery prevents duplicate entries. Draw the edge from 2 back to 0 and explain why it cannot start an infinite loop. With adjacency lists, each reachable vertex and outgoing edge is processed once.
+
+### Lab 4C.5 — Dispatch under a deadline
+
+A dispatcher has one second per route update. On paper choose a representation, state what stays true and supply a counterexample to a slower approach. Use the earlier pair, window, recursion and BFS labs as controls.
+
+| Request | Experiment | Check your reasoning |
+|---|---|---|
+| Repeated IDs | Count A, B, A once in a map | A occurs twice. A set alone loses the count |
+| Pair weighing 9 | Start at both ends of sorted 2, 3, 6, 8 | Drop 8, then 2. Find 3 and 6 |
+| Peak over two stops | Slide across 5, 1, 7 | Add the entrant and subtract the exit. Best is 8 |
+| Revenue on days 2 through 3 | Build prefix totals 0, 5, 6, 13 | Subtract 5 from 13. Use long |
+| First label at least 5 | Binary search 2, 5, 5, 7 | Keep a half-open search interval and return index 1 |
+| Valid bundles | Choose or skip 2, 3, 5 with target 5 | Undo the choice. Find both 5 and 2 + 3 |
+| One van, most visits | Sort [1,5), [2,3), [3,4) by finish time | Earliest finish leaves two visits. Changing to weighted profit breaks the argument |
+| Cheapest trip | One stop costs 4, two cost 7 | best[3] = min(best[2] + 4, best[1] + 7) = 11 |
+| Explore A–B–C and A–C | Compare DFS and BFS | DFS can visit B first. BFS finds the direct unweighted hop |
+| Build labels before invoices | Pop nodes with no remaining prerequisites | A cycle leaves blocked nodes. Report them |
+| Connect depots | Union A with B and B with C, leave D alone | A and C share a root. Compress paths after a find |
+| Keep the top two prices | Push 9, 1, 4 into a min-heap, pop when oversized | Keep 4 and 9. Peek returns the smaller survivor |
+
+**Independent check.** Implement the heap using `PriorityQueue<Integer>` and test k = 0, duplicates and k larger than the input. Compare O(n log k) work for k ≥ 2 and O(k) auxiliary memory with sorting. Poll in order because the iterator does not sort. Explain the cost of repeatedly indexing a LinkedList.
+
+**Cost audit.** First-match linear search can stop at one, averages (n + 1)/2 probes for a uniformly distributed successful position and scans n on a miss. A growing ArrayList occasionally copies n entries yet averages constant append cost across a long sequence. A binary choose/skip tree has exponentially many leaves and depth n. Count live frames separately from materialized output. For the three-stop recurrence keep just the last two costs. What evidence would you lose if the customer asked which tickets to buy?
+
+---
 
 ### Lab 4C.9 — Independent practice
 

@@ -1,3 +1,4 @@
+import { mountJavaModels } from './javaModels.js';
 import { assistEditor } from './editorAssist.js';
 import { esc, renderApp, updateSidebarChapters } from './layout.js';
 import { renderLessonSummary } from './lessonSummary.js';
@@ -3919,6 +3920,13 @@ function parseMarkdownBlock(md, lessonId, chapterNum) {
     // When inside a code block, accumulate raw lines verbatim (no parsing)
     if (inCode) { codeBuf += raw + '\n'; i++; continue; }
 
+    const model = /^\[java-sim:([a-z]+)\]$/.exec(raw.trim());
+    if (model) {
+      flush(); closeList(); closeBQ(); closeTable();
+      out.push('<section class="java-model" data-java-model="' + model[1] + '"></section>');
+      i++; continue;
+    }
+
     // ── Table row (line starting with |) ─────────────────────
     if (/^\|/.test(raw)) {
       if (!inTable) { flush(); closeList(); closeBQ(); inTable = true; tableRows = []; }
@@ -4713,6 +4721,7 @@ export function renderLesson(lessonId) {
       drawLessonProgress();
 
       // Initialize live previews (delayed 200ms to allow iframe to mount)
+      if (lesson.id === 'java') mountJavaModels(contentArea);
       initPreviewsIn(contentArea);
 
       // Scroll so the chapter's info row sits just below the sticky HUD.

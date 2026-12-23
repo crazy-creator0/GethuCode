@@ -48,7 +48,7 @@ describe('Java exercises', () => {
   });
 
   it('are all playable, with unique ids and titles', () => {
-    expect(code.length).toBe(179);
+    expect(code.length).toBe(181);
     expect(new Set(all.map(c => c.id)).size).toBe(all.length);
     expect(new Set(all.map(c => c.title)).size).toBe(all.length);
     for (const c of all) expect(isPlayableChallenge(c), c.id).toBe(true);
@@ -88,7 +88,7 @@ describe('Java lessons', () => {
 
   it('put each exercise into its own chapter', () => {
     expect(chapters).toHaveLength(23);
-    expect(all).toHaveLength(202);
+    expect(all).toHaveLength(204);
     for (const c of all) {
       const n = /^java-(?:kc-)?c(\d+[bc]?)/.exec(c.id)[1];
       expect(byNumber[n].includes(`Challenge: ${c.title}**`), c.title).toBe(true);
