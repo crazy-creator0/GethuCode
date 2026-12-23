@@ -178,6 +178,8 @@ print(bool(0), bool(1))
 
 ### Lab 1.3B — Change vs Replace
 
+**Explain the Result** · [Experiment with shared references](#lab/python-reasoning/1/1.1)
+
 > [!analogy]
 > A **string is a printed menu card**: you cannot change a printed letter, you print a new card. A **list is a whiteboard**: you can rub out and add things, and everyone looking at it sees the change.
 

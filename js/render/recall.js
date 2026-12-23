@@ -59,7 +59,6 @@ export function mountRecall(root, lesson) {
     };
     queue.append(build(due[0], true, next));
     reviews.append(queue);
-
   }
 
   function build(id, reviewing, next) {
@@ -93,10 +92,11 @@ export function mountRecall(root, lesson) {
   }
 
   refresh();
-  if (!['python-foundation', 'python-core'].includes(lesson)) return;
+  if (!['python-foundation', 'python-core', 'python-reasoning'].includes(lesson)) return;
   root.querySelectorAll('.lab-panel').forEach(panel => {
     const heading = panel.querySelector('.section-heading')?.textContent || '';
-    const id = /^Lab\s+(\S+)/.exec(heading)?.[1];
+    const number = /^Lab\s+(\S+)/.exec(heading)?.[1];
+    const id = lesson === 'python-reasoning' ? 'book-' + number : number;
     if (!recall[id]) return;
     const footer = panel.querySelector('.lab-status, .lab-foot');
     panel.insertBefore(build(id, false), footer);

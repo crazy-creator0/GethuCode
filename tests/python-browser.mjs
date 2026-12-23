@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 export async function verifyPythonLessons(page) {
+  await verifyReasoningBook(page);
   const { LESSONS } = await import('../js/data/lessons.js');
   for (const { id, path } of LESSONS.filter(lesson => lesson.id.startsWith('python-'))) {
     const report = await page.evaluate(async ({ id, md }) => {
@@ -750,4 +751,42 @@ export async function verifyProjects(grade) {
     'limit is strict': code.replace('total >= 50', 'total > 50')
   }));
   await verifyCoreExamples(grade);
+}
+
+/** Exercise the rendered Python book with the same trace runner used by the Run button. */
+export async function verifyReasoningBook(page) {
+  const md = readFileSync('languages/python/lesson/lessons/reasoning.md', 'utf8');
+  const count = await page.evaluate(async text => {
+    const { parseChapters } = await import('/js/render/reader.js');
+    const { foldDeeper, chapterLabs, buildLabStepper } = await import('/js/render/labsteps.js');
+    const { mountRecall } = await import('/js/render/recall.js');
+    const { tracePython } = await import('/js/engine/executor.js');
+    const chapters = parseChapters(text, 'python-reasoning');
+    for (const chapter of chapters) {
+      const root = document.createElement('article');
+      root.innerHTML = chapter.html;
+      const labs = chapterLabs(root, chapter, () => null);
+      foldDeeper(root);
+      const blocks = [...root.querySelectorAll('code.lang-python')];
+      if (labs.length !== 2 || blocks.length !== 3 || !blocks[2].closest('details') || blocks[1].closest('details')) {
+        throw Error(chapter.title + ' needs two labs and a folded answer');
+      }
+      buildLabStepper(root, chapter, labs, { status: () => ({ done: false }), open() {} });
+      mountRecall(root, 'python-reasoning');
+      if (root.querySelectorAll('.lab-panel .recall-card').length !== 1) throw Error(chapter.title + ' missing review');
+      const earlier = [];
+      for (const [index, block] of blocks.entries()) {
+        const code = block.textContent;
+        const result = await tracePython(code, [], 15000, earlier);
+        const ok = index === 1
+          ? result.error?.type === 'NotImplementedError'
+          : !result.error && (index === 0 || result.output.includes('Checks passed'));
+        if (!ok) throw Error(chapter.title + ' block ' + index + ' ' + JSON.stringify(result.error || result.output));
+        earlier.push(code);
+      }
+    }
+    return chapters.length;
+  }, md);
+  assert.equal(count, 18);
+  console.log(count, 'Python book chapters verified');
 }
