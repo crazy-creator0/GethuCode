@@ -1,3 +1,4 @@
+import { challengeBadge } from './challengeBadge.js';
 import { isUntouchedStarter } from '../data/challengeHealth.js';
 import { assistEditor } from './editorAssist.js';
 import { optionOrder } from '../utils/options.js';
@@ -238,7 +239,7 @@ export function renderChallenge(track, chs, challenge) {
     head.className = 'challenge-head';
     head.innerHTML =
       '<div class="challenge-title">' + esc(challenge.title) + '<button class="bookmark-btn' + (isBookmarked(STATE, challenge.id) ? ' bookmarked' : '') + '" id="bmBtn' + challenge.id + '">' + (isBookmarked(STATE, challenge.id) ? '⭐' : '☆') + '</button></div>' +
-      '<div class="challenge-meta"><span class="badge difficulty-' + challenge.difficulty + '">' + challenge.difficulty + '</span></div>';
+      challengeBadge(challenge);
     leftPane.appendChild(head);
 
     const prompt = document.createElement('div');
@@ -266,7 +267,7 @@ export function renderChallenge(track, chs, challenge) {
     head.className = 'challenge-head';
     head.innerHTML =
       '<div class="challenge-title">' + esc(challenge.title) + '<button class="bookmark-btn' + (isBookmarked(STATE, challenge.id) ? ' bookmarked' : '') + '" id="bmBtn' + challenge.id + '">' + (isBookmarked(STATE, challenge.id) ? '⭐' : '☆') + '</button></div>' +
-      '<div class="challenge-meta"><span class="badge difficulty-' + challenge.difficulty + '">' + challenge.difficulty + '</span></div>';
+      challengeBadge(challenge);
     card.appendChild(head);
 
     if (challenge.whyMatters) {

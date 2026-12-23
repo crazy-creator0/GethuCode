@@ -23,6 +23,7 @@ jobs:
           distribution: temurin
           java-version: 21
       - run: node scripts/check_java_shop.mjs
+      - run: node scripts/check_java_labs.mjs
   java:
     runs-on: ubuntu-latest
     timeout-minutes: 10

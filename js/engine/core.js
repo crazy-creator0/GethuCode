@@ -144,7 +144,8 @@ export function overallStats(state) {
 
 /** Return language-specific statistics for a backend language. */
 export function languageStats(state, langId) {
-  const chs = langId === 'python' ? getAllChallenges().filter(c => c.id.startsWith('python-'))
+  const chs = langId === 'java' ? trackChallenges('java')
+    : langId === 'python' ? getAllChallenges().filter(c => c.id.startsWith('python-'))
     : CHALLENGES.filter(c => (c.track === 'polyglot-survey' && c.lang === langId) || (langId === 'js' && c.track === 'node'));
   const passed = chs.filter(c => isChallengePassed(state, c.id)).length;
   return { total: chs.length, passed, pct: chs.length ? Math.round(100 * passed / chs.length) : 0 };

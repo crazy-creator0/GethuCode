@@ -19,7 +19,7 @@
 | Asking the customer | `Scanner` input | 1.7 |
 
 > [!tip] How to use this page
-> Every Java box has a **▶ Run** button. It is real Java: your code is compiled and then runs here in the browser. You see it move **one line at a time**, with the boxes in memory next to it. The first run takes a few seconds, because the compiler has to load. Change the code and run it again.
+> Boxes with **▶ Run** compile and run in a browser sandbox. Connect for the first compiler download. Local labs need a JDK on your computer. You see it move **one line at a time**, with the boxes in memory next to it. The first run takes a few seconds, because the compiler has to load. Change the code and run it again.
 
 ---
 
@@ -1827,7 +1827,7 @@ System.out.println(p.withKg(3));
 System.out.println(p.equals(new Parcel("Anbu", 2.5)));
 ```
 
-A card never changes. "Changing" it means making a new card, as `withKg` does.
+These particular components are immutable. A record fixes references but can still point to mutable objects. "Changing" it means making a new card, as `withKg` does.
 
 > [!mistake]
 > - `p.name` works only inside the record. From outside, write `p.name()` with brackets.
@@ -2177,7 +2177,7 @@ int drawer = Math.floorMod(code, 16);
 System.out.println("code " + code + " goes to drawer " + drawer);
 ```
 
-So two rules belong together: things that are `equals` must have the same `hashCode`. Records and strings do this for you. If you write your own class and use it as a key, you must write **both**.
+Equal keys must have the same hash code. Unequal keys can collide. Inherit both Object methods for identity keys when each instance should be distinct. For value keys, override `equals` and `hashCode` together using the same stable fields. Strings and records provide value comparisons for their contents, subject to each component’s own equality rules.
 
 #### An ArrayList is an array inside
 
@@ -2694,7 +2694,18 @@ System.out.println(first.get());
 5 and 10 were never looked at.
 
 > [!mistake]
-> - An endless stream without `limit` or `takeWhile` never ends.
+> - A short-circuiting terminal operation can finish on an infinite source. Predict which element satisfies each question. An impossible `anyMatch` can search forever, and sorting an infinite source before `findFirst` can block the first result.
+
+```java
+import java.util.stream.Stream;
+
+System.out.println(Stream.iterate(1, n -> n + 1).findFirst().orElseThrow());
+System.out.println(Stream.iterate(1, n -> n + 1).anyMatch(n -> n == 3));
+```
+
+The first asks for just 1. The second stops at 3. What if the source only repeats 1? Explain without starting an endless search.
+
+> [!mistake]
 > - `limit` in the wrong place: `iterate(...).filter(x -> x < 5).toList()` hangs, because `filter` does not know that nothing small will come any more. `takeWhile` stops.
 > - One stream can be used **once**. For a second run, call `list.stream()` again.
 
@@ -3347,7 +3358,7 @@ change(n, box);
 System.out.println(n + " " + box[0]);
 ```
 
-For a number, the copy is the number. For an object, the copy is the **address**. So a method can change what is inside your object, but it can never make your variable point somewhere else.
+For a number, the copy is the number. For an object, the copy is the **reference value**. Java does not expose a physical memory address here. So a method can change what is inside your object, but it can never make your variable point somewhere else.
 
 #### Recursion or loop?
 
@@ -3358,7 +3369,7 @@ A method may call itself, as Chapter 4B shows. Each open call needs memory, and 
 | Question | Short answer |
 |---|---|
 | Overloading or overriding? | Overloading: same name, other inputs, chosen by the compiler. Overriding: a subclass replaces a method, chosen while running |
-| Is Java pass by reference? | No. It always passes a copy, and for objects that is a copy of the address |
+| Is Java pass by reference? | No. It always passes a copy, and for objects that is a copy of the reference |
 | What does effectively final mean? | The variable gets a value once and never again, even without the word `final` |
 | Why did interfaces get default methods? | So that `List` and others could get new methods without breaking old classes |
 
@@ -3538,9 +3549,9 @@ System.out.println((a == b) + " " + (a == c));
 There are three names but only **two** drawers, because only `new` builds one.
 
 > [!analogy]
-> A variable is not the drawer. It is a slip of paper with the address of the drawer. `b = a` copies the slip.
+> A variable is not the drawer. It is a slip of paper with a reference to the drawer. `b = a` copies the slip.
 
-**No address at all** is `null`:
+**No object referenced** is `null`:
 
 ```java
 String city = null;
@@ -3565,7 +3576,7 @@ try {
 
 ### Lab 6.4 — "Is It the Same Parcel?"
 
-Java does not know what "the same" means for your class. Without help it compares addresses:
+Java does not know what "the same" means for your class. Without help Object.equals compares identity:
 
 ```java
 class Address {
@@ -4169,7 +4180,21 @@ List<Integer> b = new ArrayList<>();
 System.out.println(a.getClass() == b.getClass());
 ```
 
-After the check, Java throws the type in `< >` away. This is called **erasure**. It is why you cannot write `new T()`, `T[]` or `o instanceof List<String>` with an unknown object.
+**Erasure** maps a type variable to its leftmost bound (Object for unbounded T) and a parameterized type to its raw type. The compiler inserts casts on reads and can generate bridge methods to preserve overriding. Class files can retain generic declaration signatures for reflection. An ordinary list instance does not tell you its element argument.
+
+```java
+static <T> T[] identity(T[] items) { return items; }
+System.out.println(identity(new String[]{"legal array parameter"})[0]);
+```
+
+The caller created a real String array. A declaration `T[]` can use that array. Why does this creation fail?
+
+```java
+// fails on purpose
+static <T> T[] make() { return new T[10]; }
+```
+
+The array must check stores against a runtime component type. Ordinary T lacks that information. For the same reason, test an unknown Object against `List<?>` and inspect its members individually.
 
 #### When `var` helps and when it hides
 
@@ -4200,7 +4225,7 @@ With two plain `int` inputs someone will mix them up. With two small types the c
 | Question | Short answer |
 |---|---|
 | Why is `List<Integer>` not a `List<Number>`? | You could add a double through the second name and break the first |
-| What is type erasure? | Generic types are checked by the compiler and gone at run time |
+| What is type erasure? | Type variables become their first bound. Declaration signatures can survive in metadata |
 | `Comparable` or `Comparator`? | `Comparable`: the type knows its own natural order. `Comparator`: an order from outside, as many as you like |
 | What does `sealed` give you? | A complete list of subtypes, so a switch can be checked for missing cases |
 
@@ -4292,7 +4317,7 @@ Two kinds with the same answer share one block: `catch (A | B e)`.
 
 ### Lab 8.2 — Always Lock the Door
 
-`finally` runs in every case, with or without an error, even after a `return`:
+`finally` runs on normal or exceptional exit from the try, even during a pending `return`. It cannot run if execution never leaves the try or the JVM terminates first.
 
 ```java
 static String work(boolean fail) {
@@ -4618,8 +4643,8 @@ A `catch` also takes all children. So put the special one **before** the general
 |---|---|
 | `throw` or `throws`? | `throw` starts an exception. `throws` in the method line warns the caller |
 | Checked or unchecked? | Checked: the compiler forces you to deal with it. Unchecked: subclasses of `RuntimeException` |
-| Does `finally` always run? | Yes, unless the JVM itself stops, for example with `System.exit` |
-| `final`, `finally`, `finalize`? | A value that stays, a block that always runs, and an old method you should not use |
+| Does `finally` always run? | It runs when control exits the try. A nonterminating loop or JVM exit can prevent cleanup |
+| `final`, `finally`, `finalize`? | A binding assigned once, a cleanup block on exit, and an old method you should not use |
 
 ---
 
@@ -6480,7 +6505,7 @@ public class Main {
 | Cure | When |
 |---|---|
 | share nothing, every job returns its own result | whenever you can |
-| share only what never changes: records, `List.of` | very often |
+| share immutable snapshots. Records and `List.of` can hold mutable values | very often |
 | `AtomicInteger`, `ConcurrentHashMap` | one counter, one map |
 | `synchronized` or a lock | several values must change together |
 
@@ -6622,7 +6647,7 @@ In Spring Boot one line switches them on: `spring.threads.virtual.enabled=true`.
 
 #### One thread may not see what another one wrote
 
-Processors keep copies of values. Without `volatile`, `synchronized` or an atomic, a thread may see an old value for a long time. A `volatile boolean running` is right for a stop sign. For `count++` it is not enough, because that is still three steps.
+Write `payload = 42` before `ready = true`, where ready is volatile. A reader observing this write to ready also sees the preceding payload write through happens-before. This gives visibility and ordering. `count++` still reads, adds and writes separately. Use an atomic increment or a shared lock.
 
 #### How to stop a thread
 
@@ -6634,7 +6659,7 @@ You cannot kill a thread, you can only ask. `thread.interrupt()` wakes it from `
 |---|---|
 | `start()` or `run()`? | `start()` creates a new thread. `run()` is a normal call in the old one |
 | `Runnable` or `Callable`? | `Callable` returns a value and may throw checked exceptions |
-| `volatile` or `synchronized`? | `volatile`: everyone sees the newest value. `synchronized`: also only one at a time |
+| `volatile` or `synchronized`? | A volatile flag can publish prior writes. Synchronizing on the same monitor also protects a whole critical section |
 | `HashMap` or `ConcurrentHashMap`? | `HashMap` can break when several threads write |
 | What is a deadlock? | Two threads each wait for a lock the other one holds |
 
@@ -8059,7 +8084,7 @@ for (int i = 0; i < answers.length && i <= retries; i++) {
 
 #### Everybody comes at once
 
-A popular slip runs out, and in the same second a thousand requests go to the database. This is a **cache stampede**. `@Cacheable(value = "prices", sync = true)` lets only one of them walk, and the others wait for the answer.
+A popular slip runs out, and in the same second a thousand requests go to the database. This is a **cache stampede**. `@Cacheable(value = "prices", sync = true)` asks the cache provider to coordinate concurrent loads for that key. Check provider support. A local cache coordinates only within one process. Run concurrent misses on two instances and count actual database calls before assuming cluster-wide coordination.
 
 #### Interview questions people really ask
 
@@ -8253,7 +8278,50 @@ for (int second : new int[]{0, 0, 0, 30, 31}) {
 }
 ```
 
-**In the project** a filter stands in front of all controllers:
+**In the project** put this counter in `src/main/java/office/MinuteQuota.java`. It uses a single window for all callers. Predict the answer when the second request arrives at 59.001 seconds.
+
+```java local
+// MinuteQuota.java
+package office;
+
+import java.time.Clock;
+import java.util.HashMap;
+import java.util.Map;
+
+final class MinuteQuota {
+    private final Clock clock;
+    private final int limit, capacity;
+    private final Map<String, Integer> used = new HashMap<>();
+    private long minute = Long.MIN_VALUE;
+
+    MinuteQuota(Clock clock, int limit, int capacity) {
+        if (limit < 1 || capacity < 1) throw new IllegalArgumentException();
+        this.clock = clock;
+        this.limit = limit;
+        this.capacity = capacity;
+    }
+
+    // Zero admits the request. Otherwise return whole seconds until retry.
+    synchronized int retryAfter(String key) {
+        long now = clock.millis();
+        long window = Math.floorDiv(now, 60_000L);
+        if (window != minute) {
+            used.clear();
+            minute = window;
+        }
+        int count = used.getOrDefault(key, 0);
+        if (count >= limit || (count == 0 && used.size() >= capacity)) {
+            return (int) ((60_000 - Math.floorMod(now, 60_000L) + 999) / 1000);
+        }
+        used.put(key, count + 1);
+        return 0;
+    }
+
+    synchronized int size() { return used.size(); }
+}
+```
+
+At 59.001 seconds the remaining 999 ms round up to one second. Inject a clock, admit A once with capacity one and limit one, refuse B, then advance by two minutes. B should enter and only one key should remain. The first call in a new minute clears the old entries. Idle storage stays bounded even between calls.
 
 ```java local
 // src/main/java/office/RateLimit.java
@@ -8262,31 +8330,26 @@ package office;
 import jakarta.servlet.*;
 import jakarta.servlet.http.*;
 import java.io.IOException;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
+import java.time.Clock;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 @Component
 class RateLimit extends OncePerRequestFilter {
-    record Window(long minute, int used) { }
+    private final MinuteQuota quota;
 
-    private final Map<String, Window> callers = new ConcurrentHashMap<>();
-    private final int limit;
-
-    RateLimit(@Value("${office.calls-per-minute:100}") int limit) {
-        this.limit = limit;
+    RateLimit(@Value("${office.calls-per-minute:100}") int limit,
+              @Value("${office.max-callers:10000}") int capacity) {
+        quota = new MinuteQuota(Clock.systemUTC(), limit, capacity);
     }
 
     @Override
     protected void doFilterInternal(HttpServletRequest req, HttpServletResponse res, FilterChain chain)
             throws ServletException, IOException {
-        long minute = System.currentTimeMillis() / 60_000;
-        Window w = callers.merge(req.getRemoteAddr(), new Window(minute, 1),
-            (old, one) -> old.minute() == minute ? new Window(minute, old.used() + 1) : one);
-        if (w.used() > limit) {
-            res.setHeader("Retry-After", "60");
+        int seconds = quota.retryAfter(req.getRemoteAddr());
+        if (seconds > 0) {
+            res.setHeader("Retry-After", Integer.toString(seconds));
             res.setStatus(429);
             return;
         }
@@ -8295,7 +8358,9 @@ class RateLimit extends OncePerRequestFilter {
 }
 ```
 
-`merge` counts in a single step, so two calls at once cannot slip through together (Lab 13.3).
+One monitor protects the check and update. It can become a bottleneck. At capacity new callers must wait, even legitimate ones. Evicting active counters instead would let returning callers restart their allowance. Fixed windows also allow a burst across the boundary.
+
+For multiple instances, decide where to share counters and how to handle clock changes.
 
 > [!mistake]
 > Counting in the memory of **one** server when you have five. Then the limit is five times as high. Shared counters belong in Redis, and the library Bucket4j does that for you.
@@ -8824,6 +8889,8 @@ Then type `git config core.hooksPath .githooks` once, and on Linux or Mac also `
 **→ Challenge: Chapter 20 Knowledge Check — Environments, Packaging & Tooling**
 
 ### Lab 20.10 — Local shop, validate an order
+
+The local project uses a separate 20.10–20.12 series after 20.4. There are no missing prerequisites. The numbers preserve existing saved progress.
 
 Download the [Java shop starter (ZIP)](./java/shop.zip), unzip it and open a terminal in the folder with `Shop.java`. Use a JDK 21 installation. Check with `java -version`. The starter includes the server and tests. Work on your own PC. The site does not receive your orders.
 

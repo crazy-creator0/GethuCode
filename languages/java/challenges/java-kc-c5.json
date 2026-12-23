@@ -21,5 +21,6 @@
       "correct": true
     }
   ],
-  "explanation": "A local can be final or effectively final. Reading a captured variable does not reassign it."
+  "explanation": "A local can be final or effectively final. Reading a captured variable does not reassign it.",
+  "difficulty": "review"
 }

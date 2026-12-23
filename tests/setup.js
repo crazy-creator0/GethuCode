@@ -30,6 +30,7 @@ globalThis.cancelAnimationFrame = function() {};
 globalThis.document = {
   body: Object.assign(makeEl(), { appendChild: function(c) { if (c) c.parentNode = this; } }),
   getElementById: () => null,
+  createTextNode: text => ({ textContent: String(text) }),
   createElement: function() { return makeEl(); },
   addEventListener: (type, handler) => {
     if (!__listeners[type]) __listeners[type] = [];

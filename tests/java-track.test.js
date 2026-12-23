@@ -1,3 +1,5 @@
+import { challengeBadge } from '../js/render/challengeBadge.js';
+import { languageStats } from '../js/engine/core.js';
 import { describe, it, expect } from 'vitest';
 import { getLanguageChallenges } from '../js/data/challengeLoader.js';
 import { trackMastery, masteryConfig } from '../js/render/mastery.js';
@@ -18,6 +20,33 @@ const chapters = md.split(/^## Chapter /m).slice(1);
 const byNumber = Object.fromEntries(chapters.map(ch => [ch.split(' ')[0].toLowerCase(), ch]));
 
 describe('Java exercises', () => {
+  it('shows only Java progress and keeps activity counts in sync with the loader', () => {
+    const meta = JSON.parse(fs.readFileSync('languages/java/meta.json', 'utf8'));
+    expect(meta.readerEntries).toBe(chapters.length);
+    expect(meta.lessonChapters).toBe(chapters.filter(ch => /^\d+ /.test(ch)).length);
+    expect(meta.challengeCount).toBe(getLanguageChallenges('java').length);
+    expect(meta.codingExercises).toBe(code.length);
+    const state = { progress: { [code[0].id]: { pass: true }, 'node-example': { pass: true } } };
+    expect(languageStats(state, 'java')).toMatchObject({ passed: 1, total: all.length });
+    const checks = all.filter(c => c.type === 'mcq');
+    expect(meta.knowledgeChecks).toBe(checks.length);
+    for (const c of checks) {
+      expect(c.options.filter(o => o.correct), c.id).toHaveLength(1);
+      expect(c.explanation.trim().length).toBeGreaterThan(15);
+      expect(challengeBadge(c)).toContain('Knowledge check');
+      expect(challengeBadge(c)).not.toContain('undefined');
+    }
+    expect(challengeBadge({ type: 'mcq' })).not.toContain('undefined');
+  });
+
+  it('protects the average against intermediate overflow', () => {
+    const c = code.find(item => item.id === 'java-c1-average');
+    for (const value of ['MAX_VALUE', 'MIN_VALUE']) {
+      expect(c.testCases.some(t => t.call.split(value).length === 4)).toBe(true);
+    }
+    expect(c.solutionCode).toContain('(long) a + b + c');
+  });
+
   it('are all playable, with unique ids and titles', () => {
     expect(code.length).toBe(179);
     expect(new Set(all.map(c => c.id)).size).toBe(all.length);

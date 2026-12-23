@@ -21,5 +21,6 @@
       "correct": true
     }
   ],
-  "explanation": "Both versions agree on either side. Only the boundary exposes this mutation."
+  "explanation": "Both versions agree on either side. Only the boundary exposes this mutation.",
+  "difficulty": "review"
 }
