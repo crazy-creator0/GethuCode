@@ -16,6 +16,10 @@ try {
     fs.writeFileSync(path.join(folder, name), code);
     files.push(name);
   }
+  assert.deepEqual(files.slice().sort(), [
+    'Main', 'MinuteQuota', 'DecimalLab', 'ColdLab', 'DispatchLab', 'RecoveryLab', 'TestBenchLab',
+    'RetentionLab', 'ProfileLab', 'WorkerLab', 'PublishLab', 'RaceLab', 'PoolLab', 'QuoteLab'
+  ].map(name => name + '.java').sort());
   fs.writeFileSync(path.join(folder, 'QuotaCheck.java'), `package office;
 import java.time.*;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -54,6 +58,9 @@ public class QuotaCheck {
     const output = run('java', '-ea', name);
     assert(output.trim(), name);
     if (name === 'Main') assert.match(run('javap', '-c', name), /iadd/);
+    if (name === 'ColdLab') assert.match(output.replace(/\r/g, ''), /base instance\n0\ncold instance\nTN\n4/);
+    if (name === 'DispatchLab') assert.equal(output.trim(), 'ticket 2 base 9');
+    if (name === 'RaceLab') assert.equal(output.trim(), '1 vs 2');
     console.log('PASS', name);
   }
   console.log('PASS bounded minute quota');

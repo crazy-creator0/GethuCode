@@ -3,7 +3,7 @@
   "label": "Java",
   "color": "var(--lang-java)",
   "lessonChapters": 20,
-  "challengeCount": 208,
+  "challengeCount": 210,
   "concepts": [
     "java",
     "null-safety",
@@ -29,6 +29,6 @@
     "ci-cd"
   ],
   "readerEntries": 25,
-  "codingExercises": 183,
+  "codingExercises": 185,
   "knowledgeChecks": 25
 }

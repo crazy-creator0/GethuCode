@@ -1,0 +1,53 @@
+{
+  "id": "java-c11-retry-ledger",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "retry ledger",
+    "debugging"
+  ],
+  "title": "Spot the Bug: A Receipt Printed Twice",
+  "whyMatters": "Two delivery attempts may be separated by hours. Comparing only adjacent records misses duplicates.",
+  "prompt": "Repair the implementation. Count how many valid events follow a previous occurrence of their exact ID. Skip null and blank IDs. Keep case and spaces for other IDs. Do not modify the non-null input.",
+  "functionSignature": "static int replays(String[] events)",
+  "starterCode": "import java.util.*;\n\npublic class Main {\n    static int replays(String[] events) {\n        int count = 0;\n        String previous = null;\n        for (String id : events) {\n            if (id == null || id.isBlank()) continue;\n            if (id.equals(previous)) count++;\n            previous = id;\n        }\n        return count;\n    }\n}",
+  "testCases": [
+    {
+      "call": "replays(new String[]{\"p\",\"q\",\"p\"})",
+      "description": "reordered retry",
+      "expected": "1"
+    },
+    {
+      "call": "replays(new String[]{})",
+      "description": "empty",
+      "expected": "0"
+    },
+    {
+      "call": "replays(new String[]{\"X\"})",
+      "description": "single delivery",
+      "expected": "0"
+    },
+    {
+      "call": "replays(new String[]{\"a\",\"A\",\" A\"})",
+      "description": "case and spaces",
+      "expected": "0"
+    },
+    {
+      "call": "replays(new String[]{null,\"\",\" \",\" \"})",
+      "description": "invalid events",
+      "expected": "0"
+    },
+    {
+      "call": "replays(new String[]{\"A\",\"A\",\"A\",\"B\",\"A\"})",
+      "description": "three replays",
+      "expected": "3"
+    }
+  ],
+  "solutionCode": "import java.util.*;\n\npublic class Main {\n    static int replays(String[] events) {\n        int count = 0;\n        Set<String> seen = new HashSet<>();\n        for (String id : events) {\n            if (id != null && !id.isBlank() && !seen.add(id)) count++;\n        }\n        return count;\n    }\n}",
+  "hints": [
+    "Reduce the failure to A, B, A.",
+    "A set reports whether adding a key changed it."
+  ],
+  "explanation": "A set remembers every valid ID and counts failed insertions. Expected O(n) operations and O(k) extra space. This audits one batch. Production processing needs a durable uniqueness constraint in the same transaction as the effect."
+}

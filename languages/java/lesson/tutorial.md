@@ -1864,6 +1864,8 @@ System.out.println(rack.length + " rows, " + rack[0].length + " columns");
 
 ### Lab 3.2 — ArrayList: A List That Grows
 
+[java-sim:array]
+
 ```java
 import java.util.*;
 
@@ -2309,6 +2311,8 @@ System.out.println(ok && open.isEmpty());
 
 ### Lab 3.6B — Which container survives a busy shift?
 
+[java-sim:chain]
+
 A clerk removes damaged entries while a display scrolls the queue. Decide whether the display needs a frozen snapshot or may see updates.
 
 ```java
@@ -2349,6 +2353,8 @@ Use EnumSet for compact flags and EnumMap for enum keys. IdentityHashMap compare
 ---
 
 ### Lab 3.7 — Which One Do I Take?
+
+[java-sim:tree]
 
 | Ask yourself | Take |
 |---|---|
@@ -5717,6 +5723,8 @@ The database receives the slip and the value **separately**. Whatever is in the 
 
 ### Lab 10.4 — All or Nothing: Transactions
 
+[java-sim:jdbc]
+
 Two hundred rupees move from one drawer to another. That is **two** steps. If the power fails in between, the money is gone. A transaction ties the steps together:
 
 ```java local
@@ -5953,6 +5961,9 @@ An index is a sorted extra list, stored as a tree. Reading gets much faster, and
 | 4.9, 5.0 and 5.1 | edge cases, parameterized tests | 11.3 |
 | "It must say no" | testing errors | 11.4 |
 | A toy van instead of the real one | fakes and Mockito | 11.5 |
+| Bug hunt at the returns desk | reproduction, root cause and regression | 11.5B |
+| A repeatable test bench | test doubles, integration and mutation | 11.5C |
+| Refactor without moving the goalposts | SOLID and design trade-offs | 11.5D |
 | First the weight, then the scale | test-driven development | 11.6 |
 
 ---
@@ -6264,6 +6275,116 @@ You need the dependency `org.mockito:mockito-core:5.11.0` with the scope `test`.
 
 ---
 
+### Lab 11.5B — Bug hunt at the returns desk
+
+Two receipts have the same ID. Operations says the retries were consecutive. The report shows no duplicates. Start with the buggy implementation below. Add a breakpoint on the comparison and feed A, B, A.
+
+**→ Challenge: Spot the Bug: A Receipt Printed Twice**
+
+1. Run the unmodified method first. Save the input and expected one replay. Reduce it by removing each event in turn. Why does A, A pass?
+2. Set a conditional breakpoint for `"A".equals(id)`. Watch previous, count and the current ID. Step over the comparison, step into your own helper, then step out. Evaluate a pure expression to check your hypothesis without mutating the program.
+3. Look up the call stack to find who chose these inputs. Add an exception breakpoint for a deliberately unguarded null. Inspect the failing frame, then restore the guard.
+4. Fix the missing history and rerun the failing test before running the entire suite. Reintroduce the bug and confirm the test fails. Report the first broken assumption and why the regression would catch it.
+
+**Independent incident queue.** For each case below, state what would disprove your hypothesis before changing code. Use a temporary project and synthetic data.
+
+| Symptom | Smallest experiment | Pass condition |
+|---|---|---|
+| Negative average | Three maximum ints, Chapter 1 | Widen before the first sum |
+| Null unboxing | Missing weight followed by zero | Missing is distinguishable from measured zero |
+| Missing key | Change a key field after insertion | Stable value key still retrieves the parcel |
+| Equal codes counted twice | Build equal Strings separately | One depot, two scan events |
+| Open handles | Fail during the first read in RecoveryLab | Both handles close and next file runs |
+| Duplicate stream keys | Repeat an origin | Frequencies add rather than overwrite |
+| Lost increment | Two barrier-controlled readers in Chapter 13C | Exactly two successful increments |
+| Two blocked workers | Draw ownership from two thread dumps | No lock-order cycle in either request path |
+| N+1 query | Compare query counts for one and twenty orders | List endpoint uses a bounded query count |
+| Cache grows while idle | Advance a fake clock across two windows | Old keys expire and active cardinality stays capped |
+| Half a reservation | Throw between stock update and receipt | A fresh connection sees neither change |
+| Duplicate processing | Retry after commit but before acknowledgement | One stored receipt and one stock change |
+
+**Another report to repair.** The dashboard skips a slow request when it rounds a percentile down. Reproduce it with four samples, then repeat with 20 and 21. Chapter 11B will use this measure in a performance investigation.
+
+**→ Challenge: Spot the Bug: The Vanishing Tail**
+
+**Deliver evidence.** Save a red test, a minimal diff, the green result and a short incident report. A passing batch counter alone cannot prove a database or network fix.
+
+---
+
+### Lab 11.5C — A repeatable test bench
+
+A stub returns a prepared answer. A fake implements behavior in memory. A mock checks interactions. A spy wraps real behavior and can accidentally run it. Prefer the cheapest double that can disprove the bug. Verify that an email was sent once and capture its recipient with ArgumentCaptor. Avoid assertions about every internal call.
+
+**Unit experiment.** Save as TestBenchLab.java and run `java -ea TestBenchLab.java`. Seeded inputs make the first failing case reproducible. Change < to <= in the implementation. Which example should fail?
+
+```java local
+// TestBenchLab.java
+import java.util.Random;
+class TestBenchLab {
+    static int accept(int stock, int requested) {
+        if (stock < 0 || requested < 0) throw new IllegalArgumentException();
+        if (stock < requested) return stock;
+        return stock - requested;
+    }
+    public static void main(String[] args) {
+        assert accept(1, 1) == 0;
+        assert accept(0, 1) == 0;
+        try { accept(1, -1); throw new AssertionError(); }
+        catch (IllegalArgumentException expected) { }
+        Random random = new Random(42);
+        for (int i = 0; i < 1000; i++) {
+            int stock = random.nextInt(100), wanted = random.nextInt(120);
+            int after = accept(stock, wanted);
+            assert 0 <= after && after <= stock;
+            assert stock - after == (wanted <= stock ? wanted : 0);
+        }
+        System.out.println("1000 stock checks passed");
+    }
+}
+```
+
+The first property alone accepts a method that never ships anything. The conservation property catches it. High line coverage can coexist with weak assertions. Mutation testing changes an operator and asks whether a test notices.
+
+**Port it to JUnit.** Use a parameterized table for zero, one, exact stock and one too many. Test negative input with assertThrows. Use a fresh fixture in BeforeEach, group invalid requests with Nested and write CSV output into TempDir. Run tests in reverse order to detect shared state. For asynchronous work use a latch or a future with a timeout. Waiting a guessed number of milliseconds makes the test depend on machine load.
+
+<details>
+<summary>Integration contract for the local shop</summary>
+
+Use an isolated database matching your real dialect, for example a disposable Testcontainers instance in a local Docker project. Apply the same migrations. Seed stock one. Start two independent transactions from separate connections behind a latch. Use a conditional update with sufficient-stock predicate and require one affected row. Commit one successful receipt. Read from a third connection and assert stock zero and exactly one reservation. Repeat with an exception before commit and assert full rollback. At stricter isolation a serialization failure may need a bounded retry of the whole transaction.
+
+For an end-to-end test send the retry over HTTP with the original request ID. Assert the same receipt and one stock change. Record observed status, row counts and timing. A mock of the repository cannot expose isolation defects. These checks need the local service and database.
+
+</details>
+
+---
+
+### Lab 11.5D — Refactor without moving the goalposts
+
+The checkout method parses input, computes a fee, updates stock and sends email. Save examples for zero weight, a boundary weight and a rejected request. Improve one responsibility per commit and rerun those checks. Replace vague variables, extract a named policy for the threshold and reject invalid input with a guard clause.
+
+| Principle | Current problem | Refactor to try | Cost to discuss |
+|---|---|---|---|
+| Single responsibility | A CSV column change forces a rewrite of checkout | Extract parseRow and test it with a quoted field | More boundaries to name |
+| Open/closed | Every holiday adds a branch inside checkout | Inject a fee strategy and add a festival rule | Configuration has to select the strategy |
+| Liskov substitution | ReadOnlyStore extends Store but throws on a promised save | Require a writable contract only where saving is essential | Call sites must declare their actual needs |
+| Interface segregation | The label printer has to implement refund | Split printing and refund interfaces, then build a printer fake | More small types |
+| Dependency inversion | Checkout constructs a network client | Accept a receipt sink through the constructor and supply a local fake | Someone must assemble dependencies |
+
+**Refactoring kata.** Start with `int charge(int kg) { return kg < 5 ? 30 : 50; }`. Introduce a `FeeRule` interface with one method, inject it into a checkout object and preserve the original behavior with a lambda. Add a second rule without editing checkout. Run a shared contract for both rules. For a negative weight require the same failure. For zero require the documented fee. Explain which policy can vary.
+
+<details>
+<summary>Choose a pattern by the change you expect</summary>
+
+A Factory Method lets a subtype choose construction. Abstract Factory supplies related products. Builder collects optional settings. Prototype copies a template with an explicit aliasing policy. A Singleton can hide shared mutable state. Prefer a scoped instance when tests need isolation.
+
+Adapter converts a printer API. Decorator adds timing. Proxy controls access. Facade simplifies several operations. Composite groups nested shipments behind one operation. Strategy swaps pricing, Observer publishes status, Command represents retryable work, State restricts transitions, Template Method fixes a sequence and Chain of Responsibility delegates validation.
+
+Sketch controller → service → repository interface. A DTO crosses the HTTP boundary. In MVC, the controller translates inputs and a view renders the response. In a modular monolith keep pricing and dispatch separate within one deployment. In hexagonal or clean architecture the business policy owns the port and outer adapters implement it. Record one architecture decision with context, alternatives and consequences. Remove a layer if it has no likely independent reason to change.
+
+</details>
+
+---
+
 ### Lab 11.6 — First the Weight, Then the Scale
 
 In **test-driven development** you write the test first:
@@ -6365,6 +6486,7 @@ Audit an import of `id:paise` rows. Require exactly two fields, an id that is no
 | Follow the price instruction | class loading and bytecode | 11B.1 |
 | Draw two frames and one object | stacks, heap and references | 11B.2 |
 | The queue that never emptied | GC roots, retention and reclamation | 11B.3 |
+| Investigate a slow delivery board | profiling, thread dumps and memory | 11B.3B |
 | The first run is slower | JIT and reliable measurement | 11B.4 |
 
 ---
@@ -6407,6 +6529,8 @@ Native methods can use JNI and native stacks. The JVM specification leaves physi
 
 ### Lab 11B.3 — The queue that never emptied
 
+[java-sim:gc]
+
 Run `java -ea RetentionLab.java`. Predict the number of entries after 1,000 completed deliveries. Compare an unbounded history with a rolling window.
 
 ```java local
@@ -6440,6 +6564,62 @@ Soft references may be cleared under memory pressure. Weak references allow coll
 For HotSpot compare Serial for small workloads, Parallel for throughput, G1 for region-based collection and pause targets, and ZGC or Shenandoah for low-pause concurrent work where supported. Record JDK distribution and collector. Compare the same workload with GC logs, throughput and tail latency. A target pause time is a goal.
 
 </details>
+
+---
+
+### Lab 11B.3B — Investigate a slow delivery board
+
+A synthetic load test completes 100 requests each second. Most take 20 ms, but three in every hundred take 2 seconds. Predict p50, p95 and p99 under nearest rank. Throughput measures completions per interval. Latency measures the delay for an individual request. Here p50 and p95 are 20 ms but p99 is 2 seconds. The average alone hides the tail.
+
+**Collect evidence on your own local sample.** Save as ProfileLab.java, compile on JDK 21 and run with the commands below. Each batch builds text twice. Check the output lengths before comparing cost. Use a fresh output folder for each run.
+
+```java local
+// ProfileLab.java
+class ProfileLab {
+    static String slow(int n) {
+        String result = "";
+        for (int i = 0; i < n; i++) result += i;
+        return result;
+    }
+    static String fast(int n) {
+        var result = new StringBuilder();
+        for (int i = 0; i < n; i++) result.append(i);
+        return result.toString();
+    }
+    public static void main(String[] args) throws Exception {
+        int batches = args.length == 0 ? 2 : Integer.parseInt(args[0]);
+        System.out.println(ProcessHandle.current().pid());
+        long total = 0;
+        for (int i = 0; i < batches; i++) {
+            String sample = slow(700);
+            if (!sample.equals(fast(700))) throw new AssertionError();
+            total += sample.length();
+            if (args.length > 0) Thread.sleep(50);
+        }
+        System.out.println(total);
+    }
+}
+```
+
+```bash
+javac ProfileLab.java
+java -Xlog:gc*:file=gc.log -XX:StartFlightRecording=filename=desk.jfr,settings=profile ProfileLab 800
+jfr summary desk.jfr
+```
+
+While it runs, use a second terminal. Replace PID with the printed number. `jcmd PID Thread.print` captures stacks. Take several samples. `jstack PID` is another thread view. `jstat -gcutil PID 1000 5` samples five times on supported JVMs. Use `jcmd PID help` to check availability. Open the recording in JDK Mission Control and inspect allocation samples and hot methods. A short run may have too few samples. The deliberate sleeps pace the workload, so elapsed time alone is a poor comparison.
+
+| Observation | Next measurement | Competing explanation |
+|---|---|---|
+| CPU stays high | Sample active stacks and check repeated string copying or boxing | A retry loop can consume CPU without useful work |
+| Frequent GC | Compare allocation rate, live set and GC pause durations | A growing retained set differs from rapid temporary allocation |
+| Workers wait | Compare monitor owners and thread states across dumps | The database pool may be exhausted |
+| One slow endpoint | Count SQL calls and inspect query plans locally | Queueing before acquiring a connection can dominate |
+| Slow startup | Separate class loading and initialization from steady-state calls | Warm-up can distort the first request |
+
+**Repair and measure again.** Run a second version using only fast, with the same batch count, JVM, input and warm-up. Compare checksum, allocation samples and GC activity. Report an inconclusive result when the sample is too small. For retained objects inspect a synthetic heap dump in Eclipse MAT using dominators and paths to GC roots. VisualVM can monitor a local process. Dumps and recordings may contain sensitive application data. Keep them private and out of source control.
+
+**Exit task.** Submit the symptom, two measurements, a hypothesis, the smallest change, a regression test, and before/after evidence with units. Separate CPU savings from latency under load.
 
 ---
 
@@ -6477,6 +6657,8 @@ HotSpot may begin in the interpreter, collect profiles and tier up hot methods. 
 ---
 
 ### Lab 12.1 — Question and Answer: HTTP
+
+[java-sim:request]
 
 Every request has a **method** (what to do) and a **path** (with what):
 
@@ -7520,6 +7702,8 @@ for (int attempt = 1; attempt <= 6; attempt++) {
 ---
 
 ### Lab 13C.1 — Follow a worker through a shift
+
+[java-sim:scheduler]
 
 A process owns an address space. Threads within it can share objects, but each thread has its own stack. Calling run directly runs on the caller. Calling start schedules independent execution once. A context switch can change the running thread between any two actions. Predict which thread prints each line.
 
@@ -8628,6 +8812,8 @@ Look at the slip first. If it is there, that is a **hit**. If not, it is a **mis
 ---
 
 ### Lab 17.2 — When Is a Slip Too Old?
+
+[java-sim:cache]
 
 Give every slip a time until which it counts:
 

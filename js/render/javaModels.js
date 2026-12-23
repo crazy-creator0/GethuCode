@@ -1,5 +1,102 @@
 // Small deterministic teaching models. No compiler, dynamic evaluation or progress credit.
 export const models = {
+  scheduler: {
+    title: "One schedule, two runnable threads",
+    question: "After start, who must print first?",
+    choices: ["The parent","The worker","Either, without another ordering edge"], answer: 2,
+    explain: "Start makes the worker eligible. Only the join constrains the final line in this example.",
+    steps: [
+      ["Start","main calls worker.start()","main runnable · worker runnable","The scheduler can choose either runnable thread."],
+      ["Schedule A","main prints A","worker prints B","The parent ran first. A context switch then lets the worker finish."],
+      ["Schedule B","worker prints B","main prints A","An alternative replay. Both orderings are legal."],
+      ["Join","main calls worker.join()","main prints done","The final line comes after worker termination in both schedules."]
+    ]
+  },
+  gc: {
+    title: "Mark reachable objects",
+    question: "Two parcels point at each other, but no root reaches them. Must the cycle stay alive?",
+    choices: ["Yes, each has a reference","No, neither is reachable from a root"], answer: 1,
+    explain: "Tracing collectors can reclaim unreachable cycles. A reference from another unreachable object does not keep the cycle alive.",
+    steps: [
+      ["Roots","live local → A","A → B   C ↔ D","This simplified heap has one root and only strong edges."],
+      ["Mark","visit A, follow its link","marked A, B","B has no outbound edges. Traversal finishes."],
+      ["Classify","C ↔ D","both unreachable","They can be reclaimed even though each still has an incoming edge."],
+      ["Compact","possible relocation of A, B","same identities · fewer gaps","Collectors can update references as objects move. This is one possible strategy."]
+    ]
+  },
+  array: {
+    title: "Insert in the middle",
+    question: "With three occupied cells and room for four, what moves when X goes at index 1?",
+    choices: ["Only A","B and C","The entire backing array must grow"], answer: 1,
+    explain: "The suffix moves one place to make room. The backing array already has space.",
+    steps: [
+      ["Start","size 3 / capacity 4","[A, B, C, _]","size counts values. The remaining cell is spare capacity."],
+      ["Shift","copy suffix right","[A, B, B, C]","Moving from the right avoids overwriting C."],
+      ["Fill","set index 1","[A, X, B, C]","Size is now four."],
+      ["Grow","append Y","[A, X, B, C, Y, _]","A larger backing array receives references. This growth factor is illustrative."]
+    ]
+  },
+  chain: {
+    title: "A linked route",
+    question: "When the node for B is already known, which step costs a traversal?",
+    choices: ["Search again by index","Relink adjacent nodes"], answer: 0,
+    explain: "Following links to locate a node can be linear. Relinking at an existing cursor takes a fixed number of links.",
+    steps: [
+      ["Start","head → A","A ↔ B ↔ C","Each node stores links as well as a value."],
+      ["Locate","walk from A","cursor at B","Indexed access may require visiting many nodes."],
+      ["Remove","A.next = C","C.prev = A","Unlink B. Both directions agree."],
+      ["Result","head → A","A ↔ C","A removed node becomes collectible only when no strong path remains."]
+    ]
+  },
+  tree: {
+    title: "Order without losing parcels",
+    question: "A comparator considers only kg. What happens on a second insert at 5 kg?",
+    choices: ["Another sorted key","The original mapping gets a new value"], answer: 1,
+    explain: "TreeMap uses a zero comparison to identify the same key position. Add a tie-breaker if both entries matter.",
+    steps: [
+      ["Root","5 kg","5:A","Start at the root of this small ordered tree."],
+      ["Left","2 < 5","2:B ← 5:A","Smaller values search left."],
+      ["Right","8 > 5","2:B ← 5:A → 8:C","A balanced tree limits search depth. Rotations are omitted here."],
+      ["Equal","5 compares as zero","2:B ← 5:D → 8:C","Size stays three. Compare by weight then stable parcel ID to preserve duplicates."]
+    ]
+  },
+  jdbc: {
+    title: "Two updates, one transaction",
+    question: "After a debit succeeds but the credit fails, what protects the original total?",
+    choices: ["Commit the first statement","Rollback both on the same connection"], answer: 1,
+    explain: "With auto-commit disabled, a rollback reverses uncommitted changes in this transaction.",
+    steps: [
+      ["Begin","auto-commit off","A 10 · B 5","One transaction on one connection."],
+      ["Debit","A − 4","A 6 · B 5","These are provisional values."],
+      ["Failure","credit affects zero rows","rollback → A 10 · B 5","Check affected row counts. Zero need not throw an exception."],
+      ["Retry","both statements succeed","commit → A 6 · B 9","Verify total 15 using a fresh connection."]
+    ]
+  },
+  request: {
+    title: "A request reaches the desk",
+    question: "Malformed JSON arrives. Does the service need to run?",
+    choices: ["Yes, to check business rules","No, binding can fail first"], answer: 1,
+    explain: "An invalid request body can be rejected before entering the controller method.",
+    steps: [
+      ["Entry","HTTP POST","servlet filters","A filter may reject a request before MVC sees it."],
+      ["Route","DispatcherServlet","mapped controller method","Select a handler using path and HTTP method."],
+      ["Bind","JSON → request DTO","convert and validate","Invalid input can leave through the error handler."],
+      ["Execute","controller → service","repository → result","Responsibility passes to the business layer for valid input."],
+      ["Return","response DTO","JSON and status","A converter writes the representation."]
+    ]
+  },
+  cache: {
+    title: "Price history with a 60-second TTL",
+    question: "A price changes at second 10. Will every cache see it immediately?",
+    choices: ["Yes","Only with a suitable update or invalidation policy"], answer: 1,
+    explain: "A cached entry may remain stale until invalidation or expiration. Coordination depends on the provider.",
+    steps: [
+      ["Miss","t = 0 · key A","load 30 · store 30","Expiry is measured from this write in the example."],
+      ["Change","t = 10 · database 35","cache A = 30","No invalidation was sent."],
+      ["Hit","t = 50 · read A","return 30","A fast hit can still be stale."],
+      ["Expire","t = 60 · read A","miss → load 35","An expired entry can stop being served before physical storage is reclaimed."]
+    ]
+  },
   race: {
     title: "Two clerks, one counter",
     question: "Can a volatile counter finish at 1 after two increments?",

@@ -1,3 +1,4 @@
+import { models } from '../js/render/javaModels.js';
 import { challengeBadge } from '../js/render/challengeBadge.js';
 import { languageStats } from '../js/engine/core.js';
 import { describe, it, expect } from 'vitest';
@@ -48,7 +49,7 @@ describe('Java exercises', () => {
   });
 
   it('are all playable, with unique ids and titles', () => {
-    expect(code.length).toBe(183);
+    expect(code.length).toBe(185);
     expect(new Set(all.map(c => c.id)).size).toBe(all.length);
     expect(new Set(all.map(c => c.title)).size).toBe(all.length);
     for (const c of all) expect(isPlayableChallenge(c), c.id).toBe(true);
@@ -88,7 +89,7 @@ describe('Java lessons', () => {
 
   it('put each exercise into its own chapter', () => {
     expect(chapters).toHaveLength(25);
-    expect(all).toHaveLength(208);
+    expect(all).toHaveLength(210);
     for (const c of all) {
       const n = /^java-(?:kc-)?c(\d+[bc]?)/.exec(c.id)[1];
       expect(byNumber[n].includes(`Challenge: ${c.title}**`), c.title).toBe(true);
@@ -130,6 +131,27 @@ describe('Java chapters', () => {
     const labs = [...text.matchAll(/^### Lab (\S+) /gm)].map(m => m[1]);
     expect(labs.length).toBeGreaterThanOrEqual(4);
     expect(plan.filter(lab => !labs.includes(lab))).toEqual([]);
+  });
+});
+
+describe('Java simulations', () => {
+  it('links every model once, with a prediction, an answer and a trace', () => {
+    const ids = [...md.matchAll(/^\[java-sim:([a-z]+)\]$/gm)].map(m => m[1]);
+    expect(ids.sort()).toEqual(Object.keys(models).sort());
+    for (const model of Object.values(models)) {
+      expect(model.choices[model.answer]).toBeTruthy();
+      expect(model.explain.length).toBeGreaterThan(25);
+      expect(model.steps.length).toBeGreaterThanOrEqual(3);
+      for (const step of model.steps) {
+        expect(step).toHaveLength(4);
+        expect(step.every(item => item.trim())).toBe(true);
+      }
+    }
+  });
+
+  it('keeps a distinct stable lab key for each practice step', () => {
+    const keys = [...md.matchAll(/^### Lab (\S+) /gm)].map(m => m[1]);
+    expect(new Set(keys).size).toBe(keys.length);
   });
 });
 

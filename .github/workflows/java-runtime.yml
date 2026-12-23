@@ -7,6 +7,8 @@ on:
       - 'languages/java/**'
       - 'js/engine/java/**'
       - 'js/render/javademo.js'
+      - 'js/render/javaModels.js'
+      - 'tests/java-release.mjs'
       - 'scripts/*java*.mjs'
       - 'scripts/java/**'
       - 'public/java/**'
@@ -14,6 +16,28 @@ on:
       - '.github/workflows/java-runtime.yml'
 
 jobs:
+  reader:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm install --no-save --package-lock=false playwright@1.51.1
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - name: Check the Java reader and recover from a failed compiler download
+        run: |
+          node --input-type=module <<'JS'
+          import { chromium } from 'playwright';
+          import { verifyJavaRelease } from './tests/java-release.mjs';
+          const browser = await chromium.launch();
+          try { await verifyJavaRelease(browser); }
+          finally { await browser.close(); }
+          JS
   shop:
     runs-on: ubuntu-latest
     steps:

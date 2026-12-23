@@ -565,7 +565,7 @@ export const SUMMARY_PARTS = [
         why: "Strict, typed and everywhere in big companies and banks. Spring Boot is the usual web framework.",
         chapters: [
           { key: "1", idx: 0, title: "First Light",
-            covers: ["The notice board: println, print, printf", "Variables and types", "Arithmetic and Math", "Strings and equals", "Methods", "Scanner input", "Go deeper: overflow, money, char, text blocks", "Project: Parcel Sticker"],
+            covers: ["JDK, bytecode, wrappers and the string pool", "The notice board: println, print, printf", "Variables and types", "Arithmetic and Math", "Strings and equals", "Methods", "Scanner input", "Go deeper: overflow, money, char, text blocks", "Project: Parcel Sticker"],
             note: "Your first Java programs: printing, typed variables, maths, strings, methods and reading input. The compiler checks all types before anything runs.",
             watch: "Compare strings with .equals(), not ==. == checks if it's the same object, not the same text." },
           { key: "2", idx: 1, title: "Decisions and Loops",
@@ -575,7 +575,7 @@ export const SUMMARY_PARTS = [
           { key: "3", idx: 2, title: "Collections: Shelves, Lists and Lookup Books",
             covers: ["Arrays and 2D arrays", "ArrayList", "Records", "HashMap, counting and grouping", "Set", "Stack and queue with ArrayDeque", "Choosing the right one", "Project: Parcel Report"],
             note: "Arrays, lists, records, maps, sets, stacks and queues, and how to choose between them.",
-            watch: "Removing from a list while you walk through it with for-each crashes. Use removeIf." },
+            watch: "A direct structural edit during iteration can fail. Use iterator.remove when supported or removeIf." },
           { key: "4", idx: 3, title: "Lambdas and Streams: The Conveyor Belt",
             covers: ["Lambdas and ::", "filter, map, toList", "sum, max, count, reduce", "Comparator", "Collectors and groupingBy", "Optional", "Lazy streams", "Project: Delivery Dashboard"],
             note: "Hand rules to methods with lambdas, then filter, change, sort and group data with streams.",
@@ -613,7 +613,7 @@ export const SUMMARY_PARTS = [
             note: "Databases from Java: safe queries, all-or-nothing changes, JPA and versioned migrations.",
             watch: "With JDBC, always use PreparedStatement with ? placeholders. String concatenation means SQL injection." },
           { key: "11", idx: 12, title: "Testing",
-            covers: ["What a test is", "JUnit 5", "Edge cases and parameterized tests", "Testing errors", "Fakes and Mockito", "Test-driven development", "Assessment: Parcel Audit"],
+            covers: ["What a test is", "JUnit 5", "Edge cases and parameterized tests", "Testing errors", "Fakes and Mockito", "Test-driven development", "Bug hunting and refactoring", "Assessment: Parcel Audit"],
             note: "Tests with JUnit 5, edge cases, errors, fakes, and writing the test first.",
             watch: "Mocking everything tests your mocks, not your code. Mock only slow or external parts (network, time, database)." },
           {
@@ -624,6 +624,7 @@ export const SUMMARY_PARTS = [
               "class loading and bytecode",
               "stacks, heap and references",
               "GC roots, retention and reclamation",
+              "Profiling and latency percentiles",
               "JIT and reliable measurement"
             ],
             "note": "Follow real bytecode, predict frame contents and identify the reference keeping a shipment alive.",
