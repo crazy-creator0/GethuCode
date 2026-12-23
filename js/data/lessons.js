@@ -6,6 +6,7 @@ export const LESSONS = [
   { id: 'ts', name: 'TypeScript', desc: 'TypeScript Advanced Patterns', path: 'lessons/ts/tutorial.md' },
   { id: 'ts-review', name: 'TypeScript Review', desc: 'Consolidated TypeScript Deep-Dive', path: 'lessons/ts-review/tutorial.md' },
   { id: 'react', name: 'React', desc: 'Build UIs from data, the easy way', path: 'lessons/react/tutorial.md' },
+  { id: 'frontend-pro', name: 'Frontend at Work', desc: 'State, build tools, tests, speed and a final project, the way teams work (Ch 1–12)', path: 'lessons/frontend-pro/tutorial.md' },
   { id: 'state-management', name: 'State Management', desc: 'Zustand, Pinia, & Server State', path: 'lessons/state-management/tutorial.md' },
   { id: 'build-tools', name: 'Build Tools & Bundlers', desc: 'Vite, Webpack, & Transpilation', path: 'lessons/build-tools/tutorial.md' },
   { id: 'performance', name: 'Web Performance Optimization', desc: 'Core Web Vitals & Optimization', path: 'lessons/performance/tutorial.md' },

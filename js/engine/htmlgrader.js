@@ -366,6 +366,7 @@ export function executeHTML(userCode, testCases, timeoutMs, opts) {
  * cannot reach the app. The checks run INSIDE the frame and post their results back.
  * Besides the checks above, a test can act on the page first, in order:
  *   click     selector              (dispatches a real click)
+ *   focus     selector
  *   type      selector, value       (sets the value and fires an input event)
  *   submit    selector              (submits the form, so submit listeners run)
  *   wait      ms
@@ -379,6 +380,7 @@ function domCheckerMain(testCases) {
     if (ck.type === 'wait') return sleep(ck.ms || 50).then(function () { return true; });
     if (!el) return Promise.resolve('Could not find ' + ck.selector + ' to ' + ck.type + '.');
     if (ck.type === 'click') el.click();
+    if (ck.type === 'focus') el.focus();
     if (ck.type === 'type') {
       // Use the native value setter so React's controlled inputs see the change too.
       var proto = el.tagName === 'SELECT' ? HTMLSelectElement.prototype : el.tagName === 'TEXTAREA' ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
@@ -398,7 +400,7 @@ function domCheckerMain(testCases) {
       var steps = Promise.resolve();
       (tc.checks || []).forEach(function (ck) {
         steps = steps.then(function () {
-          if (['click', 'type', 'submit', 'wait'].indexOf(ck.type) !== -1) return act(ck).then(function (r) { if (r !== true) msgs.push(r); });
+          if (['click', 'focus', 'type', 'submit', 'wait'].indexOf(ck.type) !== -1) return act(ck).then(function (r) { if (r !== true) msgs.push(r); });
           var r = checkOne(document, window, window.__gcSrc || '', ck);
           if (r !== true) msgs.push(r);
         });

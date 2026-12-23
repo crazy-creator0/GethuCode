@@ -5,7 +5,7 @@ import { labCounts } from '../engine/labs.js';
 
 /** Same rule as chapterOf() in render/exercise.js: 3 for python-c3-x, '4B' for python-c4b-x. */
 function chapterOf(c) {
-  const m = /^(?:python|html|css|js|ts|react|java|php|ai|sql|node)-(?:kc-)?c(\d+)([bc])?(?:-|$)/.exec(c && c.id || '');
+  const m = /^(?:python|html|css|js|ts|react|java|php|ai|sql|node|pro)-(?:kc-)?c(\d+)([bc])?(?:-|$)/.exec(c && c.id || '');
   if (!m) return null;
   return m[2] ? m[1] + m[2].toUpperCase() : Number(m[1]);
 }
@@ -143,8 +143,9 @@ export const GOALS = [
           { name: 'TypeScript', lesson: 'ts', track: 'ts' },
           { name: 'React', lesson: 'react', track: 'react' }
         ] },
-      { title: 'Projects and capstone', hours: 40, soon: 'State, build tools, performance, then a final frontend exam',
-        why: 'Ship a full app and prove you can do it without help.', skills: ['planning', 'debugging', 'shipping'], items: [] },
+      { title: 'Frontend at work: project and final check', hours: 45, why: 'Decide where data lives, test it, make it fast, and prove you can do it without help.',
+        skills: ['state', 'server data', 'build tools', 'tests', 'performance', 'accessibility'],
+        items: [{ name: 'Frontend at Work, Chapters 1–12', lesson: 'frontend-pro', track: 'frontend-pro' }] },
       AI_STAGE
     ]
   },

@@ -49,6 +49,12 @@ export const NODE_CHAPTERS = {
   9: 'Events and Live Updates', 10: 'Tests', 11: 'Ready for the World', 12: 'Projects and Final Check'
 };
 
+export const PRO_CHAPTERS = {
+  1: 'Where Should State Live?', 2: 'One Store for the App', 3: 'Data From the Server', 4: 'Flows Without Impossible States',
+  5: 'From Your Files to the Browser', 6: 'Keep the Project Healthy', 7: 'Tests That Find Real Bugs', 8: 'Measure Before You Repair',
+  9: 'Make It Fast', 10: 'Ready for Real People', 11: 'Project: The Order Desk', 12: 'Final Check'
+};
+
 export const SQL_CHAPTERS = {
   1: 'Your First Questions', 2: 'Filter and Sort', 3: 'Change Data Safely', 4: 'Joins', 5: 'Count and Group', 6: 'Big Questions in Small Steps',
   7: 'Window Functions', 8: 'Design Good Tables', 9: 'Indexes and Speed', 10: 'Transactions', 11: 'SQL in Your Program', 12: 'Projects and Final Check'
@@ -69,6 +75,7 @@ export function chapterTitle(trackId, n) {
   if (trackId === 'react') return REACT_CHAPTERS[n] || '';
   if (trackId === 'ai-work') return AI_CHAPTERS[n] || '';
   if (trackId === 'sql') return SQL_CHAPTERS[n] || '';
+  if (trackId === 'frontend-pro') return PRO_CHAPTERS[n] || '';
   if (trackId === 'node') return NODE_CHAPTERS[n] || '';
   if (trackId === 'java') return JAVA_CHAPTERS[n] || '';
   return PY_CHAPTERS[n] || '';
@@ -86,7 +93,7 @@ export const PY_CHAPTERS = {
 
 /** Chapter of a Python / HTML / CSS / JS exercise id: 3 for python-c3-list / python-kc-c3, '4B' for python-c4b-power, else null. */
 export function chapterOf(c) {
-  const m = /^(?:python|html|css|js|ts|react|java|ai|sql|node)-(?:kc-)?c(\d+)([bc])?(?:-|$)/.exec(c && c.id || '');
+  const m = /^(?:python|html|css|js|ts|react|java|ai|sql|node|pro)-(?:kc-)?c(\d+)([bc])?(?:-|$)/.exec(c && c.id || '');
   if (!m) return null;
   return m[2] ? m[1] + m[2].toUpperCase() : Number(m[1]);
 }

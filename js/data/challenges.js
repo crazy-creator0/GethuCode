@@ -1,5 +1,6 @@
 import { FRONTEND_CHALLENGES } from './frontendChallenges.js';
 import { AI_WORK } from './aiWork.js';
+import { FRONTEND_PRO } from './frontendPro.js';
 import { SQL_EXERCISES } from './sqlExercises.js';
 import { NODE_EXERCISES } from './nodeExercises.js';
 export const CHALLENGES = [
@@ -1865,7 +1866,7 @@ export const CHALLENGES = [
 
 // Hands-on frontend exercises come first in their tracks (beginner level), before the quizzes.
 CHALLENGES.unshift(...FRONTEND_CHALLENGES);
-CHALLENGES.push(...AI_WORK);
+CHALLENGES.push(...AI_WORK, ...FRONTEND_PRO);
 // The chapter exercises of the Node.js and SQL lessons come before the older quizzes.
 CHALLENGES.splice(CHALLENGES.findIndex(c => c.track === 'node'), 0, ...NODE_EXERCISES);
 CHALLENGES.splice(CHALLENGES.findIndex(c => c.track === 'sql'), 0, ...SQL_EXERCISES);

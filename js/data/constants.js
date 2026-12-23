@@ -342,6 +342,16 @@ const ALL_TRACKS = [
     }
   },
   {
+    id: 'frontend-pro', name: 'Frontend at Work', branch: 'foundation', tier: 3, deps: ['react'],
+    context: {
+      analogy: 'You can cook every dish on the menu. Now you run the kitchen on a festival day: everything at the same time, nothing burnt, nobody waiting.',
+      why: 'React shows you how to build a page. At work you also decide where data lives, prove that it works, find out why it is slow and bring it safely to real people.',
+      connects: 'Builds on JavaScript, TypeScript and React.',
+      leadsTo: 'Next: build your own project from an empty folder and put it online.',
+      realWorld: 'Used in: every team that builds web apps with React, Vue or Angular'
+    }
+  },
+  {
     id: 'state-management', name: 'State Management', branch: 'foundation', tier: 3, deps: [['react', 'vue', 'angular']],
     context: {
       analogy: 'State management is the whiteboard everyone in the office shares. Some information only you need (local), some the whole floor needs (global), and some is borrowed from a warehouse across town (server state).',
