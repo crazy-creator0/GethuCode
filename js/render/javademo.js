@@ -1,5 +1,22 @@
 /** Chapter demos for the Java track: one small real program per chapter, played line by line. */
 export const JAVA_DEMOS = {
+  "13c": {
+    "lang": "java",
+    "title": "Replay an unlucky schedule",
+    "watch": [
+      "Read the shared count twice before writing.",
+      "Follow each local value separately.",
+      "This models a possible order on one thread. Use the JDK lab for real concurrency."
+    ],
+    "code": [
+      "int shared = 40;",
+      "int a = shared;",
+      "int b = shared;",
+      "shared = a + 1;",
+      "shared = b + 1;",
+      "System.out.println(shared);"
+    ]
+  },
   "11b": {
     "lang": "java",
     "title": "Two labels, one parcel",

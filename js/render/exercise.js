@@ -41,7 +41,7 @@ export const REACT_CHAPTERS = {
 export const JAVA_CHAPTERS = {
   1: 'First Light', 2: 'Control Flow', 3: 'Collections', 4: 'Streams & Lambdas', '4B': 'Recursion & Backtracking', '4C': 'Sorting, Searching & Graphs', 5: 'Methods: Advanced', 6: 'Classes & Objects',
   7: 'Type System', 8: 'Errors & Logging', 9: 'Files & CLI', 10: 'SQL & Databases', 11: 'Testing', 12: 'Web APIs with Spring Boot',
-  13: 'Concurrency', "11B": "Inside the JVM", '13B': 'WebSockets & Real-Time', 14: 'Security', 15: 'Production & DevOps', 16: 'Fullstack Bridge', 17: 'Caching & Jobs', 18: 'API Design', 19: 'Monitoring', 20: 'Environments & Tooling'
+  13: 'Concurrency', "11B": "Inside the JVM", "13C": "Thread Safety and the Java Memory Model", '13B': 'WebSockets & Real-Time', 14: 'Security', 15: 'Production & DevOps', 16: 'Fullstack Bridge', 17: 'Caching & Jobs', 18: 'API Design', 19: 'Monitoring', 20: 'Environments & Tooling'
 };
 
 /** Chapter title for an exercise group, by track. */

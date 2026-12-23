@@ -1,5 +1,54 @@
 // Small deterministic teaching models. No compiler, dynamic evaluation or progress credit.
 export const models = {
+  race: {
+    title: "Two clerks, one counter",
+    question: "Can a volatile counter finish at 1 after two increments?",
+    choices: ["No, both writes are visible","Yes, both threads can read zero"], answer: 1,
+    explain: "Visibility of individual accesses still allows both threads to compute the same next value.",
+    steps: [
+      ["A reads","A = 0 · B idle","shared 0","Pause A before the addition."],
+      ["B reads","A = 0 · B = 0","shared 0","B sees the same starting value."],
+      ["A writes","A stores 0 + 1","shared 1","One completed update."],
+      ["B writes","B stores 0 + 1","shared 1","Both calls returned. One increment was lost."],
+      ["Repair","atomic increment × 2","shared 2","Each successful atomic update acts at one point in the order."]
+    ]
+  },
+  locks: {
+    title: "Find a cycle in the wait graph",
+    question: "A owns van, B owns dock. Each now requests the other resource. What can break the cycle in the design?",
+    choices: ["Longer sleep","One global lock order","More workers"], answer: 1,
+    explain: "When all calls acquire van before dock, a thread holding only dock cannot wait for van along this path.",
+    steps: [
+      ["Acquire","A owns van","B owns dock","Two separate locks permit overlap."],
+      ["A waits","A → dock","held by B","B may still make progress."],
+      ["Cycle","B → van","held by A → dock → B","Neither can leave its synchronized block."],
+      ["Order","A takes van then dock","B waits for van","A can release both. B then proceeds in the same order."]
+    ]
+  },
+  pool: {
+    title: "Two workers, one waiting place",
+    question: "After two workers block and a third request queues, where does the fourth go under AbortPolicy?",
+    choices: ["Into a new thread","Back as a rejection","Into an unlimited queue"], answer: 1,
+    explain: "The pool is at its maximum and the bounded queue is full. The caller must handle rejection.",
+    steps: [
+      ["Submit","workers [A, B]","queue []","Both workers wait for I/O."],
+      ["Queue","workers [A, B]","queue [C]","The queued request consumes memory and waits."],
+      ["Reject","incoming D","RejectedExecutionException","Surface overload or apply backpressure."],
+      ["Release","A finishes","workers [C, B]","Track queue delay separately from execution time."]
+    ]
+  },
+  future: {
+    title: "Which stage waits for what?",
+    question: "A price lookup already returns a future. How do you avoid a nested future?",
+    choices: ["thenApply","thenCompose","allOf"], answer: 1,
+    explain: "thenCompose flattens a dependent asynchronous result. thenApply keeps whatever the function returns.",
+    steps: [
+      ["Request","order ID","order future","Supply work on the selected executor."],
+      ["Compose","order → lookupPrice(order)","price future","Start only after order is available."],
+      ["Combine","price + independent tax","total future","Both inputs must complete normally."],
+      ["Handle","total or failure","receipt or recovery","Record the original failure instead of silently substituting a zero charge."]
+    ]
+  },
   machine: {
     title: "Source to output",
     question: "Which part rejects an incompatible operand type in your source?",

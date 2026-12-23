@@ -7501,6 +7501,223 @@ for (int attempt = 1; attempt <= 6; attempt++) {
 
 **→ Challenge: Chapter 13B Knowledge Check — WebSockets & Real-Time**
 
+## Chapter 13C — Thread Safety and the Java Memory Model
+
+> [!story] Two clerks hand out number 41
+> The board updates, both receipts print, yet one number appears twice. Force the overlap and repair the shared decision. Run these labs on a local JDK 21 with assertions enabled.
+
+**What you will learn in this chapter:**
+
+| Selvi’s office | Java idea | Lab |
+|---|---|---|
+| Follow a worker through a shift | lifecycle and cancellation | 13C.1 |
+| Publish one completed ticket | happens-before and visibility | 13C.2 |
+| Reproduce a lost update | atomicity and contention | 13C.3 |
+| Untangle two blocked desks | monitors, explicit locks and queues | 13C.4 |
+| What happens to the fourth request? | pool sizing and backpressure | 13C.5 |
+| A quote with a deadline | futures and virtual threads | 13C.6 |
+
+---
+
+### Lab 13C.1 — Follow a worker through a shift
+
+A process owns an address space. Threads within it can share objects, but each thread has its own stack. Calling run directly runs on the caller. Calling start schedules independent execution once. A context switch can change the running thread between any two actions. Predict which thread prints each line.
+
+```java local
+// WorkerLab.java
+import java.util.concurrent.*;
+class WorkerLab {
+    public static void main(String[] args) throws InterruptedException {
+        var started = new CountDownLatch(1);
+        var gate = new CountDownLatch(1);
+        var worker = Thread.ofPlatform().name("counter").unstarted(() -> {
+            started.countDown();
+            try { gate.await(); }
+            catch (InterruptedException stop) {
+                Thread.currentThread().interrupt();
+                System.out.println(Thread.currentThread().getName() + " cancelled");
+            }
+        });
+        assert worker.getState() == Thread.State.NEW;
+        worker.start();
+        started.await();
+        worker.interrupt();
+        worker.join();
+        assert worker.getState() == Thread.State.TERMINATED;
+        System.out.println("closed");
+    }
+}
+```
+
+Run `java -ea WorkerLab.java`. A latch coordinates without guessing a sleep time. Interrupt requests cooperative cancellation. The worker restores interrupt status and exits. Join waits for termination. Replace interrupt with gate.countDown and explain the missing cancellation line.
+
+**Read a thread dump.** NEW precedes start. RUNNABLE includes threads eligible to run. BLOCKED means waiting for an intrinsic monitor. WAITING includes untimed joins and waits. TIMED_WAITING includes sleep. TERMINATED cannot restart. Daemon threads do not keep the JVM alive. Use Runnable for an action, Callable for a result or checked failure. Observe failures through Future.get.
+
+---
+
+### Lab 13C.2 — Publish one completed ticket
+
+```java local
+// PublishLab.java
+class PublishLab {
+    int payload;
+    volatile boolean ready;
+    void send() { payload = 42; ready = true; }
+    int read() { return ready ? payload : -1; }
+    public static void main(String[] args) throws InterruptedException {
+        var box = new PublishLab();
+        Thread sender = Thread.startVirtualThread(box::send);
+        int early = box.read();
+        assert early == -1 || early == 42;
+        sender.join();
+        assert box.read() == 42;
+        System.out.println(early + " then " + box.read());
+    }
+}
+```
+
+**Draw the proof.** In the sender, writing payload precedes writing ready. The volatile write happens-before a subsequent read of that flag observing it. The payload read follows that read in the consumer. Transitivity makes 42 visible. Before join, -1 is also legal. After a successful join all actions in the terminated thread happen-before the next read. Calling start also orders earlier actions in the starting thread before the started thread runs.
+
+**Break the proof on paper.** Set ready first. Another thread could see true before the payload is written. Without the volatile flag the conflicting unsynchronized accesses can form a data race. Compiler and CPU reordering can produce observations that a single-thread trace misses. Running it a thousand times cannot prove safety. This flag publishes one completed message. Reusing the same slot for several messages needs a protocol or a queue.
+
+**Choose a boundary.** Confine mutable builders to one worker. Publish snapshots using a lock, volatile reference or concurrent queue. Properly constructed final fields have special initialization guarantees provided this does not escape during construction. Later mutation inside a final collection still needs protection.
+
+---
+
+### Lab 13C.3 — Reproduce a lost update
+
+[java-sim:race]
+
+Save as RaceLab.java. Run `java -ea RaceLab.java`. The barrier forces both reads before either write. Predict both totals before opening a terminal.
+
+```java local
+// RaceLab.java
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.*;
+class RaceLab {
+    static volatile int count;
+    public static void main(String[] args) throws Exception {
+        var barrier = new CyclicBarrier(2);
+        var safe = new AtomicInteger();
+        Callable<Void> scan = () -> {
+            int prior = count;
+            barrier.await(5, TimeUnit.SECONDS);
+            count = prior + 1;
+            safe.incrementAndGet();
+            return null;
+        };
+        try (var team = Executors.newFixedThreadPool(2)) {
+            var a = team.submit(scan);
+            var b = team.submit(scan);
+            a.get();
+            b.get();
+        }
+        System.out.println(count + " vs " + safe.get());
+        assert count == 1 && safe.get() == 2;
+    }
+}
+```
+
+**Repair and test.** Replace count with AtomicInteger and the paired read/write with incrementAndGet after the barrier. Change the assertion to expect two. Never block at this barrier while holding a lock the partner needs. A single-worker pool cannot reach both parties before timeout.
+
+For a counter use AtomicInteger or AtomicLong. Compare-and-set replaces a value only if the expected value still matches. For immutable multi-field state use AtomicReference and retry from a fresh snapshot on contention. Keep retry computations free of external effects. LongAdder can reduce contention for metrics but sum is not an atomic snapshot during updates. For stock plus a reservation ID enforce one invariant under a lock or transaction.
+
+---
+
+### Lab 13C.4 — Untangle two blocked desks
+
+[java-sim:locks]
+
+An instance synchronized method locks this. A static one locks the Class object. These locks differ. Intrinsic monitors are reentrant. An unlock happens-before a later lock of the same monitor. Keep a critical section large enough for its invariant and short enough to avoid waiting on remote work.
+
+**Producer and consumer.** With the monitor held, a consumer checks `while (queue.isEmpty()) lock.wait();`. Wait releases that monitor and reacquires it before returning. Sleep holds monitors. The loop rechecks after spurious wakeups or another consumer taking the last job. After adding under the same monitor, notifyAll wakes waiters to compete for the lock. notify chooses one and can wake the wrong kind of waiter. Prefer an ArrayBlockingQueue with put and take for bounded handoff. Test with capacity one and two producers.
+
+<details>
+<summary>Choose another synchronizer only for a reason</summary>
+
+ReentrantLock supports interruptible or timed attempts. Unlock in finally only after successful acquisition. Separate Condition objects distinguish notEmpty from notFull. ReadWriteLock can allow simultaneous readers. StampedLock requires validation of optimistic reads and is non-reentrant. Use a Semaphore for scarce permits, a CountDownLatch for a one-off signal, a CyclicBarrier for a fixed team and a Phaser for repeated phases with changing participation.
+
+A deadlock is a wait cycle. In livelock both clerks keep yielding and retrying. Starvation leaves a worker indefinitely without a turn. Compare multiple thread dumps and completed job counts to distinguish them from brief contention.
+
+</details>
+
+---
+
+### Lab 13C.5 — What happens to the fourth request?
+
+[java-sim:pool]
+
+```java local
+// PoolLab.java
+import java.util.concurrent.*;
+class PoolLab {
+    public static void main(String[] args) throws Exception {
+        var ready = new CountDownLatch(2);
+        var release = new CountDownLatch(1);
+        var team = new ThreadPoolExecutor(2, 2, 0, TimeUnit.SECONDS,
+                new ArrayBlockingQueue<>(1), new ThreadPoolExecutor.AbortPolicy());
+        Runnable work = () -> {
+            ready.countDown();
+            try { release.await(); }
+            catch (InterruptedException stop) { Thread.currentThread().interrupt(); }
+        };
+        try {
+            team.execute(work);
+            team.execute(work);
+            if (!ready.await(5, TimeUnit.SECONDS)) throw new AssertionError();
+            team.execute(work);
+            try { team.execute(work); throw new AssertionError(); }
+            catch (RejectedExecutionException expected) { System.out.println("busy"); }
+        } finally {
+            release.countDown();
+            team.shutdown();
+            if (!team.awaitTermination(5, TimeUnit.SECONDS)) team.shutdownNow();
+        }
+        assert team.getCompletedTaskCount() == 3;
+    }
+}
+```
+
+Change capacity to two. The expected rejection disappears. Adjust the assertion and count. A fixed pool factory queues extra tasks without a practical queue bound. A cached pool can grow many platform threads. A scheduled executor handles delayed jobs. Custom pools typically create core workers, then queue, then grow to maximum when the queue fills. AbortPolicy exposes saturation. CallerRuns can slow submitters but can block a request thread.
+
+Avoid submitting work and waiting for it inside every worker of the same full pool. Cancel obsolete tasks and preserve interrupts. For CPU work start near available cores and measure. ForkJoinPool uses work stealing for decomposable tasks. For blocking I/O choose concurrency by downstream capacity and wait time.
+
+---
+
+### Lab 13C.6 — A quote with a deadline
+
+[java-sim:future]
+
+```java local
+// QuoteLab.java
+import java.util.concurrent.*;
+class QuoteLab {
+    public static void main(String[] args) {
+        try (var io = Executors.newVirtualThreadPerTaskExecutor()) {
+            var price = CompletableFuture.supplyAsync(() -> 4, io)
+                    .thenCompose(kg -> CompletableFuture.supplyAsync(() -> kg * 10, io));
+            var tax = CompletableFuture.completedFuture(3);
+            var bill = price.thenCombine(tax, Integer::sum)
+                    .thenApply(total -> "Rs " + total)
+                    .orTimeout(2, TimeUnit.SECONDS);
+            String result = bill.join();
+            assert result.equals("Rs 43");
+            System.out.println(result);
+        }
+    }
+}
+```
+
+Change tax to `CompletableFuture.<Integer>failedFuture(new IllegalStateException("tax unavailable"))`. Observe the cause through join. Use handle to report failure, never silently produce a free order. allOf waits for all and returns no individual results. anyOf completes on the first completion, which can be an error. A timeout or cancellation of a CompletableFuture need not stop the underlying operation. Set I/O deadlines and arrange cooperative cancellation separately. Keep blocking work off shared compute pools.
+
+**Version check.** Virtual threads are final in JDK 21. Many virtual threads can share platform carrier threads. Blocking I/O often frees a carrier but blocking inside synchronized can pin it on JDK 21. Avoid holding locks during I/O. Use a semaphore around scarce database connections. Per-thread caches can multiply across huge numbers of threads. Structured concurrency and scoped values are preview APIs on JDK 21. These examples need no preview flags.
+
+**Independent review.** Submit a deterministic failing schedule, your repaired assertion and one failure path proving the executor shuts down. Browser completion cannot verify that evidence.
+
+**→ Challenge: Chapter 13C Knowledge Check — Thread Safety and the Java Memory Model**
+
+---
+
 ## Chapter 14 — Security
 
 > [!story] The receipt of somebody else

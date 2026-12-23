@@ -82,10 +82,10 @@ export const GOALS = [
         skills: ['OOP', 'generics', 'exceptions', 'JDBC & JPA', 'JUnit'],
         items: [{ name: 'Java, Chapters 5–11B', lesson: 'java', assessments: false, chapterIdx: 6, chapterMatch: '5', track: 'java', chapters: ['5', '6', '7', '8', '9', '10', '11', '11B'] }] },
       { title: 'Web with Spring Boot', hours: 55, why: 'APIs, concurrency, security, deployment and running services at scale.',
-        skills: ['Spring Boot', 'security', 'Docker', 'caching'],
-        items: [{ name: 'Java, Chapters 12–20', lesson: 'java', assessments: false, chapterIdx: 14, chapterMatch: '12', track: 'java', chapters: ['12', '13', '13B', '14', '15', '16', '17', '18', '19', '20'] }] },
+        skills: ['Spring Boot', 'thread safety', 'security', 'Docker', 'caching'],
+        items: [{ name: 'Java, Chapters 12–20', lesson: 'java', assessments: false, chapterIdx: 14, chapterMatch: '12', track: 'java', chapters: ['12', '13', '13B', '13C', '14', '15', '16', '17', '18', '19', '20'] }] },
       { title: 'Projects and capstone', hours: 40, why: 'Pass three independent projects and try the local shop in Chapter 20.',
-        skills: ['planning', 'debugging', 'shipping'], items: ['11', '18', '20'].map((chapter, i) => ({ name: 'Java project, Chapter ' + chapter, lesson: 'java', track: 'java', chapterIdx: [12, 21, 23][i], chapterMatch: chapter, chapters: [chapter], assessments: true })) },
+        skills: ['planning', 'debugging', 'shipping'], items: ['11', '18', '20'].map((chapter, i) => ({ name: 'Java project, Chapter ' + chapter, lesson: 'java', track: 'java', chapterIdx: [12, 22, 24][i], chapterMatch: chapter, chapters: [chapter], assessments: true })) },
       { title: 'Work 2x with AI', hours: 15, soon: 'Judge, fix and improve AI-written code',
         why: 'Use AI as a fast helper while you stay the one who understands and decides.', skills: ['reviewing AI code', 'finding its bugs', 'good prompts'], items: [] }
     ]
