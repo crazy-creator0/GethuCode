@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 export async function verifyPythonLessons(page) {
+  await verifySqlTrack(page);
   await verifyReasoningBook(page);
   await verifyDataExamples(page);
   const { LESSONS } = await import('../js/data/lessons.js');
@@ -851,5 +852,31 @@ export async function verifyDataExamples(page) {
   }, source);
   console.log('Standalone data examples', report.total, report.errors);
   assert(report.total >= 50);
+  assert.deepEqual(report.errors, []);
+}
+
+/** Every SQL exercise on the real database in the browser, and many runs at the same moment. */
+export async function verifySqlTrack(page) {
+  const report = await page.evaluate(async () => {
+    const { SQL_EXERCISES } = await import('/js/data/sqlExercises.js');
+    const { executeChallenge, runSqlPreview, tracePython } = await import('/js/engine/executor.js');
+    const { showToast, dismissAllToasts } = await import('/js/utils/toast.js');
+    const coding = SQL_EXERCISES.filter(c => c.type === 'sql-code');
+    const errors = [];
+    // All at once on purpose: a run must never get the job or the result of another one.
+    await Promise.all(coding.flatMap(c => [
+      executeChallenge(c, c.solutionCode).then(r => { if (!r.ok || r.results.length !== c.testCases.length) errors.push(c.id + ' solution ' + JSON.stringify(r).slice(0, 200)); }),
+      executeChallenge(c, c.starterCode).then(r => { if (r.ok) errors.push(c.id + ' starter passes'); })
+    ]));
+    const [preview, trace] = await Promise.all([runSqlPreview('SELECT COUNT(*) AS n FROM products'), tracePython('import math\nprint(math.floor(2.5))')]);
+    if (preview.results[0]?.rows[0][0] !== 6) errors.push('preview ' + JSON.stringify(preview));
+    if (trace.output.trim() !== '2') errors.push('trace ' + JSON.stringify(trace).slice(0, 200));
+    // Six messages in one moment used to freeze the page.
+    for (let i = 0; i < 6; i++) showToast('message ' + i);
+    dismissAllToasts();
+    return { total: coding.length, errors };
+  });
+  console.log('SQL exercises in the browser', report.total, report.errors);
+  assert(report.total >= 37);
   assert.deepEqual(report.errors, []);
 }

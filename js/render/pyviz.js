@@ -119,7 +119,7 @@ export function pyVizPlaceholderDoc(message, opts) {
 /** Shown while Python starts. The text changes when it takes long, so it never looks stuck. */
 export function pyVizLoadingDoc(opts) {
   const java = !!(opts && opts.lang === 'java');
-  const name = java ? 'Java' : 'Python';
+  const name = java ? 'Java' : opts && opts.lang === 'sql' ? 'the database' : 'Python';
   return noticeDoc('<span class="spin"></span><span id="m">Starting ' + name + '…</span><small id="s">The first run takes a few seconds.</small>', opts,
     'function say(t,m,s){setTimeout(function(){document.getElementById("m").textContent=m;document.getElementById("s").textContent=s;h()},t)}' +
     'say(8000,"Still loading ' + name + '…","The first time it downloads about ' + (java ? 4 : 10) + ' MB. After that it is quick.");' +

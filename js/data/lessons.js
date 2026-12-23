@@ -13,7 +13,7 @@ export const LESSONS = [
   { id: 'angular', name: 'Angular — Enterprise Framework', desc: 'Angular Advanced Patterns', path: 'lessons/angular/tutorial.md' },
   { id: 'node', name: 'Node.js & Backend APIs', desc: 'Node.js Advanced Patterns', path: 'lessons/node/tutorial.md' },
   { id: 'polyglot-survey', name: 'Polyglot Survey', desc: 'Multi-Language Backend Patterns', path: 'lessons/polyglot-survey/tutorial.md' },
-  { id: 'sql', name: 'SQL & Databases', desc: 'SQL & Relational Database Patterns', path: 'lessons/sql/tutorial.md' },
+  { id: 'sql', name: 'SQL & Databases', desc: 'From the first SELECT to joins, window functions and indexes, on a real database (Ch 1–12)', path: 'lessons/sql/tutorial.md' },
   { id: 'testing', name: 'Testing — Ship With Confidence', desc: 'Software Testing Advanced Patterns', path: 'lessons/testing/tutorial.md' },
   { id: 'devops', name: 'DevOps & Deployment', desc: 'DevOps & Deployment Patterns', path: 'lessons/devops/tutorial.md' },
   { id: 'security', name: 'Security / Ethical Hacking', desc: 'Web Security Advanced Gotchas', path: 'lessons/security/tutorial.md' },

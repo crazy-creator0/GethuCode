@@ -9,7 +9,8 @@ import { STATE, PENDING_RESPONSE, LAST_RESULT, setPendingResponse, setLastResult
 import { VIEW } from '../engine/view-state.js';
 import { CHALLENGES } from '../data/challenges.js';
 import { getAllChallenges } from '../data/challengeLoader.js';
-import { executeChallenge, isPythonChallenge, isJavaChallenge, extractPythonFuncName, tracePython, warmPython } from '../engine/executor.js';
+import { executeChallenge, isPythonChallenge, isJavaChallenge, extractPythonFuncName, tracePython, warmPython, runSqlPreview } from '../engine/executor.js';
+import { sqlResultDoc, shopTablesHtml } from '../engine/sqlrun.js';
 import { LESSONS } from '../data/lessons.js';
 import { runJava, warmJava } from '../engine/java/client.js';
 import { pyVizDoc, pyVizLoadingDoc, pyVizPlaceholderDoc } from './pyviz.js';
@@ -218,7 +219,7 @@ export function renderChallenge(track, chs, challenge) {
   }
   wrap.appendChild(crumb);
 
-  if (challenge.type === 'code' || challenge.type === 'ts-code' || challenge.type === 'react-code' || challenge.type === 'css-code' || challenge.type === 'html-code' || challenge.type === 'dom-code') {
+  if (challenge.type === 'code' || challenge.type === 'ts-code' || challenge.type === 'react-code' || challenge.type === 'css-code' || challenge.type === 'html-code' || challenge.type === 'dom-code' || challenge.type === 'sql-code') {
     wrap.style.display = 'flex';
     wrap.style.flexDirection = 'column';
     wrap.style.height = '100%';
@@ -243,7 +244,7 @@ export function renderChallenge(track, chs, challenge) {
 
     const prompt = document.createElement('div');
     prompt.className = 'prompt-text';
-    prompt.innerHTML = formatPrompt(challenge.prompt);
+    prompt.innerHTML = formatPrompt(challenge.prompt) + (challenge.type === 'sql-code' ? shopTablesHtml() : '');
     leftPane.appendChild(prompt);
 
     splitLayout.appendChild(leftPane);
@@ -278,7 +279,7 @@ export function renderChallenge(track, chs, challenge) {
 
     const prompt = document.createElement('div');
     prompt.className = 'prompt-text';
-    prompt.innerHTML = formatPrompt(challenge.prompt);
+    prompt.innerHTML = formatPrompt(challenge.prompt) + (challenge.type === 'sql-code' ? shopTablesHtml() : '');
     card.appendChild(prompt);
 
     renderStandardChallenge(card, challenge, isCompleted, isShowingSolution, chs);
@@ -355,6 +356,7 @@ function inferChallengeLang(challenge) {
   if (challenge.type === 'css-code') return 'CSS';
   if (challenge.type === 'html-code') return 'HTML';
   if (challenge.type === 'dom-code') return 'JavaScript';
+  if (challenge.type === 'sql-code') return 'SQL';
   if (challenge.type === 'react-code') return 'JSX';
   var trackToLang = { python: 'python', java: 'java', go: 'go', rust: 'rust', php: 'php', ruby: 'ruby', csharp: 'csharp', kotlin: 'kotlin', swift: 'swift', html: 'html', css: 'css', jscore: 'javascript', node: 'javascript', react: 'jsx', vue: 'vue', angular: 'typescript', ts: 'typescript', tsreview: 'typescript', polyglot: 'javascript', sql: 'sql', testing: 'javascript' };
   return trackToLang[challenge.track] || 'javascript';
@@ -745,6 +747,15 @@ function updateLivePreview(challengeId, code) {
     // The learner's page, exactly as they wrote it, on a white page like a real browser tab.
     iframe.style.background = '#fff';
     setContent(code);
+    return;
+  }
+  if (challenge && challenge.type === 'sql-code') {
+    // The learner's SQL on a fresh copy of the practice database.
+    const turn = iframe.__sqlTurn = (iframe.__sqlTurn || 0) + 1;
+    if (!iframe.srcdoc) iframe.srcdoc = pyVizLoadingDoc({ lang: 'sql' });
+    runSqlPreview(code, challenge.seed).then(function (result) {
+      if (iframe.__sqlTurn === turn) iframe.srcdoc = sqlResultDoc(result);
+    });
     return;
   }
   if (challenge && challenge.type === 'dom-code') {
@@ -1197,7 +1208,7 @@ function renderStandardChallenge(card, challenge, isCompleted, isShowingSolution
     }
   }
 
-  if ((isCompleted || isShowingSolution) && challenge.solutionCode && challenge.type !== 'code' && challenge.type !== 'ts-code' && challenge.type !== 'react-code' && challenge.type !== 'css-code' && challenge.type !== 'html-code' && challenge.type !== 'dom-code') {
+  if ((isCompleted || isShowingSolution) && challenge.solutionCode && challenge.type !== 'code' && challenge.type !== 'ts-code' && challenge.type !== 'react-code' && challenge.type !== 'css-code' && challenge.type !== 'html-code' && challenge.type !== 'dom-code' && challenge.type !== 'sql-code') {
     if (isShowingSolution) {
       const sandbox = document.createElement('div');
       sandbox.id = 'breakIt_' + challenge.id;

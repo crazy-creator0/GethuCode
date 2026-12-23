@@ -5,7 +5,7 @@ import { labCounts } from '../engine/labs.js';
 
 /** Same rule as chapterOf() in render/exercise.js: 3 for python-c3-x, '4B' for python-c4b-x. */
 function chapterOf(c) {
-  const m = /^(?:python|html|css|js|ts|react|java|php|ai)-(?:kc-)?c(\d+)([bc])?(?:-|$)/.exec(c && c.id || '');
+  const m = /^(?:python|html|css|js|ts|react|java|php|ai|sql)-(?:kc-)?c(\d+)([bc])?(?:-|$)/.exec(c && c.id || '');
   if (!m) return null;
   return m[2] ? m[1] + m[2].toUpperCase() : Number(m[1]);
 }
@@ -67,7 +67,7 @@ export const GOALS = [
         skills: ['Express', 'middleware', 'JWT & sessions', 'race conditions'],
         items: [{ name: 'Node.js, Chapters 1–10', lesson: 'node', track: 'node' }] },
       { title: 'Databases: SQL', hours: 30, why: 'Every backend stores data. Learn queries, joins, indexes and transactions.',
-        skills: ['SELECT & JOIN', 'GROUP BY', 'indexes', 'transactions'],
+        skills: ['SELECT & JOIN', 'GROUP BY', 'window functions', 'table design', 'indexes', 'transactions'],
         items: [{ name: 'SQL & Databases', lesson: 'sql', track: 'sql' }] },
       { title: 'Projects and capstone', hours: 40, soon: 'Build a shop backend on your own PC',
         why: 'Ship a real backend and prove you can do it without help.', skills: ['planning', 'debugging', 'shipping'], items: [] },

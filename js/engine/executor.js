@@ -2,6 +2,7 @@ import { executeHTML, executeDOM } from './htmlgrader.js';
 import { canvasHarness } from './canvasHarness.js';
 import { deploymentHarness } from './deploymentHarness.js';
 import { executeJava } from './java/client.js';
+import { runSql, gradeSql } from './sqlrun.js';
 /** Extract the function name from a `function foo(...)` signature string. Defaults to 'solution'. */
 export function extractFuncName(signature){
   var match = signature.match(/function\s+([\w$]+)/) || signature.match(/^\s*class\s+(\w+)/) || signature.match(/^\s*(?:const|let|var)\s+(\w+)\s*=/);
@@ -1186,14 +1187,23 @@ function pythonRunnerMain(BASE, HARNESS, TRACE) {
   }).catch(function (e) {
     window.parent.postMessage({ type: 'loadError', error: 'Could not load the Python engine: ' + (e && e.message ? e.message : e) }, '*');
   });
+  // One job at a time: two quick runs must not overwrite each other's __wdm_job while packages load.
+  let turn = Promise.resolve();
+  function runInTurn(id, job, program) {
+    const run = turn.then(function () {
+      py.globals.set('__wdm_job', JSON.stringify(job));
+      window.parent.postMessage({ type: 'started', id }, '*');
+      return py.runPythonAsync(program);
+    });
+    turn = run.catch(function () {});
+    return run;
+  }
   window.addEventListener('message', function (e) {
     var d = e.data;
     if (!d || !py) return;
     if (d.type === 'tracePython') {
-      py.globals.set('__wdm_job', JSON.stringify({ code: d.code, inputs: d.inputs || [], prelude: d.prelude || [] }));
       py.loadPackagesFromImports((d.prelude || []).join('\n') + '\n' + d.code).catch(function () {}).then(function () {
-        window.parent.postMessage({ type: 'started', id: d.id }, '*');
-        return py.runPythonAsync(TRACE);
+        return runInTurn(d.id, { code: d.code, inputs: d.inputs || [], prelude: d.prelude || [] }, TRACE);
       }).then(function (out) {
         window.parent.postMessage({ type: 'result', id: d.id, data: JSON.parse(out) }, '*');
       }).catch(function (err) {
@@ -1202,7 +1212,6 @@ function pythonRunnerMain(BASE, HARNESS, TRACE) {
       return;
     }
     if (d.type !== 'runPython') return;
-    py.globals.set('__wdm_job', JSON.stringify({ code: d.userCode, name: d.funcName, tests: d.testCases }));
     // Fetch Pyodide packages the code imports (e.g. sqlite3); unknown imports surface as ModuleNotFoundError.
     const kind = d.testCases.some(test => test.deployment) ? 'deployment'
       : d.testCases.some(test => test.canvasTest) ? 'canvas'
@@ -1217,8 +1226,7 @@ function pythonRunnerMain(BASE, HARNESS, TRACE) {
     let setup = true; // until the packages are in, a failure is the network's, not the learner's
     packages.then(function () {
       setup = false;
-      window.parent.postMessage({ type: 'started', id: d.id }, '*');
-      return py.runPythonAsync(HARNESS);
+      return runInTurn(d.id, { code: d.userCode, name: d.funcName, tests: d.testCases }, HARNESS);
     }).then(function (out) {
       let data;
       try { data = JSON.parse(out); } catch (e) { throw new Error('Your function returned a value that cannot be checked, such as infinity or nan.'); }
@@ -1408,6 +1416,11 @@ export function executePython(userCode, testCases, funcName, timeoutMs) {
   });
 }
 
+/** Run SQL on a fresh practice database and return its result tables (see sqlrun.js). */
+export function runSqlPreview(sql, seed) {
+  return runSql(executePython, sql, seed);
+}
+
 /** Execute a challenge (code or CSS type) with user code. Validates length and returns { ok, results, error }. */
 export function executeChallenge(challenge, userCode){
   if (!challenge.testCases || challenge.testCases.length === 0){
@@ -1430,6 +1443,7 @@ export function executeChallenge(challenge, userCode){
     // JSX compiled in the TypeScript worker, then rendered with React in the DOM sandbox.
     return executeReact(challenge, userCode);
   }
+  if (challenge.type === 'sql-code') return gradeSql(executePython, challenge, userCode);
   if (challenge.type === 'dom-code') {
     // The learner's JavaScript on a fixed page, checked inside a script-only sandbox.
     return executeDOM(challenge.html || '', userCode, challenge.testCases);
