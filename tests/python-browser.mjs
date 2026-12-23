@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { MISTAKES } from './frontend-pro.mistakes.js';
 
 export async function verifyPythonLessons(page) {
   await verifySqlTrack(page);
+  await verifyFrontendPro(page);
   await verifyReasoningBook(page);
   await verifyDataExamples(page);
   const { LESSONS } = await import('../js/data/lessons.js');
@@ -856,6 +858,24 @@ export async function verifyDataExamples(page) {
 }
 
 /** Every SQL exercise on the real database in the browser, and many runs at the same moment. */
+export async function verifyFrontendPro(page) {
+  const errors = await page.evaluate(async mistakes => {
+    const { FRONTEND_PRO } = await import('/js/data/frontendPro.js');
+    const { executeChallenge } = await import('/js/engine/executor.js');
+    const errors = [];
+    const react = FRONTEND_PRO.filter(c => c.type === 'react-code');
+    await Promise.all(react.flatMap(c => [
+      executeChallenge(c, c.solutionCode).then(r => { if (!r.ok || r.results.length !== c.testCases.length) errors.push(c.id + ' solution ' + JSON.stringify(r).slice(0, 300)); }),
+      executeChallenge(c, c.starterCode).then(r => { if (r.ok) errors.push(c.id + ' starter passes'); }),
+      ...mistakes.filter(([id]) => c.id === 'pro-' + id).map(([id, find, instead]) =>
+        executeChallenge(c, c.solutionCode.replace(find, () => instead)).then(r => { if (r.ok) errors.push(id + ' misses: ' + find); }))
+    ]));
+    return errors;
+  }, MISTAKES);
+  console.log('Frontend at Work in the browser', errors);
+  assert.deepEqual(errors, []);
+}
+
 export async function verifySqlTrack(page) {
   const report = await page.evaluate(async () => {
     const { SQL_EXERCISES } = await import('/js/data/sqlExercises.js');
