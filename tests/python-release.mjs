@@ -147,6 +147,29 @@ export async function verifyRelease(browser) {
       await page.waitForSelector('.chapter-page');
       await verifyLabs(page, width === 390);
       await checkWidth();
+      if (width !== 390) {
+        await page.reload();
+        await page.locator('.rm-goal[data-goal="data"]').click();
+        for (const [ref, title] of [
+          ['2:1', 'Validate a messy CSV'], ['4:0', 'Independent analytics capstone'],
+          ['4:1', 'Delivery Quality Report'], ['4:2', 'School Results Analyzer'],
+          ['4:3', 'Independent report and defence']
+        ]) {
+          await page.locator('.rm-item-btns [data-open="' + ref + '"]').click();
+          const active = page.locator('.lab-panel:not([hidden])');
+          await active.waitFor();
+          assert.ok((await active.innerText()).includes(title), 'Wrong destination for ' + title);
+          if (ref === '2:1') {
+            const setup = active.locator('.python-setup').first();
+            await setup.locator('summary').click();
+            await setup.locator('input').first().check();
+            assert.match(await setup.locator('summary').innerText(), /Run with 1 earlier/);
+            assert.ok(await setup.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+          }
+          await checkWidth();
+          await page.reload();
+        }
+      }
       assert.deepEqual(errors, []);
       await page.close();
       console.log(`Production Python smoke test passed at ${width}px`);

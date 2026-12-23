@@ -2746,7 +2746,7 @@ prices = {("tea", "small"): 10, ("tea", "large"): 15}
 print(prices[("tea", "large")])
 ```
 
-- A tuple cannot change, so it can be a dict key and is safe to share.
+- A tuple fixes its element references. A nested list can still change. A tuple works as a dictionary key only when every element is hashable.
 - `(5,)` with the comma is a tuple. `(5)` is just the number 5 in brackets.
 - `a, b = b, a` swaps without a helper variable.
 - `first, *rest = ...` takes the first item and puts the rest in a list.
@@ -3268,9 +3268,23 @@ print(m.get("missing"))
 - Dicts keep the order you inserted keys (Python 3.7 and later). Sets have no order; use `sorted()` to print them nicely.
 - Deleting keys while looping over the dict crashes. Loop over `list(m)` instead.
 - `get` without a default quietly gives `None`, which can hide a typo in a key.
-- Keys must be **hashable**: strings, numbers, tuples yes; lists, dicts, sets no.
+- Keys must be **hashable**. Lists, dictionaries and mutable sets cannot be keys. For a tuple, check every element, including nested ones.
+
+```python
+pair = (1, 2)
+nested = (1, [])
+print(hash(pair))
+try:
+    hash(nested)
+except TypeError:
+    print("A list inside a tuple is still unhashable")
+nested[1].append("changed")
+print(nested)
+```
 
 #### Speed (Big-O)
+
+Dictionary and set lookups below are average costs for ordinary keys. Building a set from n items takes O(n) average time and up to O(n) extra space. A list append is amortized O(1) because occasional resizes copy many entries.
 
 | Operation | dict / set | list |
 |---|---|---|

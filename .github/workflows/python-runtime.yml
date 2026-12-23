@@ -8,6 +8,22 @@ permissions:
   contents: read
 
 jobs:
+  lesson-examples:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save --package-lock=false pyodide@0.26.1
+      - run: node scripts/check_python_lessons.mjs
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install "pandas>=3,<4" numpy scikit-learn matplotlib scipy
+      - run: python scripts/check_data_native.py
+
   closure-counter:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
