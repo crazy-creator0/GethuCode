@@ -40,3 +40,25 @@ A learner should be able to explain a rule, pick a suitable approach and adapt i
 ## How to evaluate the change
 
 Pick three unseen tasks from different domains. Attempt them without labels or hints after one week and again after a month. Record whether the learner chose the right operation, handled an edge case and explained the result. If a prompt succeeds only with familiar names, rewrite the lesson around the missing rule. A streak or a clicked reveal alone is insufficient evidence.
+
+## Official documentation review and companion book
+
+The runnable environment reports Python 3.12.1. Use the [3.12 tutorial](https://docs.python.org/3.12/tutorial/), [language reference](https://docs.python.org/3.12/reference/), [library](https://docs.python.org/3.12/library/) and [programming FAQ](https://docs.python.org/3.12/faq/programming.html) as separate checklists. The tutorial gives a sequence, the reference settles language semantics, the library gives API contracts and the FAQ supplies misconceptions to test.
+
+This pass reviewed selected sections against the existing course. It does not certify coverage of every API or compare competitors. A missing search term is a reason to inspect a lesson, not proof that no explanation exists.
+
+| Earlier coverage | Diagnostic question | Companion chapters |
+|---|---|---|
+| Foundations covers variables and assignment. Core covers shallow copies, functions and scope. | Can you predict a shared nested edit, a conditional local assignment and a callback called after the loop? | 1–3 |
+| Collections and text include counting and case folding. | Can distinct input types collapse into one key? Can two visually identical labels fail to match? | 4–5 |
+| Numbers, iterators and file handling appear in separate labs. | Where is accuracy lost? When does a preview consume a record? Does a view own its bytes? | 6–8 |
+| Core introduces classes, properties, annotations and testing. | Who handles an operator? Which object stores descriptor values? What does a type hint enforce? Which name is patched? | 9–12 |
+| Error handling and async tasks are covered separately. | Who cleans up a partial acquisition? Can one task wait for another without serializing them? | 13–14 |
+| CSV, SQLite and Pandas include grouping and joins. | What is the denominator? Does the join preserve the unit being counted? | 15–16 |
+| Core discusses optimization and tests. | Does a warm cache return stale data? Which incorrect solution passes a plausible test? | 17–18 |
+
+Use [Explain the Result](languages/python/lesson/lessons/reasoning.md) alongside the main track. There are 18 experiments, 18 checked exercises and 18 additional spaced review questions. In the browser, first run the experiment. Then edit only the unfinished function, run the checks and explain the counterexample. The folded solution runs independently with the same cases. Review ratings and lab completion remain self-reported.
+
+### Next review
+
+Give learners a delayed, unseen case combining at least two ideas. For example, import a CSV with Unicode variants and blank counts, keep the original labels and reconcile totals before and after a many-to-one join. Require a written explanation of any discarded records. Further audits should cover date and time zones, packaging and dependency isolation, profiling on CPython, concurrency across threads and processes, and migration notes for later Python versions.

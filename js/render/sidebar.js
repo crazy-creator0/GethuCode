@@ -232,10 +232,9 @@ function renderSidebar() {
         pyGroupWrap.id = 'py_group_wrap';
 
         // Get Python sub-tracks
-        PYTHON_SUB_TRACKS.forEach(function (subId) {
+        PYTHON_SUB_TRACKS.concat('python-reasoning').forEach(function (subId) {
           var subTrack = TRACKS.find(function (t) { return t.id === subId; });
-          if (!subTrack) return;
-          var subSt = trackStats(STATE, subId);
+          var subSt = subTrack ? trackStats(STATE, subId) : { total: 0 };
           if (subSt.total) {
             var subRow = document.createElement('div');
             subRow.className = 'tree-track py-sub-track' + (VIEW.trackId === subId ? ' active' : '');

@@ -1,4 +1,4 @@
-// A second context for each Foundations lab. One decision per prompt, with a reason.
+// Recall IDs for the companion book have a prefix so they never share lesson progress.
 export const recall = {
   '1.1': ['Print a platform code A-7 from "A" and 7. Why does print("A", 7) miss?', 'The default separator is a space. Use print("A", 7, sep="-") or print("A-" + str(7)).'],
   '1.1B': ['A thermometer displays 20, but adding 1 to its function result fails. What might be missing?', 'print(20) shows text. Use return 20 to give the caller a number. Without a return value the caller gets None.'],
@@ -65,5 +65,23 @@ export const recall = {
   '4C.19': ['A dictionary contains only cart. Is car a prefix, a stored word, or both?', 'Only a prefix. A trie needs an end-of-word marker to distinguish a stored word from a path.'],
   '4C.20': ['For a grid with only right and down moves, which cells feed the path count at a square?', 'The cell above and the one to the left. Blocked cells contribute zero. Seed an open start with one path.'],
   '10.1': ['A library recorded 3 loans, one with an unknown return date. Compare COUNT(*) and COUNT(return_date).', '3 and 2. COUNT(*) counts rows. COUNT(column) skips NULL values.'],
-  '10.2B': ['Exclude cancelled trips and show drivers with at least 5 completed trips. Which filter acts first?', 'WHERE status = \'completed\' filters rows before GROUP BY driver. HAVING COUNT(*) >= 5 filters groups afterwards.']
+  '10.2B': ['Exclude cancelled trips and show drivers with at least 5 completed trips. Which filter acts first?', 'WHERE status = \'completed\' filters rows before GROUP BY driver. HAVING COUNT(*) >= 5 filters groups afterwards.'],
+  'book-1.2': ["Two sports intentionally share one list. Should a snapshot copy each list separately?","Separate copies break that relationship. A single deepcopy of the whole dictionary normally preserves shared references inside the snapshot while separating it from the original."],
+  'book-2.2': ["Why accept the previous balance and an adjustment as arguments instead of using one shared balance?","A pure update function lets you replay the same recorded adjustments from any starting balance without needing to reset hidden state."],
+  'book-3.2': ["A volume button must use the latest setting on every click. Should it capture the initial number as a default?","Read the shared setting at click time. A default that captures the initial integer would keep using the old number."],
+  'book-4.2': ["Can a tuple containing a list be a dictionary key?","No. A tuple needs all its elements to be hashable. A list is unhashable even inside an immutable tuple."],
+  'book-5.2': ["Should a file organiser strip and case-fold every filename before deciding which files are duplicates?","No. Case and spaces can distinguish different files. Use the rules of the actual filesystem and keep the original names."],
+  'book-6.2': ["Round to two decimal places. Does adding three readings of 0.004 before rounding make a difference?","Rounding each gives three zeros. Adding first gives 0.012, which rounds to 0.01. Agree on the rounding stage before aggregating."],
+  'book-7.2': ["A binary reader stops at empty bytes. What sentinel ends repeated calls to a text file’s readline method?","Use the empty string. A blank line normally includes a newline character and should not end the loop."],
+  'book-8.2': ["Read bytes([1, 0]) as an unsigned integer. How does byte order affect the answer?","Big-endian gives 256. Little-endian gives 1 because the first byte now has the lowest place value."],
+  'book-9.2': ["A custom __index__ raises RuntimeError. Should an index validator that rejects unsupported types silently return None?","Let unexpected failures propagate. Catching TypeError for an unsupported input is a narrower decision than hiding arbitrary failures."],
+  'book-10.2': ["A descriptor setter calls setattr on the same instance with the same attribute name. What happens?","It invokes the same setter again until recursion fails. Use separate backing storage or write directly to the instance dictionary when supported."],
+  'book-11.2': ["A validator must return a bool and reject an empty list. Is sample and all(...) sufficient?","No. An empty list on the left returns that list. Use bool(sample) and all(...) after checking the container type."],
+  'book-12.2': ["A timer accepts a zero-argument clock function. What happens if you pass clock() instead of clock?","The caller reads the time early and passes a number. Trying to call that number inside the timer raises TypeError."],
+  'book-13.2': ["If the first file fails to open, which file handles should an ExitStack close?","None from that failed opening. Only successfully registered resources are unwound. A failing acquisition must clean up its own partial work."],
+  'book-14.2': ["Two downloads share a file handle. Which part should normally close it?","The owner should open it around the task group and close it after the children finish or unwind. One child closing it early can break the other."],
+  'book-15.2': ["One class averages 10 over 2 pupils and another averages 20 over 8. What is the combined mean?","Weight the group means by their counts. The total is 2 × 10 + 8 × 20 = 180. Divide by 10 to get 18."],
+  'book-16.2': ["A LEFT JOIN produces one unmatched receipt with a NULL tag. How much does it contribute to COUNT(tag) and COUNT(*)?","Zero to COUNT(tag), since that column is NULL. One to COUNT(*), which counts the entire result row."],
+  'book-17.2': ["A lookup serves thousands of readers. When could you return the same tuple instead of copying a list each time?","When callers accept a read-only sequence and the elements are immutable, sharing a tuple avoids repeated allocation."],
+  'book-18.2': ["Tests for removing duplicates cover empty, singleton, repeated and negative inputs up to length four. Name a bug they could miss.","A function that reads only the first four elements can pass. Try five distinct integers and check that the fifth survives."]
 };

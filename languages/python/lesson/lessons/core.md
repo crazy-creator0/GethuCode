@@ -8,6 +8,8 @@ Concepts in this chapter: closures, `lambda`, `*args`/`**kwargs`, decorators, `@
 
 ### Lab 5.1 — Closures: Functions Remember
 
+**Explain the Result** · [Why callbacks remember the wrong value](#lab/python-reasoning/3/3.1)
+
 A closure captures variables from the enclosing scope:
 
 ```python
@@ -2992,6 +2994,8 @@ with Session(engine) as session:
 Use SQLAlchemy with in-memory SQLite. Insert users with addresses ana@example.org, jo@example.org and dev@other.test. Search for the domain example.org. Expect exactly Ana and Jo, then an empty result for missing.test.
 
 ### Lab 10.2B — SQL Beyond the Basics
+
+**Explain the Result** · [Investigate a join that inflates revenue](#lab/python-reasoning/16/16.1)
 
 Four tools separate a beginner from a backend developer. All of them run here in SQLite.
 
