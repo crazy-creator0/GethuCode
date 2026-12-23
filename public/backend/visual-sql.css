@@ -1,0 +1,299 @@
+.wrap {
+  width: min(1320px, 94%);
+}
+.heading,
+.settings {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.heading {
+  justify-content: space-between;
+  margin: 30px 0 16px;
+}
+.settings label {
+  flex: 1 1 auto;
+}
+.settings select {
+  min-width: 145px;
+}
+.eyebrow {
+  color: var(--sea);
+  font:
+    700 12px/1.4 ui-monospace,
+    monospace;
+  letter-spacing: 0.08em;
+}
+.studio {
+  display: grid;
+  grid-template-columns: minmax(255px, 26%) minmax(0, 1fr);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  overflow: hidden;
+  background: white;
+  box-shadow: 0 10px 35px #14273c0b;
+}
+.studio .buttons,
+.card .buttons {
+  border: 0;
+  padding: 0;
+  margin: 0 0 18px;
+}
+.query {
+  color: #eff6fa;
+  background: #14273c;
+  padding: 24px 18px;
+}
+.query button {
+  background: #27445d;
+  color: #a2ffdc;
+  font-size: 12px;
+  padding: 7px 10px;
+}
+#lines {
+  font:
+    15px/1.65 Consolas,
+    monospace;
+  overflow-wrap: anywhere;
+}
+#lines div {
+  padding: 7px 10px;
+  border-left: 3px solid transparent;
+}
+#lines .active {
+  color: #93f6d4;
+  border-color: #56ddb6;
+  background: #1c454d;
+}
+.query .hint {
+  background: transparent;
+  color: #bbcddd;
+  padding: 0;
+  font-size: 14px;
+}
+.canvas {
+  padding: 24px;
+  min-width: 0;
+}
+.canvas .row {
+  gap: 6px;
+}
+.canvas p {
+  color: var(--soft);
+  font-size: 15px;
+  min-height: 3.2em;
+}
+#diagram {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.24fr);
+  gap: 14%;
+  align-items: center;
+  padding: 8px 0;
+}
+#diagram table,
+#schema table {
+  width: 100%;
+  margin: 3px 0 9px;
+  table-layout: fixed;
+  white-space: normal;
+  font:
+    14px/1.4 Consolas,
+    monospace;
+}
+#diagram th,
+#diagram td,
+#schema th,
+#schema td {
+  padding: 8px 3px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+#diagram caption,
+#schema caption {
+  text-align: left;
+  padding: 5px 0;
+  color: var(--soft);
+  font: 650 13px/1.4 system-ui;
+}
+#diagram tbody tr {
+  cursor: pointer;
+}
+#diagram .lost {
+  color: #677385;
+  background: #f3f4f6;
+  text-decoration: line-through;
+}
+#diagram .connected {
+  background: #d8f7eb;
+  color: #044b40;
+}
+#diagram .selected {
+  outline: 2px solid #006858;
+  outline-offset: -2px;
+}
+#flow {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+}
+#flow path {
+  fill: none;
+  stroke-width: 2;
+  stroke: #148675;
+}
+#flow .dim {
+  opacity: 0.13;
+}
+#flow .bright {
+  stroke-width: 3;
+  stroke: #006858;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #flow path {
+    stroke-dasharray: 1;
+    animation: draw 0.55s ease-out;
+  }
+  @keyframes draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+}
+#description {
+  color: var(--sea);
+  font-size: 14px;
+  margin: 14px 0;
+}
+#steps {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+#steps button {
+  font: 700 12px/1.5 monospace;
+  padding: 7px 10px;
+}
+.caption,
+#status {
+  font-size: 14px;
+  margin: 13px 0;
+  max-width: none;
+}
+#schema {
+  align-items: start;
+}
+#schema table {
+  max-width: 300px;
+}
+#practice details {
+  margin: 16px 0;
+}
+#result table {
+  margin-bottom: 16px;
+}
+.footer {
+  margin-bottom: 45px;
+}
+@media (max-width: 1080px) {
+  .studio {
+    display: block;
+  }
+  .query {
+    padding: 14px 18px;
+  }
+  .query .hint {
+    display: none;
+  }
+  #lines div {
+    padding: 2px 8px;
+  }
+  .query .buttons {
+    margin-bottom: 8px;
+  }
+}
+@media (max-width: 760px) {
+  .canvas {
+    padding: 15px;
+  }
+  .heading {
+    margin-top: 18px;
+  }
+  .settings {
+    width: 100%;
+    gap: 6px;
+  }
+  .settings select {
+    font-size: 14px;
+    min-width: 0;
+    padding: 8px;
+  }
+  #diagram {
+    grid-template-columns: 1fr;
+    gap: 76px;
+  }
+  #diagram table {
+    font-size: 13px;
+  }
+  #diagram td,
+  #diagram th {
+    padding: 6px 2px;
+  }
+  #diagram .selected {
+    outline-width: 1px;
+  }
+  .canvas .buttons button {
+    padding: 8px 11px;
+  }
+  #lines {
+    font-size: 13px;
+  }
+  #after caption {
+    text-align: right;
+  }
+  .canvas p {
+    min-height: 0;
+  }
+}
+@media (max-width: 760px) {
+  #before {
+    margin-right: 38px;
+  }
+  #after {
+    margin-left: 38px;
+  }
+}
+
+.trace-tools {
+  margin-top: 10px;
+  gap: 6px;
+}
+.trace-tools button {
+  font-size: 13px;
+  padding: 6px 10px;
+}
+.studio button:disabled {
+  cursor: default;
+}
+.prompts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 18px;
+}
+.prompts h3 {
+  margin-top: 12px;
+}
+.guide details {
+  border-top: 1px solid var(--line);
+  padding-top: 15px;
+}
+.guide details p {
+  margin: 10px 0 0;
+}

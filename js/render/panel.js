@@ -96,6 +96,8 @@ function renderPythonHome(){
       '<h2 class="gc-h2">Your Python map <span>Everything is open. The best order: Foundations, then Core or Data Science, then Web &amp; APIs.</span></h2>' +
       '<ol class="gc-stages">' + rows +
       '</ol>' +
+      '<button class="gc-btn gc-btn-run" data-lesson="python-reasoning">Explain the Result · Open the Python book</button> ' +
+      '<a class="gc-btn gc-btn-ghost" href="./backend/visual-sql.html" target="_blank" rel="noopener">SQL visualizer ↗</a> ' +
       '<button class="gc-btn gc-btn-ghost" data-lesson="python-summarizer">Open visual reference</button>' +
     '</section>';
   setTimeout(function(){

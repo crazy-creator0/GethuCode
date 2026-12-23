@@ -1275,6 +1275,10 @@ print(df)
 
 ### Lab 28.2 — Merge, Join & Concat
 
+[Visual SQL joins](./backend/visual-sql.html#join) · [Running totals by group](./backend/visual-sql.html#window)
+
+**Explain the Result** · [Check your totals before and after a join](#lab/python-reasoning/16/16.1)
+
 Combining tables mirrors SQL joins from Chapter 10 — same concepts, pandas syntax:
 
 ```python
