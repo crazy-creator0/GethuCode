@@ -786,3 +786,8 @@ details.go-deeper[open] > summary { border-bottom: 1px solid var(--border); }
 .compile-note { background: var(--fail-dim); }
 .compile-note p { margin: 6px 0 8px; }
 .compile-note code { display: block; font-family: var(--mono); font-size: 13px; overflow-wrap: anywhere; color: var(--text-muted); }
+
+/* The table list under a SQL exercise */
+.shop-tables { margin-top: 14px; font-size: 14.5px; }
+.shop-tables summary { cursor: pointer; font-weight: 600; color: var(--text-secondary, inherit); padding: 6px 0; }
+.shop-tables ul { margin: 6px 0 0; padding-left: 18px; line-height: 1.8; }

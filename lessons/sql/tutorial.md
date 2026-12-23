@@ -1,1026 +1,1299 @@
-# SQL & Databases: The Data Layer
+# SQL: Ask Your Data
 
-> **Before you start:** This tutorial assumes you've completed the JavaScript module. You should be comfortable with arrays, objects, and loops — SQL concepts map directly onto those skills.
+## Chapter 1 — Your First Questions
 
-> **Data outlives code.** Frameworks come and go, but the relational database remains the bedrock of almost every serious application. Mastering SQL separates senior developers from the rest.
+> [!story]
+> Kavi writes every order into a notebook. On Monday the question is: "How many ginger teas did we sell in April?" Kavi turns pages for an hour. Divya brings a laptop: "Put it into tables once. Then you just **ask**." The question takes one line, and the answer comes before the tea is cold. The language for such questions is SQL.
 
----
+**What you will learn in this chapter:**
 
-## Chapter 1 — What Is a Database, and Why Do We Need One?
+| Idea | Lab |
+|---|---|
+| Tables, Rows and Columns | 1.1 |
+| SELECT: Ask for What You Need | 1.2 |
+| Calculate in the Query | 1.3 |
+| The Key That Never Repeats | 1.4 |
 
-### The Problem Without a Database
+### Lab 1.1 — Tables, Rows and Columns
 
-Imagine you're building a blog. You could store posts as JSON files:
+A database holds **tables**. A table has named **columns**, and each **row** is one thing: one product, one customer, one order.
 
+Every example in this lesson runs on a real database (SQLite) with Kavi's shop. Press **▶ Run**.
+
+```sql
+SELECT * FROM products;
 ```
-/posts/post-1.json  { title: "Hello", author: "Alice", views: 142 }
-/posts/post-2.json  { title: "React Tips", author: "Bob", views: 38 }
-/posts/post-3.json  { title: "SQL Basics", author: "Alice", views: 901 }
-```
 
-**Find all posts by Alice.** You'd have to read every single file, parse each JSON, and check the author field. With 10 files: fine. With 1 million files: your server crashes.
+`*` means "all columns". The shop has four tables:
 
-**Questions that become hard:**
-- "What are Alice's total views across all posts?"
-- "Which authors wrote posts this week, sorted by views?"
-- "Delete all posts by Bob but keep his comments."
-
-A **relational database** solves this. Data is stored in structured **tables**, linked by relationships, and queried with **SQL** (Structured Query Language).
-
-### Relational Databases vs. Everything Else
-
-| Database Type | Examples | Best For |
+| Table | One row is | Columns |
 |---|---|---|
-| **Relational (SQL)** | PostgreSQL, MySQL, SQLite | Structured data, relationships, transactions |
-| Document | MongoDB | Flexible schemas, nested data |
-| Key-Value | Redis | Caching, sessions |
-| Graph | Neo4j | Connections (social networks) |
+| `customers` | a person | `id`, `name`, `city`, `joined` |
+| `products` | something you can buy | `id`, `name`, `category`, `price`, `stock` |
+| `orders` | one visit | `id`, `customer_id`, `ordered_on`, `status` |
+| `order_items` | one line on the bill | `order_id`, `product_id`, `cups` |
 
-> **90% of web apps use a relational database.** PostgreSQL is the modern standard for serious projects.
+```sql
+SELECT * FROM customers;
+SELECT * FROM orders;
+SELECT * FROM order_items;
+```
+
+> [!tip]
+> You can change every example. Each run starts with a fresh copy of the shop, so you can't break anything.
+
+Why not just a text file or a spreadsheet?
+
+| Problem with files | What a database does |
+|---|---|
+| Two people save at the same time, and one change is lost | It puts the changes in order |
+| The power goes off while saving | It keeps the old or the new state, never half of it |
+| A million rows, and you need one | It finds the row with an index |
+| "abc" is saved as a price | It refuses bad values |
+
+### Lab 1.2 — SELECT: Ask for What You Need
+
+Name the columns, then the table:
+
+```sql
+SELECT name, price
+FROM products;
+```
+
+| Part | Meaning |
+|---|---|
+| `SELECT name, price` | show these columns, in this order |
+| `FROM products` | from this table |
+| `;` | end of the statement |
+
+Big or small letters don't matter for `SELECT` and `FROM`. Most people write them big, so that the names stand out. Text values go in **single** quotes: `'tea'`.
+
+> [!mistake]
+> **`SELECT *` in a program.** It sends columns you don't need, and it changes when somebody adds a column. Use `*` only to look around.
+
+`DISTINCT` shows each value once:
+
+```sql
+SELECT DISTINCT category FROM products;
+```
+
+**→ Challenge: The Menu Card**
+
+### Lab 1.3 — Calculate in the Query
+
+```sql
+SELECT name,
+       price,
+       price * 10 AS ten_cups,
+       ROUND(price * 1.05, 2) AS with_tax
+FROM products;
+```
+
+`AS` gives the new column a name. The table doesn't change: the calculation happens only in the answer.
+
+| You need | Write |
+|---|---|
+| Join two texts | `name \|\| ' (' \|\| category \|\| ')'` |
+| Big letters | `UPPER(name)` |
+| Length of a text | `LENGTH(name)` |
+| Round to 2 decimals | `ROUND(x, 2)` |
+| A replacement for NULL | `COALESCE(city, 'not known')` |
+
+```sql
+SELECT name || ' (' || category || ')' AS label, LENGTH(name) AS letters
+FROM products;
+```
+
+> [!mistake]
+> **`7 / 2` is 3** in SQLite and PostgreSQL, because both are whole numbers. Write `7 / 2.0` or `7 * 1.0 / 2` for 3.5. MySQL gives 3.5 straight away.
+
+**→ Challenge: Price for Two**
+
+### Lab 1.4 — The Key That Never Repeats
+
+Each table has a **primary key**: a column whose value is different in every row and never changes. Here it is `id`.
+
+Other tables use this number to point at the row. In `orders`, the column `customer_id` holds the `id` of a customer. That is a **foreign key**.
+
+```sql
+SELECT id, customer_id, ordered_on FROM orders;
+```
+
+Order 101 belongs to customer 1, and customer 1 is Mani. The name is saved only **once**. If Mani writes the name differently tomorrow, you change one row, not a hundred.
+
+**→ Challenge: Two Customers Called Mani**
+
+> [!try]
+> Before you go on, answer by looking at the tables: who placed order 104, and what was in it? In Chapter 4 the database does this for you.
 
 ---
 
-## Chapter 2 — Tables, Columns & Basic Queries
+## Chapter 2 — Filter and Sort
 
-### The Basic Schema
+> [!story]
+> A customer has 15 rupees in one hand and asks: "What can I get for this?" The helper starts to read the whole menu aloud. Kavi just says: "Tea, coffee is too much, vada, samosa." Kavi didn't read faster. Kavi left out what doesn't fit. In SQL this is one word: WHERE.
 
-A relational database stores data in **tables** (like spreadsheets). Every row is a record. Every column is a field.
+**What you will learn in this chapter:**
 
-**`users` table:**
-| id | name | email | created_at |
-|---|---|---|---|
-| 1 | Alice | alice@example.com | 2023-01-01 |
-| 2 | Bob | bob@example.com | 2023-01-05 |
-| 3 | Carol | carol@example.com | 2023-02-10 |
+| Idea | Lab |
+|---|---|
+| WHERE: Keep Only Some Rows | 2.1 |
+| AND, OR and the Bracket Trap | 2.2 |
+| NULL: Not Known | 2.3 |
+| Sort, and Take the First Few | 2.4 |
+| Search in Text | 2.5 |
 
-**`orders` table:**
-| id | user_id | amount | status | created_at |
-|---|---|---|---|---|
-| 100 | 1 | 45.00 | shipped | 2023-03-01 |
-| 101 | 1 | 120.50 | pending | 2023-03-15 |
-| 102 | 2 | 15.00 | shipped | 2023-03-02 |
-| 103 | 3 | 89.99 | cancelled | 2023-03-10 |
-
-The `user_id` column in `orders` is a **foreign key** — it references the `id` column in `users`. This is the "relation" in relational database.
-
-### SELECT: Reading Data
+### Lab 2.1 — WHERE: Keep Only Some Rows
 
 ```sql
--- The anatomy of a SELECT query:
--- SELECT [what columns] FROM [which table] WHERE [filter] ORDER BY [sort];
-
--- Get everything from a table
-SELECT * FROM users;
-
--- Get specific columns only (prefer this over * in production)
-SELECT name, email FROM users;
-
--- Filter rows with WHERE
-SELECT name, email FROM users WHERE id = 1;
-
--- Filter with multiple conditions
-SELECT * FROM orders WHERE status = 'shipped' AND amount > 50;
-
--- Sort results
-SELECT name, email FROM users ORDER BY name ASC;
-SELECT * FROM orders ORDER BY amount DESC;
-
--- Limit results (first 10 rows)
-SELECT * FROM users LIMIT 10;
-
--- Skip rows (useful for pagination)
-SELECT * FROM users LIMIT 10 OFFSET 20;  -- page 3 (rows 21-30)
+SELECT name, price
+FROM products
+WHERE price <= 15;
 ```
 
-### Try It — Basic SELECT
+The database tests the condition for each row and keeps the rows where it is true.
+
+| Condition | Keeps |
+|---|---|
+| `price = 15` | exactly 15 (one `=`, not two) |
+| `price <> 15` | everything except 15 |
+| `price BETWEEN 12 AND 20` | 12 to 20, both ends included |
+| `category IN ('tea', 'milk')` | one of the list |
+| `category = 'tea'` | text in single quotes |
+
+**→ Challenge: Under 15 Rupees**
+
+### Lab 2.2 — AND, OR and the Bracket Trap
+
+`AND` binds tighter than `OR`, like `×` before `+`. Look at this question: "tea or snacks, but only those in stock".
 
 ```sql
-SELECT name, email FROM users WHERE id > 0 ORDER BY name ASC;
+-- Wrong: Medu vada is sold out (stock 0). But what about a tea that is sold out?
+SELECT name, category, stock FROM products
+WHERE category = 'tea' OR category = 'snack' AND stock > 0;
+
+-- Right: the brackets say what belongs together
+SELECT name, category, stock FROM products
+WHERE (category = 'tea' OR category = 'snack') AND stock > 0;
 ```
+
+Today both show the same rows. On the day when a tea is sold out, the first one still sells it. **Same result today doesn't mean the same query.**
+
+> [!ivlothaan]
+> If AND and OR are in one condition, always write brackets. Or use `IN (…)`.
+
+**→ Challenge: Drinks in Stock**
+
+### Lab 2.3 — NULL: Not Known
+
+Arun has no city in the table. The value is `NULL`, and it means "not known". It is not `0` and not an empty text.
 
 ```sql
-SELECT * FROM orders WHERE status = 'shipped' ORDER BY amount DESC;
+SELECT name, city FROM customers WHERE city = 'Chennai';
+SELECT name, city FROM customers WHERE city <> 'Chennai';
 ```
 
-### INSERT, UPDATE, DELETE
+Arun is in **neither** list. Is an unknown city equal to Chennai? Unknown. Is it different? Also unknown. WHERE keeps only "true".
 
 ```sql
--- INSERT: add a new row
-INSERT INTO users (name, email, created_at)
-VALUES ('Dave', 'dave@example.com', NOW());
-
--- UPDATE: change existing rows
-UPDATE users SET email = 'newalice@example.com' WHERE id = 1;
-
--- ⚠️ ALWAYS use WHERE with UPDATE and DELETE — without it you affect ALL rows!
-UPDATE users SET email = 'bad@example.com';  -- changes EVERY user's email!
-
--- DELETE: remove rows
-DELETE FROM users WHERE id = 3;
-
--- Delete without WHERE = wipe entire table!
--- DELETE FROM users;  -- ⚠️ Removes all rows!
+SELECT name FROM customers WHERE city IS NULL;
+SELECT name, COALESCE(city, 'not known') AS city FROM customers;
 ```
 
-### Try It — Query Simulation
+| Wrong | Right |
+|---|---|
+| `city = NULL` | `city IS NULL` |
+| `city <> NULL` | `city IS NOT NULL` |
+| `id NOT IN (1, NULL)` gives no rows at all | keep NULL out of the list |
 
-```js
-// Simulating SQL queries with JavaScript arrays
-// This exact same logic runs in your database engine
-var users = [
-  { id: 1, name: "Alice", email: "alice@example.com", created_at: "2023-01-01" },
-  { id: 2, name: "Bob",   email: "bob@example.com",   created_at: "2023-01-05" },
-  { id: 3, name: "Carol", email: "carol@example.com", created_at: "2023-02-10" }
-];
+**→ Challenge: Who Has No City?**
 
-var orders = [
-  { id: 100, user_id: 1, amount: 45.00,  status: "shipped"   },
-  { id: 101, user_id: 1, amount: 120.50, status: "pending"   },
-  { id: 102, user_id: 2, amount: 15.00,  status: "shipped"   },
-  { id: 103, user_id: 3, amount: 89.99,  status: "cancelled" }
-];
+### Lab 2.4 — Sort, and Take the First Few
 
-// SELECT * FROM orders WHERE status = 'shipped' ORDER BY amount DESC
-var shipped = orders
-  .filter(o => o.status === "shipped")
-  .sort((a, b) => b.amount - a.amount);
-console.log("Shipped orders:", JSON.stringify(shipped));
-
-// SELECT name, email FROM users WHERE id > 1
-var filtered = users
-  .filter(u => u.id > 1)
-  .map(u => ({ name: u.name, email: u.email }));
-console.log("Users with id > 1:", JSON.stringify(filtered));
-
-// SELECT COUNT(*) FROM orders
-console.log("Total orders:", orders.length);
-```
-
----
-
-## Chapter 3 — JOINs: Combining Tables
-
-A JOIN combines rows from two tables based on a matching column. This is the most powerful — and most misunderstood — SQL feature.
-
-### INNER JOIN
-
-Returns only rows that have a match in BOTH tables.
+Without `ORDER BY` the database may give the rows in **any** order. Often it looks sorted, until one day it isn't.
 
 ```sql
--- Get each order WITH the user's name
-SELECT users.name, orders.amount, orders.status
-FROM orders
-INNER JOIN users ON orders.user_id = users.id;
-
--- Result:
--- name  | amount | status
--- Alice | 45.00  | shipped
--- Alice | 120.50 | pending
--- Bob   | 15.00  | shipped
--- Carol | 89.99  | cancelled
-
--- Note: if a user has NO orders, they don't appear in INNER JOIN results
-```
-
-### LEFT JOIN
-
-Returns ALL rows from the LEFT table, plus matching rows from the right (NULL if no match).
-
-```sql
--- Get ALL users AND their orders (even users with no orders)
-SELECT users.name, orders.amount, orders.status
-FROM users
-LEFT JOIN orders ON users.id = orders.user_id;
-
--- Result (if Dave has no orders):
--- name  | amount | status
--- Alice | 45.00  | shipped
--- Alice | 120.50 | pending
--- Bob   | 15.00  | shipped
--- Carol | 89.99  | cancelled
--- Dave  | NULL   | NULL    ← Dave appears! Has no orders.
-```
-
-### Visual Diagram
-
-```
- users table          orders table
- ┌──────────┐         ┌──────────┐
- │ Alice    │─────────│ order100 │
- │ Alice    │─────────│ order101 │
- │ Bob      │─────────│ order102 │
- │ Carol    │─────────│ order103 │
- │ Dave     │  ← LEFT JOIN keeps Dave even with no match
- └──────────┘         └──────────┘
-
-INNER JOIN: only rows with matches on both sides
-LEFT JOIN:  all left + matching right (NULL if no match)
-RIGHT JOIN: all right + matching left (NULL if no match)
-```
-
-### Aliases: Cleaner Queries
-
-```sql
--- Use aliases (AS) to shorten long table names
-SELECT u.name, u.email, o.amount, o.status
-FROM users AS u
-LEFT JOIN orders AS o ON u.id = o.user_id
-ORDER BY u.name, o.amount DESC;
-```
-
-### Try It — JOIN Simulation
-
-```js
-// Simulating INNER JOIN and LEFT JOIN in JavaScript
-var users = [
-  { id: 1, name: "Alice" },
-  { id: 2, name: "Bob" },
-  { id: 3, name: "Carol" },
-  { id: 4, name: "Dave" }  // no orders
-];
-
-var orders = [
-  { id: 100, user_id: 1, amount: 45.00,  status: "shipped" },
-  { id: 101, user_id: 1, amount: 120.50, status: "pending" },
-  { id: 102, user_id: 2, amount: 15.00,  status: "shipped" }
-];
-
-// INNER JOIN: only users who HAVE orders
-var innerJoin = users
-  .flatMap(u => {
-    var userOrders = orders.filter(o => o.user_id === u.id);
-    return userOrders.map(o => ({ name: u.name, amount: o.amount, status: o.status }));
-  });
-console.log("INNER JOIN result:", innerJoin.length, "rows");
-innerJoin.forEach(r => console.log(" ", r.name, "$" + r.amount, r.status));
-
-// LEFT JOIN: ALL users, NULL if no orders
-console.log("\nLEFT JOIN result:");
-users.forEach(u => {
-  var userOrders = orders.filter(o => o.user_id === u.id);
-  if (userOrders.length === 0) {
-    console.log(" ", u.name, "| NULL (no orders)");
-  } else {
-    userOrders.forEach(o => console.log(" ", u.name, "| $" + o.amount, o.status));
-  }
-});
-```
-
----
-
-## Chapter 4 — Aggregation: COUNT, SUM, GROUP BY
-
-Aggregation answers questions like "how many?", "what's the total?", "what's the average?".
-
-### Aggregate Functions
-
-```sql
--- COUNT: how many rows?
-SELECT COUNT(*) FROM orders;                          -- total orders
-SELECT COUNT(*) FROM orders WHERE status = 'shipped'; -- shipped only
-
--- SUM: total of a column
-SELECT SUM(amount) FROM orders;                       -- total revenue
-SELECT SUM(amount) FROM orders WHERE user_id = 1;     -- Alice's total spend
-
--- AVG: average value
-SELECT AVG(amount) FROM orders;                       -- average order value
-
--- MIN / MAX
-SELECT MIN(amount), MAX(amount) FROM orders;
-```
-
-### GROUP BY: Aggregating Per-Group
-
-GROUP BY splits rows into groups and applies aggregate functions to each group.
-
-```sql
--- Total spent per user
-SELECT user_id, COUNT(*) AS order_count, SUM(amount) AS total_spent
-FROM orders
-GROUP BY user_id
-ORDER BY total_spent DESC;
-
--- Result:
--- user_id | order_count | total_spent
--- 1       | 2           | 165.50
--- 3       | 1           | 89.99
--- 2       | 1           | 15.00
-```
-
-### HAVING: Filtering Groups
-
-`WHERE` filters individual rows BEFORE grouping. `HAVING` filters groups AFTER aggregation.
-
-```sql
--- Find users who spent MORE than $50 total (filter on aggregated result)
-SELECT user_id, SUM(amount) AS total_spent
-FROM orders
-GROUP BY user_id
-HAVING SUM(amount) > 50;   -- HAVING filters groups, not rows
-
--- ⚠️ Common mistake: using WHERE instead of HAVING for aggregates
--- SELECT user_id, SUM(amount) FROM orders
--- WHERE SUM(amount) > 50          -- ❌ ERROR: can't use aggregate in WHERE
--- GROUP BY user_id;
-```
-
-### The SQL Execution Order (Critical!)
-
-SQL doesn't execute in the order you write it. The actual order:
-
-```
-1. FROM   — which table(s)?
-2. JOIN   — combine tables
-3. WHERE  — filter rows
-4. GROUP BY — group the filtered rows
-5. HAVING — filter the groups
-6. SELECT — compute the output columns
-7. ORDER BY — sort the output
-8. LIMIT  — take top N rows
-```
-
-This is why `WHERE` can't use column aliases (they're defined in step 6, after WHERE runs at step 3) and why `HAVING` exists separately from `WHERE`.
-
-### Try It — Aggregation
-
-```sql
-SELECT user_id, COUNT(*) AS order_count, SUM(amount) AS total_spent
-FROM orders
-GROUP BY user_id
-ORDER BY total_spent DESC;
-```
-
-```js
-// Same aggregation logic in JavaScript
-var orders = [
-  { id: 100, user_id: 1, amount: 45.00,  status: "shipped"   },
-  { id: 101, user_id: 1, amount: 120.50, status: "pending"   },
-  { id: 102, user_id: 2, amount: 15.00,  status: "shipped"   },
-  { id: 103, user_id: 3, amount: 89.99,  status: "cancelled" }
-];
-
-// GROUP BY user_id, aggregate SUM and COUNT
-var grouped = orders.reduce((acc, order) => {
-  var key = order.user_id;
-  if (!acc[key]) acc[key] = { user_id: key, order_count: 0, total_spent: 0 };
-  acc[key].order_count++;
-  acc[key].total_spent += order.amount;
-  return acc;
-}, {});
-
-var result = Object.values(grouped)
-  .sort((a, b) => b.total_spent - a.total_spent);
-
-console.log("GROUP BY user_id, SUM(amount) DESC:");
-result.forEach(r => {
-  console.log("  user_id=" + r.user_id,
-    "| orders=" + r.order_count,
-    "| total=$" + r.total_spent.toFixed(2));
-});
-
-// HAVING: only users who spent > $50
-var highSpenders = result.filter(r => r.total_spent > 50);
-console.log("\nHAVING total_spent > 50:", highSpenders.map(r => "user " + r.user_id));
-```
-
----
-
-## Chapter 5 — Indexes & Performance
-
-### What Is an Index?
-
-A database index is like a book's index in the back: instead of reading every page to find "JavaScript", you look up the index → it tells you "page 147". Without an index, the database reads every single row (a "full table scan").
-
-```sql
--- Without an index on user_id:
--- SELECT * FROM orders WHERE user_id = 1;
--- → Database reads ALL 10 million rows, checks each one ← O(n)
-
--- With an index on user_id:
--- → Database jumps directly to Alice's rows ← O(log n)
-
--- Create an index
-CREATE INDEX idx_orders_user_id ON orders (user_id);
-
--- Multi-column index (covers both filters in one lookup)
-CREATE INDEX idx_orders_status_created ON orders (status, created_at);
-```
-
-### The Index Trade-Off
-
-| | Without Index | With Index |
-|---|---|---|
-| **SELECT** (reads) | Slow (full scan) | Fast (direct lookup) |
-| **INSERT / UPDATE / DELETE** | Fast | Slower (must update index too) |
-| **Disk space** | Less | More |
-
-**Rule of thumb:** Add indexes on columns you frequently `WHERE`, `JOIN ON`, or `ORDER BY`. Don't index every column — write-heavy tables pay a high cost.
-
-### The EXPLAIN Command (Query Profiling)
-
-```sql
--- See HOW the database will execute your query
-EXPLAIN SELECT * FROM orders WHERE user_id = 1;
-
--- Look for: "Seq Scan" (bad — full table scan) vs "Index Scan" (good)
--- EXPLAIN ANALYZE actually runs the query and shows real timing:
-EXPLAIN ANALYZE SELECT * FROM orders WHERE user_id = 1;
-```
-
-### Common Performance Traps
-
-```sql
--- ❌ BAD: Function on indexed column defeats the index
-SELECT * FROM orders WHERE UPPER(status) = 'SHIPPED';
--- → Full scan! The index is on status, not UPPER(status)
-
--- ✅ GOOD: Compare directly
-SELECT * FROM orders WHERE status = 'shipped';
-
--- ❌ BAD: Leading wildcard search can't use index
-SELECT * FROM users WHERE email LIKE '%@gmail.com';
--- → Full scan! Database can't skip to the middle of strings.
-
--- ✅ GOOD: Prefix search CAN use index
-SELECT * FROM users WHERE email LIKE 'alice%';
--- → Uses index! Knows where 'alice...' starts.
-
--- ❌ BAD: Implicit type conversion breaks indexes
-SELECT * FROM orders WHERE user_id = '1';  -- user_id is INTEGER but '1' is string
-```
-
-### Try It — Index Impact Simulation
-
-```js
-// Simulating the performance difference between indexed and unindexed lookups
-var TOTAL_ROWS = 10000;
-
-// Generate fake orders
-var orders = Array.from({ length: TOTAL_ROWS }, (_, i) => ({
-  id: i + 1,
-  user_id: Math.floor(Math.random() * 100) + 1,
-  amount: Math.round(Math.random() * 500 * 100) / 100
-}));
-
-// Build an "index" (like a B-tree lookup map)
-var userIndex = orders.reduce((idx, order) => {
-  if (!idx[order.user_id]) idx[order.user_id] = [];
-  idx[order.user_id].push(order);
-  return idx;
-}, {});
-
-var TARGET_USER = 42;
-
-// WITHOUT index: scan entire table
-var t1 = performance.now();
-var fullScanResult = orders.filter(o => o.user_id === TARGET_USER);
-var t2 = performance.now();
-
-// WITH index: direct lookup
-var t3 = performance.now();
-var indexResult = userIndex[TARGET_USER] || [];
-var t4 = performance.now();
-
-console.log("Dataset size:", TOTAL_ROWS, "rows");
-console.log("Full scan (no index):", (t2 - t1).toFixed(3) + "ms", "→", fullScanResult.length, "matches");
-console.log("Index lookup:        ", (t4 - t3).toFixed(3) + "ms", "→", indexResult.length, "matches");
-console.log("Speedup factor: ~" + Math.round((t2-t1)/(t4-t3+0.001)) + "x");
-```
-
----
-
-## Chapter 6 — Transactions & ACID
-
-### What Is a Transaction?
-
-A transaction is a group of SQL operations that either ALL succeed or ALL fail together. The classic example: bank transfer.
-
-```sql
--- Transfer $100 from Alice (id=1) to Bob (id=2)
-
-BEGIN;  -- Start transaction
-
-UPDATE accounts SET balance = balance - 100 WHERE id = 1;  -- Debit Alice
-UPDATE accounts SET balance = balance + 100 WHERE id = 2;  -- Credit Bob
-
--- If BOTH succeed:
-COMMIT;
-
--- If ANYTHING goes wrong (error, crash, disk full):
-ROLLBACK;  -- Both operations are undone — no money lost or created
-```
-
-Without a transaction: if the server crashes after debiting Alice but before crediting Bob, the $100 disappears.
-
-### ACID Properties
-
-Every serious database guarantees ACID:
-
-| Property | Meaning | Example |
-|---|---|---|
-| **Atomicity** | All or nothing — no partial transactions | Transfer succeeds fully or not at all |
-| **Consistency** | Data always follows defined rules (constraints) | Balance can't go negative if a CHECK constraint exists |
-| **Isolation** | Transactions don't interfere with each other mid-flight | Two users buying the last item don't both get it |
-| **Durability** | Committed data survives crashes | After COMMIT, the data is on disk |
-
-### Try It — Transaction Simulation
-
-```js
-// Simulating transaction atomicity in JavaScript
-var accounts = [
-  { id: 1, name: "Alice", balance: 500 },
-  { id: 2, name: "Bob",   balance: 200 }
-];
-
-function transfer(fromId, toId, amount) {
-  // Snapshot current state (for rollback)
-  var snapshot = accounts.map(a => ({ ...a }));
-
-  try {
-    var from = accounts.find(a => a.id === fromId);
-    var to   = accounts.find(a => a.id === toId);
-
-    if (!from || !to) throw new Error("Account not found");
-    if (from.balance < amount) throw new Error("Insufficient funds");
-
-    // "BEGIN"
-    from.balance -= amount;  // Debit
-    to.balance   += amount;  // Credit
-    // "COMMIT" — both succeeded, no rollback needed
-
-    console.log("✅ Transfer complete: $" + amount + " from " + from.name + " to " + to.name);
-  } catch (err) {
-    // "ROLLBACK" — restore snapshot
-    accounts.length = 0;
-    snapshot.forEach(a => accounts.push(a));
-    console.log("❌ Transaction rolled back:", err.message);
-  }
-
-  console.log("  Alice: $" + accounts[0].balance, "| Bob: $" + accounts[1].balance);
-}
-
-transfer(1, 2, 100);    // ✅ valid transfer
-transfer(1, 2, 1000);   // ❌ insufficient funds — rolled back
-```
-
----
-
-## Chapter 7 — The N+1 Query Problem
-
-This is the most common performance bug in any backend that uses an ORM (Object-Relational Mapper like Prisma, TypeORM, Sequelize, SQLAlchemy, or ActiveRecord).
-
-### The Problem
-
-```javascript
-// ❌ BAD: N+1 queries
-// Query 1: get all users
-const users = await User.findAll();   // 1 query
-
-for (const user of users) {
-  // Query 2, 3, 4... N: separate query for each user's orders
-  const orders = await Order.findAll({ where: { userId: user.id } });
-  // With 100 users = 101 total queries!
-  // With 1000 users = 1001 total queries!
-  console.log(user.name, orders.length);
-}
-```
-
-With a slow database (even 5ms per query), 1000 users = 1001 queries × 5ms = **5 seconds** just for this page.
-
-### The Fix: Eager Loading (One JOIN Query)
-
-```javascript
-// ✅ GOOD: 1 query total (JOIN under the hood)
-const users = await User.findAll({
-  include: [{ model: Order }]   // fetch all orders in the same query
-});
-
-// users[0].orders is already populated — no extra queries!
-for (const user of users) {
-  console.log(user.name, user.orders.length);
-}
-```
-
-```sql
--- What the ORM generates under the hood:
-SELECT users.*, orders.*
-FROM users
-LEFT JOIN orders ON orders.user_id = users.id;
--- 1 query. Done.
-```
-
-### Try It — N+1 Visualizer
-
-```js
-// Watch the query count grow with N+1 vs stay flat with eager loading
-var users = Array.from({ length: 8 }, (_, i) => ({
-  id: i + 1,
-  name: ["Alice","Bob","Carol","Dave","Eve","Frank","Grace","Hank"][i]
-}));
-
-var allOrders = users.flatMap(u =>
-  Array.from({ length: Math.floor(Math.random() * 4) }, (_, j) => ({
-    userId: u.id, item: "Item " + (j + 1)
-  }))
-);
-
-console.log("=== N+1 PROBLEM ===");
-var n1QueryCount = 1; // initial "get all users"
-console.log("Query 1: SELECT * FROM users → " + users.length + " users");
-
-users.forEach(user => {
-  var orders = allOrders.filter(o => o.userId === user.id);
-  n1QueryCount++;
-  console.log("Query " + n1QueryCount + ": SELECT * FROM orders WHERE user_id=" + user.id +
-    " → " + orders.length + " orders for " + user.name);
-});
-console.log("TOTAL QUERIES:", n1QueryCount, "(with 100 users this is 101!)");
-
-console.log("\n=== EAGER LOADING (JOIN) ===");
-var joined = users.map(u => ({
-  ...u,
-  orders: allOrders.filter(o => o.userId === u.id)
-}));
-console.log("Query 1: SELECT users.*, orders.* FROM users LEFT JOIN orders ON ...");
-console.log("TOTAL QUERIES: 1 — got ALL data for", joined.length, "users in one shot");
-```
-
----
-
-## Chapter 8 — SQL Injection (The Most Critical Security Bug)
-
-SQL injection is the #1 cause of data breaches worldwide. Every developer must understand this before writing any backend code.
-
-### How It Happens
-
-```javascript
-// ❌ DANGEROUS: building queries by string concatenation
-const userInput = "1 OR 1=1";
-
-const query = `SELECT * FROM users WHERE id = ${userInput}`;
-// Becomes: SELECT * FROM users WHERE id = 1 OR 1=1
-// Returns ALL users! 1=1 is always true.
-
-// Even worse:
-const maliciousInput = "1; DROP TABLE users;--";
-const query2 = `DELETE FROM orders WHERE id = ${maliciousInput}`;
-// Becomes: DELETE FROM orders WHERE id = 1; DROP TABLE users;--
-// Deletes your entire users table!
-```
-
-### The Fix: Parameterized Queries
-
-```javascript
-// ✅ SAFE: parameterized query — user input is NEVER part of the SQL string
-// The database treats the parameter as DATA, not as SQL code
-
-// Node.js with pg (PostgreSQL):
-const result = await db.query(
-  'SELECT * FROM users WHERE id = $1',   // $1 is a placeholder
-  [userInput]                             // value is passed separately
-);
-
-// Node.js with mysql2:
-const [rows] = await db.execute(
-  'SELECT * FROM users WHERE id = ?',    // ? is a placeholder
-  [userInput]
-);
-
-// ORM (Prisma / Sequelize) — automatically parameterized:
-const user = await User.findOne({ where: { id: userId } }); // always safe
-```
-
-The database receives the SQL template and the values separately. No matter what the user types in `userInput`, it's treated as a string value — never executed as SQL code.
-
-### Try It — SQL Injection Demo
-
-```js
-// Demonstrating the difference between vulnerable and safe query building
-function buildQueryVulnerable(userId) {
-  // ❌ String concatenation — user can inject anything
-  return `SELECT * FROM users WHERE id = ${userId}`;
-}
-
-function buildQuerySafe(userId) {
-  // ✅ Parameterized — value is separate from SQL template
-  return { sql: "SELECT * FROM users WHERE id = ?", params: [userId] };
-}
-
-var normalInput = "1";
-var maliciousInput = "1 OR 1=1";
-var dropInput = "1; DROP TABLE users;--";
-
-console.log("=== Vulnerable (string concat) ===");
-console.log("Normal:    ", buildQueryVulnerable(normalInput));
-console.log("Malicious: ", buildQueryVulnerable(maliciousInput));
-console.log("Dangerous: ", buildQueryVulnerable(dropInput));
-
-console.log("\n=== Safe (parameterized) ===");
-var safe = buildQuerySafe(maliciousInput);
-console.log("SQL template:", safe.sql);
-console.log("Param value: ", JSON.stringify(safe.params));
-console.log("→ Database receives the injection attempt as a plain string, not as SQL code");
-console.log("→ Query returns 0 rows (no user has id='1 OR 1=1' as a literal string)");
-```
-
----
-
-## Chapter 8B — Subqueries and CTEs (Advanced Queries)
-
-Sometimes you need to query the results of another query. 
-
-### The Old Way: Nested Subqueries
-```sql
--- Find users whose total order amount is greater than the average total order amount
-SELECT user_id, total_spent
-FROM (
-  SELECT user_id, SUM(amount) as total_spent
-  FROM orders
-  GROUP BY user_id
-) as user_totals
-WHERE total_spent > (
-  SELECT AVG(amount) FROM orders
-);
-```
-*(Nested subqueries get incredibly hard to read very quickly).*
-
-### The Modern Way: CTEs (Common Table Expressions)
-A CTE acts like a temporary table that exists just for the duration of the query. You define it at the top using the `WITH` keyword. It makes SQL read top-to-bottom like regular code.
-
-```sql
-WITH UserTotals AS (
-  SELECT user_id, SUM(amount) as total_spent
-  FROM orders
-  GROUP BY user_id
-),
-AverageOrder AS (
-  SELECT AVG(amount) as avg_amt FROM orders
-)
-
-SELECT u.name, t.total_spent
-FROM UserTotals t
-JOIN users u ON u.id = t.user_id
-JOIN AverageOrder a ON 1=1
-WHERE t.total_spent > a.avg_amt;
-```
-
----
-
-## Chapter 8C — Window Functions (Expert Analytics)
-
-Window functions allow you to perform calculations across a set of rows related to the current row **WITHOUT grouping them**.
-
-When you use `GROUP BY`, you collapse the rows. When you use a Window Function (like `OVER()`), you keep the original rows but append a new calculated column.
-
-### Example: Running Totals and Rankings
-
-```sql
-SELECT 
-  id,
-  user_id,
-  amount,
-  created_at,
-  -- 1. Running Total: Sum amount over time, partitioned by each user
-  SUM(amount) OVER (
-    PARTITION BY user_id 
-    ORDER BY created_at
-  ) as running_total_for_user,
-
-  -- 2. Rank: Rank this user's orders by amount (highest first)
-  RANK() OVER (
-    PARTITION BY user_id 
-    ORDER BY amount DESC
-  ) as order_size_rank
-
-FROM orders;
-```
-
-**Why this is magic:** 
-Without Window Functions, calculating a running total requires a hideous self-join that kills performance. With `OVER (PARTITION BY ...)`, the database does it instantly in a single pass.
-
----
-
-## Chapter 9 — Mini Project: Query a Real Dataset
-
-Combine everything you've learned into one chained query.
-
-```sql
--- Find the top 3 highest-spending users who placed orders this month,
--- including their email and order count, excluding cancelled orders
-
-SELECT
-  u.name,
-  u.email,
-  COUNT(o.id)    AS order_count,
-  SUM(o.amount)  AS total_spent
-FROM users AS u
-INNER JOIN orders AS o ON u.id = o.user_id
-WHERE
-  o.status != 'cancelled'
-  AND o.created_at >= DATE_TRUNC('month', NOW())
-GROUP BY u.id, u.name, u.email
-HAVING SUM(o.amount) > 0
-ORDER BY total_spent DESC
+SELECT name, price
+FROM products
+ORDER BY price DESC, name
 LIMIT 3;
 ```
 
-### Breaking It Down (SQL Execution Order)
+| Part | Meaning |
+|---|---|
+| `ORDER BY price` | from small to big (`ASC` is the default) |
+| `ORDER BY price DESC` | from big to small |
+| `, name` | decides when the prices are equal |
+| `LIMIT 3` | only the first three rows |
+| `LIMIT 3 OFFSET 3` | skip three, then three: page 2 |
 
-```
-Step 1 — FROM users AS u
-         → Start with the users table
+> [!mistake]
+> **LIMIT without ORDER BY** gives you *some* three rows, not the top three.
 
-Step 2 — INNER JOIN orders AS o ON u.id = o.user_id
-         → Attach each user's orders
+**→ Challenge: The Three Most Expensive**
 
-Step 3 — WHERE o.status != 'cancelled' AND o.created_at >= ...
-         → Remove cancelled orders and old orders
+### Lab 2.5 — Search in Text
 
-Step 4 — GROUP BY u.id, u.name, u.email
-         → One group per user
+`%` stands for any text (also none), `_` for exactly one letter.
 
-Step 5 — HAVING SUM(o.amount) > 0
-         → Remove any users with $0 total (edge case)
-
-Step 6 — SELECT u.name, u.email, COUNT(o.id), SUM(o.amount)
-         → Compute the output columns
-
-Step 7 — ORDER BY total_spent DESC
-         → Highest spenders first
-
-Step 8 — LIMIT 3
-         → Top 3 only
+```sql
+SELECT name FROM products WHERE name LIKE '%tea%';
+SELECT name FROM products WHERE name LIKE 'M%';
 ```
 
-### Try It — Full Pipeline
+| Pattern | Finds |
+|---|---|
+| `'M%'` | starts with M |
+| `'%tea'` | ends with tea |
+| `'%tea%'` | contains tea |
+| `'_e%'` | the second letter is e |
 
-```js
-// Implementing the full SQL pipeline in JavaScript
-var users = [
-  { id: 1, name: "Alice", email: "alice@example.com" },
-  { id: 2, name: "Bob",   email: "bob@example.com"   },
-  { id: 3, name: "Carol", email: "carol@example.com" },
-  { id: 4, name: "Dave",  email: "dave@example.com"  }
-];
+SQLite and MySQL usually ignore big and small letters here. PostgreSQL doesn't, and has `ILIKE` for it.
 
-var orders = [
-  { id: 100, user_id: 1, amount: 45.00,  status: "shipped",   created_at: "2026-07-01" },
-  { id: 101, user_id: 1, amount: 120.50, status: "pending",   created_at: "2026-07-05" },
-  { id: 102, user_id: 2, amount: 15.00,  status: "shipped",   created_at: "2026-07-02" },
-  { id: 103, user_id: 3, amount: 89.99,  status: "cancelled", created_at: "2026-07-03" },
-  { id: 104, user_id: 4, amount: 210.00, status: "shipped",   created_at: "2026-07-08" },
-  { id: 105, user_id: 2, amount: 55.00,  status: "shipped",   created_at: "2026-07-09" }
-];
+**Visual SQL** · [Watch single rows go through a filter and a sort](./backend/visual-sql.html#filter)
 
-var CURRENT_MONTH = "2026-07";
-
-// Step 1-3: JOIN + WHERE
-var activeOrders = orders.filter(o =>
-  o.status !== "cancelled" &&
-  o.created_at.startsWith(CURRENT_MONTH)
-);
-
-// Step 4-5: GROUP BY + HAVING
-var grouped = {};
-activeOrders.forEach(o => {
-  if (!grouped[o.user_id]) grouped[o.user_id] = { order_count: 0, total_spent: 0 };
-  grouped[o.user_id].order_count++;
-  grouped[o.user_id].total_spent += o.amount;
-});
-
-// Step 6: SELECT with JOIN back to users
-var result = Object.entries(grouped)
-  .filter(([uid, g]) => g.total_spent > 0)                         // HAVING
-  .map(([uid, g]) => {
-    var user = users.find(u => u.id === parseInt(uid));
-    return { name: user.name, email: user.email, ...g };
-  })
-  .sort((a, b) => b.total_spent - a.total_spent)                    // ORDER BY
-  .slice(0, 3);                                                      // LIMIT 3
-
-console.log("Top 3 spenders this month:");
-result.forEach((r, i) => {
-  console.log(
-    (i+1) + ".", r.name,
-    "| " + r.order_count + " orders",
-    "| $" + r.total_spent.toFixed(2)
-  );
-});
-```
+**→ Challenge: Find the Tea**
 
 ---
 
-## Chapter 10 — What's Next?
+## Chapter 3 — Change Data Safely
 
-You now understand the fundamentals that power every serious web application:
+> [!story]
+> The helper should change the price of the ginger tea on the board. The helper wipes the board, and then every drink costs 16 rupees. "You didn't say **which** one!" Kavi writes a rule on the wall: first point at the line, then wipe.
 
-- ✅ **Tables & SELECT** — structure data and query it
-- ✅ **JOINs** — combine related tables (INNER, LEFT)
-- ✅ **Aggregation** — COUNT, SUM, GROUP BY, HAVING
-- ✅ **Execution order** — FROM → WHERE → GROUP → HAVING → SELECT → ORDER → LIMIT
-- ✅ **Indexes** — why queries are slow and how to fix them
-- ✅ **Transactions** — atomicity and the ACID guarantee
-- ✅ **N+1 problem** — the most common ORM performance bug
-- ✅ **SQL injection** — why parameterized queries are non-negotiable
+**What you will learn in this chapter:**
 
-**The SQL challenges** will test you on exactly these patterns — JOINs that return unexpected results, GROUP BY vs WHERE confusion, the N+1 trap, and injection vulnerabilities.
+| Idea | Lab |
+|---|---|
+| INSERT: Add Rows | 3.1 |
+| UPDATE: Change Rows | 3.2 |
+| DELETE: Remove Rows | 3.3 |
+| A Safety Routine | 3.4 |
+
+### Lab 3.1 — INSERT: Add Rows
+
+```sql
+INSERT INTO customers (name, city, joined)
+VALUES ('Kumar', 'Trichy', '2026-04-08'),
+       ('Latha', NULL, '2026-04-08');
+
+SELECT * FROM customers;
+```
+
+We didn't give an `id`, so the database counted on. The city of Latha is not known, so it is `NULL`.
+
+| Question | Answer |
+|---|---|
+| Which `id` did my row get? | `RETURNING id` at the end, in SQLite and PostgreSQL |
+| Where do missing columns get their value? | From `DEFAULT`, else `NULL` |
+| What if a rule is broken? | An error, and nothing is saved |
+
+```sql
+INSERT INTO products (name, category, price) VALUES ('Rose milk', 'milk', 25) RETURNING id, name, stock;
+```
+
+```sql
+-- fails on purpose: the table has a rule that the price must be above 0
+INSERT INTO products (name, category, price) VALUES ('Free tea', 'tea', 0);
+```
+
+**→ Challenge: A New Drink**
+
+### Lab 3.2 — UPDATE: Change Rows
+
+```sql
+UPDATE products SET price = 16 WHERE id = 2;
+SELECT name, price FROM products;
+```
+
+The new value can use the old one, and you can change several columns:
+
+```sql
+UPDATE products
+SET price = price + 1,
+    stock = stock + 50
+WHERE category = 'tea';
+
+SELECT name, price, stock FROM products;
+```
+
+> [!mistake]
+> **No WHERE, all rows.** `UPDATE products SET price = 16;` is correct SQL, and it changes the whole menu without asking.
+
+**→ Challenge: Snacks Cost More**
+
+### Lab 3.3 — DELETE: Remove Rows
+
+```sql
+-- fails on purpose: order 101 still has items that point to it
+DELETE FROM orders WHERE id = 101;
+```
+
+The foreign key says no. Otherwise there would be bill lines without a bill. Delete the rows that **point** first:
+
+```sql
+DELETE FROM order_items WHERE order_id = 101;
+DELETE FROM orders WHERE id = 101;
+SELECT id, status FROM orders;
+```
+
+| Way | When |
+|---|---|
+| Delete the children first | You want to see each step |
+| `ON DELETE CASCADE` in the table | The children make no sense without the parent |
+| A column `deleted_at` | You may need the data again, or the law asks you to keep it |
+
+> [!tip]
+> SQLite checks foreign keys only after `PRAGMA foreign_keys = ON`. It is switched on here. In your own project you must do it for every connection.
+
+**→ Challenge: Remove Cancelled Orders**
+
+### Lab 3.4 — A Safety Routine
+
+Before you change real data, do it in this order:
+
+```sql
+-- 1. Look: is it really only these rows?
+SELECT id, status FROM orders WHERE status = 'open';
+
+-- 2. Change, with the same WHERE, inside a transaction
+BEGIN;
+UPDATE orders SET status = 'paid' WHERE status = 'open';
+
+-- 3. Check the result
+SELECT id, status FROM orders;
+
+-- 4. COMMIT keeps it. ROLLBACK takes it back.
+ROLLBACK;
+SELECT id, status FROM orders;
+```
+
+After `ROLLBACK` order 106 is open again. Chapter 10 shows more about transactions.
+
+**→ Challenge: The Line That Costs a Day**
+
+> [!try]
+> Change `ROLLBACK` to `COMMIT` in the example. What is different in the last table?
 
 ---
 
-## Chapter 8 — Database Normalization
+## Chapter 4 — Joins
 
-Normalization eliminates duplicate data and prevents anomalies when inserting, updating, or deleting. The three most common forms solve predictable problems.
+> [!story]
+> The order book says "customer 1, product 3". Nobody can cook from that. Kavi puts the order book, the customer list and the menu next to each other and moves a finger from line to line: customer 1 is Mani, product 3 is filter coffee. That finger is a JOIN.
 
-### First Normal Form (1NF): Atomic Columns
+**What you will learn in this chapter:**
 
-Each column must hold a single value — no lists, no JSON blobs.
+| Idea | Lab |
+|---|---|
+| Put Two Tables Together | 4.1 |
+| Three Tables and More | 4.2 |
+| LEFT JOIN: Keep Everybody | 4.3 |
+| ON or WHERE? | 4.4 |
+| Why Rows Repeat | 4.5 |
 
-```sql
--- ❌ VIOLATES 1NF: Multiple values in one column
-CREATE TABLE orders (
-  id INT PRIMARY KEY,
-  items VARCHAR(500) -- "widget,gadget,thing"
-);
-
--- ✅ 1NF: Each value in its own row
-CREATE TABLE order_items (
-  order_id INT,
-  item_name VARCHAR(100),
-  quantity INT,
-  PRIMARY KEY (order_id, item_name)
-);
-```
-
-### Second Normal Form (2NF): No Partial Dependencies
-
-Every non-key column must depend on the **entire** primary key, not just part of it. This only matters for composite primary keys.
+### Lab 4.1 — Put Two Tables Together
 
 ```sql
--- ❌ VIOLATES 2NF: product_name depends only on product_id, not on (order_id, product_id)
-CREATE TABLE order_details (
-  order_id INT,
-  product_id INT,
-  product_name VARCHAR(100), -- depends only on product_id
-  quantity INT,
-  PRIMARY KEY (order_id, product_id)
-);
-
--- ✅ 2NF: Split into two tables
-CREATE TABLE products (
-  id INT PRIMARY KEY,
-  name VARCHAR(100)
-);
-
-CREATE TABLE order_details (
-  order_id INT,
-  product_id INT,
-  quantity INT,
-  PRIMARY KEY (order_id, product_id),
-  FOREIGN KEY (product_id) REFERENCES products(id)
-);
+SELECT o.id, o.ordered_on, c.name
+FROM orders o
+JOIN customers c ON c.id = o.customer_id;
 ```
 
-### Third Normal Form (3NF): No Transitive Dependencies
+| Part | Meaning |
+|---|---|
+| `orders o` | `o` is a short name for the table |
+| `JOIN customers c` | bring in the second table |
+| `ON c.id = o.customer_id` | which rows belong together |
 
-Non-key columns must not depend on other non-key columns.
+For each order the database looks for the customers that match `ON`. Each match gives one row.
+
+> [!mistake]
+> **Joining `c.id = o.id`.** Both are called id, and it even gives rows, but they are nonsense: customer 101 doesn't exist, and with small numbers you would get wrong names. Ask: which column **points** to the other table?
+
+**→ Challenge: Who Ordered What Day?**
+
+### Lab 4.2 — Three Tables and More
+
+An order can have many products, and a product can be in many orders. `order_items` sits in between and holds the pairs.
 
 ```sql
--- ❌ VIOLATES 3NF: city and zip depend on warehouse_id, not on order_id
-CREATE TABLE orders (
-  id INT PRIMARY KEY,
-  product VARCHAR(100),
-  warehouse_id INT,
-  warehouse_city VARCHAR(100), -- transitive
-  warehouse_zip VARCHAR(10)    -- transitive
-);
-
--- ✅ 3NF: Extract warehouse into its own table
-CREATE TABLE warehouses (
-  id INT PRIMARY KEY,
-  city VARCHAR(100),
-  zip VARCHAR(10)
-);
-
-CREATE TABLE orders (
-  id INT PRIMARY KEY,
-  product VARCHAR(100),
-  warehouse_id INT,
-  FOREIGN KEY (warehouse_id) REFERENCES warehouses(id)
-);
+SELECT o.id, c.name AS customer, p.name AS product, i.cups
+FROM orders o
+JOIN customers c   ON c.id = o.customer_id
+JOIN order_items i ON i.order_id = o.id
+JOIN products p    ON p.id = i.product_id
+ORDER BY o.id, p.name;
 ```
 
-### Denormalization: When to Break the Rules
+Write it step by step: start with one table, run it, add one JOIN, run it again, and look at the **number of rows** each time.
 
-Normalization saves storage and prevents anomalies but can slow reads (more JOINs). Denormalization trades write safety for read speed:
+**→ Challenge: The Lines of a Bill**
+
+### Lab 4.3 — LEFT JOIN: Keep Everybody
+
+A plain `JOIN` shows only pairs that match. Meena never ordered, so Meena disappears.
 
 ```sql
--- ✅ DENORMALIZED: Deliberately duplicate data for read performance
--- A dashboard that shows order counts by warehouse city 1000x/sec
--- avoids joining orders → warehouses on every query
-ALTER TABLE orders ADD COLUMN warehouse_city VARCHAR(100);
+SELECT c.name, o.id AS order_id
+FROM customers c
+JOIN orders o ON o.customer_id = c.id;
+
+SELECT c.name, o.id AS order_id
+FROM customers c
+LEFT JOIN orders o ON o.customer_id = c.id;
 ```
 
-**Rule of thumb:** Start normalized (3NF). Denormalize only when profiling proves a JOIN is a bottleneck. Premature denormalization is technical debt.
+`LEFT JOIN` keeps **every** row of the left table. Where nothing matches, the right side is `NULL`.
 
-Pass the SQL challenges, then unlock **DevOps**, **Testing**, and **Security** tracks.
+| Question | Join |
+|---|---|
+| Orders with the customer's name | `JOIN` |
+| All customers, with their orders if they have any | `LEFT JOIN` |
+| Customers **without** an order | `LEFT JOIN … WHERE o.id IS NULL` |
+
+[See which rows stay, and which get NULL](./backend/visual-sql.html#join)
+
+**→ Challenge: Customers Who Never Ordered**
+
+### Lab 4.4 — ON or WHERE?
+
+You want all customers with their **cancelled** orders:
+
+```sql
+-- WHERE throws away the rows with NULL: the LEFT JOIN is lost
+SELECT c.name, o.id AS cancelled_order
+FROM customers c
+LEFT JOIN orders o ON o.customer_id = c.id
+WHERE o.status = 'cancelled';
+
+-- ON decides what matches: all customers stay
+SELECT c.name, o.id AS cancelled_order
+FROM customers c
+LEFT JOIN orders o ON o.customer_id = c.id AND o.status = 'cancelled';
+```
+
+> [!ivlothaan]
+> In a LEFT JOIN, conditions about the **right** table go into `ON`. Conditions about the **left** table go into `WHERE`.
+
+**→ Challenge: Paid Orders Per Customer**
+
+### Lab 4.5 — Why Rows Repeat
+
+```sql
+SELECT o.id, i.product_id, i.cups
+FROM orders o
+JOIN order_items i ON i.order_id = o.id;
+```
+
+There are 6 orders but 9 rows, because orders 101, 104 and 105 have two items each. That is right. It becomes wrong when you now count orders or add up a column of `orders`.
+
+```sql
+SELECT COUNT(*) AS rows_seen, COUNT(DISTINCT o.id) AS orders
+FROM orders o
+JOIN order_items i ON i.order_id = o.id;
+```
+
+**→ Challenge: More Rows Than Orders**
+
+> [!try]
+> A table can also be joined with itself. Find pairs of customers from the same city: `FROM customers a JOIN customers b ON a.city = b.city AND a.id < b.id`. Why `a.id < b.id`?
+
+---
+
+## Chapter 5 — Count and Group
+
+> [!story]
+> In the evening Kavi doesn't want to see 200 lines. Kavi wants three: tea 1,400 rupees, coffee 900, snacks 600. The helper sorts the slips into three piles and adds up each pile. Piles are what GROUP BY makes.
+
+**What you will learn in this chapter:**
+
+| Idea | Lab |
+|---|---|
+| One Number for Many Rows | 5.1 |
+| GROUP BY: Make Piles | 5.2 |
+| Groups With Joins | 5.3 |
+| HAVING: Filter the Piles | 5.4 |
+| CASE: Count on Conditions | 5.5 |
+| The Order in Which SQL Works | 5.6 |
+
+### Lab 5.1 — One Number for Many Rows
+
+```sql
+SELECT COUNT(*) AS products,
+       SUM(stock) AS pieces,
+       ROUND(AVG(price), 2) AS average_price,
+       MIN(price) AS cheapest,
+       MAX(price) AS dearest
+FROM products;
+```
+
+NULL is special here:
+
+```sql
+SELECT COUNT(*) AS customers, COUNT(city) AS with_city, COUNT(DISTINCT city) AS cities
+FROM customers;
+```
+
+| Function | Counts |
+|---|---|
+| `COUNT(*)` | all rows |
+| `COUNT(city)` | rows where `city` isn't NULL |
+| `COUNT(DISTINCT city)` | different cities |
+| `SUM`, `AVG`, `MIN`, `MAX` | skip NULL, and give NULL when there are no rows |
+
+**→ Challenge: The Menu in Numbers**
+
+### Lab 5.2 — GROUP BY: Make Piles
+
+```sql
+SELECT category, COUNT(*) AS products, MAX(price) AS dearest
+FROM products
+GROUP BY category
+ORDER BY products DESC, category;
+```
+
+One row for each pile. In SELECT you may use:
+
+- the columns you group by, and
+- functions such as `COUNT` and `SUM`.
+
+> [!mistake]
+> **Another column in SELECT.** `SELECT category, name, COUNT(*) … GROUP BY category`: a pile has many names, so which one should it show? PostgreSQL gives an error. SQLite shows any name, and that is worse.
+
+**→ Challenge: How Many Per Category**
+
+### Lab 5.3 — Groups With Joins
+
+First join, then filter, then make the piles:
+
+```sql
+SELECT c.name, SUM(i.cups) AS cups
+FROM customers c
+JOIN orders o      ON o.customer_id = c.id
+JOIN order_items i ON i.order_id = o.id
+WHERE o.status = 'paid'
+GROUP BY c.id, c.name
+ORDER BY cups DESC;
+```
+
+We group by `c.id` **and** `c.name`. Two customers with the same name must not end up in one pile.
+
+[See how rows become groups](./backend/visual-sql.html#total)
+
+**→ Challenge: Money Per Product**
+
+### Lab 5.4 — HAVING: Filter the Piles
+
+```sql
+SELECT category, SUM(stock) AS pieces
+FROM products
+WHERE price < 30          -- single rows, before the piles
+GROUP BY category
+HAVING SUM(stock) >= 30;  -- piles, after counting
+```
+
+| | `WHERE` | `HAVING` |
+|---|---|---|
+| Looks at | one row | one group |
+| Runs | before grouping | after grouping |
+| Can use `COUNT`, `SUM` | no | yes |
+
+**→ Challenge: Regular Customers**
+
+### Lab 5.5 — CASE: Count on Conditions
+
+`CASE` is the if/else of SQL.
+
+```sql
+SELECT name, price,
+       CASE
+         WHEN price < 12 THEN 'cheap'
+         WHEN price < 20 THEN 'normal'
+         ELSE 'special'
+       END AS level
+FROM products
+ORDER BY price;
+```
+
+Together with `COUNT` it makes several counters in one row:
+
+```sql
+SELECT COUNT(*) AS all_products,
+       COUNT(CASE WHEN stock = 0 THEN 1 END) AS sold_out,
+       COUNT(CASE WHEN price >= 20 THEN 1 END) AS special
+FROM products;
+```
+
+**→ Challenge: One Row, Three Counters**
+
+### Lab 5.6 — The Order in Which SQL Works
+
+You write SELECT first, but the database starts with FROM.
+
+| Step | Part | Does |
+|---|---|---|
+| 1 | `FROM`, `JOIN` | collects the rows |
+| 2 | `WHERE` | drops rows |
+| 3 | `GROUP BY` | makes groups |
+| 4 | `HAVING` | drops groups |
+| 5 | `SELECT` | calculates the columns and gives them names |
+| 6 | `ORDER BY` | sorts, and knows the new names |
+| 7 | `LIMIT` | takes the first ones |
+
+This explains a lot: `WHERE` can't use `COUNT`, because nothing has been counted yet. `ORDER BY` can use `AS` names, because SELECT is already done.
+
+**→ Challenge: Why Is the Column Unknown?**
+
+---
+
+## Chapter 6 — Big Questions in Small Steps
+
+> [!story]
+> "What does an average customer spend per visit?" The helper starts to type one endless line and gets lost. Kavi takes three sheets of paper. Sheet 1: every bill with its total. Sheet 2: the average of sheet 1. "One sheet, one step. And write a name on top."
+
+**What you will learn in this chapter:**
+
+| Idea | Lab |
+|---|---|
+| A Query Inside a Query | 6.1 |
+| WITH: Give Each Step a Name | 6.2 |
+| EXISTS: Is There at Least One? | 6.3 |
+| Put Lists Together | 6.4 |
+
+### Lab 6.1 — A Query Inside a Query
+
+```sql
+SELECT name, price
+FROM products
+WHERE price = (SELECT MAX(price) FROM products);
+```
+
+The query in brackets runs first and gives **one** value. The outer query uses it.
+
+| Inner query gives | Use it with |
+|---|---|
+| one value | `=`, `<`, `>` |
+| one column with many rows | `IN (…)` |
+| a yes or no question | `EXISTS (…)` |
+| a whole table | `FROM (…) AS t`, or better `WITH` |
+
+```sql
+SELECT name FROM products
+WHERE id IN (SELECT product_id FROM order_items WHERE cups >= 3);
+```
+
+**→ Challenge: Above the Average**
+
+### Lab 6.2 — WITH: Give Each Step a Name
+
+```sql
+WITH cups_per_order AS (
+  SELECT order_id, SUM(cups) AS cups
+  FROM order_items
+  GROUP BY order_id
+),
+big_orders AS (
+  SELECT order_id, cups FROM cups_per_order WHERE cups >= 4
+)
+SELECT o.ordered_on, b.cups
+FROM big_orders b
+JOIN orders o ON o.id = b.order_id;
+```
+
+Each step is a small table with a name, and it exists only for this query. You read it from top to bottom, like a recipe. Its technical name is **CTE**, "common table expression".
+
+> [!tip]
+> Find a mistake in a long query like this: change the last SELECT to `SELECT * FROM cups_per_order` and look at each step alone.
+
+**→ Challenge: The Average Bill**
+
+### Lab 6.3 — EXISTS: Is There at Least One?
+
+```sql
+-- A join repeats Mani, once for every order
+SELECT c.name FROM customers c JOIN orders o ON o.customer_id = c.id;
+
+-- EXISTS asks yes or no, once per customer
+SELECT c.name FROM customers c
+WHERE EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = c.id);
+```
+
+The inner query uses `c.id` from the outside. It is asked again for each customer and stops at the first hit. `NOT EXISTS` finds those without any.
+
+[Compare EXISTS with a join, row by row](./backend/visual-sql.html#exists)
+
+**→ Challenge: Ever Bought a Tea**
+
+### Lab 6.4 — Put Lists Together
+
+| Word | Result |
+|---|---|
+| `UNION ALL` | both lists, all rows |
+| `UNION` | both lists, repeated rows only once |
+| `INTERSECT` | rows that are in both |
+| `EXCEPT` | rows of the first list that aren't in the second |
+
+```sql
+SELECT id FROM customers
+EXCEPT
+SELECT customer_id FROM orders;
+```
+
+This is another way to find customer 5, who never ordered. Both queries need the same number of columns, and `ORDER BY` comes only once, at the very end.
+
+**→ Challenge: One List of Events**
+
+---
+
+## Chapter 7 — Window Functions
+
+> [!story]
+> At the sports day every runner gets a slip with their time. Then somebody walks along the line and adds something to each slip: your place, and the gap to the runner in front of you. Nobody is thrown out, and no slips are put together. Each runner still has their own slip, but now it knows about the others.
+
+**What you will learn in this chapter:**
+
+| Idea | Lab |
+|---|---|
+| A Total That Keeps the Rows | 7.1 |
+| Running Totals | 7.2 |
+| Places and the Best of Each Group | 7.3 |
+| The Row Before | 7.4 |
+
+### Lab 7.1 — A Total That Keeps the Rows
+
+`GROUP BY` makes one row out of many. A **window function** looks at many rows and leaves every row in place. You see it by the word `OVER`.
+
+```sql
+SELECT name, category, price,
+       AVG(price) OVER () AS average_of_all,
+       MAX(price) OVER (PARTITION BY category) AS dearest_in_category
+FROM products;
+```
+
+| Inside `OVER (…)` | Meaning |
+|---|---|
+| nothing | look at all rows |
+| `PARTITION BY category` | look only at rows of the same category |
+| `ORDER BY day` | look at the rows up to this one |
+
+### Lab 7.2 — Running Totals
+
+```sql
+SELECT id, name, stock,
+       SUM(stock) OVER (ORDER BY id) AS pieces_so_far
+FROM products
+ORDER BY id;
+```
+
+With `ORDER BY` inside `OVER`, the sum grows from row to row.
+
+> [!mistake]
+> **Equal values are added together.** If two orders have the same day and you write `OVER (ORDER BY ordered_on)`, both rows show the sum **after both**. Add a second column to make the order clear: `ORDER BY ordered_on, id`.
+
+[Watch the window grow](./backend/visual-sql.html#window)
+
+**→ Challenge: Cups So Far**
+
+### Lab 7.3 — Places and the Best of Each Group
+
+```sql
+SELECT name, price,
+       ROW_NUMBER() OVER (ORDER BY price DESC) AS row_no,
+       RANK()       OVER (ORDER BY price DESC) AS place,
+       DENSE_RANK() OVER (ORDER BY price DESC) AS dense
+FROM products;
+```
+
+Ginger tea and Samosa both cost 15. Look at the three columns:
+
+| Function | Two with the same price | The next one |
+|---|---|---|
+| `ROW_NUMBER` | 3 and 4, in any order | 5 |
+| `RANK` | 3 and 3 | 5 |
+| `DENSE_RANK` | 3 and 3 | 4 |
+
+A window function isn't allowed in `WHERE`, because it runs later. So put it into a step first:
+
+```sql
+WITH placed AS (
+  SELECT name, category, stock,
+         RANK() OVER (PARTITION BY category ORDER BY stock DESC) AS place
+  FROM products
+)
+SELECT category, name, stock FROM placed WHERE place = 1;
+```
+
+**→ Challenge: The Best in Each Category**
+
+### Lab 7.4 — The Row Before
+
+`LAG` reads a value from the row before, `LEAD` from the row after.
+
+```sql
+SELECT id, ordered_on,
+       LAG(ordered_on) OVER (ORDER BY ordered_on, id) AS order_before,
+       julianday(ordered_on) - julianday(LAG(ordered_on) OVER (ORDER BY ordered_on, id)) AS days_between
+FROM orders
+ORDER BY ordered_on, id;
+```
+
+The first row has nobody before it, so it shows NULL. `julianday` is SQLite's way to count days. In PostgreSQL you just subtract two dates.
+
+**→ Challenge: Days Between Visits**
+
+> [!try]
+> Show each product with its share of the total stock in percent: `ROUND(100.0 * stock / SUM(stock) OVER (), 1)`. Why `100.0` and not `100`?
+
+---
+
+## Chapter 8 — Design Good Tables
+
+> [!story]
+> Kavi's first notebook had one line per customer: "Mani, 90000 1 / 90000 2, likes tea; coffee; vada". When Mani's number changed, three pages had to change, and one was forgotten. For a week nobody could reach Mani. Good tables say every fact **once**, in its own place.
+
+**What you will learn in this chapter:**
+
+| Idea | Lab |
+|---|---|
+| CREATE TABLE and Its Rules | 8.1 |
+| One Fact, One Place | 8.2 |
+| Choose the Right Type | 8.3 |
+| When Repeating Is Right | 8.4 |
+
+### Lab 8.1 — CREATE TABLE and Its Rules
+
+```sql
+CREATE TABLE deliveries (
+  id       INTEGER PRIMARY KEY,
+  order_id INTEGER NOT NULL UNIQUE REFERENCES orders(id),
+  street   TEXT NOT NULL,
+  fee      INTEGER NOT NULL DEFAULT 0 CHECK (fee >= 0)
+);
+
+INSERT INTO deliveries (order_id, street) VALUES (101, 'Anna Salai 5');
+SELECT * FROM deliveries;
+```
+
+| Rule | Protects from |
+|---|---|
+| `PRIMARY KEY` | two rows with the same number |
+| `NOT NULL` | a missing value |
+| `UNIQUE` | the same value twice |
+| `CHECK (…)` | impossible values |
+| `REFERENCES` | pointing at a row that doesn't exist |
+| `DEFAULT` | forgetting a normal value |
+
+**→ Challenge: A Table for Reviews**
+
+### Lab 8.2 — One Fact, One Place
+
+Three signs of a table that will cause trouble:
+
+| Sign | Example | Better |
+|---|---|---|
+| A list in one column | `phones = '90000 1, 90000 2'` | a table `phones`, one row per number |
+| Numbered columns | `item1`, `item2`, `item3` | a table `order_items` |
+| The same text in many rows | the customer's city in every order | save it once in `customers` |
+
+Books call this **normalisation** and speak of the 1st, 2nd and 3rd normal form. You can remember it as one sentence: every column says something about **the key**, the **whole** key, and nothing but the key.
+
+How do the tables belong together?
+
+| Relation | Example | How |
+|---|---|---|
+| one to many | a customer has many orders | `customer_id` in `orders` |
+| many to many | orders and products | a table in between: `order_items` |
+| one to one | an order and its delivery | `UNIQUE` on the foreign key |
+
+**→ Challenge: Split the Phone Column**
+
+### Lab 8.3 — Choose the Right Type
+
+| Data | Use | Not |
+|---|---|---|
+| Money | whole paise (`INTEGER`), or `NUMERIC(10,2)` | `REAL` or `FLOAT` |
+| Phone number, PIN code | `TEXT` | a number: `0441` would lose its `0` |
+| Day | `DATE`, in SQLite text such as `'2026-04-01'` | `'1/4/26'` |
+| Moment | with time zone, in UTC | local time without a zone |
+| Yes or no | `BOOLEAN`, in SQLite 0 and 1 | `'yes'`, `'Y'`, `'true'` mixed |
+
+```sql
+SELECT 0.1 + 0.2 = 0.3 AS equal_as_fractions,
+       10 + 20 = 30 AS equal_in_paise;
+
+-- As text, days sort correctly only in the order year-month-day
+SELECT '2026-04-10' > '2026-04-09' AS good, '10.4.2026' > '9.4.2026' AS bad;
+```
+
+> [!tip]
+> SQLite is generous: it even saves the text `'abc'` in an INTEGER column. PostgreSQL and MySQL are strict. In SQLite you can write `CREATE TABLE … (…) STRICT;`.
+
+### Lab 8.4 — When Repeating Is Right
+
+Not everything that looks the same **is** the same fact.
+
+| Value | Save it again? | Why |
+|---|---|---|
+| The price on the bill | yes, in `order_items` | It is the price **on that day** |
+| The delivery address of an order | yes | The customer may move later |
+| The customer's current city | no | One fact, one place |
+| The number of orders of a customer | only when counting is measurably too slow | It can become wrong |
+
+**→ Challenge: The Old Bill Changed**
+
+> [!try]
+> Draw the tables for a library on paper: books, members, loans. One book can have three copies. Where do you save the day a book must come back?
+
+---
+
+## Chapter 9 — Indexes and Speed
+
+> [!story]
+> A cookbook has 600 pages. To find "Rasam" you could turn every page, or you look at the end: "Rasam, page 412". The list at the end costs some paper, and whoever adds a recipe must also change the list. But everybody who searches is happy. That list is an index.
+
+**What you will learn in this chapter:**
+
+| Idea | Lab |
+|---|---|
+| Ask the Database for Its Plan | 9.1 |
+| Indexes With Two Columns | 9.2 |
+| Queries That Switch the Index Off | 9.3 |
+| What an Index Costs | 9.4 |
+
+### Lab 9.1 — Ask the Database for Its Plan
+
+`EXPLAIN QUERY PLAN` doesn't run the query. It shows how the database would do it.
+
+```sql
+EXPLAIN QUERY PLAN SELECT * FROM orders WHERE ordered_on = '2026-04-05';
+
+CREATE INDEX orders_by_day ON orders (ordered_on);
+
+EXPLAIN QUERY PLAN SELECT * FROM orders WHERE ordered_on = '2026-04-05';
+```
+
+| Look at the column `detail` | Meaning |
+|---|---|
+| `SCAN orders` | reads every row, one by one |
+| `SEARCH orders USING INDEX …` | goes straight to the right rows |
+
+With 6 rows you can't feel it. With 6 million rows it is the difference between seconds and a thousandth of a second. In PostgreSQL the word is `EXPLAIN ANALYZE`, and there `Seq Scan` is the slow one.
+
+> [!tip]
+> A primary key and a `UNIQUE` column have an index already. A **foreign key** doesn't get one automatically in SQLite and PostgreSQL. It is the first one to think about.
+
+**→ Challenge: Find Orders Faster**
+
+### Lab 9.2 — Indexes With Two Columns
+
+An index on `(status, ordered_on)` is sorted by status, and inside each status by day. Like a phone book: last name, then first name.
+
+```sql
+CREATE INDEX products_by_category_price ON products (category, price);
+
+EXPLAIN QUERY PLAN SELECT name FROM products WHERE category = 'tea' AND price < 15;
+EXPLAIN QUERY PLAN SELECT name FROM products WHERE category = 'tea';
+EXPLAIN QUERY PLAN SELECT name FROM products WHERE price < 15;
+```
+
+The third query reads the whole table, because the prices are sorted only **inside** a category.
+
+| Order of the columns | Rule |
+|---|---|
+| First | columns you compare with `=` |
+| Then | **one** column with `<`, `>`, `BETWEEN` or for sorting |
+
+**→ Challenge: One Index, Two Columns**
+
+### Lab 9.3 — Queries That Switch the Index Off
+
+```sql
+CREATE INDEX customers_by_day ON customers (joined);
+
+EXPLAIN QUERY PLAN SELECT name FROM customers WHERE substr(joined, 1, 7) = '2026-02';
+EXPLAIN QUERY PLAN SELECT name FROM customers WHERE joined >= '2026-02-01' AND joined < '2026-03-01';
+```
+
+| Slow | Why | Better |
+|---|---|---|
+| `substr(joined, 1, 7) = '2026-02'` | the function hides the column | a range of days |
+| `price * 2 > 30` | calculates for each row | `price > 15` |
+| `name LIKE '%tea'` | the beginning is not known | a full-text index, for big tables |
+| `SELECT *` | reads more than needed | only the columns you need |
+
+**→ Challenge: Don't Hide the Column**
+
+### Lab 9.4 — What an Index Costs
+
+| An index makes faster | An index makes slower |
+|---|---|
+| finding rows with `WHERE` | every `INSERT` |
+| `JOIN` on that column | every `DELETE` |
+| `ORDER BY` on that column | an `UPDATE` of that column |
+
+A small table, or a column with only two values, usually doesn't need one. Work in this order:
+
+1. Find the slow query (log, monitoring).
+2. Look at its plan.
+3. Add **one** index.
+4. Look at the plan again, and measure.
+
+**→ Challenge: An Index on Everything?**
+
+---
+
+## Chapter 10 — Transactions
+
+> [!story]
+> Divya pays Kavi 500 rupees by phone. The money has left Divya's account, and then the power goes off. Where are the 500 rupees? A bank can't answer "somewhere". Either both happened, or nothing happened. This "both or nothing" is a transaction.
+
+**What you will learn in this chapter:**
+
+| Idea | Lab |
+|---|---|
+| Check and Change in One Step | 10.1 |
+| BEGIN, COMMIT, ROLLBACK | 10.2 |
+| Insert or Update | 10.3 |
+| When Two People Come at Once | 10.4 |
+
+### Lab 10.1 — Check and Change in One Step
+
+12 glasses of badam milk are left. Somebody wants 20.
+
+```sql
+UPDATE products SET stock = stock - 20 WHERE id = 6 AND stock >= 20;
+SELECT name, stock FROM products WHERE id = 6;
+```
+
+Nothing changed, because the condition wasn't true. Your program sees "0 rows changed" and says "sold out". There is no moment between looking and taking.
+
+> [!mistake]
+> **First SELECT, then decide in the program, then UPDATE.** Between the two, somebody else can buy the last glass.
+
+**→ Challenge: Sell Without Going Below Zero**
+
+### Lab 10.2 — BEGIN, COMMIT, ROLLBACK
+
+```sql
+BEGIN;
+INSERT INTO orders (id, customer_id, ordered_on, status) VALUES (300, 5, '2026-04-08', 'paid');
+INSERT INTO order_items (order_id, product_id, cups) VALUES (300, 6, 2);
+UPDATE products SET stock = stock - 2 WHERE id = 6;
+COMMIT;
+
+SELECT name, stock FROM products WHERE id = 6;
+```
+
+| Letter | Promise | In the shop |
+|---|---|---|
+| **A**tomic | all or nothing | no order without items |
+| **C**onsistent | the rules of the tables hold | no item without a product |
+| **I**solated | others don't see half-finished work | the report never sees half an order |
+| **D**urable | after COMMIT it is safe | a power cut doesn't matter |
+
+In a program you put the three changes into a `try`. When something goes wrong, you send `ROLLBACK`. Most libraries do this for you, for example `with connection:` in Python.
+
+> [!tip]
+> Keep a transaction **short**. Never wait for a person, a payment page or an email inside it. The rows stay locked until you finish.
+
+**→ Challenge: All or Nothing**
+
+### Lab 10.3 — Insert or Update
+
+```sql
+CREATE TABLE visits (day TEXT PRIMARY KEY, people INTEGER NOT NULL);
+
+INSERT INTO visits VALUES ('2026-04-08', 1)
+  ON CONFLICT (day) DO UPDATE SET people = people + 1;
+INSERT INTO visits VALUES ('2026-04-08', 1)
+  ON CONFLICT (day) DO UPDATE SET people = people + 1;
+
+SELECT * FROM visits;
+```
+
+The first one creates the row. The second one finds it and counts on. `excluded.people` would be the value you tried to insert. `ON CONFLICT … DO NOTHING` just ignores a repeated row.
+
+**→ Challenge: Add or Increase**
+
+### Lab 10.4 — When Two People Come at Once
+
+| Time | Program A | Program B | `stock` |
+|---|---|---|---|
+| 1 | reads 10 | not started | 10 |
+| 2 | calculates 9 | reads 10 | 10 |
+| 3 | writes 9 | calculates 9 | 9 |
+| 4 | finished | writes 9 | 9, but it should be 8 |
+
+| Repair | How |
+|---|---|
+| Let the database calculate | `SET stock = stock - 1 WHERE stock >= 1` |
+| Lock the row while you think | `SELECT … FOR UPDATE` (PostgreSQL, MySQL) |
+| Notice the change | a column `version`: `… WHERE id = 6 AND version = 4` |
+
+**→ Challenge: The Lost Cup**
+
+> [!try]
+> Where else can "two at once" hurt? Think of a coupon that may be used once, a seat in a bus, and a username. For the username one word in the table is enough. Which one?
+
+---
+
+## Chapter 11 — SQL in Your Program
+
+> [!story]
+> Until now you asked the questions yourself. From today a program asks, a thousand times a day, with texts typed by strangers. One of them types something clever into the search box. Kavi's rule: a stranger may put a **name** on the slip, but never write the order.
+
+**What you will learn in this chapter:**
+
+| Idea | Lab |
+|---|---|
+| Values Go Separately | 11.1 |
+| One Trip, Not a Hundred | 11.2 |
+| Change Tables With Migrations | 11.3 |
+| Which Database Should You Use? | 11.4 |
+
+### Lab 11.1 — Values Go Separately
+
+A program must never glue text into SQL. This is what the database gets when it does:
+
+```sql
+-- The program glued the typed text  x' OR '1'='1  between the quotes
+SELECT name, city FROM customers WHERE name = 'x' OR '1'='1';
+```
+
+Everybody sees all customers. The repair is the same in every language: a **placeholder** in the SQL, and the value beside it.
+
+| Language | Safe |
+|---|---|
+| Python | `db.execute("… WHERE name = ?", (name,))` |
+| Node.js (pg) | `pool.query('… WHERE name = $1', [name])` |
+| Java | `ps = con.prepareStatement("… WHERE name = ?"); ps.setString(1, name);` |
+| PHP | `$st = $pdo->prepare('… WHERE name = ?'); $st->execute([$name]);` |
+
+A placeholder works for **values** only, not for names of tables and columns. If users can choose the sort column, compare it with a list: `price`, `name`, nothing else.
+
+**→ Challenge: The Open Window**
+
+### Lab 11.2 — One Trip, Not a Hundred
+
+```text
+orders = SELECT * FROM orders LIMIT 100          1 trip
+for each order:
+    SELECT name FROM customers WHERE id = ?      100 trips
+```
+
+With 5 milliseconds for each trip, this page needs half a second only for waiting. One query does it all:
+
+```sql
+SELECT o.id, o.ordered_on, c.name
+FROM orders o
+JOIN customers c ON c.id = o.customer_id
+ORDER BY o.id
+LIMIT 100;
+```
+
+An **ORM** (SQLAlchemy, Hibernate, Eloquent, Prisma) hides the SQL, and with it this problem. Switch on the SQL log while you develop, and count the queries of each page.
+
+**→ Challenge: One Page, 101 Queries**
+
+### Lab 11.3 — Change Tables With Migrations
+
+A migration is a small, numbered SQL file. It is saved in git, and every computer runs the same files in the same order.
+
+```sql
+-- 001: add the column, optional, so that the old program still works
+ALTER TABLE customers ADD COLUMN phone TEXT;
+
+-- 002: fill the old rows
+UPDATE customers SET phone = 'not known' WHERE phone IS NULL;
+
+SELECT name, phone FROM customers;
+```
+
+In step 003 the column becomes required, after the new program is running everywhere.
+
+| Change | Safe? |
+|---|---|
+| Add an optional column | yes |
+| Add a table or an index | yes (for a big table in PostgreSQL: `CREATE INDEX CONCURRENTLY`) |
+| Rename a column | no: add the new one, copy, change the program, remove the old one |
+| Remove a column | only when no program reads it any more |
+
+**→ Challenge: Add a Required Column**
+
+### Lab 11.4 — Which Database Should You Use?
+
+| Database | Good for |
+|---|---|
+| **SQLite** | one file: apps on a phone, tests, small tools, learning |
+| **PostgreSQL** | the normal choice for a web project |
+| **MySQL / MariaDB** | very common with PHP and WordPress |
+| Redis | short-lived data: cache, counters, queues. Beside a real database |
+| MongoDB | documents with changing shape, when you rarely need joins |
+
+SQL is about 90 percent the same everywhere. These are the differences you will meet first:
+
+| Topic | SQLite | PostgreSQL | MySQL |
+|---|---|---|---|
+| Counting id | `INTEGER PRIMARY KEY` | `GENERATED ALWAYS AS IDENTITY` | `AUTO_INCREMENT` |
+| Placeholder in drivers | `?` | `$1` or `%s` | `?` or `%s` |
+| Today | `date('now')` | `CURRENT_DATE` | `CURDATE()` |
+| Insert or update | `ON CONFLICT` | `ON CONFLICT` | `ON DUPLICATE KEY UPDATE` |
+
+A backup counts only if you have **restored** it once. Try it before you need it.
+
+> [!try]
+> Take the language of your roadmap and write a program with five lines: open a SQLite file, create a table, insert a row with a placeholder, read it, print it.
+
+---
+
+## Chapter 12 — Projects and Final Check
+
+> [!story]
+> On the last day of the month, Kavi hands you the laptop: "The accountant comes at six. I need the customer list, the days, and the names for the coupons." Nobody tells you which join to use. You take three sheets of paper and begin.
+
+**What you will learn in this chapter:**
+
+| Idea | Lab |
+|---|---|
+| How to Build a Big Query | 12.1 |
+| Day by Day | 12.2 |
+| Final Check | 12.3 |
+
+### Lab 12.1 — How to Build a Big Query
+
+1. **What is one row of the answer?** One customer? One day? Write it down first.
+2. Which tables hold the data? Draw the way from one to the next.
+3. Write the first step, run it, and **count the rows**.
+4. Add one thing at a time.
+5. Check one row by hand.
+
+```sql
+-- One row = one paid order. Is the total of order 101 right? 2 × 12 + 2 × 10 = 44
+SELECT o.id, SUM(p.price * i.cups) AS total
+FROM orders o
+JOIN order_items i ON i.order_id = o.id
+JOIN products p ON p.id = i.product_id
+WHERE o.status = 'paid'
+GROUP BY o.id;
+```
+
+**→ Challenge: Project: The Customer Report**
+
+### Lab 12.2 — Day by Day
+
+Here one row of the answer is **one day**. Make the rows that big first, and then use window functions.
+
+**→ Challenge: Project: Day by Day**
+
+### Lab 12.3 — Final Check
+
+No hints and no solution. Read the three rules, and find the right place for each one: `JOIN`, `WHERE`, `HAVING` or `NOT EXISTS`.
+
+**→ Challenge: Final Check: Who Should Get a Coupon?**
+
+> [!ivlothaan]
+> If you solved this one alone, you can answer nearly every question a shop, a school or an office asks its data. **SQL is over 50 years old and still in every job advert.** What you learned here won't go out of date next year.
+
+> [!try]
+> Install PostgreSQL or use SQLite on your own computer, and put in your own data: your expenses, your cricket scores, your books. Ask five questions you really want answered.

@@ -55,7 +55,10 @@ function getTrackChallengesCached(trackId) {
   } else {
     if (langPref) {
       var langSpecific = getTrackChallenges(trackId, langPref);
-      result = langSpecific.length > 0 ? langSpecific : CHALLENGES.filter(function (c) { return c.track === trackId; });
+      var common = CHALLENGES.filter(function (c) { return c.track === trackId; });
+      // Exercises that belong to a chapter are for everybody. Only the older mixed sets are swapped per language.
+      var byChapter = common.filter(function (c) { return /^[a-z]+-(?:kc-)?c\d/.test(c.id); });
+      result = langSpecific.length > 0 ? byChapter.concat(langSpecific) : common;
     } else {
       result = CHALLENGES.filter(function (c) { return c.track === trackId; });
     }

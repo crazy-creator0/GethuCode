@@ -13,7 +13,8 @@ import { exerciseCardHtml } from './exercise.js';
 import { TRACKS } from '../data/constants.js';
 import { nextPythonTracks, isChallengePassed, isTrackComplete, trackChallenges } from '../engine/core.js';
 import { saveProgress } from '../engine/state.js';
-import { tracePython, warmPython } from '../engine/executor.js';
+import { tracePython, warmPython, runSqlPreview } from '../engine/executor.js';
+import { sqlResultDoc } from '../engine/sqlrun.js';
 import { pyVizDoc, pyVizLoadingDoc, pyVizPlaceholderDoc } from './pyviz.js';
 import { pyDemoFor, showPythonDemo } from './pydemo.js';
 import { buildLabStepper, chapterLabs, foldDeeper } from './labsteps.js';
@@ -1008,7 +1009,7 @@ const CHAPTER_DEMOS = {
         return '<!DOCTYPE html><html><head><style>*{box-sizing:border-box}body{margin:0;padding:16px;background:' + bg + ';color:#E7EAF0;font-family:system-ui,sans-serif;font-size:13px}table{border-collapse:collapse;width:100%}th{text-align:left;padding:8px 12px;background:#141922;color:' + pc + ';border:1px solid ' + pc + '22;font-size:11px;text-transform:uppercase;letter-spacing:.04em}td{padding:8px 12px;border:1px solid ' + pc + '15}tr:nth-child(even){background:' + pc + '05}.count{color:' + muted + ';font-size:11px;margin-top:8px}</style></head><body>' + schemaBlock + sqlBlock + '<table><thead><tr><th>id</th><th>name</th><th>email</th><th>age</th></tr></thead><tbody>' + rows + '</tbody></table><div class="count">' + users.length + ' row(s) returned</div></body></html>';
       }
     },
-    3: {
+    4: {
       title: 'JOIN Visualizer',
       lang: 'sql',
       starterCode: 'SELECT users.name, orders.item, orders.total\nFROM users\nINNER JOIN orders ON users.id = orders.user_id\nWHERE orders.total > 50;',
@@ -2396,6 +2397,20 @@ window.updateTutorialPreview = function (id, lang, opts) {
     previewEl.srcdoc = jsDoc;
 
     // ── SQL previews: show colored query + mock result table ──
+  } else if (lang === 'sql' && VIEW.lessonId === 'sql') {
+    // The SQL lesson runs on a real database, a fresh copy of the practice shop for every run.
+    if (!opts.run) {
+      const note = opts.edited ? '✏️ Code changed. Press <b>▶ Run</b> to run it again.' : '<b>▶ Run</b> to ask the real practice database.';
+      previewEl.style.height = '64px';
+      previewEl.srcdoc = pyVizPlaceholderDoc(note);
+      return;
+    }
+    const turn = previewEl.__sqlTurn = (previewEl.__sqlTurn || 0) + 1;
+    previewEl.style.height = '76px';
+    previewEl.srcdoc = pyVizLoadingDoc({ lang });
+    runSqlPreview(code).then(function (result) {
+      if (previewEl.__sqlTurn === turn) previewEl.srcdoc = sqlResultDoc(result);
+    });
   } else if (lang === 'sql') {
     let sqlResult = buildSQLPreview(code);
     previewEl.srcdoc = sqlResult;
@@ -3306,25 +3321,25 @@ let QUIZ_DATA = {
 
   sql: [
     {
-      after: 1, q: 'Which SQL clause filters rows BEFORE grouping?',
+      after: 5, q: 'Which SQL clause filters rows BEFORE grouping?',
       options: ['HAVING', 'WHERE', 'FILTER', 'BEFORE'],
       answer: 1,
       explanation: 'WHERE filters rows before GROUP BY and aggregation. HAVING filters groups AFTER aggregation. This distinction is critical: you can\'t use aggregate functions in WHERE, and you shouldn\'t filter individual rows in HAVING.'
     },
     {
-      after: 1, q: 'What does `LIMIT 10 OFFSET 20` do?',
+      after: 2, q: 'What does `LIMIT 10 OFFSET 20` do?',
       options: ['Returns rows 20-30', 'Returns rows 21-30', 'Skips the first 20 rows, then returns the next 10', 'Returns 20 rows starting at row 10'],
       answer: 2,
       explanation: 'OFFSET skips N rows, LIMIT returns at most M rows from that point. `LIMIT 10 OFFSET 20` = skip first 20, return up to 10 rows. Used for pagination: page 1 = OFFSET 0, page 2 = OFFSET 20, etc.'
     },
     {
-      after: 2, q: 'What is the main tradeoff of database indexes?',
+      after: 9, q: 'What is the main tradeoff of database indexes?',
       options: ['Indexes always slow down everything', 'Indexes speed up reads but slow down writes (index must be updated on each INSERT/UPDATE)', 'Indexes are only useful for text columns', 'Indexes are free with no downsides'],
       answer: 1,
       explanation: 'Indexes create a sorted data structure (B-Tree) for fast lookups by column. But every INSERT, UPDATE, or DELETE must also update every relevant index — so more indexes = slower writes. Only index columns you frequently search, filter, or join on.'
     },
     {
-      after: 4, q: 'What is the N+1 query problem?',
+      after: 11, q: 'What is the N+1 query problem?',
       options: ['Writing N queries when 1 would suffice — fetching a list with 1 query, then looping to run N additional queries per item', 'Queries numbered N+1', 'A join between N tables and 1 additional table', 'An indexing strategy using N+1 indexes'],
       answer: 0,
       explanation: 'N+1 happens when code fetches a list of items (1 query) and then iterates each item to fetch related data (N additional queries). For 100 users with orders, that\'s 101 queries. Fix: eager loading (JOIN + include/batch).'
@@ -3890,7 +3905,7 @@ function parseMarkdownBlock(md, lessonId, chapterNum) {
             // Run/Refresh button re-runs updateTutorialPreview with latest code content
             '<button class="preview-reset-btn"' +
             ' data-target="' + id + '" data-lang="' + escHtml(lc) + '"' +
-            '>' + ((lc === 'python' || lc === 'java') ? '▶ Run' : '↺ Refresh') + '</button>' +
+            '>' + ((lc === 'python' || lc === 'java' || (lc === 'sql' && VIEW.lessonId === 'sql')) ? '▶ Run' : '↺ Refresh') + '</button>' +
             '</div>' +
             // sandbox attr restricts what the preview iframe can do (no top-level nav etc.)
             // Python and Java get a light placeholder; the iframe is only made on the first ▶ Run.
@@ -4051,7 +4066,7 @@ function initPreviewsIn(container) {
       window.updateTutorialPreview(id, lang); // render initial preview from code block content
       codeEl.addEventListener('input', function () {
         // Python and Java run only on ▶ Run; just mark the old result as out of date.
-        if (lang === 'python' || lang === 'java') {
+        if (lang === 'python' || lang === 'java' || (lang === 'sql' && VIEW.lessonId === 'sql')) {
           window.updateTutorialPreview(id, lang, { edited: true });
           return;
         }
