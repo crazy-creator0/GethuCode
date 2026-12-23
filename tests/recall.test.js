@@ -14,6 +14,10 @@ describe('Recall practice', () => {
       }
     }
     expect(ids).toHaveLength(66);
+    const book = fs.readFileSync('languages/python/lesson/lessons/reasoning.md', 'utf8');
+    const tasks = [...book.matchAll(/^### Lab (\d+\.2) /gm)];
+    expect(tasks).toHaveLength(18);
+    for (const [, id] of tasks) ids.push('book-' + id);
     expect(Object.keys(recall).sort()).toEqual(ids.sort());
     expect(new Set(ids.map(id => recall[id][0])).size).toBe(ids.length);
     for (const [q, a] of Object.values(recall)) {

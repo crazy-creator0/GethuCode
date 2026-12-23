@@ -16,6 +16,8 @@ Concepts in this chapter: `asyncio`, `async`/`await`, `async for`, `async with`,
 
 ### Lab 13.1 — async/await Basics
 
+**Explain the Result** · [Trace a coroutine and test concurrent work](#lab/python-reasoning/14/14.1)
+
 Async functions run concurrently, not in parallel:
 
 ```python
