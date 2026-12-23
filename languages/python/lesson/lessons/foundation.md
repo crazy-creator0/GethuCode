@@ -467,9 +467,44 @@ print(keyword.iskeyword("class"), keyword.iskeyword("total"))
 
 ### Lab 1.4C — Operators: Shortcuts, Text and Bits
 
-You know the main operators. This lab has the rest, so no symbol in real code can surprise you.
+**One more or twice as many?** A step counter gets one new step. A game doubles your score. Both increase a number, but the amount added is different. Predict all three results before running. Then try 1, 0 and -3 as starting values.
 
-**Every assignment shortcut.** `x OP= y` means `x = x OP y`. It works for each of these:
+```python
+start = 4
+steps = start
+steps = steps + 1
+print(steps)
+
+steps = start
+steps += 1
+print(steps)
+
+score = start
+score += score
+print(score)
+```
+
+Read `steps = steps + 1` from the right. Look up the old 4, add 1, then bind the name to 5. In `steps += 1` the right side is still 1. In `score += score` the right side is the old score, so 4 becomes 8. Starting at 1 hides the difference because both give 2. A good test makes two plausible rules disagree.
+
+**Fix the typo.** Write `x += 1`. The two characters in `+=` form one operator. Splitting them as `x + = 1` is invalid. Writing `x = +1` is valid and replaces the old value with positive one.
+
+**Try another type.** Two editors are watching the same playlist. Predict what the second editor sees in each case.
+
+```python
+songs = ["A"]
+viewer = songs
+songs += ["B"]
+print(viewer)
+
+songs = ["A"]
+viewer = songs
+songs = songs + ["B"]
+print(viewer)
+```
+
+The first viewer sees both songs because list `+=` extends the original list. The second sees only A because `+` builds a new list. Choose based on whether other references should see the edit.
+
+**Number shortcuts.** For a simple name holding a built-in number, compare each row with its longer version. Reset x before every row.
 
 | Shortcut | Same as | With `x = 10` |
 |---|---|---|

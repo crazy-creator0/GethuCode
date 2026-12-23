@@ -1854,3 +1854,29 @@
 [data-theme="light"] .reader-callout.callout-tip .callout-head { color: #8a6500; }
 [data-theme="light"] .reader-callout.callout-try .callout-head { color: #b0236a; }
 .reader-callout p.callout-li { padding-left: 14px; text-indent: -12px; margin: 3px 0; }
+
+.recall-card {
+  margin: 1rem 0;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-inline-start: 4px solid var(--accent);
+  border-radius: 12px;
+  background: var(--bg-raised);
+  overflow-wrap: anywhere;
+}
+.recall-card summary { cursor: pointer; font-weight: 600; }
+.recall-review { margin-top: 1rem; }
+.recall-card textarea {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  padding: .75rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+  resize: vertical;
+}
+.recall-card small { display: block; color: var(--text-muted); }
+.recall-card button { margin: .6rem .5rem 0 0; white-space: normal; }
