@@ -5,7 +5,7 @@ import { trapFocus, releaseFocus } from '../utils/focus.js';
 import { VIEW } from '../engine/view-state.js';
 import { STATE } from '../engine/app-context.js';
 import { saveProgress } from '../engine/state.js';
-import { pythonActivity, isChallengePassed, isTrackCoreComplete, trackStats, 
+import { pythonActivity, countUnits, isChallengePassed, isTrackCoreComplete, trackStats, 
          trackChallenges, getNextTracks, nextPythonTracks,
          scheduleKnowledgeCheck, getKnowledgeCheckStats, isKnowledgeCheckComplete } from '../engine/core.js';
 import { renderCapstone } from './capstone.js';
@@ -226,7 +226,7 @@ function renderConnectivityBanner(track) {
   const banner = document.createElement('div');
   banner.className = 'connectivity-banner';
 
-  const tierLabel = TIER_LABELS[track.tier] || ('Tier ' + track.tier);
+  const tierLabel = track.id === 'ai-work' ? 'Last stage of every roadmap' : TIER_LABELS[track.tier] || ('Tier ' + track.tier);
 
   banner.innerHTML =
     '<div class="conn-tier-label">' + escHtml(tierLabel) + '</div>' +
@@ -367,7 +367,7 @@ function renderTrackOverview(track, chs) {
 
   // Python tracks: exercises grouped by chapter, one question card each (like W3Schools exercises).
   // Exercises with a chapter in their id are grouped by chapter; the rest go in a last "More practice" group.
-  const grouped = (track.parent === 'python' || track.id === 'html' || track.id === 'css' || track.id === 'jscore' || track.id === 'ts' || track.id === 'react' || track.id === 'java') && chs.some(function(c){ return chapterOf(c) !== null; });
+  const grouped = (track.parent === 'python' || track.id === 'html' || track.id === 'css' || track.id === 'jscore' || track.id === 'ts' || track.id === 'react' || track.id === 'java' || track.id === 'ai-work') && chs.some(function(c){ return chapterOf(c) !== null; });
   if (grouped) {
     listItems.className = 'ex-groups';
     listItems.style.cssText = '';
@@ -380,7 +380,7 @@ function renderTrackOverview(track, chs) {
     });
     let num = 0;
     groups.forEach(function(g){
-      const done = g.items.filter(function(c){ return isChallengePassed(STATE, c.id); }).length;
+      const count = countUnits(STATE, g.items);
       const sec = document.createElement('section');
       sec.className = 'ex-group';
       let heading;
@@ -391,7 +391,7 @@ function renderTrackOverview(track, chs) {
         heading = `Chapter ${g.n}${title ? ` · ${title}` : ''}`;
       }
       sec.innerHTML = '<h3 class="ex-group-head"><span>' + escHtml(heading) + '</span>' +
-        '<span class="ex-group-count">' + done + ' of ' + g.items.length + ' done</span></h3>';
+        '<span class="ex-group-count">' + count.passed + ' of ' + count.total + ' done</span></h3>';
       const grid = document.createElement('div');
       grid.className = 'ex-grid';
       g.items.forEach(function(c){

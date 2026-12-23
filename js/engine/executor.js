@@ -17,6 +17,10 @@ export function extractPythonFuncName(signature){
 }
 
 /** True when a challenge is written in Python (graded with Pyodide, not the JS runner). */
+export function isJavaChallenge(challenge) {
+  return challenge.track === 'java' || challenge.language === 'java';
+}
+
 export function isPythonChallenge(challenge){
   if (challenge.language) return challenge.language === 'python';
   var sig = challenge.functionSignature || '';
@@ -785,6 +789,9 @@ def _sqlite_studio(ns, fn, args, search=False):
   '                            if not isinstance(error, ZeroDivisionError) or handled is not None:',
   '                                raise AssertionError("Return None only for ZeroDivisionError")',
   '                    v = fn(*tc["input"])',
+  '                elif "call" in tc:',
+  '                    # An expression, for tests that hand a function to the learner\'s function.',
+  '                    v = eval(tc["call"], ns)',
   '                elif tc.get("wordLengths"):',
   '                    import typing',
   '                    hints = typing.get_type_hints(fn, ns)',
@@ -1409,7 +1416,7 @@ export function executeChallenge(challenge, userCode){
   if (userCode.length > MAX_CODE_LENGTH) {
     return Promise.resolve({ ok: false, results: [], error: 'Code exceeds maximum length of ' + MAX_CODE_LENGTH + ' characters' });
   }
-  if (challenge.type === 'code' && challenge.track === 'java') return executeJava(userCode, challenge.testCases);
+  if (challenge.type === 'code' && isJavaChallenge(challenge)) return executeJava(userCode, challenge.testCases);
   if (challenge.type === 'code' && isPythonChallenge(challenge)) {
     // Python may use `import`; the sandboxed iframe is the security boundary.
     return executePython(userCode, challenge.testCases, extractPythonFuncName(challenge.functionSignature),

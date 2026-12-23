@@ -38,6 +38,11 @@ export const REACT_CHAPTERS = {
   16: 'React + TypeScript', 17: 'Debugging, Testing & AI Code', 18: 'Projects & Final Check'
 };
 
+export const AI_CHAPTERS = {
+  1: 'Your Fast New Helper', 2: 'Ask Clearly', 3: 'Read Before You Run', 4: 'The Mistakes It Makes Most', 5: 'Prove It With Tests',
+  6: 'Keep the Shop Safe', 7: 'Find Bugs and Change Code', 8: 'Check the Numbers', 9: 'Final Check'
+};
+
 export const JAVA_CHAPTERS = {
   1: 'First Light', 2: 'Control Flow', 3: 'Collections', 4: 'Streams & Lambdas', '4B': 'Recursion & Backtracking', '4C': 'Sorting, Searching & Graphs', 5: 'Methods: Advanced', 6: 'Classes & Objects',
   7: 'Type System', 8: 'Errors & Logging', 9: 'Files & CLI', 10: 'SQL & Databases', 11: 'Testing', 12: 'Web APIs with Spring Boot',
@@ -51,6 +56,7 @@ export function chapterTitle(trackId, n) {
   if (trackId === 'jscore') return JS_CHAPTERS[n] || '';
   if (trackId === 'ts') return TS_CHAPTERS[n] || '';
   if (trackId === 'react') return REACT_CHAPTERS[n] || '';
+  if (trackId === 'ai-work') return AI_CHAPTERS[n] || '';
   if (trackId === 'java') return JAVA_CHAPTERS[n] || '';
   return PY_CHAPTERS[n] || '';
 }
@@ -67,7 +73,7 @@ export const PY_CHAPTERS = {
 
 /** Chapter of a Python / HTML / CSS / JS exercise id: 3 for python-c3-list / python-kc-c3, '4B' for python-c4b-power, else null. */
 export function chapterOf(c) {
-  const m = /^(?:python|html|css|js|ts|react|java)-(?:kc-)?c(\d+)([bc])?(?:-|$)/.exec(c && c.id || '');
+  const m = /^(?:python|html|css|js|ts|react|java|ai)-(?:kc-)?c(\d+)([bc])?(?:-|$)/.exec(c && c.id || '');
   if (!m) return null;
   return m[2] ? m[1] + m[2].toUpperCase() : Number(m[1]);
 }

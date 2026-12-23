@@ -7,6 +7,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { nodeJava, gradeJava, traceJava } from './java_engine.mjs';
+import { AI_WORK } from '../js/data/aiWork.js';
 import { JAVA_DEMOS } from '../js/render/javademo.js';
 
 const [part, parts] = (process.argv[2] || '1/1').split('/').map(Number);
@@ -14,8 +15,10 @@ const jobs = [];
 const java = await nodeJava();
 
 const root = 'languages/java/challenges';
-for (const rel of fs.readdirSync(root, { recursive: true }).filter(f => f.endsWith('.json')).sort()) {
-  const c = JSON.parse(fs.readFileSync(path.join(root, rel), 'utf8'));
+const exercises = fs.readdirSync(root, { recursive: true }).filter(f => f.endsWith('.json')).sort()
+  .map(rel => JSON.parse(fs.readFileSync(path.join(root, rel), 'utf8')))
+  .concat(AI_WORK.filter(c => c.language === 'java'));
+for (const c of exercises) {
   if (c.type !== 'code') continue;
   jobs.push(async () => {
     const good = await gradeJava(java, c.solutionCode, c.testCases);
