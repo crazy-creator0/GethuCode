@@ -27,6 +27,8 @@ A defined scale creates visual rhythm:
 
 > **Golden Ratio Scale:** Each step is ~1.25× the previous (major third). Common alternatives: 1.333× (perfect fourth) for more dramatic hierarchy.
 
+**→ Challenge: Sizes That Belong Together**
+
 ### Line Height
 
 ```css
@@ -98,6 +100,8 @@ WCAG AAA (enhanced):
 }
 ```
 
+**→ Challenge: Calculate the Contrast**
+
 ### Accessible Color Palettes
 
 - Never rely on color alone to convey information (add icons, text, or patterns)
@@ -114,6 +118,10 @@ WCAG AAA (enhanced):
   --primary-l-active: 40%;    /* Darkest for active */
 }
 ```
+
+Colour never carries a message alone. Add a word or a sign, and the colour only makes it quicker to find.
+
+**→ Challenge: Spot: Only Red and Green**
 
 ---
 
@@ -134,7 +142,7 @@ Accessibility is not a feature — it's a property of good design.
 
 Every interactive element must be reachable and operable by keyboard:
 
-```javascript
+```js local
 // Correct: button with keyboard handler
 <button onKeyDown={handleEnter}>Click me</button>
 
@@ -172,6 +180,12 @@ Every interactive element must be reachable and operable by keyboard:
 - `<h1>` over `<div role="heading" aria-level="1">`
 
 > **First Rule of ARIA:** If you can use a semantic HTML element, do that instead. ARIA adds complexity and is only correct if every attribute is managed perfectly.
+
+### Errors in Forms
+
+A good error message says what is wrong **and** what to do, stands next to the field, and stays there until it is repaired. Connect it with `aria-describedby`, so that a screen reader reads it together with the field. Keep what the person has typed.
+
+**→ Challenge: An Error Message That Everybody Gets**
 
 ---
 
@@ -292,6 +306,8 @@ The time to make a decision increases with the number of choices. Limit options 
 - Navigation: 3-6 items max
 - Cards per row: 2-4
 - Form fields per step: 3-6
+
+**→ Challenge: Eleven Buttons**
 
 ### Jakob's Law
 

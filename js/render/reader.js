@@ -1979,15 +1979,18 @@ window.showAnimationLab = showAnimationLab;
 // Renders a flex list: each item shows selector name (left) + live preview (right).
 // Click any item to isolate it; click "Show all" to restore the full list.
 function buildCSSPreviewDoc(css) {
+  // Only the selectors count: words in comments and values are no elements.
+  const selectors = (css.replace(/\/\*[\s\S]*?\*\//g, '').match(/[^{};]+(?=\{)/g) || [])
+    .map(part => part.trim()).filter(part => !part.startsWith('@')).map(part => part + ' {').join('\n');
   let items = '';
   let seen = {};
 
   // ── Tag selectors: h1, p, button, a, etc. ─────────────────
   let tagRe = /(?:^|[\s,>+~])([a-z][a-z0-9]*)(?=\s*(?:\[|:|\.|#|\s|,|{))/gm;
   let m;
-  while ((m = tagRe.exec(css)) !== null) {
+  while ((m = tagRe.exec(selectors)) !== null) {
     let tag = m[1];
-    if (/^(html|head|body|style|script|link|meta|base)$/.test(tag)) continue;
+    if (/^(html|head|body|style|script|link|meta|base|from|to)$/.test(tag)) continue; // from and to: steps of @keyframes
     if (seen[tag]) continue;
     seen[tag] = true;
     let el;
@@ -2003,7 +2006,7 @@ function buildCSSPreviewDoc(css) {
 
   // ── Class selectors ──────────────────────────────────────
   let clsRe = /\.([\w-]+)(?=\s*(?:\[|:|\.|#|\s|,|{))/g;
-  while ((m = clsRe.exec(css)) !== null) {
+  while ((m = clsRe.exec(selectors)) !== null) {
     let cls = m[1];
     if (seen['.' + cls]) continue;
     seen['.' + cls] = true;
@@ -2041,7 +2044,7 @@ function buildCSSPreviewDoc(css) {
 
   // ── ID selectors ─────────────────────────────────────────
   let idRe = /#([\w-]+)(?=\s*(?:\[|:|\.|#|\s|,|{))/g;
-  while ((m = idRe.exec(css)) !== null) {
+  while ((m = idRe.exec(selectors)) !== null) {
     let id = m[1];
     if (seen['#' + id]) continue;
     seen['#' + id] = true;
@@ -3785,8 +3788,8 @@ function parseMarkdownBlock(md, lessonId, chapterNum) {
         }
         // ```python local = code that needs a real server or a library the browser can't run
         // (FastAPI, Django, Redis…): shown highlighted and copyable, with a "run it on your PC" note.
-        if (lc === 'python local' || lc === 'python-local' || lc === 'java local' || lc === 'js local' || lc === 'php local') {
-          const localLang = lc === 'js local' ? 'javascript' : lc === 'php local' ? 'php' : lc.startsWith('java') ? 'java' : 'python';
+        if (/^(?:python|java|js|ts|php|html|vue)[ -]local$/.test(lc)) {
+          const localLang = { js: 'javascript', ts: 'typescript' }[lc.slice(0, 2)] || lc.split(/[ -]/)[0];
           let lcode = codeBuf.replace(/\n$/, '');
           out.push('<div class="live-code-block is-local">' +
             '<div class="code-block-header"><span class="code-lang-pill">' + localLang + '</span>' +

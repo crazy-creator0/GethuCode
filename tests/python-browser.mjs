@@ -878,13 +878,14 @@ export async function verifySoloGym(page) {
   assert.deepEqual(report.errors, []);
 }
 
-/** Next.js, modern CSS, web apps and the small web tracks: solutions, starters, and the typical mistakes of the pages. */
+/** The shorter tracks (webPlus.js and craftPlus.js): solutions, starters, and the typical mistakes of the pages. */
 export async function verifyWebPlus(page) {
   const report = await page.evaluate(async mistakes => {
     const { WEB_PLUS } = await import('/js/data/webPlus.js');
+    const { CRAFT_PLUS } = await import('/js/data/craftPlus.js');
     const { executeChallenge } = await import('/js/engine/executor.js');
     const errors = [];
-    const mine = WEB_PLUS.filter(c => c.testCases);
+    const mine = [...WEB_PLUS, ...CRAFT_PLUS].filter(c => c.testCases);
     for (const c of mine) {
       const good = await executeChallenge(c, c.solutionCode);
       if (!good.ok || good.results.length < c.testCases.length) errors.push(c.id + ' solution ' + JSON.stringify(good).slice(0, 400));
@@ -896,8 +897,8 @@ export async function verifyWebPlus(page) {
     }
     return { total: mine.length, errors };
   }, WEB_MISTAKES);
-  console.log('The shorter web tracks in the browser', report.total, report.errors);
-  assert.equal(report.total, 26);
+  console.log('The shorter tracks in the browser', report.total, report.errors);
+  assert.equal(report.total, 47);
   assert.deepEqual(report.errors, []);
 }
 
