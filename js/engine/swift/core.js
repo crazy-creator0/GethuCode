@@ -75,7 +75,7 @@ export async function start(module, args, { folders = {}, stdin = '', onText, en
   const out = new Output(onText), err = new Output(), names = Object.keys(folders);
   const wasi = new WASI(args, env, [new OpenFile(new File(enc.encode(stdin))), out, err, ...names.map(n => new WorkFolder(n, folders[n]))], { debug: false });
   const { path_readlink, fd_fdstat_get, clock_time_get, path_open } = wasi.wasiImport;
-  let instance, skipped = 0n;
+  let instance, skipped = 0n, lastWish = 0n, rounds = 0;
   const view = () => new DataView(instance.exports.memory.buffer);
   const imports = {
     ...wasi.wasiImport,
@@ -95,7 +95,12 @@ export async function start(module, args, { folders = {}, stdin = '', onText, en
         if (best < 0 || ns < wait) { best = at; wait = ns; }
       }
       if (best < 0) return defs.ERRNO_NOTSUP;
-      skipped += wait;
+      // Swift 6.4 goes to sleep although a task has just become ready. So it is woken up at once, and only when it wants the same time again and again, the clock jumps.
+      clock_time_get(1, 0n, to);
+      const wish = v.getBigUint64(to, true) + skipped + wait, same = wish - lastWish;
+      lastWish = wish;
+      rounds = same < 200000n && same > -200000n ? rounds + 1 : 0;
+      if (rounds === 100) { skipped += wait; rounds = 0; }
       const user = v.getBigUint64(best, true);
       for (let i = 0; i < 32; i += 8) v.setBigUint64(to + i, 0n, true);
       v.setBigUint64(to, user, true);
