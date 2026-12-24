@@ -56,16 +56,39 @@ jobs:
       - run: node scripts/check_php.mjs
       - run: python3 scripts/shop/verify.py php
 
+  # Go on the page is the real compiler as WebAssembly. Its files are built here and never stored in the repository.
+  go-lesson:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.27.5' # the same as js/engine/go/version.js
+          cache: false
+      - run: npm ci
+      - run: node scripts/build_go_runtime.mjs
+      - run: node scripts/check_go.mjs
+
   build:
     runs-on: ubuntu-latest
-    needs: [lint, test, node-lesson, php-lesson]
+    needs: [lint, test, node-lesson, php-lesson, go-lesson]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 20
           cache: npm
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.27.5'
+          cache: false
       - run: npm ci
+      - run: node scripts/build_go_runtime.mjs
       - run: npm run build
       - uses: actions/upload-pages-artifact@v3
         with:
