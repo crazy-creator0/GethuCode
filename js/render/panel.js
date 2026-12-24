@@ -19,6 +19,9 @@ import { renderRoadmap, currentGoal } from './roadmap.js';
 import { readyNote } from './readyNote.js';
 import { labCounts } from '../engine/labs.js';
 
+/** Tracks whose exercises are listed by chapter (the Python tracks too). */
+const CHAPTER_TRACKS = new Set(['html', 'css', 'jscore', 'ts', 'react', 'java', 'ai-work', 'solo', 'sql', 'node', 'frontend-pro', 'php', 'meta-frameworks', 'modern-css', 'pwa-apis']);
+
 function langMeta(id){
   return LANGUAGES.find(l => l.id === id) || LANGUAGES[0];
 }
@@ -228,7 +231,7 @@ function renderConnectivityBanner(track) {
   const banner = document.createElement('div');
   banner.className = 'connectivity-banner';
 
-  const tierLabel = track.id === 'ai-work' || track.id === 'solo' ? 'For every roadmap' : TIER_LABELS[track.tier] || ('Tier ' + track.tier);
+  const tierLabel = track.id === 'ai-work' || track.id === 'solo' ? 'For every roadmap' : track.branch === 'foundation' && track.tier === 3 ? 'Frontend at work' : TIER_LABELS[track.tier] || ('Tier ' + track.tier);
 
   banner.innerHTML =
     '<div class="conn-tier-label">' + escHtml(tierLabel) + '</div>' +
@@ -315,8 +318,8 @@ function renderTrackOverview(track, chs) {
   const div = document.createElement('div');
   div.className = 'track-overview';
 
-  // ── Backend Bridge: show once when learner first opens a Tier 3 track
-  if (track.tier === 3 && track.parent !== 'python') {
+  // ── Backend Bridge: show once when learner first opens a backend track
+  if (track.tier === 3 && track.branch === 'advanced' && track.parent !== 'python') {
     const bridgeKey = '_bridge_seen_' + track.tier;
     if (!STATE[bridgeKey]) {
       STATE[bridgeKey] = true;
@@ -369,7 +372,7 @@ function renderTrackOverview(track, chs) {
 
   // Python tracks: exercises grouped by chapter, one question card each (like W3Schools exercises).
   // Exercises with a chapter in their id are grouped by chapter; the rest go in a last "More practice" group.
-  const grouped = (track.parent === 'python' || track.id === 'html' || track.id === 'css' || track.id === 'jscore' || track.id === 'ts' || track.id === 'react' || track.id === 'java' || track.id === 'ai-work' || track.id === 'solo' || track.id === 'sql' || track.id === 'node' || track.id === 'frontend-pro' || track.id === 'php') && chs.some(function(c){ return chapterOf(c) !== null; });
+  const grouped = (track.parent === 'python' || CHAPTER_TRACKS.has(track.id)) && chs.some(function(c){ return chapterOf(c) !== null; });
   if (grouped) {
     listItems.className = 'ex-groups';
     listItems.style.cssText = '';

@@ -2,6 +2,9 @@
 
 > **Modern web development requires tooling.** Browsers don't natively understand JSX, TypeScript, or SASS. They need plain HTML, CSS, and JS. Build tools bridge this gap.
 
+> [!tip]
+> This is the short overview of all tools. In **Frontend at Work**, Chapters 5 and 6, you write a tiny bundler yourself and keep a project healthy.
+
 ---
 
 ## Chapter 1 — The Problem
@@ -33,7 +36,7 @@ Before build tools, developers included scripts manually:
 
 Transpilers convert modern syntax (like Arrow Functions or JSX) into backwards-compatible JavaScript.
 
-```js
+```js local
 // Input (Modern React JSX)
 const App = () => <div>Hello</div>;
 
@@ -58,7 +61,7 @@ var App = function() {
 
 Bundlers crawl your project, starting from an entry point (e.g., `index.js`), and trace every `import`. They then combine all these files into one (or a few) optimized output files.
 
-```js
+```js local
 // entry: index.js
 import { formatDate } from './utils/date.js';
 import { App } from './App.js';
@@ -66,7 +69,7 @@ import { App } from './App.js';
 App.render();
 ```
 
-```js
+```js local
 // webpack.config.js (simplified)
 module.exports = {
   entry: './src/index.js',
@@ -93,7 +96,7 @@ The legacy industry standard. Very powerful, heavily configurable, but notorious
 ### Vite
 The modern standard. Vite uses native ES modules during development, meaning it doesn't bundle your entire app just to start the server. It only transforms what you request, making it incredibly fast.
 
-```js
+```js local
 // vite.config.js
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
@@ -121,7 +124,7 @@ export default defineConfig({
 |---|---|---|
 | Dev server startup | Bundles app first — slower on large projects | Uses native ESM — near-instant startup |
 | Config complexity | Highly configurable, verbose | Sensible defaults, minimal config |
-| Production build | Webpack (or esbuild-based) | Rollup under the hood |
+| Production build | Webpack | Rolldown since Vite 8, Rollup before |
 | Best for | Legacy/complex custom pipelines | Most modern projects |
 
 ---
@@ -149,13 +152,19 @@ function a(b,c){return b+c}
 | `// Add tax` → *(removed)* | Comments are stripped entirely; they add size but have zero runtime value. |
 | Whitespace/line breaks → *(removed)* | Formatting exists for humans, not the JS engine, so it's eliminated. |
 
+Careful with "just remove everything after `//`": the text `"https://tea.example"` holds two slashes too. A real minifier reads the code sign by sign and knows when it is inside a text.
+
+**→ Challenge: The Way of a File**
+
+**→ Challenge: Remove Comments Without Breaking Texts**
+
 ---
 
 ## Chapter 5 — Source Maps & Debugging
 
 Minified/transpiled code is unreadable in DevTools. **Source maps** map the compiled output back to your original source files, so browser DevTools can show your real code during debugging.
 
-```js
+```js local
 // webpack.config.js
 module.exports = {
   // ...
@@ -180,7 +189,7 @@ module.exports = {
 | **Babel** | Transpiler | Converts modern JS/JSX to backwards-compatible JS |
 | **SWC** | Transpiler | Rust-based, much faster alternative to Babel |
 | **Webpack** | Bundler | Highly configurable, mature plugin ecosystem |
-| **Vite** | Dev server + Bundler | Native ESM dev server, Rollup-based production build |
+| **Vite** | Dev server + Bundler | Native ESM dev server, production build with Rolldown (written in Rust, since Vite 8) |
 | **Rollup** | Bundler | Excellent for libraries, strong tree-shaking |
 | **esbuild** | Bundler/Transpiler | Go-based, extremely fast builds |
 | **Terser** | Minifier | Standard JS minifier used by most modern bundlers |
@@ -214,7 +223,7 @@ my-monorepo/
 // turbo.json — defines the build pipeline and what can be cached
 {
   "$schema": "https://turbo.build/schema.json",
-  "pipeline": {
+  "tasks": {
     "build": {
       "dependsOn": ["^build"],   // build dependencies before this package
       "outputs": ["dist/**"]     // cache these folders
@@ -252,13 +261,15 @@ my-monorepo/
 | `"cache": false` | Dev servers must never be cached — their output is a live running process, not a file. |
 | **Turborepo remote cache** | On CI, Turborepo can share the cache across all PRs/branches (via Vercel or a custom S3 bucket), so the first build after a cached run takes seconds, not minutes. |
 
+**→ Challenge: Test Only What Changed**
+
 ---
 
 ### Micro-frontends & Module Federation
 
 A micro-frontend splits a monolithic SPA into **independently deployable frontend applications** — Team A deploys the Checkout app, Team B deploys the Product app, and a Shell app composes them at runtime. **Webpack 5 Module Federation** is the standard mechanism: one build can expose its own components and another can consume them **over the network at runtime** — no shared build step required.
 
-```js
+```js local
 // webpack.config.js — the "remote" app (exposes its components)
 const { ModuleFederationPlugin } = require('webpack').container
 
@@ -276,7 +287,7 @@ module.exports = {
 }
 ```
 
-```js
+```js local
 // webpack.config.js — the "host" / Shell app (consumes remote components)
 module.exports = {
   plugins: [
@@ -292,7 +303,7 @@ module.exports = {
 }
 ```
 
-```js
+```js local
 // Inside the Shell app — lazy-loading a remote component
 import React, { lazy, Suspense } from 'react'
 
@@ -344,7 +355,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
 
       - run: npm ci          # clean install using lockfile
       - run: npm run lint
@@ -352,7 +363,7 @@ jobs:
       - run: npm test
 ```
 
-```js
+```js local
 // package.json — pre-commit hooks with lint-staged + husky
 {
   "scripts": {
@@ -378,13 +389,19 @@ npx lint-staged
 | **lint-staged** | Runs linters/formatters only on *staged* (changed) files, not the entire codebase — keeps the pre-commit hook fast even in large repos. |
 | `"prepare": "husky"` | npm lifecycle script that runs `husky` after `npm install` — automatically sets up Git hooks for new contributors cloning the repo. |
 
+#### Settings and secrets
+
+A build writes your settings **into** the files. In Vite everything that begins with `VITE_` lands in the JavaScript that every visitor can read. Addresses are fine there. Passwords and secret keys belong to the server or to the secrets of your CI, never into the bundle.
+
+**→ Challenge: Spot: The Key in the Bundle**
+
 ---
 
 ### Custom Vite Plugins & Webpack Loaders
 
 When the standard plugin ecosystem doesn't cover a use case — transforming a proprietary file format, injecting build-time analytics, generating type files — you write your own plugin.
 
-```js
+```js local
 // vite-plugin-inject-build-info.js — a custom Vite plugin
 // Replaces the string __BUILD_DATE__ in your source with the actual build timestamp
 
@@ -410,7 +427,7 @@ export function injectBuildInfo() {
 }
 ```
 
-```js
+```js local
 // vite.config.js — register the custom plugin
 import { defineConfig } from 'vite'
 import { injectBuildInfo } from './vite-plugin-inject-build-info'
@@ -420,7 +437,7 @@ export default defineConfig({
 })
 ```
 
-```js
+```js local
 // Usage in your app code
 console.log('Built at:', __BUILD_DATE__)
 // Becomes at build time:
@@ -434,13 +451,15 @@ console.log('Built at:', __BUILD_DATE__)
 | `transform(code, id)` | Called for every file Vite processes — `id` is the file path, `code` is its source content. Return `null` to pass the file through unchanged. |
 | Return `{ code, map }` | Replaces the file's code with the transformed version; `map` is an optional updated source map. |
 
+**→ Challenge: Write a Build Plugin**
+
 ---
 
 ### Bundle Analysis
 
 Before optimising, you need to **see** what's in your bundle. Bundle analyser tools generate an interactive treemap showing every package and its size.
 
-```js
+```js local
 // vite.config.js — bundle analysis with rollup-plugin-visualizer
 import { defineConfig } from 'vite'
 import { visualizer } from 'rollup-plugin-visualizer'
@@ -487,10 +506,8 @@ Build tools (like Vite) give you a lightning-fast development experience while e
 4. What problem do Source Maps solve, and what's a tradeoff of shipping them to production?
 5. Name one tool each for transpiling, bundling, and minifying.
 
----
+### Think About It
 
-→ Challenge: Tooling Architect
-**Mini-Lab:**
 Explain the modern frontend build pipeline.
 Write a short paragraph describing the journey of a modern React component from the moment a developer types JSX to the moment the browser renders the final minified `.js` file to the user. Include the terms: Transpilation, Bundling, and Minification.
 

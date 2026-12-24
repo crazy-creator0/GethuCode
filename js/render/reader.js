@@ -2353,6 +2353,7 @@ window.updateTutorialPreview = function (id, lang, opts) {
     }
     // Code that never touches the page only needs the console, not the demo buttons.
     let consoleOnly = !/document|window|demo-|alert\(|prompt\(/.test(code);
+    let topAwait = usesTopLevelAwait(code);
     let jsDoc = [
       '<!DOCTYPE html><html><head>',
       '<style>',
@@ -2397,7 +2398,7 @@ window.updateTutorialPreview = function (id, lang, opts) {
       'var __out = document.getElementById("console-layer");',
       gcPreviewRuntime('function(){return document.getElementById("console-layer")}'),
       // Wrap user code in try/catch so compile errors show nicely
-      'try {',
+      topAwait ? '(async function () { try {' : 'try {',
       code,
       '} catch(e) {',
       '  let d = document.createElement("div");',
@@ -2405,7 +2406,7 @@ window.updateTutorialPreview = function (id, lang, opts) {
       '  d.textContent = "✖ Error: " + e.message;',
       '  __out.appendChild(d);',
       '  __out.scrollTop = __out.scrollHeight;',
-      '}',
+      topAwait ? '} })()' : '}',
       '<\/script></body></html>'
     ].join('\n');
 
@@ -3702,6 +3703,14 @@ export function parseChapters(md, lessonId) {
 // ==================== BLOCK MARKDOWN PARSER ====================
 // Parses a chunk of markdown (one chapter's worth) into an HTML string.
 // Handles: headings, paragraphs, code blocks, blockquotes, lists, tables, HRs.
+/** Code with `await` outside of a function is wrong in a plain script, but fine inside an async function. */
+export function usesTopLevelAwait(code) {
+  if (!/\bawait\b/.test(code)) return false;
+  const parses = make => { try { make(code); return true; } catch { return false; } };
+  const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
+  return !parses(Function) && parses(AsyncFunction);
+}
+
 /** A ```demo fence: a small page with its own buttons and script, in a frame that fits its content. */
 function lessonDemo(code) {
   const page = '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><style>html{overflow:hidden}body{margin:0}*{box-sizing:border-box}' +
@@ -3785,7 +3794,7 @@ function parseMarkdownBlock(md, lessonId, chapterNum) {
             '<button class="code-copy-btn" data-target="' + id + '" data-lang="' + localLang + '" title="Copy code">📋</button></div>' +
             '<div class="code-block-body"><pre><code id="' + id + '" class="lang-pylocal" contenteditable="false" spellcheck="false">' +
             syntaxHighlight(lcode, localLang) + '</code></pre></div>' +
-            '<div class="code-local-note">' + (localLang === 'java' || localLang === 'php' ? 'Read it here. This is a piece of a bigger program or it needs extra packages, so it runs on your computer and not on this page.' : 'Read it here. This example needs a real server or package (see the imports), so copy it and run it on your computer with <code>pip install</code> + <code>python</code>.') + '</div>' +
+            '<div class="code-local-note">' + (localLang !== 'python' ? 'Read it here. This is a piece of a bigger program or it needs extra packages, so it runs on your computer and not on this page.' : 'Read it here. This example needs a real server or package (see the imports), so copy it and run it on your computer with <code>pip install</code> + <code>python</code>.') + '</div>' +
             '</div>');
           codeBuf = ''; codeLang = ''; inCode = false;
           i++; continue;

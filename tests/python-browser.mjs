@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { MISTAKES } from './frontend-pro.mistakes.js';
+import { WEB_MISTAKES } from './web-plus.mistakes.js';
 
 export async function verifyPythonLessons(page) {
   await verifySqlTrack(page);
   await verifySoloGym(page);
   await verifyFrontendPro(page);
+  await verifyWebPlus(page);
   await verifyReasoningBook(page);
   await verifyDataExamples(page);
   const { LESSONS } = await import('../js/data/lessons.js');
@@ -873,6 +875,29 @@ export async function verifySoloGym(page) {
   });
   console.log('Solo Gym in the browser', report.total, report.errors);
   assert.equal(report.total, 44);
+  assert.deepEqual(report.errors, []);
+}
+
+/** Next.js, modern CSS, web apps and the small web tracks: solutions, starters, and the typical mistakes of the pages. */
+export async function verifyWebPlus(page) {
+  const report = await page.evaluate(async mistakes => {
+    const { WEB_PLUS } = await import('/js/data/webPlus.js');
+    const { executeChallenge } = await import('/js/engine/executor.js');
+    const errors = [];
+    const mine = WEB_PLUS.filter(c => c.testCases);
+    for (const c of mine) {
+      const good = await executeChallenge(c, c.solutionCode);
+      if (!good.ok || good.results.length < c.testCases.length) errors.push(c.id + ' solution ' + JSON.stringify(good).slice(0, 400));
+      if ((await executeChallenge(c, c.starterCode)).ok) errors.push(c.id + ' starter passes');
+      if (c.type !== 'html-code') continue;
+      for (const [id, find, instead] of mistakes) {
+        if (id === c.id && (await executeChallenge(c, c.solutionCode.replace(find, () => instead))).ok) errors.push(id + ' misses: ' + instead);
+      }
+    }
+    return { total: mine.length, errors };
+  }, WEB_MISTAKES);
+  console.log('The shorter web tracks in the browser', report.total, report.errors);
+  assert.equal(report.total, 26);
   assert.deepEqual(report.errors, []);
 }
 

@@ -5,7 +5,7 @@ import { labCounts } from '../engine/labs.js';
 
 /** Same rule as chapterOf() in render/exercise.js: 3 for python-c3-x, '4B' for python-c4b-x. */
 function chapterOf(c) {
-  const m = /^(?:python|html|css|js|ts|react|java|php|ai|solo|sql|node|pro)-(?:kc-)?c(\d+)([bc])?(?:-|$)/.exec(c && c.id || '');
+  const m = /^(?:python|html|css|js|ts|react|java|php|ai|solo|sql|node|pro|next|mcss|pwa)-(?:kc-)?c(\d+)([bc])?(?:-|$)/.exec(c && c.id || '');
   if (!m) return null;
   return m[2] ? m[1] + m[2].toUpperCase() : Number(m[1]);
 }
@@ -158,7 +158,12 @@ export const GOALS = [
         ] },
       { title: 'Frontend at work: project and final check', hours: 45, why: 'Decide where data lives, test it, make it fast, and prove you can do it without help.',
         skills: ['state', 'server data', 'build tools', 'tests', 'performance', 'accessibility'],
-        items: [{ name: 'Frontend at Work, Chapters 1–12', lesson: 'frontend-pro', track: 'frontend-pro' }] },
+        items: [
+          { name: 'Frontend at Work, Chapters 1–12', lesson: 'frontend-pro', track: 'frontend-pro' },
+          { name: 'Optional: Next.js', lesson: 'meta-frameworks', track: 'meta-frameworks', optional: true },
+          { name: 'Optional: Modern CSS for Large Sites', lesson: 'modern-css', track: 'modern-css', optional: true },
+          { name: 'Optional: Web Apps That Feel Like Apps', lesson: 'pwa-apis', track: 'pwa-apis', optional: true }
+        ] },
       SOLO_STAGE,
       AI_STAGE
     ]

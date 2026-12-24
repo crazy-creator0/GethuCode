@@ -392,37 +392,37 @@ const ALL_TRACKS = [
     }
   },
   {
-    id: 'meta-frameworks', name: 'Meta-Frameworks: Next.js & SSR', branch: 'foundation', tier: 3, deps: ['performance'],
+    id: 'meta-frameworks', name: 'Next.js: React With a Server', branch: 'foundation', tier: 3, deps: ['react'],
     context: {
-      analogy: 'A meta-framework is the general contractor who builds on top of React or Vue. You bring the floor plan; they wire the electricity, plumbing, and routing.',
-      why: 'Plain React is a UI library — it has no opinions on routing, data fetching, or deployment. Next.js and Nuxt add SSR, SSG, file-based routing, Edge Middleware, and Streaming — turning React/Vue into production-grade platforms.',
-      connects: 'Builds directly on React or Vue. Every concept you learned in those tracks powers the components you write here.',
-      leadsTo: 'Next: Modern CSS — architectural CSS at scale for the apps you are now building.',
-      realWorld: 'Used to build: Vercel, GitHub (Next.js), Notion, most modern marketing + app sites'
+      analogy: 'React is the kitchen. Next.js is the whole restaurant around it: the door, the tables, the menu board and a cook who starts before the guests come.',
+      why: 'Plain React has no addresses, no server and an empty first page. With Next.js you learn where a page is made, what is kept and for how long, and how data is changed safely.',
+      connects: 'Builds on React. The ideas also help you with Nuxt, SvelteKit, React Router and Astro.',
+      leadsTo: 'Next: Modern CSS, so that the look of a large site stays easy to change.',
+      realWorld: 'Used in: shops, news sites and products that must be found by search engines'
     }
   },
   {
-    id: 'modern-css', name: 'Modern CSS Tooling', branch: 'foundation', tier: 3, deps: ['meta-frameworks'],
+    id: 'modern-css', name: 'Modern CSS for Large Sites', branch: 'foundation', tier: 3, deps: ['css'],
     context: {
-      analogy: 'Modern CSS tooling is the design system layer. Raw CSS is paint; Tailwind and design tokens are the PANTONE system — consistent, scalable, and brand-safe across the whole product.',
-      why: 'CSS at scale without a system becomes a specificity war. Design tokens, container queries, cascade layers, and logical properties are what senior developers use to keep styles maintainable in large teams.',
-      connects: 'Builds on CSS Fundamentals. Now you apply architectural thinking to the styles you write across your React/Next.js components.',
-      leadsTo: 'Next: PWAs & Web APIs — make the polished app installable and offline-capable.',
-      realWorld: 'Used in: every design system — Tailwind powers Vercel, Linear, Planetscale; design tokens power every multi-brand product'
+      analogy: 'One painter can remember every colour. Six painters need a card on the wall that says which colour is the company colour today.',
+      why: 'A stylesheet with 3,000 lines breaks in places that nobody expects. Tokens, layers, container queries and logical properties keep it calm, with or without Tailwind.',
+      connects: 'Builds on the CSS track. You use the same ideas in React and Next.js.',
+      leadsTo: 'Next: Web Apps That Feel Like Apps, with an icon on the home screen and without fear of a tunnel.',
+      realWorld: 'Used in: every site with more than one team, more than one theme or more than one language'
     }
   },
   {
-    id: 'pwa-apis', name: 'PWAs & Advanced Web APIs', branch: 'foundation', tier: 3, deps: ['modern-css'],
+    id: 'pwa-apis', name: 'Web Apps That Feel Like Apps', branch: 'foundation', tier: 3, deps: ['jscore'],
     context: {
-      analogy: 'PWAs are the bridge between the web and native apps. Service Workers are the offline concierge who handles your requests even when the network is down.',
-      why: 'Native-like installability, offline support, push notifications, and hardware access (camera, file system, Bluetooth) are no longer exclusive to native apps. Senior frontend developers use these APIs to close the gap.',
-      connects: 'Builds on JavaScript async patterns, Service Workers from Build Tools knowledge, and the performance principles you learned in the performance track.',
-      leadsTo: 'Next: Foundation Exam — prove you have mastered the full senior frontend skillset.',
-      realWorld: 'Used in: Twitter Lite, Starbucks, Pinterest PWA — all achieved 2–3× engagement boosts after going PWA'
+      analogy: 'A helper stands between your page and the network, with a cupboard at home. If the road is flooded, people still get what the cupboard has.',
+      why: 'People use your page in trains, lifts and villages. You learn to install it, open it offline, send every order exactly once and show news without reloading.',
+      connects: 'Builds on promises, fetch and events from the JavaScript track.',
+      leadsTo: 'Next: the frontend exam, or build your own offline app from an empty folder.',
+      realWorld: 'Used in: delivery apps, field work, chats, live scores and tools that must work without a signal'
     }
   },
   {
-    id: 'foundation-exam', name: 'Senior-Level Capstone & Exam', branch: 'foundation', tier: 4, deps: ['pwa-apis', ['react', 'vue', 'angular'], 'html', 'css', 'jscore', 'css-anim'],
+    id: 'foundation-exam', name: 'Senior-Level Capstone & Exam', branch: 'foundation', tier: 4, deps: ['performance', 'pwa-apis', ['react', 'vue', 'angular'], 'html', 'css', 'jscore', 'css-anim'],
     context: {
       analogy: 'The final exam before you become a fullstack developer. Prove you mastered the frontend before moving to the backend.',
       why: 'You completed every frontend track. Now prove you can apply all of it together — HTML structure, CSS layout and animations, JavaScript logic, and component thinking — in one comprehensive challenge.',

@@ -1,500 +1,561 @@
-# Meta-Frameworks: Next.js & SSR
+# Next.js: React With a Server
 
-## Introduction
-While Single Page Applications (SPAs) built with React or Vue are powerful, they often suffer from poor SEO and slower initial page loads. Meta-frameworks like **Next.js** (for React) and **Nuxt.js** (for Vue) solve these problems by rendering pages on the server before they reach the browser.
+You know React. This track adds the half that React leaves out: a server, addresses, saved data and fast first pages. The examples use **Next.js 16** with the App Router. Before you start, finish the React track.
 
----
+## Chapter 1 — Where Is the Page Made?
 
-## Core Concepts
+> [!story]
+> Three stalls sell idli at the bus stand. The first gives you flour, a pot and a recipe, and you cook it yourself. The second cooks your plate when you order. The third cooked 200 plates at six in the morning and hands you one at once. All three sell the same idli. The difference is **who cooks, and when**. Web pages have the same three stalls.
 
-### 1. Server-Side Rendering (SSR)
-Pages are rendered on the server on every request. This ensures search engines can crawl your content easily and users see meaningful content faster.
+**What you will learn in this chapter:**
 
-```jsx
-// app/products/[id]/page.js (Next.js App Router)
-async function getProduct(id) {
-  const res = await fetch(`https://api.example.com/products/${id}`, {
-    cache: 'no-store' // re-fetch on every request = SSR
-  });
-  return res.json();
-}
-
-export default async function ProductPage({ params }) {
-  const product = await getProduct(params.id);
-  return <h1>{product.name}</h1>;
-}
-```
-
-**Summary Table — SSR Example**
-
-| Variable / Keyword | Why it's used |
+| Idea | Lab |
 |---|---|
-| `async function getProduct(id)` | Server-only function that fetches fresh data for the requested product. |
-| `cache: 'no-store'` | Tells Next.js not to cache the response — forces a fresh fetch on every single request (true SSR behavior). |
-| `params.id` | Dynamic route segment (from the `[id]` folder name) giving access to the requested product's ID. |
-| `export default async function ProductPage` | An async Server Component — runs on the server, so the fetch never exposes credentials to the browser. |
+| Three Kitchens | 1.1 |
+| A Server Page in Ten Lines | 1.2 |
+| Hydration: the Page Wakes Up | 1.3 |
+| Start a Project | 1.4 |
 
----
+### Lab 1.1 — Three Kitchens
 
-### 2. Static Site Generation (SSG)
-Pages are pre-rendered at build time. This provides the absolute fastest load times, perfect for blogs, documentation, and marketing sites.
+| Who cooks | When | The first answer holds | Good for |
+|---|---|---|---|
+| The browser | after the JavaScript has loaded | an empty page | tools behind a login |
+| The server, for each visit | when somebody asks | the finished words | a cart, "my orders" |
+| The server, in advance | at build time, or once an hour | the finished words, at once | a blog, a menu, help pages |
 
-```jsx
-// app/blog/[slug]/page.js
-async function getPost(slug) {
-  const res = await fetch(`https://api.example.com/posts/${slug}`, {
-    cache: 'force-cache' // fetched once at build time = SSG
-  });
-  return res.json();
-}
+You will also read the short names: CSR, SSR and SSG. One page can **mix** them: a menu from the morning and a cart made for you. This mix is what Next.js is good at.
 
-export async function generateStaticParams() {
-  const posts = await fetch('https://api.example.com/posts').then(r => r.json());
-  return posts.map((post) => ({ slug: post.slug }));
-}
+How do you find out which one a page uses? Open **View source**. It shows the first answer of the server, before any JavaScript ran.
 
-export default async function BlogPost({ params }) {
-  const post = await getPost(params.slug);
-  return <article>{post.content}</article>;
-}
-```
+**→ Challenge: What Does the Visitor Get First?**
 
-**Summary Table — SSG Example**
+### Lab 1.2 — A Server Page in Ten Lines
 
-| Variable / Keyword | Why it's used |
-|---|---|
-| `cache: 'force-cache'` | Tells Next.js to fetch this data once and reuse it at build time, instead of on every request. |
-| `generateStaticParams()` | Tells Next.js which dynamic routes (`slug` values) to pre-render as static HTML at build time. |
-| `posts.map((post) => ({ slug: post.slug }))` | Builds the list of param objects Next.js needs to generate one static page per blog post. |
-| `getPost(slug)` | Fetches the specific post's content, cached and reused for every visitor after the build. |
-
----
-
-### 3. File-Based Routing
-Instead of complex routing configurations (like React Router), meta-frameworks use the file system. Creating a file like `pages/about.js` automatically creates an `/about` route.
-
-```
-app/
-├── page.js              → /
-├── about/
-│   └── page.js          → /about
-├── blog/
-│   ├── page.js          → /blog
-│   └── [slug]/
-│       └── page.js      → /blog/:slug
-└── dashboard/
-    └── layout.js        → shared layout for all /dashboard/* routes
-```
-
-**Summary Table — File-Based Routing Example**
-
-| File / Folder | Why it maps this way |
-|---|---|
-| `app/page.js` | The root `page.js` inside `app/` always maps to `/`. |
-| `about/page.js` | Folder name becomes the URL segment — `about/` → `/about`. |
-| `blog/[slug]/page.js` | Square brackets denote a **dynamic segment** — matches any value, e.g. `/blog/hello-world`. |
-| `dashboard/layout.js` | A special file that wraps every nested route under `/dashboard` with shared UI (nav, sidebar, etc). |
-
----
-
-## Next.js Advanced Patterns
-
-### App Router vs Pages Router (React Server Components)
-The App Router (`app/`) uses **React Server Components (RSC)** by default — components run on the server and send zero JS to the client unless marked otherwise.
-
-```jsx
-// Server Component (default) — runs only on the server
-export default function ServerList() {
-  return <ul><li>Rendered on the server</li></ul>;
-}
-
-// Client Component — opt-in, runs in the browser too
-'use client';
-import { useState } from 'react';
-
-export default function Counter() {
-  const [count, setCount] = useState(0);
-  return <button onClick={() => setCount(count + 1)}>{count}</button>;
-}
-```
-
-**Summary Table — App Router / RSC Example**
-
-| Variable / Keyword | Why it's used |
-|---|---|
-| `ServerList` (no directive) | Default behavior in the App Router — component is rendered on the server, ships no JS bundle for itself. |
-| `'use client'` | Directive marking a component as a **Client Component** — required for interactivity like `useState` or `onClick`. |
-| `useState(0)` | React hook — only works in Client Components, since it needs to run in the browser. |
-| `onClick={...}` | Browser event handler — another reason `Counter` must be a Client Component. |
-
-**Quick Comparison — App Router vs Pages Router**
-
-| Feature | Pages Router (`pages/`) | App Router (`app/`) |
-|---|---|---|
-| Default rendering | Client-heavy, all components hydrate | Server Components by default |
-| Data fetching | `getServerSideProps` / `getStaticProps` | `fetch()` directly inside async components |
-| Layouts | Manual, via `_app.js` | Native, via `layout.js` files |
-| Recommended for | Legacy projects | New Next.js projects |
-
----
-
-### Data Fetching
-Fetching data securely on the server without exposing APIs to the client.
-
-```jsx
-export default async function Dashboard() {
-  const res = await fetch('https://internal-api.example.com/stats', {
-    headers: { Authorization: `Bearer ${process.env.SECRET_API_KEY}` }
-  });
-  const stats = await res.json();
-  return <div>Total Users: {stats.userCount}</div>;
-}
-```
-
-**Summary Table — Secure Data Fetching Example**
-
-| Variable / Keyword | Why it's used |
-|---|---|
-| `process.env.SECRET_API_KEY` | An environment variable read only on the server — never sent to or visible in the browser bundle. |
-| `Authorization: Bearer ...` header | Authenticates the server-to-server request to a private/internal API. |
-| `async function Dashboard()` | Runs entirely server-side, so the secret key and raw fetch logic never reach client JS. |
-
----
-
-### API Routes
-Building full-stack applications by defining backend endpoints within the same repository.
+"Server rendering" sounds large. Here is the heart of it: data goes in, a text with HTML comes out.
 
 ```js
-// app/api/subscribe/route.js
-export async function POST(request) {
-  const { email } = await request.json();
-
-  // ...save email to database
-
-  return Response.json({ success: true, email });
+function page(menu) {
+  const rows = menu.map(item => `<li>${item.name}: Rs ${item.price}</li>`);
+  return `<h1>Menu</h1><ul>${rows.join("")}</ul>`;
 }
+
+const html = page([{ name: "Idli", price: 30 }, { name: "Dosa", price: 60 }]);
+console.log(html);
 ```
 
-**Summary Table — API Route Example**
+Now somebody saves a dish with the name `<img src=x onerror=alert(1)>`. Your page would run it. So the server has to turn the dangerous signs into harmless ones:
 
-| Variable / Keyword | Why it's used |
-|---|---|
-| `app/api/subscribe/route.js` | File-based convention — this path automatically becomes the `/api/subscribe` endpoint. |
-| `export async function POST(request)` | Named export matching the HTTP method — Next.js routes `POST` requests here automatically. |
-| `request.json()` | Parses the incoming JSON body sent by the client. |
-| `Response.json({...})` | Standard Web API response helper, returning a JSON payload with correct headers. |
+```js
+const safe = text => String(text)
+  .replaceAll("&", "&amp;").replaceAll("<", "&lt;")
+  .replaceAll(">", "&gt;").replaceAll('"', "&quot;");
 
----
-
-## Advanced Senior Patterns
-
-Modern meta-framework mastery goes beyond choosing SSR vs SSG. Senior developers leverage the edge, streaming, alternative architectures, and advanced SEO techniques.
-
----
-
-### Edge Computing & Middleware
-
-**Edge Functions** are serverless functions that run on CDN servers distributed globally — within milliseconds of every user — rather than in a centralised data-centre region. This makes them ideal for tasks that must happen on every request but need ultra-low latency: authentication checks, A/B testing, and i18n routing.
-
-In Next.js, **Middleware** (`middleware.ts` in the project root) runs at the edge before any page or API route is executed.
-
-```ts
-// middleware.ts — Next.js Edge Middleware
-import { NextResponse } from 'next/server'
-import type { NextRequest } from 'next/server'
-
-export function middleware(request: NextRequest) {
-  const { pathname } = request.nextUrl
-
-  // --- A/B Testing ---
-  const bucket = request.cookies.get('ab-bucket')?.value
-  if (!bucket) {
-    const response = NextResponse.next()
-    // Randomly assign user to group A or B — persisted in a cookie
-    response.cookies.set('ab-bucket', Math.random() < 0.5 ? 'a' : 'b', {
-      maxAge: 60 * 60 * 24 * 30, // 30 days
-    })
-    return response
-  }
-
-  // --- Auth Guard ---
-  const token = request.cookies.get('auth-token')?.value
-  if (pathname.startsWith('/dashboard') && !token) {
-    // Redirect unauthenticated users to login — at the edge, before any SSR
-    return NextResponse.redirect(new URL('/login', request.url))
-  }
-
-  // --- i18n Routing ---
-  const locale = request.headers.get('accept-language')?.split(',')[0].split('-')[0] ?? 'en'
-  if (pathname === '/' && locale === 'ar') {
-    return NextResponse.redirect(new URL('/ar', request.url))
-  }
-
-  return NextResponse.next()
-}
-
-// Which routes this middleware runs on
-export const config = {
-  matcher: ['/', '/dashboard/:path*'],
-}
+console.log(safe('<img src=x onerror=alert(1)>'));
 ```
 
-| Variable / Keyword | Why it's used |
+React does this for every `{value}`. It doesn't do it for `dangerouslySetInnerHTML`, and that is why it has this name.
+
+**→ Challenge: Render a Page on the Server**
+
+### Lab 1.3 — Hydration: the Page Wakes Up
+
+The server sends finished HTML. You can read it, but the buttons do nothing yet. Then React loads, builds the same page in memory and connects the clicks. This is called **hydration**.
+
+React expects that both versions are **the same**. If they differ, you see this error:
+
+```text
+Hydration failed because the server rendered text didn't match the client.
+```
+
+| Cause | Repair |
 |---|---|
-| `NextResponse.next()` | Continues the request to the next handler (page/API route) — the middleware equivalent of calling `next()` in Express. |
-| `request.cookies.get(...)` | Reads incoming cookies — at the edge you have the full request object but no Node.js APIs (no `fs`, no native modules). |
-| `NextResponse.redirect(new URL(...))` | Issues a 307 redirect response directly from the edge — the user never reaches the origin server if auth fails. |
-| `pathname.startsWith('/dashboard')` | Route-matching inside middleware — can also use `matcher` config instead for cleaner separation. |
-| `export const config.matcher` | Tells Next.js which routes trigger this middleware — avoids running it on static assets like `/_next/static/**`. |
-| **Edge Runtime** | Middleware runs on Vercel's Edge Network (or Cloudflare Workers), not Node.js — the V8 engine only, so Node-specific APIs are unavailable. |
+| `new Date()` or `Math.random()` while rendering | make the value on the server and pass it down, or set it in `useEffect` |
+| `typeof window !== "undefined" ? a : b` | render the same first, change it in `useEffect` |
+| a `<div>` inside a `<p>` | write correct HTML, because the browser repairs it in its own way |
+| a browser extension changes the page | try it in a private window first |
+
+> [!tip]
+> Debug it like every other bug: open View source, find the text of the server, and compare it with the text on the screen. The difference tells you which line it is.
+
+### Lab 1.4 — Start a Project
+
+```text
+npx create-next-app@latest tea-shop
+cd tea-shop
+npm run dev
+```
+
+Open `http://localhost:3000`, then open `app/page.js` (or `page.tsx`) and change a word.
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | builds each page when you open it, and shows errors on the page |
+| `npm run build` | makes the real version and lists how each address is made |
+| `npm start` | runs the real version |
+
+> [!mistake]
+> **Judging the speed in `npm run dev`.** It builds while you wait. Measure only after `npm run build` and `npm start`.
 
 ---
 
-### Streaming SSR & Suspense
+## Chapter 2 — Folders Are Addresses
 
-Traditional SSR sends the complete HTML only after *all* data has been fetched — slow data means a slow first byte. **Streaming SSR** sends HTML in chunks: the page shell (header, layout) arrives instantly, while slower sections stream in as their data resolves, wrapped in `<Suspense>` boundaries.
+> [!story]
+> In the post office of Karaikudi nobody keeps a list of addresses. The shelves **are** the list. District, street, house: you walk to the shelf and the letter is there. If the shelf doesn't exist, the letter goes back. Next.js works like this. A folder is a street, and a file with the name `page.js` is a house where somebody lives.
 
-```jsx
-// app/dashboard/page.jsx — Next.js App Router streaming example
+**What you will learn in this chapter:**
 
-import { Suspense } from 'react'
+| Idea | Lab |
+|---|---|
+| Files With Special Names | 2.1 |
+| Square and Round Brackets | 2.2 |
+| Read the Address | 2.3 |
 
-// Deliberately slow data fetch — simulates a heavy DB query
-async function SlowAnalytics() {
-  const data = await fetch('/api/analytics', { cache: 'no-store' }).then(r => r.json())
-  // This component streamed in AFTER the page shell was already sent
-  return <pre>{JSON.stringify(data, null, 2)}</pre>
-}
+### Lab 2.1 — Files With Special Names
 
-// Fast data — resolves quickly
-async function UserGreeting() {
-  const user = await fetch('/api/me').then(r => r.json())
-  return <h1>Welcome, {user.name}!</h1>
-}
+```text
+app/
+  layout.js            the frame around all pages
+  page.js              /
+  menu/
+    page.js            /menu
+    [slug]/
+      page.js          /menu/dosa, /menu/idli …
+      loading.js       shown while the page waits
+      not-found.js     shown after notFound()
+      error.js         shown after an error ("use client")
+  (office)/
+    staff/page.js      /staff
+  api/orders/route.js  an address for data, not a page
+```
 
-export default function Dashboard() {
+A folder without `page.js` or `route.js` has no address. So you can keep helper files next to the page, and nobody can open them.
+
+```js local
+// app/layout.js
+import Link from "next/link";
+
+export default function Layout({ children }) {
   return (
-    <main>
-      {/* This renders immediately — no waiting */}
-      <Suspense fallback={<p>Loading user...</p>}>
-        <UserGreeting />
-      </Suspense>
-
-      {/* This streams in later — the shell above is already painted */}
-      <Suspense fallback={<p>Loading analytics...</p>}>
-        <SlowAnalytics />
-      </Suspense>
-    </main>
-  )
+    <html lang="en">
+      <body>
+        <nav><Link href="/">Home</Link> <Link href="/menu">Menu</Link></nav>
+        {children}
+      </body>
+    </html>
+  );
 }
 ```
 
-| Variable / Keyword | Why it's used |
-|---|---|
-| `<Suspense fallback={...}>` | Marks a boundary where React can "suspend" rendering — the fallback is shown while the async server component resolves. |
-| `async function SlowAnalytics()` | An async Server Component — React suspends at `await fetch(...)` and streams the result when it resolves, without blocking the rest of the page. |
-| **Streaming transport** | The browser receives a `Transfer-Encoding: chunked` HTTP response — it can start rendering the first HTML chunk while more is still arriving, improving Time to First Byte (TTFB) and Largest Contentful Paint (LCP). |
-| Multiple `<Suspense>` boundaries | Each boundary is independent — `UserGreeting` can stream in quickly while `SlowAnalytics` is still loading, without either blocking the other. |
+`<Link>` changes only the inner part, and the layout stays as it is. A plain `<a>` would load everything again, and a text that you typed in the layout would be lost.
 
----
+### Lab 2.2 — Square and Round Brackets
 
-### Alternative Architectures: Astro & Remix
+| Folder | Meaning | Example |
+|---|---|---|
+| `menu` | exactly this word | `/menu` |
+| `[slug]` | one part, any word | `/menu/dosa` gives `slug = "dosa"` |
+| `[...path]` | one or more parts | `/docs/a/b` gives `path = ["a", "b"]` |
+| `(office)` | only for order, not in the address | `(office)/staff` is `/staff` |
 
-Not all modern frameworks follow the React Server Components model. Two influential alternatives solve the "too much JavaScript" problem differently.
+If two folders fit, the fixed word wins: `/menu/new` opens `menu/new/page.js` and not `[slug]`.
 
-#### Astro — Island Architecture
+**→ Challenge: Find the File for an Address**
 
-Astro renders pages as **static HTML by default**, shipping zero JavaScript. Interactive UI pieces ("islands") are opt-in and hydrated independently — the rest of the page stays as fast, inert HTML.
+### Lab 2.3 — Read the Address
 
-```astro
----
-// src/pages/blog/[slug].astro
-// This block runs only on the server (or at build time) — never in the browser
-const { slug } = Astro.params
-const post = await fetch(`https://cms.example.com/posts/${slug}`).then(r => r.json())
----
+```js local
+// app/menu/[slug]/page.js
+import { notFound } from "next/navigation";
+import { getDish } from "@/lib/menu";
 
-<!-- Pure HTML — zero JS shipped for this content -->
-<article>
-  <h1>{post.title}</h1>
-  <p>{post.body}</p>
-</article>
-
-<!-- An interactive island — React is loaded ONLY for this component -->
-<LikeButton client:load postId={post.id} />
-
-<!-- Loaded only when visible in the viewport -->
-<CommentSection client:visible postId={post.id} />
+export default async function DishPage({ params, searchParams }) {
+  const { slug } = await params;            // a promise!
+  const { size = "normal" } = await searchParams;
+  const dish = await getDish(slug);
+  if (!dish) notFound();
+  return <h1>{dish.name} ({size})</h1>;
+}
 ```
 
-| Directive | When the component hydrates |
+`params` and `searchParams` are **promises** since Next.js 15. Why? The page can then send the parts that don't need the address before the request is read.
+
+> [!mistake]
+> **Believing the address.** `slug` and `size` are typed by strangers. Look the dish up, and check the size against a list.
+
+> [!ivlothaan]
+> A folder is a part of the address, `page.js` makes it public, and `await params` gives you the words in the square brackets.
+
+**→ Challenge: Spot: The Post That Is Undefined**
+
+---
+
+## Chapter 3 — Server Parts and Client Parts
+
+> [!story]
+> In a restaurant the kitchen has knives, gas and the box with the money. Guests never enter it. At the table there is a small bell. The guest can press it, because the bell belongs to the table. A good restaurant keeps the kitchen closed and puts **only the bell** on the table, not the stove.
+
+**What you will learn in this chapter:**
+
+| Idea | Lab |
 |---|---|
-| `client:load` | Immediately on page load — for above-the-fold interactive elements. |
-| `client:idle` | When the browser is idle (after critical content has loaded). |
-| `client:visible` | When the component scrolls into the viewport — ideal for below-the-fold islands. |
-| `client:only="react"` | Skips SSR entirely — renders only in the browser (use for components that require browser APIs). |
+| The Kitchen Is the Default | 3.1 |
+| Put Only the Bell on the Table | 3.2 |
+| What Crosses the Door | 3.3 |
 
-#### Remix — Form-Centric Mutations
+### Lab 3.1 — The Kitchen Is the Default
 
-Remix treats the `<form>` element as the primary mechanism for data mutations, embracing the web's native model instead of `useState`-driven client logic.
+In the `app` folder every component is a **server component**, unless you say something else. It can wait for data directly. No `useEffect`, no loading switch:
 
-```jsx
-// app/routes/contact.jsx — Remix
-import { Form, useActionData, redirect } from '@remix-run/react'
+```js local
+// app/menu/page.js: runs only on the server
+import { db } from "@/lib/db";
 
-// Runs on the server when the form is submitted (POST)
-export async function action({ request }) {
-  const formData = await request.formData()
-  const email = formData.get('email')
+export default async function MenuPage() {
+  const dishes = await db.dish.findMany();
+  return <ul>{dishes.map(dish => <li key={dish.id}>{dish.name}</li>)}</ul>;
+}
+```
 
-  if (!email) {
-    return { error: 'Email is required' }   // returned to the UI as actionData
-  }
+| | Server component | Client component |
+|---|---|---|
+| Database, files, secret keys | yes | no |
+| `useState`, `useEffect`, `onClick` | no | yes |
+| `window`, `localStorage` | no | yes, in effects and clicks |
+| Its code is sent to the phone | no | yes |
 
-  await saveEmail(email)         // server-side DB call
-  return redirect('/thank-you')  // redirect after success (Post/Redirect/Get pattern)
+"Client component" doesn't mean "only in the browser". It is also rendered on the server for the first HTML, and then it wakes up in the browser.
+
+### Lab 3.2 — Put Only the Bell on the Table
+
+```js local
+// app/menu/like-button.js
+"use client";
+import { useState } from "react";
+
+export function LikeButton({ start }) {
+  const [likes, setLikes] = useState(start);
+  return <button onClick={() => setLikes(likes + 1)}>{likes} likes</button>;
+}
+```
+
+The page stays on the server and uses `<LikeButton start={dish.likes} />`.
+
+`"use client"` is a **door**. Everything that this file imports goes through the door too. If you write it into the page, the whole page and all its libraries go to the phone.
+
+> [!tip]
+> You need a server part inside a client part, such as a long text inside a fold-out box? Pass it as `children`: `<FoldBox><LongText /></FoldBox>`. Then the text stays on the server.
+
+**→ Challenge: Where Does "use client" Go?**
+
+### Lab 3.3 — What Crosses the Door
+
+Props for a client component travel over the internet, inside the page. Two rules follow:
+
+1. They must be data: texts, numbers, lists, plain objects, dates. **Not** functions (except Server Actions, Chapter 5) and not objects of your own classes.
+2. Everybody can read them, also the fields that you never show.
+
+```js
+const user = { name: "Meena", photo: "/m.avif", passwordHash: "$2b$12$Kx…", salary: 42000 };
+
+const sentToTheBrowser = JSON.stringify({ user });
+console.log("everything:", sentToTheBrowser);
+
+const { name, photo } = user;
+console.log("only what is needed:", JSON.stringify({ user: { name, photo } }));
+```
+
+Import the package `server-only` in files with secrets. If a client component imports such a file by accident, the build stops with an error.
+
+**→ Challenge: Spot: The Secret in the Browser**
+
+---
+
+## Chapter 4 — Keep It or Load It Again
+
+> [!story]
+> Raghu paints the price board of a juice stall. Nobody asks the market for the price of each glass. Raghu writes the board in the morning, and it is right for the day. If the price of mangoes jumps at noon, somebody shouts "board!" and Raghu paints it again. A cache is this board. The two questions are always: **how long is it right**, and **who shouts**?
+
+**What you will learn in this chapter:**
+
+| Idea | Lab |
+|---|---|
+| Nothing Is Kept Unless You Say So | 4.1 |
+| Build the Board Yourself | 4.2 |
+| Who Shouts "Board!"? | 4.3 |
+
+### Lab 4.1 — Nothing Is Kept Unless You Say So
+
+New projects use **Cache Components** (`cacheComponents: true` in `next.config.js`). The rule is simple: data is loaded fresh, unless you write `"use cache"`.
+
+```js local
+// lib/menu.js
+import { cacheLife, cacheTag } from "next/cache";
+import { db } from "@/lib/db";
+
+export async function getMenu() {
+  "use cache";
+  cacheLife("hours");      // how long is it right?
+  cacheTag("menu");        // the name for the shout
+  return db.dish.findMany();
+}
+```
+
+What is **not** cached belongs inside `<Suspense>`, because the rest of the page shouldn't wait for it (Chapter 6). If you forget it, the build tells you.
+
+| Data | Keep it? |
+|---|---|
+| The menu | yes, for hours, with a tag |
+| "My orders" | no, it is different for each person |
+| A blog post | yes, for days |
+| The number of free tables | no, or only for seconds |
+
+> [!mistake]
+> **Reading `cookies()` inside a cached function.** The first person's data would be kept for everybody. Next.js stops you with an error. Read the cookie outside, and pass in only what is needed.
+
+You will also meet older projects. There you see `export const revalidate = 60` or `fetch(url, { next: { revalidate: 60 } })`. It is the same board with other words.
+
+### Lab 4.2 — Build the Board Yourself
+
+A cache is a `Map` with a time next to each value:
+
+```js
+let clock = 0;
+const board = new Map();
+
+function price(key, life, load) {
+  const entry = board.get(key);
+  if (entry && clock - entry.time < life) return `${entry.value} (from the board)`;
+  const value = load();
+  board.set(key, { value, time: clock });
+  return `${value} (asked the market)`;
 }
 
-// Runs on the server to load data for the page (GET)
-export async function loader() {
-  return { title: 'Contact Us' }
+console.log(price("mango", 60, () => 40));
+clock = 30;
+console.log(price("mango", 60, () => 55));
+clock = 70;
+console.log(price("mango", 60, () => 55));
+```
+
+At second 30 the real price was already 55, and the board still said 40. **That is no bug. It is the deal that you made** when you wrote 60.
+
+**→ Challenge: Build a Cache With Tags**
+
+### Lab 4.3 — Who Shouts "Board!"?
+
+| Function | What the next visitor sees | Use it when |
+|---|---|---|
+| `updateTag("menu")` | waits for the new value | the person who changed something must see it. Only in Server Actions |
+| `revalidateTag("menu", "max")` | once more the old value, the new one is loaded behind the scenes | a blog post was edited, a webhook arrived |
+| `refresh()` | the uncached parts of this page again | a counter next to the cached list |
+
+When a page shows old data, ask in this order: Which cache keeps it: my function, the browser or a CDN? What is its life? Does anybody shout the **same** tag? A typing mistake in the tag gives no error.
+
+**→ Challenge: The Price Stays Old**
+
+---
+
+## Chapter 5 — Change Data Safely
+
+> [!story]
+> The bank in Tirunelveli has a paper form. You write "take 500 from account 77". The clerk doesn't say "it is written on our form, so it must be right". The clerk looks at your passport, at the number, and at the question if account 77 is **yours**. Paper can be filled in by anybody. So can a request.
+
+**What you will learn in this chapter:**
+
+| Idea | Lab |
+|---|---|
+| A Form Without an API | 5.1 |
+| Three Questions | 5.2 |
+| The Door Is Not the Safe | 5.3 |
+
+### Lab 5.1 — A Form Without an API
+
+A **Server Action** is a function on the server that a form can call. Next.js makes the address and the request for you.
+
+```js local
+// app/orders/actions.js
+"use server";
+import { updateTag } from "next/cache";
+
+export async function changeOrder(before, formData) {
+  const count = Number(formData.get("count"));
+  if (!Number.isInteger(count) || count < 1) return { error: "Please type a whole number from 1." };
+  // … login, owner, save: Lab 5.2
+  updateTag("orders");
+  return { ok: true };
 }
+```
 
-export default function ContactPage() {
-  const actionData = useActionData()   // data returned by action() on error
+```js local
+// app/orders/order-form.js
+"use client";
+import { useActionState } from "react";
+import { changeOrder } from "./actions";
 
+export function OrderForm({ id }) {
+  const [state, action, pending] = useActionState(changeOrder, {});
   return (
-    <Form method="post">   {/* Uses native <form> — works without JS! */}
-      <input name="email" type="email" placeholder="Your email" />
-      {actionData?.error && <p>{actionData.error}</p>}
-      <button type="submit">Subscribe</button>
-    </Form>
-  )
+    <form action={action}>
+      <input type="hidden" name="id" value={id} />
+      <label>How many? <input name="count" type="number" min="1" required /></label>
+      <button disabled={pending}>{pending ? "Saving…" : "Save"}</button>
+      {state.error && <p role="alert">{state.error}</p>}
+    </form>
+  );
 }
 ```
 
-| Variable / Keyword | Why it's used |
-|---|---|
-| `export async function action(...)` | Server function that handles `POST/PUT/DELETE` requests to this route — replaces API routes + `useState` mutation logic. |
-| `export async function loader(...)` | Server function that handles `GET` requests — replaces `getServerSideProps`. |
-| `<Form method="post">` | Remix's enhanced `<form>` — submits via JavaScript when available, but falls back to a native HTML form submission without JS (progressive enhancement). |
-| `useActionData()` | Reads the value returned by the `action()` function — used to show validation errors without a separate state management step. |
-| `redirect('/thank-you')` | Post/Redirect/Get pattern — prevents form resubmission on browser refresh. |
+Mistakes that people make are **answers** (`return { error }`). Broken things, such as a dead database, are thrown and land in `error.js`.
+
+### Lab 5.2 — Three Questions
+
+`min="1"` and the hidden field protect nothing. Open DevTools, change the hidden id, press Save: the server gets what you typed. So **each** action asks:
+
+1. **Who are you?** Read the session on the server. Never take a user id from the form.
+2. **Is the data right?** Type, limits, allowed words. Texts from a form stay texts until you change them.
+3. **Is it yours?** Look for the order **and** its owner: `where id = ? and user_id = ?`.
+
+```js
+const form = new Map([["id", "7"], ["count", "3"]]);
+
+console.log(form.get("count") + 1);          // a text!
+console.log(Number(form.get("count")) + 1);
+console.log(Number(""), Number("  "));       // an empty field is 0
+console.log(Number.isInteger(Number("2.5")));
+```
+
+**→ Challenge: An Action That Trusts Nobody**
+
+### Lab 5.3 — The Door Is Not the Safe
+
+`proxy.js` runs before a request reaches a page. (Before Next.js 16 it was called `middleware.js`.)
+
+```js local
+// proxy.js
+import { NextResponse } from "next/server";
+
+export function proxy(request) {
+  if (!request.cookies.has("session")) {
+    return NextResponse.redirect(new URL("/login", request.url));
+  }
+}
+
+export const config = { matcher: ["/admin/:path*"] };
+```
+
+This is friendly: people without a login land on the right page quickly. But it only looks **if there is** a cookie. The real check stands next to the data:
+
+```js local
+// lib/orders.js
+import "server-only";
+import { getUser } from "@/lib/session";
+import { db } from "@/lib/db";
+
+export async function getAllOrders() {
+  const user = await getUser();
+  if (!user?.admin) throw new Error("Not allowed");
+  return db.order.findMany();
+}
+```
+
+> [!ivlothaan]
+> If each function that touches data checks the person itself, you can forget a check in a page and nothing bad happens.
+
+**→ Challenge: Is the Proxy Enough?**
 
 ---
 
-### Advanced SEO & Metadata
+## Chapter 6 — Slow Parts and the Right Tool
 
-Senior developers go beyond `<title>` tags to implement programmatic Open Graph images and structured data for rich search results.
+> [!story]
+> At a wedding lunch in Thanjavur the rice is ready, the sambar is ready, and the payasam needs ten more minutes. Nobody lets 300 guests look at empty leaves. Rice first, sambar next, and a small free place on the leaf says: something sweet is coming.
 
-```jsx
-// app/blog/[slug]/page.jsx — Next.js dynamic OG image generation
-import { ImageResponse } from 'next/og'
+**What you will learn in this chapter:**
 
-// This special route generates an OG image on-the-fly using @vercel/og
-export async function GET(request) {
-  const { searchParams } = new URL(request.url)
-  const title = searchParams.get('title') ?? 'My Blog Post'
+| Idea | Lab |
+|---|---|
+| Send the Rice First | 6.1 |
+| Do Not Wait in a Row | 6.2 |
+| Be Found | 6.3 |
+| Next.js, React Router or Astro? | 6.4 |
 
-  return new ImageResponse(
-    (
-      <div style={{ display: 'flex', flexDirection: 'column',
-                    background: '#0f172a', width: '1200px', height: '630px',
-                    padding: '60px', justifyContent: 'flex-end' }}>
-        <p style={{ color: '#94a3b8', fontSize: 32 }}>My Blog</p>
-        <h1 style={{ color: 'white', fontSize: 72, fontWeight: 700 }}>{title}</h1>
-      </div>
-    ),
-    { width: 1200, height: 630 }
-  )
-}
-```
+### Lab 6.1 — Send the Rice First
 
-```jsx
-// app/blog/[slug]/page.jsx — metadata + OG tags + JSON-LD
-export async function generateMetadata({ params }) {
-  const post = await getPost(params.slug)
-  return {
-    title: post.title,
-    description: post.excerpt,
-    openGraph: {
-      title: post.title,
-      description: post.excerpt,
-      // Points to the OG image route above
-      images: [`/api/og?title=${encodeURIComponent(post.title)}`],
-    },
-  }
-}
+```js local
+import { Suspense } from "react";
 
-export default async function BlogPost({ params }) {
-  const post = await getPost(params.slug)
-
-  // JSON-LD Structured Data — tells Google this is an Article
-  const jsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'Article',
-    headline: post.title,
-    datePublished: post.publishedAt,
-    author: { '@type': 'Person', name: post.author },
-  }
-
+export default function ProductPage({ params }) {
   return (
     <>
-      {/* Inject JSON-LD into the page <head> */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
-      <article>
-        <h1>{post.title}</h1>
-        <p>{post.content}</p>
-      </article>
+      <Product params={params} />
+      <Suspense fallback={<p className="reviews-box">Reviews are coming…</p>}>
+        <Reviews params={params} />
+      </Suspense>
     </>
-  )
+  );
 }
 ```
 
-| Variable / Keyword | Why it's used |
-|---|---|
-| `ImageResponse` | `@vercel/og` utility that renders a JSX tree to a PNG image using a lightweight Satori-based renderer — runs at the edge. |
-| `generateMetadata()` | Next.js App Router function that generates `<meta>` and `<title>` tags server-side per page — replaces manual `<Head>` imports. |
-| `openGraph.images` | The URL of the image social platforms (Twitter, LinkedIn, iMessage) display when someone shares the link. |
-| `type: 'application/ld+json'` | Embeds JSON-LD structured data in the page — Google reads this to display rich results (star ratings, breadcrumbs, article dates) in search. |
-| `'@type': 'Article'` | Tells search engines this is an article — other common types: `Product`, `FAQPage`, `BreadcrumbList`, `LocalBusiness`. |
-| `dangerouslySetInnerHTML` | The only safe way to inject a raw JSON `<script>` tag in React — it's not XSS risk here because we control the `jsonLd` object entirely. |
+The server sends the page at once, with the text "Reviews are coming…". The connection stays open. When the reviews are ready, they are sent after it and take their place. This is called **streaming**.
 
----
+Give the placeholder the same height as the real content. Otherwise the page jumps (see CLS in the performance track).
 
-## Choosing a Rendering Mode
+**→ Challenge: When Does Each Part Appear?**
 
-| Scenario | Recommended Mode |
-|---|---|
-| Blog posts, docs, marketing pages | **SSG** — fastest, cacheable, content rarely changes |
-| Product pages with live pricing/stock | **SSR** — needs fresh data on every request |
-| User dashboards behind login | **CSR / Client Components** — highly interactive, SEO doesn't matter |
-| Large catalog pages needing periodic freshness | **ISR** — static pages that revalidate on an interval |
+### Lab 6.2 — Do Not Wait in a Row
 
----
+Streaming hides slow work. Often you can also remove it:
 
-## Summary
-To truly master frontend development today, you must master the meta-framework ecosystem. They are the industry standard for production-grade React and Vue applications.
+```js
+const wait = (ms, value) => new Promise(done => setTimeout(done, ms, value));
 
----
+let start = Date.now();
+await wait(100, "dish");
+await wait(100, "photos");
+console.log("one after the other:", Math.round((Date.now() - start) / 100) * 100, "ms");
 
-## Knowledge Check
+start = Date.now();
+await Promise.all([wait(100, "dish"), wait(100, "photos")]);
+console.log("together:", Math.round((Date.now() - start) / 100) * 100, "ms");
+```
 
-1. What's the difference between SSR and SSG in terms of *when* the HTML is generated?
-2. How does file-based routing reduce the need for a routing library like React Router?
-3. What is a React Server Component, and why does it ship less JavaScript to the browser?
-4. Why is it safer to call a private API from inside a Server Component instead of a Client Component?
-5. When would you reach for a Next.js API Route instead of a separate backend service?
+Ask for each `await`: does this question need the answer of the one before? If not, start both together.
 
----
+### Lab 6.3 — Be Found
 
-→ Challenge: Rendering Strategy Architect
-**Mini-Lab:**
-1. You're building a product page where price and stock change constantly. Would you use SSR or SSG, and why?
-2. Your blog's build time is fine, but you want new posts to appear without a full rebuild. What Next.js feature solves this (hint: see Chapter 4 of the Performance guide — ISR)?
-3. A component needs `useState` to toggle a mobile menu open/closed. What directive must you add, and why?
-4. You need to call a third-party API using a secret key that must never reach the browser. Where should that fetch call live?
-5. Sketch (in words) the file path for a dynamic route serving user profiles at `/users/:username`.
+```js local
+// app/menu/[slug]/page.js
+export async function generateMetadata({ params }) {
+  const { slug } = await params;
+  const dish = await getDish(slug);
+  return {
+    title: dish ? `${dish.name} | Kavi's Kitchen` : "Not found",
+    description: dish?.text,
+    openGraph: { images: dish ? [dish.photo] : [] }
+  };
+}
+```
+
+The title and the description are what people see in a search result, and the picture is what they see when somebody shares the link. `app/sitemap.js` and `app/robots.js` do the rest.
+
+> [!try]
+> Paste a link of your own page into a chat with yourself. No picture? Open View source and search for `og:image`. The address must begin with `https://`.
+
+### Lab 6.4 — Next.js, React Router or Astro?
+
+| Tool | Its idea | Take it for |
+|---|---|---|
+| Next.js | React on the server and in the browser, everything included | shops, products with logins, large teams |
+| React Router (framework mode) | loaders and actions for each address, close to the web standards. The follower of Remix | apps with many forms |
+| Astro | finished HTML, JavaScript only for marked islands | blogs, docs, websites of schools and shops |
+| Vite and React | everything in the browser | tools behind a login, no search engine |
+| Nuxt, SvelteKit | the same ideas for Vue and Svelte | teams that use Vue or Svelte |
+
+Ask three questions: Must strangers find it? Is it different for each person? How much of it must react to clicks? The names of the tools change, these questions stay.
+
+**→ Challenge: Which Tool for Which Site?**
+
+> [!try]
+> **Your project, without help:** a menu with a start page, a page for each dish, a form for a new dish behind a login, a cached list with a tag, and reviews that arrive later. Write on paper first: which parts are server parts, which are client parts, what is kept and for how long? Then build it from an empty folder.
