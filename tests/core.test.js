@@ -242,6 +242,12 @@ describe('languageStats()', () => {
     const s = languageStats(state, 'js');
     expect(s.passed).toBe(1);
   });
+  it('counts the whole track of a language', () => {
+    const state = makeState();
+    for (const lang of ['java', 'php', 'go', 'csharp', 'ruby', 'kotlin', 'swift', 'rust']) {
+      expect(languageStats(state, lang).total, lang).toBeGreaterThan(40);
+    }
+  });
 });
 
 describe('isCoreComplete()', () => {

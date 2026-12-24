@@ -155,9 +155,10 @@ export function overallStats(state) {
 /** Return language-specific statistics for a backend language. */
 export function languageStats(state, langId) {
   const chs = langId === 'python' ? getAllChallenges().filter(c => c.id.startsWith('python-'))
-    : CHALLENGES.filter(c => (c.track === 'polyglot-survey' && c.lang === langId) || (langId === 'js' && c.track === 'node'));
-  const passed = chs.filter(c => isChallengePassed(state, c.id)).length;
-  return { total: chs.length, passed, pct: chs.length ? Math.round(100 * passed / chs.length) : 0 };
+    : TRACKS.some(t => t.id === langId) ? trackChallenges(langId)
+      : CHALLENGES.filter(c => langId === 'js' && c.track === 'node');
+  const { passed, total } = countUnits(state, chs);
+  return { total, passed, pct: total ? Math.round(100 * passed / total) : 0 };
 }
 
 // Count each shared Python exercise once. Historical passes without timestamps
@@ -476,11 +477,12 @@ export function getEfficiency(state, challengeId) {
 }
 
 // ===== ACHIEVEMENTS =====
+const LANGUAGE_PATHS = ['node', 'polyglot-survey', 'java', 'php', 'go', 'csharp', 'ruby', 'kotlin', 'swift', 'rust'];
 const ACHIEVEMENTS = [
   { id: 'first_blood', name: 'First Blood', desc: 'Pass your first challenge', icon: '🥇', check: function (s) { return Object.keys(s.progress).length > 0 && Object.values(s.progress).some(v => v.pass); } },
   { id: 'streak_7', name: 'Streak Master', desc: 'Visit on 7 different days', icon: '🔥', check: function (s) { const days = new Set(Object.values(s.progress).map(v => v.lastAttemptAt ? new Date(v.lastAttemptAt).toDateString() : '').filter(Boolean)); return days.size >= 7; } },
   { id: 'bug_hunter', name: 'Bug Hunter', desc: 'Complete the capstone audit', icon: '🧹', check: function (s) { return s.capstone && s.capstone.submitted; } },
-  { id: 'language_lord', name: 'Language Lord', desc: 'Complete a full language path', icon: '🏆', check: function (s) { return isTrackComplete(s, 'node') || isTrackComplete(s, 'polyglot-survey'); } },
+  { id: 'language_lord', name: 'Language Lord', desc: 'Complete a full language path', icon: '🏆', check: function (s) { return LANGUAGE_PATHS.some(id => isTrackComplete(s, id)); } },
   { id: 'reviewer', name: 'Reviewer', desc: 'Complete all tracks in any tier', icon: '💪', check: function (s) { return [1, 2, 3, 4].some(t => TRACKS.filter(tr => tr.tier === t).every(tr => isTrackComplete(s, tr.id))); } },
   { id: 'first_try', name: 'First Try', desc: 'Pass 5 challenges on first try', icon: '🎯', check: function (s) { return Object.values(s.progress).filter(v => v.pass && v.attempts === 1).length >= 5; } },
   { id: 'comeback_kid', name: 'Comeback Kid', desc: 'Fail 3 times then pass', icon: '🔄', check: function (s) { return Object.values(s.progress).some(v => v.pass && v.attempts >= 3); } },
