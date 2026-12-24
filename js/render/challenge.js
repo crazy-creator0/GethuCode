@@ -1,6 +1,7 @@
 import { isUntouchedStarter } from '../data/challengeHealth.js';
 import { assistEditor } from './editorAssist.js';
 import { optionOrder } from '../utils/options.js';
+import { whatDiffers } from '../utils/resultDiff.js';
 import { domPageDoc } from '../engine/htmlgrader.js';
 import { esc, renderApp } from './layout.js';
 import { e, escHtml } from '../utils/dom.js';
@@ -338,12 +339,6 @@ export function formatPrompt(text) {
 
 function promptList(tag, list, mark) {
   return '<' + tag + ' class="prompt-list">' + list.trim().split('\n').map(function (l) { return '<li>' + l.replace(mark, '') + '</li>'; }).join('') + '</' + tag + '>';
-}
-
-/** A result value for the learner: short enough to read. */
-function shortValue(v) {
-  var text = JSON.stringify(v);
-  return text && text.length > 160 ? text.slice(0, 160) + '…' : text;
 }
 
 /** JSON test input -> Python literal, for the "watch it run" example call. */
@@ -889,7 +884,7 @@ function updateLivePreview(challengeId, code) {
     return;
   }
 
-  var readOnlyLangs = { go: 1, golang: 1, rust: 1, rs: 1, ruby: 1, csharp: 1, kotlin: 1, swift: 1 };
+  var readOnlyLangs = { go: 1, golang: 1, rust: 1, rs: 1, ruby: 1, kotlin: 1, swift: 1 };
   if (readOnlyLangs[lang]) {
     setContent(buildReadonlyPreview(code, lang));
     return;
@@ -1005,6 +1000,9 @@ function handleCodeSubmit(challenge, code) {
     setLastResult({ ok: ok, challengeId: challenge.id });
 
     renderApp();
+    // The page is new and starts at the top. A long task would hide the results below it.
+    const wrap = document.getElementById('resultsWrap_' + challenge.id);
+    if (wrap && wrap.getBoundingClientRect().top > window.innerHeight * 0.7) wrap.scrollIntoView({ block: 'center' });
   });
 }
 
@@ -1022,11 +1020,16 @@ function renderTestResults(wrap, challenge, result) {
     // The HTML grader adds a reviewer's quality check after the exercise's own tests.
     const tc = challenge.testCases[r.index] || { description: r.label ? r.label : r.quality ? 'Reviewer check: ' + r.expected : String(r.expected || '') };
     const row = document.createElement('div');
-    row.className = 'test-result-row ' + (r.pass ? 'pass' : 'fail');
+    const diff = r.pass || r.hint ? null : whatDiffers(r.expected, r.actual, r.error, function (n) {
+      // Every line of a web check is the answer to one request.
+      const ask = Array.isArray(tc.web) && tc.web[n - 1];
+      return Array.isArray(ask) ? 'request ' + n + ': ' + ask[0] + ' ' + ask[1] : 'line ' + n + ' differs';
+    });
+    row.className = 'test-result-row ' + (r.pass ? 'pass' : 'fail') + (diff && diff.long ? ' is-long' : '');
     row.innerHTML =
       '<span class="status">' + (r.pass ? '\u2713' : '\u2717') + '</span>' +
       '<span class="desc">' + esc(tc.description || 'Test case ' + (r.index + 1)) + '</span>' +
-      (r.pass ? '' : r.hint ? '<span class="detail">' + esc(r.hint) + '</span>' : '<span class="detail">expected ' + esc(shortValue(r.expected)) + (r.error ? ', error: ' + esc(r.actual) : ', got ' + esc(shortValue(r.actual))) + '</span>');
+      (r.pass ? '' : '<span class="detail">' + esc(r.hint || diff.text) + '</span>');
     wrap.appendChild(row);
   });
 

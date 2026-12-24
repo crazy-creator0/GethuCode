@@ -422,6 +422,10 @@ h1, h2, h3, .hero-title, .chapter-title, .lesson-main-title, .challenge-title { 
 /* HTML lesson previews look like a real web page: white, sized to fit */
 .code-preview-iframe.is-page { background: #fff; min-height: 60px; border-radius: 0 0 14px 14px; }
 .test-result-row .detail { white-space: pre-line; }
+/* Several lines or a long text: the first difference stands below the name of the check. */
+.test-result-row.is-long { flex-wrap: wrap; }
+.test-result-row.is-long .desc { flex: 1 1 calc(100% - 32px); }
+.test-result-row.is-long .detail { flex-basis: 100%; padding-left: 26px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; opacity: 1; }
 /* Mastery score card (track page) */
 .mastery-card { background: #fff; border: 1px solid var(--border, #e5e7eb); border-radius: 16px; padding: 18px 20px; margin: 0 0 18px; }
 .mastery-card.is-mastered { border-color: #0b6e4f; background: #f0faf5; }
@@ -791,6 +795,7 @@ details.go-deeper[open] > summary { border-bottom: 1px solid var(--border); }
 .compile-note { background: var(--fail-dim); }
 .compile-note p { margin: 6px 0 8px; }
 .compile-note code { display: block; font-family: var(--mono); font-size: 13px; overflow-wrap: anywhere; color: var(--text-muted); }
+.compile-note p code { display: inline; }
 
 /* The table list under a SQL exercise */
 .shop-tables { margin-top: 14px; font-size: 14.5px; }
