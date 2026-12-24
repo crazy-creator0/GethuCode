@@ -48,6 +48,7 @@ ${bodies}
         char c => "'" + c + "'",
         bool b => b ? "true" : "false",
         Exception e => e.GetType().Name + ": " + e.Message,
+        decimal d => (d / 1.0000000000000000000000000000m).ToString(System.Globalization.CultureInfo.InvariantCulture), // 2.50 is 2.5
         DateTime d => d.ToString("yyyy-MM-dd HH:mm:ss"),
         DateOnly d => d.ToString("yyyy-MM-dd"),
         System.Runtime.CompilerServices.ITuple t => "(" + string.Join(", ", Enumerable.Range(0, t.Length).Select(i => Show(t[i]))) + ")",

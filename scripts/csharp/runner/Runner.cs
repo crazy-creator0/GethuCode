@@ -26,9 +26,15 @@ public static partial class Runner
     static Task<Ended>? main;
     static int count;
 
-    public static void Main() => AppDomain.CurrentDomain.SetData("page", "yes");
+    static string root = "";
+
+#if NATIVE
+    public static Task Main(string[] args) => Serve(args[0]);
+#else
+    public static void Main() { }
 
     [JSImport("write", "page")] static partial void Write(string text);
+#endif
 
     sealed class PageWriter : TextWriter
     {
@@ -82,8 +88,8 @@ public static partial class Runner
     [JSExport]
     static void Files(string files)
     {
-        const string folder = "/work";
-        Directory.SetCurrentDirectory("/");
+        var folder = root + "/work";
+        Directory.SetCurrentDirectory(root + "/");
         if (Directory.Exists(folder)) Directory.Delete(folder, true);
         Directory.CreateDirectory(folder);
         Directory.SetCurrentDirectory(folder);
@@ -116,7 +122,12 @@ public static partial class Runner
     [JSExport]
     static async Task<string> StartWeb(int id, string[] args)
     {
-        main = RunMain(Fresh(id, ""), args);
+        var program = Fresh(id, "");
+#if NATIVE
+        main = Task.Run(() => RunMain(program, args)); // app.Run() blocks its thread
+#else
+        main = RunMain(program, args);
+#endif
         var ready = (Task)helpers["Web"].GetProperty("Ready")!.GetValue(null)!;
         await Task.WhenAny(main, ready);
         return ready.IsCompleted ? "" : JsonSerializer.Serialize(await main, json);

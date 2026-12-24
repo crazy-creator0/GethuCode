@@ -22,14 +22,14 @@ export async function makeCsharp(tools) {
     if (out.length > MAX_OUTPUT) throw new Stopped('It printed without an end.');
   };
   const { runner, base } = await tools.start(write);
-  base.forEach(bytes => runner.Add(bytes, false));
+  for (const bytes of base) runner.Add(bytes, false);
   let libraries = null;
   const loadLibraries = () => (libraries ??= Promise.all(tools.files.web.map(tools.load)).then(all => all.forEach(bytes => runner.Add(bytes, true))).catch(e => { libraries = null; throw e; }));
 
   async function build(sources) {
     const all = sources.map(s => s.text).join('\n');
     if (needsLibraries(all)) await loadLibraries();
-    const built = JSON.parse(runner.Compile(JSON.stringify([usingsFile(all), ...sources])));
+    const built = JSON.parse(await runner.Compile(JSON.stringify([usingsFile(all), ...sources])));
     return { ...built, warnings: built.warnings.filter(w => w.file === MAIN) };
   }
   /**
@@ -46,17 +46,18 @@ export async function makeCsharp(tools) {
       return { code: 134, dead: true, error: text.slice(0, 500) };
     }
   }
-  const begin = (files = {}) => { out = ''; runner.Files(JSON.stringify(files)); };
+  const begin = async (files = {}) => { out = ''; await runner.Files(JSON.stringify(files)); };
   const startMain = (id, stdin = '', args = []) => alive(async () => JSON.parse(await runner.Start(id, args, stdin)));
 
   /** Sends requests to a web program that has started. Cookies come back with the next request, as in a browser. */
   async function sendAll(requests) {
-    const answers = [], jar = new Map();
+    const answers = [], jar = new Map(), old = new Map();
     for (const r of requests) {
       const headers = { ...r.headers };
-      if (jar.size && !headers.Cookie) headers.Cookie = [...jar].map(([k, v]) => k + '=' + v).join('; ');
+      if (headers.Cookie) headers.Cookie = headers.Cookie.replace(/\$(\w+)/g, (all, name) => old.get(name) || all);
+      else if (jar.size) headers.Cookie = [...jar].map(([k, v]) => k + '=' + v).join('; ');
       const a = JSON.parse(await runner.Send(JSON.stringify({ ...r, headers })));
-      for (const c of (a.headers['Set-Cookie'] || '').split(' | ')) { const m = /^([^=;]+)=([^;]*)/.exec(c); if (m) { if (/expires=Thu, 01 Jan 1970/i.test(c)) jar.delete(m[1]); else jar.set(m[1], m[2]); } }
+      for (const c of (a.headers['Set-Cookie'] || '').split(' | ')) { const m = /^([^=;]+)=([^;]*)/.exec(c); if (m) { if (/expires=Thu, 01 Jan 1970/i.test(c)) jar.delete(m[1]); else { jar.set(m[1], m[2]); old.set(m[1], m[2]); } } }
       answers.push(a);
     }
     return answers;
@@ -69,7 +70,7 @@ export async function makeCsharp(tools) {
   async function run(source, stdin = '', files = {}, onWrite) {
     const built = await build([{ name: MAIN, text: source }]);
     if (built.errors.length) return { errors: built.errors };
-    begin(files);
+    await begin(files);
     listen = onWrite;
     try {
       let result, answers, tests;
@@ -92,7 +93,8 @@ export async function makeCsharp(tools) {
    * Grades an exercise. A test case has one of these:
    *   run       a C# expression, `body` C# code with a `return`; `expected` is the text that Show() makes of it (harness.js)
    *   stdout    what the program prints, with `stdin` as input, `args` and `files` in its folder; `code` is the exit code (default 0)
-   *   web       a list of [method, url, body?, headers?] for the web program; `expected` is a list of "status body"
+   *   web       a list of [method, url, body?, headers?] for the web program; `expected` is a list of "status body", with `header: 'X-A'` of
+   *             "status [value] body". `$session` in a header stands for the last value of the cookie session
    *   impl      code that the learner's [Fact] methods check; `fails: true` when they must find something wrong
    * `more` is C# code next to the learner's file (types and helpers of the checks).
    * `progress(results, i)` is called before every check. `from` and `before` go on after a check that ended the runtime (`dead`).
@@ -110,7 +112,7 @@ export async function makeCsharp(tools) {
         if (!hasTests(source)) { results[i].actual = 'There is no method with [Fact] or [Theory] yet.'; continue; }
         const own = await build([{ name: MAIN, text: source }, { name: 'Impl.cs', text: tc.impl }]);
         if (own.errors.length) return { ok: false, results: [], errors: own.errors };
-        begin();
+        await begin();
         ended = await alive(async () => {
           const tests = JSON.parse(await runner.Test(own.id)), bad = tests.filter(t => !t.ok);
           actual = bad.length ? 'Your tests fail.' : 'Your tests pass.';
@@ -119,12 +121,12 @@ export async function makeCsharp(tools) {
       } else {
         built ??= await build([{ name: MAIN, text: source }, { name: 'zz_checks.cs', text: checksFile(checks, more) }]);
         if (built.errors.length) return { ok: false, results: [], errors: built.errors };
-        begin(tc.files);
+        await begin(tc.files);
         if (tc.web) {
           ended = await alive(async () => {
             const stopped = await runner.StartWeb(built.id, []);
             if (stopped) { const s = JSON.parse(stopped); return { ...s, error: s.error || 'The program ended before it could answer. Is app.Run() missing?' }; }
-            actual = (await sendAll(tc.web.map(([method, url, body, headers]) => ({ method, url, body: body === undefined || body === null ? '' : typeof body === 'string' ? body : JSON.stringify(body), headers })))).map(a => (a.status + ' ' + a.out).trim()).join('\n');
+            actual = (await sendAll(tc.web.map(([method, url, body, headers]) => ({ method, url, body: body === undefined || body === null ? '' : typeof body === 'string' ? body : JSON.stringify(body), headers })))).map(a => (a.status + (tc.header ? ' [' + (a.headers[tc.header] || '').replace(/=[0-9A-F]{32}\b/i, '=...') + ']' : '') + ' ' + a.out).trim()).join('\n');
             return { code: 0, notes: out.trim() };
           });
         } else if (tc.stdout !== undefined) {
@@ -132,7 +134,7 @@ export async function makeCsharp(tools) {
           const code = tc.code ?? 0;
           if (!ended.tooMuch) actual = tidy(out) + (ended.code !== code ? '\n(exit code ' + ended.code + ')' : '') + (ended.error && ended.code !== code ? '\n' + ended.error : '');
         } else {
-          ended = await alive(async () => { runner.Load(built.id); actual = await runner.Answer(i); return { code: 0, notes: out.trim() }; });
+          ended = await alive(async () => { await runner.Load(built.id); actual = await runner.Answer(i); return { code: 0, notes: out.trim() }; });
         }
       }
       results[i] = { ...results[i], actual: ended.tooMuch ? 'It printed without an end.' : (actual ?? ended.error ?? 'The program ended here with exit code ' + ended.code + '.'), notes: ended.notes || '' };
