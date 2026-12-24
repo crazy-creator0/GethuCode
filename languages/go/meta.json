@@ -1,1 +1,8 @@
-{"id":"go","label":"Go","color":"var(--lang-go)","lessonChapters":8,"challengeCount":6,"concepts":["go","goroutines","interfaces","error-handling","concurrency","http"]}
+{
+  "id": "go",
+  "label": "Go",
+  "color": "var(--lang-go)",
+  "lessonChapters": 12,
+  "challengeCount": 52,
+  "concepts": ["go", "errors", "interfaces", "testing", "goroutines", "channels", "debugging", "http"]
+}

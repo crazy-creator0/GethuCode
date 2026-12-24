@@ -34,7 +34,7 @@ const GOAL_KEY = 'gethucode.goal';
 export const GOALS = [
   {
     id: 'python', icon: '🛠️', name: 'Backend developer', group: 'backend', lang: 'Python', langIcon: '🐍',
-    build: 'APIs, servers and databases in Python, Node.js, Java or PHP',
+    build: 'APIs, servers and databases in Python, Node.js, Java, PHP or Go',
     stages: [
       { title: 'Programming basics', hours: 40, why: 'Think in steps: values, decisions, loops, functions and collections.',
         skills: ['variables', 'if / loops', 'functions', 'lists & dicts', 'comprehensions'],
@@ -61,7 +61,7 @@ export const GOALS = [
   },
   {
     id: 'backend-node', icon: '🛠️', name: 'Backend developer', group: 'backend', lang: 'Node.js', langIcon: '🟢',
-    build: 'APIs, servers and databases in Python, Node.js, Java or PHP',
+    build: 'APIs, servers and databases in Python, Node.js, Java, PHP or Go',
     stages: [
       { title: 'Programming basics: JavaScript', hours: 55, why: 'Node.js is JavaScript on the server, so the language comes first.',
         skills: ['variables', 'functions', 'arrays & objects', 'async / await'],
@@ -87,7 +87,7 @@ export const GOALS = [
   },
   {
     id: 'backend-java', icon: '🛠️', name: 'Backend developer', group: 'backend', lang: 'Java', langIcon: '☕',
-    build: 'APIs, servers and databases in Python, Node.js, Java or PHP',
+    build: 'APIs, servers and databases in Python, Node.js, Java, PHP or Go',
     note: 'Practise with 179 Java coding tasks and 23 knowledge checks. Run the Chapter 20 HTTP shop on your computer with JDK 21.',
     stages: [
       { title: 'Programming basics: Java', hours: 45, why: 'Types, decisions, loops, collections and streams in Java.',
@@ -109,7 +109,7 @@ export const GOALS = [
   },
   {
     id: 'backend-php', icon: '🛠️', name: 'Backend developer', group: 'backend', lang: 'PHP', langIcon: '🐘',
-    build: 'APIs, servers and databases in Python, Node.js, Java or PHP',
+    build: 'APIs, servers and databases in Python, Node.js, Java, PHP or Go',
     stages: [
       { title: 'Programming basics: PHP', hours: 40, why: 'Decisions, loops, arrays and functions, with real PHP that runs on the page.',
         skills: ['if / match / loops', 'arrays', 'closures', 'generators'],
@@ -126,6 +126,32 @@ export const GOALS = [
       { title: 'Projects and capstone', hours: 40, why: 'Build a whole shop without seeing the code first. A checker tells you which promises it keeps.',
         skills: ['planning', 'debugging', 'testing', 'shipping'],
         items: [{ name: 'Build a shop in 10 days, on your own PC', lesson: 'php-shop', days: 10 }] },
+      SOLO_STAGE,
+      AI_STAGE
+    ]
+  },
+  {
+    id: 'backend-go', icon: '🛠️', name: 'Backend developer', group: 'backend', lang: 'Go', langIcon: '🐹',
+    build: 'APIs, servers and databases in Python, Node.js, Java, PHP or Go',
+    stages: [
+      { title: 'Programming basics: Go', hours: 40, why: 'Types, loops, slices, maps, errors as values, structs and interfaces, with the real Go compiler on the page.',
+        skills: ['types', 'slices & maps', 'errors', 'interfaces', 'generics'],
+        items: [{ name: 'Go, Chapters 1–4', lesson: 'go', track: 'go', chapters: ['1', '2', '3', '4'] }] },
+      { title: 'DSA: think like a problem solver', hours: 25, dsa: true, why: 'Pick the right data structure and see why code is slow.',
+        skills: ['Big-O', 'maps', 'binary search', 'graphs', 'heap', 'dynamic programming'],
+        items: [{ name: 'DSA in Go (Chapter 5)', lesson: 'go', chapterIdx: 4, chapterMatch: '5', track: 'go', chapters: ['5'] }] },
+      { title: 'Core Go', hours: 40, why: 'Tests that find something, files and JSON, goroutines without leaks, and finding bugs with a plan.',
+        skills: ['tests', 'io.Reader', 'goroutines & channels', 'context', 'debugging'],
+        items: [{ name: 'Go, Chapters 6–9', lesson: 'go', chapterIdx: 5, chapterMatch: '6', track: 'go', chapters: ['6', '7', '8', '9'] }] },
+      { title: 'Web servers and databases', hours: 60, why: 'Routes, JSON APIs, middleware, login and a clean shutdown with the standard library, and SQL for the data.',
+        skills: ['net/http', 'JSON APIs', 'login & sessions', 'SELECT & JOIN', 'indexes', 'transactions'],
+        items: [
+          { name: 'Go, Chapters 10–11', lesson: 'go', chapterIdx: 9, chapterMatch: '10', track: 'go', chapters: ['10', '11'] },
+          { name: 'SQL & Databases', lesson: 'sql', track: 'sql' }
+        ] },
+      { title: 'Projects and capstone', hours: 25, why: 'A log report, a job queue and an order service. No hints, only checks.',
+        skills: ['planning', 'debugging', 'testing'],
+        items: [{ name: 'Go, Chapter 12: Build It Alone', lesson: 'go', chapterIdx: 11, chapterMatch: '12', track: 'go', chapters: ['12'] }] },
       SOLO_STAGE,
       AI_STAGE
     ]

@@ -19,7 +19,7 @@ const text = bytes => new TextDecoder().decode(bytes);
 
 /** The packages that a file imports. */
 export function importsOf(source) {
-  const code = source.replace(/`[^`]*`|\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, m => (m[0] === '`' ? m : ''));
+  const code = source.replace(/`[^`]*`|\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, m => (/^`[\w./]+`$/.test(m) ? m : ''));
   const found = [];
   for (const m of code.matchAll(/^import\s*(?:\(([\s\S]*?)^\s*\)|(.*))/gm)) for (const p of (m[1] ?? m[2]).matchAll(/["`]([^"`]+)["`]/g)) found.push(p[1]);
   return found;

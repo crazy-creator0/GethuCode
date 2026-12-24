@@ -211,13 +211,13 @@ const ALL_TRACKS = [
     }
   },
   {
-    id: 'go', name: 'Go / Golang', branch: 'advanced', tier: 3, deps: ['foundation-exam'],
+    id: 'go', name: 'Go', branch: 'advanced', tier: 3, deps: [],
     context: {
-      analogy: 'Go is the pressure cooker — blazing fast compilation, built-in concurrency, and a minimalist design that makes large teams productive.',
-      why: 'You want performance without the complexity of Rust. Go gives you goroutines (lightweight threads), fast compile times, and a single binary deploy. It is the cloud-native language.',
-      connects: 'Backend concepts from Node.js transfer directly: HTTP handlers, middleware, JSON APIs, database connections. Go makes you think about error handling explicitly.',
-      leadsTo: 'Next: SQL + Testing + DevOps. Go + standard library net/http + sql package + Docker = cloud-native backend.',
-      realWorld: 'Go: Docker, Kubernetes, Terraform, Prometheus, Uber, Cloudflare, Dropbox'
+      analogy: 'Go is the harbour office: a small set of tools, no leftovers, and a strict controller at the gate who looks at everything before the boat may go out.',
+      why: 'Go is a small language for servers and tools. The compiler finds many mistakes before the program starts, thousands of jobs run at the same time, and the result is one file that you copy to the server.',
+      connects: 'HTTP, JSON, SQL and tests work as in every other backend language. New are errors as normal values, small interfaces, and goroutines with channels.',
+      leadsTo: 'Next: SQL for the data, DevOps to put your server online, and Code Without Help to practise from an empty file.',
+      realWorld: 'Written in Go: Docker, Kubernetes, Terraform, Prometheus and the command line tool of GitHub'
     }
   },
   {

@@ -5,6 +5,7 @@ import { FRONTEND_PRO } from './frontendPro.js';
 import { WEB_PLUS } from './webPlus.js';
 import { CRAFT_PLUS } from './craftPlus.js';
 import { PHP_EXERCISES } from './phpExercises.js';
+import { GO_EXERCISES } from './goExercises.js';
 import { SQL_EXERCISES } from './sqlExercises.js';
 import { NODE_EXERCISES } from './nodeExercises.js';
 export const CHALLENGES = [
@@ -1870,7 +1871,7 @@ export const CHALLENGES = [
 
 // Hands-on frontend exercises come first in their tracks (beginner level), before the quizzes.
 CHALLENGES.unshift(...FRONTEND_CHALLENGES);
-CHALLENGES.push(...SOLO, ...AI_WORK, ...FRONTEND_PRO, ...WEB_PLUS, ...CRAFT_PLUS, ...PHP_EXERCISES);
+CHALLENGES.push(...SOLO, ...AI_WORK, ...FRONTEND_PRO, ...WEB_PLUS, ...CRAFT_PLUS, ...PHP_EXERCISES, ...GO_EXERCISES);
 // The chapter exercises of the Node.js and SQL lessons come before the older quizzes.
 CHALLENGES.splice(CHALLENGES.findIndex(c => c.track === 'node'), 0, ...NODE_EXERCISES);
 CHALLENGES.splice(CHALLENGES.findIndex(c => c.track === 'sql'), 0, ...SQL_EXERCISES);
