@@ -365,7 +365,7 @@ public static class Punctual
     };
 }
 `,
-    [T('two delays', 'Punctual.Report([new(1, "Pandian")], [new(1, 5), new(1, 10)])', '["Pandian: 2 delays, 7.5 min"]'), T('without a delay', 'Punctual.Report([new(1, "A"), new(2, "B")], [new(2, 4)])', '["A: always on time", "B: 1 delay, 4.0 min"]'), T('an unknown train', 'Punctual.Report([new(1, "A")], [new(9, 4)])', '["A: always on time"]'),
+    [T('two delays', 'Punctual.Report([new(1, "Pandian")], [new(1, 5), new(1, 10)])', '["Pandian: 2 delays, 7.5 min"]'), T('a long average', 'Punctual.Report([new(1, "A")], [new(1, 3), new(1, 3), new(1, 4)])', '["A: 3 delays, 3.3 min"]'), T('without a delay', 'Punctual.Report([new(1, "A"), new(2, "B")], [new(2, 4)])', '["A: always on time", "B: 1 delay, 4.0 min"]'), T('an unknown train', 'Punctual.Report([new(1, "A")], [new(9, 4)])', '["A: always on time"]'),
       T('two trains with the same name', 'Punctual.Report([new(1, "A"), new(2, "A")], [new(1, 3)])', '["A: 1 delay, 3.0 min", "A: always on time"]'), T('nothing at all', 'Punctual.Report([], [])', '[]'),
       B('20,000 of both', 'var t = Enumerable.Range(0, 20000).Select(i => new Train(i, "T" + i)).ToList(); var d = Enumerable.Range(0, 20000).Select(i => new Delay(i, i % 7)).ToList(); return Punctual.Report(t, d)[19999];', '"T19999: 1 delay, 0.0 min"')],
     ['`delays.Where(d => d.TrainId == t.Id)` for each train is 20,000 times 20,000 looks.', '`delays.ToLookup(d => d.TrainId, d => d.Minutes)` groups once. `lookup[id]` is an empty list when there is nothing.', '`Average()` of an empty list throws an exception. Look at the count first.', '`{number:F1}` prints one digit after the dot.'],
