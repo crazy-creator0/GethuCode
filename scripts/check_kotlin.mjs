@@ -77,7 +77,7 @@ for (const m of md.matchAll(/^## Chapter (\d+)|^```kotlin\n([\s\S]*?)^```/gm)) {
     if (!native || /changes every time/.test(code)) return;
     const n = await native.run(code, input);
     // Errors of the compiler have the same words in both, but another frame. Java has other words for a few crashes.
-    const same = r.errors && n.errors ? r.errors.every(e => shown(n).toLowerCase().includes(e.message.split('\n')[0].toLowerCase())) : plain(shown(n)) === plain(shown(r));
+    const same = r.errors && n.errors ? r.errors.every(e => plain(shown(n)).toLowerCase().includes(plain(e.message.split('\n')[0]).toLowerCase())) : plain(shown(n)) === plain(shown(r));
     if (!same) problems.push(where + ' differs\n  page:   ' + JSON.stringify(shown(r)) + '\n  native: ' + JSON.stringify(shown(n)));
   });
 }
