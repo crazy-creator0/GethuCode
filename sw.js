@@ -37,8 +37,8 @@ self.addEventListener('fetch', function (event) {
   if (url.origin !== self.location.origin) return;
   if (url.pathname.endsWith('/sw.js')) return;
 
-  // Hashed build output (e.g. assets/app-3f9a1c2b.js): safe to serve from cache.
-  if (/\/assets\/.+-[A-Za-z0-9_-]{8,}\.(js|css|png|jpg|gif|svg|ico|woff2?)$/.test(url.pathname)) {
+  // Hashed build output (e.g. assets/app-3f9a1c2b.js) and Go, which has its version in the path: safe to serve from cache.
+  if (/\/go-runtime\/[\d.]+\//.test(url.pathname) || /\/assets\/.+-[A-Za-z0-9_-]{8,}\.(js|css|png|jpg|gif|svg|ico|woff2?)$/.test(url.pathname)) {
     event.respondWith(
       caches.match(request).then(function (cached) {
         return cached || fetch(request).then(function (r) { return putInCache(request, r); });

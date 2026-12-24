@@ -119,11 +119,11 @@ export function pyVizPlaceholderDoc(message, opts) {
 /** Shown while Python starts. The text changes when it takes long, so it never looks stuck. */
 export function pyVizLoadingDoc(opts) {
   const java = !!(opts && opts.lang === 'java');
-  const php = !!(opts && opts.lang === 'php');
-  const name = java ? 'Java' : php ? 'PHP' : opts && opts.lang === 'sql' ? 'the database' : 'Python';
+  const php = !!(opts && opts.lang === 'php'), go = !!(opts && opts.lang === 'go');
+  const name = java ? 'Java' : php ? 'PHP' : go ? 'Go' : opts && opts.lang === 'sql' ? 'the database' : 'Python';
   return noticeDoc('<span class="spin"></span><span id="m">Starting ' + name + '…</span><small id="s">The first run takes a few seconds.</small>', opts,
     'function say(t,m,s){setTimeout(function(){document.getElementById("m").textContent=m;document.getElementById("s").textContent=s;h()},t)}' +
-    'say(8000,"Still loading ' + name + '…","The first time it downloads about ' + (java ? 4 : php ? 5 : 10) + ' MB. After that it is quick.");' +
+    'say(8000,"Still loading ' + name + '…","The first time it downloads about ' + (java ? 4 : php ? 5 : go ? 18 : 10) + ' MB. After that it is quick.");' +
     'say(25000,"Your internet looks slow…","Keep this page open. You can read on while it loads.")');
 }
 
