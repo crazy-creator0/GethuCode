@@ -28,14 +28,12 @@ import { openMetaphorList, openMetaphor, METAPHORS } from './metaphor.js';
 import { trapFocus, releaseFocus } from '../utils/focus.js';
 import { showToast } from '../utils/toast.js';
 import { runJava, warmJava } from '../engine/java/client.js';
-import { runPhpCode, warmPhp } from '../engine/php/client.js';
-import { phpResultDoc } from '../engine/php/preview.js';
-import { runGoCode, warmGo } from '../engine/go/client.js';
-import { goResultDoc } from '../engine/go/preview.js';
+import { RUNNERS } from '../engine/runners.js';
 import { highlightJava } from '../utils/javaHighlight.js';
 import { highlightPython } from '../utils/pythonHighlight.js';
 import { highlightPhp } from '../utils/phpHighlight.js';
 import { highlightGo } from '../utils/goHighlight.js';
+import { highlightCsharp } from '../utils/csharpHighlight.js';
 
 let READER_STATE = {
   lessonId: null,  // current lesson id string
@@ -2262,7 +2260,7 @@ function gcPreviewRuntime(getBox) {
 
 /** Blocks that run only when the learner presses ▶ Run. The others show their result at once. */
 function runsOnClick(lang) {
-  return lang === 'python' || lang === 'java' || lang === 'php' || lang === 'go' || (lang === 'sql' && VIEW.lessonId === 'sql') ||
+  return lang === 'python' || lang === 'java' || !!RUNNERS[lang] || (lang === 'sql' && VIEW.lessonId === 'sql') ||
     ((lang === 'javascript' || lang === 'js') && VIEW.lessonId === 'node');
 }
 
@@ -2489,19 +2487,19 @@ window.updateTutorialPreview = function (id, lang, opts) {
     previewEl.gcRetry = runIt;
     runIt();
 
-    // ── PHP: real PHP 8.4 (js/engine/php), one fresh start for each run or request. Go: the real compiler (js/engine/go) ──
-  } else if (lang === 'php' || lang === 'go') {
+    // ── PHP, Go, C#: the real language (js/engine/runners.js), a fresh start for each run ──
+  } else if (RUNNERS[lang]) {
     if (!opts.run) {
       previewEl.style.height = '64px';
-      previewEl.srcdoc = pyVizPlaceholderDoc(opts.edited ? '✏️ Code changed. Press <b>▶ Run</b> to run it again.' : '<b>▶ Run</b> to run this as real ' + (lang === 'go' ? 'Go' : 'PHP') + '.');
+      previewEl.srcdoc = pyVizPlaceholderDoc(opts.edited ? '✏️ Code changed. Press <b>▶ Run</b> to run it again.' : '<b>▶ Run</b> to run this as real ' + RUNNERS[lang].name + '.');
       return;
     }
     const inputs = [...(codeEl.closest('.live-code-block')?.querySelectorAll('.code-comment-pill') || [])].map(p => p.textContent.replace(/^input:\s*/i, '') + '\n').join('');
     const turn = previewEl.__runTurn = (previewEl.__runTurn || 0) + 1;
     previewEl.style.height = '76px';
-    previewEl.srcdoc = pyVizLoadingDoc({ lang });
-    (lang === 'go' ? runGoCode(code, inputs).then(goResultDoc) : runPhpCode(code, inputs).then(phpResultDoc)).then(function (doc) {
-      if (previewEl.__runTurn === turn) previewEl.srcdoc = doc;
+    previewEl.srcdoc = pyVizLoadingDoc({ runner: RUNNERS[lang] });
+    RUNNERS[lang].run(code, inputs).then(function (result) {
+      if (previewEl.__runTurn === turn) previewEl.srcdoc = RUNNERS[lang].doc(result);
     });
 
     // ── Rust previews: show highlighted code display ──
@@ -3504,6 +3502,7 @@ function syntaxHighlight(code, lang) {
   if (l === 'python') return highlightPython(String(code), escHtml);
   if (l === 'php') return highlightPhp(String(code), escHtml);
   if (l === 'go') return highlightGo(String(code), escHtml);
+  if (l === 'csharp') return highlightCsharp(String(code), escHtml);
   if (l === 'html') {
     // Tag names (colored red/pink like in VS Code)
     e = e.replace(/(&lt;\/?)([\w-]+)/g, '$1\x01hl-tag\x02$2\x03');
@@ -3800,7 +3799,7 @@ function parseMarkdownBlock(md, lessonId, chapterNum) {
         }
         // ```python local = code that needs a real server or a library the browser can't run
         // (FastAPI, Django, Redis…): shown highlighted and copyable, with a "run it on your PC" note.
-        if (/^(?:python|java|js|ts|php|go|html|vue)[ -]local$/.test(lc)) {
+        if (/^(?:python|java|js|ts|php|go|csharp|html|vue)[ -]local$/.test(lc)) {
           const localLang = { js: 'javascript', ts: 'typescript' }[lc.slice(0, 2)] || lc.split(/[ -]/)[0];
           let lcode = codeBuf.replace(/\n$/, '');
           out.push('<div class="live-code-block is-local">' +
@@ -3815,12 +3814,12 @@ function parseMarkdownBlock(md, lessonId, chapterNum) {
           i++; continue;
         }
         let hasPreview = ['html', 'css', 'js', 'javascript', 'ts', 'typescript', 'jsx',
-          'sql', 'vue', 'python', 'java', 'php', 'go', 'rust'].indexOf(lc) !== -1;
+          'sql', 'vue', 'python', 'java', 'rust'].indexOf(lc) !== -1 || !!RUNNERS[lc];
 
         // For Python and Java: "# input: value" or "// input: value" lines become pill badges in the header (they are the keyboard input).
         // Other comments stay in the code, where the learner can read them.
         let commentPills = '';
-        if (lc === 'python' || lc === 'java' || lc === 'php' || lc === 'go') {
+        if (lc === 'python' || lc === 'java' || RUNNERS[lc]) {
           let lines = codeBuf.split(/\r?\n/);
           let codeLines = [];
           let pills = [];
@@ -4017,8 +4016,9 @@ function initPreviewsIn(container) {
   if (container.querySelector('code.lang-python')) {
     (window.requestIdleCallback || function (f) { return setTimeout(f, 1500); })(function () { warmPython(); }, { timeout: 4000 });
   }
-  if (container.querySelector('code.lang-php')) (window.requestIdleCallback || function (f) { return setTimeout(f, 1500); })(function () { warmPhp(); }, { timeout: 4000 });
-  if (container.querySelector('code.lang-go')) (window.requestIdleCallback || function (f) { return setTimeout(f, 1500); })(function () { warmGo(); }, { timeout: 4000 });
+  Object.entries(RUNNERS).forEach(function ([lang, runner]) {
+    if (container.querySelector('code.lang-' + lang)) (window.requestIdleCallback || function (f) { return setTimeout(f, 1500); })(function () { runner.warm(); }, { timeout: 4000 });
+  });
   if (container.querySelector('code.lang-java')) (window.requestIdleCallback || function (f) { return setTimeout(f, 1500); })(function () { warmJava(); }, { timeout: 4000 });
   setTimeout(function () {
     // Bind input handler for contenteditable code blocks

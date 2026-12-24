@@ -1,3 +1,4 @@
+import { isCodeType } from '../data/codeTypes.js';
 import { assistEditor } from './editorAssist.js';
 import { LANGUAGES, TRACKS, TIER_LABELS, PYTHON_SUB_TRACKS } from '../data/constants.js';
 import { escHtml } from '../utils/dom.js';
@@ -715,7 +716,7 @@ export function renderPanel(){
     return panel;
   }
   const challenge = chs.find(function(c){ return c.id === VIEW.challengeId; }) || chs[0];
-  if (challenge.type === 'code' || challenge.type === 'ts-code' || challenge.type === 'react-code' || challenge.type === 'css-code' || challenge.type === 'html-code' || challenge.type === 'dom-code' || challenge.type === 'sql-code' || challenge.type === 'node-code' || challenge.type === 'php-code' || challenge.type === 'go-code') {
+  if (isCodeType(challenge.type)) {
     panel.classList.add('split-mode');
     panel.style.padding = '0';
     inner.style.maxWidth = '100%';

@@ -1,0 +1,19 @@
+/**
+ * Languages that run for real when the learner presses ▶ Run: `php` blocks in lessons, `php-code` exercises, and so on.
+ * run(code, input, files) gives a result, doc(result) makes the page of the preview frame, grade(code, tests) checks an exercise,
+ * warm() loads the language in the background, mb is the size of the first download.
+ */
+import { runPhpCode, executePhp, warmPhp } from './php/client.js';
+import { phpResultDoc } from './php/preview.js';
+import { runGoCode, executeGo, warmGo } from './go/client.js';
+import { goResultDoc } from './go/preview.js';
+import { runCsharpCode, executeCsharp, warmCsharp } from './csharp/client.js';
+import { csharpResultDoc } from './csharp/preview.js';
+
+export const RUNNERS = {
+  php: { name: 'PHP', mb: 5, run: runPhpCode, doc: phpResultDoc, grade: executePhp, warm: warmPhp },
+  go: { name: 'Go', mb: 18, run: runGoCode, doc: goResultDoc, grade: executeGo, warm: warmGo },
+  csharp: { name: 'C#', mb: 11, run: runCsharpCode, doc: csharpResultDoc, grade: executeCsharp, warm: warmCsharp }
+};
+/** The runner of an exercise, or undefined. */
+export const runnerOf = challenge => /-code$/.test(challenge?.type || '') ? RUNNERS[challenge.type.slice(0, -5)] : undefined;
