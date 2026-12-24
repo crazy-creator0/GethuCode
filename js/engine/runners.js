@@ -22,7 +22,7 @@ export const RUNNERS = {
   csharp: { name: 'C#', mb: 11, run: runCsharpCode, doc: csharpResultDoc, grade: executeCsharp, warm: warmCsharp },
   ruby: { name: 'Ruby', mb: 9, run: runRubyCode, doc: rubyResultDoc, grade: executeRuby, warm: warmRuby },
   kotlin: { name: 'Kotlin', mb: 32, run: runKotlinCode, doc: kotlinResultDoc, grade: executeKotlin, warm: warmKotlin },
-  swift: { name: 'Swift', mb: 92, run: runSwiftCode, doc: swiftResultDoc, grade: executeSwift, warm: warmSwift }
+  swift: { name: 'Swift', mb: 70, run: runSwiftCode, doc: swiftResultDoc, grade: executeSwift, warm: warmSwift }
 };
 /** The runner of an exercise, or undefined. */
 export const runnerOf = challenge => /-code$/.test(challenge?.type || '') ? RUNNERS[challenge.type.slice(0, -5)] : undefined;
