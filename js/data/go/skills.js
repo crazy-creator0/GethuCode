@@ -1,5 +1,5 @@
 /** Go track, chapters 5 to 8. */
-import { P, M, S, C, T, B, O, I } from './kit.js';
+import { M, S, C, T, B, O, I } from './kit.js';
 
 export const GO_SKILLS = [
   // ---------- 5 Data Structures and Algorithms ----------

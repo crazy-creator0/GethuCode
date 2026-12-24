@@ -25,7 +25,9 @@ const HELP = [
 ];
 
 export function explainGo(errors) {
-  const own = errors.find(e => e.file === 'main.go');
+  // An unused import is often only the shadow of another mistake.
+  const mine = errors.filter(e => e.file === 'main.go');
+  const own = mine.find(e => !/imported and not used/.test(e.text)) || mine[0];
   const first = own || errors[0];
   const more = errors.filter(e => e.file === first.file).length - 1;
   if (!own && first.file && first.file !== 'main.go') {

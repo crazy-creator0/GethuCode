@@ -1,5 +1,4 @@
 /** Short helpers for the Go exercises. js/engine/go/core.js explains the test cases, js/engine/go/harness.js how values become text. */
-export const P = String.raw; // Go code keeps its backslashes
 const ex = (id, type, difficulty, concepts, title, whyMatters, prompt) => ({ id: 'go-' + id, track: 'go', type, difficulty, concepts, title, whyMatters, prompt });
 const extras = o => ({ ...(o.assessment && { assessment: true }), ...(o.demoInput && { demoInput: o.demoInput }), ...(o.demo && { demo: o.demo }) });
 /** Multiple choice. The first option is the right one. */

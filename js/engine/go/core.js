@@ -6,11 +6,13 @@
  * What differs from Go on a computer: one processor core, no -race, and the network exists only inside of the program.
  */
 import { memfs, TooMuchOutput } from './memfs.js';
-import { ASK, checksFile, requestsFile, testMainFile, tryLines } from './harness.js';
+import { ASK, checksFile, requestsFile, testMainFile, tryLines, wholeFile } from './harness.js';
 
 export { tryLines };
 const WORK = '/work';
-/** Without this package, Go in WebAssembly can't notice that all goroutines are asleep. fmt and os bring it, a file with println only doesn't. */
+/**
+ * Without syscall/js, Go in WebAssembly can't notice that all goroutines are asleep. fmt and os bring it, a file with println only doesn't.
+ */
 const WAKE = 'package main\n\nimport _ "syscall/js"\n';
 const enc = new TextEncoder();
 const text = bytes => new TextDecoder().decode(bytes);
@@ -101,10 +103,11 @@ export function makeGo(tools) {
   const disk = files => new Map(Object.entries(files || {}).map(([name, content]) => [WORK + '/' + name, enc.encode(content)]));
 
   /**
-   * Runs an example. Resolves { out, err, code }, { answers, out, err } for `// try:` lines, or { errors }.
+   * Runs an example, which may be a short one (wholeFile). Resolves { out, err, code }, { answers, out, err } for `// try:` lines, or { errors }.
    * A file with Test functions runs like `go test -v`.
    */
-  async function run(source, stdin = '', files = {}, onWrite) {
+  async function run(example, stdin = '', files = {}, onWrite) {
+    const source = wholeFile(example);
     const tries = tryLines(source), sources = { 'main.go': source, 'zz_js.go': WAKE };
     const tests = !/^func main\(/m.test(source) && testMainFile(source);
     if (tests) sources['zz_main.go'] = tests;
@@ -171,7 +174,7 @@ export function makeGo(tools) {
   }
   const warm = names => Promise.all(withDeps(names).map(load));
   /** What a job downloads before its clock starts. */
-  const importsNeeded = (code, tests = []) => [...importsOf(code), ...(tests.some(t => t.web) || tryLines(code).length ? ['net/http', 'net/http/httptest', 'net/http/cookiejar'] : []), ...tests.flatMap(t => (t.impl ? importsOf(t.impl) : []))];
+  const importsNeeded = (code, tests = []) => [...importsOf(wholeFile(code)), ...(tests.some(t => t.web) || tryLines(code).length ? ['net/http', 'net/http/httptest', 'net/http/cookiejar'] : []), ...tests.flatMap(t => (t.impl ? importsOf(t.impl) : []))];
   return { run, grade, build, warm, importsNeeded };
 }
 

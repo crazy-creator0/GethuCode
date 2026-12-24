@@ -1,5 +1,5 @@
 /** Go track, chapters 1 to 4. */
-import { P, M, S, C, T, B, O } from './kit.js';
+import { M, S, C, T, B, O } from './kit.js';
 
 export const GO_BASICS = [
   // ---------- 1 First Steps ----------
@@ -190,7 +190,7 @@ func main() {
 }
 `,
     [O('sums and order', 'tuna 12\ncrab 5\nTuna 18\n', 'tuna: 30\ncrab: 5'), O('the same sum', 'squid 4\ncrab 4\nanchovy 4\ntuna 9\n', 'tuna: 9\nanchovy: 4\ncrab: 4\nsquid: 4'),
-      O('broken lines', 'tuna 12\ntuna\n\ntuna many\nblue tuna 5\n', 'tuna: 12\nskipped: 4'), O('no input', '', '')],
+      O('broken lines', 'tuna 12\ntuna\n\ntuna many\nblue tuna 5\ntuna 5 kg\n', 'tuna: 12\nskipped: 5'), O('no input', '', '')],
     ['`sums[name] += kilos` works even if the name is new: a missing key counts as 0.', 'The order of a map is different every time. Collect the names, sort them, then print.', '`cmp.Or(first, second)` takes the second comparison only when the first says "equal".'],
     'A map has no order, so a report always needs a sorted list of keys. Sorting by two things is one comparison after the other.', { demoInput: 'tuna 12\ncrab 5\nTuna 18\nnonsense\n' }),
   C('c2-split', ['slices', 'debugging'], 'Fix It: The Crates Mix Themselves Up', 'The code is short, it compiles and it is wrong only sometimes. Exactly like in real life.',

@@ -4,12 +4,23 @@
 export const ASK = '--answer-the-checks';
 
 /** Packages that a check can use without an import line. */
-const PACKAGES = { bufio: 'bufio', bytes: 'bytes', cmp: 'cmp', context: 'context', errors: 'errors', fmt: 'fmt', io: 'io', json: 'encoding/json', maps: 'maps', math: 'math', os: 'os', runtime: 'runtime', slices: 'slices', sort: 'sort', strconv: 'strconv', strings: 'strings', sync: 'sync', atomic: 'sync/atomic', time: 'time', http: 'net/http', httptest: 'net/http/httptest', testing: 'testing', synctest: 'testing/synctest' };
+const PACKAGES = { bufio: 'bufio', bytes: 'bytes', cmp: 'cmp', context: 'context', errors: 'errors', fmt: 'fmt', io: 'io', json: 'encoding/json', maps: 'maps', math: 'math', os: 'os', runtime: 'runtime', slices: 'slices', sort: 'sort', strconv: 'strconv', strings: 'strings', sync: 'sync', atomic: 'sync/atomic', time: 'time', http: 'net/http', httptest: 'net/http/httptest', testing: 'testing', synctest: 'testing/synctest',
+  rand: 'math/rand/v2', utf8: 'unicode/utf8', unicode: 'unicode', regexp: 'regexp', slog: 'log/slog', log: 'log', heap: 'container/heap', filepath: 'path/filepath', csv: 'encoding/csv', hex: 'encoding/hex', sha256: 'crypto/sha256', hmac: 'crypto/hmac', template: 'html/template', iter: 'iter', signal: 'os/signal', pbkdf2: 'crypto/pbkdf2', subtle: 'crypto/subtle' };
 const importLines = (code, always) => {
   const plain = code.replace(/"(?:\\.|[^"\\\n])*"|`[^`]*`|\/\/.*/g, '""');
-  const used = Object.entries(PACKAGES).filter(([name]) => new RegExp('(?<![\\w.])' + name + '\\.').test(plain)).map(([, path]) => path);
+  const used = Object.entries(PACKAGES).filter(([name]) => new RegExp('(?<![\\w.])' + name + '\\.').test(plain)).map(([name, path]) => (name === 'rand' && /\brand\.(?:Read|Text)\(/.test(plain) ? 'crypto/rand' : path));
   return 'import (\n' + [...new Set([...always, ...used])].map(p => '\t' + JSON.stringify(p) + '\n').join('') + ')\n';
 };
+/**
+ * Short lesson examples leave out what is always the same. This adds `package main`, the imports and, when it is missing, `func main`.
+ * The `//line` keeps the line numbers of the example in every message.
+ */
+export function wholeFile(source) {
+  if (/^package \w+/m.test(source)) return source;
+  const whole = /^func (?:main|Test\w*)\(/m.test(source);
+  const head = 'package main\n\n' + importLines(source, []).replace('import (\n)\n', '');
+  return head + (whole ? '//line /work/main.go:1\n' + source : 'func main() {\n//line /work/main.go:1\n' + source + '\n}\n');
+}
 /** A Go string with this text. */
 const q = s => JSON.stringify(String(s)).replace(/[\u007f-\uffff]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0')).replace(/\\ud[89a-f]\w\w\\ud[c-f]\w\w/g, pair => JSON.parse('"' + pair + '"'));
 
