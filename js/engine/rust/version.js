@@ -9,4 +9,4 @@ export const ARCHIVES = {
   'wasip1-sysroot.tar.zst': '4eedff7b0cd4330bfe226734b67751a97fac5572ac55392e93f9d3e4886a277d'
 };
 /** Browsers keep the files of this folder forever, so raise the last number after every change of the lines above. */
-export const RUNTIME = RUST_VERSION + '.1';
+export const RUNTIME = RUST_VERSION + '.2';
