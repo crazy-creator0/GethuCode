@@ -1,4 +1,4 @@
-/** The result of a run of Go or C# as a page for the preview frame. */
+/** The result of a run of Go, C# or Ruby as a page for the preview frame. */
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 /** Red for a crash and a failed test, green for a passed one. */
 const text = s => esc(s.trimEnd()).replace(/^((?:panic|fatal error|Unhandled exception|Stack overflow)[:.] .*| *--- FAIL.*|FAIL|✗ .*)$/gm, '<span class="bad">$1</span>').replace(/^( *--- PASS.*|PASS|✓ .*)$/gm, '<span class="ok">$1</span>');

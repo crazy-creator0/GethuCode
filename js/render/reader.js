@@ -34,6 +34,7 @@ import { highlightPython } from '../utils/pythonHighlight.js';
 import { highlightPhp } from '../utils/phpHighlight.js';
 import { highlightGo } from '../utils/goHighlight.js';
 import { highlightCsharp } from '../utils/csharpHighlight.js';
+import { highlightRuby } from '../utils/rubyHighlight.js';
 
 let READER_STATE = {
   lessonId: null,  // current lesson id string
@@ -2487,7 +2488,7 @@ window.updateTutorialPreview = function (id, lang, opts) {
     previewEl.gcRetry = runIt;
     runIt();
 
-    // ── PHP, Go, C#: the real language (js/engine/runners.js), a fresh start for each run ──
+    // ── PHP, Go, C#, Ruby: the real language (js/engine/runners.js), a fresh start for each run ──
   } else if (RUNNERS[lang]) {
     if (!opts.run) {
       previewEl.style.height = '64px';
@@ -2760,6 +2761,20 @@ let QUIZ_DATA = {
     {"after":10,"q":"You call fmt.Fprint(w, ...) and then w.WriteHeader(201). Which status arrives?","options":["200", "201", "500", "None"],"answer":0,"explanation":"The first byte of the body sends the head with status 200. After that it is too late."},
     {"after":11,"q":"Why is there the same message for an unknown name and a wrong password?","options":["It is less work", "Nobody should learn which names exist", "The database wants it", "It looks nicer"],"answer":1,"explanation":"With two messages an attacker can collect the names of your users."},
     {"after":12,"q":"What do you do first with a task that looks too big?","options":["Look for a framework", "Write main from top to bottom", "Solve one small example by hand", "Set up Docker"],"answer":2,"explanation":"If you can do it by hand, you can write it down as steps."},
+  ],
+  ruby: [
+    {"after":1, "q":"What does Integer(\"2 beds\", exception: false) give?", "options":["2", "0", "nil", "An error that ends the program"], "answer":2, "explanation":"Integer accepts only a whole number. to_i would take the 2 and stay silent."},
+    {"after":2, "q":"What is (0...5).include?(5)?", "options":["false", "true", "nil", "An error"], "answer":0, "explanation":"Three dots leave out the end. Two dots keep it."},
+    {"after":3, "q":"Which value counts as no in an if?", "options":["0", "The empty text", "The empty list", "nil"], "answer":3, "explanation":"Only nil and false count as no. Ask empty? or zero? for the others."},
+    {"after":4, "q":"A class has attr_reader :guests, and guests is a list. What can others do with it?", "options":["Only read it", "Add and delete guests", "Nothing", "Only sort a copy"], "answer":1, "explanation":"attr_reader gives the list itself. Return @guests.dup if others may only look."},
+    {"after":5, "q":"You ask 100,000 times whether a name is in a list. What makes it fast?", "options":["Sorting the list each time", "A while loop", "A Set made from the list", "A longer list"], "answer":2, "explanation":"A Set finds the name at once, a list looks at every entry."},
+    {"after":6, "q":"list has no equal values. What does list.uniq! return?", "options":["nil", "The list", "true", "An empty list"], "answer":0, "explanation":"The methods with a bang return nil when there was nothing to change."},
+    {"after":7, "q":"Which expression checks that the whole text is only digits?", "options":["/\\d+/", "/^\\d+$/", "/[0-9]/", "/\\A\\d+\\z/"], "answer":3, "explanation":"^ and $ mean a line. A second line with anything in it would slip through."},
+    {"after":8, "q":"A class has prepend Loud and include Polite, and all three have a method sign. Who answers first?", "options":["Polite", "Loud", "The class", "Nobody, that is an error"], "answer":1, "explanation":"prepend puts the module in front of the class, include behind it."},
+    {"after":9, "q":"How do you test a discount that exists only on Mondays?", "options":["Run the tests on Mondays", "Change the clock of the computer", "Hand in the date, and use a fixed one in the test", "Leave it without a test"], "answer":2, "explanation":"What comes from outside is handed in. Then a test can choose it."},
+    {"after":10, "q":"In Sinatra, a route counts visitors with @count. What do three visitors see?", "options":["1, 1, 1", "1, 2, 3", "0, 1, 2", "3, 3, 3"], "answer":0, "explanation":"For each request Sinatra makes a new object, so @count is new each time."},
+    {"after":11, "q":"Where does the text of a visitor belong in an SQL command?", "options":["Between quotes with #{ }", "In a comment", "Behind h( )", "In the list of values, with a ? in the command"], "answer":3, "explanation":"With ? the value travels separately and can never become a part of the command."},
+    {"after":12, "q":"You rewrote an old method. How do you see that it still does the same?", "options":["Read it twice", "Run both with the same cases and compare", "Ask a friend", "It is shorter, so it is right"], "answer":1, "explanation":"Let the old and the new version run against each other before you delete the old one."}
   ],
   csharp: [
     {"after":1, "q":"What does 7 / 2 give in C#?", "options":["3.5", "3", "4", "An error"], "answer":1, "explanation":"Both are whole numbers, so the result is one, too. Write 7 / 2.0 for 3.5."},
@@ -3517,6 +3532,7 @@ function syntaxHighlight(code, lang) {
   if (l === 'php') return highlightPhp(String(code), escHtml);
   if (l === 'go') return highlightGo(String(code), escHtml);
   if (l === 'csharp') return highlightCsharp(String(code), escHtml);
+  if (l === 'ruby') return highlightRuby(String(code), escHtml);
   if (l === 'html') {
     // Tag names (colored red/pink like in VS Code)
     e = e.replace(/(&lt;\/?)([\w-]+)/g, '$1\x01hl-tag\x02$2\x03');
@@ -3813,7 +3829,7 @@ function parseMarkdownBlock(md, lessonId, chapterNum) {
         }
         // ```python local = code that needs a real server or a library the browser can't run
         // (FastAPI, Django, Redis…): shown highlighted and copyable, with a "run it on your PC" note.
-        if (/^(?:python|java|js|ts|php|go|csharp|html|vue)[ -]local$/.test(lc)) {
+        if (/^(?:python|java|js|ts|php|go|csharp|ruby|html|vue)[ -]local$/.test(lc)) {
           const localLang = { js: 'javascript', ts: 'typescript' }[lc.slice(0, 2)] || lc.split(/[ -]/)[0];
           let lcode = codeBuf.replace(/\n$/, '');
           out.push('<div class="live-code-block is-local">' +

@@ -42,7 +42,7 @@ export const LESSONS = [
   { id: 'rust', name: 'Rust', desc: 'Rust, Ownership & Systems Programming', path: 'languages/rust/lesson/tutorial.md' },
   { id: 'php', name: 'PHP / Laravel', desc: 'From the first line to web APIs, login and Laravel, in real PHP on the page (Ch 1–15)', path: 'languages/php/lesson/tutorial.md' },
   { id: 'php-shop', name: 'PHP: Shop in 10 Days', desc: 'Build a real online shop on your own PC, one day at a time', path: 'languages/php/lesson/shop.md', unit: 'Day' },
-  { id: 'ruby', name: 'Ruby / Rails', desc: 'Ruby, Rails & Metaprogramming', path: 'languages/ruby/lesson/tutorial.md' },
+  { id: 'ruby', name: 'Ruby', desc: 'From the first line to web apps with Sinatra and the way to Rails, with the real Ruby on the page (Ch 1–12)', path: 'languages/ruby/lesson/tutorial.md' },
   { id: 'csharp', name: 'C#', desc: 'From the first line to web servers and Entity Framework, with the real C# compiler on the page (Ch 1–12)', path: 'languages/csharp/lesson/tutorial.md' },
   { id: 'kotlin', name: 'Kotlin / Ktor', desc: 'Kotlin, Coroutines & JVM Patterns', path: 'languages/kotlin/lesson/tutorial.md' },
   { id: 'swift', name: 'Swift / Vapor', desc: 'Swift, Vapor & Server-Side Swift', path: 'languages/swift/lesson/tutorial.md' }
