@@ -236,6 +236,19 @@ fn main() {
     [T('two names', 'best(&["saw", "ladder"])', 'Some("ladder")', { more: 'fn all(names: &[&str]) -> Vec<String> { names.iter().map(|n| n.to_string()).collect() } fn best(names: &[&str]) -> Option<String> { longest(&all(names)).map(String::from) }' }), T('the first one of two', 'best(&["saw", "axe", "nut"])', 'Some("saw")'), T('letters, not bytes', 'best(&["கோடரி", "hammers"])', 'Some("hammers")'), T('empty', 'longest(&[])', 'None'), T('one empty name', 'best(&[""])', 'Some("")'), T('it points into the list', '{ let l = all(&["saw", "ladder"]); std::ptr::eq(longest(&l).unwrap(), l[1].as_str()) }', 'true')],
     ['Go through the list and remember the best one so far as an `Option<&str>`.', '`"கோடரி".len()` counts bytes. `chars().count()` counts the signs.', '`max_by_key` would give the **last** one of several equal ones. A loop with `>` keeps the first.'],
     'The result `&str` lives as long as the list, and the compiler checks it: you can\'t throw the list away while somebody still holds the name. In C, exactly this mistake has been a door for attackers for fifty years.'),
+  M('rs-c3-push', ['borrowing', 'compile errors'], 'Two at the Same Shelf', 'In other languages, this is a bug that shows up now and then. Here it is a sentence of the compiler.',
+    'Why does Rust refuse this program?', rs`
+fn main() {
+    let mut tools = vec!["saw", "axe"];
+    let first = &tools[0];
+    tools.push("drill");
+    println!("{first}");
+}
+`,
+    ['`push` may move the whole list to another place, and `first` would point to the old one', 'A `Vec` can\'t get more than its first elements', '`first` must be `mut` as well', '`"drill"` has another type than `"saw"`'],
+    ['`first` is used in the last line. So its borrow is alive during the `push`.', 'What does a list do when it has no room for one more?'],
+    'Either many may look, or one may change. While `first` looks into the list, `push` isn\'t allowed. In C++, the same code compiles and reads memory that belongs to somebody else. Way out: use `first` before the `push`, or copy the value (`let first = tools[0];`).'),
+
   C('c3-label', ['string slices', 'split'], 'Read the Label', 'Most data in this world is a text that somebody has glued together.',
     'Each tool has a label like `SAW-12 hand saw`: the kind, a `-`, the number, a space, the description.\n\nWrite `read_label(label: &str) -> Option<(&str, u32, &str)>`. The parts are pieces of `label`, nothing is copied.\n\n- The kind has at least one letter, and only big letters A to Z.\n- The number is a whole number without a sign.\n- The description may have more spaces and `-` in it. Spaces at its ends are cut. It must not be empty.\n- Everything else gives `None`.',
     rs`
@@ -364,19 +377,6 @@ fn main() {
     [T('both lists', '{ let (g, r) = sort_out(tools(&[("saw", 80), ("axe", 10), ("nut", 51), ("bit", 50)]), 50); (g.iter().map(|t| t.name.as_str()).collect::<Vec<_>>().join(" "), r) }', '("axe bit", ["saw", "nut"])', { more: 'fn tools(all: &[(&str, u32)]) -> Vec<Tool> { all.iter().map(|(n, w)| Tool { name: n.to_string(), wear: *w }).collect() }' }), T('the same text, not a copy', '{ let t = tools(&[("a long name for a saw", 9), ("a long name for an axe", 1)]); let p = [t[0].name.as_ptr(), t[1].name.as_ptr()]; let (g, r) = sort_out(t, 5); (r[0].as_ptr() == p[0], g[0].name.as_ptr() == p[1]) }', '(true, true)'), T('nothing', '{ let (g, r) = sort_out(vec![], 5); (g.len(), r.len()) }', '(0, 0)')],
     ['`for tool in tools` (without `&`) gives you each tool itself. Then it is yours.', 'What is yours you may take apart: `repair.push(tool.name)` moves the name out.', 'No index, no `clone`, no `&`. If the compiler complains, look at the `for` line.'],
     'Three ways through a list: `for t in &tools` looks, `for t in &mut tools` changes, `for t in tools` takes. The third one uses the list up, and each piece can go to a new place without a copy.'),
-  M('rs-c3-push', ['borrowing', 'compile errors'], 'Two at the Same Shelf', 'In other languages, this is a bug that shows up now and then. Here it is a sentence of the compiler.',
-    'Why does Rust refuse this program?', rs`
-fn main() {
-    let mut tools = vec!["saw", "axe"];
-    let first = &tools[0];
-    tools.push("drill");
-    println!("{first}");
-}
-`,
-    ['`push` may move the whole list to another place, and `first` would point to the old one', 'A `Vec` can\'t get more than its first elements', '`first` must be `mut` as well', '`"drill"` has another type than `"saw"`'],
-    ['`first` is used in the last line. So its borrow is alive during the `push`.', 'What does a list do when it has no room for one more?'],
-    'Either many may look, or one may change. While `first` looks into the list, `push` isn\'t allowed. In C++, the same code compiles and reads memory that belongs to somebody else. Way out: use `first` before the `push`, or copy the value (`let first = tools[0];`).'),
-
   // ---------- 4 Types ----------
   C('c4-stock', ['struct', 'impl', 'Result'], 'A Box That Can\'t Go Below Zero', 'A type that guards its own numbers can\'t be used in a wrong way, by nobody.',
     'Write `struct Stock` with `Stock::new(size: u32) -> Stock` (an empty box with room for `size` screws) and\n\n- `add(&mut self, n: u32) -> u32` puts in as many as fit and returns how many did **not** fit.\n- `take(&mut self, n: u32) -> Result<(), String>` takes out exactly `n`, or nothing. The error is `only 3 left`.\n- `count(&self) -> u32` and `is_full(&self) -> bool`',
@@ -386,6 +386,16 @@ struct Stock {
 }
 
 impl Stock {
+    fn new(size: u32) -> Stock {
+        todo!()
+    }
+    fn add(&mut self, n: u32) -> u32 {
+        todo!()
+    }
+    fn take(&mut self, n: u32) -> Result<(), String> {
+        todo!()
+    }
+    // and two more
 }
 
 fn main() {
@@ -569,6 +579,16 @@ impl<T> History<T> {
     fn new(start: T) -> Self {
         History { now: start }
     }
+    fn now(&self) -> &T {
+        &self.now
+    }
+    fn set(&mut self, value: T) {
+        todo!()
+    }
+    fn undo(&mut self) -> bool {
+        todo!()
+    }
+    // and redo
 }
 
 fn main() {

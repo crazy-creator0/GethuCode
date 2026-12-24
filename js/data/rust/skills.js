@@ -426,12 +426,13 @@ impl<F: Fn() -> u64> Holds<F> {
     fn new(seconds: u64, now: F) -> Self {
         Holds { seconds, now }
     }
+    // hold(...) and owner(...)
 }
 
 fn main() {
     let mut holds = Holds::new(60, || 100);
-    println!("{}", holds.hold("saw", "Anu"));
-    println!("{:?}", holds.owner("saw"));
+    // println!("{}", holds.hold("saw", "Anu"));
+    // println!("{:?}", holds.owner("saw"));
 }
 `, rs`
 use std::collections::HashMap;
@@ -911,6 +912,13 @@ struct Checks {
 impl Checks {
     fn new(first: u32, every: u32, closed: u32) -> Checks {
         Checks {}
+    }
+}
+
+impl Iterator for Checks {
+    type Item = u32;
+    fn next(&mut self) -> Option<u32> {
+        todo!()
     }
 }
 

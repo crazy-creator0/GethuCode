@@ -83,6 +83,9 @@ impl Ledger {
     fn new(stock: &[(&str, u32)]) -> Ledger {
         Ledger {}
     }
+    fn rent(&self, tool: &str, who: &str) -> bool {
+        todo!()
+    }
 }
 
 fn main() {
@@ -692,6 +695,9 @@ struct Limiter {
 impl Limiter {
     fn new(most: usize, seconds: u64) -> Limiter {
         Limiter {}
+    }
+    fn allow(&mut self, who: &str, now: u64) -> bool {
+        todo!()
     }
 }
 
