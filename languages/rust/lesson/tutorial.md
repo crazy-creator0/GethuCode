@@ -230,12 +230,12 @@ let price: u64 = 15050;
 println!("{}", price * days);
 ```
 
-Say what you want: `price * u64::from(days)`. `u64::from` works only if nothing can get lost. `as` works always and cuts without a word, so be careful with it:
+Say what you want: `price * u64::from(days)`. `u64::from` works only if nothing can get lost. `as` works always and cuts without a word, so be careful with it. `u8::try_from` checks first and gives an error for a number that doesn't fit:
 
 ```rust
 let (many, below) = (300, -1);
 println!("{} {} {}", many as u8, below as u32, 3.99 as i32);
-println!("{:?} {:?}", u8::try_from(300), u8::try_from(200));
+println!("{} {:?}", u8::try_from(300).is_err(), u8::try_from(200));
 ```
 
 What if a number gets too large?
