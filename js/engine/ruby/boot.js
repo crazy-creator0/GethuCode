@@ -77,7 +77,7 @@ module Page
       answer = browser.request(r['method'], r['url'], { 'HTTP_HOST' => 'localhost', 'rack.errors' => errors, 'rack.url_scheme' => 'https' }.merge(env))
       Array(answer.headers['set-cookie']).each do |line|
         name, value = line[/\A[^;]*/].split('=', 2)
-        old[name] = value
+        old[name] = value unless value.empty?
         value.empty? || line.match?(/max-age=0|01 Jan 1970/i) ? jar.delete(name) : jar[name] = value
       end
       headers = answer.headers.to_h { |k, v| [k.to_s.split('-').map(&:capitalize).join('-'), Array(v).join(' | ')] }
