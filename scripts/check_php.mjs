@@ -21,6 +21,7 @@ import { PHP_EXERCISES } from '../js/data/phpExercises.js';
 const root = fileURLToPath(new URL('..', import.meta.url));
 const only = process.argv[2];
 const PHP = process.env.PHP || 'php';
+process.env.XDEBUG_MODE = 'off'; // Xdebug prints var_dump and errors in its own way
 const work = mkdtempSync(path.join(tmpdir(), 'gc-php-'));
 
 /** A PHP with the calls of php-wasm, but every run is a process (or a request to php -S) on this computer. */
