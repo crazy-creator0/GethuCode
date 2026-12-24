@@ -113,7 +113,7 @@ export const WRONG = [
   ['c8-first', 'throw TooSlow()\n', 'throw CancellationError()\n'],
   ['c8-cache', '            tasks[film] = nil\n', ''],
   ['c8-cache', '        let task = Task { [load] in try await load(film) }\n        tasks[film] = task\n', '        let task = Task { [load] in try await load(film) }\n        _ = try await task.value\n        tasks[film] = task\n'],
-  ['c9-board', '?? .max, a.hall', '?? .min, a.hall'],
+  ['c9-board', '(a.time, Int(a.hall) ?? .max, a.hall) < (b.time, Int(b.hall) ?? .max, b.hall)', '(a.time, Int(a.hall) ?? 0, a.hall) < (b.time, Int(b.hall) ?? 0, b.hall)'],
   ['c9-board', '(a.time, Int(a.hall) ?? .max, a.hall) < (b.time, Int(b.hall) ?? .max, b.hall)', '(a.time, a.hall) < (b.time, b.hall)'],
   ['c9-remove', 'free.removeAll { $0 == 0 }', 'if let i = free.firstIndex(of: 0) { free.remove(at: i) }'],
   ['c9-remove', 'before - free.count', 'free.count'],
@@ -155,7 +155,7 @@ export const WRONG = [
   ['c12-office', '        guard count > 0 else { throw OfficeError.badCount }\n', ''],
   ['c12-office', '$0.paid || time < $0.until', 'time < $0.until'],
   ['c12-start', 'line.count + 1 + word.count <= width', 'line.count + word.count <= width'],
-  ['c12-start', 'while rest.count > width', 'while rest.count >= width'],
+  ['c12-start', '        if !line.isEmpty { all.append(line) }\n        var rest', '        var rest'],
   ['c12-start', '    if !line.isEmpty { all.append(line) }\n    return', '    return'],
   ['c12-start', 'whereSeparator: \\.isWhitespace', 'separator: " "']
 ];

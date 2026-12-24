@@ -44,7 +44,7 @@ const CRASH = [
   [/Range requires/, 'The start of a range must not be larger than its end. Is the list empty?'],
   [/Double value cannot be converted/, 'This number doesn\'t fit into a whole number (too big, infinite or not a number).'],
   [/stack overflow/, 'A function calls itself without an end. Which case should stop it?'],
-  [/not allowed/, 'Swift stops when a result doesn\'t fit into its type. Check the largest and the smallest value that can come in.'],
+  [/not allowed/, 'Swift stops when a result doesn\'t fit into its type. Check the largest and the smallest value that can come in. On this page an <code>Int</code> ends at 2,147,483,647. For larger numbers take <code>Int64</code>.'],
   [/Error raised at top level/, 'An error was thrown, and nobody caught it. Put the call into <code>do { … } catch { … }</code>.']
 ];
 export const helpFor = error => CRASH.find(([p]) => p.test(error))?.[1] || '';

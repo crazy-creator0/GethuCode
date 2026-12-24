@@ -55,7 +55,7 @@ func longestRun(_ films: [String]) -> Int {
 
 print(longestRun(["a", "b", "a", "c", "b", "b"]))
 `,
-    [T('three evenings', 'longestRun(["a", "b", "a", "c", "b", "b"])', '3'), T('always the same', 'longestRun(["a", "a", "a"])', '1'), T('all different', 'longestRun(["a", "b", "c", "d"])', '4'), T('nothing', 'longestRun([])', '0'), T('an old film from before the window', 'longestRun(["a", "b", "b", "a", "c"])', '3'), T('200,000 evenings', 'longestRun((0..<200_000).map { String($0 % 50_000) })', '50000')],
+    [T('three evenings', 'longestRun(["a", "b", "a", "c", "b", "b"])', '3'), T('always the same', 'longestRun(["a", "a", "a"])', '1'), T('all different', 'longestRun(["a", "b", "c", "d"])', '4'), T('nothing', 'longestRun([])', '0'), T('the window goes on right behind the old one', 'longestRun(["a", "b", "c", "a", "d"])', '4'), T('an old film from before the window', 'longestRun(["a", "b", "b", "a", "c"])', '3'), T('200,000 evenings', 'longestRun((0..<200_000).map { String($0 % 50_000) })', '50000')],
     ['Keep the start of the window. The end moves one evening further in each step.', 'When the film was already in the window, the window starts right after its last evening.', 'The last evening may lie **before** the window. Then nothing happens: the start never goes back.'],
     'Each evening is looked at once. The trap is the film that was seen long ago: without `before >= start`, the window would jump back.'),
   C('c5-first', ['debugging', 'binary search'], 'Fix It: The Search That Skips One', 'Binary search looks easy. In practice, most first versions of it are wrong.',
