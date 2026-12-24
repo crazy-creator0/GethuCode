@@ -864,12 +864,18 @@ export async function verifyFrontendPro(page) {
     const { executeChallenge } = await import('/js/engine/executor.js');
     const errors = [];
     const react = FRONTEND_PRO.filter(c => c.type === 'react-code');
-    await Promise.all(react.flatMap(c => [
-      executeChallenge(c, c.solutionCode).then(r => { if (!r.ok || r.results.length !== c.testCases.length) errors.push(c.id + ' solution ' + JSON.stringify(r).slice(0, 300)); }),
-      executeChallenge(c, c.starterCode).then(r => { if (r.ok) errors.push(c.id + ' starter passes'); }),
-      ...mistakes.filter(([id]) => c.id === 'pro-' + id).map(([id, find, instead]) =>
+    const runs = c => [
+      () => executeChallenge(c, c.solutionCode).then(r => { if (!r.ok || r.results.length !== c.testCases.length) errors.push(c.id + ' solution ' + JSON.stringify(r).slice(0, 300)); }),
+      () => executeChallenge(c, c.starterCode).then(r => { if (r.ok) errors.push(c.id + ' starter passes'); }),
+      ...mistakes.filter(([id]) => c.id === 'pro-' + id).map(([id, find, instead]) => () =>
         executeChallenge(c, c.solutionCode.replace(find, () => instead)).then(r => { if (r.ok) errors.push(id + ' misses: ' + find); }))
-    ]));
+    ];
+    // A browser has one keyboard focus. Pages that check it would take it away from each other, so they run alone.
+    const usesFocus = c => c.testCases.some(tc => (tc.checks || []).some(ck => /^focus/.test(ck.type)));
+    // Four at a time: some pages count milliseconds, and a hundred at once would make each other late.
+    const queue = react.filter(c => !usesFocus(c)).flatMap(runs);
+    await Promise.all(Array.from({ length: 4 }, async () => { while (queue.length) await queue.shift()(); }));
+    for (const run of react.filter(usesFocus).flatMap(runs)) await run();
     return errors;
   }, MISTAKES);
   console.log('Frontend at Work in the browser', errors);
