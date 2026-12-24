@@ -14,7 +14,7 @@ A `Dockerfile` is a recipe for building a Docker **Image** (the blueprint for a 
 
 ```dockerfile
 # 1. Start from a lightweight Linux environment with Node.js pre-installed
-FROM node:18-alpine
+FROM node:24-alpine
 
 # 2. Set the working directory inside the container
 WORKDIR /app
@@ -40,7 +40,7 @@ CMD ["npm", "start"]
 ```js
 // Simulate Docker build layers interactively
 var layers = [
-  "FROM node:18-alpine      # Base OS + Node (180 MB)",
+  "FROM node:24-alpine      # Base OS + Node (180 MB)",
   "WORKDIR /app              # Set working directory",
   "COPY package*.json ./     # Copy dependency manifests",
   "RUN npm install           # Install deps (50 MB)",
@@ -81,24 +81,30 @@ For compiled languages (like TypeScript or React), you only need the compiled ou
 
 ```dockerfile
 # Stage 1: Build (Heavy)
-FROM node:18-alpine AS builder
+FROM node:24-alpine AS builder
 WORKDIR /app
 COPY package*.json ./
-RUN npm install
+RUN npm ci
 COPY . .
 RUN npm run build # Outputs to /app/dist
 
 # Stage 2: Production (Lightweight)
-FROM node:18-alpine
+FROM node:24-alpine
 WORKDIR /app
 # Only copy the production dependencies
 COPY package*.json ./
-RUN npm install --only=production
+RUN npm ci --omit=dev
 # Copy the compiled output from the builder stage
 COPY --from=builder /app/dist ./dist
 
 CMD ["node", "dist/server.js"]
 ```
+
+### Read a Dockerfile Like Docker
+
+Docker keeps the result of each step. It takes a step from the store only if **nothing before it changed**. So the order decides if a build takes five seconds or five minutes: first the package files and the install, then your code.
+
+**→ Challenge: Why Is My Build So Slow?**
 
 ---
 
@@ -163,7 +169,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v3
         with:
-          node-version: '18'
+          node-version: 24
 
       - name: Install Dependencies
         run: npm ci
@@ -178,6 +184,12 @@ jobs:
       - name: Deploy to Server
         run: echo "Deploying via SSH..."
 ```
+
+### Which Job Waits for Which?
+
+Jobs without `needs:` run at the same time. If a job fails, everything that needs it is skipped. So when you see "deploy: skipped", don't look at the deploy. Go **up** the line to the first red job, and read its **first** error, not the last one.
+
+**→ Challenge: Run a Pipeline**
 
 ---
 
@@ -206,6 +218,12 @@ docker run -p 3000:3000 -e DB_PASS=supersecret my-node-app
 docker run -p 3000:3000 --env-file ./prod.env my-node-app
 ```
 
+### Check Everything at the Start
+
+A setting that is missing should stop the start with a clear message. Otherwise the server runs, and the first customer finds the mistake at night. Everything in `process.env` is **text**: `"false"` is a text that isn't empty, so `Boolean("false")` is `true`.
+
+**→ Challenge: Check the Settings Before You Start**
+
 ---
 
 ## Chapter 4 — Monitoring, Logging & Observability
@@ -222,7 +240,7 @@ TRACES     → "Why is it slow?"   — request lifecycle across services
 
 ### Structured Logging (Don't console.log in Production)
 
-```javascript
+```js local
 // ❌ BAD — console.log with no context
 console.log("User logged in");
 
@@ -235,6 +253,10 @@ logger.info({
   timestamp: new Date().toISOString()
 });
 ```
+
+Choose the fields that you write down. A log is copied and read by many people, so passwords, tokens and card numbers don't belong there.
+
+**→ Challenge: Spot: The Talkative Log**
 
 ### Try It — Log Levels Simulator
 
@@ -268,7 +290,7 @@ logs.forEach(function(log) {
 
 Every production app should expose a `/health` endpoint that monitoring tools (like UptimeRobot, Datadog, or AWS Health Checks) can ping.
 
-```javascript
+```js local
 // server.js — health check endpoint
 app.get('/health', async (req, res) => {
   try {
@@ -290,6 +312,12 @@ app.get('/health', async (req, res) => {
   }
 });
 ```
+
+### Alive or Ready?
+
+Two questions, two addresses. `/live`: does the program still answer? If not, **restart** it. `/ready`: can it work for visitors now? If not, send **no visitors** for a while. The check above asks the database, so it is a `/ready` check.
+
+**→ Challenge: The Restart That Makes It Worse**
 
 ---
 
@@ -479,6 +507,10 @@ deploy-production:
     - run: echo "Monitoring for 5 min..."
     - run: echo "Rolling out to 100%..."
 ```
+
+The decision "go on or go back" shouldn't be a feeling. Write it down as a rule before the release.
+
+**→ Challenge: Go On, Wait or Go Back?**
 
 ### Try It — CI Pipeline Simulator
 
@@ -733,7 +765,7 @@ scrape_configs:
     metrics_path: '/metrics'
 ```
 
-```javascript
+```js local
 // instrument.js — expose metrics from your Express app
 import prometheus from 'prom-client';
 

@@ -10,7 +10,7 @@ Vue's superpower is **reactivity**: when your data changes, the DOM updates auto
 
 ### Creating an App
 
-```js
+```js local
 import { createApp, ref } from 'vue';
 
 const app = createApp({
@@ -32,7 +32,7 @@ app.mount('#app');
 
 Vue gives you two tools for reactive state:
 
-```js
+```js local
 import { ref, reactive } from 'vue';
 
 // ref — wraps any value in a reactive container
@@ -67,7 +67,7 @@ document.getElementById("demo-title").textContent = "⚡ Reactivity Demo";
 
 ### The Reactivity Gotcha
 
-```js
+```js local
 const state = reactive({ count: 0 });
 
 // ❌ BREAKS reactivity — 'count' is now a plain number, disconnected from the proxy
@@ -80,6 +80,10 @@ let { count } = toRefs(state);  // count is now a Ref<number>
 
 Destructuring a reactive object copies the **current value** as a plain variable. The Proxy interception only works when accessing properties on the proxy object itself. `toRefs()` converts each property into its own ref, preserving the reactive bridge.
 
+How does Vue know what must change? When a function runs, Vue writes down which values it **reads**. When one of them is written, the function runs again. Build it yourself, and most of Vue's surprises become clear.
+
+**→ Challenge: Build ref() and watchEffect()**
+
 ---
 
 ## Chapter 2 — Templates & Directives
@@ -88,7 +92,7 @@ Vue uses HTML-based templates with special attributes called **directives**.
 
 ### Interpolation
 
-```html
+```html local
 <p>{{ message }}</p>
 <p v-text="message"></p>
 <p v-html="rawHtml"></p>
@@ -96,7 +100,7 @@ Vue uses HTML-based templates with special attributes called **directives**.
 
 ### Conditional Rendering
 
-```html
+```html local
 <p v-if="score > 90">Excellent!</p>
 <p v-else-if="score > 50">Good effort</p>
 <p v-else>Keep trying</p>
@@ -108,7 +112,7 @@ Vue uses HTML-based templates with special attributes called **directives**.
 
 ### List Rendering
 
-```html
+```html local
 <ul>
   <li v-for="(item, index) in items" :key="item.id">
     {{ index }}: {{ item.name }}
@@ -135,7 +139,7 @@ Vue uses HTML-based templates with special attributes called **directives**.
 
 ### Event Handling
 
-```html
+```html local
 <button @click="increment">+1</button>
 <button @click="add(5, $event)">+5</button>
 <input @keyup.enter="submit" />
@@ -145,7 +149,7 @@ Vue uses HTML-based templates with special attributes called **directives**.
 
 ### Two-Way Binding
 
-```html
+```html local
 <input v-model="username" />
 <!-- equivalent to: -->
 <input :value="username" @input="username = $event.target.value" />
@@ -161,7 +165,7 @@ Components are reusable pieces of UI. Every Vue app is a tree of components.
 
 ### Defining a Component
 
-```js
+```js local
 // ChildComponent.vue
 export default {
   props: ['title', 'count'],
@@ -178,7 +182,7 @@ export default {
 
 ### Using a Component
 
-```js
+```js local
 // ParentComponent.vue
 import ChildComponent from './ChildComponent.vue';
 
@@ -201,7 +205,7 @@ export default {
 
 Props travel **down** from parent to child. A child must **never** mutate a prop directly:
 
-```js
+```js local
 // ❌ BAD — Vue warns and behavior is undefined
 props.count++;
 
@@ -211,11 +215,28 @@ emit('update:count', props.count + 1);
 
 The `v-model` directive on a parent component is syntactic sugar for passing a `modelValue` prop and listening for `update:modelValue`:
 
-```html
+```html local
 <ChildComponent v-model="total" />
 <!-- equivalent to: -->
 <ChildComponent :modelValue="total" @update:modelValue="total = $event" />
 ```
+
+### Two Ways: v-model on Your Own Component
+
+```html local
+<!-- StarRating.vue -->
+<script setup>
+const stars = defineModel({ default: 0 });
+</script>
+
+<template>
+  <button v-for="n in 5" :key="n" @click="stars = n">{{ n <= stars ? "★" : "☆" }}</button>
+</template>
+```
+
+The parent writes `<StarRating v-model="rating" />`. The value still belongs to the parent. `defineModel()` only does the prop and the event for you.
+
+**→ Challenge: Two Ways to One Value**
 
 ---
 
@@ -225,7 +246,7 @@ Two tools handle derived state and side effects.
 
 ### Computed Properties
 
-```js
+```js local
 import { ref, computed } from 'vue';
 
 const firstName = ref('Jane');
@@ -241,9 +262,11 @@ console.log(fullName.value); // "John Doe"
 
 Computed properties are **cached** — they only re-evaluate when their tracked dependencies change. Accessing them repeatedly is cheap.
 
+**→ Challenge: Build computed()**
+
 ### Watchers
 
-```js
+```js local
 import { watch } from 'vue';
 
 // ✅ watch — for side effects (API calls, logging, analytics)
@@ -255,9 +278,11 @@ watch(userId, async (newId, oldId) => {
 
 > **Rule of Thumb:** Use `computed` for values derived from other state. Use `watch` for things that happen *in response* to state changes (network requests, localStorage writes, analytics). The most common Vue anti-pattern is using `watch` to manually set a value that could be a `computed` instead.
 
+**→ Challenge: Spot: The Watcher That Sleeps**
+
 ### Lifecycle Hooks
 
-```js
+```js local
 import { onMounted, onUnmounted } from 'vue';
 
 setup() {
@@ -281,7 +306,7 @@ Vue 3's Composition API lets you organize logic by feature (not by options block
 
 ### Why Not Options API?
 
-```js
+```js local
 // Options API — logic scattered by type
 export default {
   data() { return { users: [], search: '' }; },
@@ -308,7 +333,7 @@ export default {
 
 A composable is a function that uses Vue's reactivity system. It's how you share stateful logic between components.
 
-```js
+```js local
 // useMouse.js — a reusable composable
 import { ref, onMounted, onUnmounted } from 'vue';
 
@@ -360,7 +385,7 @@ Almost every real Vue app needs multiple pages. Vue Router handles this.
 
 ### Setting Up Routes
 
-```js
+```js local
 import { createRouter, createWebHistory } from 'vue-router';
 import Home from './views/Home.vue';
 import About from './views/About.vue';
@@ -383,22 +408,25 @@ export default router;
 
 ### Navigation Guards
 
-```js
-router.beforeEach((to, from, next) => {
-  const isAuthenticated = localStorage.getItem('token');
-  if (to.name !== 'login' && !isAuthenticated) {
-    next({ name: 'login' }); // Redirect to login
-  } else {
-    next(); // Allow navigation
+```js local
+router.beforeEach((to) => {
+  const user = useUserStore();
+  if (to.name !== 'login' && !user.isLoggedIn) {
+    return { name: 'login', query: { next: to.fullPath } }; // go there first
   }
+  // no return: the way is free
 });
 ```
+
+Older code calls `next()` here. If it is called twice or never, the page hangs, so return the target.
+
+**→ Challenge: The Door of the Router**
 
 ### Dynamic Route Matching
 
 Route params (`/user/:id`) are available in the component:
 
-```js
+```js local
 import { useRoute, useRouter } from 'vue-router';
 
 setup() {
@@ -423,7 +451,7 @@ When multiple components need to share state (user data, cart contents, notifica
 
 ### Defining a Store
 
-```js
+```js local
 // stores/counter.js
 import { defineStore } from 'pinia';
 
@@ -447,7 +475,7 @@ export const useCounterStore = defineStore('counter', {
 
 ### Using a Store in a Component
 
-```js
+```js local
 import { useCounterStore } from '@/stores/counter';
 
 setup() {
@@ -469,7 +497,7 @@ setup() {
 
 ### The Setup Store Syntax (Recommended)
 
-```js
+```js local
 // stores/user.js — Composition API style
 import { defineStore } from 'pinia';
 import { ref, computed } from 'vue';
@@ -534,7 +562,7 @@ pages/
     settings.vue     → /dashboard/settings
 ```
 
-```vue
+```vue local
 <!-- pages/blog/[id].vue — auto-gets route param as prop -->
 <template>
   <article>
@@ -551,7 +579,7 @@ const { data: post } = await useFetch(`/api/posts/${route.params.id}`);
 
 ### Data Fetching with useFetch
 
-```vue
+```vue local
 <script setup>
 // SSR-friendly fetch — runs on server AND client
 const { data: users, pending, error, refresh } = await useFetch('/api/users', {
@@ -574,7 +602,7 @@ const { data: page } = await useAsyncData('home', () => $fetch('/api/homepage'))
 
 ### Middleware & Layouts
 
-```js
+```js local
 // middleware/auth.js — runs before page render
 export default defineNuxtRouteMiddleware((to, from) => {
   const user = useUserStore();
@@ -584,7 +612,7 @@ export default defineNuxtRouteMiddleware((to, from) => {
 });
 ```
 
-```vue
+```vue local
 <!-- layouts/dashboard.vue — wraps all pages in /dashboard -->
 <template>
   <div class="dashboard-layout">
@@ -602,7 +630,7 @@ Testing Vue components ensures your UI behaves correctly as the app grows.
 
 ### Unit Testing with Vitest
 
-```js
+```js local
 // Counter.spec.js
 import { mount } from '@vue/test-utils';
 import { describe, it, expect } from 'vitest';
@@ -624,7 +652,7 @@ describe('Counter', () => {
 
 ### Testing Composables
 
-```js
+```js local
 // useCounter.spec.js
 import { renderComposable } from '@vue/test-utils';
 import { useCounter } from './useCounter';
@@ -641,7 +669,7 @@ describe('useCounter', () => {
 
 ### Component Test Patterns
 
-```js
+```js local
 // UserProfile.spec.js — testing with Pinia store
 import { setActivePinia, createPinia } from 'pinia';
 import { mount } from '@vue/test-utils';
@@ -667,7 +695,7 @@ it('emits logout event', async () => {
 
 ### E2E Testing with Playwright
 
-```js
+```js local
 // tests/e2e/login.spec.js
 import { test, expect } from '@playwright/test';
 
@@ -708,7 +736,7 @@ auth-portal/
 
 ### Auth Store
 
-```js
+```js local
 // stores/auth.js
 import { defineStore } from 'pinia';
 import { ref, computed } from 'vue';
@@ -741,7 +769,7 @@ export const useAuthStore = defineStore('auth', () => {
 
 ### Router Guard
 
-```js
+```js local
 // router/index.js
 import { createRouter, createWebHistory } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
@@ -767,7 +795,7 @@ router.beforeEach((to) => {
 
 ### Login Component
 
-```vue
+```vue local
 <!-- components/LoginForm.vue -->
 <script setup>
 import { ref } from 'vue';

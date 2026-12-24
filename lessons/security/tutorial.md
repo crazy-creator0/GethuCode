@@ -6,8 +6,9 @@
 
 ## Chapter 1 — The Hacker Mindset & OWASP
 
-Hackers don't use magic. They look for assumptions you made and break them. 
-- ### Try It — See XSS in Action (Safe Demo)
+Hackers don't use magic. They look for assumptions you made and break them.
+
+### Try It — See XSS in Action (Safe Demo)
 
 ```js
 // This demonstrates how XSS works — in a sandboxed iframe
@@ -32,10 +33,23 @@ var text = document.getElementById("demo-text");
 text.textContent = "Always use textContent (or React's JSX) — not innerHTML with user data";
 ```
 
-You assumed they would type a name in the input? They typed code.
+- You assumed they would type a name in the input? They typed code.
 - You assumed only admins would click the delete button? They bypassed the UI and sent a raw HTTP request.
 
 The **OWASP Top 10** is a consensus document detailing the most critical web application security risks. We will cover the most common ones.
+
+| 2025 | Name | In one sentence |
+|---|---|---|
+| A01 | Broken Access Control | People see or change what isn't theirs |
+| A02 | Security Misconfiguration | Open defaults, forgotten test pages |
+| A03 | Software Supply Chain Failures | The bad code comes with a package |
+| A04 | Cryptographic Failures | Secrets that aren't protected, or only weakly |
+| A05 | Injection | Data becomes a command: SQL, HTML, shell |
+| A06 | Insecure Design | The idea itself has a hole |
+| A07 | Authentication Failures | Somebody else can log in as you |
+| A08 | Software or Data Integrity Failures | Nobody checks where an update comes from |
+| A09 | Security Logging & Alerting Failures | The break-in is noticed months later |
+| A10 | Mishandling of Exceptional Conditions | After an error the door stays open |
 
 ---
 
@@ -94,7 +108,7 @@ safeLogin("admin@site.com", "' OR '1'='1");  // Password treated as literal stri
 SQLi happens when you concatenate user input directly into a database query.
 
 **The Attack:**
-```javascript
+```js local
 // BAD CODE
 const query = `SELECT * FROM users WHERE email = '${req.body.email}' AND password = '${req.body.password}'`;
 db.execute(query);
@@ -105,12 +119,14 @@ Since `1=1` is true, the attacker logs in without knowing the password!
 
 **The Defense:**
 - **Prepared Statements (Parameterized Queries):** Never concatenate strings. Tell the database exactly what is a parameter.
-```javascript
+```js local
 // GOOD CODE
 const query = `SELECT * FROM users WHERE email = $1 AND password = $2`;
 db.execute(query, [req.body.email, req.body.password]); // The DB treats these as literal strings, not executable SQL
 ```
 - **Use an ORM:** Prisma/Sequelize handle parameterization automatically.
+
+One more thing in both examples: a real program never compares the password in SQL. It loads the user by email and checks the **hash** (Chapter 4).
 
 ### 3. Cross-Site Request Forgery (CSRF)
 
@@ -168,7 +184,7 @@ An attacker logs in and sees their profile URL is `site.com/profile?id=45`. They
 
 **The Defense:**
 Always check ownership on the backend.
-```javascript
+```js local
 // Inside the /profile/:id route
 if (req.user.id !== req.params.id && req.user.role !== 'admin') {
   return res.status(403).send("Forbidden");
@@ -186,6 +202,12 @@ Your app has a feature to "Download image from URL". The attacker provides the U
 - Validate all URLs against a strict allowlist.
 - Block requests to internal/private IP ranges (127.0.0.1, 192.168.x.x, 169.254.x.x).
 
+Never search in the text of an address, because `https://images.example.evil.example/` contains the allowed name too. Let `new URL()` take it apart, and compare the host exactly. A name can also lead to an inner address, and an allowed host can redirect. So check every step.
+
+**→ Challenge: Lock the Upload Folder**
+
+**→ Challenge: May the Server Go There?**
+
 ---
 
 ## Chapter 4 — Secrets and Auth Storage
@@ -200,7 +222,7 @@ JSON Web Tokens (JWTs) are used for authentication. Where do you store them on t
 - **HttpOnly Cookies:** The safest place. If a cookie is marked `HttpOnly`, JavaScript cannot read it. It prevents XSS token theft completely (though you must defend against CSRF).
 
 ### JWT Security Checklist
-```javascript
+```js local
 // ✅ DO this:
 // 1. Use short expiry (15 min access token, 7 day refresh token)
 // 2. Store access token in HttpOnly cookie
@@ -214,6 +236,14 @@ JSON Web Tokens (JWTs) are used for authentication. Where do you store them on t
 // 3. Fail to validate the signature (attacker forges their own)
 // 4. Include sensitive data (SSN, password hash) in the payload
 ```
+
+### Passwords and Tokens
+
+Passwords are stored as a **slow hash with a salt** (Argon2id or bcrypt), never as text and never with SHA-256. For a token the order is: form, **signature**, content, time. Whoever reads the content first already believes a stranger.
+
+**→ Challenge: How Do You Keep a Password?**
+
+**→ Challenge: Check a Token**
 
 ---
 
@@ -244,6 +274,8 @@ Set-Cookie: session=abc; HttpOnly; Secure; SameSite=Lax
     HttpOnly prevents JS access. Secure ensures HTTPS-only.
     SameSite prevents CSRF by not sending cookies cross-origin.
 ```
+
+**→ Challenge: The Second Lock**
 
 ### Try It — Security Header Checker
 
@@ -286,7 +318,7 @@ Attackers don't always exploit code vulnerabilities — sometimes they just try 
 
 ### The Problem: Brute Force
 
-```javascript
+```js local
 // Without protection, an attacker can try thousands of passwords per minute:
 // POST /login  "admin:password1" → 401
 // POST /login  "admin:password2" → 401
@@ -297,7 +329,7 @@ Attackers don't always exploit code vulnerabilities — sometimes they just try 
 
 ### Rate Limiting Strategies
 
-```javascript
+```js local
 // 1. IP-based throttling (basic)
 function ipRateLimit(req) {
   var key = "rl:" + req.ip;
@@ -352,6 +384,10 @@ for (var i = 1; i <= 7; i++) {
   tryLogin("admin@example.com", "guess" + i);
 }
 ```
+
+The version with `count + 1` has a hole: two requests at the same moment read the same number. Redis has `INCR` for it, which reads and adds in one step. And be careful with locking accounts: a stranger can lock out a real person with five wrong tries. Slow down instead, and ask for a second factor.
+
+**→ Challenge: Five Tries, Then Wait**
 
 ---
 

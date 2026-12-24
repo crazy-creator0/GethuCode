@@ -2,12 +2,14 @@ import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import { URL as RealURL } from 'node:url';
-import { WEB_PLUS } from '../js/data/webPlus.js';
+import { WEB_PLUS as WEB } from '../js/data/webPlus.js';
+import { CRAFT_PLUS } from '../js/data/craftPlus.js';
 import { LESSONS } from '../js/data/lessons.js';
 import { trackChallenges } from '../js/engine/core.js';
 import { NEXT_CHAPTERS, MCSS_CHAPTERS, PWA_CHAPTERS, chapterOf, chapterTitle } from '../js/render/exercise.js';
 import { WEB_MISTAKES } from './web-plus.mistakes.js';
 
+const WEB_PLUS = [...WEB, ...CRAFT_PLUS];
 const lesson = id => fs.readFileSync(LESSONS.find(l => l.id === id).path, 'utf8').replace(/\r\n/g, '\n');
 const TRACKS = [...new Set(WEB_PLUS.map(c => c.track))];
 const code = WEB_PLUS.filter(c => c.type === 'code');
@@ -15,23 +17,25 @@ const code = WEB_PLUS.filter(c => c.type === 'code');
 /** The same steps as codeRunnerMain in js/engine/executor.js: the function by its name, then each test. */
 async function grade(c, source) {
   const name = /function (\w+)/.exec(c.functionSignature)[1];
-  const box = vm.createContext({ URL: RealURL, setTimeout, clearTimeout });
+  const box = vm.createContext({ URL: RealURL, btoa, atob, setTimeout, clearTimeout });
   let fn;
   try { fn = vm.runInContext(`${source}\n;${name}`, box); } catch (e) { return [e.message]; }
   const wrong = [];
   for (const tc of c.testCases) {
     let got;
-    try { got = await vm.runInContext(`(function (${name}) {${tc.runCode}})`, box)(fn); } catch (e) { got = `threw ${e.message}`; }
+    try { box.fn = fn; got = await vm.runInContext(`(function (${name}) {${tc.runCode}})(fn)`, box, { timeout: 1000 }); } catch (e) { got = `threw ${e.message}`; }
     try { expect(JSON.parse(JSON.stringify(got ?? null))).toEqual(tc.expected); } catch { wrong.push(`${tc.description}: ${JSON.stringify(got)}`); }
   }
   return wrong;
 }
 
-describe('The shorter web tracks', () => {
+describe('The shorter tracks', () => {
   it.each(TRACKS)('%s links every exercise once, in order, and no other', track => {
     const mine = WEB_PLUS.filter(c => c.track === track);
     expect([...lesson(track).matchAll(/→ Challenge: (.+?)(?:\*\*)?$/gm)].map(m => m[1])).toEqual(mine.map(c => c.title));
-    expect(trackChallenges(track).map(c => c.id)).toEqual(mine.map(c => c.id));
+    // Some tracks also have older exercises without a link in the lesson.
+    const known = new Set(mine.map(c => c.id));
+    expect(trackChallenges(track).map(c => c.id).filter(id => known.has(id))).toEqual(mine.map(c => c.id));
     expect(mine.length).toBeGreaterThanOrEqual(5);
   });
 
@@ -70,7 +74,7 @@ describe('The shorter web tracks', () => {
       else if (c.type === 'code' && !(await grade(c, c.solutionCode.replace(find, () => instead))).length) missed.push(`${id}: ${find}`);
     }
     expect(missed).toEqual([]);
-  });
+  }, 30000);
 
   it('the examples for the page run without an error', async () => {
     for (const track of ['meta-frameworks', 'modern-css', 'pwa-apis']) {

@@ -59,7 +59,7 @@ document.getElementById("demo-input").placeholder = "Enter your name";
 
 ### A Basic Component
 
-```ts
+```ts local
 import { Component } from '@angular/core';
 
 @Component({
@@ -94,7 +94,7 @@ Angular's template syntax is HTML extended with binding directives.
 
 ### Interpolation & Property Binding
 
-```html
+```html local
 <!-- Interpolation — renders the value as text -->
 <p>{{ title }}</p>
 
@@ -107,7 +107,7 @@ Angular's template syntax is HTML extended with binding directives.
 
 ### Event Binding
 
-```html
+```html local
 <button (click)="handleClick($event)">Click me</button>
 <input (keyup.enter)="search()" />
 <div (mouseenter)="onHover()">Hover me</div>
@@ -115,38 +115,42 @@ Angular's template syntax is HTML extended with binding directives.
 
 ### Two-Way Binding
 
-```html
+```html local
 <input [(ngModel)]="username" />
 <!-- Equivalent to: [value]="username" + (input)="username = $event.target.value" -->
 ```
 
 The `[()]` syntax — known as "banana in a box" — is Angular's two-way binding. It combines property binding `[]` and event binding `()`.
 
-### Structural Directives
+### @if, @for and @switch
 
-```html
-<!-- *ngIf — conditional rendering -->
-<p *ngIf="isLoggedIn; else loginBtn">Welcome back, {{ user.name }}!</p>
-<ng-template #loginBtn>
-  <button>Log In</button>
-</ng-template>
+```html local
+@if (user(); as person) {
+  <p>Welcome back, {{ person.name }}!</p>
+} @else {
+  <button>Log in</button>
+}
 
-<!-- *ngFor — list rendering -->
 <ul>
-  <li *ngFor="let item of items; trackBy: trackById">
-    {{ item.name }}
-  </li>
+  @for (item of items(); track item.id) {
+    <li>{{ item.name }}</li>
+  } @empty {
+    <li>Nothing here yet</li>
+  }
 </ul>
 
-<!-- *ngSwitch — multi-condition -->
-<div [ngSwitch]="role">
-  <p *ngSwitchCase="'admin'">Full access</p>
-  <p *ngSwitchCase="'editor'">Can edit content</p>
-  <p *ngSwitchDefault>Read only</p>
-</div>
+@switch (role()) {
+  @case ("admin") { <p>Full access</p> }
+  @case ("editor") { <p>Can edit</p> }
+  @default { <p>Read only</p> }
+}
 ```
 
-> **Key Insight:** The asterisk `*` is syntactic sugar for `<ng-template>` wrappers. Angular desugars `*ngIf="condition"` into `<ng-template [ngIf]="condition">...</ng-template>`.
+`track` is required. It tells Angular which row is which when the list changes. Take an id from your data and not `$index`.
+
+Older projects write `*ngIf`, `*ngFor` and `[ngSwitch]`. You should be able to read them, but don't write new ones. This command rewrites a project: `ng generate @angular/core:control-flow`.
+
+**→ Challenge: What Does track Do?**
 
 ---
 
@@ -156,7 +160,7 @@ Angular's DI system is one of its most powerful features. You declare what a com
 
 ### Creating a Service
 
-```ts
+```ts local
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
@@ -177,7 +181,7 @@ export class UserService {
 
 ### Using a Service in a Component
 
-```ts
+```ts local
 @Component({...})
 export class UserListComponent implements OnInit {
   users: User[] = [];
@@ -237,7 +241,7 @@ Angular doesn't have one injector — it has a **tree of injectors**:
 
 ### Providing at Different Levels
 
-```ts
+```ts local
 // Root level (singleton)
 @Injectable({ providedIn: 'root' })
 
@@ -252,6 +256,20 @@ Angular doesn't have one injector — it has a **tree of injectors**:
 })
 ```
 
+### inject()
+
+Today most code asks with a function and not in the constructor:
+
+```ts local
+export class UserListComponent {
+  private users = inject(UserService);
+}
+```
+
+`inject()` works only while the object is being built: in a field or in the constructor, not in a click handler. "NG0203" is this mistake, and "NG0201" or "No provider for …" means that nobody provides the token.
+
+**→ Challenge: Build the Injector**
+
 ---
 
 ## Chapter 4 — RxJS & Change Detection
@@ -260,7 +278,7 @@ Angular uses RxJS (Reactive Extensions for JavaScript) for handling async operat
 
 ### Observables
 
-```ts
+```ts local
 import { Observable } from 'rxjs';
 
 // Creating an observable
@@ -285,7 +303,7 @@ subscription.unsubscribe();
 
 ### Common RxJS Operators
 
-```ts
+```ts local
 import { map, filter, debounceTime, takeUntil } from 'rxjs/operators';
 import { Subject, fromEvent } from 'rxjs';
 
@@ -314,14 +332,23 @@ ngOnDestroy() {
 }
 ```
 
+| Operator | A new value comes while the old work still runs |
+|---|---|
+| `switchMap` | drops the old one: search |
+| `exhaustMap` | ignores the new one: pay, save |
+| `concatMap` | waits in a queue: steps in order |
+| `mergeMap` | runs both: independent work |
+
+**→ Challenge: Which Map for the Pay Button?**
+
 ### Change Detection Strategies
 
-Angular has two change detection strategies:
+Angular has two change detection strategies. Since version 22, `OnPush` is the normal one, and the old way is called `Eager`:
 
-```ts
+```ts local
 @Component({
-  // Default — checks EVERY component in the tree on any async event
-  changeDetection: ChangeDetectionStrategy.Default
+  // Eager (called Default before Angular 22): checks this component on every round
+  changeDetection: ChangeDetectionStrategy.Eager
 })
 
 @Component({
@@ -334,8 +361,9 @@ Angular has two change detection strategies:
 - An `@Input()` property reference changes (immutable update)
 - An event originates from within the component
 - An observable bound with the `async` pipe emits
+- A signal changes that the template has read
 
-```ts
+```ts local
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<p>{{ user.name }}</p>`
@@ -352,11 +380,11 @@ export class ProfileComponent {
 
 ## Chapter 5 — Standalone Components (Modern Angular)
 
-Since Angular 14+, you no longer need `NgModule`. Standalone components are the recommended way to build new Angular apps.
+Since Angular 14+, you no longer need `NgModule`. Standalone components are the recommended way to build new Angular apps. Since version 19 every component is standalone, unless you say `standalone: false`.
 
 ### Before (NgModule-based)
 
-```ts
+```ts local
 // counter.component.ts
 @Component({
   selector: 'app-counter',
@@ -378,13 +406,12 @@ export class AppModule {}
 
 ### After (Standalone)
 
-```ts
+```ts local
 // counter.component.ts
 import { Component } from '@angular/core';
 
 @Component({
   selector: 'app-counter',
-  standalone: true,
   template: `<button (click)="increment()">Count: {{ count }}</button>`
 })
 export class CounterComponent {
@@ -399,7 +426,7 @@ bootstrapApplication(AppComponent);
 
 ### Lazy-Loading Standalone Components
 
-```ts
+```ts local
 // app.routes.ts
 import { Routes } from '@angular/router';
 
@@ -428,7 +455,7 @@ Angular provides two approaches to forms. Understanding both is essential for an
 
 ### Template-Driven Forms (Simple)
 
-```html
+```html local
 <form #form="ngForm" (ngSubmit)="onSubmit(form)">
   <input name="email" ngModel required email>
   <input name="password" ngModel required minlength="6">
@@ -440,17 +467,17 @@ Template-driven forms are great for simple forms with basic validation. The logi
 
 ### Reactive Forms (Powerful)
 
-```ts
+```ts local
+import { Component, inject } from '@angular/core';
 import { FormBuilder, Validators } from '@angular/forms';
 
 @Component({...})
 export class LoginComponent {
+  private fb = inject(FormBuilder);
   loginForm = this.fb.group({
     email: ['', [Validators.required, Validators.email]],
     password: ['', [Validators.required, Validators.minLength(6)]]
   });
-
-  constructor(private fb: FormBuilder) {}
 
   onSubmit() {
     if (this.loginForm.valid) {
@@ -465,12 +492,12 @@ export class LoginComponent {
 }
 ```
 
-```html
+```html local
 <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
   <input formControlName="email">
-  <div *ngIf="loginForm.get('email')?.invalid && loginForm.get('email')?.touched">
-    Valid email is required
-  </div>
+  @if (loginForm.get('email')?.invalid && loginForm.get('email')?.touched) {
+    <p role="alert">Please type a full email address</p>
+  }
   <input formControlName="password" type="password">
   <button type="submit" [disabled]="loginForm.invalid">Login</button>
 </form>
@@ -483,3 +510,60 @@ export class LoginComponent {
 
 > **Rule of thumb:** Start with Reactive Forms for any form with 3+ fields. They're more testable, the validation logic lives in the class (not the template), and they handle dynamic form structures (adding/removing fields) naturally.
 ```
+
+A validator is a function: a value goes in, `null` or an object with the mistakes comes out. That is why you can put them together like building blocks. Newer projects can use **Signal Forms** (stable since version 22), and the idea of the validators stays the same.
+
+**→ Challenge: Validators Like Lego**
+
+---
+
+## Chapter 7 — Signals: Angular Today
+
+A **signal** is a box with a value that knows who has read it. When the value changes, only those are updated. Today signals are the heart of Angular.
+
+### Three Kinds
+
+```ts local
+export class CartComponent {
+  items = signal<Item[]>([]);                                          // you write it
+  total = computed(() => this.items().reduce((sum, i) => sum + i.price, 0)); // it calculates itself
+
+  constructor() {
+    effect(() => localStorage.setItem("cart", JSON.stringify(this.items()))); // it does something outside
+  }
+
+  add(item: Item) {
+    this.items.update(list => [...list, item]);
+  }
+}
+```
+
+You read a signal by calling it: `items()`. In the template too: `{{ total() }}`.
+
+| You want | Take |
+|---|---|
+| A value that changes | `signal()` |
+| A value that follows from others | `computed()` |
+| To save, draw or log something | `effect()`, and only then |
+| Data from the server | `httpResource()` or `resource()` |
+
+> **The usual mistake:** an `effect` that sets another signal. Nearly always it should be a `computed`.
+
+### Inputs and Outputs
+
+```ts local
+export class StarRating {
+  stars = input.required<number>();   // from the parent, read-only
+  picked = output<number>();          // to the parent
+}
+```
+
+The parent writes `<star-rating [stars]="4" (picked)="save($event)" />`. Older code has `@Input()` and `@Output()` with the same job.
+
+### If the Page Doesn't Change
+
+1. Did you change the list **inside** (`push`, `sort`) and not the signal? Make a new list.
+2. Did you forget the brackets? `{{ total }}` shows a function and not a number.
+3. Do you use a normal field that is changed after a `setTimeout` or a request? Make it a signal.
+
+**→ Challenge: Spot: The Signal That Says Nothing**

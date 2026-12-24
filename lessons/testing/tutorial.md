@@ -81,7 +81,7 @@ A test is only as good as its assertion (the thing it checks).
 
 ### Bad Assertions (The "Tautology" Trap)
 
-```javascript
+```js local
 // BAD TEST
 test('calculates discount', () => {
   const result = calculateDiscount(100, 20);
@@ -97,7 +97,7 @@ test('calculates discount', () => {
 
 ### Good Assertions
 
-```javascript
+```js local
 // GOOD TEST
 test('calculates a 20% discount on $100 correctly', () => {
   const result = calculateDiscount(100, 20);
@@ -113,18 +113,27 @@ test('throws an error for negative prices', () => {
 });
 ```
 
+### Where Bugs Live
+
+Most bugs sit at a **border**: exactly 500, one below 500, an empty list, the last day of the month. Write one test on each border and one directly next to it. Then do the honest check: **break the code on purpose**. If all tests stay green, a test is missing.
+
+**→ Challenge: Build Your Own expect()**
+
+**→ Challenge: Write the Tests, Catch Five Bugs**
+
 ---
 
 ## Chapter 3 — Mocking and Verification
 
 In a unit test, you don't want to actually send an email or charge a credit card. You use **Mocks** (fake functions) to simulate those actions.
 
-```javascript
+```js local
+import { test, expect, vi } from 'vitest';
 import { processOrder } from './orderService';
 import { sendEmail } from './emailService';
 
-// Tell Jest (or Vitest) to replace the real sendEmail function with a fake one
-jest.mock('./emailService');
+// Tell Vitest (in Jest: jest.mock) to replace the real sendEmail function with a fake one
+vi.mock('./emailService');
 
 test('processOrder sends a confirmation email', () => {
   // 1. Arrange
@@ -143,6 +152,10 @@ test('processOrder sends a confirmation email', () => {
   );
 });
 ```
+
+A mock is a normal function that writes down how it was called. Build one yourself, then `vi.fn()` has no secrets any more.
+
+**→ Challenge: Build a Mock**
 
 ---
 
@@ -185,7 +198,7 @@ The most common mistake developers make with testing is testing asynchronous cod
 
 ### The False-Pass (Danger!)
 
-```javascript
+```js local
 // ❌ DANGER: This test will ALWAYS PASS, even if the API is broken!
 test('fetches user data (BAD)', () => {
   
@@ -200,7 +213,7 @@ test('fetches user data (BAD)', () => {
 
 ### The Fix
 
-```javascript
+```js local
 // ✅ FIX 1: Use async/await (The modern standard)
 test('fetches user data (GOOD)', async () => {
   
@@ -217,6 +230,12 @@ test('fetches user data (ALSO GOOD)', () => {
     expect(data.name).toBe("Alice");
   });
 });
+
+### Tests That Are Red Only Sometimes
+
+A **flaky** test is green today and red tomorrow, and nobody changed the code. There are four usual reasons: tests share data, they use the real clock, they use the real network, or something is random. Run the test alone, then together with the others, then in another order. The first difference shows you the reason.
+
+**→ Challenge: Spot: Red on Mondays Only**
 
 ---
 
@@ -285,7 +304,7 @@ console.log("\nTDD Cycle: Write failing test → Make it pass → Refactor");
 
 ### What to ALWAYS Test
 
-```javascript
+```js local
 // ✅ Test: Core business logic
 function calculateTax(amount, rate) {
   if (amount < 0) throw new Error("Amount cannot be negative");
@@ -310,7 +329,7 @@ test("standard calculation", function() {
 
 ### What to SKIP Testing
 
-```javascript
+```js local
 // ❌ Don't test: Framework internals (React renders, Vue reactivity)
 // The framework authors already tested these.
 
@@ -342,7 +361,7 @@ Unit tests verify one function. Integration tests verify that your code works wi
 
 ### The Key Difference
 
-```javascript
+```js local
 // UNIT TEST — isolates the function from its real dependencies
 test("getUser sends query", function() {
   // Mock the database — never hit a real DB
@@ -403,7 +422,7 @@ Vitest is the modern test runner for Vite-based projects. It's Jest-compatible, 
 
 ### Configuration
 
-```js
+```js local
 // vitest.config.js
 import { defineConfig } from 'vitest/config';
 
@@ -424,7 +443,7 @@ export default defineConfig({
 
 ### Writing Tests with Vitest
 
-```javascript
+```js local
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 // Vitest uses the same API as Jest but with ES modules natively
@@ -447,7 +466,7 @@ describe('calculateTotal', () => {
 
 ### Vitest vs Jest Key Differences
 
-```javascript
+```js local
 // ❌ Jest: auto-mocks with jest.mock()
 jest.mock('./db');
 
@@ -475,7 +494,7 @@ Real-world code has real dependencies: databases, HTTP APIs, filesystems, timers
 
 ### Mocking fetch/HTTP
 
-```javascript
+```js local
 import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
 
@@ -504,7 +523,7 @@ it('handles network error', async () => {
 
 ### Mocking Timers
 
-```javascript
+```js local
 import { vi, describe, it, expect } from 'vitest';
 
 describe('debounce', () => {
@@ -528,9 +547,11 @@ describe('debounce', () => {
 });
 ```
 
+**→ Challenge: A Clock That You Control**
+
 ### Partial Mocks
 
-```javascript
+```js local
 // Mock only one method of a module
 vi.mock('./emailService', async (importOriginal) => {
   const actual = await importOriginal();
@@ -564,7 +585,7 @@ npm install --save-dev @playwright/test
 npx playwright install chromium
 ```
 
-```js
+```js local
 // playwright.config.js
 import { defineConfig } from '@playwright/test';
 
@@ -583,7 +604,7 @@ export default defineConfig({
 
 ### Writing E2E Tests
 
-```javascript
+```js local
 import { test, expect } from '@playwright/test';
 
 test.describe('Todo Application', () => {
@@ -622,7 +643,7 @@ test.describe('Todo Application', () => {
 
 Playwright can mount individual components for isolated testing:
 
-```javascript
+```js local
 import { test, expect } from '@playwright/experimental-ct-vue';
 
 test('counter increments', async ({ mount }) => {
@@ -655,7 +676,7 @@ src/components/      |   76.4  |   62.5   |   70.0  |   76.4  |
 
 ### What to Cover
 
-```javascript
+```js local
 // ✅ Essential: Every if/else branch
 // ✅ Essential: Every error path (catch blocks, error states)
 // ✅ Essential: Edge cases (empty arrays, null values, boundary conditions)
@@ -670,7 +691,7 @@ src/components/      |   76.4  |   62.5   |   70.0  |   76.4  |
 
 ### Coverage-Driven Development
 
-```javascript
+```js local
 import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
@@ -692,3 +713,5 @@ export default defineConfig({
 
 > **The real goal isn't 100% coverage — it's confidence.** A suite with 60% coverage of the right things (core logic, error paths, edge cases) is far more valuable than 100% coverage of trivial getters and setters. Measure confidence, not percentages.
 ```
+
+**→ Challenge: 100 Percent and Still Wrong**
