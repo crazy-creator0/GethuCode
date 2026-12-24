@@ -1223,10 +1223,14 @@ println(n)
 With files and connections, don't close by hand. `use` closes them at the end, also after an error:
 
 ```kotlin
-import java.io.File
+class Door(val name: String) : AutoCloseable {
+    fun go() = println("through $name")
+    override fun close() = println("$name closed")
+}
 
-File("board.txt").bufferedWriter().use { it.write("1C on time\n70 late\n") }
-println(File("board.txt").bufferedReader().use { it.readLine() })
+fun main() {
+    Door("the gate").use { it.go() }
+}
 ```
 
 ### Lab 6.2 — Catch Only What You Know
@@ -1582,7 +1586,9 @@ class Email private constructor(val text: String) {
     }
 }
 
-for (raw in listOf(" Devi@Depot.IN ", "devi", null)) println(Email.parse(raw))
+fun main() {
+    for (raw in listOf(" Devi@Depot.IN ", "devi", null)) println(Email.parse(raw))
+}
 ```
 
 The constructor is private, so there is only one way to an `Email`: through `parse`. A function with a parameter `to: Email` never has to check again.
@@ -1991,6 +1997,7 @@ old(buses.apply { add(5) })
 And a few more that everybody meets once:
 
 ```kotlin
+// warns on purpose
 val lines = listOf("9", "70", "12")
 println(lines.sorted())
 println(lines.sortedBy { it.toInt() })
@@ -2393,8 +2400,8 @@ fun onlyFor(name: String, next: Handler): Handler = { path -> if (path.endsWith(
 fun main() {
     val report: Handler = { "200 secret report" }
     val app = logged(onlyFor("devi", report))
-    app("/report?user=devi")
-    app("/report?user=eve")
+    println(app("/report?user=devi"))
+    println(app("/report?user=eve"))
 }
 ```
 

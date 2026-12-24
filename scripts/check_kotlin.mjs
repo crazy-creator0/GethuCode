@@ -4,6 +4,7 @@
  *   node scripts/build_kotlin_runtime.mjs     once, makes the files for the page
  *   node scripts/check_kotlin.mjs             everything
  *   node scripts/check_kotlin.mjs c5          only chapter 5
+ *   node scripts/check_kotlin.mjs c5-pair 947  only these exercises and lesson blocks (number of the line)
  *   node scripts/check_kotlin.mjs --page      without the installed Kotlin, --show prints the results of the lesson blocks
  * Needs Node 24. KOTLIN_HOME is the folder of the installed Kotlin 2.5 (kotlinc), with bin/ and lib/ in it.
  */
@@ -14,13 +15,13 @@ import { KOTLIN_EXERCISES } from '../js/data/kotlinExercises.js';
 import { nativeKotlin, kotlinThread } from './kotlin_engine.mjs';
 
 const args = process.argv.slice(2);
-const only = args.find(a => /^c\d+$/.test(a)), pageOnly = args.includes('--page'), show = args.includes('--show');
+const only = args.find(a => /^c\d+$/.test(a)), some = args.filter(a => /^c\d+-\w+$|^\d+$/.test(a)), pageOnly = args.includes('--page'), show = args.includes('--show');
 const mistakes = fileURLToPath(new URL('../tests/kotlin-track.mistakes.js', import.meta.url));
 const WRONG = existsSync(mistakes) ? (await import('../tests/kotlin-track.mistakes.js')).WRONG : [];
 const jobs = [], problems = [];
 let count = 0;
 
-const chosen = KOTLIN_EXERCISES.filter(c => c.type === 'kotlin-code' && (!only || c.id.includes('-' + only + '-')));
+const chosen = KOTLIN_EXERCISES.filter(c => c.type === 'kotlin-code' && (!only || c.id.includes('-' + only + '-')) && (!some.length || some.includes(c.id.slice(7))));
 const text = errors => errors?.map(e => e.text).join('\n');
 const bad = r => JSON.stringify(text(r.errors) || r.fail || r.results.filter(x => !x.pass), null, 1).slice(0, 1500);
 for (const c of chosen) {
@@ -44,7 +45,7 @@ for (const c of chosen) {
 const byId = Object.fromEntries(chosen.map(c => [c.id, c]));
 for (const [id, from, to] of WRONG) {
   const c = byId['kotlin-' + id];
-  if (!c) { if (!only) problems.push('no exercise ' + id); continue; }
+  if (!c) { if (!only && !some.length) problems.push('no exercise ' + id); continue; }
   if (!c.solutionCode.includes(from)) { problems.push(id + ': not in the solution: ' + from); continue; }
   jobs.push(async page => {
     const r = await page.grade(c.solutionCode.replace(from, () => to), c.testCases);
@@ -54,7 +55,7 @@ for (const [id, from, to] of WRONG) {
 }
 
 /** Java writes the package of a class in front of its name, and says some things in other words. */
-const plain = s => s.replace(/java\.(?:lang|util|io)\.|kotlin\.(?=[A-Z])/g, '').replace(/Invalid number format: '(.*?)'/g, 'For input string: "$1"').replace(/Division by zero/g, '/ by zero')
+const plain = s => s.replace(/IndexOutOfBoundsException(: .*)?$/gm, 'IndexOutOfBoundsException').replace(/Array(?=IndexOutOfBounds)/g, '').replace(/only safe \(\?\.\) or non-null asserted.*|unsafe call on receiver of nullable type.*/gi, 'unsafe call').replace(/java\.(?:lang|util|io)\.|kotlin\.(?=[A-Z])/g, '').replace(/Invalid number format: '(.*?)'/g, 'For input string: "$1"').replace(/Division by zero/g, '/ by zero')
   .replace(/ArrayIndexOutOfBounds/g, 'IndexOutOfBounds').replace(/index: (\d+), size: (\d+)/g, 'Index $1 out of bounds for length $2');
 
 /** The runnable blocks of the lesson: ```kotlin without `local`. */
@@ -62,8 +63,9 @@ const md = readFileSync(fileURLToPath(new URL('../languages/kotlin/lesson/tutori
 let chapter = 0;
 for (const m of md.matchAll(/^## Chapter (\d+)|^```kotlin\n([\s\S]*?)^```/gm)) {
   if (m[1]) { chapter = Number(m[1]); continue; }
-  if (only && 'c' + chapter !== only) continue;
-  const code = m[2], line = md.slice(0, m.index).split('\n').length + 1, where = 'lesson line ' + line, fails = /fails on purpose/.test(code);
+  const code = m[2], line = md.slice(0, m.index).split('\n').length + 1;
+  if ((only && 'c' + chapter !== only) || (some.length && !some.includes(String(line)))) continue;
+  const where = 'lesson line ' + line, fails = /fails on purpose/.test(code);
   const input = [...code.matchAll(/^\/\/ input: ?(.*)$/gm)].map(x => x[1] + '\n').join('');
   const shown = r => (r.fail || text(r.errors) || (r.tests || []).map(t => (t.ok ? '✓ ' : '✗ ') + t.name + (t.error ? '\n' + t.error : '')).join('\n') + '\n' + r.out + r.err).trim();
   jobs.push(async (page, native) => {
