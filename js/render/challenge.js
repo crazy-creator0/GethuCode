@@ -14,10 +14,8 @@ import { sqlResultDoc, shopTablesHtml } from '../engine/sqlrun.js';
 import { nodePreviewDoc } from '../engine/nodekit.js';
 import { LESSONS } from '../data/lessons.js';
 import { runJava, warmJava } from '../engine/java/client.js';
-import { runPhpCode, warmPhp } from '../engine/php/client.js';
-import { phpResultDoc } from '../engine/php/preview.js';
-import { runGoCode, warmGo } from '../engine/go/client.js';
-import { goResultDoc } from '../engine/go/preview.js';
+import { runnerOf } from '../engine/runners.js';
+import { isCodeType } from '../data/codeTypes.js';
 import { pyVizDoc, pyVizLoadingDoc, pyVizPlaceholderDoc } from './pyviz.js';
 import {
   isChallengePassed, isBookmarked, toggleBookmark, recordAttempt,
@@ -192,8 +190,7 @@ export function renderChallenge(track, chs, challenge) {
   const isCompleted = isChallengePassed(STATE, challenge.id) && !redoing;
   if (isPythonChallenge(challenge) && challenge.type === 'code') setTimeout(warmPython, 800);
   if (isJavaCode(challenge)) setTimeout(warmJava, 800);
-  if (challenge.type === 'php-code') setTimeout(warmPhp, 800);
-  if (challenge.type === 'go-code') setTimeout(warmGo, 800);
+  if (runnerOf(challenge)) setTimeout(runnerOf(challenge).warm, 800);
 
   const idxInTrack = chs.findIndex(function (c) { return c.id === challenge.id; }) + 1;
   const crumb = document.createElement('div');
@@ -235,7 +232,7 @@ export function renderChallenge(track, chs, challenge) {
   }
   wrap.appendChild(crumb);
 
-  if (challenge.type === 'code' || challenge.type === 'ts-code' || challenge.type === 'react-code' || challenge.type === 'css-code' || challenge.type === 'html-code' || challenge.type === 'dom-code' || challenge.type === 'sql-code' || challenge.type === 'node-code' || challenge.type === 'php-code' || challenge.type === 'go-code') {
+  if (isCodeType(challenge.type)) {
     wrap.style.display = 'flex';
     wrap.style.flexDirection = 'column';
     wrap.style.height = '100%';
@@ -399,8 +396,7 @@ function inferChallengeLang(challenge) {
   if (challenge.type === 'dom-code') return 'JavaScript';
   if (challenge.type === 'sql-code') return 'SQL';
   if (challenge.type === 'node-code') return 'Node.js';
-  if (challenge.type === 'php-code') return 'PHP';
-  if (challenge.type === 'go-code') return 'Go';
+  if (runnerOf(challenge)) return runnerOf(challenge).name;
   if (challenge.type === 'react-code') return 'JSX';
   var trackToLang = { python: 'python', java: 'java', go: 'go', rust: 'rust', php: 'php', ruby: 'ruby', csharp: 'csharp', kotlin: 'kotlin', swift: 'swift', html: 'html', css: 'css', jscore: 'javascript', node: 'javascript', react: 'jsx', vue: 'vue', angular: 'typescript', ts: 'typescript', tsreview: 'typescript', polyglot: 'javascript', sql: 'sql', testing: 'javascript' };
   return trackToLang[challenge.track] || 'javascript';
@@ -450,8 +446,8 @@ function renderCodeEditorSplit(splitLayout, challenge, isCompleted, leftPane) {
   const steps = lang === 'python' || lang === 'java'; // real runs, shown line by line
   previewHdr.innerHTML = steps ? 'Watch it run' : 'Live Preview';
   rightPane.appendChild(previewHdr);
-  if (challenge.type === 'php-code' || challenge.type === 'go-code') {
-    const isGo = challenge.type === 'go-code';
+  const runner = runnerOf(challenge);
+  if (runner) {
     // `demo` calls the learner's function or sends requests, so that the button shows something.
     const runBtn = document.createElement('button');
     runBtn.className = 'btn primary watch-run-btn';
@@ -459,12 +455,11 @@ function renderCodeEditorSplit(splitLayout, challenge, isCompleted, leftPane) {
     runBtn.onclick = function () {
       const fr = document.getElementById('previewIframe_' + challenge.id);
       if (!fr) return;
-      fr.srcdoc = pyVizLoadingDoc({ page: true, lang: isGo ? 'go' : 'php' });
+      fr.srcdoc = pyVizLoadingDoc({ page: true, runner });
       runBtn.disabled = true;
       const mine = document.getElementById(editorId).value + (challenge.demo ? '\n' + challenge.demo : '');
-      (isGo ? runGoCode(mine, challenge.demoInput, challenge.demoFiles).then(goResultDoc)
-        : runPhpCode(mine, challenge.demoInput, challenge.demoFiles).then(phpResultDoc))
-        .then(function (doc) { fr.srcdoc = doc; })
+      runner.run(mine, challenge.demoInput, challenge.demoFiles)
+        .then(function (result) { fr.srcdoc = runner.doc(result); })
         .finally(function () { runBtn.disabled = false; });
     };
     rightPane.appendChild(runBtn);
@@ -787,9 +782,9 @@ function updateLivePreview(challengeId, code) {
     iframe.srcdoc = nodePreviewDoc(code, challenge.setup);
     return;
   }
-  if (challenge && (challenge.type === 'php-code' || challenge.type === 'go-code')) {
-    // Real PHP or Go runs when the learner presses the button.
-    if (!iframe.srcdoc) iframe.srcdoc = pyVizPlaceholderDoc('Press <b>▶ Run my code</b> to run it as real ' + (challenge.type === 'go-code' ? 'Go' : 'PHP') + '.', { page: true });
+  if (runnerOf(challenge)) {
+    // PHP, Go and C# run when the learner presses the button.
+    if (!iframe.srcdoc) iframe.srcdoc = pyVizPlaceholderDoc('Press <b>▶ Run my code</b> to run it as real ' + runnerOf(challenge).name + '.', { page: true });
     return;
   }
   if (challenge && challenge.type === 'sql-code') {
@@ -971,7 +966,7 @@ function handleCodeSubmit(challenge, code) {
 
   executeChallenge(challenge, code).then(function (result) {
     if (result.compileError) {
-      // Java or Go refused the code before running it. Say why; it is not a failed try.
+      // Java, Go or C# refused the code before running it. Say why; it is not a failed try.
       const ce = result.compileError;
       const place = document.getElementById('resultsWrap_' + challenge.id);
       if (place) place.innerHTML = '<div class="engine-note compile-note" role="status"><b>🔧 ' + esc(ce.title) + (ce.line ? ' on line ' + ce.line : '') + '</b><p>' + (ce.help || 'Read the message below and look at this line.') + '</p><code>' + esc(ce.text) + '</code>' +
@@ -981,7 +976,7 @@ function handleCodeSubmit(challenge, code) {
       return;
     }
     if (result.engineError) {
-      const engine = isJavaCode(challenge) ? 'Java' : challenge.type === 'php-code' ? 'PHP' : challenge.type === 'go-code' ? 'Go' : 'Python';
+      const engine = isJavaCode(challenge) ? 'Java' : runnerOf(challenge) ? runnerOf(challenge).name : 'Python';
       // It did not load, so nothing was tested: this is not a failed attempt.
       const box = document.getElementById('resultsWrap_' + challenge.id);
       if (box) box.innerHTML = '<div class="engine-note" role="status"><b>📡 ' + engine + ' could not load, so your code was not tested.</b> It is still here and this does not count as a try. Check your internet, then press Run Tests again.<small>' + esc(result.error) + '</small></div>';
@@ -1247,7 +1242,7 @@ function renderStandardChallenge(card, challenge, isCompleted, isShowingSolution
     }
   }
 
-  if ((isCompleted || isShowingSolution) && challenge.solutionCode && challenge.type !== 'code' && challenge.type !== 'ts-code' && challenge.type !== 'react-code' && challenge.type !== 'css-code' && challenge.type !== 'html-code' && challenge.type !== 'dom-code' && challenge.type !== 'sql-code' && challenge.type !== 'node-code' && challenge.type !== 'php-code' && challenge.type !== 'go-code') {
+  if ((isCompleted || isShowingSolution) && challenge.solutionCode && !isCodeType(challenge.type)) {
     if (isShowingSolution) {
       const sandbox = document.createElement('div');
       sandbox.id = 'breakIt_' + challenge.id;

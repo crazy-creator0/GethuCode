@@ -1,3 +1,5 @@
+import { isCodeType } from '../data/codeTypes.js';
+
 // W3Schools-style exercise cards: one short question per card, click to open the challenge.
 function escHtml(s) {
   return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; });
@@ -140,7 +142,7 @@ export function questionLine(c) {
 
 /** Inner HTML of an exercise card. */
 export function exerciseCardHtml(c, label, passed) {
-  const isQuiz = c.type && c.type !== 'code' && c.type !== 'ts-code' && c.type !== 'react-code' && c.type !== 'css-code' && c.type !== 'html-code' && c.type !== 'dom-code' && c.type !== 'sql-code' && c.type !== 'node-code' && c.type !== 'php-code' && c.type !== 'go-code';
+  const isQuiz = c.type && !isCodeType(c.type);
   return '<span class="ex-top"><span class="ex-label">' + escHtml(label) + (isQuiz ? ' · Quiz' : '') + '</span>' +
       '<span class="ex-diff">' + escHtml(c.difficulty || '') + '</span></span>' +
     '<span class="ex-title">' + escHtml(c.title) + '</span>' +
