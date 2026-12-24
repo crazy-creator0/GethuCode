@@ -43,7 +43,8 @@ function withReturn(code) {
     if (/[([{]/.test(plain[i])) depth++; else if (/[)\]}]/.test(plain[i])) depth--;
     else if (!depth && (plain[i] === ';' || plain[i] === '\n') && plain.slice(i + 1).trim() && !/^\s*\./.test(plain.slice(i + 1))) last = i + 1;
   }
-  return code.slice(0, last) + ' return ' + code.slice(last).trim();
+  const value = code.slice(last).trim();
+  return code.slice(0, last) + (/^return\b/.test(value) ? ' ' : ' return ') + value;
 }
 
 /** The `@Test` functions: { name, call }. `@Test(arguments: list)` becomes one test for all values. */
