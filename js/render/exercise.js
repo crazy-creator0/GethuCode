@@ -51,6 +51,13 @@ export const NODE_CHAPTERS = {
   9: 'Events and Live Updates', 10: 'Tests', 11: 'Ready for the World', 12: 'Projects and Final Check'
 };
 
+export const RUST_CHAPTERS = {
+  1: 'First Steps', 2: 'Decide, Repeat, Collect', 3: 'Ownership', 4: 'Types That Tell the Truth',
+  5: 'Data Structures and Algorithms', 6: 'Errors and Tests', 7: 'Text, Files, Data',
+  8: 'Boxes, Closures, Iterators', 9: 'Many Things at Once', 10: 'Finding Bugs',
+  11: 'A Server', 12: 'Build It Alone'
+};
+
 export const SWIFT_CHAPTERS = {
   1: 'First Steps', 2: 'Decide, Repeat, Collect', 3: 'Functions and Optionals',
   4: 'Types That Hold Together', 5: 'Data Structures and Algorithms', 6: 'Errors and Tests',
@@ -133,6 +140,7 @@ export function chapterTitle(trackId, n) {
   if (trackId === 'ruby') return RUBY_CHAPTERS[n] || '';
   if (trackId === 'kotlin') return KOTLIN_CHAPTERS[n] || '';
   if (trackId === 'swift') return SWIFT_CHAPTERS[n] || '';
+  if (trackId === 'rust') return RUST_CHAPTERS[n] || '';
   if (trackId === 'csharp') return CSHARP_CHAPTERS[n] || '';
   if (trackId === 'java') return JAVA_CHAPTERS[n] || '';
   return PY_CHAPTERS[n] || '';
@@ -150,7 +158,7 @@ export const PY_CHAPTERS = {
 
 /** Chapter of a Python / HTML / CSS / JS exercise id: 3 for python-c3-list / python-kc-c3, '4B' for python-c4b-power, else null. */
 export function chapterOf(c) {
-  const m = /^(?:python|html|css|js|ts|react|java|php|go|csharp|ruby|kotlin|swift|ai|solo|sql|node|pro|next|mcss|pwa)-(?:kc-)?c(\d+)([bc])?(?:-|$)/.exec(c && c.id || '');
+  const m = /^(?:python|html|css|js|ts|react|java|php|go|csharp|ruby|kotlin|swift|rust|ai|solo|sql|node|pro|next|mcss|pwa)-(?:kc-)?c(\d+)([bc])?(?:-|$)/.exec(c && c.id || '');
   if (!m) return null;
   return m[2] ? m[1] + m[2].toUpperCase() : Number(m[1]);
 }

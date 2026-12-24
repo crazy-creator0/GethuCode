@@ -39,7 +39,7 @@ export const LESSONS = [
 
   { id: 'java', name: 'Java / Spring', desc: 'Java, Spring Boot & JVM Patterns', path: 'languages/java/lesson/tutorial.md' },
   { id: 'go', name: 'Go', desc: 'From the first line to goroutines and web servers, with the real Go compiler on the page (Ch 1–12)', path: 'languages/go/lesson/tutorial.md' },
-  { id: 'rust', name: 'Rust', desc: 'Rust, Ownership & Systems Programming', path: 'languages/rust/lesson/tutorial.md' },
+  { id: 'rust', name: 'Rust', desc: 'From the first line to ownership, threads and a server, with the real Rust compiler on the page (Ch 1–12)', path: 'languages/rust/lesson/tutorial.md' },
   { id: 'php', name: 'PHP / Laravel', desc: 'From the first line to web APIs, login and Laravel, in real PHP on the page (Ch 1–15)', path: 'languages/php/lesson/tutorial.md' },
   { id: 'php-shop', name: 'PHP: Shop in 10 Days', desc: 'Build a real online shop on your own PC, one day at a time', path: 'languages/php/lesson/shop.md', unit: 'Day' },
   { id: 'ruby', name: 'Ruby', desc: 'From the first line to web apps with Sinatra and the way to Rails, with the real Ruby on the page (Ch 1–12)', path: 'languages/ruby/lesson/tutorial.md' },

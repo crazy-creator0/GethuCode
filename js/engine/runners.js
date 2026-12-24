@@ -15,6 +15,8 @@ import { runKotlinCode, executeKotlin, warmKotlin } from './kotlin/client.js';
 import { kotlinResultDoc } from './kotlin/preview.js';
 import { runSwiftCode, executeSwift, warmSwift } from './swift/client.js';
 import { swiftResultDoc } from './swift/preview.js';
+import { runRustCode, executeRust, warmRust } from './rust/client.js';
+import { rustResultDoc } from './rust/preview.js';
 
 export const RUNNERS = {
   php: { name: 'PHP', mb: 5, run: runPhpCode, doc: phpResultDoc, grade: executePhp, warm: warmPhp },
@@ -22,7 +24,8 @@ export const RUNNERS = {
   csharp: { name: 'C#', mb: 11, run: runCsharpCode, doc: csharpResultDoc, grade: executeCsharp, warm: warmCsharp },
   ruby: { name: 'Ruby', mb: 9, run: runRubyCode, doc: rubyResultDoc, grade: executeRuby, warm: warmRuby },
   kotlin: { name: 'Kotlin', mb: 32, run: runKotlinCode, doc: kotlinResultDoc, grade: executeKotlin, warm: warmKotlin },
-  swift: { name: 'Swift', mb: 70, run: runSwiftCode, doc: swiftResultDoc, grade: executeSwift, warm: warmSwift }
+  swift: { name: 'Swift', mb: 70, run: runSwiftCode, doc: swiftResultDoc, grade: executeSwift, warm: warmSwift },
+  rust: { name: 'Rust', mb: 42, run: runRustCode, doc: rustResultDoc, grade: executeRust, warm: warmRust }
 };
 /** The runner of an exercise, or undefined. */
 export const runnerOf = challenge => /-code$/.test(challenge?.type || '') ? RUNNERS[challenge.type.slice(0, -5)] : undefined;

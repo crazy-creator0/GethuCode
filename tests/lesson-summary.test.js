@@ -30,7 +30,7 @@ describe('lesson summary', () => {
 
   it('lists Backend by language, every track under one of them', () => {
     const be = SUMMARY_PARTS.find(p => p.id === 'backend');
-    expect(be.langs.map(l => l.id)).toEqual(['python', 'node', 'java', 'php', 'go', 'csharp', 'ruby', 'kotlin', 'swift', 'sql']);
+    expect(be.langs.map(l => l.id)).toEqual(['python', 'node', 'java', 'php', 'go', 'csharp', 'ruby', 'kotlin', 'swift', 'rust', 'sql']);
     for (const t of be.tracks) expect(be.langs.some(l => l.id === t.lang), t.lesson).toBe(true);
   });
 

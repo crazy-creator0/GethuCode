@@ -1,5 +1,5 @@
-/** Languages whose lessons and challenges are still placeholders. Hidden until real content exists. */
-export const COMING_SOON = new Set(['rust']);
+/** Languages whose lessons and challenges are still placeholders. Hidden until real content exists. Empty: every language has real lessons. */
+export const COMING_SOON = new Set();
 
 const ALL_LANGUAGES = [
   { id: 'js', label: 'JavaScript/Node', color: 'var(--lang-js)', tag: 'default' },
@@ -221,13 +221,13 @@ const ALL_TRACKS = [
     }
   },
   {
-    id: 'rust', name: 'Rust', branch: 'advanced', tier: 3, deps: ['foundation-exam'],
+    id: 'rust', name: 'Rust', branch: 'advanced', tier: 3, deps: [],
     context: {
-      analogy: 'Rust is a surgical instrument — it demands precision, but the result is memory-safe, crash-free, and blazingly fast.',
-      why: 'Rust is the most loved language for 8+ years running. It eliminates entire categories of bugs at compile time. Systems programming without segfaults.',
-      connects: 'Your TypeScript type system prepared you for Rust\'s algebraic types. Your JavaScript error handling prepared you for Result/Option. The mental model is new but the patterns transfer.',
-      leadsTo: 'Next: SQL + Testing + DevOps. Rust + SQLx + cargo + WebAssembly unlocks wasm-pack workflows.',
-      realWorld: 'Rust: Firefox, Discord, Cloudflare Workers, Dropbox sync engine, npm (parcel), Deno'
+      analogy: 'Rust is a shop that lends tools: every tool is in exactly one hand, and at the counter you say whether you want to look, to use it or to keep it.',
+      why: 'Rust is as fast as C, and the compiler finds the mistakes that make C programs crash or let attackers in. No null, no forgotten lock, no cleaner that stops the program.',
+      connects: 'Vec, HashMap and iterators work like lists, maps and streams in the languages you know. Option and Result take the place of null and exceptions. New is ownership: who has a value, and who only borrowed it.',
+      leadsTo: 'Next: axum and SQL for servers, WebAssembly for the browser, and Code Without Help to practise from an empty file.',
+      realWorld: 'Rust runs in Windows, Linux, Android and Firefox, and in the servers of Cloudflare and Discord'
     }
   },
   {

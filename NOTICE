@@ -28,3 +28,7 @@ built as WebAssembly by the package @live-codes/kotlin-wasm (Apache License 2.0)
 It serves the Swift compiler, standard library and Foundation (Copyright Apple Inc. and the Swift project authors,
 Apache License 2.0 with Runtime Library Exception), the linker of LLVM (Apache License 2.0 with LLVM Exceptions) and ICU (Unicode License),
 built as WebAssembly by the @swiftbrowser packages, see swift-runtime/<version>/LICENSE.txt there.
+
+It serves the Rust compiler with Cranelift and the Rust standard library (Copyright the Rust Project contributors and the Bytecode Alliance,
+MIT License or Apache License 2.0), built as WebAssembly with the changes of github.com/AngelOnFira (MIT License) and repairs of our own,
+see rust-runtime/<version>/LICENSE.txt there.

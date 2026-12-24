@@ -30,7 +30,7 @@ export function renderVictoryPathScreen(){
                          l.id === 'python' ? 'Build backends with Python & Django' :
                          l.id === 'java' ? 'Build enterprise backends with Java & Spring' :
                          l.id === 'go' ? 'Build performant backends with Go' :
-                         l.id === 'rust' ? 'Build safe systems with Rust' :
+                         l.id === 'rust' ? 'Build fast and safe programs with Rust' :
                          l.id === 'php' ? 'Build backends with PHP & Laravel' :
                          l.id === 'ruby' ? 'Build backends with Ruby & Rails' :
                          l.id === 'csharp' ? 'Build enterprise backends with C# & .NET' :

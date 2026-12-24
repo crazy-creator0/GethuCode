@@ -1,12 +1,12 @@
 /* global process */
 /**
  * Checks the Rust track with the Rust of the page and with the installed one. Both must give the same.
- *   node --stack-size=60000 scripts/build_rust_runtime.mjs     once, makes the files for the page
+ *   node scripts/build_rust_runtime.mjs                        once, makes the files for the page
  *   node --stack-size=60000 scripts/check_rust.mjs             everything
  *   node --stack-size=60000 scripts/check_rust.mjs c5          only chapter 5
  *   node --stack-size=60000 scripts/check_rust.mjs c5-pair 947  only these exercises and lesson blocks (number of the line)
  *   node --stack-size=60000 scripts/check_rust.mjs --page      without the installed Rust, --show prints the results of the lesson blocks
- * Needs Node 24. RUST_HOME is the folder of the installed Rust 6.4 (usr), with bin/rustc in it.
+ * The installed Rust is the `rustc` of the PATH.
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { availableParallelism } from 'node:os';
@@ -72,7 +72,6 @@ for (const m of md.matchAll(/^## Chapter (\d+)|^```rust\n([\s\S]*?)^```/gm)) {
     if (show) console.log('--- ' + where + '\n' + shown(r));
     if (!native || /changes every time/.test(code)) return;
     const n = await native.run(code, input);
-    // The compiler of the page has another folder, and a few notes about C functions have other places.
     const same = r.errors && n.errors ? r.errors.every(e => n.errors.some(x => x.line === e.line && x.message === e.message)) : shown(n) === shown(r);
     if (!same) problems.push(where + ' differs\n  page:   ' + JSON.stringify(shown(r)) + '\n  native: ' + JSON.stringify(shown(n)));
   });
