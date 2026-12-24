@@ -27,6 +27,7 @@ export function resultDoc(r, { name, file }) {
         : (r.out ? '<div>' + text(r.tooMuch ? r.out.slice(0, 3000) : r.out) + '</div>' : '') +
           (r.answers || []).map(answer).join('') +
           (r.err ? '<div class="' + (r.answers ? 'note' : 'err') + '">' + text(r.err) + '</div>' : '') +
+          (r.help ? '<div class="help">💡 ' + r.help + '</div>' : '') +
           (r.warnings || []).map(w => '<div class="note">⚠ line ' + w.line + ': ' + esc(w.text) + '</div>').join('') +
           (r.tooMuch ? '<div class="bad">✗ It printed without an end, so it was stopped.</div>' : '') +
           (r.code && !r.tooMuch ? '<div class="note">' + (r.exitWord || 'exit status') + ' ' + r.code + '</div>' : '') || '<div class="note">Finished. Nothing was printed.</div>';
