@@ -5,6 +5,7 @@ import { whatDiffers } from '../utils/resultDiff.js';
 import { domPageDoc } from '../engine/htmlgrader.js';
 import { esc, renderApp } from './layout.js';
 import { e, escHtml } from '../utils/dom.js';
+import { formatInline, formatPrompt } from '../utils/promptText.js';
 import { showToast } from '../utils/toast.js';
 import { STATE, PENDING_RESPONSE, LAST_RESULT, setPendingResponse, setLastResult } from '../engine/app-context.js';
 import { VIEW } from '../engine/view-state.js';
@@ -313,32 +314,6 @@ export function renderChallenge(track, chs, challenge) {
     if (bmBtn) bmBtn.onclick = function (e) { e.stopPropagation(); toggleBookmark(STATE, challenge.id); renderApp(); };
   }, 0);
   return wrap;
-}
-
-/** Prompt text with `code`, ```blocks``` and line breaks shown properly (everything escaped first). */
-function formatInline(text) {
-  return esc(String(text || '')).replace(/`([^`]+)`/g, '<code>$1</code>');
-}
-
-export function formatPrompt(text) {
-  var parts = String(text || '').split('```');
-  return parts.map(function (part, i) {
-    if (i % 2 === 1) return '<pre class="prompt-pre">' + esc(part.replace(/^[a-z]*\n/, '').replace(/\n$/, '')) + '</pre>';
-    if (parts.length > 1) part = part.replace(i > 0 ? /^\n+/ : /$^/, '').replace(i < parts.length - 1 ? /\n+$/ : /$^/, '');
-    var html = esc(part).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
-    // Lists and tables become real ones; a run of lines is taken together with the line breaks around it.
-    html = html.replace(/\n*((?:^|\n)- .+(?:\n- .+)*)\n*/g, function (all, list) { return promptList('ul', list, /^- /); })
-      .replace(/\n*((?:^|\n)1\. .+(?:\n\d+\. .+)*)\n*/g, function (all, list) { return promptList('ol', list, /^\d+\. /); })
-      .replace(/\n*((?:^|\n)\|.+(?:\n\|.+)+)\n*/g, function (all, rows) {
-        var cells = rows.trim().split('\n').filter(function (r) { return !/^\|[-| ]+\|$/.test(r); }).map(function (r) { return r.replace(/^\||\|$/g, '').split('|'); });
-        return '<table class="prompt-table">' + cells.map(function (row, k) { return '<tr>' + row.map(function (c) { return (k ? '<td>' : '<th>') + c.trim() + (k ? '</td>' : '</th>'); }).join('') + '</tr>'; }).join('') + '</table>';
-      });
-    return html.replace(/\n/g, '<br>');
-  }).join('');
-}
-
-function promptList(tag, list, mark) {
-  return '<' + tag + ' class="prompt-list">' + list.trim().split('\n').map(function (l) { return '<li>' + l.replace(mark, '') + '</li>'; }).join('') + '</' + tag + '>';
 }
 
 /** JSON test input -> Python literal, for the "watch it run" example call. */
