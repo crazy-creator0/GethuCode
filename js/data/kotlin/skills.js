@@ -28,7 +28,7 @@ fun main() {
     println(twoBags(listOf(4, 9, 6, 1), 10))
 }
 `,
-    [T('one pair', 'twoBags(listOf(4, 9, 6, 1), 10)', '(0, 2)'), T('no bag is used twice', 'twoBags(listOf(5, 1, 2), 10)', 'null'), T('two equal bags', 'twoBags(listOf(5, 1, 5, 5), 10)', '(0, 2)'), T('the smallest second place', 'twoBags(listOf(1, 2, 8, 9), 10)', '(1, 2)'), T('nothing there', 'twoBags(emptyList(), 0)', 'null'), T('200,000 bags', 'val big = List(200_000) { it * 2 }; twoBags(big + 1, 399_999)', '(199999, 200000)')],
+    [T('one pair', 'twoBags(listOf(4, 9, 6, 1), 10)', '(0, 2)'), T('the smallest first place', 'twoBags(listOf(3, 3, 7), 10)', '(0, 2)'), T('no bag is used twice', 'twoBags(listOf(5, 1, 2), 10)', 'null'), T('two equal bags', 'twoBags(listOf(5, 1, 5, 5), 10)', '(0, 2)'), T('the smallest second place', 'twoBags(listOf(1, 2, 8, 9), 10)', '(1, 2)'), T('nothing there', 'twoBags(emptyList(), 0)', 'null'), T('200,000 bags', 'val big = List(200_000) { it * 2 }; twoBags(big + 1, 399_999)', '(199999, 200000)')],
     ['For a bag with 4 kilos and the target 10, you look for a bag with 6. A map can answer that at once.', 'First look, then write the bag into the map. Otherwise a bag finds itself.', 'If the same weight comes again, keep the first place.'],
     'One walk, and a map that remembers the places. Looking into a map takes the same time with 10 or with 200,000 entries.'),
   C('c5-window', ['sliding window'], 'The Best Hours', 'Add what comes in, take away what goes out: this saves millions of steps.',
@@ -587,7 +587,7 @@ suspend fun <T> firstOf(tries: List<suspend () -> T>): T {
 }
 
 fun main() = runBlocking {
-    println(firstOf(listOf({ delay(300); "taxi" }, { delay(100); "bus" })))
+    println(firstOf<String>(listOf({ delay(300); "taxi" }, { delay(100); "bus" })))
 }
 `, kt`
 import kotlinx.coroutines.*
@@ -618,7 +618,7 @@ suspend fun <T> firstOf(tries: List<suspend () -> T>): T = coroutineScope {
 }
 
 fun main() = runBlocking {
-    println(firstOf(listOf({ delay(300); "taxi" }, { delay(100); "bus" })))
+    println(firstOf<String>(listOf({ delay(300); "taxi" }, { delay(100); "bus" })))
 }
 `,
     [T('the quickest', 'runBlocking { firstOf<String>(listOf({ delay(300); "taxi" }, { delay(100); "bus" }, { delay(200); "bike" })) }', '"bus"'), T('a quick error doesn\'t win', 'runBlocking { firstOf<String>(listOf({ delay(10); error("flat") }, { delay(100); "bus" })) }', '"bus"'), T('the others stop', 'runBlocking { val log = mutableListOf<String>(); firstOf<Int>(listOf({ try { delay(1000); log += "too late"; 1 } finally { log += "stopped" } }, { delay(10); 2 })); delay(2000); log }', '["stopped"]'), T('all fail', 'runBlocking { firstOf<Int>(listOf({ error("a") }, { delay(5); error("b") })) }', 'throws NoSuchElementException: nobody answered'), T('nobody was asked', 'runBlocking { firstOf<Int>(emptyList()) }', 'throws NoSuchElementException: nobody answered')],
@@ -755,7 +755,7 @@ fun main() {
     println("$calls calls")
 }
 `,
-    [T('stopped in the middle', 'check(listOf("10", "20", "-1", "5")) { it.toInt() }', '"good: 2, sum: 30, stopped: true"'), T('three calls are enough', 'var n = 0; check(listOf("10", "20", "-1", "5")) { n++; it.toInt() }; n', '3'), T('all good', 'var n = 0; val r = check(listOf("1", "2")) { n++; it.toInt() }; listOf(r, n)', '["good: 2, sum: 3, stopped: false", 2]'), T('the first is broken', 'check(listOf("-1", "2")) { it.toInt() }', '"good: 0, sum: 0, stopped: true"'), T('the last is broken', 'check(listOf("2", "-1")) { it.toInt() }', '"good: 1, sum: 2, stopped: true"'), T('no tickets', 'check(emptyList()) { 1 }', '"good: 0, sum: 0, stopped: false"')],
+    [T('stopped in the middle', 'check(listOf("10", "20", "-1", "5")) { it.toInt() }', '"good: 2, sum: 30, stopped: true"'), T('three calls are enough', 'var n = 0; check(listOf("10", "20", "-1", "5")) { n++; it.toInt() }; n', '3'), T('all good', 'var n = 0; val r = check(listOf("1", "2")) { n++; it.toInt() }; listOf(r, n)', '["good: 2, sum: 3, stopped: false", 2]'), T('the first is broken', 'check(listOf("-1", "2")) { it.toInt() }', '"good: 0, sum: 0, stopped: true"'), T('the last is broken', 'check(listOf("2", "-1")) { it.toInt() }', '"good: 1, sum: 2, stopped: true"'), T('a free ticket is a good one', 'check(listOf("0", "5")) { it.toInt() }', '"good: 2, sum: 5, stopped: false"'), T('no tickets', 'check(emptyList()) { 1 }', '"good: 0, sum: 0, stopped: false"')],
     ['Count the calls: where does each one come from?', '`prices` isn\'t a list. It is a plan, and `count()` and `sum()` both run the whole plan.', '`toList()` runs it once and keeps the results.'],
     'A sequence is good for stopping early, and here it does. But whoever needs the results twice must keep them: `toList()` once, and then work with the list.'),
   C('c9-trip', ['debugging', 'state', 'edge cases'], 'Fix It: The Depot Ledger', 'Real bugs come in groups. Repair one, run the checks, take the next.',
@@ -826,7 +826,7 @@ fun main() {
     println(ledger.average("1C"))
 }
 `,
-    [T('two bookings', 'val l = Ledger(); l.fill("1C", 40); l.fill("1C", 25); l.total("1C")', '65'), T('the average has a dot', 'val l = Ledger(); l.fill("1C", 40); l.fill("1C", 25); l.average("1C")', '32.5'), T('a refused booking leaves nothing behind', 'val l = Ledger(); l.fill("a", 10); try { l.fill("a", 0) } catch (e: IllegalArgumentException) { }; try { l.fill("b", -5) } catch (e: IllegalArgumentException) { }; listOf(l.average("a"), l.buses(), l.undo(), l.undo())', '[10.0, ["a"], true, false]'), T('refused with an exception', 'try { Ledger().fill("a", 0); "booked" } catch (e: IllegalArgumentException) { "refused" }', '"refused"'), T('undo', 'val l = Ledger(); l.fill("a", 10); l.fill("b", 5); l.undo(); listOf(l.total("a"), l.total("b"), l.buses())', '[10, 0, ["a"]]'), T('undo only the last', 'val l = Ledger(); l.fill("a", 10); l.fill("a", 5); l.undo(); listOf(l.total("a"), l.average("a"), l.buses())', '[10, 10.0, ["a"]]'), T('an unknown bus', 'val l = Ledger(); listOf(l.total("x"), l.average("x"), l.undo())', '[0, 0.0, false]')],
+    [T('two bookings', 'val l = Ledger(); l.fill("1C", 40); l.fill("1C", 25); l.total("1C")', '65'), T('the average has a dot', 'val l = Ledger(); l.fill("1C", 40); l.fill("1C", 25); l.average("1C")', '32.5'), T('a refused booking leaves nothing behind', 'val l = Ledger(); l.fill("a", 10); try { l.fill("a", 0) } catch (e: IllegalArgumentException) { }; try { l.fill("b", -5) } catch (e: IllegalArgumentException) { }; listOf(l.average("a"), l.buses(), l.undo(), l.undo())', '[10.0, ["a"], true, false]'), T('refused with an exception', 'try { Ledger().fill("a", 0); "booked" } catch (e: IllegalArgumentException) { "refused" }', '"refused"'), T('the names', 'val l = Ledger(); l.fill("b", 1); l.fill("a", 2); l.fill("b", 3); l.buses()', '["a", "b"]'), T('undo', 'val l = Ledger(); l.fill("a", 10); l.fill("b", 5); l.undo(); listOf(l.total("a"), l.total("b"), l.buses())', '[10, 0, ["a"]]'), T('undo only the last', 'val l = Ledger(); l.fill("a", 10); l.fill("a", 5); l.undo(); listOf(l.total("a"), l.average("a"), l.buses())', '[10, 10.0, ["a"]]'), T('an unknown bus', 'val l = Ledger(); listOf(l.total("x"), l.average("x"), l.undo())', '[0, 0.0, false]')],
     ['`sums[bus] ?: 0 + litres` is read as `sums[bus] ?: (0 + litres)`. The `+` is stronger.', 'Check first, change after that.', '`65 / 2` is 32, and `.toDouble()` comes too late.', 'The sums and the bookings say the same thing twice. What if there were only the bookings?'],
     'Three bugs were small, but the fourth came from the design: two places for one truth, and `undo` forgot one of them. If you only keep the bookings, this kind of bug can\'t exist.', { difficulty: 'hard' })
 ];
