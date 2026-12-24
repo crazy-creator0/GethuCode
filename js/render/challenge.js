@@ -24,10 +24,12 @@ import {
   getRetryCount, incrementRetry, resetRetries, checkAchievements,
   markKnowledgeCheckDone, getChallengeById,
   getFoundationRefresherChallenges, grade,
-  scheduleKnowledgeCheck
+  scheduleKnowledgeCheck, trackChallenges
 } from '../engine/core.js';
 import { saveProgress } from '../engine/state.js';
 import { startRedo, endRedo } from '../engine/drill.js';
+import { versionsOf } from '../engine/versions.js';
+import { languageRow } from './taskLanguages.js';
 
 const CODE_RESULTS = {};
 const activeBlobUrls = {};
@@ -256,6 +258,8 @@ export function renderChallenge(track, chs, challenge) {
       '<div class="challenge-title">' + esc(challenge.title) + '<button class="bookmark-btn' + (isBookmarked(STATE, challenge.id) ? ' bookmarked' : '') + '" id="bmBtn' + challenge.id + '">' + (isBookmarked(STATE, challenge.id) ? '⭐' : '☆') + '</button></div>' +
       '<div class="challenge-meta"><span class="badge difficulty-' + challenge.difficulty + '">' + challenge.difficulty + '</span></div>';
     leftPane.appendChild(head);
+    const versions = versionsOf(trackChallenges(track.id), challenge);
+    if (versions.length > 1) leftPane.appendChild(languageRow(versions, challenge, function (id) { VIEW.challengeId = id; }));
     if (redoing) {
       const bar = document.createElement('div');
       bar.className = 'redo-bar';

@@ -73,6 +73,7 @@ jobs:
       - run: npm ci
       - run: node scripts/build_go_runtime.mjs
       - run: node scripts/check_go.mjs
+      - run: node --stack-size=60000 scripts/check_solo.mjs go
 
   # The same for C#: .NET as WebAssembly with the compiler, compared with the installed .NET.
   csharp-lesson:
@@ -90,6 +91,7 @@ jobs:
       - run: npm ci
       - run: node scripts/build_csharp_runtime.mjs
       - run: node scripts/check_csharp.mjs
+      - run: node --stack-size=60000 scripts/check_solo.mjs csharp
 
   # The same for Ruby: the official WebAssembly build, compared with the installed Ruby.
   ruby-lesson:
@@ -108,6 +110,7 @@ jobs:
       - run: npm ci
       - run: node scripts/build_ruby_runtime.mjs
       - run: node scripts/check_ruby.mjs
+      - run: node --stack-size=60000 scripts/check_solo.mjs ruby
 
   # The same for Kotlin: the compiler as WebAssembly, compared with the Kotlin of JetBrains on Java.
   kotlin-lesson:
@@ -130,6 +133,7 @@ jobs:
       - run: npm ci
       - run: node scripts/build_kotlin_runtime.mjs
       - run: node scripts/check_kotlin.mjs
+      - run: node --stack-size=60000 scripts/check_solo.mjs kotlin
 
   # The same for Swift, in the container of the Swift project.
   swift-lesson:
@@ -148,6 +152,7 @@ jobs:
       - run: node --stack-size=60000 scripts/check_swift.mjs
         env:
           SWIFT_HOME: /usr
+      - run: node --stack-size=60000 scripts/check_solo.mjs swift
 
   # The same for Rust.
   rust-lesson:
@@ -163,6 +168,7 @@ jobs:
       - run: rustup toolchain install 1.97.0 --profile minimal && rustup default 1.97.0
       - run: node scripts/build_rust_runtime.mjs
       - run: node --stack-size=60000 scripts/check_rust.mjs
+      - run: node --stack-size=60000 scripts/check_solo.mjs rust
 
   build:
     runs-on: ubuntu-latest

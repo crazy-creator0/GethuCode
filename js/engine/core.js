@@ -148,9 +148,7 @@ export function isReady(state, trackId) {
 
 /** Return { passed, total, tracked } counts for the entire app. */
 export function overallStats(state) {
-  const allChs = CHALLENGES.concat(getAllChallenges());
-  const total = allChs.length;
-  const passed = allChs.filter(c => isChallengePassed(state, c.id)).length;
+  const { passed, total } = countUnits(state, CHALLENGES.concat(getAllChallenges()));
   return { total, passed, pct: total ? Math.round(100 * passed / total) : 0 };
 }
 

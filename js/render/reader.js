@@ -38,6 +38,10 @@ import { highlightRuby } from '../utils/rubyHighlight.js';
 import { highlightKotlin } from '../utils/kotlinHighlight.js';
 import { highlightSwift } from '../utils/swiftHighlight.js';
 import { highlightRust } from '../utils/rustHighlight.js';
+import { goalLanguage } from '../engine/drill.js';
+import { bestVersion, versionsOf } from '../engine/versions.js';
+import { currentGoal } from '../data/roadmap.js';
+import { languageRow } from './taskLanguages.js';
 
 let READER_STATE = {
   lessonId: null,  // current lesson id string
@@ -4275,6 +4279,9 @@ function renderChapterPage(chapter, chapters, lesson, nextLesson, goToChapter, l
       a.classList.add('ex-card', 'ex-inline');
       if (isChallengePassed(STATE, c.id)) a.classList.add('ex-card-done');
       a.innerHTML = exerciseCardHtml(c, 'Exercise', isChallengePassed(STATE, c.id));
+      var versions = versionsOf(trackChallenges(lesson.id), c);
+      // A link without a language stands for every version of the task.
+      if (versions.length > 1 && a.getAttribute('data-title') !== c.title) a.after(languageRow(versions, null, function (id) { VIEW.trackId = lesson.id; VIEW.challengeId = id; VIEW.lessonId = null; }));
     });
   }
   // Bind challenge link clicks — navigate to matching challenge
@@ -4448,9 +4455,9 @@ function findLessonChallenge(all, title, lessonTrack) {
   }
   var legacy = resolveTrackId(lessonTrack);
   // Language exercises come from the JSON loader; web-track exercises live in CHALLENGES.
-  return all.concat(CHALLENGES).find(function (c) {
-    return c.title === title && (c.track === lessonTrack || c.track === legacy || c.id.startsWith(lessonTrack + '-'));
-  }) || null;
+  const mine = all.concat(CHALLENGES).filter(function (c) { return c.track === lessonTrack || c.track === legacy || c.id.startsWith(lessonTrack + '-'); });
+  const versions = mine.filter(function (c) { return c.alt && c.title.replace(/ \([^()]+\)$/, '') === title; });
+  return mine.find(function (c) { return c.title === title; }) || (versions.length ? bestVersion(STATE, versions, goalLanguage(currentGoal()?.id)) : null);
 }
 
 // ==================== RENDER LESSON (MAIN ENTRY POINT) ====================
@@ -4648,7 +4655,10 @@ export function renderLesson(lessonId) {
         if (lessonId === 'python-summarizer') return []; // a reference page, not a lesson
         const box = document.createElement('template');
         box.innerHTML = ch.html;
-        return chapterLabs(box.content, ch, function (title) { return findLessonChallenge(all, title, lessonId); });
+        return chapterLabs(box.content, ch, function (title) {
+          const c = findLessonChallenge(all, title, lessonId);
+          return !c ? [] : c.title === title ? [c] : versionsOf(trackChallenges(lessonId), c);
+        });
       });
       saveLabIndex(lessonId, LAB_CACHE[lessonId].flat());
     }

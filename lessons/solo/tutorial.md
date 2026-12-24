@@ -26,7 +26,7 @@ You already know a language. This track trains the two things that make you inde
 | At least 20 minutes of your own work before a hint | The struggle is the training |
 | After you looked at a solution: close it and write it again | Reading is not writing |
 
-Every coding task exists in Python, JavaScript, Java and PHP. **Pick one language.** One solved version counts for the whole task. The last chapter is an exam without hints.
+Every coding task exists in ten languages: Python, JavaScript, Java, PHP, Go, C#, Ruby, Kotlin, Swift and Rust. **Pick one language.** One solved version counts for the whole task. The last chapter is an exam without hints.
 
 ### Lab 1.2 — Say the Task Back
 
@@ -74,13 +74,7 @@ Solve one example by hand and **write down what your hand does**, one short sent
 > [!mistake]
 > **Searching for a similar program.** You then spend an hour bending somebody else's code. Your own four sentences are faster, and you can explain them.
 
-**→ Challenge: Split the Bill (Python)**
-
-**→ Challenge: Split the Bill (JavaScript)**
-
-**→ Challenge: Split the Bill (Java)**
-
-**→ Challenge: Split the Bill (PHP)**
+**→ Challenge: Split the Bill**
 
 ---
 
@@ -141,6 +135,12 @@ print(menu, today)
 | JavaScript | Same box | `[...a]` |
 | Java | Same box | `new ArrayList<>(a)` |
 | PHP | A copy for arrays, the same box for objects | `clone $a` for objects |
+| Go | The same elements, until one of the two grows | `slices.Clone(a)` |
+| C# | Same box | `a.ToList()` |
+| Ruby | Same box | `a.dup` |
+| Kotlin | Same box | `a.toMutableList()` |
+| Swift | A copy for arrays and structs, the same box for classes | not needed |
+| Rust | The list moves to `b`, and `a` is gone | `a.clone()` |
 
 **→ Challenge: Two Names, One Box**
 
@@ -210,13 +210,7 @@ The first **wrong** value names the guilty function. `average` is innocent, alth
 
 **→ Challenge: A Thousand Lines**
 
-**→ Challenge: The Bill That Is Too Small (Python)**
-
-**→ Challenge: The Bill That Is Too Small (JavaScript)**
-
-**→ Challenge: The Bill That Is Too Small (Java)**
-
-**→ Challenge: The Bill That Is Too Small (PHP)**
+**→ Challenge: The Bill That Is Too Small**
 
 ### Lab 3.3 — Guess, Then Prove
 
@@ -279,6 +273,12 @@ So the question isn't "why can't Python convert this?" but "**where does the emp
 | JavaScript | First line | At the top | The first line that isn't `node_modules` |
 | Java | First line, or the last `Caused by` | At the top | The first line of **your** package under the last `Caused by` |
 | PHP | First line | At the top (`#0`) | The file after "called in", then the one after "defined in" |
+| Go | The line with `panic:` | At the top, under `goroutine 1` | The first line with **your** file |
+| C# | First line | At the top | The first `at` with **your** file and a line number |
+| Ruby | First line, behind the place | At the top | The first line with **your** file |
+| Kotlin | First line, or the last `Caused by` | At the top | The first line with **your** file |
+| Swift | The line with `Fatal error` | At the top | The first line with **your** file |
+| Rust | The line under `panicked at` | At the top, with `RUST_BACKTRACE=1` | The file and line behind `panicked at` |
 
 The crash shows where the wrong value **was used**. The mistake is often one or two calls earlier, where it **was made**. Walk up the calls until the value is right.
 
@@ -337,6 +337,12 @@ print(f"{age=}", type(age))     # shows the truth
 | JavaScript | `console.log("age", JSON.stringify(age), typeof age)` |
 | Java | `System.out.println("age=[" + age + "]")` |
 | PHP | `var_dump($age);` |
+| Go | `fmt.Printf("age=%q %T\n", age, age)` |
+| C# | `Console.WriteLine($"age=[{age}] {age.GetType()}")` |
+| Ruby | `p age, age.class` |
+| Kotlin | `println("age=[$age]")` |
+| Swift | `debugPrint("age", age, type(of: age))` |
+| Rust | `dbg!(&age);` |
 
 For a long list print the length, the first and the last item. For a loop print only when something is strange: `if total < 0: print(...)`.
 
@@ -349,9 +355,10 @@ A debugger stops the program and lets you look around. Click left of the line nu
 | Where | How to start |
 |---|---|
 | Browser | F12, the tab "Sources" (in Firefox "Debugger"), click a line number |
-| VS Code (Python, JavaScript, PHP with Xdebug) | Click left of the line, then F5 |
-| IntelliJ (Java) | Click next to the line, then the bug icon |
-| No editor at all | Python: write `breakpoint()`. JavaScript: write `debugger;` |
+| VS Code (nearly every language, with its extension) | Click left of the line, then F5 |
+| IntelliJ (Java, Kotlin) | Click next to the line, then the bug icon |
+| Xcode (Swift) | Click on the line number, then the play button |
+| No editor at all | Python: write `breakpoint()`. JavaScript: write `debugger;`. Ruby: write `binding.irb` |
 
 | Button | What it does |
 |---|---|
@@ -419,57 +426,21 @@ Without git the same idea works by hand: which files, settings or versions chang
 
 ### Lab 6.2 — Start, End and Limits
 
-**→ Challenge: The Warmest Day in Winter (Python)**
+**→ Challenge: The Warmest Day in Winter**
 
-**→ Challenge: The Warmest Day in Winter (JavaScript)**
-
-**→ Challenge: The Warmest Day in Winter (Java)**
-
-**→ Challenge: The Warmest Day in Winter (PHP)**
-
-**→ Challenge: One Sold-Out Item Stays (Python)**
-
-**→ Challenge: One Sold-Out Item Stays (JavaScript)**
-
-**→ Challenge: One Sold-Out Item Stays (Java)**
-
-**→ Challenge: One Sold-Out Item Stays (PHP)**
+**→ Challenge: One Sold-Out Item Stays**
 
 ### Lab 6.3 — Wrong Kind of Value
 
-**→ Challenge: Why Is 9 Better Than 100? (Python)**
+**→ Challenge: Why Is 9 Better Than 100?**
 
-**→ Challenge: Why Is 9 Better Than 100? (JavaScript)**
-
-**→ Challenge: Why Is 9 Better Than 100? (Java)**
-
-**→ Challenge: Why Is 9 Better Than 100? (PHP)**
-
-**→ Challenge: The Missing Paisa (Python)**
-
-**→ Challenge: The Missing Paisa (JavaScript)**
-
-**→ Challenge: The Missing Paisa (Java)**
-
-**→ Challenge: The Missing Paisa (PHP)**
+**→ Challenge: The Missing Paisa**
 
 ### Lab 6.4 — Shared and Remembered
 
-**→ Challenge: One Booking Fills the Whole Hall (Python)**
+**→ Challenge: One Booking Fills the Whole Hall**
 
-**→ Challenge: One Booking Fills the Whole Hall (JavaScript)**
-
-**→ Challenge: One Booking Fills the Whole Hall (Java)**
-
-**→ Challenge: One Booking Fills the Whole Hall (PHP)**
-
-**→ Challenge: It Works Only Once (Python)**
-
-**→ Challenge: It Works Only Once (JavaScript)**
-
-**→ Challenge: It Works Only Once (Java)**
-
-**→ Challenge: It Works Only Once (PHP)**
+**→ Challenge: It Works Only Once**
 
 **→ Challenge: Name the Family**
 
@@ -501,13 +472,7 @@ These programs have **several** bugs, and nobody tells you how many. Work like t
 4. Repair it, then run **all** examples again. Bugs hide behind other bugs.
 5. You are done when every rule is green, not when the complaint is gone.
 
-**→ Challenge: The Angry Drivers (Python)**
-
-**→ Challenge: The Angry Drivers (JavaScript)**
-
-**→ Challenge: The Angry Drivers (Java)**
-
-**→ Challenge: The Angry Drivers (PHP)**
+**→ Challenge: The Angry Drivers**
 
 ### Lab 7.2 — Hidden Expectations
 
@@ -522,13 +487,7 @@ Many bugs are sentences that somebody thought and nobody wrote down:
 
 Read a program and ask of each line: **what does it believe?** Then give it an input that breaks the belief.
 
-**→ Challenge: The Room That Is Never Free (Python)**
-
-**→ Challenge: The Room That Is Never Free (JavaScript)**
-
-**→ Challenge: The Room That Is Never Free (Java)**
-
-**→ Challenge: The Room That Is Never Free (PHP)**
+**→ Challenge: The Room That Is Never Free**
 
 **→ Challenge: A New Error After Your Fix**
 
@@ -536,13 +495,7 @@ Read a program and ask of each line: **what does it believe?** Then give it an i
 
 Data from people and files has spaces, empty lines, capital letters and missing fields. Clean it **once, at the door**, and the rest of the program may believe that it is clean.
 
-**→ Challenge: The Report With Two Teas (Python)**
-
-**→ Challenge: The Report With Two Teas (JavaScript)**
-
-**→ Challenge: The Report With Two Teas (Java)**
-
-**→ Challenge: The Report With Two Teas (PHP)**
+**→ Challenge: The Report With Two Teas**
 
 ---
 
@@ -577,13 +530,7 @@ Every bug that you find becomes a test. The order matters: the test must be **re
 
 And one more question that nearly everybody forgets: **does the function change something that isn't its own?**
 
-**→ Challenge: Trust No Sort (Python)**
-
-**→ Challenge: Trust No Sort (JavaScript)**
-
-**→ Challenge: Trust No Sort (Java)**
-
-**→ Challenge: Trust No Sort (PHP)**
+**→ Challenge: Trust No Sort**
 
 ### Lab 8.3 — Let the Computer Search
 
@@ -604,13 +551,7 @@ for n in range(100):
 
 The first difference is also the smallest example. You can follow it by hand in ten seconds: `n * n` should be `n * (n + 1)`.
 
-**→ Challenge: The Machine That Finds the Smallest Bug (Python)**
-
-**→ Challenge: The Machine That Finds the Smallest Bug (JavaScript)**
-
-**→ Challenge: The Machine That Finds the Smallest Bug (Java)**
-
-**→ Challenge: The Machine That Finds the Smallest Bug (PHP)**
+**→ Challenge: The Machine That Finds the Smallest Bug**
 
 ---
 
@@ -647,33 +588,15 @@ You run the program every few minutes. If it breaks, it is in the lines that you
 
 Lifts, games, printers, bank accounts and editors are the same program: **something that is remembered, and commands that change it.** From now on the editor is empty. Write the function with the name from the task, and as many helpers as you like.
 
-**→ Challenge: The Delivery Robot (Python)**
+**→ Challenge: The Delivery Robot**
 
-**→ Challenge: The Delivery Robot (JavaScript)**
-
-**→ Challenge: The Delivery Robot (Java)**
-
-**→ Challenge: The Delivery Robot (PHP)**
-
-**→ Challenge: A Text Editor With Undo (Python)**
-
-**→ Challenge: A Text Editor With Undo (JavaScript)**
-
-**→ Challenge: A Text Editor With Undo (Java)**
-
-**→ Challenge: A Text Editor With Undo (PHP)**
+**→ Challenge: A Text Editor With Undo**
 
 ### Lab 9.3 — The Wish That Comes Later
 
 Real customers come back. Before you change your program, make sure that the old examples still run. Then ask: which part stays, and which **one** place has to change?
 
-**→ Challenge: The Customer Calls Again (Python)**
-
-**→ Challenge: The Customer Calls Again (JavaScript)**
-
-**→ Challenge: The Customer Calls Again (Java)**
-
-**→ Challenge: The Customer Calls Again (PHP)**
+**→ Challenge: The Customer Calls Again**
 
 ### Lab 9.4 — Big Problems in Small Helpers
 
@@ -682,21 +605,9 @@ If you don't know how to write a function, pretend that the hard part already ex
 > [!ivlothaan]
 > "How do I build a calculator?" is too big. "How do I read one number from this position?" is easy. Big programs are made of easy helpers with good names.
 
-**→ Challenge: What Comes First? (Python)**
+**→ Challenge: What Comes First?**
 
-**→ Challenge: What Comes First? (JavaScript)**
-
-**→ Challenge: What Comes First? (Java)**
-
-**→ Challenge: What Comes First? (PHP)**
-
-**→ Challenge: A Calculator That Knows the Rules (Python)**
-
-**→ Challenge: A Calculator That Knows the Rules (JavaScript)**
-
-**→ Challenge: A Calculator That Knows the Rules (Java)**
-
-**→ Challenge: A Calculator That Knows the Rules (PHP)**
+**→ Challenge: A Calculator That Knows the Rules**
 
 ---
 
@@ -771,41 +682,17 @@ Skill comes back only if you use it again after you have nearly forgotten it. On
 
 No hints and no solutions here. Plan 90 minutes for each lab, with paper. Close every other tab. The tests tell you which rule is broken, but not why.
 
-**→ Challenge: Exam 1: The Wallet (Python)**
+**→ Challenge: Exam 1: The Wallet**
 
-**→ Challenge: Exam 1: The Wallet (JavaScript)**
-
-**→ Challenge: Exam 1: The Wallet (Java)**
-
-**→ Challenge: Exam 1: The Wallet (PHP)**
-
-**→ Challenge: Exam 2: The Lost Van (Python)**
-
-**→ Challenge: Exam 2: The Lost Van (JavaScript)**
-
-**→ Challenge: Exam 2: The Lost Van (Java)**
-
-**→ Challenge: Exam 2: The Lost Van (PHP)**
+**→ Challenge: Exam 2: The Lost Van**
 
 ### Lab 11.2 — Build Two Programs
 
 Start with the examples and the question "what must it remember?".
 
-**→ Challenge: Exam 3: Lines That Fit (Python)**
+**→ Challenge: Exam 3: Lines That Fit**
 
-**→ Challenge: Exam 3: Lines That Fit (JavaScript)**
-
-**→ Challenge: Exam 3: Lines That Fit (Java)**
-
-**→ Challenge: Exam 3: Lines That Fit (PHP)**
-
-**→ Challenge: Exam 4: The Garden That Grows (Python)**
-
-**→ Challenge: Exam 4: The Garden That Grows (JavaScript)**
-
-**→ Challenge: Exam 4: The Garden That Grows (Java)**
-
-**→ Challenge: Exam 4: The Garden That Grows (PHP)**
+**→ Challenge: Exam 4: The Garden That Grows**
 
 ### Lab 11.3 — What You Can Do Now
 

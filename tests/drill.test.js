@@ -16,7 +16,7 @@ describe("today's drill", () => {
     expect(drill(state, 'java').build.c.id).toBe('solo-c1-share-java');
     expect(drill(state)).toMatchObject({ solved: 0, redo: null });
     expect(DRILL_START).toBeGreaterThan(0);
-    for (const g of GOALS) expect(['python', 'javascript', 'java', 'php']).toContain(goalLanguage(g.id));
+    for (const g of GOALS) expect(['python', 'javascript', 'java', 'php', 'go', 'csharp', 'ruby', 'kotlin', 'swift', 'rust']).toContain(goalLanguage(g.id));
   });
 
   it('keeps a pick for the whole day and moves on tomorrow, whatever language solved it', () => {

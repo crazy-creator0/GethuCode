@@ -83,7 +83,7 @@ export function foldDeeper(contentDiv) {
 
 /**
  * The labs of a chapter, read from its content before the stepper moves things around.
- * `find(title)` returns the exercise a challenge link points to. Exercises inside a
+ * `find(title)` returns the exercises a challenge link points to (one, or all versions of a task). Exercises inside a
  * "Go deeper" box are extra practice, so the lab does not wait for them.
  */
 export function chapterLabs(root, chapter, find) {
@@ -113,9 +113,8 @@ export function chapterLabs(root, chapter, find) {
       const links = Array.prototype.slice.call(n.querySelectorAll('.challenge-link:not(.animlab-link)'));
       if (n.matches('.challenge-link:not(.animlab-link)')) links.push(n);
       links.forEach(function (a) {
-        const c = find(a.getAttribute('data-title') || '');
         const got = list[list.length - 1][deeper ? 'extra' : 'links'];
-        if (c && got.indexOf(c) === -1) got.push(c);
+        find(a.getAttribute('data-title') || '').forEach(function (c) { if (got.indexOf(c) === -1) got.push(c); });
       });
     });
   }
