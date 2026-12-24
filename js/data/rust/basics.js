@@ -186,7 +186,7 @@ fn main() {
     println!("{:?}", top(&["saw", "Drill", "drill", "axe"], 2));
 }
 `,
-    [T('big and small letters', 'top(&["saw", "Drill", "drill", "axe"], 2)', '[("drill", 2), ("axe", 1)]'), T('the same count', 'top(&["d", "b", "c", "a", "c", "b"], 3)', '[("b", 2), ("c", 2), ("a", 1)]'), T('fewer tools than n', 'top(&["saw"], 5)', '[("saw", 1)]'), T('nothing', 'top(&[], 3)', '[]'), T('n is 0', 'top(&["saw"], 0)', '[]')],
+    [T('big and small letters', 'top(&["saw", "Drill", "drill", "axe"], 2)', '[("drill", 2), ("axe", 1)]'), T('the same count', 'top(&["d", "b", "c", "a", "c", "b"], 3)', '[("b", 2), ("c", 2), ("a", 1)]'), T('many with the same count', 'top(&["g", "c", "h", "a", "f", "b", "e", "d"], 8).into_iter().map(|t| t.0).collect::<String>()', '"abcdefgh"'), T('fewer tools than n', 'top(&["saw"], 5)', '[("saw", 1)]'), T('nothing', 'top(&[], 3)', '[]'), T('n is 0', 'top(&["saw"], 0)', '[]')],
     ['`*counts.entry(key).or_insert(0) += 1` counts, also for a new key.', 'A `HashMap` has no order. Make a `Vec` of it with `into_iter().collect()` and sort that.', 'In `sort_by`, `b.1.cmp(&a.1)` puts large numbers first. `.then_with(|| a.0.cmp(&b.0))` decides when they are equal.'],
     'The order in a `HashMap` is another one at each start. Without the second rule in the sorting, two tools with the same count would change places from run to run.'),
 
