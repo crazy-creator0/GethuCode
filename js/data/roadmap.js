@@ -5,7 +5,7 @@ import { labCounts } from '../engine/labs.js';
 
 /** Same rule as chapterOf() in render/exercise.js: 3 for python-c3-x, '4B' for python-c4b-x. */
 function chapterOf(c) {
-  const m = /^(?:python|html|css|js|ts|react|java|php|go|ai|solo|sql|node|pro|next|mcss|pwa)-(?:kc-)?c(\d+)([bc])?(?:-|$)/.exec(c && c.id || '');
+  const m = /^(?:python|html|css|js|ts|react|java|php|go|csharp|ai|solo|sql|node|pro|next|mcss|pwa)-(?:kc-)?c(\d+)([bc])?(?:-|$)/.exec(c && c.id || '');
   if (!m) return null;
   return m[2] ? m[1] + m[2].toUpperCase() : Number(m[1]);
 }
@@ -34,7 +34,7 @@ const GOAL_KEY = 'gethucode.goal';
 export const GOALS = [
   {
     id: 'python', icon: '🛠️', name: 'Backend developer', group: 'backend', lang: 'Python', langIcon: '🐍',
-    build: 'APIs, servers and databases in Python, Node.js, Java, PHP or Go',
+    build: 'APIs, servers and databases in Python, Node.js, Java, PHP, Go or C#',
     stages: [
       { title: 'Programming basics', hours: 40, why: 'Think in steps: values, decisions, loops, functions and collections.',
         skills: ['variables', 'if / loops', 'functions', 'lists & dicts', 'comprehensions'],
@@ -61,7 +61,7 @@ export const GOALS = [
   },
   {
     id: 'backend-node', icon: '🛠️', name: 'Backend developer', group: 'backend', lang: 'Node.js', langIcon: '🟢',
-    build: 'APIs, servers and databases in Python, Node.js, Java, PHP or Go',
+    build: 'APIs, servers and databases in Python, Node.js, Java, PHP, Go or C#',
     stages: [
       { title: 'Programming basics: JavaScript', hours: 55, why: 'Node.js is JavaScript on the server, so the language comes first.',
         skills: ['variables', 'functions', 'arrays & objects', 'async / await'],
@@ -87,7 +87,7 @@ export const GOALS = [
   },
   {
     id: 'backend-java', icon: '🛠️', name: 'Backend developer', group: 'backend', lang: 'Java', langIcon: '☕',
-    build: 'APIs, servers and databases in Python, Node.js, Java, PHP or Go',
+    build: 'APIs, servers and databases in Python, Node.js, Java, PHP, Go or C#',
     note: 'Practise with 179 Java coding tasks and 23 knowledge checks. Run the Chapter 20 HTTP shop on your computer with JDK 21.',
     stages: [
       { title: 'Programming basics: Java', hours: 45, why: 'Types, decisions, loops, collections and streams in Java.',
@@ -109,7 +109,7 @@ export const GOALS = [
   },
   {
     id: 'backend-php', icon: '🛠️', name: 'Backend developer', group: 'backend', lang: 'PHP', langIcon: '🐘',
-    build: 'APIs, servers and databases in Python, Node.js, Java, PHP or Go',
+    build: 'APIs, servers and databases in Python, Node.js, Java, PHP, Go or C#',
     stages: [
       { title: 'Programming basics: PHP', hours: 40, why: 'Decisions, loops, arrays and functions, with real PHP that runs on the page.',
         skills: ['if / match / loops', 'arrays', 'closures', 'generators'],
@@ -132,7 +132,7 @@ export const GOALS = [
   },
   {
     id: 'backend-go', icon: '🛠️', name: 'Backend developer', group: 'backend', lang: 'Go', langIcon: '🐹',
-    build: 'APIs, servers and databases in Python, Node.js, Java, PHP or Go',
+    build: 'APIs, servers and databases in Python, Node.js, Java, PHP, Go or C#',
     stages: [
       { title: 'Programming basics: Go', hours: 40, why: 'Types, loops, slices, maps, errors as values, structs and interfaces, with the real Go compiler on the page.',
         skills: ['types', 'slices & maps', 'errors', 'interfaces', 'generics'],
@@ -152,6 +152,32 @@ export const GOALS = [
       { title: 'Projects and capstone', hours: 25, why: 'A log report, a job queue and an order service. No hints, only checks.',
         skills: ['planning', 'debugging', 'testing'],
         items: [{ name: 'Go, Chapter 12: Build It Alone', lesson: 'go', chapterIdx: 11, chapterMatch: '12', track: 'go', chapters: ['12'] }] },
+      SOLO_STAGE,
+      AI_STAGE
+    ]
+  },
+  {
+    id: 'backend-csharp', icon: '🛠️', name: 'Backend developer', group: 'backend', lang: 'C#', langIcon: '🔷',
+    build: 'APIs, servers and databases in Python, Node.js, Java, PHP, Go or C#',
+    stages: [
+      { title: 'Programming basics: C#', hours: 40, why: 'Types, loops, lists, null, exceptions, records and interfaces, with the real C# compiler on the page.',
+        skills: ['types', 'lists & dictionaries', 'null safety', 'records', 'interfaces'],
+        items: [{ name: 'C#, Chapters 1–4', lesson: 'csharp', track: 'csharp', chapters: ['1', '2', '3', '4'] }] },
+      { title: 'DSA: think like a problem solver', hours: 25, dsa: true, why: 'Pick the right data structure and see why code is slow.',
+        skills: ['Big-O', 'dictionaries & sets', 'binary search', 'graphs', 'sorting', 'dynamic programming'],
+        items: [{ name: 'DSA in C# (Chapter 5)', lesson: 'csharp', chapterIdx: 4, chapterMatch: '5', track: 'csharp', chapters: ['5'] }] },
+      { title: 'Core C#', hours: 40, why: 'LINQ, files and JSON, async without lost tasks, tests that find something, and finding bugs with a plan.',
+        skills: ['LINQ', 'JSON & files', 'async / await', 'xUnit', 'debugging'],
+        items: [{ name: 'C#, Chapters 6–9', lesson: 'csharp', chapterIdx: 5, chapterMatch: '6', track: 'csharp', chapters: ['6', '7', '8', '9'] }] },
+      { title: 'Web servers and databases', hours: 60, why: 'Web APIs with ASP.NET Core, Entity Framework, middleware and login, and SQL for the data.',
+        skills: ['ASP.NET Core', 'Entity Framework', 'login & sessions', 'SELECT & JOIN', 'indexes', 'transactions'],
+        items: [
+          { name: 'C#, Chapters 10–11', lesson: 'csharp', chapterIdx: 9, chapterMatch: '10', track: 'csharp', chapters: ['10', '11'] },
+          { name: 'SQL & Databases', lesson: 'sql', track: 'sql' }
+        ] },
+      { title: 'Projects and capstone', hours: 25, why: 'A month report, a ticket window and a lost property API. No hints, only checks.',
+        skills: ['planning', 'debugging', 'testing'],
+        items: [{ name: 'C#, Chapter 12: Build It Alone', lesson: 'csharp', chapterIdx: 11, chapterMatch: '12', track: 'csharp', chapters: ['12'] }] },
       SOLO_STAGE,
       AI_STAGE
     ]

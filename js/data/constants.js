@@ -1,5 +1,5 @@
 /** Languages whose lessons and challenges are still placeholders. Hidden until real content exists. */
-export const COMING_SOON = new Set(['rust', 'ruby', 'csharp', 'kotlin', 'swift']);
+export const COMING_SOON = new Set(['rust', 'ruby', 'kotlin', 'swift']);
 
 const ALL_LANGUAGES = [
   { id: 'js', label: 'JavaScript/Node', color: 'var(--lang-js)', tag: 'default' },
@@ -252,13 +252,13 @@ const ALL_TRACKS = [
     }
   },
   {
-    id: 'csharp', name: 'C# / .NET', branch: 'advanced', tier: 3, deps: ['foundation-exam'],
+    id: 'csharp', name: 'C#', branch: 'advanced', tier: 3, deps: [],
     context: {
-      analogy: 'C# is the precision toolkit from Microsoft — statically typed, battle-tested, and used everywhere from games to enterprise backends.',
-      why: 'C# and .NET are among the most productive enterprise stacks. LINQ, async/await, and the Roslyn compiler make it a joy to use. ASP.NET Core is faster than Node.js and Go in benchmarks.',
-      connects: 'Your TypeScript experience maps perfectly: C# has interfaces, generics, async/await, and a type system that feels like TypeScript on steroids.',
-      leadsTo: 'Next: SQL + Testing + DevOps. C# + ASP.NET Core + Entity Framework + xUnit + Azure = enterprise backend.',
-      realWorld: 'C#: Stack Overflow, Microsoft, Unity games, many Fortune 500 enterprise apps'
+      analogy: 'C# is a well-run railway station: every train has its platform, every sign means exactly one thing, and the signal box says no before something happens.',
+      why: 'C# finds many mistakes before the program starts, reads almost like a sentence with LINQ, and its libraries for web servers, databases and tests come from one hand. Companies use it for large systems, and Unity games are written in it.',
+      connects: 'Classes, exceptions and interfaces are close to Java. HTTP, JSON, SQL and tests work as in every other backend language. New are null checks by the compiler, records, LINQ and async all the way.',
+      leadsTo: 'Next: SQL for the data, DevOps to put your server online, and Code Without Help to practise from an empty file.',
+      realWorld: 'Written in C#: Stack Overflow, Bing, large parts of Microsoft 365 and most games made with Unity'
     }
   },
   {

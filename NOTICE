@@ -12,3 +12,7 @@ from a CDN at runtime to run Python in the browser.
 
 The live site also serves the Go compiler, linker and standard library as WebAssembly
 (Copyright The Go Authors, BSD 3-Clause License, see go-runtime/<version>/LICENSE.txt there).
+
+It serves .NET, ASP.NET Core, Entity Framework Core and the C# compiler Roslyn as well
+(Copyright .NET Foundation and Contributors, MIT License), and the assertions of xUnit.net
+(Copyright .NET Foundation, Apache License 2.0), see csharp-runtime/<version>/LICENSE.txt there.

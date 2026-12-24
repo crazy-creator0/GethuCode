@@ -49,8 +49,8 @@ const baseSize = total;
 for (const name of web) save('web/' + name, readFileSync(framework + name));
 
 // Everything for `web`: ASP.NET Core without the parts for HTML pages, Entity Framework, xUnit. Loaded when a program uses it.
-const shared = dotnet('--list-runtimes').split('\n').map(l => /^Microsoft\.AspNetCore\.App (10\.\S+) \[(.*)\]/.exec(l)).filter(Boolean).pop();
-if (!shared) throw new Error('The ASP.NET Core runtime 10 is missing.');
+const shared = dotnet('--list-runtimes').split('\n').map(l => /^Microsoft\.AspNetCore\.App (\S+) \[(.*)\]/.exec(l)).find(m => m?.[1] === DOTNET_VERSION);
+if (!shared) throw new Error(`The ASP.NET Core runtime ${DOTNET_VERSION} is missing (js/engine/csharp/version.js).`);
 const aspnet = path.join(shared[2], shared[1]);
 const SKIP = /Razor|Components|SignalR|JSInterop|Pkcs|Cryptography\.Xml|Cbor|ViewFeatures|TagHelpers|Localization|HttpLogging|OutputCaching|ResponseCaching|Rewrite|Connections\.Client|\.Ini\.|\.Xml\.|KeyPerFile|CookiePolicy/;
 const libraries = readdirSync(aspnet).filter(f => f.endsWith('.dll') && !SKIP.test(f)).map(f => path.join(aspnet, f));
@@ -62,6 +62,7 @@ for (const [folder, names] of [[stripped, readdirSync(stripped)], [path.join(tem
   for (const name of names) if (!web.includes(name)) { web.push(name); save('web/' + name, readFileSync(path.join(folder, name))); }
 // The helpers come last, because they use all the others.
 web.sort((a, b) => (a === 'pagehelpers.dll') - (b === 'pagehelpers.dll'));
+writeFileSync(target + 'LICENSE.txt', readFileSync(path.join(shared[2], '../../LICENSE.txt'), 'utf8') + '\n\nThe assertions and attributes of xUnit.net (xunit.*.dll): Copyright (c) .NET Foundation and Contributors, Apache License 2.0, https://www.apache.org/licenses/LICENSE-2.0\nEntity Framework Core and Roslyn (Microsoft.EntityFrameworkCore.*.dll, Microsoft.CodeAnalysis.*.dll): MIT License as above.\n'); // the licenses ask for it
 writeFileSync(target + 'files.json', JSON.stringify({ base, web }));
 rmSync(temp, { recursive: true, force: true });
 console.log(`${base.length} files to start with (${(baseSize / 1e6).toFixed(1)} MB), ${web.length} for web servers and tests (${((total - baseSize) / 1e6).toFixed(1)} MB)`);

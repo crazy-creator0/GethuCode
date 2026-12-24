@@ -8,7 +8,7 @@ export const DRILL_START = 5;     // solved coding exercises before the drill ma
 export const REDO_AFTER_DAYS = 3; // long enough to have forgotten the details
 
 const DAY = 86400000;
-const GOAL_LANGUAGE = { python: 'python', data: 'python', 'backend-node': 'javascript', frontend: 'javascript', 'backend-java': 'java', 'backend-php': 'php', 'backend-go': 'python' };
+const GOAL_LANGUAGE = { python: 'python', data: 'python', 'backend-node': 'javascript', frontend: 'javascript', 'backend-java': 'java', 'backend-php': 'php', 'backend-go': 'python', 'backend-csharp': 'python' };
 const passes = rec => (rec && rec.pass && rec.history || []).filter(h => h.ok).map(h => h.ts);
 
 /** The language of a goal, for exercises that exist in several languages. */
