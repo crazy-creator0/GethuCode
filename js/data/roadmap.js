@@ -5,7 +5,7 @@ import { labCounts } from '../engine/labs.js';
 
 /** Same rule as chapterOf() in render/exercise.js: 3 for python-c3-x, '4B' for python-c4b-x. */
 function chapterOf(c) {
-  const m = /^(?:python|html|css|js|ts|react|java|php|ai|sql|node|pro)-(?:kc-)?c(\d+)([bc])?(?:-|$)/.exec(c && c.id || '');
+  const m = /^(?:python|html|css|js|ts|react|java|php|ai|solo|sql|node|pro)-(?:kc-)?c(\d+)([bc])?(?:-|$)/.exec(c && c.id || '');
   if (!m) return null;
   return m[2] ? m[1] + m[2].toUpperCase() : Number(m[1]);
 }
@@ -16,6 +16,14 @@ const AI_STAGE = {
   why: 'Use AI as a fast helper while you stay the one who understands, checks and decides.',
   skills: ['clear questions', 'reading AI code', 'finding its bugs', 'writing tests', 'safety', 'checking numbers'],
   items: [{ name: 'Work 2x with AI, Chapters 1–9', lesson: 'ai-work', track: 'ai-work' }]
+};
+
+/** Before the AI stage: debugging and building without help. Coding tasks in Python, JavaScript, Java and PHP, one version counts. */
+const SOLO_STAGE = {
+  title: 'Code without help', hours: 35,
+  why: 'Find bugs in real programs and build your own from an empty file, with no AI and no solution to copy.',
+  skills: ['tracing', 'error messages', 'debugger', 'bug families', 'tests that catch', 'from an empty file'],
+  items: [{ name: 'Code Without Help, Chapters 1–11', lesson: 'solo', track: 'solo' }]
 };
 
 const GOAL_KEY = 'gethucode.goal';
@@ -47,6 +55,7 @@ export const GOALS = [
         why: 'Build something real from a blank page, with no step-by-step help. A checker on your PC tests every day.',
         skills: ['planning', 'transactions', 'payments', 'debugging', 'shipping'],
         items: [{ name: 'Build a shop in 10 days, on your own PC', lesson: 'python-shop', days: 10 }] },
+      SOLO_STAGE,
       AI_STAGE
     ]
   },
@@ -72,6 +81,7 @@ export const GOALS = [
       { title: 'Projects and capstone', hours: 40, why: 'Build a whole shop without seeing the code first. A checker tells you which promises it keeps.',
         skills: ['planning', 'debugging', 'testing', 'shipping'],
         items: [{ name: 'Build a shop in 10 days, on your own PC', lesson: 'node-shop', days: 10 }] },
+      SOLO_STAGE,
       AI_STAGE
     ]
   },
@@ -93,6 +103,7 @@ export const GOALS = [
         items: [{ name: 'Java, Chapters 12–20', lesson: 'java', assessments: false, chapterIdx: 13, chapterMatch: '12', track: 'java', chapters: ['12', '13', '13B', '14', '15', '16', '17', '18', '19', '20'] }] },
       { title: 'Projects and capstone', hours: 40, why: 'Pass three independent projects and try the local shop in Chapter 20.',
         skills: ['planning', 'debugging', 'shipping'], items: ['11', '18', '20'].map((chapter, i) => ({ name: 'Java project, Chapter ' + chapter, lesson: 'java', track: 'java', chapterIdx: [12, 20, 22][i], chapterMatch: chapter, chapters: [chapter], assessments: true })) },
+      SOLO_STAGE,
       AI_STAGE
     ]
   },
@@ -115,6 +126,7 @@ export const GOALS = [
       { title: 'Projects and capstone', hours: 40, why: 'Build a whole shop without seeing the code first. A checker tells you which promises it keeps.',
         skills: ['planning', 'debugging', 'testing', 'shipping'],
         items: [{ name: 'Build a shop in 10 days, on your own PC', lesson: 'php-shop', days: 10 }] },
+      SOLO_STAGE,
       AI_STAGE
     ]
   },
@@ -147,6 +159,7 @@ export const GOALS = [
       { title: 'Frontend at work: project and final check', hours: 45, why: 'Decide where data lives, test it, make it fast, and prove you can do it without help.',
         skills: ['state', 'server data', 'build tools', 'tests', 'performance', 'accessibility'],
         items: [{ name: 'Frontend at Work, Chapters 1–12', lesson: 'frontend-pro', track: 'frontend-pro' }] },
+      SOLO_STAGE,
       AI_STAGE
     ]
   },
@@ -181,6 +194,7 @@ export const GOALS = [
           { name: 'School Results Analyzer', lesson: 'python-extras', track: 'python-extras', challenge: 'python-c28-cap-school' },
           { name: 'Final report and defence', lesson: 'python-extras', lab: '30/30.6' }
         ] },
+      SOLO_STAGE,
       AI_STAGE
     ]
   }
@@ -219,11 +233,10 @@ export function itemStats(item) {
   return countUnits(STATE, chs);
 }
 
-/** Stage states: done, now (the first unfinished real stage), next, or soon (being built). */
+/** Stage states: done, now (the first unfinished stage) or next. */
 export function stageStates(goal) {
   let foundNow = false;
   return goal.stages.map(function (st) {
-    if (st.soon) return { state: 'soon', passed: 0, total: 0 };
     let passed = 0, total = 0;
     st.items.forEach(function (it) { if (it.optional) return; const s = itemStats(it); passed += s.passed; total += s.total; });
     const done = total > 0 && passed >= total;

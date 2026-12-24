@@ -332,6 +332,16 @@ const ALL_TRACKS = [
     }
   },
   {
+    id: 'solo', name: 'Code Without Help', branch: 'advanced', tier: 5, deps: [],
+    context: {
+      analogy: 'A mechanic with no manual: listen, turn the wheel slowly, find the one worn tooth, repair it.',
+      why: 'You can code when you can start from an empty file and find your own bugs. This track trains both, without an assistant.',
+      connects: 'Uses the language you already know. Every coding task exists in Python, JavaScript, Java and PHP, and one version is enough.',
+      leadsTo: 'After the solo exam you can judge any code, your own and what an AI writes.',
+      realWorld: 'Used in: every job interview with a blank editor, and every evening when the shop is down'
+    }
+  },
+  {
     id: 'ai-work', name: 'Work 2x with AI', branch: 'advanced', tier: 5, deps: [],
     context: {
       analogy: 'A fast new helper who never says "I don\'t know". You taste every drink before it goes to a customer.',
@@ -435,7 +445,7 @@ export const TIER_LABELS = {
 export const PYTHON_SUB_TRACKS = ['python-foundation', 'python-core', 'python-extras', 'python-web', 'python-polyglot', 'python-summarizer'];
 
 // Tracks that appear in the advanced sidebar for any language choice
-export const ADVANCED_COMMON_TRACKS = ['polyglot-survey', 'sql', 'testing', 'devops', 'security', 'ai-work'];
+export const ADVANCED_COMMON_TRACKS = ['polyglot-survey', 'sql', 'testing', 'devops', 'security', 'solo', 'ai-work'];
 
 export const LANGUAGES = ALL_LANGUAGES.filter(l => !COMING_SOON.has(l.id));
 export const TRACKS = ALL_TRACKS.filter(t => !COMING_SOON.has(t.id));

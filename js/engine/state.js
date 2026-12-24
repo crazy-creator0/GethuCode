@@ -31,6 +31,7 @@ export function defaultState(){
     lastLab: {},            // lessonId → labId (where to continue)
     testPhase: {},
     testAnswers: {},
+    redo: {},               // challengeId → true (solved, and being written again from an empty editor, see drill.js)
     testShuffle: {},
     testFailedQs: {},
     testRetries: {},        // challengeId → retry count

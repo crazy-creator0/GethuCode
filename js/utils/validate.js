@@ -3,6 +3,7 @@ export const STATE_SCHEMA = {
   progress: 'object',
   unlockedTiers: 'object',
   testAnswers: 'object',
+  redo: 'object',
   testPhase: 'object',
   testFailedQs: 'object',
   testRetries: 'object',

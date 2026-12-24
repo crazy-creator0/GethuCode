@@ -212,11 +212,13 @@ function renderEmptyState(){
   return div;
 }
 
-function renderComingSoon(track){
-  const soonDiv = document.createElement('div');
-  soonDiv.className = 'empty-state';
-  soonDiv.innerHTML = '<div class="glyph">…</div><div>' + escHtml(track.name) + ' challenges are being written — check back in a later build pass.</div>';
-  return soonDiv;
+/** A track that is a lesson without exercises. */
+function renderLessonOnly(track){
+  const box = document.createElement('div');
+  box.className = 'empty-state';
+  box.innerHTML = '<div class="glyph">📖</div><div>' + escHtml(track.name) + ' is a lesson to read and try.</div><button type="button" class="btn primary">Open the lesson</button>';
+  box.querySelector('button').onclick = function () { VIEW.trackId = null; VIEW.lessonId = track.id; VIEW.chapterIdx = null; renderApp(); };
+  return box;
 }
 
 function renderConnectivityBanner(track) {
@@ -226,7 +228,7 @@ function renderConnectivityBanner(track) {
   const banner = document.createElement('div');
   banner.className = 'connectivity-banner';
 
-  const tierLabel = track.id === 'ai-work' ? 'Last stage of every roadmap' : TIER_LABELS[track.tier] || ('Tier ' + track.tier);
+  const tierLabel = track.id === 'ai-work' || track.id === 'solo' ? 'For every roadmap' : TIER_LABELS[track.tier] || ('Tier ' + track.tier);
 
   banner.innerHTML =
     '<div class="conn-tier-label">' + escHtml(tierLabel) + '</div>' +
@@ -367,7 +369,7 @@ function renderTrackOverview(track, chs) {
 
   // Python tracks: exercises grouped by chapter, one question card each (like W3Schools exercises).
   // Exercises with a chapter in their id are grouped by chapter; the rest go in a last "More practice" group.
-  const grouped = (track.parent === 'python' || track.id === 'html' || track.id === 'css' || track.id === 'jscore' || track.id === 'ts' || track.id === 'react' || track.id === 'java' || track.id === 'ai-work' || track.id === 'sql' || track.id === 'node' || track.id === 'frontend-pro' || track.id === 'php') && chs.some(function(c){ return chapterOf(c) !== null; });
+  const grouped = (track.parent === 'python' || track.id === 'html' || track.id === 'css' || track.id === 'jscore' || track.id === 'ts' || track.id === 'react' || track.id === 'java' || track.id === 'ai-work' || track.id === 'solo' || track.id === 'sql' || track.id === 'node' || track.id === 'frontend-pro' || track.id === 'php') && chs.some(function(c){ return chapterOf(c) !== null; });
   if (grouped) {
     listItems.className = 'ex-groups';
     listItems.style.cssText = '';
@@ -699,7 +701,7 @@ export function renderPanel(){
   const track = TRACKS.find(function(t){ return t.id === VIEW.trackId; });
   const chs = trackChallenges(track.id);
   if (chs.length === 0){
-    inner.appendChild(renderComingSoon(track));
+    inner.appendChild(renderLessonOnly(track));
     panel.appendChild(inner);
     return panel;
   }

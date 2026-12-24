@@ -17,6 +17,7 @@ import { fileURLToPath } from 'node:url';
 import { makePhp } from './php_engine.mjs';
 import { gradePhp, runPhp, cleanOutput, tryLines, withType } from '../js/engine/php/core.js';
 import { PHP_EXERCISES } from '../js/data/phpExercises.js';
+import { SOLO } from '../js/data/solo.js';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const only = process.argv[2];
@@ -84,7 +85,7 @@ const nativePhp = async request => {
 
 const problems = [], jobs = [];
 const wanted = id => !only || new RegExp('-' + only + '-').test(id);
-for (const c of PHP_EXERCISES.filter(x => x.type === 'php-code' && wanted(x.id))) {
+for (const c of [...PHP_EXERCISES, ...SOLO].filter(x => x.type === 'php-code' && wanted(x.id))) {
   const show = r => JSON.stringify(r.results.filter(x => !x.pass)).slice(0, 700);
   jobs.push(async () => { const r = await gradePhp(makePhp, c.solutionCode, c.testCases); if (!r.ok) problems.push(c.id + ' page: ' + show(r)); });
   jobs.push(async () => { if ((await gradePhp(makePhp, c.starterCode, c.testCases)).ok) problems.push(c.id + ': the starter already passes'); });

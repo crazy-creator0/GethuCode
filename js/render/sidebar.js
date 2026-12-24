@@ -67,7 +67,7 @@ function renderSidebar() {
     const rmStates = stageStates(rmGoal);
     rmHtml += '<ol class="sb-rm-stages">' + rmGoal.stages.map(function (st, i) {
       const s = rmStates[i];
-      const icon = s.state === 'done' ? '✓' : s.state === 'now' ? '📍' : s.state === 'soon' ? '🚧' : String(i + 1);
+      const icon = s.state === 'done' ? '✓' : s.state === 'now' ? '📍' : String(i + 1);
       const first = st.items.findIndex(function (it) { return !it.optional; });
       return '<li class="sb-rm-stage ' + s.state + '"' + (first !== -1 ? ' data-rm="' + i + ':' + first + '" role="button" tabindex="0"' : '') + '>' +
         '<span class="sb-rm-icon">' + icon + '</span><span class="sb-rm-name">' + escHtml(st.title) + '</span>' +
@@ -209,11 +209,11 @@ function renderSidebar() {
       row.className = 'tree-track' + (VIEW.trackId === track.id ? ' active' : '');
       row.innerHTML =
         '<div class="track-name-wrap"><span class="track-name">' + escHtml(track.name) + '</span><div class="track-bar"><div class="track-bar-fill" style="width:' + st.pct + '%"></div></div></div>' +
-        '<span class="track-count">' + (track.isGroup ? 'Tracks' : st.total ? st.passed + '/' + st.total : 'soon') + '</span>';
+        '<span class="track-count">' + (track.isGroup ? 'Tracks' : st.total ? st.passed + '/' + st.total : 'Lesson') + '</span>';
 
       row.setAttribute('role', 'button');
       row.setAttribute('tabindex', '0');
-      row.setAttribute('aria-label', track.name + ' (' + st.passed + '/' + st.total + ')');
+      row.setAttribute('aria-label', track.name + (st.total ? ' (' + st.passed + '/' + st.total + ')' : ' (lesson)'));
 
       (function (tid, r) {
         function openTrack() { VIEW.trackId = tid; VIEW.challengeId = null; VIEW.lessonId = null; VIEW.chapterIdx = null; VIEW.mobileNavOpen = false; renderApp(); }

@@ -6,8 +6,14 @@
 import { escHtml } from '../utils/dom.js';
 import { VIEW } from '../engine/view-state.js';
 import { GOALS, currentGoal, setGoal, itemStats, stageStates, goalCards as goalCardList, groupGoals } from '../data/roadmap.js';
+import { TRACKS } from '../data/constants.js';
+import { trackChallenges } from '../engine/core.js';
 import { STATE } from '../engine/app-context.js';
 import { labCounts, nextLab } from '../engine/labs.js';
+import { todaysDrill, goalLanguage, DRILL_START } from '../engine/drill.js';
+import { CHALLENGES } from '../data/challenges.js';
+import { getAllChallenges } from '../data/challengeLoader.js';
+import { beginRedo } from './challenge.js';
 import { renderApp } from './layout.js';
 
 export { GOALS, currentGoal, stageStates };
@@ -34,6 +40,27 @@ function openPractice(it) {
   VIEW.mobileNavOpen = false;
   renderApp();
   window.scrollTo(0, 0);
+}
+
+/** Today's drill: three small jobs without help. */
+function drillHtml(goal) {
+  const d = todaysDrill(STATE, CHALLENGES.concat(getAllChallenges()), goalLanguage(goal.id));
+  if (d.solved < DRILL_START) {
+    return '<p class="rm-note">🎯 <b>Today\'s drill</b> starts after ' + DRILL_START + ' solved coding exercises (you have ' + d.solved + '): one bug to repair, one program to build, one exercise to write again. No help, about 30 minutes.</p>';
+  }
+  const job = function (kind, icon, name, x) {
+    return '<li class="rm-drill-job' + (x.done ? ' done' : '') + '"><span class="rm-drill-kind">' + icon + ' ' + name + '</span>' +
+      '<b>' + escHtml(x.c.title) + '</b><button type="button" class="rm-btn' + (x.done ? ' ghost' : '') + '" data-drill="' + kind + '">' + (x.done ? '✓ Done today' : 'Start') + '</button></li>';
+  };
+  return '<section class="rm-drill" aria-label="Today\'s drill"><h2>🎯 Today\'s drill</h2><p>About 30 minutes. No AI, no hints before minute 20.</p><ul>' +
+    job('fix', '🔧', 'Repair', d.fix) + job('build', '🧱', 'Build', d.build) +
+    (d.redo ? job('redo', '🔁', 'Write it again', d.redo) : '<li class="rm-drill-job"><span class="rm-drill-kind">🔁 Write it again</span><span>Exercises come back here 3 days after you solved them.</span></li>') + '</ul></section>';
+}
+
+function openDrill(goal, kind) {
+  const pick = todaysDrill(STATE, CHALLENGES.concat(getAllChallenges()), goalLanguage(goal.id))[kind];
+  if (kind === 'redo' && !pick.done) beginRedo(pick.c.id);
+  openPractice({ track: TRACKS.find(t => trackChallenges(t.id).some(c => c.id === pick.c.id))?.id || pick.c.track, challenge: pick.c.id });
 }
 
 function pct(s) { return s.total ? Math.round(100 * s.passed / s.total) : 0; }
@@ -63,10 +90,11 @@ export function renderRoadmap() {
     body = langRow + '<div class="rm-summary"><b>' + goal.icon + ' ' + escHtml(goal.name) + (goal.lang ? ' · ' + escHtml(goal.lang) : '') + '</b> · ' + goal.stages.length + ' stages · about ' + totalHours +
       ' hours · ' + doneCount + ' done</div>' + (goal.note ? '<p class="rm-note">' + escHtml(goal.note) + '</p>' : '') +
       (goal.id === 'data' ? '<p class="rm-note"><a class="gc-btn gc-btn-ghost" href="./backend/visual-sql.html" target="_blank" rel="noopener">Open SQL visualizer ↗</a> Trace joins, grouping and running totals before you write your own queries.</p>' : '') +
+      drillHtml(goal) +
       '<ol class="rm-stages">' +
       goal.stages.map(function (st, i) {
         const s = states[i];
-        const badge = s.state === 'done' ? '✓ Done' : s.state === 'now' ? '📍 You are here' : s.state === 'soon' ? '🚧 Being built' : 'Up next';
+        const badge = s.state === 'done' ? '✓ Done' : s.state === 'now' ? '📍 You are here' : 'Up next';
         const items = st.items.map(function (it, k) {
           const is = itemStats(it), labs = !it.days && !it.lab && !it.challenge && labCounts(STATE, it.lesson, it.chapters);
           return '<li class="rm-item' + (it.optional ? ' opt' : '') + '">' +
@@ -85,7 +113,6 @@ export function renderRoadmap() {
             '<h3 class="rm-title">' + escHtml(st.title) + '</h3>' +
             '<p class="rm-why">' + escHtml(st.why) + '</p>' +
             '<div class="rm-skills">' + st.skills.map(k => '<span>' + escHtml(k) + '</span>').join('') + '</div>' +
-            (st.soon ? '<p class="rm-soon">Coming: ' + escHtml(st.soon) + '</p>' : '') +
             (items ? '<ul class="rm-items">' + items + '</ul>' : '') +
             (s.state === 'now' && firstOpen !== -1 ? '<button type="button" class="rm-continue" data-open="' + i + ':' + firstOpen + '">Continue: ' + escHtml(st.items[firstOpen].name) + ' →</button>' : '') +
           '</div></li>';
@@ -97,7 +124,7 @@ export function renderRoadmap() {
     '<p class="rm-sub">What do you want to become? Every lesson is open, and the stages show the best order. Track graded exercises and mark independent lab work when you finish it.</p>' +
     '<div class="rm-goals">' + goalCards + '</div>' +
     '<button type="button" class="rm-btn ghost rm-summary" data-summary>📖 Lesson summary: every chapter on one page</button></header>' + body +
-    '<details class="rm-more"><summary>Other tracks to explore later</summary><p>Vue, Angular, Node.js, Go, Rust, testing, DevOps and security are in the ☰ menu. They are older and not yet rebuilt to the new standard, so they are not on the roadmap yet.</p></details>';
+    '<details class="rm-more"><summary>Other tracks to explore later</summary><p>Vue, Angular, animations, testing, DevOps, security and design are in the ☰ menu. They are shorter lessons with a few exercises each, and no roadmap needs them.</p></details>';
 
   setTimeout(function () {
     div.querySelectorAll('[data-goal]').forEach(function (b) {
@@ -108,6 +135,7 @@ export function renderRoadmap() {
     div.querySelectorAll('[data-summary]').forEach(function (b) {
       b.onclick = function () { openItem({ lesson: 'python-summarizer' }); };
     });
+    div.querySelectorAll('[data-drill]').forEach(function (b) { b.onclick = function () { openDrill(g, b.dataset.drill); }; });
     div.querySelectorAll('[data-open]').forEach(function (b) { b.onclick = function () { openItem(find(b.dataset.open)); }; });
     div.querySelectorAll('[data-practice]').forEach(function (b) { b.onclick = function () { openPractice(find(b.dataset.practice)); }; });
   }, 0);

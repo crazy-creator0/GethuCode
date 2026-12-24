@@ -7,6 +7,8 @@ on:
       - 'languages/java/**'
       - 'js/engine/java/**'
       - 'js/render/javademo.js'
+      - 'js/data/aiWork.js'
+      - 'js/data/solo*.js'
       - 'scripts/*java*.mjs'
       - 'scripts/java/**'
       - 'public/java/**'
