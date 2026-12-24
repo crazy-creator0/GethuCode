@@ -44,7 +44,7 @@ export const LESSONS = [
   { id: 'php-shop', name: 'PHP: Shop in 10 Days', desc: 'Build a real online shop on your own PC, one day at a time', path: 'languages/php/lesson/shop.md', unit: 'Day' },
   { id: 'ruby', name: 'Ruby', desc: 'From the first line to web apps with Sinatra and the way to Rails, with the real Ruby on the page (Ch 1–12)', path: 'languages/ruby/lesson/tutorial.md' },
   { id: 'csharp', name: 'C#', desc: 'From the first line to web servers and Entity Framework, with the real C# compiler on the page (Ch 1–12)', path: 'languages/csharp/lesson/tutorial.md' },
-  { id: 'kotlin', name: 'Kotlin / Ktor', desc: 'Kotlin, Coroutines & JVM Patterns', path: 'languages/kotlin/lesson/tutorial.md' },
+  { id: 'kotlin', name: 'Kotlin', desc: 'From the first line to coroutines, the logic of an Android app and a server, with the real Kotlin compiler on the page (Ch 1–12)', path: 'languages/kotlin/lesson/tutorial.md' },
   { id: 'swift', name: 'Swift / Vapor', desc: 'Swift, Vapor & Server-Side Swift', path: 'languages/swift/lesson/tutorial.md' }
 ];
 // Cache cleared for ts/react/node — these now fetch from updated .md files

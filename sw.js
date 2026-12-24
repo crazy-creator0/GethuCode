@@ -38,7 +38,7 @@ self.addEventListener('fetch', function (event) {
   if (url.pathname.endsWith('/sw.js')) return;
 
   // Hashed build output (e.g. assets/app-3f9a1c2b.js) and Go, which has its version in the path: safe to serve from cache.
-  if (/\/(?:go|csharp|ruby)-runtime\/[\d.]+\//.test(url.pathname) || /\/assets\/.+-[A-Za-z0-9_-]{8,}\.(js|css|png|jpg|gif|svg|ico|woff2?)$/.test(url.pathname)) {
+  if (/\/(?:go|csharp|ruby|kotlin)-runtime\/[\d.]+\//.test(url.pathname) || /\/assets\/.+-[A-Za-z0-9_-]{8,}\.(js|css|png|jpg|gif|svg|ico|woff2?)$/.test(url.pathname)) {
     event.respondWith(
       caches.match(request).then(function (cached) {
         return cached || fetch(request).then(function (r) { return putInCache(request, r); });

@@ -35,6 +35,7 @@ import { highlightPhp } from '../utils/phpHighlight.js';
 import { highlightGo } from '../utils/goHighlight.js';
 import { highlightCsharp } from '../utils/csharpHighlight.js';
 import { highlightRuby } from '../utils/rubyHighlight.js';
+import { highlightKotlin } from '../utils/kotlinHighlight.js';
 
 let READER_STATE = {
   lessonId: null,  // current lesson id string
@@ -2488,7 +2489,7 @@ window.updateTutorialPreview = function (id, lang, opts) {
     previewEl.gcRetry = runIt;
     runIt();
 
-    // ── PHP, Go, C#, Ruby: the real language (js/engine/runners.js), a fresh start for each run ──
+    // ── PHP, Go, C#, Ruby, Kotlin: the real language (js/engine/runners.js), a fresh start for each run ──
   } else if (RUNNERS[lang]) {
     if (!opts.run) {
       previewEl.style.height = '64px';
@@ -2761,6 +2762,20 @@ let QUIZ_DATA = {
     {"after":10,"q":"You call fmt.Fprint(w, ...) and then w.WriteHeader(201). Which status arrives?","options":["200", "201", "500", "None"],"answer":0,"explanation":"The first byte of the body sends the head with status 200. After that it is too late."},
     {"after":11,"q":"Why is there the same message for an unknown name and a wrong password?","options":["It is less work", "Nobody should learn which names exist", "The database wants it", "It looks nicer"],"answer":1,"explanation":"With two messages an attacker can collect the names of your users."},
     {"after":12,"q":"What do you do first with a task that looks too big?","options":["Look for a framework", "Write main from top to bottom", "Solve one small example by hand", "Set up Docker"],"answer":2,"explanation":"If you can do it by hand, you can write it down as steps."},
+  ],
+  kotlin: [
+    {"after":1, "q":"val list = mutableListOf(1). What is allowed?", "options":["list = mutableListOf(2)", "list.add(2)", "Both", "Neither"], "answer":1, "explanation":"val locks the name. What is in the list may still change."},
+    {"after":2, "q":"Which numbers does 0..<3 go through?", "options":["0, 1, 2", "0, 1, 2, 3", "1, 2, 3", "1, 2"], "answer":0, "explanation":"The sign < keeps the end out. 0..3 has the 3 in it."},
+    {"after":3, "q":"name is a String?. What does name?.length ?: 0 give for null?", "options":["null", "A crash", "An error of the compiler", "0"], "answer":3, "explanation":"?. gives null, and ?: puts the 0 in its place."},
+    {"after":4, "q":"Why is there no else in a when over a sealed type?", "options":["It would be slower", "else is not allowed there", "The compiler then tells you when a new kind is missing", "It is only shorter"], "answer":2, "explanation":"With an else, a new kind would silently get the old answer."},
+    {"after":5, "q":"You need the smallest element again and again, while new ones come in. What do you take?", "options":["A list that you sort each time", "A heap (PriorityQueue)", "A set", "A map"], "answer":1, "explanation":"A heap gives the smallest one in a few steps, without sorting everything."},
+    {"after":6, "q":"What is wrong with catch (e: Exception) { 0 }?", "options":["It hides every bug as a 0", "It is too slow", "It doesn't compile", "Nothing"], "answer":0, "explanation":"Catch only the error that you expect. All others should be seen."},
+    {"after":7, "q":"A form has three wrong fields. What does a good server answer?", "options":["The first mistake", "\"Something is wrong\"", "An exception", "All three mistakes at once"], "answer":3, "explanation":"Nobody likes to send a form again and again to learn about the mistakes one by one."},
+    {"after":8, "q":"for (x in list) async { load(x) }.await(). Why is it slow?", "options":["async is always slow", "The list is too long", "Each one waits before the next one starts", "await is missing"], "answer":2, "explanation":"First start all, then wait for all: list.map { async { load(it) } }.awaitAll()."},
+    {"after":9, "q":"What comes first when you got a bug report?", "options":["Change the line that looks strange", "See the bug yourself with a certain input", "Write the function again", "Update all libraries"], "answer":1, "explanation":"Without an input that shows the bug each time, you can't know whether your fix helped."},
+    {"after":10, "q":"state.value.items.add(x) changes the list, but the screen stays old. Why?", "options":["The StateFlow still holds the same object", "The list is full", "collect is missing a delay", "The phone is slow"], "answer":0, "explanation":"Make a new state: update { it.copy(items = it.items + x) }."},
+    {"after":11, "q":"Who is logged in may not see this page. Which status fits?", "options":["200", "401", "500", "403"], "answer":3, "explanation":"401 asks who you are. 403 says: I know you, but you may not."},
+    {"after":12, "q":"You start a program with an empty file. What do you write first?", "options":["All classes", "The error handling", "Two or three examples with input and result", "The settings"], "answer":2, "explanation":"If you can't write an example by hand, you don't know the task yet."}
   ],
   ruby: [
     {"after":1, "q":"What does Integer(\"2 beds\", exception: false) give?", "options":["2", "0", "nil", "An error that ends the program"], "answer":2, "explanation":"Integer accepts only a whole number. to_i would take the 2 and stay silent."},
@@ -3533,6 +3548,7 @@ function syntaxHighlight(code, lang) {
   if (l === 'go') return highlightGo(String(code), escHtml);
   if (l === 'csharp') return highlightCsharp(String(code), escHtml);
   if (l === 'ruby') return highlightRuby(String(code), escHtml);
+  if (l === 'kotlin') return highlightKotlin(String(code), escHtml);
   if (l === 'html') {
     // Tag names (colored red/pink like in VS Code)
     e = e.replace(/(&lt;\/?)([\w-]+)/g, '$1\x01hl-tag\x02$2\x03');
@@ -3829,7 +3845,7 @@ function parseMarkdownBlock(md, lessonId, chapterNum) {
         }
         // ```python local = code that needs a real server or a library the browser can't run
         // (FastAPI, Django, Redis…): shown highlighted and copyable, with a "run it on your PC" note.
-        if (/^(?:python|java|js|ts|php|go|csharp|ruby|html|vue)[ -]local$/.test(lc)) {
+        if (/^(?:python|java|js|ts|php|go|csharp|ruby|kotlin|html|vue)[ -]local$/.test(lc)) {
           const localLang = { js: 'javascript', ts: 'typescript' }[lc.slice(0, 2)] || lc.split(/[ -]/)[0];
           let lcode = codeBuf.replace(/\n$/, '');
           out.push('<div class="live-code-block is-local">' +

@@ -48,11 +48,12 @@ tests/                 Vitest tests
 
 ## Content status
 
-- Rust, Kotlin and Swift are hidden until real lessons exist (`COMING_SOON` in `js/data/constants.js`).
+- Rust and Swift are hidden until real lessons exist (`COMING_SOON` in `js/data/constants.js`).
 - `js/data/solo.js` and `soloTasks.js` hold "Code Without Help": debugging and building tasks with one version each in Python, JavaScript, Java and PHP. A debugging task is a broken program plus a list of fixes, and `tests/solo.test.js` checks that no single bug may stay.
 - Go runs on the page with the real compiler (`js/engine/go/`). `node scripts/build_go_runtime.mjs` builds its files into `public/go-runtime/` and needs the Go version in `js/engine/go/version.js`. The workflow does it for the live site. Without these files a local copy loads them from there. After a change to the lessons or exercises run `node scripts/check_go.mjs`.
 - C# runs on the page with the real compiler, ASP.NET Core, Entity Framework and xUnit (`js/engine/csharp/`, `scripts/csharp/`). `node scripts/build_csharp_runtime.mjs` builds its files into `public/csharp-runtime/` and needs the .NET 10 SDK. After a change in `scripts/csharp/` raise the number in `js/engine/csharp/version.js`. After a change to the lessons or exercises run `node scripts/check_csharp.mjs`.
 - Ruby runs on the page with the official WebAssembly build, Sinatra, Minitest and SQLite (`js/engine/ruby/`). `node scripts/build_ruby_runtime.mjs` gets its files from npm and RubyGems and puts them into `public/ruby-runtime/`. After a change of a version raise the last number in `js/engine/ruby/version.js`. After a change to the lessons or exercises run `node scripts/check_ruby.mjs`, which compares everything with an installed Ruby 3.4.
+- Kotlin runs on the page with the real compiler for WebAssembly (`js/engine/kotlin/`). `node scripts/build_kotlin_runtime.mjs` gets it from npm and puts it into `public/kotlin-runtime/`. Coroutines, flows, `kotlin.test` and a few Java classes are small versions of our own (`coroutines.js`, `shims.js`). After a change of the version raise the last number in `js/engine/kotlin/version.js`. After a change to the lessons or exercises run `node scripts/check_kotlin.mjs` with Node 24, which compares everything with an installed Kotlin 2.5.
 - `js/engine/drill.js` picks "Today's drill" for the roadmap page.
 - `js/data/challengeHealth.js` lists challenges whose official solution fails its own tests. To bring one back, fix its JSON so the solution passes, then remove its id from that list.
 

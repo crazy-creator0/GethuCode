@@ -2,9 +2,54 @@
 import { COROUTINES, FLOWS } from './coroutines.js';
 import { BASE, NATIVE, PARTS, SHOW } from './shims.js';
 
-/** The code without comments and texts, but every letter stays where it is. */
-const bare = source => source.replace(/"""[\s\S]*?"""|\/\/.*|\/\*[\s\S]*?\*\/|"(?:\\[\s\S]|[^"\\\n])*"|'(?:\\.|[^'\\\n])+'/g, m => m.replace(/[^\n]/g, ' '));
+/** The code without comments and texts, but every letter stays where it is. Code in a `${…}` stays, also when it has texts of its own. */
+function bare(source) {
+  let out = '', i = 0;
+  const hide = n => { out += source.slice(i, i + n).replace(/[^\n]/g, ' '); i += n; };
+  const code = end => {
+    let depth = 0;
+    while (i < source.length) {
+      const rest = source.slice(i, i + 3), c = rest[0];
+      if (end && c === '}' && !depth) return;
+      if (c === '{') depth++;
+      else if (c === '}') depth--;
+      if (rest.startsWith('//')) { const at = source.indexOf('\n', i); hide((at < 0 ? source.length : at) - i); }
+      else if (rest.startsWith('/*')) { const at = source.indexOf('*/', i + 2); hide((at < 0 ? source.length : at + 2) - i); }
+      else if (rest === '"""') text('"""');
+      else if (c === '"') text('"');
+      else if (c === "'") hide(/^'(?:\\.|[^'\\\n])+'/.exec(source.slice(i, i + 12))?.[0].length || 1);
+      else { out += c; i++; }
+    }
+  };
+  const text = quote => {
+    hide(quote.length);
+    while (i < source.length) {
+      if (source.startsWith(quote, i)) { hide(quote.length); while (quote.length > 1 && source[i] === '"') hide(1); return; }
+      if (quote.length === 1 && source[i] === '\n') return;
+      if (quote.length === 1 && source[i] === '\\') hide(2);
+      else if (source.startsWith('${', i)) { hide(2); code(true); hide(1); } else hide(1);
+    }
+  };
+  code(false);
+  return out;
+}
 const MAIN = /^((?:suspend )?fun )main(?=\s*\(([^)]*)\))/m;
+
+/** The declarations of a library text that `code` needs, also the ones that those need. The compiler takes seconds for the whole library. */
+function needed(library, code) {
+  const times = /\bkotlin\.time\b/.test(code); // Duration brings a big part of the standard library with it
+  const units = library.split(/\n(?=[a-z@])/).filter(u => u.trim() && (times || !u.includes('kotlin.time.Duration'))).map(text => {
+    const head = text.replace(/^(?:@\w+(?:\([^)]*\))?\s+)*/, '');
+    const name = /^(?:[a-z]+ )*?(?:fun interface|class|interface|object|typealias) (\w+)/.exec(head)?.[1] ?? /^(?:[a-z]+ )*?(?:fun|val|var) (?:<.+?>+ )?(?:[\w.]+(?:<.*?>+)?\??\.)?(\w+)\s*[(:=]/.exec(head)?.[1];
+    return { text, name: /^(?:[a-z]+ )*operator /.test(head) ? undefined : name, uses: new Set(text.match(/\w+/g)) };
+  });
+  const taken = new Set(units.filter(u => !u.name)), todo = [new Set(code.match(/\w+/g)), ...[...taken].map(u => u.uses)];
+  while (todo.length) {
+    const words = todo.pop();
+    for (const u of units) if (!taken.has(u) && words.has(u.name)) { taken.add(u); todo.push(u.uses); }
+  }
+  return units.filter(u => taken.has(u)).map(u => u.text).join('\n') + '\n';
+}
 
 /** The `@Test` functions: { name, call } */
 export function testNames(source) {
@@ -35,7 +80,7 @@ const OWN = /^import (?:kotlinx\.coroutines\.[\w.*]+|kotlin\.(?:test|system)\.[\
 function build(source, rest, main, native, prefix = '') {
   let code = source.replace(/^package .*/m, m => ' '.repeat(m.length));
   const plain = bare(code + '\n' + rest), waits = /^import kotlinx\.coroutines/m.test(plain) || /^suspend fun (?:main|zzMn)\b/m.test(plain);
-  const parts = native ? NATIVE : BASE + PARTS.filter(([when]) => when.test(plain)).map(p => p[1]).join('') + (waits ? COROUTINES : '') + (/^import kotlinx\.coroutines\.flow\./m.test(plain) ? FLOWS : '');
+  const parts = native ? NATIVE : BASE + PARTS.filter(([when]) => when.test(plain)).map(p => p[1]).join('') + (waits ? needed(COROUTINES + (/^import kotlinx\.coroutines\.flow\./m.test(plain) ? FLOWS : ''), code + rest + main) : '');
   // A name with its package, like java.io.File("a"), must work without the package as well.
   if (!native) code = code.replace(OWN, m => ' '.repeat(m.length)).replace(/\bjava\.io\.(?=File|IO)|\bjava\.util\.(?=PriorityQueue)/g, m => ' '.repeat(m.length));
   const imports = !native && waits ? 'import kotlin.coroutines.startCoroutine as zzStartCoroutine; ' : '';

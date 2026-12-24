@@ -1,16 +1,16 @@
 /**
- * Page side of a language that runs in a worker (Go, C#, Ruby). The language loads on first use and the browser keeps its files.
+ * Page side of a language that runs in a worker (Go, C#, Ruby, Kotlin). The language loads on first use and the browser keeps its files.
  * A program that never ends is stopped with its worker. Jobs wait for each other, so only the endless one is stopped.
  *
  * What the worker sends back for a job `id`: `ready` when everything is loaded (now the clock starts), `text` for printed text,
  * `results` + `at` before every check, `data` or `fail` + `msg` at the end. `keep` without a job is handed to the next worker.
  */
 const LOAD_MS = 240000, RUN_MS = 12000;
-const MAX_JOBS = 60; // the browser gives the memory of old programs back only when their worker ends
+const MAX_JOBS = 60; // `maxJobs`: the browser gives the memory of old programs back only when their worker ends
 const TOO_LONG = 'The program ran too long, so it was stopped. Check that every loop can end.';
 
 /** `folder` is the place of the files on the site, `probe` a JSON file in it. A local copy of the project without them takes the ones of the live site. */
-export function makeWorkerClient({ name, folder, probe, start, override }) {
+export function makeWorkerClient({ name, folder, probe, start, override, maxJobs = MAX_JOBS }) {
   let worker = null, seq = 0, count = 0, keep = null, base = null, last = Promise.resolve();
   const jobs = new Map();
 
@@ -45,7 +45,7 @@ export function makeWorkerClient({ name, folder, probe, start, override }) {
       if (data.at !== undefined) { job.results = data.results; job.at = data.at; arm(job, RUN_MS, 'timeout'); return; }
       clearTimeout(job.timer);
       jobs.delete(data.id);
-      if (++count >= MAX_JOBS || data.data?.dead) stop(); // nobody else is in there
+      if (++count >= maxJobs || data.data?.dead) stop(); // nobody else is in there
       job.resolve(data);
     };
     worker.onerror = e => stop({ fail: 'engine', msg: (e && e.message) || 'The ' + name + ' worker did not start.' });

@@ -1,10 +1,11 @@
 /* global process, Buffer */
 /** Kotlin for the check scripts: the engine of the page in Node (24 or newer), and the installed kotlinc with the same code around the learner's file. */
-import { execFile, spawn } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { spawn } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
 import { gunzipSync } from 'node:zlib';
 import { Worker, isMainThread, parentPort } from 'node:worker_threads';
@@ -34,8 +35,10 @@ if (!isMainThread) {
 
 /** The page engine in a thread of its own, so that an endless loop can be stopped. */
 export function kotlinThread(limit = 90000) {
-  let worker = null, seq = 0;
+  let worker = null, seq = 0, count = 0;
   const call = (name, ...args) => new Promise(resolve => {
+    // The compiler never gives its memory back, so a new one takes over from time to time.
+    if (++count > 30) { worker?.terminate(); worker = null; count = 1; }
     worker ??= new Worker(new URL(import.meta.url));
     const id = ++seq, w = worker;
     const timer = setTimeout(() => { w.terminate(); worker = null; resolve({ fail: 'timeout' }); }, limit);
@@ -52,14 +55,26 @@ export function nativeKotlin(home = process.env.KOTLIN_HOME, limit = 20000) {
   const env = { ...process.env };
   delete env.JAVA_TOOL_OPTIONS; // Java would print them
   delete env._JAVA_OPTIONS;
-  let n = 0;
-  return grader({
+  let n = 0, compiler = null;
+  const waiting = [];
+  const server = () => {
+    const child = spawn('java', ['-Xmx2g', '-cp', `${home}/lib/kotlin-compiler.jar`, fileURLToPath(new URL('KotlinServer.java', import.meta.url)), jars], { env, stdio: ['pipe', 'pipe', 'ignore'] });
+    createInterface({ input: child.stdout }).on('line', code => waiting.shift()(Number(code)));
+    child.on('close', () => waiting.splice(0).forEach(done => done(98)));
+    return child;
+  };
+  return { ...grader({
     native: true,
     build: made => new Promise(resolve => {
       const cwd = path.join(root, String(++n));
       mkdirSync(cwd);
       writeFileSync(cwd + '/main.kt', made.file);
-      execFile(`${home}/bin/kotlinc`, ['main.kt', '-d', 'out', '-cp', jars, '-nowarn'], { cwd, env, maxBuffer: 1e8 }, (error, out, err) => resolve({ program: error ? null : cwd + '/out', messages: error ? [{ level: 'error', line: 0, own: true, message: err, text: err }] : [] }));
+      compiler ??= server();
+      waiting.push(code => {
+        const text = code ? existsSync(cwd + '/messages.txt') ? readFileSync(cwd + '/messages.txt', 'utf8') : 'The compiler stopped.' : '';
+        resolve({ program: code ? null : cwd + '/out', messages: code ? [{ level: 'error', line: 0, own: true, message: text, text }] : [] });
+      });
+      compiler.stdin.write(cwd + '\n');
     }),
     start: (program, { ask = '', stdin = '', files = {} } = {}) => new Promise(resolve => {
       const cwd = mkdtempSync(path.join(root, 'run-'));
@@ -77,5 +92,5 @@ export function nativeKotlin(home = process.env.KOTLIN_HOME, limit = 20000) {
       child.stdin.on('error', () => {});
       child.stdin.end(stdin);
     })
-  });
+  }), end: () => compiler?.stdin.end() };
 }
