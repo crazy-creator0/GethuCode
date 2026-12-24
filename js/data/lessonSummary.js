@@ -440,7 +440,6 @@ export const SUMMARY_PARTS = [
     tagline: "Everything that runs on the server: APIs, business rules, databases, logins.",
     intro: "The backend owns the data and the rules. It decides what exists, who may see or change it, and it must stay correct even when the request comes from a script instead of your nice frontend.",
     langs: [{"id": "python", "title": "Python", "note": "The most complete backend path here: Foundations, Core, then Web & APIs."}, {"id": "node", "title": "Node.js", "note": "JavaScript on the server."}, {"id": "java", "title": "Java", "note": "Java with Spring Boot."}, {"id": "php", "title": "PHP", "note": "Plain PHP up to web APIs."}, {"id": "sql", "title": "SQL", "note": "Used with every backend language."}],
-    soon: "Go, Rust, C#, Kotlin, Ruby and Swift are coming later.",
     tracks: [
       {
         slug: "py-foundations", lesson: "python-foundation", track: "python-foundation", title: "Python Foundations", lang: "python",

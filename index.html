@@ -30,30 +30,25 @@
       </header>
 
       <section class="hero">
-        <div class="hero-badge">v2.0 Early Access</div>
         <h1 class="hero-title">
           <span class="gradient-text">Gethu</span>Code
         </h1>
         <p class="hero-subtitle">
-          An interactive, fully offline-capable learning experience. Complete challenges, track progress, and master web development from anywhere.
+          Learn to write your own code and find your own bugs, without help. Free, in simple English, in your browser.
         </p>
-        
-        <div class="feature-cards">
-          <div class="feature-card">
-            <div class="feature-icon">⚡</div>
-            <h3>Interactive Challenges</h3>
-            <p>Write real code and get instant feedback with our built-in test runner.</p>
+
+        <div class="bug-game" id="bugGame">
+          <h2>Can you find the bug?</h2>
+          <p id="bugTask">The warmest day of <code>-5, -2, -9</code> should be <b>-2</b>. This program says <b>0</b>. Click the wrong line.</p>
+          <div class="bug-lines" role="group" aria-label="Program with one wrong line">
+            <button type="button">temps = [-5, -2, -9]</button>
+            <button type="button">best = 0</button>
+            <button type="button">for temp in temps:</button>
+            <button type="button">    if temp &gt; best:</button>
+            <button type="button">        best = temp</button>
+            <button type="button">print(best)</button>
           </div>
-          <div class="feature-card highlight">
-            <div class="feature-icon glow">📶</div>
-            <h3>Always Available</h3>
-            <p>Go offline? No problem. The course caches your progress and seamlessly restores when you return.</p>
-          </div>
-          <div class="feature-card">
-            <div class="feature-icon">🏆</div>
-            <h3>Community Leaderboard</h3>
-            <p>Compete with others, climb the ranks, and show off your mastery to the community.</p>
-          </div>
+          <p class="bug-answer" id="bugAnswer" role="status"></p>
         </div>
 
         <div class="cta-wrapper">
@@ -65,42 +60,55 @@
         </div>
       </section>
 
-      <section class="leaderboard-skeleton">
-        <div class="leaderboard-header">
-          <h2>🏆 Community Leaderboard</h2>
-          <span class="coming-soon-badge">Coming Soon</span>
-        </div>
-        <div class="leaderboard-list">
-          <!-- Skeleton Row 1 -->
-          <div class="leaderboard-item">
-            <span class="rank">#1</span>
-            <div class="user-info">
-              <div class="avatar skeleton-pulse"></div>
-              <div class="name skeleton-pulse" style="width: 120px;"></div>
-            </div>
-            <div class="score skeleton-pulse" style="width: 60px;"></div>
+      <section class="landing-more">
+        <h2>What you can do at the end</h2>
+        <div class="feature-cards">
+          <div class="feature-card">
+            <div class="feature-icon">🔧</div>
+            <h3>Repair any program</h3>
+            <p>Read every error message, look inside a running program and find a bug from one complaint. Real programs, several bugs each.</p>
           </div>
-          <!-- Skeleton Row 2 -->
-          <div class="leaderboard-item">
-            <span class="rank">#2</span>
-            <div class="user-info">
-              <div class="avatar skeleton-pulse"></div>
-              <div class="name skeleton-pulse" style="width: 90px;"></div>
-            </div>
-            <div class="score skeleton-pulse" style="width: 50px;"></div>
+          <div class="feature-card highlight">
+            <div class="feature-icon glow">🧱</div>
+            <h3>Build from an empty file</h3>
+            <p>Plan, write and test your own programs. At the end you build a whole online shop on your own PC, and a checker tells you what still breaks.</p>
           </div>
-          <!-- Skeleton Row 3 -->
-          <div class="leaderboard-item">
-            <span class="rank">#3</span>
-            <div class="user-info">
-              <div class="avatar skeleton-pulse"></div>
-              <div class="name skeleton-pulse" style="width: 140px;"></div>
-            </div>
-            <div class="score skeleton-pulse" style="width: 55px;"></div>
+          <div class="feature-card">
+            <div class="feature-icon">🎯</div>
+            <h3>Remember it</h3>
+            <p>A daily drill of 30 minutes brings old exercises back, with an empty editor, before you forget them.</p>
           </div>
         </div>
+
+        <h2>Pick your road</h2>
+        <ul class="landing-roads">
+          <li><b>🎨 Frontend developer</b><span>HTML, CSS, JavaScript, TypeScript, React, then the way teams work</span></li>
+          <li><b>🛠️ Backend developer</b><span>Python, Node.js, Java or PHP, with SQL, APIs and a 10-day shop</span></li>
+          <li><b>📊 Data analyst</b><span>Python, SQL, NumPy, pandas, charts and first models</span></li>
+        </ul>
+        <p class="landing-note">Every road ends with <b>Code Without Help</b> and then <b>Work 2x with AI</b>. Your code really runs: Python, Java, PHP, SQL and JavaScript, right on the page.</p>
       </section>
     </main>
   </div>
+  <script>
+    (function () {
+      const answers = [
+        'This line is right: three cold days.',
+        'Found it! Every day is below 0, so no day is ever warmer than the start value. Start with the first day: best = temps[0].',
+        'This line is right: it looks at every day.',
+        'The question is right. But what is "best" before the first day?',
+        'This line would be right. It just never runs. Why not?',
+        'It prints what is there. The value was wrong before.'
+      ];
+      const lines = [...document.querySelectorAll('#bugGame .bug-lines button')];
+      lines.forEach(function (line, i) {
+        line.onclick = function () {
+          lines.forEach(function (l) { l.className = ''; });
+          line.className = i === 1 ? 'right' : 'wrong';
+          document.getElementById('bugAnswer').textContent = answers[i];
+        };
+      });
+    })();
+  </script>
 </body>
 </html>

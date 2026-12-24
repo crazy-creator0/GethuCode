@@ -25,9 +25,17 @@ import {
   scheduleKnowledgeCheck
 } from '../engine/core.js';
 import { saveProgress } from '../engine/state.js';
+import { startRedo, endRedo } from '../engine/drill.js';
 
 const CODE_RESULTS = {};
 const activeBlobUrls = {};
+
+/** Shows a solved exercise as if it were new. The old code is kept until the redo ends. */
+export function beginRedo(id) {
+  if (STATE.redo && STATE.redo[id]) return;
+  delete CODE_RESULTS[id];
+  startRedo(STATE, id);
+}
 
 function revokeBlobUrl(key) {
   if (activeBlobUrls[key]) {
@@ -178,7 +186,8 @@ export function renderChallenge(track, chs, challenge) {
 
   const wrap = document.createElement('div');
   wrap.className = 'challenge-wrap';
-  const isCompleted = isChallengePassed(STATE, challenge.id);
+  const redoing = !!(STATE.redo && STATE.redo[challenge.id]);
+  const isCompleted = isChallengePassed(STATE, challenge.id) && !redoing;
   if (isPythonChallenge(challenge) && challenge.type === 'code') setTimeout(warmPython, 800);
   if (isJavaCode(challenge)) setTimeout(warmJava, 800);
   if (challenge.type === 'php-code') setTimeout(warmPhp, 800);
@@ -245,6 +254,13 @@ export function renderChallenge(track, chs, challenge) {
       '<div class="challenge-title">' + esc(challenge.title) + '<button class="bookmark-btn' + (isBookmarked(STATE, challenge.id) ? ' bookmarked' : '') + '" id="bmBtn' + challenge.id + '">' + (isBookmarked(STATE, challenge.id) ? '⭐' : '☆') + '</button></div>' +
       '<div class="challenge-meta"><span class="badge difficulty-' + challenge.difficulty + '">' + challenge.difficulty + '</span></div>';
     leftPane.appendChild(head);
+    if (redoing) {
+      const bar = document.createElement('div');
+      bar.className = 'redo-bar';
+      bar.innerHTML = '<span>🔁 <b>Write it again.</b> You solved this before. Can you do it from an empty editor?</span><button type="button" class="btn outline">Bring back my old code</button>';
+      bar.querySelector('button').onclick = function () { delete CODE_RESULTS[challenge.id]; endRedo(STATE, challenge.id, true); renderApp(); };
+      leftPane.appendChild(bar);
+    }
 
     const prompt = document.createElement('div');
     prompt.className = 'prompt-text';
@@ -971,6 +987,7 @@ function handleCodeSubmit(challenge, code) {
 
     if (ok) {
       STATE.testPhase[challenge.id] = 'complete';
+      endRedo(STATE, challenge.id);
       recordAttempt(STATE, challenge.id, true);
       checkAchievements(STATE);
       showToast('✔ All tests passed!');
@@ -979,7 +996,7 @@ function handleCodeSubmit(challenge, code) {
       STATE.testPhase[challenge.id] = null;
       incrementRetry(STATE, challenge.id);
       recordAttempt(STATE, challenge.id, false);
-      if (challenge.assessment && isPythonChallenge(challenge)) showToast('Review the failed cases and try again.');
+      if (challenge.assessment) showToast('Review the failed cases and try again.');
       else showToast('✖ Some tests failed. Step-by-step hints are below the results. Retries left: ' + (3 - getRetryCount(STATE, challenge.id)));
 
     }

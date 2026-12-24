@@ -4,6 +4,7 @@ import { MISTAKES } from './frontend-pro.mistakes.js';
 
 export async function verifyPythonLessons(page) {
   await verifySqlTrack(page);
+  await verifySoloGym(page);
   await verifyFrontendPro(page);
   await verifyReasoningBook(page);
   await verifyDataExamples(page);
@@ -854,6 +855,24 @@ export async function verifyDataExamples(page) {
   }, source);
   console.log('Standalone data examples', report.total, report.errors);
   assert(report.total >= 50);
+  assert.deepEqual(report.errors, []);
+}
+
+/** The Python and JavaScript tasks of the Solo Gym on the page. Java and PHP have their own scripts. */
+export async function verifySoloGym(page) {
+  const report = await page.evaluate(async () => {
+    const { SOLO } = await import('/js/data/solo.js');
+    const { executeChallenge } = await import('/js/engine/executor.js');
+    const errors = [];
+    const mine = SOLO.filter(c => c.testCases && /^(?:python|javascript)$/.test(c.language));
+    await Promise.all(mine.flatMap(c => [
+      executeChallenge(c, c.solutionCode).then(r => { if (!r.ok || r.results.length !== c.testCases.length) errors.push(c.id + ' solution ' + JSON.stringify(r).slice(0, 300)); }),
+      executeChallenge(c, c.starterCode).then(r => { if (r.ok) errors.push(c.id + ' starter passes'); })
+    ]));
+    return { total: mine.length, errors };
+  });
+  console.log('Solo Gym in the browser', report.total, report.errors);
+  assert.equal(report.total, 44);
   assert.deepEqual(report.errors, []);
 }
 

@@ -7,9 +7,9 @@ import { TRACKS } from '../js/data/constants.js';
 describe('roadmap', () => {
   const items = GOALS.flatMap(g => g.stages.flatMap(s => s.items));
 
-  it('gives every goal six stages with DSA as its own stage', () => {
+  it('gives every goal seven stages with DSA as its own stage', () => {
     for (const g of GOALS) {
-      expect(g.stages).toHaveLength(6);
+      expect(g.stages).toHaveLength(7);
       expect(g.stages.filter(s => s.dsa)).toHaveLength(1);
     }
   });

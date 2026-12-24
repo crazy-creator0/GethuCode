@@ -99,7 +99,7 @@ function partSection(part) {
       '<p class="ls-part-tagline">' + escHtml(part.tagline) + '</p>' +
       '<p class="ls-part-intro">' + escHtml(part.intro) + '</p>' +
       '<nav class="ls-track-nav" aria-label="' + escHtml(part.title) + (part.langs ? ' languages' : ' tracks') + '">' + nav + '</nav>' +
-      (part.soon ? '<p class="ls-soon">' + escHtml(part.soon) + '</p>' : '') + '</header>' +
+      '</header>' +
     body +
   '</section>';
 }

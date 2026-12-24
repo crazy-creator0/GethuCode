@@ -49,7 +49,8 @@ tests/                 Vitest tests
 ## Content status
 
 - Go, Rust, Ruby, C#, Kotlin and Swift are hidden until real lessons exist (`COMING_SOON` in `js/data/constants.js`).
-- Java and PHP lessons are visible, but their challenges are hidden because they can't be graded as written.
+- `js/data/solo.js` and `soloTasks.js` hold "Code Without Help": debugging and building tasks with one version each in Python, JavaScript, Java and PHP. A debugging task is a broken program plus a list of fixes, and `tests/solo.test.js` checks that no single bug may stay.
+- `js/engine/drill.js` picks "Today's drill" for the roadmap page.
 - `js/data/challengeHealth.js` lists challenges whose official solution fails its own tests. To bring one back, fix its JSON so the solution passes, then remove its id from that list.
 
 ## License
