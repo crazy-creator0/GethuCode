@@ -4,6 +4,9 @@
 
 Think of "state" as **anything your app needs to remember**. A text you typed, whether a menu is open, or data you fetched from a server — all of it is state. The hard part isn't storing it. It's deciding *where* it should live so the right components can see it without a mess.
 
+> [!tip]
+> This is the short overview of all tools. In **Frontend at Work**, Chapters 1–4, you build a store and a cache yourself and use them in a project.
+
 ---
 
 ## Chapter 1 — The Spectrum of State
@@ -27,11 +30,13 @@ Example: the list of orders from your API.
 
 **Simple rule of thumb:** if you didn't fetch it from a server, it's client state. If a server gave it to you, treat it as server state — they need very different tools.
 
+**→ Challenge: Which Drawer for This Data?**
+
 ### Local State in Practice
 
 Local state is the easiest one: it's born when the component appears, and it dies when the component disappears. Use it by default until sharing it becomes a real problem.
 
-```js
+```js local
 // React useState Example
 import { useState } from 'react'
 
@@ -54,7 +59,7 @@ function SearchBox() {
 | `setQuery` | The function that updates `query` | `useState` always returns a pair — the value and its own setter — because you're never allowed to change `query` directly; React needs to know a change happened so it can re-render |
 | `useState('')` | The hook call itself, started with `''` | The empty string is the *initial* value, shown before the user types anything |
 
-```js
+```js local
 // Vue ref() Example
 import { ref } from 'vue'
 
@@ -86,7 +91,7 @@ Sometimes one sticky note isn't enough — many components across the app need t
 ### React Context — "the built-in whiteboard"
 Context comes free with React. It's great for things that rarely change, like a theme or the logged-in user. The catch: **every** component watching the whiteboard re-checks it whenever *anything* on it changes, even a tiny unrelated bit. That gets slow if the whiteboard is updated often.
 
-```js
+```js local
 // React Context Example
 import { createContext, useContext, useState } from 'react'
 
@@ -117,7 +122,7 @@ export function useTheme() {
 ### Redux Toolkit — "the strict office rulebook"
 Redux says: nobody edits the whiteboard directly. You have to fill out a form (an "Action") and hand it to one designated person (the "Reducer") who makes the change for you. It's slower to set up, but every change is logged and traceable — great for big teams where you need to know exactly who changed what, and when.
 
-```js
+```js local
 // Redux Toolkit Example
 import { createSlice, configureStore } from '@reduxjs/toolkit'
 
@@ -149,7 +154,7 @@ export const store = configureStore({
 | `bearsSlice.actions` | Auto-generated "action creators" | Redux Toolkit writes these for you so you don't manually build action objects like `{ type: 'bears/increasePopulation' }` |
 | `store` | The single whiteboard for the whole app | `configureStore` wires all slices together into one object so any component can subscribe to it |
 
-```js
+```js local
 // Using the Redux store in a component
 import { useDispatch, useSelector } from 'react-redux'
 import { increasePopulation } from './bearsSlice'
@@ -171,10 +176,14 @@ function BearCounter() {
 | `bears` | The current count, read from the store | `useSelector` lets a component pick out *just* the slice of data it needs, so it doesn't re-render for unrelated changes |
 | `dispatch` | The function that sends actions to the store | Components never edit state directly — they `dispatch` an action and let the reducer handle it, keeping changes traceable |
 
+`state.count += 1` is allowed only here: Redux Toolkit works on a draft and makes a new object for you. In a reducer without it, changing the old object is the most common bug.
+
+**→ Challenge: Spot: The List That Doesn't Update**
+
 ### Zustand — "a whiteboard anyone can edit directly"
 Zustand skips the paperwork. You just call a function and the value updates — no wrapping your whole app in a special "Provider" box like Redux and Context need. This simplicity is why so many developers are switching to it.
 
-```js
+```js local
 // Zustand Example
 import { create } from 'zustand'
 
@@ -192,7 +201,7 @@ const useStore = create((set) => ({
 | `bears` | The count, stored right on the object | Zustand keeps data flat and simple — no separate "reducer" layer required |
 | `increasePopulation` / `removeAllBears` | Functions living next to the data they change | Keeping actions and state in the same object means you don't need a separate dispatch step to call them |
 
-```js
+```js local
 // Using the Zustand store in a component
 function BearCounter() {
   const bears = useStore((state) => state.bears)
@@ -210,7 +219,7 @@ function BearCounter() {
 ### Pinia — "Zustand's cousin, but for Vue"
 Pinia is Vue's official whiteboard tool today. It works a lot like Zustand: simple to set up, and it understands TypeScript automatically so you get autocomplete and fewer bugs.
 
-```js
+```js local
 // Pinia Example
 import { defineStore } from 'pinia'
 
@@ -234,7 +243,7 @@ export const useBearStore = defineStore('bears', {
 | `actions` | Methods that can change `state` | Grouped separately from `state`, similar to Redux's reducers, but here you just write normal `this.count++` instead of returning a new object |
 | `useBearStore` | The exported hook components will call | Naming convention `use___Store` makes it instantly recognizable as a Pinia store, mirroring Zustand's `useStore` pattern |
 
-```html
+```js local
 <!-- Using the Pinia store in a component -->
 <script setup>
 import { useBearStore } from './stores/bears'
@@ -256,7 +265,7 @@ const bearStore = useBearStore()
 ### Vuex — "Vue's old rulebook, before Pinia"
 Vuex is the older Vue tool, and it works a lot like Redux — actions and mutations instead of just editing state directly. You'll still see it in older projects, but new projects use Pinia instead.
 
-```js
+```js local
 // Vuex Example
 import { createStore } from 'vuex'
 
@@ -301,7 +310,7 @@ Imagine you're checking a live scoreboard instead of a whiteboard you own:
 
 ### React Query (TanStack Query)
 
-```js
+```js local
 // React Query Example
 import { useQuery } from '@tanstack/react-query'
 
@@ -326,7 +335,7 @@ function AnalyticsPanel() {
 | `isLoading` | Whether the *first* fetch is still in progress | Lets you show a spinner only before any data has ever loaded |
 | `error` | Whatever error the fetch threw, if any | Automatically populated after failed retries, so you don't need your own try/catch |
 
-```js
+```js local
 // React Query Mutation Example — sending new data to the server
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 
@@ -363,7 +372,7 @@ function AddWidgetButton() {
 ### SWR — "show the old photo first, then update it"
 Made by Vercel, SWR's name literally explains the idea: **s**tale-**w**hile-**r**evalidate. Show the last known data immediately (even if it's a bit old), then quietly fetch the fresh version in the background and swap it in.
 
-```js
+```js local
 // SWR Example
 import useSWR from 'swr'
 
@@ -388,7 +397,7 @@ function AnalyticsPanel() {
 ### Apollo Client — "server state, but you order exactly what you want"
 Apollo pairs the same caching ideas with GraphQL, a query language where you ask for exactly the fields you need — nothing more, nothing less — instead of getting a big fixed response from a normal REST API.
 
-```js
+```js local
 // Apollo Client Example
 import { gql, useQuery } from '@apollo/client'
 
@@ -476,7 +485,7 @@ function updateSearch(newQuery, newPage) {
 | `window.history.pushState(...)` | Updates the URL **without** triggering a full page reload, adding the new state to the browser history stack so the back button works. |
 | `params.toString()` | Serialises the params object back to a valid query string (`query=foo&page=2`). |
 
-```js
+```js local
 // Next.js App Router — the idiomatic version using useSearchParams
 'use client'
 import { useSearchParams, useRouter, usePathname } from 'next/navigation'
@@ -514,7 +523,7 @@ function SearchControls() {
 
 Redux and Zustand are **top-down**: one big store, components subscribe to slices. **Atoms** flip this: you define tiny, independent pieces of state and compose them bottom-up. Components subscribe to only the exact atoms they need — zero unnecessary re-renders.
 
-```js
+```js local
 // Jotai Example
 import { atom, useAtom } from 'jotai'
 
@@ -555,13 +564,15 @@ function PageIndicator() {
 | `useAtom(searchQueryAtom)` | Returns `[value, setter]` exactly like `useState`, but the value is shared globally with any other component using the same atom. |
 | `get(searchQueryAtom)` | Inside a derived atom, `get` reads another atom's current value and registers it as a dependency. |
 
+**→ Challenge: Build Jotai in 30 Lines**
+
 ---
 
 ### State Machines & Statecharts — XState
 
 As UIs grow complex (modals, multi-step forms, fetch states), boolean flags multiply: `isLoading`, `isError`, `isSuccess`, `isRetrying`. The problem is that combinations of these flags can represent **impossible states** — e.g., `isLoading: true` AND `isError: true` simultaneously. State machines eliminate this by making only legal states expressible.
 
-```js
+```js local
 // XState v5 Example
 import { createMachine, assign } from 'xstate'
 import { useMachine } from '@xstate/react'
@@ -620,13 +631,15 @@ function DataLoader() {
 | `assign(...)` | The XState way to update `context` (extended state like `data` or `error`) — always returns a new context value. |
 | `state.matches('loading')` | Checks the current state by name — far safer than checking boolean flags that can contradict each other. |
 
+**→ Challenge: How Many Worlds?**
+
 ---
 
 ### Complex Form State — React Hook Form
 
 Standard controlled forms (`useState` per field) cause the entire form to re-render on every keystroke. React Hook Form uses **uncontrolled components** — inputs are not controlled by React state at all; their values live in the DOM. The library reads them only when needed (on submit or on explicit validation), keeping renders near zero.
 
-```js
+```js local
 // React Hook Form Example
 import { useForm } from 'react-hook-form'
 
@@ -691,7 +704,7 @@ function RegistrationForm() {
 
 RxJS models state as a **stream of values over time** (an Observable). Instead of "give me the current value," you subscribe to "all future values as they arrive." This model is native to Angular and powerful wherever you have complex async sequences — typeahead search, polling, WebSocket streams.
 
-```js
+```js local
 // RxJS Example — typeahead search with debounce
 import { BehaviorSubject, fromEvent } from 'rxjs'
 import { debounceTime, distinctUntilChanged, switchMap, map } from 'rxjs/operators'
@@ -734,6 +747,8 @@ subscription.unsubscribe()
 | `fromFetch(...)` | Creates an Observable from the Fetch API — automatically cancels the underlying HTTP request when `switchMap` replaces it. |
 | `subscription.unsubscribe()` | Stops listening and tears down the stream — critical to call in cleanup (`useEffect` return / `ngOnDestroy`) to prevent memory leaks. |
 
+**→ Challenge: Build a Little RxJS**
+
 ---
 
 ## Knowledge Check
@@ -744,10 +759,8 @@ subscription.unsubscribe()
 4. Why does React Context struggle at scale even though it's built into React?
 5. What problem does Pinia solve that Vuex made harder?
 
----
+### Think About It
 
-→ Challenge: State Architect
-**Mini-Lab:**
 Imagine you are building a complex Dashboard application.
 For each item below, decide: Local State, Zustand/Redux (or Pinia), or React Query?
 

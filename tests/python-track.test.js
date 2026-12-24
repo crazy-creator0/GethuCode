@@ -280,16 +280,22 @@ describe('Lesson lab stepper', () => {
 });
 
 describe('Recommended order', () => {
-  it('tracks with no exercises do not hold back the recommended path', async () => {
+  it('asks only for the tracks that a track really needs', async () => {
     const core = await import('../js/engine/core.js');
     const st = { progress: {} };
     const pass = id => core.trackChallenges(id).forEach(c => { st.progress[c.id] = { pass: true }; });
-    ['html', 'css', 'jscore', 'react'].forEach(pass);
-    expect(core.trackChallenges('state-management').length).toBe(0);
-    expect(core.isReady(st, 'build-tools')).toBe(true);
+    ['html', 'css', 'jscore'].forEach(pass);
+    expect(core.isReady(st, 'modern-css')).toBe(true);
     expect(core.isReady(st, 'pwa-apis')).toBe(true);
-    expect(core.isReady({ progress: {} }, 'build-tools')).toBe(false);
+    expect(core.isReady(st, 'meta-frameworks')).toBe(false);
+    pass('react');
+    expect(core.isReady(st, 'meta-frameworks')).toBe(true);
+    expect(core.isReady(st, 'build-tools')).toBe(false);
+    pass('state-management');
+    expect(core.isReady(st, 'build-tools')).toBe(true);
+    expect(core.isReady({ progress: {} }, 'pwa-apis')).toBe(false);
   });
+
 });
 
 describe('Frontend lessons', () => {

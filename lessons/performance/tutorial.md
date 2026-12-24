@@ -2,11 +2,18 @@
 
 > **Speed is a feature.** A slow website loses users, sales, and SEO ranking. Modern frontend developers must know how to measure and improve web performance.
 
+> [!tip]
+> This is the short overview. In **Frontend at Work**, Chapters 8–10, you measure a real page and make it fast step by step.
+
 ---
 
 ## Chapter 1 — Core Web Vitals
 
 Google uses **Core Web Vitals** as the primary metrics for page experience and SEO ranking.
+
+It doesn't look at the average. It takes the **75th percentile** of the visits: three of four people have at least this speed. So your new laptop with fast Wi-Fi says very little.
+
+**→ Challenge: Is Your Page Good?**
 
 ### 1. Largest Contentful Paint (LCP)
 **What it measures:** How fast does the largest element (usually a hero image or text block) render on the screen?
@@ -31,9 +38,11 @@ Google uses **Core Web Vitals** as the primary metrics for page experience and S
 | `type="image/webp"` | Specifies the MIME type, letting the browser skip loading it if it doesn't support WebP. |
 | `fetchpriority="high"` | Explicitly bumps this resource above others in the browser's fetch queue. |
 
+**→ Challenge: The Big Picture Is Late**
+
 ---
 
-### 2. Interaction to Next Paint (INP) / First Input Delay (FID)
+### 2. Interaction to Next Paint (INP)
 **What it measures:** How fast does the page respond when you click a button or type in an input?
 **Target:** < 200 milliseconds.
 **How to fix:**
@@ -41,7 +50,7 @@ Google uses **Core Web Vitals** as the primary metrics for page experience and S
 - Avoid rendering massive amounts of DOM nodes at once.
 - Use Web Workers for heavy computations.
 
-```js
+```js local
 // Breaking up a long task using setTimeout (yields to the main thread)
 function processLargeArray(items) {
   let index = 0;
@@ -103,6 +112,10 @@ function processLargeArray(items) {
 | `aspect-ratio: 16 / 9` | Reserves proportional space for dynamic content (like ads) even before it loads. |
 | `.ad-slot` (class) | A dedicated container that guarantees consistent sizing regardless of what loads inside it. |
 
+Jumps that come close together are added up. The browser reports the **worst group** of jumps, and a jump just after a click of the person doesn't count.
+
+**→ Challenge: Calculate the Jumping**
+
 ---
 
 ## Chapter 2 — JavaScript Optimization Techniques
@@ -141,7 +154,7 @@ function App() {
 ### Tree Shaking
 Modern bundlers (like Vite/Webpack) automatically remove "dead code". If you install a huge library but only import one function, Tree Shaking ensures the rest isn't included in the final bundle.
 
-```js
+```js local
 // utils.js
 export function usedFunction() { /* ... */ }
 export function unusedFunction() { /* ... */ } // removed by tree shaking
@@ -201,6 +214,10 @@ Cache-Control: public, max-age=31536000, immutable
 | `max-age=31536000` | Sets cache lifetime in seconds (here, 1 year) — ideal for versioned/fingerprinted assets. |
 | `immutable` | Tells the browser the file will never change at this URL, so it skips revalidation requests entirely. |
 
+This works only for files whose name changes with the content, such as `app.4f9a2c1b.js`. A page always keeps its address, so give it `no-cache`: "keep it, but ask me every time if it is still right". Personal data gets `no-store`.
+
+**→ Challenge: How Long May It Be Kept?**
+
 ---
 
 ## Chapter 4 — Rendering Strategies
@@ -226,7 +243,7 @@ Diagnosing real-world performance regressions requires going beyond Lighthouse s
 
 The **Performance Tab** records a timeline of everything the browser does. The **Flame Chart** shows call stacks over time — a wide bar means a long-running function. **Forced Synchronous Layout (Layout Thrashing)** is one of the most common culprits: reading a layout property (e.g., `offsetHeight`) immediately after writing a DOM style forces the browser to recalculate layout right now, instead of batching it.
 
-```js
+```js local
 // ❌ Layout Thrashing — reads and writes are interleaved
 const boxes = document.querySelectorAll('.box')
 boxes.forEach((box) => {
@@ -290,7 +307,7 @@ The browser renders frames in this order: **Style → Layout → Paint → Compo
 
 JavaScript is single-threaded. If you run a heavy computation (parsing 50MB of JSON, image filtering, crypto) on the main thread, the UI freezes. **Web Workers** run scripts in a background thread with no access to the DOM, communicating with the main thread via `postMessage`.
 
-```js
+```js local
 // worker.js — runs in background thread
 self.addEventListener('message', (event) => {
   const { items } = event.data
@@ -304,7 +321,7 @@ self.addEventListener('message', (event) => {
 })
 ```
 
-```js
+```js local
 // main.js — runs on the main thread
 const worker = new Worker(new URL('./worker.js', import.meta.url), {
   type: 'module'
@@ -331,6 +348,8 @@ worker.terminate()
 | `worker.postMessage(...)` | Serialises the payload (structured clone) and sends it to the worker thread. |
 | `worker.terminate()` | Kills the worker immediately — important to avoid orphaned background threads that waste CPU. |
 | `OffscreenCanvas` | A variant of `<canvas>` that can be transferred to a Worker, allowing canvas rendering (e.g., data visualisations) off the main thread entirely. |
+
+**→ Challenge: The Button That Sleeps**
 
 ---
 
@@ -423,10 +442,8 @@ Optimizing performance isn't just about writing fast loops; it's about network r
 4. What's the difference between SSR and SSG, and when would you choose one over the other?
 5. Why does `immutable` in a `Cache-Control` header help performance?
 
----
+### Think About It
 
-→ Challenge: Performance Audit
-**Mini-Lab:**
 Review a mock application that is failing its Core Web Vitals.
 1. The hero image takes 4.5 seconds to load (Failing LCP). What 2 changes can you make to fix this?
 2. The page content shifts down suddenly when an ad loads (Failing CLS). How do you resolve this?

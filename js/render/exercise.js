@@ -66,6 +66,10 @@ export const SOLO_CHAPTERS = {
   7: 'Only a Complaint', 8: 'Tests That Catch', 9: 'From an Empty File', 10: 'Stuck, and Still Moving', 11: 'The Solo Exam'
 };
 
+export const NEXT_CHAPTERS = { 1: 'Where Is the Page Made?', 2: 'Folders Are Addresses', 3: 'Server Parts and Client Parts', 4: 'Keep It or Load It Again', 5: 'Change Data Safely', 6: 'Slow Parts and the Right Tool' };
+export const MCSS_CHAPTERS = { 1: 'Colours With a Job', 2: 'Ask the Box, Not the Screen', 3: 'Parents That Notice', 4: 'Peace Between Rules', 5: 'Start and End', 6: 'Tailwind', 7: 'Choose Your Way' };
+export const PWA_CHAPTERS = { 1: 'An App Without a Store', 2: 'The Helper in the Middle', 3: 'Fresh or Fast?', 4: 'Keep Data on the Phone', 5: 'News From the Server', 6: 'Knock Before You Enter' };
+
 export const SQL_CHAPTERS = {
   1: 'Your First Questions', 2: 'Filter and Sort', 3: 'Change Data Safely', 4: 'Joins', 5: 'Count and Group', 6: 'Big Questions in Small Steps',
   7: 'Window Functions', 8: 'Design Good Tables', 9: 'Indexes and Speed', 10: 'Transactions', 11: 'SQL in Your Program', 12: 'Projects and Final Check'
@@ -88,6 +92,9 @@ export function chapterTitle(trackId, n) {
   if (trackId === 'solo') return SOLO_CHAPTERS[n] || '';
   if (trackId === 'sql') return SQL_CHAPTERS[n] || '';
   if (trackId === 'frontend-pro') return PRO_CHAPTERS[n] || '';
+  if (trackId === 'meta-frameworks') return NEXT_CHAPTERS[n] || '';
+  if (trackId === 'modern-css') return MCSS_CHAPTERS[n] || '';
+  if (trackId === 'pwa-apis') return PWA_CHAPTERS[n] || '';
   if (trackId === 'node') return NODE_CHAPTERS[n] || '';
   if (trackId === 'php') return PHP_CHAPTERS[n] || '';
   if (trackId === 'java') return JAVA_CHAPTERS[n] || '';
@@ -106,7 +113,7 @@ export const PY_CHAPTERS = {
 
 /** Chapter of a Python / HTML / CSS / JS exercise id: 3 for python-c3-list / python-kc-c3, '4B' for python-c4b-power, else null. */
 export function chapterOf(c) {
-  const m = /^(?:python|html|css|js|ts|react|java|php|ai|solo|sql|node|pro)-(?:kc-)?c(\d+)([bc])?(?:-|$)/.exec(c && c.id || '');
+  const m = /^(?:python|html|css|js|ts|react|java|php|ai|solo|sql|node|pro|next|mcss|pwa)-(?:kc-)?c(\d+)([bc])?(?:-|$)/.exec(c && c.id || '');
   if (!m) return null;
   return m[2] ? m[1] + m[2].toUpperCase() : Number(m[1]);
 }
