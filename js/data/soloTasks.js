@@ -1,11 +1,13 @@
 /**
- * Coding tasks of the Solo Gym. Every task exists in Python, JavaScript, Java and PHP with the same test cases,
+ * Coding tasks of the Solo Gym. Every task exists in ten languages with the same test cases (Python, JavaScript, Java and PHP here, the others in solo/),
  * and one solved version counts (same `alt`, see countUnits in js/engine/core.js).
  *
  * A debugging task has `bug` (the broken program) and `fix`: one entry per bug, [from, to, from, to, …].
  * The solution is the broken program with every fix, so tests/solo.test.js can also check that no bug may stay.
  * A building task has `good`, and `start` or nothing at all (the learner gets an empty file).
  */
+import { RUN_LANGUAGES, specialTests } from './solo/languages.js';
+
 const P = String.raw;
 export const NAMES = { py: 'Python', js: 'JavaScript', java: 'Java', php: 'PHP' };
 const LANGS = { py: 'python', js: 'javascript', java: 'java', php: 'php' };
@@ -17,6 +19,26 @@ const EMPTY = {
 };
 const wrapJava = body => 'import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n' + body.replace(/^(?=.)/gm, '    ') + '\n}\n';
 const wrap = (key, code) => key === 'java' ? wrapJava(code) : key === 'php' ? '<?php\n' + code + '\n' : code + '\n';
+
+/** The version of a task in Go, C#, Ruby, Kotlin, Swift or Rust. */
+function runVersion(o, key) {
+  const lang = RUN_LANGUAGES[key], c = lang.code[o.id], result = o.java[0], own = lang.snake ? o.name[0] : o.name[1];
+  const f = lang.method ? lang.method(own) : own, types = o.java.slice(1).map(p => p.slice(0, p.lastIndexOf(' ')));
+  const call = args => (lang.prefix || '') + f + '(' + args + ')';
+  const source = c.fix ? repaired(c) : c.good;
+  const line = source.split('\n').find(l => new RegExp('^(?:public static|def|fun|func|fn)\\b.*\\b' + f + '\\(').test(l));
+  const sig = line.replace(/^public /, '').replace(/ (?:\{|=)$/, '');
+  const special = specialTests(lang, call)[o.id];
+  const tests = (o.cases || []).map(([input, expected, description]) => ({ run: call(input.map((v, i) => lang.value(types[i], v)).join(', ')), expected: lang.text(result, expected), description })).concat(special ? special() : []);
+  const wrap = code => lang.wrap(code, tests[0].run, result);
+  const open = lang.language === 'csharp' ? line + '\n{\n' : key === 'rb' ? line + '\n' : line.replace(/ (?:\{|=)$/, '') + ' {\n';
+  const start = c.bug || c.start || (o.code.py.start && open + lang.body[0] + lang.todo(result) + lang.body[1]);
+  return {
+    ...common(o, key, lang.name), type: lang.language + '-code', language: lang.language, prompt: promptFor(o, f, sig), functionSignature: sig,
+    starterCode: start ? wrap(start) : lang.wrap(lang.empty || (key === 'rb' ? '#' : '//') + ' An empty file. Write everything yourself.', ''),
+    solutionCode: wrap(source), testCases: tests
+  };
+}
 
 /** A JSON value as Java code of the given type, and as the text that the Java grader shows for it. */
 const javaValue = (type, v) => {
@@ -34,6 +56,13 @@ const phpValue = v => Array.isArray(v) ? '[' + v.map(phpValue).join(', ') + ']' 
  *      cases: [[args, expected, description], …], more: { py|js|java|php: [test cases of that language] }, code: { py: { good, start } | { bug, fix } } }
  * In the prompt `{f}` is the name of the function and `{sig}` how it is written in the language.
  */
+const repaired = c => c.fix.flat().reduce((src, part, i, all) => i % 2 ? src.replace(all[i - 1], () => part) : src, c.bug);
+const promptFor = (o, f, sig) => o.prompt.replaceAll('{f}', f).replaceAll('{sig}', sig.replace(/:$/, ''));
+const common = (o, key, name) => ({
+  id: 'solo-' + o.id + '-' + key, alt: 'solo-' + o.id, track: 'solo', difficulty: o.difficulty || 'medium', concepts: o.concepts, title: o.title + ' (' + name + ')', whyMatters: o.why,
+  hints: o.assessment ? [] : o.hints, explanation: o.explanation, ...(o.assessment ? { assessment: true } : {})
+});
+
 export function task(o) {
   return Object.keys(NAMES).map(key => {
     const f = key === 'py' ? o.name[0] : o.name[1];
@@ -46,30 +75,35 @@ export function task(o) {
       php: `function ${f}(${names.map(n => '$' + n.replace(/_(\w)/g, (m, c) => c.toUpperCase())).join(', ')})`
     }[key];
     const c = o.code[key];
-    const fixed = c.fix ? c.fix.flat().reduce((src, part, i, all) => i % 2 ? src.replace(all[i - 1], () => part) : src, c.bug) : c.good;
+    const fixed = c.fix ? repaired(c) : c.good;
     const tests = (o.cases || []).map(([input, expected, description]) => key === 'java'
       ? { call: f + '(' + input.map((v, i) => javaValue(types[i], v)).join(', ') + ')', expected: javaText(o.java[0], expected), description }
       : key === 'php' ? { run: 'return ' + f + '(' + input.map(phpValue).join(', ') + ');', expected, description }
         : { input, expected, description }).concat(o.more ? o.more[key] : []);
     return {
-      id: 'solo-' + o.id + '-' + key, alt: 'solo-' + o.id, track: 'solo', type: key === 'php' ? 'php-code' : 'code', language: LANGS[key],
-      difficulty: o.difficulty || 'medium', concepts: o.concepts, title: o.title + ' (' + NAMES[key] + ')', whyMatters: o.why,
-      prompt: o.prompt.replaceAll('{f}', f).replaceAll('{sig}', sig.replace(/:$/, '')),
+      ...common(o, key, NAMES[key]), type: key === 'php' ? 'php-code' : 'code', language: LANGS[key], prompt: promptFor(o, f, sig),
       functionSignature: key === 'java' ? 'public static void main(String[] args)' : sig,
       starterCode: c.bug ? wrap(key, c.bug) : c.start ? wrap(key, c.start) : EMPTY[key],
-      solutionCode: wrap(key, fixed), testCases: tests, hints: o.assessment ? [] : o.hints, explanation: o.explanation,
-      ...(o.assessment ? { assessment: true } : {}),
+      solutionCode: wrap(key, fixed), testCases: tests,
       // ▶ Run my code shows the first example.
       ...(key === 'php' && o.cases ? { demo: 'echo json_encode(' + tests[0].run.replace(/^return |;$/g, '') + ');' } : {})
     };
-  });
+  }).concat(Object.keys(RUN_LANGUAGES).map(key => runVersion(o, key)));
 }
 /** The broken programs, for the tests: { id, key, bug, fix }. */
 export const BROKEN = [];
 const T = o => {
   for (const key in o.code) if (o.code[key].fix) BROKEN.push({ id: 'solo-' + o.id + '-' + key, key, bug: o.code[key].bug, fix: o.code[key].fix, wrap: code => wrap(key, code) });
+  for (const [key, { code }] of Object.entries(RUN_LANGUAGES)) {
+    const c = code[o.id];
+    if (c.fix) BROKEN.push({ id: 'solo-' + o.id + '-' + key, key, bug: c.bug, fix: c.fix, wrap: src => RUN_LANGUAGES[key].wrap(src, '') });
+  }
   return task(o);
 };
+/** Every debugging program with all bugs repaired but one: { id, left, src }. The checks must find each of them. */
+export const leftBugs = () => BROKEN.filter(b => b.fix.length > 1).flatMap(b => b.fix.map((_, left) => ({
+  id: b.id, left: left + 1, src: b.wrap(b.fix.flatMap((pairs, n) => n === left ? [] : pairs).reduce((src, part, i, all) => i % 2 ? src.replace(all[i - 1], () => part) : src, b.bug))
+})));
 
 export const SOLO_TASKS = {
   // ---------- 1 Think before you type ----------
@@ -433,7 +467,7 @@ function receipt($lines, $coupon)
       php: [{ run: 'return [readTags("tea, hot"), readTags("tea, cold")];', expected: [['tea', 'hot'], ['tea', 'cold']], description: 'two calls, one after the other' }]
     },
     hints: ['Call the function twice with the same text and compare the two results.', 'The list is created once, outside of the work of one call. Create it new in every call.'],
-    explanation: 'The list lived longer than the call. In Python it was a default value, in JavaScript and Java a variable outside the function, in PHP a `static` variable. Always test a function twice in a row.',
+    explanation: 'The list lived longer than the call. In Python it was a default value, in PHP a `static` variable, in the other languages a variable outside of the function. Always test a function twice in a row.',
     code: {
       py: { bug: P`def read_tags(text, tags=[]):
     for part in text.split(","):

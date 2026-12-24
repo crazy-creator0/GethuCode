@@ -19,6 +19,8 @@ import { renderApp } from './layout.js';
 import { renderRoadmap, currentGoal } from './roadmap.js';
 import { readyNote } from './readyNote.js';
 import { labCounts } from '../engine/labs.js';
+import { goalLanguage } from '../engine/drill.js';
+import { oneEach } from '../engine/versions.js';
 
 /** Tracks whose exercises are listed by chapter (the Python tracks too). */
 const CHAPTER_TRACKS = new Set(['html', 'css', 'jscore', 'ts', 'react', 'java', 'ai-work', 'solo', 'sql', 'node', 'frontend-pro', 'php', 'go', 'csharp', 'ruby', 'kotlin', 'swift', 'rust', 'meta-frameworks', 'modern-css', 'pwa-apis']);
@@ -703,7 +705,7 @@ export function renderPanel(){
   }
 
   const track = TRACKS.find(function(t){ return t.id === VIEW.trackId; });
-  const chs = trackChallenges(track.id);
+  const chs = oneEach(STATE, trackChallenges(track.id), goalLanguage(currentGoal()?.id), VIEW.challengeId);
   if (chs.length === 0){
     inner.appendChild(renderLessonOnly(track));
     panel.appendChild(inner);

@@ -26,7 +26,8 @@ export const STATE_SCHEMA = {
   codelabProjects: 'object',
   failedTestQs: 'object',
   labs: 'object',
-  lastLab: 'object'
+  lastLab: 'object',
+  taskLanguage: 'string'
 };
 
 const ALLOWED_KEYS = Object.keys(STATE_SCHEMA);
