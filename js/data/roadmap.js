@@ -5,7 +5,7 @@ import { labCounts } from '../engine/labs.js';
 
 /** Same rule as chapterOf() in render/exercise.js: 3 for python-c3-x, '4B' for python-c4b-x. */
 function chapterOf(c) {
-  const m = /^(?:python|html|css|js|ts|react|java|php|go|csharp|ruby|kotlin|ai|solo|sql|node|pro|next|mcss|pwa)-(?:kc-)?c(\d+)([bc])?(?:-|$)/.exec(c && c.id || '');
+  const m = /^(?:python|html|css|js|ts|react|java|php|go|csharp|ruby|kotlin|swift|ai|solo|sql|node|pro|next|mcss|pwa)-(?:kc-)?c(\d+)([bc])?(?:-|$)/.exec(c && c.id || '');
   if (!m) return null;
   return m[2] ? m[1] + m[2].toUpperCase() : Number(m[1]);
 }
@@ -34,7 +34,7 @@ const GOAL_KEY = 'gethucode.goal';
 export const GOALS = [
   {
     id: 'python', icon: '🛠️', name: 'Backend developer', group: 'backend', lang: 'Python', langIcon: '🐍',
-    build: 'APIs, servers and databases in Python, Node.js, Java, PHP, Go, C#, Ruby or Kotlin',
+    build: 'APIs, servers and databases in Python, Node.js, Java, PHP, Go, C#, Ruby, Kotlin or Swift',
     stages: [
       { title: 'Programming basics', hours: 40, why: 'Think in steps: values, decisions, loops, functions and collections.',
         skills: ['variables', 'if / loops', 'functions', 'lists & dicts', 'comprehensions'],
@@ -61,7 +61,7 @@ export const GOALS = [
   },
   {
     id: 'backend-node', icon: '🛠️', name: 'Backend developer', group: 'backend', lang: 'Node.js', langIcon: '🟢',
-    build: 'APIs, servers and databases in Python, Node.js, Java, PHP, Go, C#, Ruby or Kotlin',
+    build: 'APIs, servers and databases in Python, Node.js, Java, PHP, Go, C#, Ruby, Kotlin or Swift',
     stages: [
       { title: 'Programming basics: JavaScript', hours: 55, why: 'Node.js is JavaScript on the server, so the language comes first.',
         skills: ['variables', 'functions', 'arrays & objects', 'async / await'],
@@ -87,7 +87,7 @@ export const GOALS = [
   },
   {
     id: 'backend-java', icon: '🛠️', name: 'Backend developer', group: 'backend', lang: 'Java', langIcon: '☕',
-    build: 'APIs, servers and databases in Python, Node.js, Java, PHP, Go, C#, Ruby or Kotlin',
+    build: 'APIs, servers and databases in Python, Node.js, Java, PHP, Go, C#, Ruby, Kotlin or Swift',
     note: 'Practise with 179 Java coding tasks and 23 knowledge checks. Run the Chapter 20 HTTP shop on your computer with JDK 21.',
     stages: [
       { title: 'Programming basics: Java', hours: 45, why: 'Types, decisions, loops, collections and streams in Java.',
@@ -109,7 +109,7 @@ export const GOALS = [
   },
   {
     id: 'backend-php', icon: '🛠️', name: 'Backend developer', group: 'backend', lang: 'PHP', langIcon: '🐘',
-    build: 'APIs, servers and databases in Python, Node.js, Java, PHP, Go, C#, Ruby or Kotlin',
+    build: 'APIs, servers and databases in Python, Node.js, Java, PHP, Go, C#, Ruby, Kotlin or Swift',
     stages: [
       { title: 'Programming basics: PHP', hours: 40, why: 'Decisions, loops, arrays and functions, with real PHP that runs on the page.',
         skills: ['if / match / loops', 'arrays', 'closures', 'generators'],
@@ -132,7 +132,7 @@ export const GOALS = [
   },
   {
     id: 'backend-go', icon: '🛠️', name: 'Backend developer', group: 'backend', lang: 'Go', langIcon: '🐹',
-    build: 'APIs, servers and databases in Python, Node.js, Java, PHP, Go, C#, Ruby or Kotlin',
+    build: 'APIs, servers and databases in Python, Node.js, Java, PHP, Go, C#, Ruby, Kotlin or Swift',
     stages: [
       { title: 'Programming basics: Go', hours: 40, why: 'Types, loops, slices, maps, errors as values, structs and interfaces, with the real Go compiler on the page.',
         skills: ['types', 'slices & maps', 'errors', 'interfaces', 'generics'],
@@ -158,7 +158,7 @@ export const GOALS = [
   },
   {
     id: 'backend-csharp', icon: '🛠️', name: 'Backend developer', group: 'backend', lang: 'C#', langIcon: '🔷',
-    build: 'APIs, servers and databases in Python, Node.js, Java, PHP, Go, C#, Ruby or Kotlin',
+    build: 'APIs, servers and databases in Python, Node.js, Java, PHP, Go, C#, Ruby, Kotlin or Swift',
     stages: [
       { title: 'Programming basics: C#', hours: 40, why: 'Types, loops, lists, null, exceptions, records and interfaces, with the real C# compiler on the page.',
         skills: ['types', 'lists & dictionaries', 'null safety', 'records', 'interfaces'],
@@ -184,7 +184,7 @@ export const GOALS = [
   },
   {
     id: 'backend-ruby', icon: '🛠️', name: 'Backend developer', group: 'backend', lang: 'Ruby', langIcon: '💎',
-    build: 'APIs, servers and databases in Python, Node.js, Java, PHP, Go, C#, Ruby or Kotlin',
+    build: 'APIs, servers and databases in Python, Node.js, Java, PHP, Go, C#, Ruby, Kotlin or Swift',
     stages: [
       { title: 'Programming basics: Ruby', hours: 40, why: 'Values, loops, lists, hashes, nil, errors and classes, with the real Ruby on the page.',
         skills: ['blocks', 'lists & hashes', 'nil', 'exceptions', 'classes & modules'],
@@ -210,7 +210,7 @@ export const GOALS = [
   },
   {
     id: 'backend-kotlin', icon: '🛠️', name: 'Backend developer', group: 'backend', lang: 'Kotlin', langIcon: '🟣',
-    build: 'APIs, servers and databases in Python, Node.js, Java, PHP, Go, C#, Ruby or Kotlin',
+    build: 'APIs, servers and databases in Python, Node.js, Java, PHP, Go, C#, Ruby, Kotlin or Swift',
     stages: [
       { title: 'Programming basics: Kotlin', hours: 40, why: 'Values, loops, lists, maps, null, functions and classes, with the real Kotlin compiler on the page.',
         skills: ['val & var', 'lists & maps', 'null safety', 'data classes', 'sealed types'],
@@ -230,6 +230,32 @@ export const GOALS = [
       { title: 'Projects and capstone', hours: 25, why: 'A report, a workshop with a queue and a ticket office. No hints, only checks.',
         skills: ['planning', 'debugging', 'testing'],
         items: [{ name: 'Kotlin, Chapter 12: Build It Alone', lesson: 'kotlin', chapterIdx: 11, chapterMatch: '12', track: 'kotlin', chapters: ['12'] }] },
+      SOLO_STAGE,
+      AI_STAGE
+    ]
+  },
+  {
+    id: 'backend-swift', icon: '🛠️', name: 'Backend developer', group: 'backend', lang: 'Swift', langIcon: '🟠',
+    build: 'APIs, servers and databases in Python, Node.js, Java, PHP, Go, C#, Ruby, Kotlin or Swift',
+    stages: [
+      { title: 'Programming basics: Swift', hours: 40, why: 'Values, loops, arrays, dictionaries, optionals, structs and enums, with the real Swift compiler on the page.',
+        skills: ['let & var', 'arrays & dictionaries', 'optionals', 'structs', 'enums with values'],
+        items: [{ name: 'Swift, Chapters 1–4', lesson: 'swift', track: 'swift', chapters: ['1', '2', '3', '4'] }] },
+      { title: 'DSA: think like a problem solver', hours: 25, dsa: true, why: 'Pick the right data structure and see why code is slow.',
+        skills: ['Big-O', 'hash maps', 'sliding window', 'binary search', 'graphs', 'dynamic programming'],
+        items: [{ name: 'DSA in Swift (Chapter 5)', lesson: 'swift', chapterIdx: 4, chapterMatch: '5', track: 'swift', chapters: ['5'] }] },
+      { title: 'Core Swift', hours: 40, why: 'Errors and tests, files and JSON, async code with actors, and finding bugs with a plan.',
+        skills: ['errors', 'Swift Testing', 'regular expressions', 'async/await & actors', 'debugging'],
+        items: [{ name: 'Swift, Chapters 6–9', lesson: 'swift', chapterIdx: 5, chapterMatch: '6', track: 'swift', chapters: ['6', '7', '8', '9'] }] },
+      { title: 'Apps, servers and databases', hours: 60, why: 'The state of an app screen, a server with routes and limits, SwiftUI and Vapor on your computer, and SQL for the data.',
+        skills: ['state of a screen', 'SwiftUI', 'routes & status codes', 'rate limits', 'SELECT & JOIN', 'transactions'],
+        items: [
+          { name: 'Swift, Chapters 10–11', lesson: 'swift', chapterIdx: 9, chapterMatch: '10', track: 'swift', chapters: ['10', '11'] },
+          { name: 'SQL & Databases', lesson: 'sql', track: 'sql' }
+        ] },
+      { title: 'Projects and capstone', hours: 25, why: 'A report, a print shop with a queue and a ticket office. No hints, only checks.',
+        skills: ['planning', 'debugging', 'testing'],
+        items: [{ name: 'Swift, Chapter 12: Build It Alone', lesson: 'swift', chapterIdx: 11, chapterMatch: '12', track: 'swift', chapters: ['12'] }] },
       SOLO_STAGE,
       AI_STAGE
     ]

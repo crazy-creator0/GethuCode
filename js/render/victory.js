@@ -35,7 +35,7 @@ export function renderVictoryPathScreen(){
                          l.id === 'ruby' ? 'Build backends with Ruby & Rails' :
                          l.id === 'csharp' ? 'Build enterprise backends with C# & .NET' :
                          l.id === 'kotlin' ? 'Build modern backends with Kotlin & Ktor' :
-                         'Build server-side apps with Swift & Vapor';
+                         'Build iPhone apps and servers with Swift';
     langCards += '<button class="victory-path-btn" data-lang="' + l.id + '">' +
       '<span class="victory-path-dot" style="background:' + l.color + '"></span>' +
       '<div><div class="victory-path-name">' + escHtml(l.label) + '</div><div class="victory-path-desc">' + escHtml(backendDesc) + '</div></div>' +

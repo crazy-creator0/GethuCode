@@ -36,6 +36,7 @@ import { highlightGo } from '../utils/goHighlight.js';
 import { highlightCsharp } from '../utils/csharpHighlight.js';
 import { highlightRuby } from '../utils/rubyHighlight.js';
 import { highlightKotlin } from '../utils/kotlinHighlight.js';
+import { highlightSwift } from '../utils/swiftHighlight.js';
 
 let READER_STATE = {
   lessonId: null,  // current lesson id string
@@ -2489,7 +2490,7 @@ window.updateTutorialPreview = function (id, lang, opts) {
     previewEl.gcRetry = runIt;
     runIt();
 
-    // ── PHP, Go, C#, Ruby, Kotlin: the real language (js/engine/runners.js), a fresh start for each run ──
+    // ── PHP, Go, C#, Ruby, Kotlin, Swift: the real language (js/engine/runners.js), a fresh start for each run ──
   } else if (RUNNERS[lang]) {
     if (!opts.run) {
       previewEl.style.height = '64px';
@@ -2762,6 +2763,20 @@ let QUIZ_DATA = {
     {"after":10,"q":"You call fmt.Fprint(w, ...) and then w.WriteHeader(201). Which status arrives?","options":["200", "201", "500", "None"],"answer":0,"explanation":"The first byte of the body sends the head with status 200. After that it is too late."},
     {"after":11,"q":"Why is there the same message for an unknown name and a wrong password?","options":["It is less work", "Nobody should learn which names exist", "The database wants it", "It looks nicer"],"answer":1,"explanation":"With two messages an attacker can collect the names of your users."},
     {"after":12,"q":"What do you do first with a task that looks too big?","options":["Look for a framework", "Write main from top to bottom", "Solve one small example by hand", "Set up Docker"],"answer":2,"explanation":"If you can do it by hand, you can write it down as steps."},
+  ],
+  swift: [
+    {"after":1, "q":"var a = [1, 2]; var b = a; b.append(3). What is a.count?", "options":["3", "2", "1", "An error"], "answer":1, "explanation":"b is a copy. Arrays, dictionaries, texts and structs are values."},
+    {"after":2, "q":"count is 0. What does for i in 1...count do?", "options":["It runs once", "Nothing", "It runs without an end", "It crashes"], "answer":3, "explanation":"A range must not end before it starts. 0..<count is empty for 0."},
+    {"after":3, "q":"What is a good answer to the compiler's 'value of optional type must be unwrapped'?", "options":["guard let or ??, with a decision what happens for nil", "A ! behind it", "Make everything optional", "try?"], "answer":0, "explanation":"The compiler asks what should happen without a value. The ! answers: crash."},
+    {"after":4, "q":"Two objects of classes hold each other. What happens?", "options":["The program doesn't compile", "Swift finds it and frees both", "Both stay in memory for ever", "The first one is freed"], "answer":2, "explanation":"Each count stays at 1. Make one of the two references weak."},
+    {"after":5, "q":"You call list.contains(x) in a loop over 100,000 elements. How do you make it fast?", "options":["Sort the list in each round", "Ask a Set instead", "Take a while loop", "Use first(where:)"], "answer":1, "explanation":"A Set answers in one step, the list looks at up to 100,000 elements."},
+    {"after":6, "q":"What does try? do when the function throws an error?", "options":["It gives nil, and the reason is lost", "It tries again", "It crashes", "It prints the error"], "answer":0, "explanation":"That is fine only if you really don't need the reason."},
+    {"after":7, "q":"Why is there no text[3] in Swift?", "options":["It was forgotten", "Texts can't be changed", "It is only slower to write", "Letters have different sizes, so finding a place means counting from the front"], "answer":3, "explanation":"Take prefix, suffix, first, or make an Array of the text."},
+    {"after":8, "q":"An actor checks free > 0, then awaits, then writes free -= 1. What can happen?", "options":["Nothing, an actor is safe", "A compiler error", "Somebody else gets in during the await, and a seat is sold twice", "The await is skipped"], "answer":2, "explanation":"Change the state before you wait, or check again afterwards."},
+    {"after":9, "q":"A test is green ten times and red once. What do you look at first in Swift?", "options":["The order of a Dictionary or Set", "The version of the compiler", "The colour of the editor", "The number of tests"], "answer":0, "explanation":"Their order is new at each start. Sort before you compare."},
+    {"after":10, "q":"Somebody types quickly, and the results of an old search appear. What was forgotten?", "options":["A longer pause", "To ask after the await whether this task still counts", "A second search field", "A Set"], "answer":1, "explanation":"Cancel the old task, and look at Task.isCancelled after each await."},
+    {"after":11, "q":"A handler has Int(id)! with a value from the path. What does /films/abc do?", "options":["404", "500 for this guest", "Nothing", "It ends the server for all guests"], "answer":3, "explanation":"A crash is no error that can be caught. Use guard let and answer with 404."},
+    {"after":12, "q":"You start a program with an empty file. What do you write first?", "options":["All structs", "The error handling", "Two or three examples with input and result", "The settings"], "answer":2, "explanation":"If you can't write an example by hand, you don't know the task yet."}
   ],
   kotlin: [
     {"after":1, "q":"val list = mutableListOf(1). What is allowed?", "options":["list = mutableListOf(2)", "list.add(2)", "Both", "Neither"], "answer":1, "explanation":"val locks the name. What is in the list may still change."},
@@ -3549,6 +3564,7 @@ function syntaxHighlight(code, lang) {
   if (l === 'csharp') return highlightCsharp(String(code), escHtml);
   if (l === 'ruby') return highlightRuby(String(code), escHtml);
   if (l === 'kotlin') return highlightKotlin(String(code), escHtml);
+  if (l === 'swift') return highlightSwift(String(code), escHtml);
   if (l === 'html') {
     // Tag names (colored red/pink like in VS Code)
     e = e.replace(/(&lt;\/?)([\w-]+)/g, '$1\x01hl-tag\x02$2\x03');
@@ -3845,7 +3861,7 @@ function parseMarkdownBlock(md, lessonId, chapterNum) {
         }
         // ```python local = code that needs a real server or a library the browser can't run
         // (FastAPI, Django, Redis…): shown highlighted and copyable, with a "run it on your PC" note.
-        if (/^(?:python|java|js|ts|php|go|csharp|ruby|kotlin|html|vue)[ -]local$/.test(lc)) {
+        if (/^(?:python|java|js|ts|php|go|csharp|ruby|kotlin|swift|html|vue)[ -]local$/.test(lc)) {
           const localLang = { js: 'javascript', ts: 'typescript' }[lc.slice(0, 2)] || lc.split(/[ -]/)[0];
           let lcode = codeBuf.replace(/\n$/, '');
           out.push('<div class="live-code-block is-local">' +

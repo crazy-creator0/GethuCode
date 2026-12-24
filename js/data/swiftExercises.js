@@ -4,5 +4,6 @@
  */
 import { SWIFT_BASICS } from './swift/basics.js';
 import { SWIFT_SKILLS } from './swift/skills.js';
+import { SWIFT_SERVER } from './swift/server.js';
 
-export const SWIFT_EXERCISES = [...SWIFT_BASICS, ...SWIFT_SKILLS];
+export const SWIFT_EXERCISES = [...SWIFT_BASICS, ...SWIFT_SKILLS, ...SWIFT_SERVER];

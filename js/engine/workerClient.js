@@ -1,5 +1,5 @@
 /**
- * Page side of a language that runs in a worker (Go, C#, Ruby, Kotlin). The language loads on first use and the browser keeps its files.
+ * Page side of a language that runs in a worker (Go, C#, Ruby, Kotlin, Swift). The language loads on first use and the browser keeps its files.
  * A program that never ends is stopped with its worker. Jobs wait for each other, so only the endless one is stopped.
  *
  * What the worker sends back for a job `id`: `ready` when everything is loaded (now the clock starts), `text` for printed text,

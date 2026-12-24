@@ -131,14 +131,32 @@ jobs:
       - run: node scripts/build_kotlin_runtime.mjs
       - run: node scripts/check_kotlin.mjs
 
-  build:
+  # The same for Swift, in the container of the Swift project.
+  swift-lesson:
     runs-on: ubuntu-latest
-    needs: [lint, test, node-lesson, php-lesson, go-lesson, csharp-lesson, ruby-lesson, kotlin-lesson]
+    container: swift:6.4-noble
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
+          cache: npm
+      - run: apt-get update && apt-get install -y curl tzdata
+      - run: npm ci
+      - run: node --stack-size=60000 scripts/build_swift_runtime.mjs
+      - run: node --stack-size=60000 scripts/check_swift.mjs
+        env:
+          SWIFT_HOME: /usr
+
+  build:
+    runs-on: ubuntu-latest
+    needs: [lint, test, node-lesson, php-lesson, go-lesson, csharp-lesson, ruby-lesson, kotlin-lesson, swift-lesson]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
           cache: npm
       - uses: actions/setup-go@v5
         with:
@@ -152,6 +170,7 @@ jobs:
       - run: node scripts/build_csharp_runtime.mjs
       - run: node scripts/build_ruby_runtime.mjs
       - run: node scripts/build_kotlin_runtime.mjs
+      - run: node --stack-size=60000 scripts/build_swift_runtime.mjs
       - run: npm run build
       - uses: actions/upload-pages-artifact@v3
         with:
