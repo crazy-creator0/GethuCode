@@ -30,7 +30,8 @@ for (const k of ['log', 'info', 'debug', 'warn', 'error']) console[k] = (...a) =
 const listen = http.Server.prototype.listen; export const servers = []; const ports = new Map();
 http.Server.prototype.listen = function (port, ...rest) { if (typeof port !== 'number' && typeof port !== 'string') return listen.call(this, port, ...rest); servers.push(this); this.wanted = Number(port); ports.set(this.wanted, this); return listen.call(this, 0, ...rest); };
 const realFetch = globalThis.fetch;
-export let web = null; export const setWeb = f => { web = f; };
+// The first fetch of a program loads a lot. On a busy computer it can miss the time limit of an exercise, so it happens before.
+export let web = null; export const setWeb = async f => { web = () => ({ body: {} }); await (await fetch('https://warm.example/')).text(); web = f; };
 globalThis.fetch = async (url, opt = {}) => {
   const u = new URL(url), local = u.hostname === 'localhost' && ports.get(Number(u.port));
   if (local) { u.port = local.address().port; return realFetch(u, opt); }
@@ -98,7 +99,7 @@ async function realCase(c, tc, source) {
   writeFileSync(path.join(dir, 'real.mjs'), REAL);
   const names = c.exports.length ? `const { ${c.exports.join(', ')} } = main;` : '';
   writeFileSync(path.join(dir, 'case.mjs'), `import { request, logs, sleep, mockFn, files, runTests, setWeb } from './real.mjs';
-${tc.web ? `setWeb(${tc.web});` : ''}
+${tc.web ? `await setWeb(${tc.web});` : ''}
 ${Object.entries(tc.env || {}).map(([k, v]) => `process.env[${JSON.stringify(k)}] = ${JSON.stringify(v)};`).join('\n')}
 let out;
 try { const main = await import('./main.mjs'); ${names} out = { value: await (async () => { ${tc.run}\n })() }; } catch (e) { out = { threw: e.message }; }
