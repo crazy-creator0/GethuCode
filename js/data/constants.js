@@ -1,5 +1,5 @@
 /** Languages whose lessons and challenges are still placeholders. Hidden until real content exists. */
-export const COMING_SOON = new Set(['rust', 'ruby', 'kotlin', 'swift']);
+export const COMING_SOON = new Set(['rust', 'kotlin', 'swift']);
 
 const ALL_LANGUAGES = [
   { id: 'js', label: 'JavaScript/Node', color: 'var(--lang-js)', tag: 'default' },
@@ -242,13 +242,13 @@ const ALL_TRACKS = [
     }
   },
   {
-    id: 'ruby', name: 'Ruby / Rails', branch: 'advanced', tier: 3, deps: ['foundation-exam'],
+    id: 'ruby', name: 'Ruby', branch: 'advanced', tier: 3, deps: [],
     context: {
-      analogy: 'Ruby is the poet\'s language — designed for developer happiness and elegant expression. Rails brought convention-over-configuration to the world.',
-      why: 'Ruby on Rails invented the modern web framework paradigm (MVC, migrations, scaffolding). Understanding Rails makes you appreciate every framework that followed.',
-      connects: 'Your React/Vue knowledge of MVC-like patterns transfers. Ruby\'s blocks and symbols are unique but elegant. ActiveRecord influenced Prisma and Drizzle.',
-      leadsTo: 'Next: SQL + Testing + DevOps. Ruby + Rails + PostgreSQL + RSpec = startup-speed development.',
-      realWorld: 'Ruby: GitHub, Shopify, Airbnb (original), Basecamp, Hulu, Twitch'
+      analogy: 'Ruby is a small guest house with a warm host: you say in a few words what you want, and nobody makes you fill in a form.',
+      why: 'Ruby was made to be pleasant to read and to write. Rails, the web framework written in it, is behind GitHub, Shopify and many young companies, and it inspired most frameworks that came after it.',
+      connects: 'Lists, hashes and loops work much as in Python. HTTP, JSON, SQL and tests are the same as in every other backend language. New are blocks, symbols, and methods that write other methods.',
+      leadsTo: 'Next: SQL for the data, Rails for larger web apps, and Code Without Help to practise from an empty file.',
+      realWorld: 'Built with Ruby: GitHub, Shopify, Basecamp, large parts of Airbnb, and Homebrew on the Mac'
     }
   },
   {

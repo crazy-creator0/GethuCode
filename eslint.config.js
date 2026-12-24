@@ -45,6 +45,6 @@ export default [
     languageOptions: { globals: { ...globals.vitest } },
   },
   {
-    ignores: ['dist/', 'public/go-runtime/', 'public/csharp-runtime/', 'node_modules/', 'vendor/', '*.json', '*.md'],
+    ignores: ['dist/', 'public/go-runtime/', 'public/csharp-runtime/', 'public/ruby-runtime/', 'node_modules/', 'vendor/', '*.json', '*.md'],
   },
 ];

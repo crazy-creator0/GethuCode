@@ -1,1 +1,19 @@
-{"id":"ruby","label":"Ruby","color":"var(--lang-ruby)","lessonChapters":7,"challengeCount":5,"concepts":["ruby","blocks","symbols","enumerable","rails","metaprogramming"]}
+{
+  "id": "ruby",
+  "label": "Ruby",
+  "color": "var(--lang-ruby)",
+  "lessonChapters": 12,
+  "challengeCount": 57,
+  "concepts": [
+    "ruby",
+    "blocks",
+    "enumerable",
+    "regex",
+    "metaprogramming",
+    "testing",
+    "debugging",
+    "sinatra",
+    "rack",
+    "sqlite"
+  ]
+}
