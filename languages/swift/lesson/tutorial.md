@@ -199,6 +199,8 @@ print(seats * price)
 Say what you want:
 
 ```swift
+import Foundation
+
 let seats = 240
 let price = 1.5
 print(Double(seats) * price)
@@ -228,6 +230,9 @@ print(seats + more)
 
 A stop is unpleasant. A till that shows minus two billion rupees is worse.
 
+> [!tip]
+> On a Mac, an iPhone or a server, an `Int` goes up to about 9 quintillion (64 bits). The compiler on this page makes programs for the browser, and there it ends at 2,147,483,647 (32 bits). For larger numbers write `Int64`, which is the same everywhere.
+
 **→ Challenge: Money in the Smallest Coin**
 
 > [!try]
@@ -251,7 +256,8 @@ A stop is unpleasant. A till that shows minus two billion rupees is worse.
 ### Lab 2.1 — if and switch
 
 ```swift
-let sold = 236
+// input: 236
+let sold = Int(readLine() ?? "") ?? 0
 if sold == 240 {
     print("sold out")
 } else if sold >= 230 {
@@ -1206,16 +1212,20 @@ This is called **breadth-first search**. A map made of squares is a graph as wel
 Some questions fall apart into smaller ones of the same kind. How many ways are there up a stair of n steps, one or two at a time? The last move came from n-1 or from n-2:
 
 ```swift
-var calls = 0
-func slow(_ n: Int) -> Int { calls += 1; return n <= 1 ? 1 : slow(n - 1) + slow(n - 2) }
+func slow(_ n: Int, _ calls: inout Int) -> Int {
+    calls += 1
+    return n <= 1 ? 1 : slow(n - 1, &calls) + slow(n - 2, &calls)
+}
 
 func quick(_ n: Int) -> Int {
     var ways = [1, 1]
     for i in stride(from: 2, through: n, by: 1) { ways.append(ways[i - 1] + ways[i - 2]) }
     return ways[n]
 }
-print(slow(22), "with \(calls) calls")
-print(quick(22), quick(80))
+var calls = 0
+let ways = slow(22, &calls)
+print(ways, "with \(calls) calls")
+print(quick(22), quick(40))
 ```
 
 The first one answers the same questions again and again. The second one writes each answer down. Three questions lead you to the table:
@@ -1941,7 +1951,9 @@ The simplest repair needs no lock at all: each task **returns** its part, and on
 ```swift
 let sold = await withTaskGroup(of: Int.self) { group in
     for _ in 1...100 { group.addTask { 1 } }
-    return await group.reduce(0, +)
+    var sum = 0
+    for await one in group { sum += one }
+    return sum
 }
 print(sold)
 ```
@@ -2134,7 +2146,7 @@ The quickest look is a `print`. Always print the name with it, and put signs aro
 let parts = "70; 9 :05".split(separator: ";")
 print("parts=\(parts) count=\(parts.count)")
 print("second=[\(parts[1])]")
-debugPrint("tab\there", 3 as Int?)
+debugPrint("tab\there", Int("3") as Any)
 dump(["Malar": [18, 21]])
 ```
 
@@ -2579,29 +2591,32 @@ import Foundation
 struct NewBooking: Decodable { var name: String; var seats: Int }
 struct Answer: Encodable { var id: Int; var name: String }
 
-var bookings: [Int: NewBooking] = [:]
-var free = 5
-
 func json(_ value: some Encodable) -> String {
     let encoder = JSONEncoder()
     encoder.outputFormatting = .sortedKeys
     return (try? encoder.encode(value)).map { String(decoding: $0, as: UTF8.self) } ?? "{}"
 }
 
-func book(_ body: String) -> (Int, String) {
-    guard let new = try? JSONDecoder().decode(NewBooking.self, from: Data(body.utf8)) else {
-        return (400, json(["error": "bad json"]))
+final class Desk {
+    private var bookings: [Int: NewBooking] = [:]
+    private var free = 5
+
+    func book(_ body: String) -> (Int, String) {
+        guard let new = try? JSONDecoder().decode(NewBooking.self, from: Data(body.utf8)) else {
+            return (400, json(["error": "bad json"]))
+        }
+        guard !new.name.isEmpty, (1...8).contains(new.seats) else { return (422, json(["error": "name or seats"])) }
+        guard new.seats <= free else { return (409, json(["error": "only \(free) left"])) }
+        free -= new.seats
+        let id = bookings.count + 1
+        bookings[id] = new
+        return (201, json(Answer(id: id, name: new.name)))
     }
-    guard !new.name.isEmpty, (1...8).contains(new.seats) else { return (422, json(["error": "name or seats"])) }
-    guard new.seats <= free else { return (409, json(["error": "only \(free) left"])) }
-    free -= new.seats
-    let id = bookings.count + 1
-    bookings[id] = new
-    return (201, json(Answer(id: id, name: new.name)))
 }
 
+let desk = Desk()
 for body in ["{", #"{"name": "Anu", "seats": 99}"#, #"{"name": "Anu", "seats": 4}"#, #"{"name": "Bala", "seats": 2}"#] {
-    print(book(body))
+    print(desk.book(body))
 }
 ```
 
