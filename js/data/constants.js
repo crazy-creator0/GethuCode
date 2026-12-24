@@ -1,5 +1,5 @@
 /** Languages whose lessons and challenges are still placeholders. Hidden until real content exists. */
-export const COMING_SOON = new Set(['go', 'rust', 'ruby', 'csharp', 'kotlin', 'swift']);
+export const COMING_SOON = new Set(['rust', 'ruby', 'csharp', 'kotlin', 'swift']);
 
 const ALL_LANGUAGES = [
   { id: 'js', label: 'JavaScript/Node', color: 'var(--lang-js)', tag: 'default' },

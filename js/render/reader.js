@@ -30,9 +30,12 @@ import { showToast } from '../utils/toast.js';
 import { runJava, warmJava } from '../engine/java/client.js';
 import { runPhpCode, warmPhp } from '../engine/php/client.js';
 import { phpResultDoc } from '../engine/php/preview.js';
+import { runGoCode, warmGo } from '../engine/go/client.js';
+import { goResultDoc } from '../engine/go/preview.js';
 import { highlightJava } from '../utils/javaHighlight.js';
 import { highlightPython } from '../utils/pythonHighlight.js';
 import { highlightPhp } from '../utils/phpHighlight.js';
+import { highlightGo } from '../utils/goHighlight.js';
 
 let READER_STATE = {
   lessonId: null,  // current lesson id string
@@ -2259,7 +2262,7 @@ function gcPreviewRuntime(getBox) {
 
 /** Blocks that run only when the learner presses ▶ Run. The others show their result at once. */
 function runsOnClick(lang) {
-  return lang === 'python' || lang === 'java' || lang === 'php' || (lang === 'sql' && VIEW.lessonId === 'sql') ||
+  return lang === 'python' || lang === 'java' || lang === 'php' || lang === 'go' || (lang === 'sql' && VIEW.lessonId === 'sql') ||
     ((lang === 'javascript' || lang === 'js') && VIEW.lessonId === 'node');
 }
 
@@ -2486,25 +2489,25 @@ window.updateTutorialPreview = function (id, lang, opts) {
     previewEl.gcRetry = runIt;
     runIt();
 
-    // ── PHP: real PHP 8.4 (js/engine/php), one fresh start for each run or request ──
-  } else if (lang === 'php') {
+    // ── PHP: real PHP 8.4 (js/engine/php), one fresh start for each run or request. Go: the real compiler (js/engine/go) ──
+  } else if (lang === 'php' || lang === 'go') {
     if (!opts.run) {
       previewEl.style.height = '64px';
-      previewEl.srcdoc = pyVizPlaceholderDoc(opts.edited ? '✏️ Code changed. Press <b>▶ Run</b> to run it again.' : '<b>▶ Run</b> to run this as real PHP.');
+      previewEl.srcdoc = pyVizPlaceholderDoc(opts.edited ? '✏️ Code changed. Press <b>▶ Run</b> to run it again.' : '<b>▶ Run</b> to run this as real ' + (lang === 'go' ? 'Go' : 'PHP') + '.');
       return;
     }
     const inputs = [...(codeEl.closest('.live-code-block')?.querySelectorAll('.code-comment-pill') || [])].map(p => p.textContent.replace(/^input:\s*/i, '') + '\n').join('');
-    const turn = previewEl.__phpTurn = (previewEl.__phpTurn || 0) + 1;
+    const turn = previewEl.__runTurn = (previewEl.__runTurn || 0) + 1;
     previewEl.style.height = '76px';
     previewEl.srcdoc = pyVizLoadingDoc({ lang });
-    runPhpCode(code, inputs).then(function (result) {
-      if (previewEl.__phpTurn === turn) previewEl.srcdoc = phpResultDoc(result);
+    (lang === 'go' ? runGoCode(code, inputs).then(goResultDoc) : runPhpCode(code, inputs).then(phpResultDoc)).then(function (doc) {
+      if (previewEl.__runTurn === turn) previewEl.srcdoc = doc;
     });
 
-    // ── Go / Rust previews: show highlighted code display ──
-  } else if (['go', 'golang', 'rust', 'rs'].indexOf(lang) !== -1) {
+    // ── Rust previews: show highlighted code display ──
+  } else if (['rust', 'rs'].indexOf(lang) !== -1) {
     let hl = syntaxHighlight(code, lang);
-    let langLabel = lang === 'golang' ? 'Go' : lang === 'rs' ? 'Rust' : lang.charAt(0).toUpperCase() + lang.slice(1);
+    let langLabel = lang === 'rs' ? 'Rust' : lang.charAt(0).toUpperCase() + lang.slice(1);
     onPreviewLoad(previewEl);
     previewEl.srcdoc = [
       '<!DOCTYPE html><html><head><style>',
@@ -3486,6 +3489,7 @@ function syntaxHighlight(code, lang) {
   if (l === 'java') return highlightJava(String(code), escHtml);
   if (l === 'python') return highlightPython(String(code), escHtml);
   if (l === 'php') return highlightPhp(String(code), escHtml);
+  if (l === 'go') return highlightGo(String(code), escHtml);
   if (l === 'html') {
     // Tag names (colored red/pink like in VS Code)
     e = e.replace(/(&lt;\/?)([\w-]+)/g, '$1\x01hl-tag\x02$2\x03');
@@ -3556,12 +3560,6 @@ function syntaxHighlight(code, lang) {
     // String literals
     e = e.replace(/(&quot;[^&\n]*?&quot;|&#39;[^&\n]*?&#39;)/g,
       '\x01hl-string\x02$1\x03');
-  } else if (l === 'go' || l === 'golang') {
-    e = e.replace(/(\/\/.*)/g, '\x01hl-comment\x02$1\x03');
-    e = e.replace(/(\/\*[\s\S]*?\*\/)/g, '\x01hl-comment\x02$1\x03');
-    e = e.replace(/(&quot;[^&\n]*?&quot;)/g, '\x01hl-string\x02$1\x03');
-    e = e.replace(/\b(func|package|import|return|if|else|for|range|switch|case|break|continue|defer|go|select|chan|map|struct|interface|type|var|const|nil|true|false|string|int|bool|float64|error|byte|rune|uint|int64|float32|make|new|len|cap|append|close|panic|recover)\b/g,
-      '\x01hl-keyword\x02$1\x03');
   } else if (l === 'rust' || l === 'rs') {
     e = e.replace(/(\/\/.*)/g, '\x01hl-comment\x02$1\x03');
     e = e.replace(/(\/\*[\s\S]*?\*\/)/g, '\x01hl-comment\x02$1\x03');
@@ -3788,7 +3786,7 @@ function parseMarkdownBlock(md, lessonId, chapterNum) {
         }
         // ```python local = code that needs a real server or a library the browser can't run
         // (FastAPI, Django, Redis…): shown highlighted and copyable, with a "run it on your PC" note.
-        if (/^(?:python|java|js|ts|php|html|vue)[ -]local$/.test(lc)) {
+        if (/^(?:python|java|js|ts|php|go|html|vue)[ -]local$/.test(lc)) {
           const localLang = { js: 'javascript', ts: 'typescript' }[lc.slice(0, 2)] || lc.split(/[ -]/)[0];
           let lcode = codeBuf.replace(/\n$/, '');
           out.push('<div class="live-code-block is-local">' +
@@ -3808,7 +3806,7 @@ function parseMarkdownBlock(md, lessonId, chapterNum) {
         // For Python and Java: "# input: value" or "// input: value" lines become pill badges in the header (they are the keyboard input).
         // Other comments stay in the code, where the learner can read them.
         let commentPills = '';
-        if (lc === 'python' || lc === 'java' || lc === 'php') {
+        if (lc === 'python' || lc === 'java' || lc === 'php' || lc === 'go') {
           let lines = codeBuf.split(/\r?\n/);
           let codeLines = [];
           let pills = [];
@@ -4006,6 +4004,7 @@ function initPreviewsIn(container) {
     (window.requestIdleCallback || function (f) { return setTimeout(f, 1500); })(function () { warmPython(); }, { timeout: 4000 });
   }
   if (container.querySelector('code.lang-php')) (window.requestIdleCallback || function (f) { return setTimeout(f, 1500); })(function () { warmPhp(); }, { timeout: 4000 });
+  if (container.querySelector('code.lang-go')) (window.requestIdleCallback || function (f) { return setTimeout(f, 1500); })(function () { warmGo(); }, { timeout: 4000 });
   if (container.querySelector('code.lang-java')) (window.requestIdleCallback || function (f) { return setTimeout(f, 1500); })(function () { warmJava(); }, { timeout: 4000 });
   setTimeout(function () {
     // Bind input handler for contenteditable code blocks

@@ -1,25 +1,30 @@
-# Go
+# Go: From the First Line to Your Own Server
 
-## Chapter 1 — Getting Started
-TODO
+## Chapter 1 — First Steps
 
-## Chapter 2 — Types & Variables
-TODO
+```go
+package main
 
-## Chapter 3 — Control Flow
-TODO
+import "fmt"
 
-## Chapter 4 — Functions & Methods
-TODO
+func main() {
+	fmt.Println("Vanakkam!")
+}
+```
 
-## Chapter 5 — Interfaces & Structs
-TODO
+```go
+// input: Mani
+package main
 
-## Chapter 6 — Concurrency & Goroutines
-TODO
+import (
+	"fmt"
+	"net/http"
+)
 
-## Chapter 7 — Error Handling
-TODO
-
-## Chapter 8 — HTTP Servers
-TODO
+func main() {
+	x := 5
+	http.HandleFunc("GET /hi", func(w http.ResponseWriter, r *http.Request) { fmt.Fprintln(w, "hi") })
+	http.ListenAndServe(":8080", nil)
+}
+// try: GET /hi
+```

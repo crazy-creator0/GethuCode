@@ -49,6 +49,10 @@ export const NODE_CHAPTERS = {
   9: 'Events and Live Updates', 10: 'Tests', 11: 'Ready for the World', 12: 'Projects and Final Check'
 };
 
+export const GO_CHAPTERS = {
+  1: 'First Steps', 2: 'Decide, Repeat, Collect', 3: 'Functions and Errors', 4: 'Structs, Methods, Interfaces', 5: 'Data Structures and Algorithms',
+  6: 'Packages, Tests and Tools', 7: 'Files, Text and JSON', 8: 'Goroutines and Channels', 9: 'Finding Bugs in Go', 10: 'Web Servers', 11: 'Database, Login, Shutdown', 12: 'Build It Alone'
+};
 export const PHP_CHAPTERS = {
   1: 'First Steps', 2: 'Decisions and Loops', 3: 'Arrays', 4: 'Functions', 5: 'DSA: Think Like a Problem Solver', 6: 'Classes and Objects',
   7: 'Types You Can Trust', 8: 'When Things Go Wrong', 9: 'Files, JSON and Dates', 10: 'Databases with PDO', 11: 'Composer, Namespaces and Tests',
@@ -97,6 +101,7 @@ export function chapterTitle(trackId, n) {
   if (trackId === 'pwa-apis') return PWA_CHAPTERS[n] || '';
   if (trackId === 'node') return NODE_CHAPTERS[n] || '';
   if (trackId === 'php') return PHP_CHAPTERS[n] || '';
+  if (trackId === 'go') return GO_CHAPTERS[n] || '';
   if (trackId === 'java') return JAVA_CHAPTERS[n] || '';
   return PY_CHAPTERS[n] || '';
 }
@@ -113,7 +118,7 @@ export const PY_CHAPTERS = {
 
 /** Chapter of a Python / HTML / CSS / JS exercise id: 3 for python-c3-list / python-kc-c3, '4B' for python-c4b-power, else null. */
 export function chapterOf(c) {
-  const m = /^(?:python|html|css|js|ts|react|java|php|ai|solo|sql|node|pro|next|mcss|pwa)-(?:kc-)?c(\d+)([bc])?(?:-|$)/.exec(c && c.id || '');
+  const m = /^(?:python|html|css|js|ts|react|java|php|go|ai|solo|sql|node|pro|next|mcss|pwa)-(?:kc-)?c(\d+)([bc])?(?:-|$)/.exec(c && c.id || '');
   if (!m) return null;
   return m[2] ? m[1] + m[2].toUpperCase() : Number(m[1]);
 }
@@ -135,7 +140,7 @@ export function questionLine(c) {
 
 /** Inner HTML of an exercise card. */
 export function exerciseCardHtml(c, label, passed) {
-  const isQuiz = c.type && c.type !== 'code' && c.type !== 'ts-code' && c.type !== 'react-code' && c.type !== 'css-code' && c.type !== 'html-code' && c.type !== 'dom-code' && c.type !== 'sql-code' && c.type !== 'node-code' && c.type !== 'php-code';
+  const isQuiz = c.type && c.type !== 'code' && c.type !== 'ts-code' && c.type !== 'react-code' && c.type !== 'css-code' && c.type !== 'html-code' && c.type !== 'dom-code' && c.type !== 'sql-code' && c.type !== 'node-code' && c.type !== 'php-code' && c.type !== 'go-code';
   return '<span class="ex-top"><span class="ex-label">' + escHtml(label) + (isQuiz ? ' · Quiz' : '') + '</span>' +
       '<span class="ex-diff">' + escHtml(c.difficulty || '') + '</span></span>' +
     '<span class="ex-title">' + escHtml(c.title) + '</span>' +

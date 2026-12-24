@@ -5,6 +5,7 @@ import { executeJava } from './java/client.js';
 import { runSql, gradeSql } from './sqlrun.js';
 import { gradeNode } from './nodekit.js';
 import { executePhp } from './php/client.js';
+import { executeGo } from './go/client.js';
 /** Extract the function name from a `function foo(...)` signature string. Defaults to 'solution'. */
 export function extractFuncName(signature){
   var match = signature.match(/function\s+([\w$]+)/) || signature.match(/^\s*class\s+(\w+)/) || signature.match(/^\s*(?:const|let|var)\s+(\w+)\s*=/);
@@ -1447,6 +1448,7 @@ export function executeChallenge(challenge, userCode){
     return executeReact(challenge, userCode);
   }
   if (challenge.type === 'php-code') return executePhp(userCode, challenge.testCases);
+  if (challenge.type === 'go-code') return executeGo(userCode, challenge.testCases);
   if (challenge.type === 'node-code') return gradeNode(executeCode, challenge, userCode);
   if (challenge.type === 'sql-code') return gradeSql(executePython, challenge, userCode);
   if (challenge.type === 'dom-code') {

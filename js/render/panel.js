@@ -20,7 +20,7 @@ import { readyNote } from './readyNote.js';
 import { labCounts } from '../engine/labs.js';
 
 /** Tracks whose exercises are listed by chapter (the Python tracks too). */
-const CHAPTER_TRACKS = new Set(['html', 'css', 'jscore', 'ts', 'react', 'java', 'ai-work', 'solo', 'sql', 'node', 'frontend-pro', 'php', 'meta-frameworks', 'modern-css', 'pwa-apis']);
+const CHAPTER_TRACKS = new Set(['html', 'css', 'jscore', 'ts', 'react', 'java', 'ai-work', 'solo', 'sql', 'node', 'frontend-pro', 'php', 'go', 'meta-frameworks', 'modern-css', 'pwa-apis']);
 
 function langMeta(id){
   return LANGUAGES.find(l => l.id === id) || LANGUAGES[0];
@@ -715,7 +715,7 @@ export function renderPanel(){
     return panel;
   }
   const challenge = chs.find(function(c){ return c.id === VIEW.challengeId; }) || chs[0];
-  if (challenge.type === 'code' || challenge.type === 'ts-code' || challenge.type === 'react-code' || challenge.type === 'css-code' || challenge.type === 'html-code' || challenge.type === 'dom-code' || challenge.type === 'sql-code' || challenge.type === 'node-code' || challenge.type === 'php-code') {
+  if (challenge.type === 'code' || challenge.type === 'ts-code' || challenge.type === 'react-code' || challenge.type === 'css-code' || challenge.type === 'html-code' || challenge.type === 'dom-code' || challenge.type === 'sql-code' || challenge.type === 'node-code' || challenge.type === 'php-code' || challenge.type === 'go-code') {
     panel.classList.add('split-mode');
     panel.style.padding = '0';
     inner.style.maxWidth = '100%';
