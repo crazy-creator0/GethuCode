@@ -1,4 +1,4 @@
-/* global process */
+/* global process, Buffer */
 /**
  * Puts the Rust of the lesson page into public/rust-runtime/: rustc as WebAssembly and the standard library.
  * It only downloads, compares the SHA-256 and packs, so no Rust is needed. Needs Node 22.15 or newer (zstd).

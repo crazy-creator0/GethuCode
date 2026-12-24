@@ -20,3 +20,7 @@ It serves .NET, ASP.NET Core, Entity Framework Core and the C# compiler Roslyn a
 It serves Ruby as WebAssembly (ruby.wasm) with its standard library (Copyright Yukihiro Matsumoto and others,
 BSD 2-Clause License), the gems Sinatra, Rack, Mustermann and Tilt (MIT License), and SQLite through sql.js (MIT License),
 see ruby-runtime/<version>/LICENSE.txt there.
+
+It serves the Kotlin compiler and standard library (Copyright JetBrains s.r.o. and Kotlin contributors, Apache License 2.0),
+built as WebAssembly by the package @live-codes/kotlin-wasm (Apache License 2.0) with Oracle GraalVM
+(GraalVM Free Terms and Conditions, unmodified), see kotlin-runtime/<version>/LICENSE.txt there.

@@ -778,7 +778,7 @@ function updateLivePreview(challengeId, code) {
     return;
   }
   if (runnerOf(challenge)) {
-    // PHP, Go, C# and Ruby run when the learner presses the button.
+    // PHP, Go, C#, Ruby and Kotlin run when the learner presses the button.
     if (!iframe.srcdoc) iframe.srcdoc = pyVizPlaceholderDoc('Press <b>▶ Run my code</b> to run it as real ' + runnerOf(challenge).name + '.', { page: true });
     return;
   }
@@ -884,7 +884,7 @@ function updateLivePreview(challengeId, code) {
     return;
   }
 
-  var readOnlyLangs = { go: 1, golang: 1, rust: 1, rs: 1, kotlin: 1, swift: 1 };
+  var readOnlyLangs = { go: 1, golang: 1, rust: 1, rs: 1, swift: 1 };
   if (readOnlyLangs[lang]) {
     setContent(buildReadonlyPreview(code, lang));
     return;
@@ -961,7 +961,7 @@ function handleCodeSubmit(challenge, code) {
 
   executeChallenge(challenge, code).then(function (result) {
     if (result.compileError) {
-      // Java, Go, C# or Ruby refused the code before running it. Say why; it is not a failed try.
+      // Java, Go, C#, Ruby or Kotlin refused the code before running it. Say why; it is not a failed try.
       const ce = result.compileError;
       const place = document.getElementById('resultsWrap_' + challenge.id);
       if (place) place.innerHTML = '<div class="engine-note compile-note" role="status"><b>🔧 ' + esc(ce.title) + (ce.line ? ' on line ' + ce.line : '') + '</b><p>' + (ce.help || 'Read the message below and look at this line.') + '</p><code>' + esc(ce.text) + '</code>' +

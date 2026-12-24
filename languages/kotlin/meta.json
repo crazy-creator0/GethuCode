@@ -1,1 +1,19 @@
-{"id":"kotlin","label":"Kotlin","color":"var(--lang-kotlin)","lessonChapters":7,"challengeCount":5,"concepts":["kotlin","null-safety","coroutines","extensions","data-classes","spring"]}
+{
+  "id": "kotlin",
+  "label": "Kotlin",
+  "color": "var(--lang-kotlin)",
+  "lessonChapters": 12,
+  "challengeCount": 52,
+  "concepts": [
+    "kotlin",
+    "null-safety",
+    "data-classes",
+    "sealed-types",
+    "coroutines",
+    "flow",
+    "viewmodel",
+    "testing",
+    "debugging",
+    "http"
+  ]
+}

@@ -11,12 +11,15 @@ import { runCsharpCode, executeCsharp, warmCsharp } from './csharp/client.js';
 import { csharpResultDoc } from './csharp/preview.js';
 import { runRubyCode, executeRuby, warmRuby } from './ruby/client.js';
 import { rubyResultDoc } from './ruby/preview.js';
+import { runKotlinCode, executeKotlin, warmKotlin } from './kotlin/client.js';
+import { kotlinResultDoc } from './kotlin/preview.js';
 
 export const RUNNERS = {
   php: { name: 'PHP', mb: 5, run: runPhpCode, doc: phpResultDoc, grade: executePhp, warm: warmPhp },
   go: { name: 'Go', mb: 18, run: runGoCode, doc: goResultDoc, grade: executeGo, warm: warmGo },
   csharp: { name: 'C#', mb: 11, run: runCsharpCode, doc: csharpResultDoc, grade: executeCsharp, warm: warmCsharp },
-  ruby: { name: 'Ruby', mb: 9, run: runRubyCode, doc: rubyResultDoc, grade: executeRuby, warm: warmRuby }
+  ruby: { name: 'Ruby', mb: 9, run: runRubyCode, doc: rubyResultDoc, grade: executeRuby, warm: warmRuby },
+  kotlin: { name: 'Kotlin', mb: 32, run: runKotlinCode, doc: kotlinResultDoc, grade: executeKotlin, warm: warmKotlin }
 };
 /** The runner of an exercise, or undefined. */
 export const runnerOf = challenge => /-code$/.test(challenge?.type || '') ? RUNNERS[challenge.type.slice(0, -5)] : undefined;

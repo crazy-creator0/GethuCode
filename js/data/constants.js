@@ -1,5 +1,5 @@
 /** Languages whose lessons and challenges are still placeholders. Hidden until real content exists. */
-export const COMING_SOON = new Set(['rust', 'kotlin', 'swift']);
+export const COMING_SOON = new Set(['rust', 'swift']);
 
 const ALL_LANGUAGES = [
   { id: 'js', label: 'JavaScript/Node', color: 'var(--lang-js)', tag: 'default' },
@@ -262,13 +262,13 @@ const ALL_TRACKS = [
     }
   },
   {
-    id: 'kotlin', name: 'Kotlin / Ktor', branch: 'advanced', tier: 3, deps: ['foundation-exam'],
+    id: 'kotlin', name: 'Kotlin', branch: 'advanced', tier: 3, deps: [],
     context: {
-      analogy: 'Kotlin is Java reimagined for the modern era — null-safe, concise, and fully interoperable with the Java ecosystem.',
-      why: 'Google chose Kotlin as the official Android language. Ktor and Spring Boot with Kotlin give you the JVM ecosystem without Java\'s verbosity.',
-      connects: 'Your TypeScript experience translates directly: Kotlin has null safety, extension functions, data classes, and coroutines that feel like async/await with superpowers.',
-      leadsTo: 'Next: SQL + Testing + DevOps. Kotlin + Ktor/Spring + Exposed/JPA + kotest = modern JVM backend.',
-      realWorld: 'Kotlin: Google, Trello, Coursera, Evernote, Pinterest (Android + backend)'
+      analogy: 'Kotlin is a depot board with a red card on every bus that has no driver: what is missing is written down, so nobody drives off without looking.',
+      why: 'Kotlin is the first choice for Android apps, and servers are written in it as well. The type says where a value can be missing, so the most common crash of all hardly happens.',
+      connects: 'Classes, lists and loops work much as in Java, only shorter. Coroutines do the job of async and await in JavaScript. HTTP, JSON and tests are the same as in every other language.',
+      leadsTo: 'Next: Android Studio and Jetpack Compose for apps, Ktor or Spring for servers, and Code Without Help to practise from an empty file.',
+      realWorld: 'Built with Kotlin: the Android apps of Google, Netflix and Uber, and servers at Amazon and Adobe'
     }
   },
   {
