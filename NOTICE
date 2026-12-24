@@ -24,3 +24,7 @@ see ruby-runtime/<version>/LICENSE.txt there.
 It serves the Kotlin compiler and standard library (Copyright JetBrains s.r.o. and Kotlin contributors, Apache License 2.0),
 built as WebAssembly by the package @live-codes/kotlin-wasm (Apache License 2.0) with Oracle GraalVM
 (GraalVM Free Terms and Conditions, unmodified), see kotlin-runtime/<version>/LICENSE.txt there.
+
+It serves the Swift compiler, standard library and Foundation (Copyright Apple Inc. and the Swift project authors,
+Apache License 2.0 with Runtime Library Exception), the linker of LLVM (Apache License 2.0 with LLVM Exceptions) and ICU (Unicode License),
+built as WebAssembly by the @swiftbrowser packages, see swift-runtime/<version>/LICENSE.txt there.

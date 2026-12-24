@@ -1,5 +1,5 @@
 /** Languages whose lessons and challenges are still placeholders. Hidden until real content exists. */
-export const COMING_SOON = new Set(['rust', 'swift']);
+export const COMING_SOON = new Set(['rust']);
 
 const ALL_LANGUAGES = [
   { id: 'js', label: 'JavaScript/Node', color: 'var(--lang-js)', tag: 'default' },
@@ -272,13 +272,13 @@ const ALL_TRACKS = [
     }
   },
   {
-    id: 'swift', name: 'Swift / Vapor', branch: 'advanced', tier: 3, deps: ['foundation-exam'],
+    id: 'swift', name: 'Swift', branch: 'advanced', tier: 3, deps: [],
     context: {
-      analogy: 'Swift is Apple\'s modern language — safe, fast, and expressive. Vapor brings Swift\'s safety to server-side development.',
-      why: 'Swift is not just for iOS. Vapor is a production-grade server-side framework used by companies like SpaceX and IBM. Swift\'s protocol-oriented design is unique.',
-      connects: 'Your TypeScript protocols/interfaces map to Swift protocols. Swift optionals = TypeScript T | undefined. The type system will feel familiar from TS.',
-      leadsTo: 'Next: SQL + Testing + DevOps. Swift + Vapor + Fluent + XCTest = full-stack Swift developer.',
-      realWorld: 'Swift (server): SpaceX, IBM Kitura apps, Vapor-powered production APIs, backends for iOS apps'
+      analogy: 'Swift is a ticket counter where nobody guesses: a free seat, a sold seat and "nobody has looked yet" are three different marks on the plan.',
+      why: 'Swift is the language of iPhone, iPad and Mac apps, and it runs on servers too. Values are copied instead of shared, "nothing" is visible in the type, and two tasks can\'t touch the same data by accident.',
+      connects: 'Optionals work like the types with ? in Kotlin and TypeScript. async and await you know from JavaScript. HTTP, JSON and tests are the same as in every other language. New are structs as copies, enums with values, and actors.',
+      leadsTo: 'Next: Xcode and SwiftUI for apps, Vapor for servers, and Code Without Help to practise from an empty file.',
+      realWorld: 'Built with Swift: most new apps in the App Store, large parts of iOS itself, and servers at Apple'
     }
   },
   {
