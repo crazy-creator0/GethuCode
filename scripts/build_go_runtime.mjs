@@ -47,6 +47,7 @@ for (const tool of ['compile', 'link']) {
   console.log(tool, (size / 1e6).toFixed(1) + ' MB');
 }
 copyFileSync(join(root, 'lib/wasm/wasm_exec.js'), target + 'wasm_exec.js');
+copyFileSync(join(root, 'LICENSE'), target + 'LICENSE.txt'); // the license of Go asks for it
 
 writeFileSync(join(temp, 'go.mod'), 'module t\n\ngo 1.27\n');
 const list = go(['list', '-export', '-deps', '-trimpath', '-f', '{{if .Export}}{{.ImportPath}} {{.Export}} {{join .Imports ","}}{{end}}', 'std'], { cwd: temp, env: wasm });
