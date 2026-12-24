@@ -9,3 +9,6 @@ CC BY-NC-SA 4.0 (see LICENSE-CONTENT).
 
 This product loads Pyodide (https://pyodide.org, Mozilla Public License 2.0)
 from a CDN at runtime to run Python in the browser.
+
+The live site also serves the Go compiler, linker and standard library as WebAssembly
+(Copyright The Go Authors, BSD 3-Clause License, see go-runtime/<version>/LICENSE.txt there).
