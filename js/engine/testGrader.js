@@ -1,5 +1,5 @@
 /**
- * Runs examples and grades exercises of a language whose compiler puts the checks and the learner's code into one program (Kotlin, Swift).
+ * Runs examples and grades exercises of a language whose compiler puts the checks and the learner's code into one program (Kotlin, Swift, Rust).
  * The page and the installed compiler share it, so both must give the same.
  *
  * harness: how the code is put together (js/engine/kotlin/harness.js, js/engine/swift/harness.js)

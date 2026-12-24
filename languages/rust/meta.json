@@ -1,1 +1,20 @@
-{"id":"rust","label":"Rust","color":"var(--lang-rust)","lessonChapters":8,"challengeCount":6,"concepts":["rust","ownership","borrowing","traits","error-handling","concurrency"]}
+{
+  "id": "rust",
+  "label": "Rust",
+  "color": "var(--lang-rust)",
+  "lessonChapters": 12,
+  "challengeCount": 58,
+  "concepts": [
+    "rust",
+    "ownership",
+    "borrowing",
+    "enums",
+    "traits",
+    "iterators",
+    "error-handling",
+    "testing",
+    "threads",
+    "debugging",
+    "http"
+  ]
+}

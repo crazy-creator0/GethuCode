@@ -10,6 +10,7 @@ import { CSHARP_EXERCISES } from './csharpExercises.js';
 import { RUBY_EXERCISES } from './rubyExercises.js';
 import { KOTLIN_EXERCISES } from './kotlinExercises.js';
 import { SWIFT_EXERCISES } from './swiftExercises.js';
+import { RUST_EXERCISES } from './rustExercises.js';
 import { SQL_EXERCISES } from './sqlExercises.js';
 import { NODE_EXERCISES } from './nodeExercises.js';
 export const CHALLENGES = [
@@ -1875,7 +1876,7 @@ export const CHALLENGES = [
 
 // Hands-on frontend exercises come first in their tracks (beginner level), before the quizzes.
 CHALLENGES.unshift(...FRONTEND_CHALLENGES);
-CHALLENGES.push(...SOLO, ...AI_WORK, ...FRONTEND_PRO, ...WEB_PLUS, ...CRAFT_PLUS, ...PHP_EXERCISES, ...GO_EXERCISES, ...CSHARP_EXERCISES, ...RUBY_EXERCISES, ...KOTLIN_EXERCISES, ...SWIFT_EXERCISES);
+CHALLENGES.push(...SOLO, ...AI_WORK, ...FRONTEND_PRO, ...WEB_PLUS, ...CRAFT_PLUS, ...PHP_EXERCISES, ...GO_EXERCISES, ...CSHARP_EXERCISES, ...RUBY_EXERCISES, ...KOTLIN_EXERCISES, ...SWIFT_EXERCISES, ...RUST_EXERCISES);
 // The chapter exercises of the Node.js and SQL lessons come before the older quizzes.
 CHALLENGES.splice(CHALLENGES.findIndex(c => c.track === 'node'), 0, ...NODE_EXERCISES);
 CHALLENGES.splice(CHALLENGES.findIndex(c => c.track === 'sql'), 0, ...SQL_EXERCISES);

@@ -21,7 +21,7 @@ import { readyNote } from './readyNote.js';
 import { labCounts } from '../engine/labs.js';
 
 /** Tracks whose exercises are listed by chapter (the Python tracks too). */
-const CHAPTER_TRACKS = new Set(['html', 'css', 'jscore', 'ts', 'react', 'java', 'ai-work', 'solo', 'sql', 'node', 'frontend-pro', 'php', 'go', 'csharp', 'ruby', 'kotlin', 'swift', 'meta-frameworks', 'modern-css', 'pwa-apis']);
+const CHAPTER_TRACKS = new Set(['html', 'css', 'jscore', 'ts', 'react', 'java', 'ai-work', 'solo', 'sql', 'node', 'frontend-pro', 'php', 'go', 'csharp', 'ruby', 'kotlin', 'swift', 'rust', 'meta-frameworks', 'modern-css', 'pwa-apis']);
 
 function langMeta(id){
   return LANGUAGES.find(l => l.id === id) || LANGUAGES[0];
@@ -276,7 +276,7 @@ function renderBackendBridge(track, onContinue) {
         '<div class="bridge-arrow">↕ HTTP Requests &amp; Responses</div>' +
         '<div class="bridge-layer bridge-backend">' +
           '<span class="bridge-layer-icon">⚙️</span>' +
-          '<div><strong>Backend (you\'re here now)</strong><br><span class="bridge-layer-desc">Python / Node.js / Java / PHP / Go / C# / Ruby / Kotlin / Swift — runs on a server, processes logic</span></div>' +
+          '<div><strong>Backend (you\'re here now)</strong><br><span class="bridge-layer-desc">Python / Node.js / Java / PHP / Go / C# / Ruby / Kotlin / Swift / Rust — runs on a server, processes logic</span></div>' +
         '</div>' +
         '<div class="bridge-arrow">↕ SQL Queries</div>' +
         '<div class="bridge-layer bridge-db">' +

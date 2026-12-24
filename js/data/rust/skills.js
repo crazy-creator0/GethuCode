@@ -700,24 +700,6 @@ fn main() {
     'After `check`, every function that gets a `Booking` can rely on it. The three small functions can be tested alone. And the visitor sees all mistakes at once, not one after the other.'),
 
   // ---------- 8 Smart Pointers, Closures, Iterators ----------
-  M('rs-c8-rc', ['Rc', 'reference counting'], 'How Many Hold the Key?', '`Rc` is ownership for several people. The last one locks the door.',
-    'What is printed?', rs`
-use std::rc::Rc;
-
-fn main() {
-    let key = Rc::new(String::from("store"));
-    let anu = Rc::clone(&key);
-    {
-        let bala = Rc::clone(&key);
-        print!("{} ", Rc::strong_count(&bala));
-    }
-    drop(anu);
-    println!("{}", Rc::strong_count(&key));
-}
-`,
-    ['`3 1`', '`1 1`', '`3 2`', '`2 1`'],
-    ['`Rc::clone` copies no text. It writes one more person on the list.', 'What happens to `bala` at the closing brace, and to `anu` at `drop`?'],
-    'Three hold it inside of the braces. At the end of the block `bala` goes, `drop` takes `anu`, and one is left. When the count gets to 0, the text itself is thrown away.'),
   C('c8-tree', ['Box', 'recursion', 'enum'], 'A Box in a Box in a Box', 'Folders, menus, formulas: data that contains itself needs a `Box` or a `Vec`.',
     'Things in the store are\n\n```\nenum Item {\n    Tool { name: String, grams: u32 },\n    Box { label: String, items: Vec<Item> },\n}\n```\n\nThe enum is there. An empty box itself weighs 100 grams. Write\n\n- `grams(item: &Item) -> u32`: the weight with everything in it\n- `find(item: &Item, name: &str) -> Option<Vec<String>>`: the labels of the boxes that you have to open to get to the tool, from the outside to the inside. A tool that lies in no box gives an empty list. Take the first one that you meet when you look from front to back and open each box at once. `None` if it isn\'t there.',
     rs`
@@ -774,62 +756,24 @@ fn main() {
     [T('one tool', '(grams(&tool("saw", 700)), find(&tool("saw", 700), "saw"), find(&tool("saw", 700), "axe"))', '(700, Some([]), None)', { more: 'fn tool(n: &str, g: u32) -> Item { Item::Tool { name: n.into(), grams: g } } fn case(l: &str, items: Vec<Item>) -> Item { Item::Box { label: l.into(), items } } fn store() -> Item { case("store", vec![tool("axe", 900), case("empty", vec![]), case("kit", vec![tool("nut", 5), case("small", vec![tool("bit", 10), tool("saw", 700)])]), tool("bit", 11)]) }' }), T('the weight of everything', 'grams(&store())', '2026'), T('deep inside', 'find(&store(), "saw")', 'Some(["store", "kit", "small"])'), T('the first one from the front', 'find(&store(), "bit")', 'Some(["store", "kit", "small"])'), T('the name of a box is no tool', 'find(&store(), "kit")', 'None'), T('an empty box', '(grams(&case("a", vec![])), find(&case("a", vec![]), "x"))', '(100, None)')],
     ['Two cases, two answers: a tool knows its weight. A box asks everything in it, and that may be boxes again.', '`items.iter().map(grams).sum::<u32>()` calls the function for each thing.', 'For `find`: ask each thing. The first one that answers `Some(way)` wins, then put your own label in front. `iter().find_map(…)` does the first half.'],
     'The function has the same form as the data: one arm for each variant, and where the data contains itself, the function calls itself. That is all there is to recursion.'),
-  C('c8-memo', ['closures', 'FnMut', 'generics'], 'Ask Only Once', 'A cache in twelve lines, for every slow question that exists.',
-    'Write `struct Memo<F: FnMut(&str) -> u64>` with\n\n- `new(ask: F) -> Self`\n- `get(&mut self, key: &str) -> u64` returns `ask(key)`, but asks only **once** for each key.\n- `forget(&mut self, key: &str) -> bool` throws one answer away, so that the next `get` asks again. `false` if there was none.',
-    rs`
-use std::collections::HashMap;
-
-struct Memo<F: FnMut(&str) -> u64> {
-    ask: F,
-    // Your code here
-}
-
-impl<F: FnMut(&str) -> u64> Memo<F> {
-    fn new(ask: F) -> Self {
-        Memo { ask }
-    }
-    fn get(&mut self, key: &str) -> u64 {
-        (self.ask)(key)
-    }
-}
+  M('rs-c8-rc', ['Rc', 'reference counting'], 'How Many Hold the Key?', '`Rc` is ownership for several people. The last one locks the door.',
+    'What is printed?', rs`
+use std::rc::Rc;
 
 fn main() {
-    let mut memo = Memo::new(|key| { println!("asking for {key}"); key.len() as u64 });
-    println!("{} {}", memo.get("saw"), memo.get("saw"));
-}
-`, rs`
-use std::collections::HashMap;
-
-struct Memo<F: FnMut(&str) -> u64> {
-    ask: F,
-    known: HashMap<String, u64>,
-}
-
-impl<F: FnMut(&str) -> u64> Memo<F> {
-    fn new(ask: F) -> Self {
-        Memo { ask, known: HashMap::new() }
+    let key = Rc::new(String::from("store"));
+    let anu = Rc::clone(&key);
+    {
+        let bala = Rc::clone(&key);
+        print!("{} ", Rc::strong_count(&bala));
     }
-    fn get(&mut self, key: &str) -> u64 {
-        if let Some(value) = self.known.get(key) {
-            return *value;
-        }
-        let value = (self.ask)(key);
-        self.known.insert(key.to_string(), value);
-        value
-    }
-    fn forget(&mut self, key: &str) -> bool {
-        self.known.remove(key).is_some()
-    }
-}
-
-fn main() {
-    let mut memo = Memo::new(|key| { println!("asking for {key}"); key.len() as u64 });
-    println!("{} {}", memo.get("saw"), memo.get("saw"));
+    drop(anu);
+    println!("{}", Rc::strong_count(&key));
 }
 `,
-    [T('only once for each key', '{ let mut asked = vec![]; let mut m = Memo::new(|k| { asked.push(k.to_string()); k.len() as u64 }); let r = [m.get("saw"), m.get("ladder"), m.get("saw"), m.get("saw")]; drop(m); (r, asked) }', '([3, 6, 3, 3], ["saw", "ladder"])'), T('forget', '{ let mut n = 0; let mut m = Memo::new(|_| { n += 1; n }); let a = m.get("x"); let f = m.forget("x"); (a, f, m.get("x"), m.get("x"), m.forget("y")) }', '(1, true, 2, 2, false)'), T('0 is an answer too', '{ let mut n = 0; let mut m = Memo::new(|_| { n += 1; 0 }); m.get("x"); m.get("x"); drop(m); n }', '1')],
-    ['Keep the answers in a `HashMap<String, u64>`.', 'Look first. If there is an answer, return it right there.', 'The closure may change its own variables (`FnMut`), so calling it needs `&mut self`: `(self.ask)(key)`.'],
-    'The type `F` is a hole for any closure, and the compiler builds an own fast version for each one. The question "is it there?" is asked of the map, not of the value: a 0 is a perfectly good answer.'),
+    ['`3 1`', '`1 1`', '`3 2`', '`2 1`'],
+    ['`Rc::clone` copies no text. It writes one more person on the list.', 'What happens to `bala` at the closing brace, and to `anu` at `drop`?'],
+    'Three hold it inside of the braces. At the end of the block `bala` goes, `drop` takes `anu`, and one is left. When the count gets to 0, the text itself is thrown away.'),
   C('c8-shared', ['Rc', 'RefCell', 'debugging'], 'Fix It: Already Borrowed', '`RefCell` moves the check of the borrows to the running program. Then you have to keep the rule yourself.',
     'Two counters share one till: `Rc<RefCell<Till>>`. `sell` books money and writes a line into the log of the till. `move_all(from, to)` puts all money of one till into another.\n\nThe program panics with `already borrowed`, and it does so even when `from` and `to` are the **same** till, where nothing should change. Repair both.',
     rs`
@@ -901,6 +845,62 @@ fn main() {
     [T('two sales', '{ let t = till(0); let same = Rc::clone(&t); sell(&t, 50); sell(&same, 30); let t = t.borrow(); (t.money, t.log.clone()) }', '(80, ["+50 = 50", "+30 = 80"])', { more: 'fn till(money: u32) -> Rc<RefCell<Till>> { Rc::new(RefCell::new(Till { money, log: vec![] })) }' }), T('from one to the other', '{ let (a, b) = (till(70), till(5)); move_all(&a, &b); (a.borrow().money, b.borrow().money) }', '(0, 75)'), T('the same till', '{ let a = till(70); move_all(&a, &Rc::clone(&a)); a.borrow().money }', '70'), T('nobody holds it afterwards', '{ let (a, b) = (till(1), till(2)); sell(&a, 1); move_all(&a, &b); (a.try_borrow_mut().is_ok(), b.try_borrow_mut().is_ok()) }', '(true, true)')],
     ['How long does `open` live? Until the end of the function, also while `write` is running.', 'Put the borrow into a block `{ … }`, or finish with it before you call somebody else.', '`std::mem::take(&mut x)` gives you the value and leaves a 0. Then the first till is closed again before you open the second one.'],
     'Hold a `borrow_mut()` as short as possible, and never call foreign code while you hold it. The same rule prevents deadlocks with a `Mutex` in the next chapter.'),
+  C('c8-memo', ['closures', 'FnMut', 'generics'], 'Ask Only Once', 'A cache in twelve lines, for every slow question that exists.',
+    'Write `struct Memo<F: FnMut(&str) -> u64>` with\n\n- `new(ask: F) -> Self`\n- `get(&mut self, key: &str) -> u64` returns `ask(key)`, but asks only **once** for each key.\n- `forget(&mut self, key: &str) -> bool` throws one answer away, so that the next `get` asks again. `false` if there was none.',
+    rs`
+use std::collections::HashMap;
+
+struct Memo<F: FnMut(&str) -> u64> {
+    ask: F,
+    // Your code here
+}
+
+impl<F: FnMut(&str) -> u64> Memo<F> {
+    fn new(ask: F) -> Self {
+        Memo { ask }
+    }
+    fn get(&mut self, key: &str) -> u64 {
+        (self.ask)(key)
+    }
+}
+
+fn main() {
+    let mut memo = Memo::new(|key| { println!("asking for {key}"); key.len() as u64 });
+    println!("{} {}", memo.get("saw"), memo.get("saw"));
+}
+`, rs`
+use std::collections::HashMap;
+
+struct Memo<F: FnMut(&str) -> u64> {
+    ask: F,
+    known: HashMap<String, u64>,
+}
+
+impl<F: FnMut(&str) -> u64> Memo<F> {
+    fn new(ask: F) -> Self {
+        Memo { ask, known: HashMap::new() }
+    }
+    fn get(&mut self, key: &str) -> u64 {
+        if let Some(value) = self.known.get(key) {
+            return *value;
+        }
+        let value = (self.ask)(key);
+        self.known.insert(key.to_string(), value);
+        value
+    }
+    fn forget(&mut self, key: &str) -> bool {
+        self.known.remove(key).is_some()
+    }
+}
+
+fn main() {
+    let mut memo = Memo::new(|key| { println!("asking for {key}"); key.len() as u64 });
+    println!("{} {}", memo.get("saw"), memo.get("saw"));
+}
+`,
+    [T('only once for each key', '{ let mut asked = vec![]; let mut m = Memo::new(|k| { asked.push(k.to_string()); k.len() as u64 }); let r = [m.get("saw"), m.get("ladder"), m.get("saw"), m.get("saw")]; drop(m); (r, asked) }', '([3, 6, 3, 3], ["saw", "ladder"])'), T('forget', '{ let mut n = 0; let mut m = Memo::new(|_| { n += 1; n }); let a = m.get("x"); let f = m.forget("x"); (a, f, m.get("x"), m.get("x"), m.forget("y")) }', '(1, true, 2, 2, false)'), T('0 is an answer too', '{ let mut n = 0; let mut m = Memo::new(|_| { n += 1; 0 }); m.get("x"); m.get("x"); drop(m); n }', '1')],
+    ['Keep the answers in a `HashMap<String, u64>`.', 'Look first. If there is an answer, return it right there.', 'The closure may change its own variables (`FnMut`), so calling it needs `&mut self`: `(self.ask)(key)`.'],
+    'The type `F` is a hole for any closure, and the compiler builds an own fast version for each one. The question "is it there?" is asked of the map, not of the value: a 0 is a perfectly good answer.'),
   C('c8-iter', ['Iterator', 'associated types'], 'An Iterator of Your Own', 'Write one method, and you get seventy others for free.',
     'Tools need a check every few days, but never on the closed day. Write `struct Checks` with `Checks::new(first: u32, every: u32, closed: u32) -> Checks` and make it an `Iterator` over `u32` (days, counted from 0).\n\n- The first check is on day `first`, then one every `every` days (`every` is at least 1).\n- `closed` is a day of the week: 0 to 6, and a day `d` is closed when `d % 7 == closed`. Then the check moves to the **next** day. The rhythm stays: the one after it is still counted from the planned day.\n- If two checks land on the same day, it comes only **once**.\n- It never ends.',
     rs`

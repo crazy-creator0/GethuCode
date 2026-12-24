@@ -30,7 +30,7 @@ export function isChallengePassed(state, challengeId) {
   return !!(rec && rec.pass);
 }
 
-const LANGUAGE_TRACK_IDS = ['python', 'python-foundation', 'python-core', 'python-web', 'python-extras', 'python-polyglot', 'java', 'rust', 'jscore'];
+const LANGUAGE_TRACK_IDS = ['python', 'python-foundation', 'python-core', 'python-web', 'python-extras', 'python-polyglot', 'java', 'jscore'];
 var trackCache = null;
 var trackCacheLangPref = null;
 

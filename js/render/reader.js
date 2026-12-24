@@ -37,6 +37,7 @@ import { highlightCsharp } from '../utils/csharpHighlight.js';
 import { highlightRuby } from '../utils/rubyHighlight.js';
 import { highlightKotlin } from '../utils/kotlinHighlight.js';
 import { highlightSwift } from '../utils/swiftHighlight.js';
+import { highlightRust } from '../utils/rustHighlight.js';
 
 let READER_STATE = {
   lessonId: null,  // current lesson id string
@@ -2504,27 +2505,6 @@ window.updateTutorialPreview = function (id, lang, opts) {
     RUNNERS[lang].run(code, inputs).then(function (result) {
       if (previewEl.__runTurn === turn) previewEl.srcdoc = RUNNERS[lang].doc(result);
     });
-
-    // ── Rust previews: show highlighted code display ──
-  } else if (['rust', 'rs'].indexOf(lang) !== -1) {
-    let hl = syntaxHighlight(code, lang);
-    let langLabel = lang === 'rs' ? 'Rust' : lang.charAt(0).toUpperCase() + lang.slice(1);
-    onPreviewLoad(previewEl);
-    previewEl.srcdoc = [
-      '<!DOCTYPE html><html><head><style>',
-      'body{margin:0;padding:0;font-family:"Cascadia Code","Fira Code",Consolas,monospace;font-size:14px;background:#0d1117;color:#c9d1d9;padding:16px;line-height:1.6}',
-      '.code-wrap{background:#161b22;border:1px solid #30363d;border-radius:8px;overflow:hidden}',
-      '.code-header{padding:8px 14px;background:#21262d;border-bottom:1px solid #30363d;font-size:11px;color:#8b949e;text-transform:uppercase;letter-spacing:0.05em}',
-      '.code-body{padding:14px;white-space:pre-wrap;overflow-x:auto}',
-      '.hl-tag{color:#FF7B72}.hl-attr{color:#79C0FF}.hl-string{color:#A5D6FF}',
-      '.hl-comment{color:#8B949E;font-style:italic}.hl-keyword{color:#FF7B72}',
-      '.hl-type{color:#FFA657}',
-      '</style></head><body>',
-      '<div class="code-wrap"><div class="code-header">',
-      langLabel, ' Code <span style="float:right;color:#58a6ff;font-weight:600">⏵ Read-only preview</span></div>',
-      '<div class="code-body">', hl, '</div></div>',
-      '</body></html>'
-    ].join('\n');
   }
 
   // onload already assigned before src set for each branch above
@@ -2763,6 +2743,20 @@ let QUIZ_DATA = {
     {"after":10,"q":"You call fmt.Fprint(w, ...) and then w.WriteHeader(201). Which status arrives?","options":["200", "201", "500", "None"],"answer":0,"explanation":"The first byte of the body sends the head with status 200. After that it is too late."},
     {"after":11,"q":"Why is there the same message for an unknown name and a wrong password?","options":["It is less work", "Nobody should learn which names exist", "The database wants it", "It looks nicer"],"answer":1,"explanation":"With two messages an attacker can collect the names of your users."},
     {"after":12,"q":"What do you do first with a task that looks too big?","options":["Look for a framework", "Write main from top to bottom", "Solve one small example by hand", "Set up Docker"],"answer":2,"explanation":"If you can do it by hand, you can write it down as steps."},
+  ],
+  rust: [
+    {"after":1, "q":"let a = String::from(\"saw\"); let b = a; What is a now?", "options":["A second saw", "Empty text", "Gone: the text belongs to b", "A borrow of b"], "answer":2, "explanation":"A String has one owner. Take &a to look, or a.clone() for a second one."},
+    {"after":2, "q":"list is empty. What does 0..list.len() - 1 do?", "options":["It stops the program: a usize can't go below 0", "Nothing, the range is empty", "It runs once", "It counts down"], "answer":0, "explanation":"Go through the list itself, or ask is_empty() first."},
+    {"after":3, "q":"What is allowed at the same time?", "options":["Two &mut", "One &mut and one &", "Anything, if you write clone()", "Many &, or one single &mut"], "answer":3, "explanation":"Many may look, or one may change. A borrow ends at its last use."},
+    {"after":4, "q":"Why is an enum better here than four fields and two bool?", "options":["It is shorter", "States that make no sense can't even be written down", "It needs no match", "It is faster to compile"], "answer":1, "explanation":"And when a new case comes, each match without _ tells you where to think."},
+    {"after":5, "q":"list.contains(x) stands in a loop over 100,000 elements. What helps?", "options":["cargo run --release", "A second loop", "A HashSet", "clone()"], "answer":2, "explanation":"A set answers in one step. The release version is quicker, but still O(n²)."},
+    {"after":6, "q":"What does the ? do behind a call?", "options":["Ok gives the value, Err leaves the function with the error", "It ignores the error", "It tries again", "It stops the program"], "answer":0, "explanation":"So the function itself must return a Result, or an Option for None."},
+    {"after":7, "q":"What does \"Café\".len() say?", "options":["4", "5, because é takes two bytes", "It doesn't compile", "8"], "answer":1, "explanation":"len() counts bytes. chars().count() counts the signs."},
+    {"after":8, "q":"list.iter().map(|x| println!(\"{x}\")); prints nothing. Why?", "options":["println! doesn't work in closures", "The list was moved", "A mut is missing", "Iterators do nothing until somebody asks for the values"], "answer":3, "explanation":"Take a for loop when you want to do something with each element."},
+    {"after":9, "q":"for m in rx waits for ever, although all threads are done. What was forgotten?", "options":["A Mutex", "To drop the first tx in main", "A second channel", "join"], "answer":1, "explanation":"The loop ends when all senders are gone, and main still holds one."},
+    {"after":10, "q":"A panic says main.rs:12, index out of bounds. Where is the mistake?", "options":["Always in line 12", "In the standard library", "Line 12 noticed it, but the wrong number may come from elsewhere", "In Cargo.toml"], "answer":2, "explanation":"Ask who called with this value. RUST_BACKTRACE=1 shows the way."},
+    {"after":11, "q":"A request says amount=70000, and the code writes n as u16. What happens?", "options":["The amount quietly becomes 4464", "A panic", "An error 400", "The compiler refuses it"], "answer":0, "explanation":"as cuts without a word. u16::try_from asks first."},
+    {"after":12, "q":"You start with an empty file in Rust. What do you decide early?", "options":["The names of the tests", "How many threads", "Which crates", "The types, and who owns the data"], "answer":3, "explanation":"When the ownership is clear, most fights with the compiler never happen."}
   ],
   swift: [
     {"after":1, "q":"var a = [1, 2]; var b = a; b.append(3). What is a.count?", "options":["3", "2", "1", "An error"], "answer":1, "explanation":"b is a copy. Arrays, dictionaries, texts and structs are values."},
@@ -3565,6 +3559,7 @@ function syntaxHighlight(code, lang) {
   if (l === 'ruby') return highlightRuby(String(code), escHtml);
   if (l === 'kotlin') return highlightKotlin(String(code), escHtml);
   if (l === 'swift') return highlightSwift(String(code), escHtml);
+  if (l === 'rust') return highlightRust(String(code), escHtml);
   if (l === 'html') {
     // Tag names (colored red/pink like in VS Code)
     e = e.replace(/(&lt;\/?)([\w-]+)/g, '$1\x01hl-tag\x02$2\x03');
@@ -3635,12 +3630,6 @@ function syntaxHighlight(code, lang) {
     // String literals
     e = e.replace(/(&quot;[^&\n]*?&quot;|&#39;[^&\n]*?&#39;)/g,
       '\x01hl-string\x02$1\x03');
-  } else if (l === 'rust' || l === 'rs') {
-    e = e.replace(/(\/\/.*)/g, '\x01hl-comment\x02$1\x03');
-    e = e.replace(/(\/\*[\s\S]*?\*\/)/g, '\x01hl-comment\x02$1\x03');
-    e = e.replace(/(&quot;[^&\n]*?&quot;)/g, '\x01hl-string\x02$1\x03');
-    e = e.replace(/\b(fn|let|mut|const|if|else|for|while|loop|match|return|struct|enum|impl|trait|pub|use|mod|self|super|crate|where|as|in|ref|move|async|await|dyn|type|static|extern|unsafe|abstract|virtual|override|true|false|Some|None|Ok|Err|Option|Result|Box|Vec|String|i32|u32|i64|u64|f32|f64|bool|char|usize|println|format|vec|assert_eq)\b/g,
-      '\x01hl-keyword\x02$1\x03');
   }
 
   e = e.replace(/\x01([a-zA-Z0-9_-]+)\x02/g, '<span class="$1">');
@@ -3861,7 +3850,7 @@ function parseMarkdownBlock(md, lessonId, chapterNum) {
         }
         // ```python local = code that needs a real server or a library the browser can't run
         // (FastAPI, Django, Redis…): shown highlighted and copyable, with a "run it on your PC" note.
-        if (/^(?:python|java|js|ts|php|go|csharp|ruby|kotlin|swift|html|vue)[ -]local$/.test(lc)) {
+        if (/^(?:python|java|js|ts|php|go|csharp|ruby|kotlin|swift|rust|html|vue)[ -]local$/.test(lc)) {
           const localLang = { js: 'javascript', ts: 'typescript' }[lc.slice(0, 2)] || lc.split(/[ -]/)[0];
           let lcode = codeBuf.replace(/\n$/, '');
           out.push('<div class="live-code-block is-local">' +
@@ -3876,7 +3865,7 @@ function parseMarkdownBlock(md, lessonId, chapterNum) {
           i++; continue;
         }
         let hasPreview = ['html', 'css', 'js', 'javascript', 'ts', 'typescript', 'jsx',
-          'sql', 'vue', 'python', 'java', 'rust'].indexOf(lc) !== -1 || !!RUNNERS[lc];
+          'sql', 'vue', 'python', 'java'].indexOf(lc) !== -1 || !!RUNNERS[lc];
 
         // For Python and Java: "# input: value" or "// input: value" lines become pill badges in the header (they are the keyboard input).
         // Other comments stay in the code, where the learner can read them.
