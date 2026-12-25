@@ -1,3 +1,4 @@
+import { PYTHON_FILES } from './engineHashes.js';
 import { guardLoops, LOOP_MESSAGE } from './loopGuard.js';
 import { executeHTML, executeDOM } from './htmlgrader.js';
 import { canvasHarness } from './canvasHarness.js';
@@ -296,9 +297,7 @@ function getCSSRunnerHtml() {
 }
 
 export const DEFAULT_TIMEOUT_MS = 3000;
-export const MAX_RETRIES_BEFORE_KNOWLEDGE_CHECK = 2;
 export const KNOWLEDGE_CHECK_MCQ_COUNT = 3;
-export const MIN_CHALLENGES_BEFORE_ADVANCE = 3;
 export const MAX_CODE_LENGTH = 50000;
 export const MAX_RUNNER_DEEP_EQ_DEPTH = 50;
 
@@ -1150,7 +1149,7 @@ var PY_TRACE = [
 ].join('\n');
 
 /** Runs inside the Python runner iframe (serialised with toString). */
-function pythonRunnerMain(BASE, HARNESS, TRACE) {
+function pythonRunnerMain(BASE, HARNESS, TRACE, FILES) {
   const loaded = new Map();
   async function loadExtras(kind) {
     const dependencies = { api: ['pydantic', 'idna', 'ssl'], canvas: ['pytest', 'packaging'], deployment: ['pydantic', 'pyyaml'] };
@@ -1186,7 +1185,12 @@ function pythonRunnerMain(BASE, HARNESS, TRACE) {
   });
   // Built with new Function so bundlers don't rewrite this dynamic import.
   var dynamicImport = new Function('u', 'return import(u)');
-  dynamicImport(BASE + 'pyodide.mjs').then(function (m) {
+  Promise.all(Object.keys(FILES).map(function (path) { // the same check as checkFiles.js; this function runs from its text
+    return fetch(BASE + path, { integrity: 'sha256-' + FILES[path] }).then(function (r) {
+      if (!r.ok) throw new Error('Download failed (' + r.status + ')');
+      return r.arrayBuffer();
+    });
+  })).then(function () { return dynamicImport(BASE + 'pyodide.mjs'); }).then(function (m) {
     return m.loadPyodide({ indexURL: BASE });
   }).then(function (p) {
     py = p;
@@ -1246,7 +1250,7 @@ function pythonRunnerMain(BASE, HARNESS, TRACE) {
 
 function makePythonRunnerHtml(base) {
   return '<!DOCTYPE html><html><head><meta charset="utf-8"><script>"use strict";(' + pythonRunnerMain.toString() + ')(' +
-    JSON.stringify(base) + ',' + JSON.stringify(PY_HARNESS).replace(/</g, '\\u003c') + ',' + JSON.stringify(PY_TRACE).replace(/</g, '\\u003c') + ');<\/script></head><body></body></html>';
+    JSON.stringify(base) + ',' + JSON.stringify(PY_HARNESS).replace(/</g, '\\u003c') + ',' + JSON.stringify(PY_TRACE).replace(/</g, '\\u003c') + ',' + JSON.stringify(PYTHON_FILES) + ');<\/script></head><body></body></html>';
 }
 
 /** Loose equality for Python results: ints vs floats and tiny float error are tolerated. */
@@ -1283,7 +1287,7 @@ function destroyPyRunner(runner) {
 /** Worker version of the runner: Pyodide loads and runs off the page's main thread, so the page never freezes. */
 function makePythonRunnerWorker(base) {
   return '"use strict";var window=self;self.parent={postMessage:function(m){self.postMessage(m);}};(' + pythonRunnerMain.toString() + ')(' +
-    JSON.stringify(base) + ',' + JSON.stringify(PY_HARNESS) + ',' + JSON.stringify(PY_TRACE) + ');';
+    JSON.stringify(base) + ',' + JSON.stringify(PY_HARNESS) + ',' + JSON.stringify(PY_TRACE) + ',' + JSON.stringify(PYTHON_FILES) + ');';
 }
 
 /**
