@@ -16,6 +16,10 @@ export function resolveTrackId(trackId) {
   return TRACK_ALIASES[trackId] || trackId;
 }
 
+/** The track that shows an exercise: the older data files call the Python tracks python-pt1 to python-pt4. */
+export function trackIdOf(challenge) {
+  return Object.keys(TRACK_ALIASES).find(id => TRACK_ALIASES[id] === challenge.track) || challenge.track;
+}
 
 function ensureLoaded() {
   if (loadedChallenges) return;
@@ -46,15 +50,6 @@ export function getAllChallenges() {
   return loadedChallenges;
 }
 
-export function getChallenge(id) {
-  ensureLoaded();
-  return loadedChallenges.find(function (c) { return c.id === id; }) || null;
-}
-
-export function getChallengeByTrack(trackId) {
-  return getLanguageChallenges(trackId);
-}
-
 // For universal tracks (sql, testing, devops, security, polyglot), return
 // language-specific challenges when a language is selected.
 // Challenges are matched by having track === trackId AND id starting with langId + '-'
@@ -66,8 +61,3 @@ export function getTrackChallenges(trackId, langId) {
   });
 }
 
-export function getLanguageMeta(langId) {
-  const files = import.meta.glob('../../languages/*/meta.json', { eager: true, import: 'default' });
-  const path = Object.keys(files).find(function (p) { return p.indexOf('/' + langId + '/') !== -1; });
-  return path ? files[path] : null;
-}

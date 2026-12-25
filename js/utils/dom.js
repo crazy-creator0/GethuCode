@@ -8,11 +8,4 @@ export function escHtml(s) {
   });
 }
 
-/** Strip HTML tags from a string for safe plain-text display. */
-export function sanitizeHtml(str) {
-  var el = e('div');
-  el.textContent = str;
-  return el.innerHTML;
-}
-
 

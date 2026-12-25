@@ -29,7 +29,7 @@ export function renderTopbar(){
   const langHtml = isCoreComplete(STATE) ? '<button class="lang-pill" id="langPillBtn" aria-label="Switch language. Current: ' + escHtml(lang.label) + '"><span class="lang-dot" style="background:' + lang.color + '"></span>' + escHtml(lang.label) + '</button>' : '';
 
   right.innerHTML = (stats ? '<span class="topbar-solved" title="Your roadmap: ' + stats.passed + ' of ' + stats.total + ' exercises">🗺 ' + stats.pct + '%<span class="sr-only"> of your roadmap done</span></span>' : '') +
-    '<button class="topbar-btn" id="playgroundBtn" aria-label="Open code playground"><span class="icon">🔬</span><span class="label">Lab</span></button>' +
+    '<button class="topbar-btn" id="playgroundBtn" title="Open the code playground"><span class="icon">🔬</span><span class="label">Lab</span></button>' +
     '<button class="topbar-btn" id="themeToggleBtn" aria-pressed="' + (STATE.theme === 'dark' ? 'true' : 'false') + '" aria-label="Toggle ' + (STATE.theme === 'dark' ? 'light' : 'dark') + ' theme"><span class="icon">' + (STATE.theme === 'dark' ? '☀' : '☾') + '</span><span class="label">' + (STATE.theme === 'dark' ? 'Light' : 'Dark') + '</span></button>' +
     langHtml;
   bar.appendChild(right);

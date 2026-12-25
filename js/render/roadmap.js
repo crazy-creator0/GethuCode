@@ -110,7 +110,7 @@ export function renderRoadmap() {
           '<div class="rm-dot">' + (s.state === 'done' ? '✓' : (i + 1)) + '</div>' +
           '<div class="rm-card">' +
             '<div class="rm-top"><span class="rm-num">Stage ' + (i + 1) + (st.dsa ? ' · DSA' : '') + '</span><span class="rm-badge">' + badge + '</span><span class="rm-hours">~' + st.hours + ' h</span></div>' +
-            '<h3 class="rm-title">' + escHtml(st.title) + '</h3>' +
+            '<h2 class="rm-title">' + escHtml(st.title) + '</h2>' +
             '<p class="rm-why">' + escHtml(st.why) + '</p>' +
             '<div class="rm-skills">' + st.skills.map(k => '<span>' + escHtml(k) + '</span>').join('') + '</div>' +
             (items ? '<ul class="rm-items">' + items + '</ul>' : '') +
@@ -120,10 +120,10 @@ export function renderRoadmap() {
   }
 
   div.innerHTML =
-    '<header class="rm-hero"><h1 class="rm-h1">Your roadmap</h1>' +
+    '<div class="rm-hero"><h1 class="rm-h1">Your roadmap</h1>' +
     '<p class="rm-sub">What do you want to become? Every lesson is open, and the stages show the best order. Track graded exercises and mark independent lab work when you finish it.</p>' +
     '<div class="rm-goals">' + goalCards + '</div>' +
-    '<button type="button" class="rm-btn ghost rm-summary" data-summary>📖 Lesson summary: every chapter on one page</button></header>' + body +
+    '<button type="button" class="rm-btn ghost rm-summary" data-summary>📖 Lesson summary: every chapter on one page</button></div>' + body +
     '<details class="rm-more"><summary>Other tracks to explore later</summary><p>Vue, Angular, animations, testing, DevOps, security and design are in the ☰ menu. They are shorter lessons with a few exercises each, and no roadmap needs them.</p></details>';
 
   setTimeout(function () {

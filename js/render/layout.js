@@ -9,6 +9,7 @@ import { BYPASS, setBypass, saveBypass } from '../engine/bypass.js';
 import { VIEW } from '../engine/view-state.js';
 import { STATE } from '../engine/app-context.js';
 import { saveProgress, damagedSave, damagedText, releaseDamagedSave, closeDamagedNotice } from '../engine/state.js';
+import { openReport } from './report.js';
 import { makeBackup, restoreBackup } from '../engine/backup.js';
 import { checkTierUnlocks } from '../engine/core.js';
 import { renderLangPicker } from './langpicker.js';
@@ -95,7 +96,8 @@ function renderSafe(fn, fallbackMsg) {
     fallback.className = 'error-boundary';
     fallback.innerHTML = '<div class="glyph" style="font-size:24px;">⚠</div><div style="font-size:13px;color:var(--fail);">' +
       esc(fallbackMsg || 'Something went wrong rendering this section.') + '</div>' +
-      '<div style="font-size:11px;color:var(--text-dim);margin-top:4px;">' + esc(e.message) + '</div>';
+      '<div style="font-size:11px;color:var(--text-dim);margin-top:4px;">' + esc(e.message) + '</div><button type="button" class="btn outline">Report a problem</button>';
+    fallback.querySelector('button').onclick = openReport;
     return fallback;
   }
 }
@@ -108,6 +110,14 @@ if (typeof window !== 'undefined' && typeof window.addEventListener === 'functio
   });
 }
 
+/** The same control in the freshly drawn page: by id, else by its tag, its data attributes and its name. */
+function findAgain(app, old) {
+  if (old.id) return document.getElementById(old.id);
+  const name = el => el.tagName + [...el.attributes].filter(a => a.name.startsWith('data-')).map(a => a.name + a.value).join() + (el.getAttribute('aria-label') || el.textContent.trim());
+  const wanted = name(old);
+  return [...app.querySelectorAll(old.tagName)].find(el => name(el) === wanted) || null;
+}
+
 export function renderApp(){
   try {
     const app = document.getElementById('app');
@@ -116,6 +126,8 @@ export function renderApp(){
     // Keep the scroll position when the same page is drawn again; a new page starts at the top.
     const page = [VIEW.lessonId, VIEW.trackId, VIEW.challengeId, !!VIEW.showingPlayground].join('|');
     SCROLL_POSITIONS.mainPanel = mainPanel && page === SCROLL_POSITIONS.page ? mainPanel.scrollTop : 0;
+    const samePage = page === SCROLL_POSITIONS.page;
+    const focused = document.activeElement && app.contains(document.activeElement) ? document.activeElement : null;
     // The browser's Back button moves between pages of the app instead of leaving it.
     if (page !== SCROLL_POSITIONS.page && !VIEW.fromHistory) {
       const entry = { gc: { lessonId: VIEW.lessonId || null, trackId: VIEW.trackId || null, challengeId: VIEW.challengeId || null, showingPlayground: !!VIEW.showingPlayground } };
@@ -232,6 +244,9 @@ export function renderApp(){
         showToast('✔ Progress exported');
       };
 
+      const reportBtn = document.getElementById('reportBtn');
+      if (reportBtn) reportBtn.onclick = openReport;
+
       const importBtn = document.getElementById('importProgressBtn');
       const importInput = document.getElementById('importFileInput');
       if (importBtn && importInput) {
@@ -272,7 +287,9 @@ export function renderApp(){
       var mainEl = document.querySelector('[role="main"], #mainPanel, .panel');
       if (mainEl && typeof mainEl.focus === 'function') {
         mainEl.setAttribute('tabindex', '-1');
-        mainEl.focus();
+        // The same page again: the button that was pressed keeps the focus. A new page starts at its top.
+        const same = samePage && focused && findAgain(app, focused);
+        (same || mainEl).focus({ preventScroll: !!same });
       }
     }, 0);
   } catch(e) {

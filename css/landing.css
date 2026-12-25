@@ -1,9 +1,12 @@
 /* landing.css - Premium Landing Page Styles */
 
+@font-face { font-family: 'Space Grotesk'; src: url('./fonts/space-grotesk-latin-wght-normal.woff2') format('woff2'); font-weight: 300 700; font-display: swap; }
+@font-face { font-family: 'JetBrains Mono'; src: url('./fonts/jetbrains-mono-latin-wght-normal.woff2') format('woff2'); font-weight: 100 800; font-display: swap; }
+
 .landing-body {
   margin: 0;
   padding: 0;
-  font-family: 'Outfit', var(--sans);
+  font-family: 'Space Grotesk', system-ui, sans-serif;
   background-color: var(--bg);
   color: var(--text);
   overflow-x: hidden;

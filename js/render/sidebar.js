@@ -1,4 +1,5 @@
 import { currentGoal, goalStats, stageStates } from '../data/roadmap.js';
+import { trackIdOf } from '../data/challengeLoader.js';
 import { TRACKS, BRANCH_LABELS, PYTHON_SUB_TRACKS, ADVANCED_COMMON_TRACKS } from '../data/constants.js';
 import { escHtml } from '../utils/dom.js';
 import { BYPASS } from '../engine/bypass.js';
@@ -70,9 +71,9 @@ function renderSidebar() {
       const s = rmStates[i];
       const icon = s.state === 'done' ? '✓' : s.state === 'now' ? '📍' : String(i + 1);
       const first = st.items.findIndex(function (it) { return !it.optional; });
-      return '<li class="sb-rm-stage ' + s.state + '"' + (first !== -1 ? ' data-rm="' + i + ':' + first + '" role="button" tabindex="0"' : '') + '>' +
+      return '<li><button type="button" class="sb-rm-stage ' + s.state + '"' + (first !== -1 ? ' data-rm="' + i + ':' + first + '"' : ' disabled') + '>' +
         '<span class="sb-rm-icon">' + icon + '</span><span class="sb-rm-name">' + escHtml(st.title) + '</span>' +
-        (s.total ? '<span class="sb-rm-count">' + s.passed + '/' + s.total + '</span>' : '') + '</li>';
+        (s.total ? '<span class="sb-rm-count">' + s.passed + '/' + s.total + '</span>' : '') + '</button></li>';
     }).join('') + '</ol>';
   }
   rmBox.innerHTML = rmHtml;
@@ -135,10 +136,10 @@ function renderSidebar() {
     bmChs.forEach(function (c) {
       const row = document.createElement('div');
       row.className = 'tree-track';
-      row.innerHTML = '<div class="track-name-wrap"><span class="track-name">⭐ ' + escHtml(c.title) + '</span></div><span class="track-count">' + escHtml(c.track) + '</span>';
+      row.innerHTML = '<div class="track-name-wrap"><span class="track-name">⭐ ' + escHtml(c.title) + '</span></div><span class="track-count">' + escHtml((TRACKS.find(t => t.id === trackIdOf(c)) || {}).name || c.track) + '</span>';
       (function (cid) {
         row.onclick = function () {
-          VIEW.trackId = c.track;
+          VIEW.trackId = trackIdOf(c);
           VIEW.challengeId = cid;
           VIEW.lessonId = null;
           VIEW.mobileNavOpen = false;
@@ -214,7 +215,6 @@ function renderSidebar() {
 
       row.setAttribute('role', 'button');
       row.setAttribute('tabindex', '0');
-      row.setAttribute('aria-label', track.name + (st.total ? ' (' + st.passed + '/' + st.total + ')' : ' (lesson)'));
 
       (function (tid, r) {
         function openTrack() { VIEW.trackId = tid; VIEW.challengeId = null; VIEW.lessonId = null; VIEW.chapterIdx = null; VIEW.mobileNavOpen = false; renderApp(); }
@@ -245,7 +245,6 @@ function renderSidebar() {
               '<span class="track-count">' + subSt.passed + '/' + subSt.total + '</span>';
             subRow.setAttribute('role', 'button');
             subRow.setAttribute('tabindex', '0');
-            subRow.setAttribute('aria-label', subTrack.name + ' (' + subSt.passed + '/' + subSt.total + ')');
             (function (sid, sr) {
               function openSub() { VIEW.trackId = sid; VIEW.challengeId = null; VIEW.lessonId = null; VIEW.chapterIdx = null; VIEW.mobileNavOpen = false; renderApp(); }
               sr.onclick = openSub;
@@ -262,7 +261,6 @@ function renderSidebar() {
             subLRow.innerHTML = '<div class="track-name-wrap"><span class="track-name lesson-name">' + escHtml(subLesson.desc) + '</span></div><span class="track-count read-label">' + readLabel(subId) + '</span>';
             subLRow.setAttribute('role', 'button');
             subLRow.setAttribute('tabindex', '0');
-            subLRow.setAttribute('aria-label', 'Read: ' + subLesson.name);
             (function (sl) {
               function openSubLesson() { VIEW.lessonId = sl.id; VIEW.chapterIdx = null; VIEW.trackId = null; VIEW.challengeId = null; VIEW.mobileNavOpen = false; renderApp(); }
               subLRow.onclick = openSubLesson;
@@ -309,10 +307,9 @@ function renderSidebar() {
       if (lesson) {
         const lRow = document.createElement('div');
         lRow.className = 'tree-track lesson-row' + (VIEW.lessonId === lesson.id ? ' active' : '');
-        lRow.innerHTML = '<div class="track-name-wrap"><span class="track-name lesson-name">' + escHtml(lesson.name) + '</span></div><span class="track-count read-label">' + readLabel(lesson.id) + '</span>';
+        lRow.innerHTML = '<div class="track-name-wrap"><span class="track-name lesson-name">' + escHtml(lesson.name) + '</span>' + (lesson.overview ? '<span class="overview-tag">Overview</span>' : '') + '</div><span class="track-count read-label">' + readLabel(lesson.id) + '</span>';
         lRow.setAttribute('role', 'button');
         lRow.setAttribute('tabindex', '0');
-        lRow.setAttribute('aria-label', 'Read lesson: ' + escHtml(lesson.name));
         (function (lr) {
           function openLesson() { VIEW.lessonId = lr.id; VIEW.trackId = null; VIEW.challengeId = null; VIEW.mobileNavOpen = false; renderApp(); }
           lRow.onclick = openLesson;
@@ -375,6 +372,7 @@ function renderSidebar() {
     '<button class="btn" id="exportProgressBtn" style="flex:1;font-size:11px;padding:5px 8px;">⬇ Export</button>' +
     '<button class="btn" id="importProgressBtn" style="flex:1;font-size:11px;padding:5px 8px;">⬆ Import</button>' +
     '</div>' +
+    '<button class="btn" id="reportBtn" style="display:block;width:calc(100% - 16px);margin:6px 8px 0;font-size:11px;padding:5px 8px;">🛟 Report a problem</button>' +
     '<input type="file" id="importFileInput" accept=".json" style="display:none">';
   sb.appendChild(dataSection);
 

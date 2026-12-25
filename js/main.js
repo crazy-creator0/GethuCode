@@ -1,7 +1,8 @@
-import { STATE, PENDING_RESPONSE, LAST_RESULT, MAX_ERROR_LOG, ERROR_LOG_KEY } from './engine/app-context.js';
+import { STATE, MAX_ERROR_LOG, ERROR_LOG_KEY } from './engine/app-context.js';
 import { VIEW } from './engine/view-state.js';
 import { BYPASS, setBypass, saveBypass } from './engine/bypass.js';
 import { showToast } from './utils/toast.js';
+import { openReport } from './render/report.js';
 import { renderApp } from './render/layout.js';
 import { STORAGE_KEY, takeOtherTab } from './engine/state.js';
 
@@ -21,18 +22,8 @@ function reportError(detail) {
     localStorage.setItem(ERROR_LOG_KEY, JSON.stringify(errorLog));
   } catch(e) { /* storage may be unavailable */ }
   try {
-    showToast('⚠ ' + (detail.msg || 'An unexpected error occurred. Check console for details.'));
+    showToast('⚠ ' + (detail.msg || 'An unexpected error occurred.'), { duration: 8000, action: { label: 'Report', onClick: openReport } });
   } catch(e) { /* ignore */ }
-}
-
-var appEl = document.getElementById('app');
-
-function focusMainContent() {
-  var main = document.querySelector('[role="main"], #mainPanel, .panel');
-  if (main && typeof main.focus === 'function') {
-    main.setAttribute('tabindex', '-1');
-    main.focus({ preventScroll: true });
-  }
 }
 
 document.addEventListener('keydown', function(e){
@@ -88,11 +79,6 @@ document.addEventListener('keydown', function(e){
       break;
     case '?':
       showToast('⌨ N:Next  R:Retry  S:Star  T:Sidebar  ?:Help  Esc:Close');
-      break;
-    case '1': case '2': case '3': case '4':
-      const opts = document.querySelectorAll('.test-q-opts button');
-      const idx = parseInt(e.key) - 1;
-      if (opts[idx]) opts[idx].click();
       break;
     case 'Enter':
       // Enter on a button, a link or another control already does what that control says.

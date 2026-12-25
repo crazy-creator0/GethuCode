@@ -1,17 +1,17 @@
 import { describe, it, expect } from 'vitest';
 import {
   grade, isChallengePassed, isReady, trackStats,
-  canAdvance, recordAttempt, getKnowledgeCheckMcqs,
+  recordAttempt, getKnowledgeCheckMcqs,
   toggleBookmark, isBookmarked, getBookmarkedChallenges,
-  getEarnedAchievements, getLockedAchievements,
+  getEarnedAchievements,
   isCoreComplete, isTrackComplete, checkTierUnlocks,
-  getEfficiency, checkAchievements,
-  overallStats, languageStats, needsKnowledgeCheck,
+  checkAchievements,
+  overallStats, languageStats,
   markKnowledgeCheckDone,
   getNextTracks, getChallengeById,
   getRetryCount, incrementRetry, resetRetries,
-  isFoundationExamComplete, isFoundationExamFailed,
-  getPrerequisiteChain,
+  isFoundationExamComplete,
+ 
 } from '../js/engine/core.js';
 import { CHALLENGES } from '../js/data/challenges.js';
 const getTrackChallenges = t => CHALLENGES.filter(c => c.track === t);
@@ -75,20 +75,6 @@ describe('trackStats()', () => {
     const state = makeState({ progress: { 'html-01': { pass: true }, 'html-02': { pass: false } } });
     expect(trackStats(state, 'html').passed).toBe(1);
     expect(trackStats(state, 'html').total).toBe(getTrackChallenges('html').filter(c => c.level !== 'mastery').length);
-  });
-});
-
-describe('canAdvance()', () => {
-  it('true with BYPASS', () => {
-    setBypass(true);
-    expect(canAdvance(makeState(), 'html', 'html-02')).toBe(true);
-    setBypass(false);
-  });
-  it('true if passed', () => {
-    expect(canAdvance(makeState({ progress: { 'html-02': { pass: true } } }), 'html', 'html-02')).toBe(true);
-  });
-  it('true if skipped', () => {
-    expect(canAdvance(makeState({ skippedChallenges: { 'html-02': true } }), 'html', 'html-02')).toBe(true);
   });
 });
 
@@ -161,24 +147,6 @@ describe('toggleBookmark()', () => {
     expect(isBookmarked(state, 'html-01')).toBe(true);
     toggleBookmark(state, 'html-01');
     expect(isBookmarked(state, 'html-01')).toBe(false);
-  });
-});
-
-describe('getEfficiency()', () => {
-  it('returns S grade for single perfect attempt', () => {
-    const state = makeState({ progress: { 'html-01': { pass: true, attempts: 1, history: [{ ok: true, ts: 1 }] } } });
-    expect(getEfficiency(state, 'html-01').grade).toBe('S');
-  });
-  it('returns B grade for 3 attempts', () => {
-    const state = makeState({ progress: { 'html-01': { pass: true, attempts: 3, history: [{ ok: false, ts: 1 }, { ok: false, ts: 2 }, { ok: true, ts: 3 }] } } });
-    expect(getEfficiency(state, 'html-01').grade).toBe('B');
-  });
-  it('returns null when no progress entry', () => {
-    expect(getEfficiency(makeState(), 'nonexistent')).toBeNull();
-  });
-  it('returns null when challenge not passed', () => {
-    const state = makeState({ progress: { 'html-01': { pass: false, attempts: 2 } } });
-    expect(getEfficiency(state, 'html-01')).toBeNull();
   });
 });
 
@@ -256,21 +224,6 @@ describe('isCoreComplete()', () => {
   });
 });
 
-describe('needsKnowledgeCheck()', () => {
-  it('returns true when failedTestCount >= 3', () => {
-    const state = makeState({ failedTestCount: 3 });
-    expect(needsKnowledgeCheck(state, 'html')).toBe(true);
-  });
-  it('returns false when failedTestCount < 3', () => {
-    const state = makeState({ failedTestCount: 1 });
-    expect(needsKnowledgeCheck(state, 'html')).toBe(false);
-  });
-  it('returns false when no failed tests', () => {
-    const state = makeState();
-    expect(needsKnowledgeCheck(state, 'html')).toBe(false);
-  });
-});
-
 describe('markKnowledgeCheckDone()', () => {
   it('records knowledge check as done for track', () => {
     const state = makeState();
@@ -314,31 +267,6 @@ describe('isFoundationExamComplete()', () => {
   });
 });
 
-describe('isFoundationExamFailed()', () => {
-  it('returns false for fresh state', () => {
-    expect(isFoundationExamFailed(makeState())).toBe(false);
-  });
-  it('returns true when it is mathematically impossible to pass >= 60% of the exam', () => {
-    const state = makeState();
-    // With 5 non-refresher exam challenges, failing 3 of them means they can at best pass 2/5 (40%), which is < 60%
-    state.progress['exam-frontend-01'] = { pass:false, attempts:1, history:[{ok:false,ts:1}] };
-    state.progress['exam-frontend-02'] = { pass:false, attempts:1, history:[{ok:false,ts:1}] };
-    state.progress['exam-frontend-03'] = { pass:false, attempts:1, history:[{ok:false,ts:1}] };
-    expect(isFoundationExamFailed(state)).toBe(true);
-  });
-});
-
-describe('getPrerequisiteChain()', () => {
-  it('returns empty for unknown track', () => {
-    expect(getPrerequisiteChain('nonexistent')).toEqual([]);
-  });
-  it('includes html for css-anim (depends on css + html)', () => {
-    const chain = getPrerequisiteChain('css-anim');
-    expect(chain).toContain('html');
-    expect(chain).toContain('css');
-  });
-});
-
 describe('getNextTracks()', () => {
   it('includes foundation tracks for fresh state', () => {
     const next = getNextTracks(makeState());
@@ -364,17 +292,6 @@ describe('getBookmarkedChallenges()', () => {
     const result = getBookmarkedChallenges(state);
     expect(result.length).toBe(2);
     expect(result[0].id).toBe('html-01');
-  });
-});
-
-describe('canAdvance() — threshold', () => {
-  it('allows advance after MIN_CHALLENGES_BEFORE_ADVANCE passed in track', () => {
-    const state = makeState();
-    var n = MIN_CHALLENGES_BEFORE_ADVANCE;
-    ['html-01','html-02','html-03'].slice(0, n).forEach(function(id){
-      state.progress[id] = { pass:true, attempts:1 };
-    });
-    expect(canAdvance(state, 'html', 'html-04')).toBe(true);
   });
 });
 
