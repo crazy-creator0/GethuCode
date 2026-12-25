@@ -1599,6 +1599,7 @@ The context is always the **first** parameter, and you pass it on to everything 
 `count++` looks like one step. It is three: read, add, write. If somebody comes in between, one addition is lost:
 
 ```go
+// changes every time
 count := 0
 var wg sync.WaitGroup
 for range 100 {
