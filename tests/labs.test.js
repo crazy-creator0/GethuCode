@@ -60,6 +60,13 @@ describe('lab progress', () => {
     expect(nextLab(state, 'demo')).toMatchObject({ idx: 1, id: '4B/start' });
   });
 
+  it('keeps a lab done that was marked before its exercises moved into it', () => {
+    const old = { ...defaultState(), labs: { react: { [labs[0].id]: true } } };
+    expect(labStatus(old, 'react', labs[0]).done).toBe(false);
+    restoreProgress(state, old);
+    expect(labStatus(state, 'react', labs[0])).toMatchObject({ done: true, solved: 0, total: 2 });
+  });
+
   it('keeps labs in progress backups, and accepts older backups without them', () => {
     markLab(state, 'demo', labs[1].id, true);
     const backup = JSON.parse(JSON.stringify(state));

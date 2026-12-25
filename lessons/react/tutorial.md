@@ -44,6 +44,8 @@ Click the button. You never touched the `<h2>` or the bonus line; React re-ran `
 > [!ivlothaan]
 > `UI = f(state)`. Change the state, React calls your function again, and the screen follows. That's React.
 
+**→ Challenge: Imperative or Declarative?**
+
 ### Lab 1.2 — Components Are Just Functions
 
 A **component** is a function that returns what to show. Its name starts with a **capital letter**, and you use it like an HTML tag.
@@ -105,6 +107,8 @@ Each click: **1. render** (React calls `App` again and gets the new description)
 
 > [!tip]
 > "Re-render" doesn't mean "redraw the whole page". It means "call the function again". Only the differences touch the DOM.
+
+**→ Challenge: What Does React Re-run?**
 
 ### Lab 1.4 — Where React Code Lives in a Real Project
 
@@ -168,10 +172,10 @@ function App() {
 > Change `count + 1` to `count + 2` and click. Notice how the whole screen is still correct. Nothing else needed changing.
 
 **→ Challenge: Hello, React**
+
 **→ Challenge: Two Components**
+
 **→ Challenge: Capital Letters Matter**
-**→ Challenge: What Does React Re-run?**
-**→ Challenge: Imperative or Declarative?**
 
 ---
 
@@ -253,6 +257,8 @@ function App() {
 > [!mistake]
 > **Rendering an object:** `{order}` crashes ("Objects are not valid as a React child"). Render its fields: `{order.item}`.
 
+**→ Challenge: Show the Bill**
+
 ### Lab 2.3 — Attributes: the Five Differences From HTML
 
 ```jsx
@@ -279,6 +285,10 @@ function App() {
 
 > [!tip]
 > Numbers in `style` mean pixels: `padding: 8` is `8px`. Use strings for other units: `width: "50%"`.
+
+**→ Challenge: Fix the HTML Habits**
+
+**→ Challenge: Spot the Broken JSX**
 
 ### Lab 2.4 — One Parent, and Fragments
 
@@ -313,6 +323,8 @@ function App() {
 > [!mistake]
 > **Two roots:** `return <h2/> <p/>` is a syntax error ("Adjacent JSX elements must be wrapped"). Wrap them.
 
+**→ Challenge: Return One Parent**
+
 ### Lab 2.5 — Comments, Whitespace and What Renders Nothing
 
 ```jsx
@@ -340,11 +352,7 @@ function App() {
 > [!try]
 > Change `{0}` to `{[1, 2, 3]}`. Arrays of strings/numbers render side by side.
 
-**→ Challenge: Show the Bill**
-**→ Challenge: Fix the HTML Habits**
-**→ Challenge: Return One Parent**
 **→ Challenge: Objects Are Not Valid Children**
-**→ Challenge: Spot the Broken JSX**
 
 ---
 
@@ -395,6 +403,8 @@ function App() {
 | an object / array | `item={{ name: "Tea" }}`, `tags={["hot"]}` |
 | a function | `onAdd={addToCart}` |
 
+**→ Challenge: A Reusable Menu Card**
+
 ### Lab 3.2 — Destructuring and Default Props
 
 ```jsx
@@ -423,6 +433,8 @@ function App() {
 | `({ veg = true })` | default when the prop isn't passed |
 | `<Card {...item} />` | pass every field of an object |
 | `({ name, ...rest })` | pass the rest on: `<div {...rest}>` |
+
+**→ Challenge: Default Badge**
 
 ### Lab 3.3 — children: Components That Wrap Content
 
@@ -458,6 +470,8 @@ function App() {
 | layout wrappers | `<Page>`, `<Card>`, `<Modal>` |
 | styled boxes | `<Alert type="error">Text</Alert>` |
 | providers | `<ThemeProvider>…</ThemeProvider>` (Chapter 12) |
+
+**→ Challenge: A Card With Children**
 
 ### Lab 3.4 — Composition: Small Pieces, Big Screens
 
@@ -517,10 +531,8 @@ function App() {
 > [!mistake]
 > Mutating props seems to work sometimes, then the screen goes out of sync, because React didn't know anything changed.
 
-**→ Challenge: A Reusable Menu Card**
-**→ Challenge: Default Badge**
-**→ Challenge: A Card With Children**
 **→ Challenge: Can a Component Change Its Props?**
+
 **→ Challenge: Spot the Prop Mutation**
 
 ---
@@ -609,6 +621,10 @@ function App() {
 
 **→ Challenge: React key reconciliation bug**
 
+**→ Challenge: Render the Menu**
+
+**→ Challenge: Why Not Index Keys?**
+
 ### Lab 4.3 — Conditional Rendering: &&, ?: and Early Return
 
 ```jsx
@@ -641,6 +657,10 @@ function App() {
 | `if (…) return …` | a whole different output (loading, error, empty) |
 | `return null` | render nothing at all |
 
+**→ Challenge: Veg Badge and Sold Out**
+
+**→ Challenge: Empty Cart Message**
+
 ### Lab 4.4 — The 0 && Bug
 
 `&&` returns its left side when it's falsy. `0` is falsy **but renders as "0"**.
@@ -666,6 +686,8 @@ function App() {
 
 > [!tip]
 > Make the left side a real boolean: `count > 0 &&`, `!!count &&`, or use a ternary.
+
+**→ Challenge: Spot the 0 Bug**
 
 ### Lab 4.5 — Filter and Sort Before You Render
 
@@ -703,12 +725,6 @@ function App() {
 
 > [!mistake]
 > **`.sort()` on props or state** mutates the original array. Use `.toSorted()` or `[...list].sort()`.
-
-**→ Challenge: Render the Menu**
-**→ Challenge: Veg Badge and Sold Out**
-**→ Challenge: Empty Cart Message**
-**→ Challenge: Why Not Index Keys?**
-**→ Challenge: Spot the 0 Bug**
 
 ---
 
@@ -761,6 +777,8 @@ function App() {
 > [!mistake]
 > **`let teas = 0; teas++`** inside a component: the variable is recreated every render and React never re-renders. Use state.
 
+**→ Challenge: Tea Counter**
+
 ### Lab 5.2 — State Is a Snapshot (and the Updater Function)
 
 `teas` doesn't change inside the current render. Setting state schedules the **next** render.
@@ -794,6 +812,8 @@ function App() {
 |---|---|
 | `setX(newValue)` | the new value doesn't depend on the old one |
 | `setX(old => old + 1)` | it depends on the old value (counters, toggles, async code) |
+
+**→ Challenge: Predict the Snapshot**
 
 ### Lab 5.3 — Objects and Arrays: Replace, Don't Mutate
 
@@ -833,6 +853,10 @@ function App() {
 
 **→ Challenge: State mutation trap**
 
+**→ Challenge: Add to Cart Without Mutating**
+
+**→ Challenge: Spot the push**
+
 ### Lab 5.4 — Don't Store What You Can Calculate
 
 ```jsx
@@ -860,6 +884,8 @@ function App() {
 
 > [!ivlothaan]
 > Minimal state + everything else calculated = no "forgot to update" bugs.
+
+**→ Challenge: Total From the Cart**
 
 ### Lab 5.5 — When Does State Reset?
 
@@ -892,12 +918,6 @@ function App() {
 | re-render with same type at same place | kept |
 | component removed then shown again | reset |
 | `key` changes | reset (a deliberate "fresh start") |
-
-**→ Challenge: Tea Counter**
-**→ Challenge: Add to Cart Without Mutating**
-**→ Challenge: Total From the Cart**
-**→ Challenge: Predict the Snapshot**
-**→ Challenge: Spot the push**
 
 ---
 
@@ -946,6 +966,8 @@ function App() {
 | `onClick={add("x")}` | ❌ calls it **during render** (and every render) |
 | `e.preventDefault()`, `e.stopPropagation()` | same as in plain JS |
 
+**→ Challenge: Why Does It Run on Load?**
+
 ### Lab 6.2 — Controlled Inputs
 
 A **controlled** input shows a state value and updates it on every change. State is the single source of truth.
@@ -974,6 +996,8 @@ function App() {
 
 > [!mistake]
 > **`value` without `onChange`** makes a read-only input (React warns). Use `defaultValue` for an uncontrolled input instead.
+
+**→ Challenge: Greet as You Type**
 
 ### Lab 6.3 — Checkbox, Radio, Select and Textarea
 
@@ -1008,6 +1032,8 @@ function App() {
 | checkbox | `checked` | `e.target.checked` |
 | radio | `checked={state === v}` | `e.target.value` |
 | select | `value` | `e.target.value` |
+
+**→ Challenge: Parcel Checkbox and Size**
 
 ### Lab 6.4 — Submitting and Validating
 
@@ -1055,6 +1081,10 @@ function App() {
 | errors calculated from state | always up to date |
 | `touched` | don't shout errors before the first try |
 
+**→ Challenge: Take the Order**
+
+**→ Challenge: Spot the Missing preventDefault**
+
 ### Lab 6.5 — Uncontrolled Inputs and FormData
 
 For simple forms you can let the DOM keep the values and read them once on submit.
@@ -1087,12 +1117,6 @@ function App() {
 
 > [!tip]
 > React 19 also supports `<form action={fn}>`, where `fn` receives the FormData directly. Libraries like React Hook Form build on uncontrolled inputs for speed.
-
-**→ Challenge: Greet as You Type**
-**→ Challenge: Take the Order**
-**→ Challenge: Parcel Checkbox and Size**
-**→ Challenge: Why Does It Run on Load?**
-**→ Challenge: Spot the Missing preventDefault**
 
 ---
 
@@ -1161,6 +1185,10 @@ function App() {
 }
 ```
 
+**→ Challenge: Search and Filter Together**
+
+**→ Challenge: Spot the Duplicated State**
+
 ### Lab 7.3 — Step 3: Lift State Up to the Closest Common Parent
 
 `MenuList` adds and `Cart` shows, so the cart state goes in their common parent, `App`. Children get **data** and **callbacks** as props.
@@ -1197,6 +1225,8 @@ function App() {
 | `App` (owner) | the state + functions that change it |
 | `MenuList` | `onAdd` callback only |
 | `Cart` | `lines` data + `onClear` callback |
+
+**→ Challenge: Lift the Cart Up**
 
 ### Lab 7.4 — Data Down, Events Up
 
@@ -1240,6 +1270,8 @@ function App() {
 | child keeps its own state | uncontrolled component |
 | parent decides | "single source of truth" |
 
+**→ Challenge: A Controlled Stepper**
+
 ### Lab 7.5 — Where Should State Live? A Cheat Sheet
 
 | Who needs the data | Put state in |
@@ -1253,11 +1285,7 @@ function App() {
 > [!mistake]
 > **Copying props into state:** `const [lines, setLines] = useState(props.lines)` makes a stale copy that never updates when the parent changes. Use the prop directly.
 
-**→ Challenge: Lift the Cart Up**
-**→ Challenge: A Controlled Stepper**
-**→ Challenge: Search and Filter Together**
 **→ Challenge: Where Does This State Live?**
-**→ Challenge: Spot the Duplicated State**
 
 ---
 
@@ -1348,6 +1376,8 @@ function App() {
 
 **→ Challenge: React effect cleanup gotcha**
 
+**→ Challenge: A Clock That Cleans Up**
+
 ### Lab 8.3 — The Dependency Array Must Be Honest
 
 List **every** value from the component that the effect uses. Missing ones cause stale data; extra objects created each render cause loops.
@@ -1381,6 +1411,10 @@ function App() {
 
 **→ Challenge: Infinite re-render loop**
 
+**→ Challenge: Pending Orders in the Title**
+
+**→ Challenge: Spot the Infinite Loop**
+
 ### Lab 8.4 — You Might Not Need an Effect
 
 Effects are for the **outside world**. Calculating from props/state, and reacting to a click, don't need one.
@@ -1409,6 +1443,8 @@ function App() {
 | something because the user clicked | the event handler |
 | reset state when a prop changes | a `key` on the component |
 | sync with a timer, DOM API, socket, storage | ✅ an effect |
+
+**→ Challenge: Which Ones Need an Effect?**
 
 ### Lab 8.5 — Stale Closures in Effects
 
@@ -1440,11 +1476,7 @@ function App() {
 > [!mistake]
 > **The classic interval bug:** `setInterval(() => setCount(count + 1), 1000)` with `[]` deps goes 0 → 1 → 1 → 1… Use the updater form.
 
-**→ Challenge: Pending Orders in the Title**
-**→ Challenge: A Clock That Cleans Up**
 **→ Challenge: Auto Counter Without the Stale Bug**
-**→ Challenge: Which Ones Need an Effect?**
-**→ Challenge: Spot the Infinite Loop**
 
 **→ Challenge: Stale closure in useEffect**
 
@@ -1498,6 +1530,8 @@ function App() {
 | empty data | "No items yet" |
 | data | the list |
 
+**→ Challenge: Load the Menu**
+
 ### Lab 9.2 — async/await Inside an Effect
 
 The effect function itself can't be `async` (it must return a cleanup or nothing). Define an async function inside and call it.
@@ -1535,6 +1569,10 @@ function App() {
 | one `state` object with `status` | no impossible combos (TypeScript Lab 9.6) |
 | `attempt` in deps | changing it re-runs the effect = Retry |
 | `try/catch` | turn failures into UI |
+
+**→ Challenge: Show the Error and Retry**
+
+**→ Challenge: Why Can't the Effect Be async?**
 
 ### Lab 9.3 — Race Conditions: Ignore Old Answers
 
@@ -1574,6 +1612,8 @@ function App() {
 
 **→ Challenge: Effect cleanup + race condition**
 
+**→ Challenge: Search Without Old Answers**
+
 ### Lab 9.4 — Real fetch, the Same Way
 
 ```text
@@ -1597,6 +1637,8 @@ useEffect(() => {
 | 404/500 still "succeed" | check `res.ok` |
 | abort shows as an error | ignore `AbortError` |
 | unknown JSON shape | validate it (TypeScript Chapter 9) |
+
+**→ Challenge: Spot the Missing res.ok**
 
 ### Lab 9.5 — Why Teams Use a Data Library
 
@@ -1625,12 +1667,6 @@ function Menu() {
 
 > [!tip]
 > Learn the by-hand version first (it's what the library does), then use the library in real apps. Frameworks like Next.js also fetch on the server (Next.js track).
-
-**→ Challenge: Load the Menu**
-**→ Challenge: Show the Error and Retry**
-**→ Challenge: Search Without Old Answers**
-**→ Challenge: Why Can't the Effect Be async?**
-**→ Challenge: Spot the Missing res.ok**
 
 ---
 
@@ -1678,6 +1714,8 @@ function App() {
 > [!mistake]
 > **Reading `ref.current` during render** gives `null` on the first render. Use it in effects or event handlers.
 
+**→ Challenge: Focus the Name Box**
+
 ### Lab 10.2 — Refs for Values: Timer Ids and "Previous" Values
 
 ```jsx
@@ -1709,6 +1747,10 @@ function Stopwatch() {
 function App() { return <Stopwatch />; }
 ```
 
+**→ Challenge: Start and Stop the Timer**
+
+**→ Challenge: Count Renders With a Ref**
+
 ### Lab 10.3 — ref vs state: Which One?
 
 ```jsx
@@ -1735,6 +1777,10 @@ function App() {
 > [!mistake]
 > **Showing a ref's value on screen** and expecting it to update. If it's on screen, it's state.
 
+**→ Challenge: ref or state?**
+
+**→ Challenge: Spot the Ref Shown on Screen**
+
 ### Lab 10.4 — Passing a Ref to Your Own Component
 
 In React 19, `ref` is a normal prop for function components (older code used `forwardRef`).
@@ -1759,12 +1805,6 @@ function App() {
 |---|---|
 | 19+ | `function Box({ ref })` |
 | 16.3–18 | `const Box = forwardRef((props, ref) => …)` (still works) |
-
-**→ Challenge: Focus the Name Box**
-**→ Challenge: Start and Stop the Timer**
-**→ Challenge: Count Renders With a Ref**
-**→ Challenge: ref or state?**
-**→ Challenge: Spot the Ref Shown on Screen**
 
 ---
 
@@ -1815,6 +1855,8 @@ function App() {
 | `dispatch(action)` | "this happened" (from any handler) |
 | `useReducer(reducer, initial)` | gives `[state, dispatch]` |
 
+**→ Challenge: Counter With a Reducer**
+
 ### Lab 11.2 — A Real Cart Reducer
 
 ```jsx
@@ -1854,6 +1896,8 @@ function App() {
 }
 ```
 
+**→ Challenge: The Cart Reducer**
+
 ### Lab 11.3 — useState or useReducer?
 
 | Use `useState` when | Use `useReducer` when |
@@ -1865,6 +1909,8 @@ function App() {
 
 > [!tip]
 > A reducer is plain JavaScript: you can test it with `expect(cartReducer(s, a)).toEqual(…)` without rendering anything.
+
+**→ Challenge: State or Reducer?**
 
 ### Lab 11.4 — Reducer Rules: Pure and Immutable
 
@@ -1900,6 +1946,8 @@ function App() {
 | call APIs, timers, `Math.random()`, `Date.now()` | same input must give same output (put those in the handler and pass the result in the action) |
 | read outside variables that change | pass them in the action |
 
+**→ Challenge: Spot the Impure Reducer**
+
 ### Lab 11.5 — Undo: Why Immutable State Pays Off
 
 ```jsx
@@ -1924,11 +1972,7 @@ function App() {
 
 Because every old state is a separate, untouched object, "undo" is just "go back to the previous one".
 
-**→ Challenge: Counter With a Reducer**
-**→ Challenge: The Cart Reducer**
 **→ Challenge: Add Undo**
-**→ Challenge: State or Reducer?**
-**→ Challenge: Spot the Impure Reducer**
 
 ---
 
@@ -1969,6 +2013,8 @@ function App() {
 | 1–2 levels | 3+ levels of "just passing it on" |
 | the middle components use the prop | many unrelated components need it (theme, user, language) |
 
+**→ Challenge: What Is Prop Drilling?**
+
 ### Lab 12.2 — createContext, Provider, useContext
 
 ```jsx
@@ -1998,6 +2044,10 @@ function App() {
 | provide | `<Ctx value={x}>…</Ctx>` (or `<Ctx.Provider value={x}>`) |
 | read | `const x = useContext(Ctx)` |
 | update | change the state that feeds `value`; every reader re-renders |
+
+**→ Challenge: Share the Staff Name**
+
+**→ Challenge: Spot the Missing Provider**
 
 ### Lab 12.3 — A Theme Switcher
 
@@ -2033,6 +2083,8 @@ function App() {
   );
 }
 ```
+
+**→ Challenge: Theme Toggle With Context**
 
 ### Lab 12.4 — Context + Reducer: a Small App Store
 
@@ -2079,6 +2131,8 @@ function App() {
 | custom hook (`useCart`) | one import for readers, plus a clear error if used outside |
 | reducer | all the changes in one place |
 
+**→ Challenge: A Cart Provider**
+
 ### Lab 12.5 — When Not to Use Context
 
 | Instead of context, try | When |
@@ -2090,12 +2144,6 @@ function App() {
 
 > [!mistake]
 > **One giant context for everything:** every reader re-renders when anything changes. Split by topic (theme, user, cart), and keep fast-changing values out of widely used contexts.
-
-**→ Challenge: Share the Staff Name**
-**→ Challenge: Theme Toggle With Context**
-**→ Challenge: A Cart Provider**
-**→ Challenge: What Is Prop Drilling?**
-**→ Challenge: Spot the Missing Provider**
 
 ---
 
@@ -2146,6 +2194,8 @@ function App() {
 > [!ivlothaan]
 > A custom hook shares **logic**, not **state**. Two components calling `useToggle()` get two separate switches.
 
+**→ Challenge: Write useToggle**
+
 ### Lab 13.2 — useCounter With Limits
 
 Return an object when there are many things to give back; names are clearer than positions.
@@ -2177,6 +2227,8 @@ function App() {
 | `{ count, inc, dec }` | 3+ things; caller picks what it needs |
 | a single value | the hook only reads something (`useOnline()`) |
 
+**→ Challenge: useCounter With Limits**
+
 ### Lab 13.3 — useLocalStorage: State That Survives Reload
 
 ```jsx
@@ -2204,6 +2256,8 @@ function App() {
 
 > [!mistake]
 > `useState(JSON.parse(localStorage.getItem(key)))` reads storage on **every** render. Pass a function (`useState(() => ...)`) so it runs only the first time.
+
+**→ Challenge: Save the Name With useLocalStorage**
 
 ### Lab 13.4 — useFetch: Loading, Error, Data in One Line
 
@@ -2288,10 +2342,8 @@ function App() {
 > [!try]
 > Write `useDebounce(value, ms)`: keep a `debounced` state, and in an effect start a `setTimeout` that copies `value` after `ms`; clear it in the cleanup.
 
-**→ Challenge: Write useToggle**
-**→ Challenge: useCounter With Limits**
-**→ Challenge: Save the Name With useLocalStorage**
 **→ Challenge: Which Rule of Hooks Is Broken?**
+
 **→ Challenge: Spot the Conditional Hook**
 
 ---
@@ -2376,6 +2428,8 @@ function App() {
 | `{ a: 1 }` / `[1, 2]` written in JSX | ❌ new every render |
 | `() => ...` written in JSX | ❌ new every render |
 
+**→ Challenge: Stop the Extra Re-render With memo**
+
 ### Lab 14.3 — useMemo and useCallback
 
 `useMemo` remembers a **value**; `useCallback` remembers a **function**. Both recompute only when a dependency changes.
@@ -2418,6 +2472,12 @@ function App() {
 > [!tip]
 > The **React Compiler** (React 19 era) adds this memoization automatically at build time. With it on, most hand-written `useMemo`/`useCallback` can go. Learn the idea anyway: you'll read it in every existing codebase.
 
+**→ Challenge: Filter Only When the Search Changes**
+
+**→ Challenge: Does This Need useMemo?**
+
+**→ Challenge: Spot the memo That Never Works**
+
 ### Lab 14.4 — Fix the Cause First: State Placement and Keys
 
 Before reaching for `memo`, move state **down** so fewer components re-render, and give list items stable keys.
@@ -2448,6 +2508,8 @@ function App() {
 | pass heavy parts as `children` | the parent's state change doesn't re-create them |
 | stable `key` (id, not index) | React reuses rows instead of rebuilding |
 | split a big context | fewer readers re-render |
+
+**→ Challenge: Move the State Down**
 
 ### Lab 14.5 — Long Lists and Slow Typing
 
@@ -2486,12 +2548,6 @@ function App() {
 
 > [!try]
 > In Lab 14.3, remove `useCallback` and type in the box with React DevTools "Highlight updates" on. Every row flashes. Put it back: only the list changes.
-
-**→ Challenge: Stop the Extra Re-render With memo**
-**→ Challenge: Filter Only When the Search Changes**
-**→ Challenge: Move the State Down**
-**→ Challenge: Does This Need useMemo?**
-**→ Challenge: Spot the memo That Never Works**
 
 ---
 
@@ -2579,6 +2635,10 @@ function App() {
 | hash | `site.com/#/cart` | no (great for GitHub Pages) |
 | history (pushState) | `site.com/cart` | yes: server must send `index.html` for every path |
 
+**→ Challenge: Show the Right Page**
+
+**→ Challenge: A 404 Page**
+
 ### Lab 15.3 — Route Params: /item/3
 
 Part of the path can be a **parameter**: `/item/:id` matches `/item/1`, `/item/2`… Read the id, then find the data.
@@ -2620,6 +2680,10 @@ function App() {
 > [!mistake]
 > `MENU.find(m => m.id === params.id)` never matches: params are **strings**, ids are numbers. Convert with `Number(id)`.
 
+**→ Challenge: Read the Item Id From the Path**
+
+**→ Challenge: Spot the String Id Bug**
+
 ### Lab 15.4 — React Router in a Real Project
 
 In real apps you install **React Router** (or use a framework like Next.js, which routes by files). The ideas are the same as Labs 15.1–15.3. This is how it reads (shown as text; the lesson runner has no npm packages):
@@ -2660,6 +2724,8 @@ function Item() {
 | `useNavigate()` | `setPath(...)` |
 | `path="*"` | the 404 fallback |
 
+**→ Challenge: Link or a Tag?**
+
 ### Lab 15.5 — Navigation Rules That Matter
 
 ```jsx
@@ -2696,12 +2762,6 @@ function App() {
 
 > [!try]
 > In Lab 15.3, add a "Next item" button that goes from `/item/1` to `/item/2` by reading the param and adding 1.
-
-**→ Challenge: Show the Right Page**
-**→ Challenge: A 404 Page**
-**→ Challenge: Read the Item Id From the Path**
-**→ Challenge: Link or a Tag?**
-**→ Challenge: Spot the String Id Bug**
 
 ---
 
@@ -2768,6 +2828,8 @@ const wrong = () => describe({ name: "Tea", price: "15", onAdd: () => {} });   /
 | nested content | `children: React.ReactNode` |
 | style | `style?: React.CSSProperties` |
 
+**→ Challenge: Type the MenuCard Props**
+
 ### Lab 16.2 — Typing State and Events
 
 `useState` infers the type from the starting value. Give it a type only when the start doesn't show the full shape.
@@ -2796,6 +2858,10 @@ inputRef.current?.focus();                                 // ?. because it may 
 
 > [!tip]
 > Don't know an event's type? Write the handler inline (`onChange={e => ...}`) and hover `e` in VS Code. Then copy the type.
+
+**→ Challenge: Which useState Needs a Type?**
+
+**→ Challenge: Spot the never[] State**
 
 ### Lab 16.3 — Typed Reducers With a Union of Actions
 
@@ -2829,6 +2895,8 @@ console.log(cart);                                   // [{ name: "Tea", qty: 2 }
 const typo = () => cartReducer(cart, { type: "ad", name: "Tea" });     // ❌ "ad" is not a valid type
 const extra = () => cartReducer(cart, { type: "clear", name: "x" });  // ❌ 'clear' has no name
 ```
+
+**→ Challenge: Type the Cart Actions**
 
 ### Lab 16.4 — Typing children, Context and Custom Hooks
 
@@ -2895,11 +2963,7 @@ const extraItems = () => view({ status: "loading", items: [] }); // ❌ loading 
 > [!try]
 > Add `{ type: "setQty"; name: string; qty: number }` to the `Action` union in Lab 16.3 and handle it. If you forget the `case`, the function's return type complains.
 
-**→ Challenge: Type the MenuCard Props**
-**→ Challenge: Type the Cart Actions**
 **→ Challenge: Type the Loading State**
-**→ Challenge: Which useState Needs a Type?**
-**→ Challenge: Spot the never[] State**
 
 ---
 
@@ -2945,6 +3009,8 @@ function App() {
 | A component is changing an uncontrolled input to be controlled | `value={undefined}` then a string | start with `""` |
 | Maximum update depth exceeded | effect sets state that is in its own deps | fix the deps / compute instead |
 
+**→ Challenge: Fix the Too Many Re-renders**
+
 ### Lab 17.2 — A Debugging Routine
 
 Don't guess. Follow the same steps every time: **reproduce → look → narrow → fix → re-test**.
@@ -2977,6 +3043,8 @@ function App() { return <Bill />; }
 
 > [!ivlothaan]
 > "₹1515" is not random: `"15" + "15"`. Odd output usually tells you the type that went wrong.
+
+**→ Challenge: Fix the String Total**
 
 ### Lab 17.3 — Testing Like a User
 
@@ -3024,6 +3092,8 @@ test("adds a tea on click", async () => {
 > [!tip]
 > Test **behaviour** ("click Add → total shows ₹30"), not implementation ("state.count is 2"). Then refactoring never breaks tests.
 
+**→ Challenge: Which Query Should a Test Use?**
+
 ### Lab 17.4 — Accessibility Is Part of "Works"
 
 If a screen-reader or keyboard user can't use it, it's broken. React makes the common fixes easy.
@@ -3051,6 +3121,8 @@ function App() {
 | `alt="what it shows"` (or `alt=""` if decorative) | no `alt` |
 | `aria-live` region for messages | a message only shown in colour |
 | visible focus ring | `outline: none` with no replacement |
+
+**→ Challenge: Fix the Missing Label**
 
 ### Lab 17.5 — Judging AI-Written React
 
@@ -3090,10 +3162,6 @@ function App() { return <Search items={["Tea", "Coffee", "Vada", "Bajji"]} />; }
 > [!try]
 > Ask any AI tool for "a React todo list with localStorage". Review it with the checklist above and count the problems.
 
-**→ Challenge: Fix the Too Many Re-renders**
-**→ Challenge: Fix the String Total**
-**→ Challenge: Fix the Missing Label**
-**→ Challenge: Which Query Should a Test Use?**
 **→ Challenge: Review the AI Component**
 
 ---
@@ -3163,6 +3231,8 @@ function App() {
 | derived data | `shown`, "left" count |
 | stable keys | `t.id` |
 
+**→ Challenge: Project: Todo With Filters**
+
 ### Lab 18.2 — Project: Live Search With a Fake API
 
 Effects, loading state and the "ignore old answers" guard working together.
@@ -3192,6 +3262,8 @@ function App() {
   );
 }
 ```
+
+**→ Challenge: Project: Live Search**
 
 ### Lab 18.3 — Project: A Multi-Step Order Form
 
@@ -3235,6 +3307,8 @@ function App() {
 | validate on "Next" | don't let bad data move forward |
 | `role="alert"` on errors | screen readers announce it |
 | keep data when going Back | state lives in the parent, not in each step |
+
+**→ Challenge: Project: Multi-Step Form**
 
 ### Lab 18.4 — Capstone: Kavi's Order App in React
 
@@ -3316,6 +3390,8 @@ function App() {
 | 8 effects | tab title |
 | 11 reducer, 12 context, 13 hooks | the cart |
 
+**→ Challenge: Capstone: Kavi's Order App**
+
 ### Lab 18.5 — The Final Check and What Comes Next
 
 The final assessment has **no hints and no solutions**: it checks that you can build React on your own, which is exactly what makes you better than someone who only copies AI output.
@@ -3330,13 +3406,14 @@ The final assessment has **no hints and no solutions**: it checks that you can b
 > [!try]
 > Extend the capstone: add a search box (Ch 7), save the cart with `useLocalStorage` (Ch 13), and a "Recent orders" list.
 
-**→ Challenge: Project: Todo With Filters**
-**→ Challenge: Project: Live Search**
-**→ Challenge: Project: Multi-Step Form**
-**→ Challenge: Capstone: Kavi's Order App**
 **→ Challenge: Final: When Does React Re-render?**
+
 **→ Challenge: Final: Where Should This State Live?**
+
 **→ Challenge: Final: A Like Button**
+
 **→ Challenge: Final: Filtered Menu**
+
 **→ Challenge: Final: A Reducer Counter**
+
 **→ Challenge: Final: Load and Show**

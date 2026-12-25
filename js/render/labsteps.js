@@ -134,7 +134,7 @@ function labStatusBox(box, lab, st, onMark, unit) {
   const n = st.total;
   box.className = 'lab-status' + (st.done ? ' done' : '');
   box.innerHTML = '<span class="ls-text">' + (st.done
-    ? '✓ <b>' + name + ' done</b>' + (n ? ' · ' + (n === 1 ? 'exercise solved' : 'all ' + n + ' exercises solved') : '')
+    ? '✓ <b>' + name + ' done</b>' + (n && st.solved < n ? ' · ' + (n - st.solved) + (n - st.solved === 1 ? ' exercise' : ' exercises') + ' here to practise' : n ? ' · ' + (n === 1 ? 'exercise solved' : 'all ' + n + ' exercises solved') : '')
     : n ? '<b>' + st.solved + ' of ' + n + (n === 1 ? ' exercise' : ' exercises') + ' solved.</b> ' + (lab.optional ? 'This lab is optional.' : 'Solve ' + (n === 1 ? 'it' : 'all ' + n) + ' to finish this lab.')
       : unit ? 'Does <code>python check.py ' + esc(lab.chapter) + '</code> say PASS on every line?' : 'Read it and tried the code?') + '</span>';
   if (!st.manual) return;
