@@ -101,10 +101,13 @@ describe('Node.js track', () => {
   });
 
   it('accepts every solution and refuses every starter', async () => {
-    const bad = await Promise.all(code.map(async c => {
+    // The one with a limit of 100 ms runs alone. All together keep the machine busy for longer than that.
+    const slow = code.find(c => c.id === 'node-c2-timeout'), rest = code.filter(c => c !== slow);
+    const check = async c => {
       const [good, starter] = await Promise.all([grade(c, c.solutionCode), grade(c, c.starterCode)]);
       return good.ok && !starter.ok ? null : c.id + JSON.stringify(good.results.filter(r => !r.pass));
-    }));
+    };
+    const bad = [await check(slow), ...await Promise.all(rest.map(check))];
     expect(bad.filter(Boolean)).toEqual([]);
   }, 30000);
 

@@ -15,6 +15,8 @@ import { exerciseCardHtml } from './exercise.js';
 import { TRACKS } from '../data/constants.js';
 import { nextPythonTracks, isChallengePassed, isTrackComplete, trackChallenges } from '../engine/core.js';
 import { saveProgress } from '../engine/state.js';
+import { QUIZ_XP, lessonPoints, quizKey, quizSolved, solveQuiz } from '../engine/quizzes.js';
+import { optionOrder } from '../utils/options.js';
 import { tracePython, warmPython, runSqlPreview } from '../engine/executor.js';
 import { sqlResultDoc } from '../engine/sqlrun.js';
 import { nodePreviewDoc } from '../engine/nodekit.js';
@@ -2534,17 +2536,16 @@ window.debouncedPreview = debounce(function (id, lang) {
 }, 350);
 
 // ==================== XP SYSTEM ====================
-// XP is ONLY awarded for correct quiz answers.
-// Scroll-based XP was removed because users were just scrolling to the bottom
-// for the XP without actually reading the content.
-function awardXP(amount, label) {
-  STATE.lessonXp = (STATE.lessonXp || 0) + amount; // accumulate session total
+// XP is ONLY awarded for correct quiz answers, and once per question.
+function awardXP(lessonId, quizItem) {
+  const amount = solveQuiz(STATE, lessonId, quizItem);
+  if (!amount) return;
   saveProgress(STATE);
 
   // Update the HUD counter in the sticky top bar
   let counter = document.querySelector('#lessonXpHud .xp-counter');
   if (counter) {
-    counter.textContent = STATE.lessonXp + ' XP';
+    counter.textContent = lessonPoints(STATE, lessonId) + ' XP';
     counter.classList.add('xp-pop');          // CSS animation defined in style.css
     setTimeout(function () { counter.classList.remove('xp-pop'); }, 500);
   }
@@ -2552,8 +2553,7 @@ function awardXP(amount, label) {
   // Show a flying toast notification from the bottom-right
   let toast = document.createElement('div');
   toast.className = 'xp-toast';
-  toast.innerHTML = '<span class="xp-toast-icon">⚡</span> +' + amount + ' XP' +
-    (label ? ' — ' + label : '');
+  toast.innerHTML = '<span class="xp-toast-icon">⚡</span> +' + amount + ' XP — Quiz Answer';
   document.body.appendChild(toast);
   setTimeout(function () { toast.classList.add('show'); }, 10);   // trigger CSS transition
   setTimeout(function () {
@@ -2624,14 +2624,14 @@ function renderInlineQuiz(lessonId, quizItem, quizIdx) {
   quizEl.dataset.answered = 'false'; // prevents double-answering
 
   // Build option buttons (A, B, C, D) from the options array
-  let optionsHtml = quizItem.options.map(function (opt, i) {
-    return '<button class="quiz-opt" data-idx="' + i + '">' +
-      '<span class="quiz-opt-key">' + String.fromCharCode(65 + i) + '</span>' +
-      escHtml(opt) + '</button>';
+  let optionsHtml = optionOrder({ id: quizKey(lessonId, quizItem), options: quizItem.options }).map(function (idx, place) {
+    return '<button class="quiz-opt" data-idx="' + idx + '">' +
+      '<span class="quiz-opt-key">' + String.fromCharCode(65 + place) + '</span>' +
+      escHtml(quizItem.options[idx]) + '</button>';
   }).join('');
 
   quizEl.innerHTML =
-    '<div class="quiz-header"><span class="quiz-badge">🧠 Knowledge Check</span></div>' +
+    '<div class="quiz-header"><span class="quiz-badge">🧠 Knowledge Check</span>' + (quizSolved(STATE, lessonId, quizItem) ? '<span class="quiz-before">✓ You had this right before</span>' : '') + '</div>' +
     quizQuestion(quizItem.q) +
     '<div class="quiz-options">' + optionsHtml + '</div>' +
     '<div class="quiz-feedback" style="display:none"></div>';
@@ -2660,7 +2660,7 @@ function renderInlineQuiz(lessonId, quizItem, quizIdx) {
           fb.className = 'quiz-feedback quiz-feedback-pass';
           fb.innerHTML = '🎉 <strong>Correct!</strong> ' + escHtml(quizItem.explanation);
           fireConfetti(quizEl); // celebrate with confetti burst
-          awardXP(10, 'Quiz Answer'); // XP ONLY for correct quiz answers
+          awardXP(lessonId, quizItem);
         } else {
           fb.className = 'quiz-feedback quiz-feedback-fail';
           fb.innerHTML = '💡 <strong>Not quite.</strong> ' + escHtml(quizItem.explanation);
@@ -3667,7 +3667,7 @@ export function renderLesson(lessonId) {
     '<div id="lessonProgressRing">' + makeProgressRing(0) + '</div>' +
     '<div class="xp-display">' +
     '<span class="xp-icon">⚡</span>' +
-    '<span class="xp-counter">0 XP</span>' +
+    '<span class="xp-counter">' + lessonPoints(STATE, lessonId) + ' XP</span>' +
     '</div>' +
     '</div>';
   wrap.appendChild(hud);
@@ -3704,9 +3704,10 @@ export function renderLesson(lessonId) {
     '<div class="hero-icon">' + (heroIcons[lessonId] || '📚') + '</div>' +
     '<h1 class="hero-title">' + escHtml(lesson ? lesson.name : '') + '</h1>' +
     '<p class="hero-desc">' + escHtml(lesson ? lesson.desc : '') + '</p>' +
+    (lesson && lesson.overview ? '<p class="hero-overview"><b>Overview.</b> The main ideas in short chapters, without step-by-step labs.</p>' : '') +
     '<div class="hero-stats">' +
     '<span>📚 ' + quizzes.length + ' Knowledge Checks</span>' +
-    '<span>⚡ Up to ' + (quizzes.length * 10) + ' XP</span>' +
+    '<span>⚡ Up to ' + (quizzes.length * QUIZ_XP) + ' XP</span>' +
     '<span>🔴 Live Editable Code</span>' +
     '</div>' +
     '</div>' +

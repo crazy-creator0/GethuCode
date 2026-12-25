@@ -336,6 +336,11 @@ function renderTrackOverview(track, chs) {
     }
   }
 
+  const heading = document.createElement('h1');
+  heading.className = 'track-h1';
+  heading.textContent = track.name;
+  div.appendChild(heading);
+
   const note = readyNote(track.id);
   if (note) div.appendChild(note);
 
@@ -400,8 +405,8 @@ function renderTrackOverview(track, chs) {
         const title = chapterTitle(track.id, g.n);
         heading = `Chapter ${g.n}${title ? ` · ${title}` : ''}`;
       }
-      sec.innerHTML = '<h3 class="ex-group-head"><span>' + escHtml(heading) + '</span>' +
-        '<span class="ex-group-count">' + count.passed + ' of ' + count.total + ' done</span></h3>';
+      sec.innerHTML = '<h2 class="ex-group-head"><span>' + escHtml(heading) + '</span>' +
+        '<span class="ex-group-count">' + count.passed + ' of ' + count.total + ' done</span></h2>';
       const grid = document.createElement('div');
       grid.className = 'ex-grid';
       g.items.forEach(function(c){
@@ -526,7 +531,7 @@ function renderPlayground() {
 
   wrap.innerHTML =
     '<div class="playground-header">' +
-      '<h2 class="playground-title">🔬 Code Lab</h2>' +
+      '<h1 class="playground-title">🔬 Code Lab</h1>' +
       '<p class="playground-subtitle">Experiment with HTML, CSS and JavaScript, and see the result while you type. Python runs step by step.</p>' +
     '</div>' +
     '<div class="playground-mode-toggle" style="margin-bottom:16px; display:flex; gap:12px;">' +
@@ -544,10 +549,10 @@ function renderPlayground() {
           '<button id="pgRunPyBtn" style="background:#a6e3a1; color:#11111b; border:none; border-radius:6px; padding:6px 16px; cursor:pointer; font-weight:bold; font-family:sans-serif;">▶ Run Code</button>' +
         '</div>' +
         '<div class="playground-editor-area">' +
-          '<textarea id="playgroundHtml" class="playground-textarea" spellcheck="false"><div class="card">\n  <h2>Hello from the Lab</h2>\n  <p>Edit this HTML, CSS, or JS to experiment.</p>\n  <button id="labBtn">Click me</button>\n</div></textarea>' +
-          '<textarea id="playgroundCss" class="playground-textarea" spellcheck="false" style="display:none">.card {\n  padding: 24px;\n  border-radius: 12px;\n  background: linear-gradient(135deg, #667eea, #764ba2);\n  color: white;\n  font-family: sans-serif;\n  max-width: 400px;\n}\nh2 { margin-top: 0; }\nbutton {\n  padding: 8px 20px;\n  border: none;\n  border-radius: 6px;\n  background: rgba(255,255,255,0.2);\n  color: white;\n  cursor: pointer;\n}</textarea>' +
-          '<textarea id="playgroundJs" class="playground-textarea" spellcheck="false" style="display:none">document.getElementById("labBtn").addEventListener("click", function() {\n  alert("You clicked the lab button!");\n});</textarea>' +
-          '<textarea id="playgroundPy" class="playground-textarea" spellcheck="false" style="display:none; "># Real Python. Press Run, then walk through it step by step.\n\njar = ["🍬", "🍭"]\nprint("Jar has items:", len(jar))\n\njar.append("🍫")\n\nmy_set = set(["🍎", "🍎", "🍌"])\n</textarea>' +
+          '<textarea id="playgroundHtml" aria-label="Your HTML" class="playground-textarea" spellcheck="false"><div class="card">\n  <h2>Hello from the Lab</h2>\n  <p>Edit this HTML, CSS, or JS to experiment.</p>\n  <button id="labBtn">Click me</button>\n</div></textarea>' +
+          '<textarea id="playgroundCss" aria-label="Your CSS" class="playground-textarea" spellcheck="false" style="display:none">.card {\n  padding: 24px;\n  border-radius: 12px;\n  background: linear-gradient(135deg, #667eea, #764ba2);\n  color: white;\n  font-family: sans-serif;\n  max-width: 400px;\n}\nh2 { margin-top: 0; }\nbutton {\n  padding: 8px 20px;\n  border: none;\n  border-radius: 6px;\n  background: rgba(255,255,255,0.2);\n  color: white;\n  cursor: pointer;\n}</textarea>' +
+          '<textarea id="playgroundJs" aria-label="Your JavaScript" class="playground-textarea" spellcheck="false" style="display:none">document.getElementById("labBtn").addEventListener("click", function() {\n  alert("You clicked the lab button!");\n});</textarea>' +
+          '<textarea id="playgroundPy" aria-label="Your Python" class="playground-textarea" spellcheck="false" style="display:none; "># Real Python. Press Run, then walk through it step by step.\n\njar = ["🍬", "🍭"]\nprint("Jar has items:", len(jar))\n\njar.append("🍫")\n\nmy_set = set(["🍎", "🍎", "🍌"])\n</textarea>' +
         '</div>' +
       '</div>' +
       '<div class="playground-preview-pane">' +

@@ -50,7 +50,7 @@ async function openHome(page, url) {
 async function openTrack(page, url) {
   await openHome(page, url);
   await page.click('#mobileNavBtn');
-  await page.evaluate(() => [...document.querySelectorAll('.tree-track')].find(n => n.getAttribute('aria-label')?.startsWith('JavaScript Core (')).click());
+  await page.evaluate(() => [...document.querySelectorAll('.tree-track')].find(n => !n.matches('.lesson-row') && n.textContent.includes('JavaScript Core')).click());
 }
 async function openExercise(page, url, id = MINE) {
   await openTrack(page, url);
@@ -221,7 +221,7 @@ const checks = {
     await site.close();
     await openHome(page, url);
     await page.click('#mobileNavBtn');
-    await page.evaluate(() => [...document.querySelectorAll('.lesson-row')].find(n => n.getAttribute('aria-label')?.includes('HTML Fund')).click());
+    await page.evaluate(() => [...document.querySelectorAll('.lesson-row')].find(n => n.textContent.includes('HTML Fund')).click());
     await page.waitForSelector('.chapter-page', { timeout: 5000 });
   },
 

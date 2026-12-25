@@ -22,7 +22,7 @@ import { isCodeType } from '../data/codeTypes.js';
 import { pyVizDoc, pyVizLoadingDoc, pyVizPlaceholderDoc } from './pyviz.js';
 import {
   isChallengePassed, isBookmarked, toggleBookmark, recordAttempt,
-  getRetryCount, incrementRetry, resetRetries, checkAchievements,
+  getRetryCount, incrementRetry, checkAchievements,
   markKnowledgeCheckDone, getChallengeById,
   getFoundationRefresherChallenges, grade,
   scheduleKnowledgeCheck, trackChallenges
@@ -257,7 +257,7 @@ export function renderChallenge(track, chs, challenge) {
     const head = document.createElement('div');
     head.className = 'challenge-head';
     head.innerHTML =
-      '<div class="challenge-title">' + esc(challenge.title) + '<button class="bookmark-btn' + (isBookmarked(STATE, challenge.id) ? ' bookmarked' : '') + '" id="bmBtn' + challenge.id + '">' + (isBookmarked(STATE, challenge.id) ? '⭐' : '☆') + '</button></div>' +
+      '<div class="challenge-title"><h1>' + esc(challenge.title) + '</h1><button aria-label="Star this exercise" aria-pressed="' + isBookmarked(STATE, challenge.id) + '" class="bookmark-btn' + (isBookmarked(STATE, challenge.id) ? ' bookmarked' : '') + '" id="bmBtn' + challenge.id + '">' + (isBookmarked(STATE, challenge.id) ? '⭐' : '☆') + '</button></div>' +
       '<div class="challenge-meta"><span class="badge difficulty-' + challenge.difficulty + '">' + challenge.difficulty + '</span></div>';
     leftPane.appendChild(head);
     const versions = versionsOf(trackChallenges(track.id), challenge);
@@ -294,7 +294,7 @@ export function renderChallenge(track, chs, challenge) {
     const head = document.createElement('div');
     head.className = 'challenge-head';
     head.innerHTML =
-      '<div class="challenge-title">' + esc(challenge.title) + '<button class="bookmark-btn' + (isBookmarked(STATE, challenge.id) ? ' bookmarked' : '') + '" id="bmBtn' + challenge.id + '">' + (isBookmarked(STATE, challenge.id) ? '⭐' : '☆') + '</button></div>' +
+      '<div class="challenge-title"><h1>' + esc(challenge.title) + '</h1><button aria-label="Star this exercise" aria-pressed="' + isBookmarked(STATE, challenge.id) + '" class="bookmark-btn' + (isBookmarked(STATE, challenge.id) ? ' bookmarked' : '') + '" id="bmBtn' + challenge.id + '">' + (isBookmarked(STATE, challenge.id) ? '⭐' : '☆') + '</button></div>' +
       '<div class="challenge-meta"><span class="badge difficulty-' + challenge.difficulty + '">' + challenge.difficulty + '</span></div>';
     card.appendChild(head);
 
@@ -404,6 +404,7 @@ function renderCodeEditorSplit(splitLayout, challenge, isCompleted, leftPane) {
   const ta = document.createElement('textarea');
   ta.id = editorId;
   ta.spellcheck = false;
+  ta.setAttribute('aria-label', 'Your code');
   ta.className = 'mono';
   ta.style.height = '100%';
   const savedCode = STATE.testAnswers && STATE.testAnswers[challenge.id + '_code'];
@@ -465,6 +466,7 @@ function renderCodeEditorSplit(splitLayout, challenge, isCompleted, leftPane) {
 
   const iframe = document.createElement('iframe');
   iframe.className = 'live-preview-iframe';
+  iframe.title = 'Preview of your code';
   iframe.id = 'previewIframe_' + challenge.id;
   iframe.setAttribute('sandbox', 'allow-scripts');
   rightPane.appendChild(iframe);
@@ -763,15 +765,6 @@ function handleCodeSubmit(challenge, code) {
 
   const trackId = challenge.track;
 
-  const retries = getRetryCount(STATE, challenge.id);
-  if (retries >= 3) {
-    showToast('Max retries reached. Reset your attempt or move on.');
-    STATE.testFailedQs[challenge.id] = true;
-    setLastResult({ ok: false, challengeId: challenge.id });
-    renderApp();
-    return;
-  }
-
   // Only now: the early returns above must leave the button usable.
   const runBtn = document.getElementById('runBtn_' + challenge.id);
   if (runBtn) { runBtn.disabled = true; runBtn.innerHTML = 'Running...'; }
@@ -811,7 +804,7 @@ function handleCodeSubmit(challenge, code) {
       incrementRetry(STATE, challenge.id);
       recordAttempt(STATE, challenge.id, false);
       if (challenge.assessment) showToast('Review the failed cases and try again.');
-      else showToast('✖ Some tests failed. Step-by-step hints are below the results. Retries left: ' + (3 - getRetryCount(STATE, challenge.id)));
+      else showToast('✖ Some tests failed. Step-by-step hints are below the results.');
 
     }
     setLastResult({ ok: ok, challengeId: challenge.id });
@@ -851,31 +844,18 @@ function renderTestResults(wrap, challenge, result) {
   });
 
   if (!result.ok && STATE.testFailedQs[challenge.id]) {
-    const resetBtn = document.createElement('button');
-    resetBtn.className = 'btn';
-    resetBtn.style.marginTop = '12px';
-    resetBtn.textContent = '↻ Reset & Try Again';
-    resetBtn.onclick = function () {
-      STATE.testFailedQs[challenge.id] = false;
-      STATE.testPhase[challenge.id] = null;
-      CODE_RESULTS[challenge.id] = null;
-      resetRetries(STATE, challenge.id);
-      renderApp();
-    };
-    wrap.appendChild(resetBtn);
-
-    const retryCount = getRetryCount(STATE, challenge.id);
-    if (retryCount >= 3) {
+    // Fix the code and run it again, as often as needed. After three tries it may also wait for later.
+    if (getRetryCount(STATE, challenge.id) >= 3) {
       const skipBtn = document.createElement('button');
       skipBtn.className = 'btn';
-      skipBtn.style.marginTop = '8px';
-      skipBtn.textContent = '⏭ Skip (come back later)';
+      skipBtn.style.marginTop = '12px';
+      skipBtn.textContent = '⏭ Leave it for later';
       skipBtn.onclick = function () {
         STATE.skippedChallenges[challenge.id] = true;
         STATE.testFailedQs[challenge.id] = false;
         STATE.testPhase[challenge.id] = null;
         CODE_RESULTS[challenge.id] = null;
-        showToast('Challenge skipped. You can revisit it anytime.');
+        showToast('Your code is saved. Come back to it anytime.');
         renderApp();
       };
       wrap.appendChild(skipBtn);

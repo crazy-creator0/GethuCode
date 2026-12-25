@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
-  checkAchievements, getEarnedAchievements, getLockedAchievements,
+  checkAchievements, getEarnedAchievements,
   recordAttempt,
 } from '../js/engine/core.js';
 
@@ -106,17 +106,5 @@ describe('getEarnedAchievements()', () => {
     const earned = getEarnedAchievements(state);
     expect(earned.length).toBe(1);
     expect(earned[0].id).toBe('first_blood');
-  });
-});
-
-describe('getLockedAchievements()', () => {
-  it('returns all when none earned', () => {
-    const locked = getLockedAchievements(makeState());
-    expect(locked.length).toBeGreaterThan(0);
-  });
-  it('excludes earned achievements', () => {
-    const state = makeState({ achievements: ['first_blood'] });
-    const locked = getLockedAchievements(state);
-    expect(locked.some(function(a){ return a.id === 'first_blood'; })).toBe(false);
   });
 });

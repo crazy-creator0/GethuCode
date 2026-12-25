@@ -7,7 +7,7 @@ import { showToast } from '../utils/toast.js';
 import { BYPASS } from './bypass.js';
 import { STATE } from './app-context.js';
 import { VIEW } from './view-state.js';
-import { KNOWLEDGE_CHECK_MCQ_COUNT, MIN_CHALLENGES_BEFORE_ADVANCE } from './executor.js';
+import { KNOWLEDGE_CHECK_MCQ_COUNT } from './executor.js';
 
 var challengeById = null;
 
@@ -205,19 +205,6 @@ export function isFoundationExamComplete(state) {
   return (passed / examChs.length) >= 0.60;
 }
 
-/** Returns true when it is mathematically impossible for the learner to reach 60% pass rate. */
-export function isFoundationExamFailed(state) {
-  const examChs = trackChallenges('foundation-exam');
-  if (examChs.length === 0) return false;
-  const total = examChs.length;
-  const passed = examChs.filter(function (c) { return isChallengePassed(state, c.id); }).length;
-  const unattempted = examChs.filter(function (c) {
-    const rec = state.progress[c.id];
-    return !rec || rec.attempts === 0;
-  }).length;
-  return (passed + unattempted) < Math.ceil(total * 0.60);
-}
-
 /** Return a shuffled array of all challenges from foundation tracks for exam refresher. */
 export function getFoundationRefresherChallenges(state) {
   return CHALLENGES.filter(function (c) { return c.track === 'foundation-exam' && c.id.indexOf('refresher') !== -1; });
@@ -274,23 +261,6 @@ export function getKnowledgeCheckMcqs(state, trackId, count, failedChallengeId) 
   return shuffled.slice(0, Math.min(count, shuffled.length));
 }
 
-/** Returns true if the user can advance past a challenge (passed, skipped, or bypass enabled). */
-export function canAdvance(state, trackId, challengeId) {
-  if (BYPASS) return true;
-  const ch = getChallengeById(challengeId);
-  if (!ch) return true;
-  if (isChallengePassed(state, challengeId)) return true;
-  if (state.skippedChallenges && state.skippedChallenges[challengeId]) return true;
-  const trackChs = trackChallenges(trackId);
-  const passed = trackChs.filter(function (c) { return isChallengePassed(state, c.id); }).length;
-  return passed >= MIN_CHALLENGES_BEFORE_ADVANCE;
-}
-
-/** Returns true if there are pending knowledge checks for the given track. */
-export function needsKnowledgeCheck(state, trackId) {
-  return (state.failedTestCount || 0) >= 3;
-}
-
 /** Mark a challenge's knowledge checks as resolved. */
 export function markKnowledgeCheckDone(state, challengeId) {
   if (!state.knowledgeCheckDone) state.knowledgeCheckDone = {};
@@ -327,44 +297,6 @@ export function scheduleKnowledgeCheck(state, trackId, failedChallengeId) {
 export function isKnowledgeCheckComplete(state, trackId) {
   var stats = getKnowledgeCheckStats(state, trackId);
   return stats.total > 0 && stats.passed >= stats.total;
-}
-
-export const EXAM_COOLDOWN_MS = 24 * 60 * 60 * 1000;
-
-export function getExamCooldown(state) {
-  var examChs = trackChallenges('foundation-exam');
-  var latestFail = 0;
-  examChs.forEach(function (c) {
-    var rec = state.progress[c.id];
-    if (rec && !rec.pass && rec.lastAttemptAt > latestFail) {
-      latestFail = rec.lastAttemptAt;
-    }
-  });
-  if (latestFail === 0) return 0;
-  var elapsed = Date.now() - latestFail;
-  return Math.max(0, EXAM_COOLDOWN_MS - elapsed);
-}
-
-export function isExamOnCooldown(state) {
-  return getExamCooldown(state) > 0;
-}
-
-export function getFocusPracticeChallenges(state) {
-  if (!state.failedTestQs) return [];
-  var failedIds = Object.keys(state.failedTestQs).filter(function (k) { return state.failedTestQs[k]; });
-  var allChs = CHALLENGES.concat(getAllChallenges());
-  var failedConcepts = [];
-  failedIds.forEach(function (id) {
-    var ch = allChs.find(function (c) { return c.id === id; });
-    if (ch && ch.concepts) {
-      ch.concepts.forEach(function (c) { if (failedConcepts.indexOf(c) === -1) failedConcepts.push(c); });
-    }
-  });
-  if (failedConcepts.length === 0) return [];
-  var practice = allChs.filter(function (c) {
-    return c.concepts && c.concepts.some(function (con) { return failedConcepts.indexOf(con) !== -1; });
-  });
-  return practice.slice(0, 5);
 }
 
 export function recordAttempt(state, challengeId, ok) {
@@ -432,17 +364,6 @@ export function getBookmarkedChallenges(state) {
 }
 
 // ===== EFFICIENCY RATING =====
-/** Calculate efficiency (pass ratio / attempt count) for a challenge. */
-export function getEfficiency(state, challengeId) {
-  const rec = state.progress[challengeId];
-  if (!rec || !rec.pass) return null;
-  const attempts = rec.attempts || 1;
-  if (attempts === 1) return { grade: 'S', label: 'Perfect', icon: '⭐' };
-  if (attempts === 2) return { grade: 'A', label: 'Efficient', icon: '👍' };
-  if (attempts <= 4) return { grade: 'B', label: 'Persistent', icon: '💪' };
-  return { grade: 'C', label: 'Struggled', icon: '🧗' };
-}
-
 // ===== ACHIEVEMENTS =====
 const LANGUAGE_PATHS = ['node', ['python-foundation', 'python-core', 'python-web'], 'java', 'php', 'go', 'csharp', 'ruby', 'kotlin', 'swift', 'rust'];
 const ACHIEVEMENTS = [
@@ -478,33 +399,7 @@ export function getEarnedAchievements(state) {
   return ACHIEVEMENTS.filter(a => state.achievements.indexOf(a.id) !== -1);
 }
 
-/** Return array of achievement IDs the user has NOT yet earned. */
-export function getLockedAchievements(state) {
-  if (!state.achievements) return ACHIEVEMENTS;
-  return ACHIEVEMENTS.filter(a => state.achievements.indexOf(a.id) === -1);
-}
-
 // ===== PREREQUISITE / SKILL TREE =====
-/** Get the prerequisite chain (ordered list of challenge IDs) for a given challenge in a track. */
-export function getPrerequisiteChain(trackId) {
-  const track = TRACKS.find(t => t.id === trackId);
-  if (!track) return [];
-  const chain = [];
-  function walk(t) {
-    if (chain.indexOf(t.id) !== -1) return;
-    chain.unshift(t.id);
-    t.deps.forEach(dep => {
-      const depIds = Array.isArray(dep) ? dep : [dep];
-      depIds.forEach(d => {
-        const depTrack = TRACKS.find(x => x.id === d);
-        if (depTrack) walk(depTrack);
-      });
-    });
-  }
-  walk(track);
-  return chain;
-}
-
 /** Return the next tracks available after completing current state. */
 export function getNextTracks(state) {
   if (state.langPref === 'python') return nextPythonTracks(state);
