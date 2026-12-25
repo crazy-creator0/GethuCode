@@ -7,6 +7,7 @@ import { showToast } from '../utils/toast.js';
 import { BYPASS } from './bypass.js';
 import { STATE } from './app-context.js';
 import { VIEW } from './view-state.js';
+import { learnFrom } from './learning.js';
 
 const KNOWLEDGE_CHECK_MCQ_COUNT = 3;
 
@@ -303,9 +304,11 @@ export function isKnowledgeCheckComplete(state, trackId) {
 export function recordAttempt(state, challengeId, ok) {
   const rec = state.progress[challengeId] || { pass: false, attempts: 0, history: [] };
   rec.attempts = (rec.attempts || 0) + 1;
-  rec.lastAttemptAt = Date.now();
+  const now = Date.now(), c = getChallengeById(challengeId);
+  const learned = c ? learnFrom(state, c, ok, now) : {}; // looks at the time before this attempt
+  rec.lastAttemptAt = now;
   rec.history = rec.history || [];
-  rec.history.push({ ok, ts: Date.now() });
+  rec.history.push({ ok, ts: now, ...learned });
 
   const wasCoreComplete = isCoreComplete(state);
   const wasExamComplete = isFoundationExamComplete(state);

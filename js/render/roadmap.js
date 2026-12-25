@@ -5,14 +5,18 @@
  */
 import { escHtml } from '../utils/dom.js';
 import { VIEW } from '../engine/view-state.js';
-import { GOALS, currentGoal, setGoal, itemStats, stageStates, goalCards as goalCardList, groupGoals } from '../data/roadmap.js';
+import { GOALS, currentGoal, setGoal, itemStats, itemExercises, stageStates, goalCards as goalCardList, groupGoals } from '../data/roadmap.js';
 import { TRACKS } from '../data/constants.js';
-import { trackChallenges } from '../engine/core.js';
+import { trackChallenges, getChallengeById } from '../engine/core.js';
+import { reviewsToday, stuckOn, skillsOf, countLevel } from '../engine/learning.js';
+import { startQuestions } from '../engine/startCheck.js';
+import { openStartCheck } from './startCheck.js';
 import { STATE } from '../engine/app-context.js';
 import { labCounts, nextLab } from '../engine/labs.js';
 import { todaysDrill, goalLanguage, DRILL_START } from '../engine/drill.js';
 import { CHALLENGES } from '../data/catalog.js';
-import { getAllChallenges } from '../data/challengeLoader.js';
+import { getAllChallenges, trackIdOf } from '../data/challengeLoader.js';
+import { LESSONS } from '../data/lessons.js';
 import { beginRedo } from '../engine/results.js';
 import { renderApp } from './layout.js';
 
@@ -63,6 +67,51 @@ function openDrill(goal, kind) {
   openPractice({ track: TRACKS.find(t => trackChallenges(t.id).some(c => c.id === pick.c.id))?.id || pick.c.track, challenge: pick.c.id });
 }
 
+const agoText = days => (days ? days + (days === 1 ? ' day' : ' days') + ' ago' : 'a while ago');
+
+/** One suggestion with its reason: a review that is due, then a task that is too hard right now, then the next step of the goal. */
+function nextUp(goal, states) {
+  const { list, left, waiting, doneToday } = reviewsToday(STATE, goalLanguage(goal.id));
+  if (list.length) {
+    const [first] = list;
+    return {
+      text: 'You practised <b>' + escHtml(first.name) + '</b> ' + agoText(first.days) + '. Check that it is still there.',
+      small: left + (left === 1 ? ' short review' : ' short reviews') + ' today' + (waiting ? '. The others wait for the next days.' : '.') + ' No hints first, then see if you still know it.',
+      label: 'Start review', run: () => openReview(first.exercise)
+    };
+  }
+  const stuck = getChallengeById(stuckOn(STATE));
+  if (stuck && LESSONS.some(l => l.id === trackIdOf(stuck))) {
+    return {
+      text: '<b>' + escHtml(stuck.title) + '</b> is hard right now. Read the part of the lesson about it once more, then try again.',
+      small: 'Three tries in a row did not work. That is normal, and a short look back helps more than a fourth guess.',
+      label: 'Open the lesson', run: () => openItem({ lesson: trackIdOf(stuck), challenge: stuck.id })
+    };
+  }
+  const at = states.findIndex(s => s.state === 'now');
+  if (at === -1) return null;
+  const items = goal.stages[at].items.filter(it => !it.optional);
+  const item = items.find(it => { const s = itemStats(it); return !s.total || s.passed < s.total; }) || items[0];
+  return item && {
+    text: '<b>' + escHtml(item.name) + '</b> is the next step for ' + escHtml(goal.name) + '.',
+    small: doneToday ? 'Your reviews for today are done.' : 'You can always choose something else. Nothing is locked.',
+    label: 'Continue', run: () => openItem(item)
+  };
+}
+
+function openReview(c) {
+  if (STATE.progress[c.id]?.pass) beginRedo(c.id);
+  openPractice({ track: trackIdOf(c), challenge: c.id });
+}
+
+/** "3 of 6 chapters solved alone", as soon as there is something to say. */
+function levelNote(item) {
+  const keys = skillsOf(itemExercises(item));
+  if (item.challenge || !countLevel(STATE, keys, 'solved')) return '';
+  const kept = countLevel(STATE, keys, 'kept');
+  return '<div class="rm-levels">' + countLevel(STATE, keys, 'alone') + ' of ' + keys.length + (keys.length === 1 ? ' chapter' : ' chapters') + ' solved alone' + (kept ? ' · ' + kept + ' remembered' : '') + '</div>';
+}
+
 function pct(s) { return s.total ? Math.round(100 * s.passed / s.total) : 0; }
 
 /** The whole roadmap page. */
@@ -77,11 +126,12 @@ export function renderRoadmap() {
       '<span class="rm-goal-build">You will build ' + escHtml(g.build) + '</span></button>';
   }).join('');
 
-  let body = '';
+  let body = '', next = null;
   if (!goal) {
     body = '<p class="rm-pick">👆 Pick one to see your step-by-step path. You can switch any time.</p>';
   } else {
     const states = stageStates(goal);
+    next = nextUp(goal, states);
     const totalHours = goal.stages.reduce((a, s) => a + s.hours, 0);
     const doneCount = states.filter(s => s.state === 'done').length;
     const langs = groupGoals(goal);
@@ -90,18 +140,20 @@ export function renderRoadmap() {
     body = langRow + '<div class="rm-summary"><b>' + goal.icon + ' ' + escHtml(goal.name) + (goal.lang ? ' · ' + escHtml(goal.lang) : '') + '</b> · ' + goal.stages.length + ' stages · about ' + totalHours +
       ' hours · ' + doneCount + ' done</div>' + (goal.note ? '<p class="rm-note">' + escHtml(goal.note) + '</p>' : '') +
       (goal.id === 'data' ? '<p class="rm-note"><a class="gc-btn gc-btn-ghost" href="./backend/visual-sql.html" target="_blank" rel="noopener">Open SQL visualizer ↗</a> Trace joins, grouping and running totals before you write your own queries.</p>' : '') +
+      (next ? '<section class="rm-next" aria-label="Next for you"><h2>👉 Next for you</h2><p>' + next.text + '</p><p class="rm-next-why">' + next.small + '</p><button type="button" class="rm-btn" data-next>' + next.label + ' →</button></section>' : '') +
+      (startQuestions(goal).length && !doneCount && STATE._startAt?.[goal.id] === undefined ? '<section class="rm-check" aria-label="Find your start"><p>Do you know some of this already? Answer a few questions and see at which stage to start.</p><button type="button" class="rm-btn ghost" data-check>Find my start (3 minutes)</button></section>' : '') +
       drillHtml(goal) +
       '<ol class="rm-stages">' +
       goal.stages.map(function (st, i) {
         const s = states[i];
-        const badge = s.state === 'done' ? '✓ Done' : s.state === 'now' ? '📍 You are here' : 'Up next';
+        const badge = s.state === 'done' ? '✓ Done' : s.state === 'known' ? 'You know this' : s.state === 'now' ? '📍 You are here' : 'Up next';
         const items = st.items.map(function (it, k) {
           const is = itemStats(it), labs = !it.days && !it.lab && !it.challenge && labCounts(STATE, it.lesson, it.chapters);
           return '<li class="rm-item' + (it.optional ? ' opt' : '') + '">' +
             '<div class="rm-item-top"><span class="rm-item-name">' + escHtml(it.name) + '</span>' +
             (labs ? '<span class="rm-item-count">' + labs.done + ' / ' + labs.total + ' labs</span>' : '') +
             (is.total ? '<span class="rm-item-count">' + is.passed + ' / ' + is.total + (it.days ? ' days' : it.lab ? ' lab (self-check)' : it.challenge ? ' project' : ' exercises') + '</span>' : '') + '</div>' +
-            (is.total ? '<div class="rm-bar"><span style="width:' + pct(is) + '%"></span></div>' : '') +
+            (is.total ? '<div class="rm-bar"><span style="width:' + pct(is) + '%"></span></div>' : '') + levelNote(it) +
             '<div class="rm-item-btns"><button type="button" class="rm-btn" data-open="' + i + ':' + k + '">' + (it.days ? '🛠️ Build' : '📖 Learn') + '</button>' +
             (is.total && !it.days && !it.lab ? '<button type="button" class="rm-btn ghost" data-practice="' + i + ':' + k + '">⚡ Practice</button>' : '') + '</div></li>';
         }).join('');
@@ -135,6 +187,8 @@ export function renderRoadmap() {
     div.querySelectorAll('[data-summary]').forEach(function (b) {
       b.onclick = function () { openItem({ lesson: 'python-summarizer' }); };
     });
+    div.querySelectorAll('[data-next]').forEach(function (b) { b.onclick = next.run; });
+    div.querySelectorAll('[data-check]').forEach(function (b) { b.onclick = function () { openStartCheck(b.parentElement, g, renderApp); }; });
     div.querySelectorAll('[data-drill]').forEach(function (b) { b.onclick = function () { openDrill(g, b.dataset.drill); }; });
     div.querySelectorAll('[data-open]').forEach(function (b) { b.onclick = function () { openItem(find(b.dataset.open)); }; });
     div.querySelectorAll('[data-practice]').forEach(function (b) { b.onclick = function () { openPractice(find(b.dataset.practice)); }; });

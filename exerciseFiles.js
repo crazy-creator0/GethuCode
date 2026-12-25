@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { createHash } from 'node:crypto';
 import { isPlayableChallenge } from './js/data/challengeHealth.js';
 
 /** What lists, search and progress need. Everything else comes with the track, see js/data/catalog.js. */
@@ -13,6 +14,9 @@ export function toSource(value) {
   if (value && typeof value === 'object') return '{' + Object.entries(value).map(([k, v]) => JSON.stringify(k) + ':' + toSource(v)).join(',') + '}';
   return value === undefined ? 'undefined' : Object.is(value, -0) ? '-0' : typeof value === 'number' ? String(value) : JSON.stringify(value);
 }
+
+/** A short fingerprint of what the learner has to do. It is stored with every attempt, so a later change of the task is visible. */
+export const versionOf = c => createHash('sha256').update(toSource([c.prompt, c.code, c.options, c.starterCode, c.testCases])).digest('hex').slice(0, 6);
 
 function languageExercises() {
   const root = path.resolve('languages');
@@ -32,7 +36,7 @@ export function exerciseFiles({ whole = false } = {}) {
     const web = (await load()).CHALLENGES, lang = languageExercises(), tracks = new Map();
     for (const c of [...web, ...lang]) {
       if (!tracks.has(c.track)) tracks.set(c.track, {});
-      tracks.get(c.track)[c.id] = Object.fromEntries(Object.entries(c).filter(([k]) => !INDEX_FIELDS.includes(k)));
+      tracks.get(c.track)[c.id] = Object.fromEntries(Object.entries({ ...c, v: versionOf(c) }).filter(([k]) => !INDEX_FIELDS.includes(k)));
     }
     return { web, lang, tracks };
   };
@@ -51,7 +55,7 @@ export function exerciseFiles({ whole = false } = {}) {
     },
     async load(id) {
       if (!id.startsWith('\0' + NAME)) return;
-      if (whole) return `export { CHALLENGES as WEB } from '/js/data/challenges.js';\nexport const LANG = ${toSource(languageExercises())};\nexport const PARTS = {};`;
+      if (whole) return `import { CHALLENGES as WEB } from '/js/data/challenges.js';\nimport { versionOf } from '/exerciseFiles.js';\nconst LANG = ${toSource(languageExercises())};\nfor (const c of [...WEB, ...LANG]) c.v = versionOf(c);\nexport { WEB, LANG };\nexport const PARTS = {};`;
       const { web, lang, tracks } = await parts();
       const track = id.slice(NAME.length + 2);
       if (track) return 'export default ' + toSource(tracks.get(track));

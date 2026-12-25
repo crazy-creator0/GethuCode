@@ -12,6 +12,7 @@ import { renderCapstone } from './capstone.js';
 import { openPage, loadingNote } from './pages.js';
 import { exerciseCardHtml } from './exercise.js';
 import { chapterOf, chapterTitle } from '../data/placement.js';
+import { skillsOf, skillLevel, countLevel, LEVELS } from '../engine/learning.js';
 import { trackMastery, masteryCardHtml, masteryConfig } from './mastery.js';
 import { renderApp } from './layout.js';
 import { renderRoadmap, currentGoal } from './roadmap.js';
@@ -312,6 +313,13 @@ var codelabDescs = {
   'custom-promise-all': 'Implement Promise.all() from scratch to understand async coordination.'
 };
 
+/** The level of the chapter behind a group of exercises. */
+function levelPill(group) {
+  if (group.n === 'assessment' || group.n === 'more') return '';
+  const [key] = skillsOf(group.items), level = skillLevel(STATE, key);
+  return level === 'new' ? '' : '<span class="level-pill level-' + level + '">' + LEVELS[level].name + '</span>';
+}
+
 function renderTrackOverview(track, chs) {
   const div = document.createElement('div');
   div.className = 'track-overview';
@@ -358,6 +366,17 @@ function renderTrackOverview(track, chs) {
     div.appendChild(mWrap.firstChild);
   }
 
+  // ── What the learner can do alone, next to what was solved at least once
+  const skills = skillsOf(chs);
+  if (countLevel(STATE, skills, 'tried')) {
+    const levels = document.createElement('p');
+    levels.className = 'skill-levels';
+    const count = level => countLevel(STATE, skills, level) + ' of ' + skills.length;
+    levels.innerHTML = '<b>Your skills here:</b> ' + count('solved') + ' solved · ' + count('alone') + ' solved alone · ' + count('kept') + ' remembered' +
+      '<small>Solved alone means two exercises of a chapter without the solution or late hints. Remembered means again, at least a week later.</small>';
+    div.appendChild(levels);
+  }
+
   // ── Challenge list
   const listWrap = document.createElement('div');
   listWrap.className = 'track-challenge-list';
@@ -399,7 +418,7 @@ function renderTrackOverview(track, chs) {
         heading = `Chapter ${g.n}${title ? ` · ${title}` : ''}`;
       }
       sec.innerHTML = '<h2 class="ex-group-head"><span>' + escHtml(heading) + '</span>' +
-        '<span class="ex-group-count">' + count.passed + ' of ' + count.total + ' done</span></h2>';
+        levelPill(g) + '<span class="ex-group-count">' + count.passed + ' of ' + count.total + ' done</span></h2>';
       const grid = document.createElement('div');
       grid.className = 'ex-grid';
       g.items.forEach(function(c){

@@ -836,3 +836,18 @@ details.go-deeper[open] > summary { border-bottom: 1px solid var(--border); }
 
 .page-loading { padding: 48px 20px; text-align: center; color: var(--text-dim); font-size: 16px; }
 .page-loading b { color: var(--text); }
+
+/* ── Next step, reviews and levels ── */
+.rm-next, .rm-check { border: 2px solid var(--accent); border-radius: 18px; background: var(--surface); padding: 16px 20px; margin: 0 0 22px; }
+.rm-check { border: 1px dashed var(--border); }
+.rm-next h2 { font-family: var(--display, var(--sans)); font-size: 20px; margin: 0; }
+.rm-next p, .rm-check p { margin: 6px 0 12px; }
+.rm-next .rm-next-why, .sc-count { color: var(--text-muted); font-size: 14px; }
+.rm-check .options-list { margin: 12px 0; }
+.rm-levels { margin-top: 6px; font-size: 13.5px; color: var(--text-muted); }
+.skill-levels { margin: 0 0 18px; font-size: 15px; }
+.skill-levels small { display: block; margin-top: 4px; font-size: 13.5px; color: var(--text-muted); }
+.level-pill { font-family: var(--sans); font-size: 13px; font-weight: 600; padding: 2px 10px; border: 1px solid var(--border); border-radius: 999px; color: var(--text-muted); margin-left: auto; }
+.level-pill.level-alone, .level-pill.level-kept { border-color: var(--pass); color: var(--text); }
+.solved-level { flex-basis: 100%; margin: 0; font-size: 14.5px; color: var(--text-muted); }
+.lab-practise { margin: 18px 0 0; font-size: 15px; }
