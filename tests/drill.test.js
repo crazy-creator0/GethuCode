@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { todaysDrill, startRedo, endRedo, goalLanguage, DRILL_START } from '../js/engine/drill.js';
-import { SOLO, SOLO_PLAN } from '../js/data/solo.js';
+import { SOLO } from '../js/data/solo.js';
+import { SOLO_PLAN } from '../js/data/soloPlan.js';
 import { defaultState } from '../js/engine/state.js';
 import { GOALS } from '../js/data/roadmap.js';
 

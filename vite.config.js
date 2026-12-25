@@ -1,8 +1,10 @@
 import { lessonOrder } from './lessonOrder.js';
+import { exerciseFiles } from './exerciseFiles.js';
 import { defineConfig } from 'vite';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
+import { gzipSync } from 'node:zlib';
 
 const hash = text => createHash('sha256').update(text).digest('hex').slice(0, 12);
 
@@ -22,6 +24,15 @@ function fillServiceWorker(lessonFiles) {
     code = code.replace(line, () => `const ${name} = ${JSON.stringify(value)};`);
   }
   fs.writeFileSync('dist/sw.js', code);
+}
+
+/** The first page stays light: every script that app.html loads at once, compressed. Exercises and big pages come later. */
+const MAX_START_KB = 200;
+function checkStartSize() {
+  const scripts = [...fs.readFileSync('dist/app.html', 'utf8').matchAll(/(?:src|href)="\.\/(assets\/[^"]+\.js)"/g)].map(m => m[1]);
+  const kb = Math.round(scripts.reduce((sum, f) => sum + gzipSync(fs.readFileSync(path.join('dist', f))).length, 0) / 1024);
+  console.log('[start-size] ' + kb + ' KB of JavaScript before the first page');
+  if (kb > MAX_START_KB) throw new Error('The first page loads ' + kb + ' KB of JavaScript, more than ' + MAX_START_KB + ' KB. Import big parts with import() when they are needed (js/render/pages.js).');
 }
 
 /**
@@ -53,6 +64,7 @@ function copyLessons() {
       }
       console.log('[copy-runtime-files] copied ' + copied + ' of ' + files.length + ' runtime files (lessons, animlab)');
       fillServiceWorker(files.filter(f => fs.existsSync(path.join('dist', f))));
+      checkStartSize();
       const filesToExclude = fs.readdirSync('dist', { recursive: true }).filter(file =>
         /(^|[\\/])(__tests__|tests?)([\\/]|$)|\.map$|\.(test|spec)\.[cm]?[jt]sx?$/i.test(file));
       if (filesToExclude.length) this.error(`Unexpected release files: ${filesToExclude.join(', ')}`);
@@ -62,7 +74,7 @@ function copyLessons() {
 
 export default defineConfig({
   base: './',
-  plugins: [copyLessons(), lessonOrder()],
+  plugins: [copyLessons(), lessonOrder(), exerciseFiles()],
   // The TypeScript checker worker loads lib files on demand, which needs ES module workers.
   worker: { format: 'es' },
   build: {

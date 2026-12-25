@@ -1,7 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import { spawnSync } from 'node:child_process';
-import { SOLO, SOLO_PLAN } from '../js/data/solo.js';
+import { SOLO } from '../js/data/solo.js';
+import { SOLO_PLAN } from '../js/data/soloPlan.js';
 import { BROKEN, NAMES } from '../js/data/soloTasks.js';
 import { RUN_LANGUAGES } from '../js/data/solo/languages.js';
 import { bestVersion, oneEach, versionsOf } from '../js/engine/versions.js';

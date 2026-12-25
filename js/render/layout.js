@@ -1,6 +1,6 @@
 
 import { LANGUAGES, TRACKS } from '../data/constants.js';
-import { CHALLENGES } from '../data/challenges.js';
+import { CHALLENGES } from '../data/catalog.js';
 import { getAllChallenges, resolveTrackId } from '../data/challengeLoader.js';
 import { validateStateImport } from '../utils/validate.js';
 import { escHtml } from '../utils/dom.js';

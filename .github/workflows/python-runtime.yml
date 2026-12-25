@@ -180,6 +180,7 @@ jobs:
             await verifyProjects(grade);
             // Run the remaining official and starter submissions, including NumPy and pandas.
             const exercises = await page.evaluate(async () => {
+              await (await import('/js/render/pages.js')).loadAllPages();
               const { getAllChallenges } = await import('/js/data/challengeLoader.js');
               return getAllChallenges().filter(c => c.id.startsWith('python-') && c.type === 'code');
             });
