@@ -470,7 +470,7 @@ func main() {
 	fmt.Println(box.Add("tuna", 7), box.Add("crab", 4), box.Names())
 }
 `,
-    [B('two kinds', 'b := NewBox(10)\nb.Add("tuna", 5)\nb.Add("crab", 2)\nreturn b.Names()', '["crab" "tuna"]'), B('exactly full is fine, one more is not', 'b := NewBox(10)\nreturn fmt.Sprint(b.Add("tuna", 10), b.Add("crab", 1), len(b.Names()))', '"<nil> box is full 1"'),
+    [B('two kinds', 'b := NewBox(10)\nb.Add("tuna", 5)\nb.Add("crab", 2)\nreturn b.Names()', '["crab" "tuna"]'), B('six kinds', 'b := NewBox(10)\nfor _, name := range []string{"tuna", "crab", "squid", "eel", "sardine", "anchovy"} {\n\tb.Add(name, 1)\n}\nreturn b.Names()', '["anchovy" "crab" "eel" "sardine" "squid" "tuna"]'), B('exactly full is fine, one more is not', 'b := NewBox(10)\nreturn fmt.Sprint(b.Add("tuna", 10), b.Add("crab", 1), len(b.Names()))', '"<nil> box is full 1"'),
       B('wrong weights', 'b := NewBox(10)\nreturn fmt.Sprint(b.Add("tuna", 0), "; ", b.Take("tuna", -3), "; ", len(b.Names()))', '"weight must be at least 1; weight must be at least 1; 0"'),
       B('take makes room again', 'b := NewBox(10)\nb.Add("tuna", 10)\nb.Take("tuna", 4)\nreturn b.Add("crab", 4)', 'nil'), B('too much', 'b := NewBox(10)\nb.Add("tuna", 3)\nerr := b.Take("tuna", 4)\nreturn fmt.Sprint(err, b.Take("tuna", 3), len(b.Names()))', '"not enough in the box <nil> 0"'),
       B('something that was never there', 'return NewBox(5).Take("eel", 1)', 'error: not enough in the box')],
