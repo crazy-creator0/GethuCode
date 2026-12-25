@@ -3704,7 +3704,7 @@ export function renderLesson(lessonId) {
     '<div class="hero-icon">' + (heroIcons[lessonId] || '📚') + '</div>' +
     '<h1 class="hero-title">' + escHtml(lesson ? lesson.name : '') + '</h1>' +
     '<p class="hero-desc">' + escHtml(lesson ? lesson.desc : '') + '</p>' +
-    (lesson && lesson.overview ? '<p class="hero-overview"><b>Overview.</b> The main ideas in short chapters, without step-by-step labs.</p>' : '') +
+    (lesson && lesson.overview ? '<p class="hero-overview"><b>Overview.</b> The main ideas in short chapters. Other lessons go deeper, with more labs and practice.</p>' : '') +
     '<div class="hero-stats">' +
     '<span>📚 ' + quizzes.length + ' Knowledge Checks</span>' +
     '<span>⚡ Up to ' + (quizzes.length * QUIZ_XP) + ' XP</span>' +
