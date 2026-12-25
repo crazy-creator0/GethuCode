@@ -1,5 +1,7 @@
 name: Python browser grading
 on:
+  push:
+    branches: [main]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -51,9 +53,13 @@ jobs:
           JS
       - name: Check that work is never lost and loops never freeze the page
         run: node tests/safety-browser.mjs
+      - name: Check names, contrast and headings on every kind of page
+        run: node tests/a11y-browser.mjs
       - name: Exercise the actual browser grader
         run: |
           npm run dev -- --host 127.0.0.1 --port 4173 > /tmp/gethucode-vite.log 2>&1 &
+          for i in $(seq 60); do curl -sf http://127.0.0.1:4173/app.html > /dev/null && break; sleep 1; done
+          node tests/engines-browser.mjs
           node --input-type=module <<'JS'
           import { chromium } from 'playwright';
           import assert from 'node:assert/strict';

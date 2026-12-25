@@ -50,7 +50,7 @@ globalThis.document = {
 
 globalThis.window = { origin: 'http://localhost' };
 
-globalThis.URL = { createObjectURL: () => 'blob:mock', revokeObjectURL: () => {} };
+Object.assign(globalThis.URL, { createObjectURL: () => 'blob:mock', revokeObjectURL: () => {} });
 
 globalThis.KeyboardEvent = class KeyboardEvent extends Event {
   constructor(type, opts) {
