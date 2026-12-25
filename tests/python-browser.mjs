@@ -772,7 +772,7 @@ export async function verifyReasoningBook(page) {
     for (const chapter of chapters) {
       const root = document.createElement('article');
       root.innerHTML = chapter.html;
-      const labs = chapterLabs(root, chapter, () => null);
+      const labs = chapterLabs(root, chapter, () => []);
       foldDeeper(root);
       const blocks = [...root.querySelectorAll('code.lang-python')];
       if (labs.length !== 2 || blocks.length !== 3 || !blocks[2].closest('details') || blocks[1].closest('details')) {
@@ -814,7 +814,7 @@ export async function verifyDataExamples(page) {
     for (const chapter of parseChapters(md, 'python-extras')) {
       const root = document.createElement('article');
       root.innerHTML = chapter.html;
-      labs.push(...chapterLabs(root, chapter, name => exercises.find(c => c.title === name)));
+      labs.push(...chapterLabs(root, chapter, name => exercises.filter(c => c.title === name)));
       for (const block of root.querySelectorAll('code.lang-python[contenteditable=true]')) {
         const code = block.textContent;
         const result = await tracePython(code, [], 30000, []);
