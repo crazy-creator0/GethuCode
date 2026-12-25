@@ -35,6 +35,8 @@ EXPOSE 3000
 CMD ["npm", "start"]
 ```
 
+**→ Challenge: Docker image layers**
+
 ### Try It — Build Steps Simulator
 
 ```js
@@ -99,6 +101,8 @@ COPY --from=builder /app/dist ./dist
 
 CMD ["node", "dist/server.js"]
 ```
+
+**→ Challenge: .dockerignore and multi-stage builds**
 
 ### Read a Dockerfile Like Docker
 
@@ -191,6 +195,8 @@ Jobs without `needs:` run at the same time. If a job fails, everything that need
 
 **→ Challenge: Run a Pipeline**
 
+**→ Challenge: CI/CD pipeline logic bug**
+
 ---
 
 ## Chapter 3 — Managing Secrets Across Environments
@@ -217,6 +223,10 @@ docker run -p 3000:3000 -e DB_PASS=supersecret my-node-app
 # BEST: Passing a secure .env file at runtime
 docker run -p 3000:3000 --env-file ./prod.env my-node-app
 ```
+
+**→ Challenge: Leaked secret via build-time config**
+
+**→ Challenge: Build-time vs runtime config mismatch**
 
 ### Check Everything at the Start
 

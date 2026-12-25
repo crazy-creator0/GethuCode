@@ -31,10 +31,9 @@ This exam consists of **5 rigorous coding challenges** designed to test your act
 |------|--------|
 | Challenges | 5 comprehensive coding challenges |
 | Difficulty | Hard / Gotcha level |
-| Hints | None — hint button is hidden |
+| Hints | There are hints, but solve each task without them first |
 | Pass threshold | **60% (at least 3/5 challenges fully passed)** |
-| Retry cooldown | 7 days if the passing threshold is not met |
-| Bypass | Fully disabled during exam |
+| Retry | Any time. After a failed exam, practise for a few days first |
 
 ---
 
@@ -51,6 +50,16 @@ This exam consists of **5 rigorous coding challenges** designed to test your act
 5. **State Management & Patterns (Reactive State Store)**
    - Publish-Subscribe pattern, shallow object merges, subscription handling, and listener cleanup.
 
+**→ Challenge: User Profile Card Builder**
+
+**→ Challenge: Task Manager Core Logic**
+
+**→ Challenge: Type-safe generic function**
+
+**→ Challenge: Concurrent Task Runner**
+
+**→ Challenge: Reactive State Store**
+
 ---
 
 ## How to Prepare
@@ -64,9 +73,9 @@ This exam consists of **5 rigorous coding challenges** designed to test your act
 
 ### If You Fail (Score < 60%)
 
-- The exam is locked for **7 days**. Use this time to:
+- Nothing is locked, but do not try again on the same day. First:
   - Re-read lessons for tracks you struggled with.
   - Practice coding exercises and async queues from the curriculum.
-- After the cooldown, you can attempt the coding exam again.
+- Then solve the exam again, from an empty editor.
 
 > **Remember:** This exam exists because the goal is not "finish the course" — it's "become a frontend developer who can replace a senior." That standard requires proving you understand, not just completing.

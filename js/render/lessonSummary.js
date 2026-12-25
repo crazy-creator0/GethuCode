@@ -11,14 +11,11 @@ import { SUMMARY_PARTS, SUMMARY_BRIDGE, findSummaryChapter, summaryIds } from '.
 import { itemStats } from '../data/roadmap.js';
 import { renderApp } from './layout.js';
 
-// Tracks whose exercise ids carry no chapter number (node, java, php, sql) show progress per track only.
 function chapterStats(track, chapter) {
-  if (track.chapterProgress === false) return null;
   return itemStats({ track: track.track, chapters: [String(chapter.key)] });
 }
 
 function trackStats(track) {
-  if (track.chapterProgress === false) return itemStats({ track: track.track });
   let passed = 0, total = 0;
   track.chapters.forEach(function (c) { const s = chapterStats(track, c); passed += s.passed; total += s.total; });
   return { passed: passed, total: total };
@@ -74,7 +71,6 @@ function trackSection(track) {
     '<header class="ls-track-head"><h3 class="ls-track-title">' + escHtml(track.title) + '</h3>' +
       '<span class="ls-track-meta">' + track.chapters.length + ' chapters' + (total ? ' · ' + passed + ' / ' + total + ' exercises done' : '') + '</span></header>' +
     '<p class="ls-track-why">' + escHtml(track.why) + '</p>' +
-    (track.chapterProgress === false && total ? '<div class="ls-track-actions"><button type="button" class="ls-btn" data-ls-practice="' + escHtml(track.track) + '">🏋️ Practice (' + total + ' exercises)</button></div>' : '') +
     (total ? '<div class="ls-bar" role="img" aria-label="' + pct + '% of exercises done"><span style="width:' + pct + '%"></span></div>' : '') +
     '<div class="ls-chapters">' + track.chapters.map(c => chapterCard(track, c)).join('') + '</div>' +
   '</section>';

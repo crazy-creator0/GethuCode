@@ -84,6 +84,12 @@ How does Vue know what must change? When a function runs, Vue writes down which 
 
 **→ Challenge: Build ref() and watchEffect()**
 
+**→ Challenge: ref vs reactive**
+
+**→ Challenge: Reactivity loss on destructure**
+
+**→ Challenge: Vue reactivity proxy trap**
+
 ---
 
 ## Chapter 2 — Templates & Directives
@@ -121,6 +127,8 @@ Vue uses HTML-based templates with special attributes called **directives**.
 ```
 
 > **Crucial:** Always use `:key` with a stable, unique identifier (`item.id`). Never use `:key="index"` — if items are removed from the middle, index-based keys cause Vue to reuse DOM nodes incorrectly, and checkbox states will end up on the wrong rows.
+
+**→ Challenge: v-for key issue**
 
 ### Try It — Template & Directives Demo
 
@@ -221,6 +229,8 @@ The `v-model` directive on a parent component is syntactic sugar for passing a `
 <ChildComponent :modelValue="total" @update:modelValue="total = $event" />
 ```
 
+**→ Challenge: Prop mutation trap**
+
 ### Two Ways: v-model on Your Own Component
 
 ```html local
@@ -279,6 +289,8 @@ watch(userId, async (newId, oldId) => {
 > **Rule of Thumb:** Use `computed` for values derived from other state. Use `watch` for things that happen *in response* to state changes (network requests, localStorage writes, analytics). The most common Vue anti-pattern is using `watch` to manually set a value that could be a `computed` instead.
 
 **→ Challenge: Spot: The Watcher That Sleeps**
+
+**→ Challenge: Computed vs watch misuse**
 
 ### Lifecycle Hooks
 
@@ -830,4 +842,3 @@ async function handleSubmit() {
 ```
 
 This pattern — store + router guard + composable — scales to any authentication system, from JWTs to OAuth providers like Google and GitHub.
-```

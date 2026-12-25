@@ -373,6 +373,8 @@ console.log(NaN === NaN, Number.isNaN(NaN));    // false true
 > **`=` instead of `===`:** `if (hour = 6)` *sets* hour to 6 (and is always true). One `=` puts a value in the jar; three `===` compares.
 > **Comparing number text:** `"10" < "9"` is `true` (character by character). Convert with `Number()` first.
 
+**→ Challenge: Coercion trap**
+
 ### Lab 3.2 — `if`, `else if`, `else`
 
 Change `hour` and run it again:
@@ -437,6 +439,8 @@ console.log(Boolean("0"), Boolean([]), Boolean({}), Boolean(-1));               
 > [!mistake]
 > **An empty array is truthy:** `if (cart)` is true even for `[]`. Check `if (cart.length > 0)`.
 > **`0` is falsy:** `if (qty)` treats a real quantity of 0 as "missing".
+
+**→ Challenge: Coercion + array gotcha**
 
 ### Lab 3.4 — Ternary `? :` and `switch`
 
@@ -697,6 +701,8 @@ console.log(report);
 
 **→ Challenge: Review: The Off-by-One Loop**
 
+**→ Challenge: FizzBuzz**
+
 ---
 
 ## Chapter 5 — Functions
@@ -899,6 +905,8 @@ console.log(withGst(100), withGst(240));                 // 105 252
 | event handlers that remember data | a delete button that remembers its item's id |
 | debounce, once, memoize | Chapter 14 and 16 |
 
+**→ Challenge: Closures 101**
+
 ### Lab 5.7 — Pure Functions and Side Effects
 
 ```js
@@ -1098,6 +1106,8 @@ console.log(Object.groupBy(menu, item => item.type));        // grouping (Baseli
 > [!mistake]
 > **No start value:** `[].reduce((a, b) => a + b)` throws on an empty array. Always give the second argument.
 > **Over-using reduce:** if a `for…of` loop is clearer, use it. Readable beats clever.
+
+**→ Challenge: JavaScript Array Methods Review**
 
 ### Lab 6.6 — Sorting Correctly
 
@@ -1370,6 +1380,8 @@ for (const [item, n] of stock) console.log(item, n);
 
 **→ Challenge: Review: The Shared Order**
 
+**→ Challenge: Array Dedup**
+
 ---
 
 ## Chapter 8 — Strings, Numbers and Dates
@@ -1416,6 +1428,8 @@ console.log("  hi  ".trim(), "Tea".repeat(3), s[0], s.at(-1));
 
 > [!mistake]
 > **Expecting a string to change in place:** `name.toUpperCase();` alone does nothing. Use the result: `name = name.toUpperCase();`.
+
+**→ Challenge: Reverse a String**
 
 ### Lab 8.2 — Cleaning User Input
 
@@ -2132,6 +2146,10 @@ makeTea(5).catch(err => console.log("Second order:", err.message));
 > [!mistake]
 > **Not returning inside `.then`:** `.then(() => { makeTea(2); })` starts the tea but the chain doesn't wait for it. Return the promise.
 
+**→ Challenge: Event loop ordering**
+
+**→ Challenge: Event loop microtask ordering**
+
 ### Lab 11.5 — `async` / `await`: Async Code That Reads Like a Recipe
 
 `await` pauses **this function** until the promise settles, without freezing the page. Errors become normal `try/catch`.
@@ -2705,6 +2723,8 @@ for (let i = 0; i < 10; i++) setTimeout(onScroll, i * 50);   // prints ~3 times,
 | debounce | you only care about the **final** value | search-as-you-type, autosave, resize-then-layout |
 | throttle | you need **regular** updates while it continues | scroll progress bar, infinite scroll, dragging |
 
+**→ Challenge: Broken debounce**
+
 ### Lab 14.3 — `IntersectionObserver`: React When Things Come Into View
 
 ```html
@@ -2989,6 +3009,8 @@ new Timer().start();
 | `fn.bind(x)` | `x`, forever |
 | event listener (`function`) | the element |
 
+**→ Challenge: this binding**
+
 ### Lab 15.6 — Under the Hood: Prototypes
 
 Classes are a nicer way to write JavaScript's older system: **prototypes**. Every object has a hidden link to another object where it looks up missing properties.
@@ -3101,6 +3123,8 @@ console.log(byId.get(12345));                                       // instant l
 | unique values | Set | removes duplicates |
 | count things | Map / object | frequency counter (Lab 16.7) |
 
+**→ Challenge: Two Sum**
+
 ### Lab 16.3 — Stacks and Queues
 
 ```js
@@ -3134,6 +3158,8 @@ console.log(balanced("f(a[1]) { }"), balanced("f(a[1)]"));
 |---|---|---|---|
 | stack | `push` | `pop` (last) | undo/redo, navigation history, parsing |
 | queue | `push` | `shift` (first) | job queues, toasts shown in order, BFS |
+
+**→ Challenge: Valid Parentheses**
 
 ### Lab 16.4 — Searching: Linear and Binary
 

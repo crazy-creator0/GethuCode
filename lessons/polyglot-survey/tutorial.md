@@ -121,6 +121,12 @@ except ValueError as e:
 
 **Backend note:** Go and Rust don't use exceptions at all — errors are just regular return values you're forced to check. This is a genuinely different *pattern*, not just different syntax, and it's worth internalizing early.
 
+**→ Challenge: Java — NullPointerException risk**
+
+**→ Challenge: Go — ignored error**
+
+**→ Challenge: Rust — unwrap() panic risk**
+
 ---
 
 ## Chapter 5 — Collections and Data Structures (Intermediate)
@@ -198,6 +204,8 @@ def slow_query():
 | JS | lexical closures | first-class functions | higher-order functions / Express middleware |
 | Java | effectively-final captured vars | lambdas / `Function<T,R>` | annotations + AOP, or wrapping objects |
 | Go | closures via captured vars | func values | middleware `func(http.Handler) http.Handler` |
+
+**→ Challenge: Python — mutable default argument**
 
 ---
 
@@ -339,6 +347,10 @@ Try the same concurrency pattern offline by replacing each request with `await a
 | Kotlin | `Semaphore(n)` | `await` | `coroutineScope { async { } }` |
 | Go | buffered channel used as a semaphore | goroutine + channel receive | `sync.WaitGroup` |
 
+**→ Challenge: Go — goroutine leak**
+
+**→ Challenge: Rust — Mutex logic race hiding in plain sight**
+
 ---
 
 ## Chapter 11 — Databases: Connections, Queries, and Transactions (Advanced)
@@ -384,6 +396,8 @@ Notice the `?` placeholders — parameterized queries are how you avoid SQL inje
 | Java | HikariCP + JDBC | `PreparedStatement` with `?` | `conn.setAutoCommit(false)` |
 | Go | `database/sql` pool | `?` or `$1` placeholders | `tx, _ := db.Begin()` |
 | Rust | `sqlx::Pool` | compile-time checked `$1` queries | `tx = pool.begin().await?` |
+
+**→ Challenge: PHP — SQL injection by string concatenation**
 
 ---
 

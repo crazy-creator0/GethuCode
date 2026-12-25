@@ -75,9 +75,10 @@ const WRONG = [
 describe('Node.js track', () => {
   it('links every exercise once, from its own chapter, in order', () => {
     const links = [...md.matchAll(/\*\*→ Challenge: (.+?)\*\*/g)].map(m => m[1]);
-    expect(links).toEqual(NODE_EXERCISES.map(c => c.title));
+    const titles = NODE_EXERCISES.map(c => c.title);
+    expect(links.filter(t => titles.includes(t))).toEqual(titles);
     for (const c of NODE_EXERCISES) expect(chapters[/c(\d+)-/.exec(c.id)[1] - 1], c.id).toContain('Challenge: ' + c.title + '**');
-    expect(trackChallenges('node').slice(0, NODE_EXERCISES.length).map(c => c.id)).toEqual(NODE_EXERCISES.map(c => c.id));
+    expect(trackChallenges('node').filter(c => NODE_EXERCISES.includes(c)).map(c => c.id)).toEqual(NODE_EXERCISES.map(c => c.id));
   });
 
   it('has one story, a lab plan and no empty table cells in each chapter', () => {

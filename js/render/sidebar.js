@@ -1,4 +1,4 @@
-import { currentGoal, stageStates } from './roadmap.js';
+import { currentGoal, goalStats, stageStates } from '../data/roadmap.js';
 import { TRACKS, BRANCH_LABELS, PYTHON_SUB_TRACKS, ADVANCED_COMMON_TRACKS } from '../data/constants.js';
 import { escHtml } from '../utils/dom.js';
 import { BYPASS } from '../engine/bypass.js';
@@ -49,18 +49,18 @@ function renderSidebar() {
   summary.className = 'sidebar-summary';
   summary.setAttribute('aria-live', 'polite');
   summary.setAttribute('aria-label', 'Progress summary');
-  const overall = overallStats(STATE);
+  const rmGoal = currentGoal();
+  const main = rmGoal ? goalStats(rmGoal) : overallStats(STATE);
   const yourLang = langMeta(STATE.langPref);
-  const langStat = languageStats(STATE, STATE.langPref);
+  const langStat = languageStats(STATE, STATE.langPref || 'js');
   summary.innerHTML =
     '<div class="sidebar-summary-label">📊 Progress</div>' +
-    '<div class="ring-row"><div class="ring-label">Overall</div><div class="ring-frac">' + overall.passed + '/' + overall.total + '</div></div>' +
-    '<div class="track-bar" style="margin-top:6px;"><div class="track-bar-fill" style="width:' + overall.pct + '%; background:var(--accent);"></div></div>' +
+    '<div class="ring-row"><div class="ring-label">' + (rmGoal ? 'Your roadmap' : 'All exercises') + '</div><div class="ring-frac">' + main.passed + '/' + main.total + '</div></div>' +
+    '<div class="track-bar" style="margin-top:6px;"><div class="track-bar-fill" style="width:' + main.pct + '%; background:var(--accent);"></div></div>' +
     '<div class="ring-row" style="margin-top:10px;"><div class="ring-label" style="display:flex;align-items:center;gap:6px;"><span class="lang-dot" style="background:' + yourLang.color + ';width:7px;height:7px;"></span>' + escHtml(yourLang.label) + ' track</div><div class="ring-frac">' + langStat.passed + '/' + (langStat.total || '—') + '</div></div>';
   sb.appendChild(summary);
 
   // My roadmap: the chosen goal's stages, in order, right under the progress summary.
-  const rmGoal = currentGoal();
   const rmBox = document.createElement('div');
   rmBox.className = 'sidebar-roadmap';
   let rmHtml = '<button type="button" class="sb-rm-open">🗺 ' + (rmGoal ? 'My roadmap · ' + escHtml(rmGoal.name) + (rmGoal.lang ? ' (' + escHtml(rmGoal.lang) + ')' : '') : 'Pick your roadmap') + ' →</button>';

@@ -256,6 +256,8 @@ Angular doesn't have one injector — it has a **tree of injectors**:
 })
 ```
 
+**→ Challenge: DI pitfall — wrong provider scope**
+
 ### inject()
 
 Today most code asks with a function and not in the constructor:
@@ -341,6 +343,8 @@ ngOnDestroy() {
 
 **→ Challenge: Which Map for the Pay Button?**
 
+**→ Challenge: RxJS unsubscribe leak**
+
 ### Change Detection Strategies
 
 Angular has two change detection strategies. Since version 22, `OnPush` is the normal one, and the old way is called `Eager`:
@@ -375,6 +379,12 @@ export class ProfileComponent {
   // ✅ Creating a new object: this.user = { ...this.user, name: 'New' }
 }
 ```
+
+**→ Challenge: OnPush change detection**
+
+**→ Challenge: Angular OnPush change detection gotcha**
+
+**→ Challenge: Zone.js gotcha**
 
 ---
 
@@ -509,7 +519,6 @@ export class LoginComponent {
 | Reactive | Complex forms, dynamic validation, unit testing |
 
 > **Rule of thumb:** Start with Reactive Forms for any form with 3+ fields. They're more testable, the validation logic lives in the class (not the template), and they handle dynamic form structures (adding/removing fields) naturally.
-```
 
 A validator is a function: a value goes in, `null` or an object with the mistakes comes out. That is why you can put them together like building blocks. Newer projects can use **Signal Forms** (stable since version 22), and the idea of the validators stays the same.
 
@@ -567,3 +576,5 @@ The parent writes `<star-rating [stars]="4" (picked)="save($event)" />`. Older c
 3. Do you use a normal field that is changed after a `setTimeout` or a request? Make it a signal.
 
 **→ Challenge: Spot: The Signal That Says Nothing**
+
+**→ Challenge: Signals vs OnPush interaction**

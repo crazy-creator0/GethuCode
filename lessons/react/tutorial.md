@@ -605,6 +605,10 @@ function App() {
 | `Math.random()` | ❌ new key every render: everything remounts |
 | missing | ⚠️ React warns in the console, and uses the index |
 
+**→ Challenge: Key/reconciliation bug**
+
+**→ Challenge: React key reconciliation bug**
+
 ### Lab 4.3 — Conditional Rendering: &&, ?: and Early Return
 
 ```jsx
@@ -826,6 +830,8 @@ function App() {
 | remove | `list.filter(x => x.id !== id)` | `const { key, ...rest } = obj` |
 | change one | `list.map(x => x.id === id ? { ...x, qty: 2 } : x)` | `{ ...obj, key: v }` |
 | sort | `list.toSorted(fn)` | — |
+
+**→ Challenge: State mutation trap**
 
 ### Lab 5.4 — Don't Store What You Can Calculate
 
@@ -1340,6 +1346,8 @@ function App() {
 > [!tip]
 > In development, React's StrictMode runs every effect **twice** (mount → cleanup → mount) on purpose. If that breaks your app, your cleanup is missing.
 
+**→ Challenge: React effect cleanup gotcha**
+
 ### Lab 8.3 — The Dependency Array Must Be Honest
 
 List **every** value from the component that the effect uses. Missing ones cause stale data; extra objects created each render cause loops.
@@ -1370,6 +1378,8 @@ function App() {
 | effect shows old values | a used value is missing from deps | add it (the lint rule `react-hooks/exhaustive-deps` tells you) |
 | effect runs forever | it sets state that is in its own deps, or deps has a new object each render | derive instead, or move the object inside the effect |
 | effect runs every render | no deps array | add one |
+
+**→ Challenge: Infinite re-render loop**
 
 ### Lab 8.4 — You Might Not Need an Effect
 
@@ -1435,6 +1445,8 @@ function App() {
 **→ Challenge: Auto Counter Without the Stale Bug**
 **→ Challenge: Which Ones Need an Effect?**
 **→ Challenge: Spot the Infinite Loop**
+
+**→ Challenge: Stale closure in useEffect**
 
 ---
 
@@ -1559,6 +1571,8 @@ function App() {
 |---|---|
 | `ignore` flag in cleanup | drops answers from old runs |
 | `AbortController` | also cancels the real request: `fetch(url, { signal })` then `controller.abort()` in cleanup |
+
+**→ Challenge: Effect cleanup + race condition**
 
 ### Lab 9.4 — Real fetch, the Same Way
 

@@ -8,13 +8,14 @@ import { trapFocus, releaseFocus } from '../utils/focus.js';
 import { VIEW } from '../engine/view-state.js';
 import { STATE } from '../engine/app-context.js';
 import { saveProgress } from '../engine/state.js';
-import { pythonActivity, countUnits, isChallengePassed, isTrackCoreComplete, trackStats, 
+import { pythonActivity, progressOf, isChallengePassed, isTrackComplete, trackStats, 
          trackChallenges, getNextTracks, nextPythonTracks,
          scheduleKnowledgeCheck, getKnowledgeCheckStats, isKnowledgeCheckComplete } from '../engine/core.js';
 import { renderCapstone } from './capstone.js';
 import { renderLesson, buildPythonPreview } from './reader.js';
 import { renderChallenge } from './challenge.js';
-import { chapterTitle, chapterOf, exerciseCardHtml } from './exercise.js';
+import { exerciseCardHtml } from './exercise.js';
+import { chapterOf, chapterTitle } from '../data/placement.js';
 import { trackMastery, masteryCardHtml, masteryConfig } from './mastery.js';
 import { openCodeLab, isCodeLabComplete } from './codelab.js';
 import { renderApp } from './layout.js';
@@ -23,9 +24,6 @@ import { readyNote } from './readyNote.js';
 import { labCounts } from '../engine/labs.js';
 import { goalLanguage } from '../engine/drill.js';
 import { oneEach } from '../engine/versions.js';
-
-/** Tracks whose exercises are listed by chapter (the Python tracks too). */
-const CHAPTER_TRACKS = new Set(['html', 'css', 'jscore', 'ts', 'react', 'java', 'ai-work', 'solo', 'sql', 'node', 'frontend-pro', 'php', 'go', 'csharp', 'ruby', 'kotlin', 'swift', 'rust', 'meta-frameworks', 'modern-css', 'pwa-apis']);
 
 function langMeta(id){
   return LANGUAGES.find(l => l.id === id) || LANGUAGES[0];
@@ -49,7 +47,7 @@ function renderPythonHome(){
   const rows = ids.map(function(id, i){
     const t = TRACKS.find(function(x){ return x.id === id; });
     const st = trackStats(STATE, id);
-    const done = isTrackCoreComplete(STATE, id);
+    const done = isTrackComplete(STATE, id);
     const score = trackMastery(trackChallenges(id), key => isChallengePassed(STATE, key), null, id);
     const labs = labCounts(STATE, id);
     let state = done ? 'done' : 'open';
@@ -377,20 +375,20 @@ function renderTrackOverview(track, chs) {
 
   // Python tracks: exercises grouped by chapter, one question card each (like W3Schools exercises).
   // Exercises with a chapter in their id are grouped by chapter; the rest go in a last "More practice" group.
-  const grouped = (track.parent === 'python' || CHAPTER_TRACKS.has(track.id)) && chs.some(function(c){ return chapterOf(c) !== null; });
+  const grouped = chs.some(function(c){ return chapterOf(c, track.id) !== null; });
   if (grouped) {
     listItems.className = 'ex-groups';
     listItems.style.cssText = '';
     const groups = [];
     chs.forEach(function(c){
-      const n = track.parent === 'python' && c.assessment ? 'assessment' : chapterOf(c) ?? 'more';
+      const n = track.parent === 'python' && c.assessment ? 'assessment' : chapterOf(c, track.id) ?? 'more';
       let g = groups.find(function(x){ return x.n === n; });
       if (!g) { g = { n: n, items: [] }; groups.push(g); }
       g.items.push(c);
     });
     let num = 0;
     groups.forEach(function(g){
-      const count = countUnits(STATE, g.items);
+      const count = progressOf(STATE, g.items);
       const sec = document.createElement('section');
       sec.className = 'ex-group';
       let heading;

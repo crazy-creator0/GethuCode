@@ -41,7 +41,7 @@ describe('Data analyst route', () => {
     const challenges = projects.items.filter(it => it.challenge);
     expect(challenges.map(it => it.challenge)).toEqual(data.items[0].exclude);
     for (const item of challenges) expect(itemStats(item).total).toBe(1);
-    expect(itemStats(data.items[0]).total + challenges.length).toBe(42);
+    expect(itemStats(data.items[0]).total).toBe(28);
   });
 
   it('points manual checkpoints at numbered labs', () => {

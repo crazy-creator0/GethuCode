@@ -471,7 +471,7 @@ export const CHALLENGES = [
   },
   {
     id:'ts-02', track:'ts', type:'spot', difficulty:'easy', concepts:['any','type-safety'],
-    title:'`any` swallowing safety',
+    title:'any swallowing safety',
     whyMatters:'Implicit `any` is the #1 way TypeScript\'s safety is silently disabled. Real bugs caught by "but I typed the return type!" thinking — the input type matters too.',
     prompt:'This function is supposed to be fully type-safe, but a silent `any` defeats the checker. Click the line responsible.',
     hints:['Look at the function parameters — are they typed?', 'A missing type annotation on a parameter makes it `any`, which infects every usage inside the function body.'],
@@ -486,7 +486,7 @@ export const CHALLENGES = [
   },
   {
     id:'ts-03', track:'ts', type:'mcq', difficulty:'medium', concepts:['any','unknown','type-safety'],
-    title:'`any` vs `unknown`',
+    title:'any vs unknown',
     whyMatters:'Using `any` for API response data is the most common TypeScript lint violation in production. It disables type checking on the very data most likely to have unexpected shapes.',
     prompt:'You\'re typing a function that parses untrusted JSON from an API. Why prefer `unknown` over `any` for the parsed result?',
     hints:['With `any`, you can call ANY method on the value without TypeScript complaining. Is that safe for untrusted data?', '`unknown` requires type narrowing before use — which is exactly the discipline you want for external data.'],
@@ -643,7 +643,7 @@ export const CHALLENGES = [
   /* ============ VUE PATTERNS ============ */
   {
     id:'vue-01', track:'vue', type:'mcq', difficulty:'easy', concepts:['ref','reactive'],
-    title:'`ref` vs `reactive`',
+    title:'ref vs reactive',
     whyMatters:'reactive() wrapping a whole variable vs ref() being a stable container — this distinction causes silent reactivity loss in Vue 3 apps daily. Choosing wrong breaks entire component trees without errors.',
     prompt:'Why does reassigning `state = { count: 1 }` break reactivity when `state` was declared with `const state = reactive({count:0})`, but reassigning `count.value = 1` works fine for `const count = ref(0)`?',
     hints:['reactive() returns a Proxy wrapping the original object. Reassigning the variable replaces the Proxy.', 'ref() stores the value in a .value property — the ref object itself is stable, only the .value changes.'],
@@ -657,7 +657,7 @@ export const CHALLENGES = [
   },
   {
     id:'vue-02', track:'vue', type:'spot', difficulty:'medium', concepts:['v-for','keys'],
-    title:'`v-for` key issue',
+    title:'v-for key issue',
     whyMatters:'Index-as-key in v-for causes checkbox states, input values, and scroll positions to jump to wrong items after reorder or deletion — a classic Vue bug that corrupts form data silently.',
     prompt:'This list has a bug that surfaces after items are removed from the middle — checkbox states end up on the wrong rows. Click the line responsible.',
     hints:['Look at the :key binding — what value is being used to identify each item?', 'Using the array index as key ties identity to POSITION, not to the ITEM itself.'],
@@ -1740,19 +1740,19 @@ export const CHALLENGES = [
   {
     id:'exam-pool-04', track:'vue', type:'mcq', difficulty:'hard', concepts:['vue','reactivity','ref','reactive'],
     title:'Vue reactivity proxy trap',
-    whyMatters:'Vue 3\'s reactivity system uses Proxies, which don\'t track property addition or deletion unless using specific APIs. This causes silent UI staleness.',
-    prompt:'In Vue 3 Composition API, you have `const state = reactive({ items: {}});`. Later, `state.items.newKey = "value"`. The UI doesn\'t update. Why?',
+    whyMatters:'Many answers on the web still describe Vue 2, where new properties were not tracked. Vue 3 works in another way, and old advice sends you to the wrong line.',
+    prompt:'In Vue 3 you have `const state = reactive({ items: {} })` and the template lists `state.items`. Later, a function runs `const items = toRaw(state).items; items.tea = 15;`. The page does not update. Why?',
     options:[
-      { text:'reactive() does not track new property additions to nested objects by default — use `state.items = { ...state.items, newKey: "value" }` or use ref() instead', correct:true },
-      { text:'You must use `this.$set()` in Vue 3 (same as Vue 2)', correct:false },
-      { text:'reactive() only tracks properties declared in the initial object — anything added later is ignored', correct:false },
-      { text:'You forgot to import `reactive` from vue', correct:false }
+      { text:'The change went to the raw object, past the proxy, so Vue never heard about it', correct:true },
+      { text:'Vue 3 cannot see a property that is new, so you must call `this.$set()` for it', correct:false },
+      { text:'`reactive()` only tracks the first level, so everything inside `items` is not reactive', correct:false },
+      { text:'An object inside `reactive()` must be a `ref()`, or the template keeps the first value', correct:false }
     ],
     hints:[
-      'Vue 3\'s reactive uses Proxy which tracks property ACCESS, but new keys on nested objects require reassignment.',
-      'The Proxy wraps the top-level object but not newly added nested properties.'
+      'A proxy is a door with a bell. It rings only when somebody goes through it.',
+      'What does `toRaw` give you: the proxy, or the object behind it?'
     ],
-    explanation:'In Vue 3, `reactive()` creates a deeply reactive Proxy. However, adding a NEW property to a nested object (`state.items.newKey`) doesn\'t trigger reactivity because the Proxy tracks existing keys via get/set traps. Fix: replace the entire object `state.items = { ...state.items, newKey: "value" }` or use `ref()` for simple values (ref unwraps to `.value` and is more predictable with deep watching).'
+    explanation:'`reactive()` wraps the object in a proxy, also the objects inside of it, and a new property is tracked too: `state.items.tea = 15` updates the page. (`this.$set()` belongs to Vue 2.) But `toRaw()` hands you the plain object behind the proxy. A change there is saved, but no bell rings. Write through `state`, and use `toRaw()` only for reading.'
   },
   {
     id:'exam-pool-05', track:'angular', type:'mcq', difficulty:'hard', concepts:['angular','change-detection','OnPush','immutability'],

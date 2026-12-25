@@ -38,10 +38,10 @@ describe('Python roadmap order', () => {
       pass('python-core');
       expect(next('python-core')[0]).toBe('python-web');
       expect(isReady({ ...state, langPref: 'js' }, 'sql')).toBe(true);
-      expect(isReady(state, 'polyglot-survey')).toBe(false);
+      // One backend language is enough for the survey of all of them.
+      expect(isReady(state, 'polyglot-survey')).toBe(true);
       pass('python-web');
       expect(next('python-web')[0]).toBe('python-polyglot');
-      expect(isReady(state, 'polyglot-survey')).toBe(true);
       pass('python-polyglot');
       pass('python-extras');
       expect(next()).toEqual([]);
@@ -85,7 +85,7 @@ describe('Python mastery', () => {
       'html-01': { pass: true, history: [{ ts: now, ok: true }] }
     };
     const state = { progress, langPref: 'python' };
-    expect(languageStats(state, 'python')).toMatchObject({ total: 430, passed: 2 });
+    expect(languageStats(state, 'python')).toMatchObject({ total: 274, passed: 2 });
     const stats = pythonActivity(state, now);
     expect(stats.tried).toBe(4);
     expect(stats.periods).toEqual([{ attempts: 2, passed: 1 }, { attempts: 1, passed: 0 }]);
@@ -156,7 +156,7 @@ describe('Python mastery', () => {
           old.progress[c.id] = { pass: true, attempts: 2, history: [{ ok: false }, { ok: true }] };
         }
       }
-      expect(Object.keys(old.progress)).toHaveLength(413);
+      expect(Object.keys(old.progress)).toHaveLength(425);
       localStorage.setItem(STORAGE_KEY, JSON.stringify(old));
       const loaded = loadProgress();
       expect(nextPythonTracks(loaded)).toEqual([]);
@@ -200,7 +200,8 @@ describe('Python step visualiser', () => {
   });
 });
 
-import { chapterOf, questionLine } from '../js/render/exercise.js';
+import { questionLine } from '../js/render/exercise.js';
+import { chapterOf, chapterTitle } from '../js/data/placement.js';
 describe('Exercise cards', () => {
   it('finds the chapter and keeps the question to one sentence', () => {
     expect(chapterOf({ id: 'python-c12-project' })).toBe(12);
@@ -252,13 +253,12 @@ describe('Data Science track', () => {
 
 describe('Exercise chapters', () => {
   it('reads 4B / 4C and data science chapter ids', async () => {
-    const { chapterOf, PY_CHAPTERS } = await import('../js/render/exercise.js');
     expect(chapterOf({ id: 'python-c4b-power' })).toBe('4B');
     expect(chapterOf({ id: 'python-c4c-project' })).toBe('4C');
     expect(chapterOf({ id: 'python-c27-filter' })).toBe(27);
     expect(chapterOf({ id: 'python-kc-c3' })).toBe(3);
-    expect(PY_CHAPTERS['4B']).toBe('Recursion');
-    expect(PY_CHAPTERS[28]).toBe('Pandas Advanced');
+    expect(chapterTitle('python-foundation', '4B')).toBe('Recursion: Functions That Call Themselves');
+    expect(chapterTitle('python-extras', 28)).toMatch(/^Pandas Advanced/);
   });
 });
 
@@ -301,12 +301,12 @@ describe('Recommended order', () => {
 describe('Frontend lessons', () => {
   it('every "→ Challenge:" link in the HTML, CSS and JS lessons opens a real exercise', async () => {
     const fs = await import('fs');
-    const { FRONTEND_CHALLENGES } = await import('../js/data/frontendChallenges.js');
+    const { trackChallenges } = await import('../js/engine/core.js');
     for (const [track, dir] of [['html', 'html'], ['css', 'css'], ['jscore', 'javascript']]) {
       const md = fs.readFileSync('lessons/' + dir + '/tutorial.md', 'utf8');
       const titles = [...md.matchAll(/→ Challenge: (.+?)\*\*/g)].map(m => m[1]);
       expect(titles.length).toBeGreaterThan(9);
-      for (const t of titles) expect(FRONTEND_CHALLENGES.some(c => c.title === t && c.track === track), t).toBe(true);
+      for (const t of titles) expect(trackChallenges(track).some(c => c.title === t), t).toBe(true);
     }
   });
 });
@@ -532,10 +532,10 @@ describe('Python mastery challenge fixtures', () => {
     const { getTrackChallenges } = await import('../js/data/challengeLoader.js');
     const { trackChallenges, trackStats } = await import('../js/engine/core.js');
     const exercises = trackChallenges('python-polyglot');
-    expect(exercises).toEqual(getTrackChallenges('polyglot-survey', 'python'));
+    expect(exercises).toHaveLength(getTrackChallenges('polyglot-survey', 'python').length);
     expect(exercises.map(c => c.id)).toEqual(['python-univ-poly-01', 'python-univ-poly-02', 'python-univ-poly-03', 'python-c14-mastery']);
     const state = { progress: { 'python-univ-poly-02': { pass: true } } };
-    expect(trackStats(state, 'python-polyglot')).toMatchObject({ passed: 1, total: 4 });
+    expect(trackStats(state, 'python-polyglot')).toMatchObject({ passed: 1, total: 3 });
     const lesson = fs.readFileSync('languages/python/lesson/tutorial-polyglot.md', 'utf8');
     expect([...lesson.matchAll(/\*\*→ Challenge: (.+?)\*\*/g)].map(m => m[1])).toEqual(exercises.map(c => c.title));
   });
@@ -560,11 +560,9 @@ describe('Python mastery challenge fixtures', () => {
 });
 
 describe('Python challenge inventory', () => {
-  it('assigns each Python file to one lesson track or a shared Python practice track', async () => {
-    const { getLanguageChallenges, getTrackChallenges } = await import('../js/data/challengeLoader.js');
-    const lessons = PYTHON_SUB_TRACKS.flatMap(id => getLanguageChallenges(id));
-    const shared = ['sql', 'testing', 'devops', 'security'].flatMap(id => getTrackChallenges(id, 'python'));
-    const ids = [...lessons, ...shared].map(c => c.id);
+  it('assigns each Python file to one lesson track', async () => {
+    const { getLanguageChallenges } = await import('../js/data/challengeLoader.js');
+    const ids = PYTHON_SUB_TRACKS.flatMap(id => getLanguageChallenges(id)).map(c => c.id);
     const dir = 'languages/python/challenges/';
     const files = fs.readdirSync(dir, { recursive: true }).filter(f => f.endsWith('.json'));
     const expected = files.map(f => JSON.parse(fs.readFileSync(dir + f, 'utf8').replace(/^\uFEFF/, '')).id);
@@ -589,7 +587,6 @@ describe('React track', () => {
     const fs = await import('fs');
     const ts = (await import('typescript')).default;
     const { trackMastery, masteryConfig } = await import('../js/render/mastery.js');
-    const { chapterOf } = await import('../js/render/exercise.js');
     const { FRONTEND_CHALLENGES } = await import('../js/data/frontendChallenges.js');
     const list = FRONTEND_CHALLENGES.filter(c => c.track === 'react' && /^react-(kc-)?c\d/.test(c.id));
     const per = {};

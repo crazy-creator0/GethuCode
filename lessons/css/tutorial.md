@@ -298,6 +298,8 @@ Every selector gets a score of three columns: **(ids, classes, tags)**. Compare 
 
 **→ Challenge: Predict: Which Rule Wins?**
 
+**→ Challenge: Specificity showdown**
+
 ### Lab 2.3 — `!important`, Inline Styles and `:where()`
 
 For your own CSS (the author origin), from weak to strong:
@@ -1030,6 +1032,8 @@ Almost every real website starts with this rule, so `width` means the whole box:
 
 **→ Challenge: Calculate: How Wide Is the Box?**
 
+**→ Challenge: Box model overflow bug**
+
 ### Lab 5.3 — `display`: How a Box Behaves
 
 ```html
@@ -1506,6 +1510,8 @@ Read it as: "make as many columns as fit, each at least 120px, then share the le
 
 **→ Challenge: Cards That Are Never Too Thin**
 
+**→ Challenge: Flexbox vs Grid**
+
 ### Lab 7.3 — Spanning Cells
 
 ```html
@@ -1828,6 +1834,10 @@ When boxes overlap, later ones are drawn on top. `z-index` changes that. It work
 
 **→ Challenge: Predict: The Fixed Button That Scrolls Away**
 
+**→ Challenge: Stacking context trap**
+
+**→ Challenge: CSS stacking context gotcha**
+
 ---
 
 ## Chapter 9 — Responsive Design: Phones First
@@ -1924,6 +1934,8 @@ Pick breakpoints where **your content** starts to look bad, not for particular p
 **→ Challenge: Phone First**
 
 **→ Challenge: Predict: Mobile First at 500px**
+
+**→ Challenge: CSS Layout & Responsiveness Review**
 
 ### Lab 9.3 — Fluid Without Breakpoints
 
@@ -2313,6 +2325,8 @@ A theme is just **new values for the same semantic tokens**. Components never ch
 > Add a third theme, `[data-theme="festival"]`, by setting only the three tokens.
 
 **→ Challenge: Add a Dark Theme**
+
+**→ Challenge: Custom properties & cascade**
 
 ### Lab 11.4 — How Variables Really Work: Fallbacks, Scope and Gotchas
 

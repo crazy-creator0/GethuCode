@@ -9,6 +9,9 @@
  * state.lastLab: { lessonId: labId }            where to continue
  */
 import { isChallengePassed } from './core.js';
+import { chapterKey } from '../data/chapterKey.js';
+
+export { chapterKey };
 
 // What each opened lesson contains: { lessonId: [{ id, chapter, title, idx, ids, optional }] }.
 // It is rebuilt from the lesson text on every visit, so it stays out of the progress backup.
@@ -19,12 +22,6 @@ function readIndex() {
   if (index) return index;
   try { index = JSON.parse(localStorage.getItem(INDEX_KEY)) || {}; } catch (e) { index = {}; }
   return index;
-}
-
-/** Stable chapter key: '4B' for "Chapter 4B — Recursion", '3' for "Day 3 — ...", else the slug. */
-export function chapterKey(chapter) {
-  const m = /^\W*(?:Chapter|Day)\s+(\d+[A-Z]?)\b/i.exec(chapter.title || '');
-  return m ? m[1].toUpperCase() : chapter.slug;
 }
 
 /** Ids to solve. Versions of one task in several languages (same `alt`) become one entry, 'id1|id2': any of them is enough. */

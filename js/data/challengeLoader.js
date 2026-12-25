@@ -1,4 +1,3 @@
-import lessonOrder from 'virtual:python-lesson-order';
 import { isPlayableChallenge } from './challengeHealth.js';
 
 const challengeFiles = import.meta.glob('../../languages/*/challenges/**/*.json', { eager: true, import: 'default' });
@@ -18,7 +17,6 @@ export function resolveTrackId(trackId) {
 }
 
 
-
 function ensureLoaded() {
   if (loadedChallenges) return;
   loadedChallenges = [];
@@ -32,19 +30,6 @@ function ensureLoaded() {
       loadedChallenges.push(data);
     }
   });
-  // Reorder only the slots for each Python lesson. Keep shared tracks and
-  // unrelated languages in their original positions. Unlinked items sort last.
-  for (const [id, titles] of Object.entries(lessonOrder)) {
-    const track = id === 'python-polyglot' ? 'polyglot-survey' : resolveTrackId(id);
-    const rank = new Map(titles.map((title, i) => [title, i]));
-    const slots = [];
-    loadedChallenges.forEach((c, i) => {
-      if (c.track === track && c.id.startsWith(id === 'java' ? 'java-' : 'python-')) slots.push(i);
-    });
-    const items = slots.map(i => loadedChallenges[i]);
-    items.sort((a, b) => (rank.get(a.title) ?? titles.length) - (rank.get(b.title) ?? titles.length));
-    slots.forEach((slot, i) => { loadedChallenges[slot] = items[i]; });
-  }
 }
 
 export function getLanguageChallenges(langId) {

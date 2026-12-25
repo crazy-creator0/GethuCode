@@ -1,3 +1,4 @@
+import { chapterOf } from '../data/placement.js';
 import { pythonMastery, pythonRubrics } from './pythonMastery.js';
 
 /**
@@ -28,7 +29,7 @@ const CSS_SKILLS = [
   { key: 'performance', name: 'Performance awareness', weight: 5, test: c => /performance|rendering|layout shift|compositing|content-visibility|containment|core web vitals|render-blocking/i.test(cssConcepts(c)) },
   { key: 'readable', name: 'Code readability', weight: 5, test: c => c.type === 'html-code' }
 ];
-const jsCh = c => Number((/^js-(?:kc-)?c(\d+)-/.exec(c.id) || [])[1] || 0);
+const jsCh = c => chapterOf(c, 'jscore') || 0;
 const jsConcepts = c => (c.concepts || []).join(' ') + ' ' + c.id;
 // JavaScript weights (Dec 2026): language and the page first, then async, debugging, DSA.
 const JS_SKILLS = [
@@ -41,7 +42,7 @@ const JS_SKILLS = [
   { key: 'clean', name: 'Clean code & patterns', weight: 5, test: c => jsCh(c) === 17 || jsCh(c) === 18 },
   { key: 'testing', name: 'Testing', weight: 5, test: c => jsCh(c) === 19 }
 ];
-const tsCh = c => Number((/^ts-(?:kc-)?c(\d+)-/.exec(c.id) || [])[1] || 0);
+const tsCh = c => chapterOf(c, 'ts') || 0;
 const tsConcepts = c => (c.concepts || []).join(' ') + ' ' + c.id;
 // TypeScript weights (Dec 2026): modelling data with types matters most, then narrowing, generics and judging types.
 const TS_SKILLS = [
@@ -53,7 +54,7 @@ const TS_SKILLS = [
   { key: 'judging', name: 'Judging & debugging types', weight: 15, test: c => c.type === 'spot' || tsCh(c) === 12 || tsCh(c) === 13 },
   { key: 'practice', name: 'Projects', weight: 5, test: c => c.level === 'mastery' }
 ];
-const rxCh = c => Number((/^react-(?:kc-)?c(\d+)-/.exec(c.id) || [])[1] || 0);
+const rxCh = c => chapterOf(c, 'react') || 0;
 const REACT_SKILLS = [
   { key: 'conceptual', name: 'How React thinks', weight: 15, test: c => c.type === 'mcq' },
   { key: 'components', name: 'Components, JSX & props', weight: 15, test: c => c.type === 'react-code' && rxCh(c) >= 1 && rxCh(c) <= 4 },

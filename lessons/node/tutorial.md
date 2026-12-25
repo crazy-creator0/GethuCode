@@ -266,6 +266,8 @@ console.log('together, less than 190 ms:', Date.now() - start < 190, menu, stock
 
 **→ Challenge: Three Calls at Once**
 
+**→ Challenge: Missing await**
+
 ### Lab 2.4 — A Limit for Waiting
 
 Another server can take very long, or never answer. Give each call a limit:
@@ -519,6 +521,8 @@ curl -i http://localhost:3000/menu
 | 500, 502, 503 | our mistake, the one behind us failed, closed right now |
 
 **→ Challenge: The Right Number**
+
+**→ Challenge: Status code semantics**
 
 ### Lab 4.3 — Answer With JSON
 
@@ -1106,6 +1110,8 @@ With 3 orders nobody notices. With 500 orders it is 501 trips against 2.
 
 **→ Challenge: One Question, Not Fifty**
 
+**→ Challenge: N+1 query**
+
 ### Lab 7.6 — The Last Cup: Race Conditions
 
 One thread, and still two requests can disturb each other: at every `await` somebody else gets a turn.
@@ -1134,6 +1140,8 @@ Two guests, one cup, and both got it.
 
 **→ Challenge: The Last Cup**
 
+**→ Challenge: Race condition on shared state**
+
 ### Lab 7.7 — GraphQL in One Page
 
 With REST the server decides what an answer contains. With **GraphQL** the client asks for exactly the fields it needs, and there is only one address.
@@ -1159,6 +1167,8 @@ For most projects REST is the simpler start. GraphQL is worth it when many diffe
 
 > [!try]
 > In Lab 7.6, remove the `await sleep(10)`. Who gets the cup now? Why does one single word change everything?
+
+**→ Challenge: GraphQL resolver N+1 variant**
 
 ---
 
