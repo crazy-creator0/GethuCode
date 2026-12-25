@@ -4,6 +4,13 @@ export const STORAGE_KEY = 'webdevMastery.v3';
 export const HARD_CAP_BYTES = 4 * 1024 * 1024;
 export const MAX_ATTEMPT_HISTORY_PER_CHALLENGE = 10;
 
+/** The unreadable save of loadProgress(), kept so nothing is ever thrown away. */
+export const DAMAGED_KEY = 'webdevMastery.damaged';
+/** A second copy of the progress, at most one day old. */
+export const LAST_GOOD_KEY = 'webdevMastery.lastGood';
+const LAST_GOOD_MAX = 1.5 * 1024 * 1024; // browsers give a site about 5 million characters
+const DAY = 86400000;
+
 let memoryFallback = null;
 let storageDegraded = false;
 
@@ -107,21 +114,78 @@ export function upgradeProgress(parsed) {
   return { ...defaultState(), ...state };
 }
 
+const isRecord = x => x !== null && typeof x === 'object' && !Array.isArray(x);
+
+/** A save as text to a state. Throws when it can't be read, so that nobody saves an empty state over it. */
+function readSave(raw) {
+  const parsed = JSON.parse(raw);
+  if (!isRecord(parsed) || (parsed.progress !== undefined && !isRecord(parsed.progress))) throw new Error('not a save');
+  if (parsed.version > 4) throw new Error('a newer save');
+  const state = upgradeProgress(parsed);
+  if (!isRecord(state.progress)) throw new Error('no progress');
+  for (const id of Object.keys(state.progress)) if (!isRecord(state.progress[id])) delete state.progress[id];
+  return state;
+}
+
+/** What this tab last saw in the storage. Saving compares with it to find what another tab changed. */
+let lastSeen = null;
+
+/** Set when the save could not be read: { restored: true or false }. The page shows it, see layout.js. */
+export let damagedSave = null;
+export function closeDamagedNotice() { damagedSave = null; }
+
 /** Load persisted progress from localStorage, running chained migrations. Falls back to default state. */
 export function loadProgress(){
-  if (HAS_LOCAL_STORAGE){
-    try{
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return defaultState();
-      const parsed = JSON.parse(raw);
-      if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) return defaultState();
-      return upgradeProgress(parsed);
-    }catch(e){
-      return defaultState();
-    }
-  } else {
-    return memoryFallback || (memoryFallback = defaultState());
+  if (!HAS_LOCAL_STORAGE) return memoryFallback || (memoryFallback = defaultState());
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if (raw === null) { lastSeen = null; return defaultState(); }
+  let state;
+  try {
+    state = readSave(raw);
+  } catch (e) {
+    return rescue(raw);
   }
+  lastSeen = raw;
+  keepGoodCopy(raw);
+  return state;
+}
+
+function keepGoodCopy(raw) {
+  if (raw.length > LAST_GOOD_MAX) return;
+  try {
+    const old = JSON.parse(localStorage.getItem(LAST_GOOD_KEY) || 'null');
+    if (old && Date.now() - old.at < DAY) return;
+    localStorage.setItem(LAST_GOOD_KEY, JSON.stringify({ at: Date.now(), raw }));
+  } catch (e) { /* only a second copy */ }
+}
+
+/** The save is damaged: keep its text, then go on with the last good copy. */
+function rescue(raw) {
+  let state = null;
+  try { state = readSave(JSON.parse(localStorage.getItem(LAST_GOOD_KEY)).raw); } catch (e) { /* no copy */ }
+  damagedSave = { restored: !!state };
+  try {
+    localStorage.setItem(DAMAGED_KEY, raw);
+    localStorage.removeItem(STORAGE_KEY); // the text is safe under its own key now
+    lastSeen = null;
+  } catch (e) {
+    // No room for a copy: the damaged text stays where it is until the learner saved it, see saveProgress().
+    damagedSave.locked = true;
+  }
+  return state || defaultState();
+}
+
+/** The learner has downloaded the damaged text, so its place can be used again. */
+export function releaseDamagedSave() {
+  if (!damagedSave || !damagedSave.locked) return;
+  damagedSave.locked = false;
+  lastSeen = null;
+  try { localStorage.removeItem(STORAGE_KEY); } catch (e) { /* storage off */ }
+}
+
+/** The text of the damaged save, for the download. */
+export function damagedText() {
+  return localStorage.getItem(damagedSave && damagedSave.locked ? STORAGE_KEY : DAMAGED_KEY) || '';
 }
 
 /** Trim per-challenge attempt history to the maximum allowed length. Mutates state in place. */
@@ -135,12 +199,96 @@ export function pruneHistory(state){
   return state;
 }
 
+// ---------- two tabs ----------
+
+const same = (a, b) => a === b || JSON.stringify(a) === JSON.stringify(b);
+const clone = x => (x === undefined ? x : JSON.parse(JSON.stringify(x)));
+
+/** Both tabs tried the same exercise: every try counts, and a pass stays a pass. */
+function mergeRecord(old, mine, theirs) {
+  const before = old || {};
+  const tries = new Map();
+  for (const h of [...(theirs.history || []), ...(mine.history || [])]) tries.set(h.ts + '|' + h.ok, h);
+  return {
+    ...theirs, ...mine,
+    pass: !!(mine.pass || theirs.pass),
+    attempts: Math.max(mine.attempts || 0, (theirs.attempts || 0) + (mine.attempts || 0) - (before.attempts || 0)),
+    lastAttemptAt: Math.max(mine.lastAttemptAt || 0, theirs.lastAttemptAt || 0) || undefined,
+    history: [...tries.values()].sort((a, b) => a.ts - b.ts).slice(-MAX_ATTEMPT_HISTORY_PER_CHALLENGE)
+  };
+}
+
+/** Lists such as bookmarks: what the other tab has, plus what was added here, minus what was removed here. */
+function mergeList(old, mine, theirs) {
+  const has = (list, x) => list.some(y => same(x, y));
+  return theirs.filter(x => !has(old, x) || has(mine, x)).concat(mine.filter(x => !has(old, x) && !has(theirs, x)));
+}
+
+/**
+ * Three-way merge: `old` is what this tab last saw in the storage. A value that changed on one side only
+ * takes that side, also when it was deleted. Only when both changed the same value, the newer one here wins.
+ */
+export function mergeState(old, mine, theirs, path = '') {
+  if (same(mine, theirs) || same(old, theirs)) return mine;
+  if (same(old, mine)) return clone(theirs);
+  if (mine === undefined || theirs === undefined) return mine === undefined ? clone(theirs) : mine; // one side removed what the other changed
+  if (/^progress\.[^.]+$/.test(path) && isRecord(mine) && isRecord(theirs)) return mergeRecord(old, mine, theirs);
+  if (path === 'createdAt') return Math.min(mine, theirs);
+  if (path === 'lessonXp') return theirs + mine - (old || 0);
+  if (Array.isArray(mine) && Array.isArray(theirs)) return mergeList(Array.isArray(old) ? old : [], mine, theirs);
+  if (!isRecord(mine) || !isRecord(theirs)) return mine;
+  const out = {}, before = isRecord(old) ? old : {};
+  for (const key of new Set([...Object.keys(theirs), ...Object.keys(mine)])) {
+    const value = mergeState(before[key], mine[key], theirs[key], path ? path + '.' + key : key);
+    if (value !== undefined) out[key] = value;
+  }
+  return out;
+}
+
+/** Changes `target` in place, because the page may hold on to an inner object such as state.progress. */
+function applyInto(target, source) {
+  for (const key of Object.keys(target)) if (!(key in source)) delete target[key];
+  for (const key of Object.keys(source)) {
+    if (target[key] === source[key]) continue;
+    if (isRecord(target[key]) && isRecord(source[key])) applyInto(target[key], source[key]);
+    else target[key] = source[key];
+  }
+}
+
+/** Takes over what another tab saved since this tab last looked. Returns true when something new came in. */
+export function takeOtherTab(state) {
+  if (!HAS_LOCAL_STORAGE || (damagedSave && damagedSave.locked)) return false;
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if (raw === lastSeen || raw === null) return false;
+  let theirs, old = defaultState(); // without a first look, both tabs started fresh
+  try {
+    theirs = readSave(raw);
+    if (lastSeen !== null) old = readSave(lastSeen);
+  } catch (e) { return false; }
+  const merged = mergeState(old, state, theirs);
+  const changed = !same(merged, state);
+  if (changed) applyInto(state, merged);
+  lastSeen = raw;
+  return changed;
+}
+
+function write(state) {
+  const raw = JSON.stringify(state);
+  try {
+    localStorage.setItem(STORAGE_KEY, raw);
+  } catch (e) {
+    localStorage.removeItem(LAST_GOOD_KEY); // the second copy makes room first
+    localStorage.setItem(STORAGE_KEY, raw);
+  }
+  lastSeen = raw;
+}
+
 // Restore only if the entire backup fits. A failed write leaves the current save intact.
 export function restoreProgress(current, backup) {
   const next = upgradeProgress(backup);
   const raw = JSON.stringify(next);
   if (!HAS_LOCAL_STORAGE || new Blob([raw]).size > HARD_CAP_BYTES) return false;
-  localStorage.setItem(STORAGE_KEY, raw);
+  try { write(next); } catch (e) { return false; }
   for (const key of Object.keys(current)) delete current[key];
   Object.assign(current, next);
   return true;
@@ -148,6 +296,8 @@ export function restoreProgress(current, backup) {
 
 /** Serialize and save state to localStorage with size-limit handling. Returns true on success. */
 export function saveProgress(state){
+  if (damagedSave && damagedSave.locked) return false; // the only copy of the damaged save is still there
+  takeOtherTab(state);
   const serialized = JSON.stringify(state);
   const sizeBytes = new Blob([serialized]).size;
 
@@ -170,19 +320,19 @@ export function saveProgress(state){
   }
 
   try{
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    write(state);
     return true;
   }catch(e){
     pruneHistory(state);
     try{
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      write(state);
       showToast('Progress trimmed to stay under the storage safety limit.');
       return true;
     }catch(e2){
       memoryFallback = state;
       storageDegraded = true;
       showToast('Storage quota hit — continuing in this session only.');
-      return true;
+      return false;
     }
   }
 }

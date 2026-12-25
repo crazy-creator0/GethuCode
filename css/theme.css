@@ -812,3 +812,7 @@ details.go-deeper[open] > summary { border-bottom: 1px solid var(--border); }
 .task-lang { font: inherit; font-weight: 600; font-size: 14px; padding: 8px 14px; min-height: 40px; border-radius: 999px; border: 2px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; }
 .task-lang:hover { border-color: var(--accent); }
 .task-lang.on { border-color: var(--accent); background: var(--accent); color: #fff; }
+
+/* The saved progress could not be read */
+.damaged-notice { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 12px var(--edge); background: var(--fail-dim); border-bottom: 1px solid var(--border); font-size: 14.5px; line-height: 1.5; }
+.damaged-notice > div { flex: 1 1 320px; }

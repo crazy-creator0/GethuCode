@@ -1,3 +1,4 @@
+import { guardLoops, guardHtml } from '../engine/loopGuard.js';
 import { STATE } from '../engine/app-context.js';
 import { saveProgress } from '../engine/state.js';
 import { showToast } from '../utils/toast.js';
@@ -188,12 +189,19 @@ function renderCodeLab() {
     var js = document.getElementById('codelabJs').value;
     codelabHtml = html; codelabCss = css; codelabJs = js;
     var iframe = document.getElementById('codelabIframe');
-    iframe.srcdoc = '<!DOCTYPE html><html><head><style>' + css + '</style></head><body>' + html + '<script>' + js + '<\/script></body></html>';
+    iframe.srcdoc = '<!DOCTYPE html><html><head><style>' + css + '</style></head><body>' + guardHtml(html) + '<script>' + guardLoops(js) + '<\/script></body></html>';
   }
 
   // Auto-update preview on input
+  let previewTimer = null;
   ['codelabHtml', 'codelabCss', 'codelabJs'].forEach(function(id) {
-    document.getElementById(id).oninput = updatePreview;
+    document.getElementById(id).oninput = function() {
+      codelabHtml = document.getElementById('codelabHtml').value;
+      codelabCss = document.getElementById('codelabCss').value;
+      codelabJs = document.getElementById('codelabJs').value;
+      clearTimeout(previewTimer);
+      previewTimer = setTimeout(updatePreview, 350);
+    };
   });
 
   // Run validation

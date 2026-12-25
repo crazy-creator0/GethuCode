@@ -1,7 +1,7 @@
 import { recall } from '../data/recall.js';
+import { RECALL_KEY as key } from '../engine/backup.js';
 
 const intervals = [1, 3, 7, 14, 30, 60];
-const key = 'gethucode.recall.v1';
 const day = 86400000;
 
 export function schedule(previous, remembered, now) {

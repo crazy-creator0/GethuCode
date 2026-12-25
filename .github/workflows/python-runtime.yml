@@ -49,6 +49,8 @@ jobs:
             await browser.close();
           }
           JS
+      - name: Check that work is never lost and loops never freeze the page
+        run: node tests/safety-browser.mjs
       - name: Exercise the actual browser grader
         run: |
           npm run dev -- --host 127.0.0.1 --port 4173 > /tmp/gethucode-vite.log 2>&1 &

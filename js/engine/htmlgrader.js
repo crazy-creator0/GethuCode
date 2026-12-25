@@ -33,6 +33,7 @@
  *   value                 selector, value  (a form field's current value, exactly)
  *   source / notSource    value (the raw code contains / does not contain it, case-insensitive)
  */
+import { guardLoops } from './loopGuard.js';
 
 /** Every style rule on the page, with the @media condition it sits in ('' at the top level). */
 function allRules(doc) {
@@ -406,7 +407,8 @@ function domCheckerMain(testCases) {
         });
       });
       return steps.then(function () {
-        if (msgs.length && errors.length) msgs.unshift('Your code has an error: ' + errors[0]);
+        if (window.__loopStopped) msgs.unshift('A loop ran too long. Does it ever end?');
+        else if (msgs.length && errors.length) msgs.unshift('Your code has an error: ' + errors[0]);
         results.push({ index: i, pass: msgs.length === 0, hint: msgs[0] || '', actual: msgs[0] || 'ok', expected: tc.description });
       });
     });
@@ -423,7 +425,7 @@ export function domPageDoc(html, userCode, extraHead) {
   return '<!DOCTYPE html><html><head><meta charset="utf-8">' +
     '<style>body{font:16px/1.5 system-ui,sans-serif;color:#1d2430;background:#fff;margin:16px}button{font:inherit;margin:4px 6px 4px 0}</style>' +
     '<script>window.__gcErrors=[];addEventListener("error",function(e){__gcErrors.push(e.message)});<\/script>' + (extraHead || '') +
-    '</head><body>' + html + '<script>' + scriptSafe(userCode) + '\n<\/script></body></html>';
+    '</head><body>' + html + '<script>' + scriptSafe(guardLoops(userCode, { limitMs: 1500 })) + '\n<\/script></body></html>';
 }
 
 /** Runs a dom-code exercise. Resolves to { ok, results, error }. */

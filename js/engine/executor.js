@@ -1,3 +1,4 @@
+import { guardLoops, LOOP_MESSAGE } from './loopGuard.js';
 import { executeHTML, executeDOM } from './htmlgrader.js';
 import { canvasHarness } from './canvasHarness.js';
 import { deploymentHarness } from './deploymentHarness.js';
@@ -114,7 +115,9 @@ function codeRunnerMain(DEFAULT_TIMEOUT, MAX_DEPTH) {
     var chain = Promise.resolve();
     d.testCases.forEach(function (tc, i) {
       chain = chain.then(function () {
+        window.__loopStopped = false;
         return runOne(fn, d.funcName, tc).then(function (r) {
+          if (window.__loopStopped) { results.push({ index: i, pass: false, actual: d.loopMessage, expected: tc.expected, error: true }); return; }
           var pass = tc.error ? (r.threw && (tc.expected == null || __deepEq(r.value, tc.expected, 0))) : (!r.threw && __deepEq(r.value, tc.expected, 0));
           results.push({ index: i, pass: pass, actual: safe(r.value), expected: tc.expected, error: r.threw && !tc.error });
         });
@@ -322,7 +325,8 @@ export function executeCode(userCode, testCases, funcName, timeoutMs, opts) {
   timeoutMs = timeoutMs || DEFAULT_TIMEOUT_MS;
   return executeInSandbox(getCodeRunnerHtml(), {
     type: 'runCode',
-    userCode: userCode,
+    userCode: opts && opts.raw ? userCode : guardLoops(userCode, { limitMs: 1500 }),
+    loopMessage: LOOP_MESSAGE,
     testCases: serializeTestCases(testCases),
     funcName: funcName,
     raw: !!(opts && opts.raw)
@@ -345,7 +349,7 @@ export function executeCSS(userCode, testCases, funcName, timeoutMs) {
   timeoutMs = timeoutMs || DEFAULT_TIMEOUT_MS;
   return executeInSandbox(getCSSRunnerHtml(), {
     type: 'runCSS',
-    userCode: userCode,
+    userCode: guardLoops(userCode, { limitMs: 1500 }),
     testCases: testCases,
     funcName: funcName
   }, timeoutMs).then(function(data) {

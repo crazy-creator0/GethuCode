@@ -3,6 +3,7 @@ import { VIEW } from './engine/view-state.js';
 import { BYPASS, setBypass, saveBypass } from './engine/bypass.js';
 import { showToast } from './utils/toast.js';
 import { renderApp } from './render/layout.js';
+import { STORAGE_KEY, takeOtherTab } from './engine/state.js';
 
 window.onerror = function(msg, url, line, col, err) {
   reportError({ msg: String(msg), url: url, line: line, col: col, stack: err && err.stack });
@@ -94,6 +95,8 @@ document.addEventListener('keydown', function(e){
       if (opts[idx]) opts[idx].click();
       break;
     case 'Enter':
+      // Enter on a button, a link or another control already does what that control says.
+      if (e.repeat || e.target.closest('button, a[href], select, summary, [role="button"], [role="tab"], [role="option"], [role="menuitem"]')) break;
       const prim = document.querySelector('.btn.primary');
       if (prim) prim.click();
       break;
@@ -105,6 +108,13 @@ document.addEventListener('keydown', function(e){
     renderApp();
     e.preventDefault();
   }
+});
+
+// Another tab saved progress: take it over, so both tabs show the same.
+window.addEventListener('storage', function (e) {
+  if (e.key !== STORAGE_KEY || !takeOtherTab(STATE)) return;
+  // Pages with an open editor or lesson are not drawn again, so nobody loses the place while reading or typing.
+  if (!VIEW.challengeId && !VIEW.lessonId && !VIEW.showingPlayground && !document.activeElement?.matches('input, textarea')) renderApp();
 });
 
 // Show the shortcuts tip once, and only on devices with a real keyboard.
@@ -121,6 +131,10 @@ setTimeout(function(){
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js').catch(function(e) {
     console.warn('SW registration failed:', e);
+  });
+  // Lessons for offline reading come last, when the page itself is done.
+  navigator.serviceWorker.ready.then(function (reg) {
+    setTimeout(function () { reg.active.postMessage('store-lessons'); }, 3000);
   });
 }
 

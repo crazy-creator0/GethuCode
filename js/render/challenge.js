@@ -3,6 +3,7 @@ import { assistEditor } from './editorAssist.js';
 import { optionOrder } from '../utils/options.js';
 import { whatDiffers } from '../utils/resultDiff.js';
 import { domPageDoc } from '../engine/htmlgrader.js';
+import { guardLoops, guardHtml } from '../engine/loopGuard.js';
 import { esc, renderApp } from './layout.js';
 import { e, escHtml } from '../utils/dom.js';
 import { formatInline, formatPrompt } from '../utils/promptText.js';
@@ -27,6 +28,7 @@ import {
   scheduleKnowledgeCheck, trackChallenges
 } from '../engine/core.js';
 import { saveProgress } from '../engine/state.js';
+import { saveSoon } from '../engine/autosave.js';
 import { startRedo, endRedo } from '../engine/drill.js';
 import { versionsOf } from '../engine/versions.js';
 import { languageRow } from './taskLanguages.js';
@@ -486,11 +488,15 @@ function renderCodeEditorSplit(splitLayout, challenge, isCompleted, leftPane) {
   leftPane.appendChild(resultsWrap);
 
   // Bind live preview logic
+  let previewTimer = null;
   ta.oninput = function () {
     updateLineNums(challenge.id);
     if (!STATE.testAnswers) STATE.testAnswers = {};
     STATE.testAnswers[challenge.id + '_code'] = ta.value;
-    updateLivePreview(challenge.id, ta.value);
+    saveSoon();
+    // Not on every key: a half-written loop would run again and again.
+    clearTimeout(previewTimer);
+    previewTimer = setTimeout(function () { updateLivePreview(challenge.id, ta.value); }, 350);
   };
   ta.onscroll = function () {
     const nums = document.getElementById('lineNums_' + challenge.id);
@@ -709,7 +715,7 @@ function tsPreviewDoc(res, challengeId) {
     '<div class="lbl">Console</div><div id="output"></div><script>' +
     'var out=document.getElementById("output");function w(c,a){var d=document.createElement("div");if(c)d.style.color=c;d.textContent=Array.from(a).map(function(x){return typeof x==="object"&&x!==null?JSON.stringify(x):String(x)}).join(" ");out.appendChild(d)}' +
     'console.log=function(){w("",arguments)};console.error=function(){w("#d32f2f",arguments)};console.warn=function(){w("#b26a00",arguments)};' +
-    'try{' + escapeScriptTag(res.js || '') + '}catch(e){w("#d32f2f",["✖ "+(e.name||"Error")+": "+e.message])}' +
+    'try{' + escapeScriptTag(guardLoops(res.js || '')) + '}catch(e){w("#d32f2f",["✖ "+(e.name||"Error")+": "+e.message])}' +
     'if(!out.children.length)out.innerHTML="<span style=\\"color:#888\\">(nothing logged; use console.log to see values)</span>";' +
     'try{window.parent.postMessage({type:"__wdm_h",id:"' + challengeId + '",height:document.body.scrollHeight},"*")}catch(e){}' +
     '<\/script></body></html>';
@@ -749,7 +755,7 @@ function updateLivePreview(challengeId, code) {
   if (challenge && challenge.type === 'html-code') {
     // The learner's page, exactly as they wrote it, on a white page like a real browser tab.
     iframe.style.background = '#fff';
-    setContent(code);
+    setContent(guardHtml(code));
     return;
   }
   if (challenge && challenge.type === 'node-code') {
@@ -802,7 +808,7 @@ function updateLivePreview(challengeId, code) {
       '@keyframes pulse{0%{opacity:1;transform:scale(1)}50%{opacity:0.8;transform:scale(1.05)}100%{opacity:1;transform:scale(1)}}' +
       '@keyframes bounce{0%{transform:translateY(0) scale(1)}100%{transform:translateY(-24px) scale(0.95)}}' +
       '</style></head><body>' + demoHtml + '<script>' +
-      'try{' + escapeScriptTag(code) + ' var __css=getStyles();' +
+      'try{' + escapeScriptTag(guardLoops(code)) + ' var __css=getStyles();' +
       'document.getElementById("userStyles").textContent+=__css;' +
       'document.getElementById("output").innerHTML="<span style=\\"color:#4caf50;font-size:12px;\\">▸ CSS loaded ("+__css.length+" chars)</span>";' +
       '}catch(e){' +
@@ -846,7 +852,7 @@ function updateLivePreview(challengeId, code) {
 
   if (lang === 'html') {
     var htmlDoc = code.indexOf('<html') !== -1 ? code : '<!DOCTYPE html><html><head><meta charset="utf-8"></head><body>' + code + '</body></html>';
-    setContent(htmlDoc);
+    setContent(guardHtml(htmlDoc));
     return;
   }
 
@@ -869,9 +875,9 @@ function updateLivePreview(challengeId, code) {
     return;
   }
 
-  htmlContent = code;
+  htmlContent = guardHtml(code);
   if (!code.includes('<html') && !code.includes('<body') && !code.includes('<div')) {
-    var safeCode = escapeScriptTag(code);
+    var safeCode = escapeScriptTag(guardLoops(code));
     htmlContent = '<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{font-family:sans-serif;padding:16px;background:#fff;color:#222;min-height:100px;}</style></head><body>' +
       '<div id="output"><span style="color:#888;font-size:12px;">▸ output</span></div><script>' +
       'var out = document.getElementById("output");' +

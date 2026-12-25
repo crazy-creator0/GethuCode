@@ -1,4 +1,5 @@
 /** Roadmap data: goals, their stages, and progress helpers (no DOM, so tests can import it). */
+import { GOAL_KEY } from '../engine/backup.js';
 import { STATE } from '../engine/app-context.js';
 import { trackChallenges, countUnits } from '../engine/core.js';
 import { labCounts } from '../engine/labs.js';
@@ -26,7 +27,6 @@ const SOLO_STAGE = {
   items: [{ name: 'Code Without Help, Chapters 1–11', lesson: 'solo', track: 'solo' }]
 };
 
-const GOAL_KEY = 'gethucode.goal';
 
 // item: { name, lesson, chapterIdx?, track?, chapters?, days? }  chapters filter exercises with chapterOf().
 // `days`: a project without exercises in the app. It counts the days that the learner marked as done.

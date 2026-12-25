@@ -1,3 +1,5 @@
+import { guardLoops, guardHtml } from '../engine/loopGuard.js';
+import { memoryStorage } from '../engine/previewStorage.js';
 import { isCodeType } from '../data/codeTypes.js';
 import { assistEditor } from './editorAssist.js';
 import { LANGUAGES, TRACKS, TIER_LABELS, PYTHON_SUB_TRACKS } from '../data/constants.js';
@@ -550,7 +552,7 @@ function renderPlayground() {
       '</div>' +
       '<div class="playground-preview-pane">' +
         '<div class="playground-preview-header">Live Preview</div>' +
-        '<iframe class="playground-iframe" id="playgroundIframe"></iframe>' +
+        '<iframe class="playground-iframe" id="playgroundIframe" title="Live preview" sandbox="allow-scripts allow-modals allow-forms"></iframe>' +
       '</div>' +
     '</div>';
 
@@ -568,7 +570,7 @@ function renderPlayground() {
     assistEditor(pyTa, 'python', pyTabs);
     for (const editor of [htmlTa, cssTa, jsTa]) assistEditor(editor, 'web');
     
-    let playgroundBlobUrl = null;
+    let previewTimer = null;
     let mode = 'web'; // 'web' or 'py'
 
     function renderPlaygroundPreview() {
@@ -576,28 +578,17 @@ function renderPlayground() {
         const html = htmlTa ? htmlTa.value : '';
         const css = cssTa ? cssTa.value : '';
         const js = jsTa ? jsTa.value : '';
-        const doc = '<!DOCTYPE html><html><head><style>' + css + '</style></head><body>' + html + '<script>' + js + '<\/script></body></html>';
-        const newUrl = URL.createObjectURL(new Blob([doc], {type: 'text/html'}));
-        iframe.src = newUrl;
-        if (playgroundBlobUrl) URL.revokeObjectURL(playgroundBlobUrl);
-        playgroundBlobUrl = newUrl;
+        iframe.srcdoc = '<!DOCTYPE html><html><head>' + memoryStorage + '<style>' + css + '</style></head><body>' + guardHtml(html) + '<script>' + guardLoops(js) + '<\/script></body></html>';
       } else if (mode === 'py') {
         const pyCode = pyTa ? pyTa.value : '';
         // Use the same logic from reader.js
-        const doc = buildPythonPreview(pyCode);
-        // We can use srcdoc for python just like in reader.js
-        iframe.removeAttribute('src'); // clear src if there was a blob url
-        if (playgroundBlobUrl) {
-            URL.revokeObjectURL(playgroundBlobUrl);
-            playgroundBlobUrl = null;
-        }
-        iframe.srcdoc = doc;
+        iframe.srcdoc = buildPythonPreview(pyCode);
       }
     }
 
     const inputs = [htmlTa, cssTa, jsTa];
     inputs.forEach(function(ta) {
-      if (ta) ta.addEventListener('input', renderPlaygroundPreview);
+      if (ta) ta.addEventListener('input', function() { clearTimeout(previewTimer); previewTimer = setTimeout(renderPlaygroundPreview, 350); });
     });
 
     if (runPyBtn) {
