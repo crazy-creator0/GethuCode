@@ -297,7 +297,6 @@ function getCSSRunnerHtml() {
 }
 
 export const DEFAULT_TIMEOUT_MS = 3000;
-export const KNOWLEDGE_CHECK_MCQ_COUNT = 3;
 export const MAX_CODE_LENGTH = 50000;
 export const MAX_RUNNER_DEEP_EQ_DEPTH = 50;
 

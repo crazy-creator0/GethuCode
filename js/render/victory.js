@@ -1,5 +1,5 @@
 import { TRACKS, LANGUAGES } from '../data/constants.js';
-import { CHALLENGES } from '../data/challenges.js';
+import { CHALLENGES } from '../data/catalog.js';
 import { getAllChallenges } from '../data/challengeLoader.js';
 import { escHtml } from '../utils/dom.js';
 import { showToast } from '../utils/toast.js';

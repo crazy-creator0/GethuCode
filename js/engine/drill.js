@@ -2,7 +2,8 @@
  * Today's drill (no DOM): one program to repair, one to build, and one solved exercise to write again from an empty editor.
  * The picks stay the same all day, also after they are solved.
  */
-import { SOLO_PLAN } from '../data/solo.js';
+import { isCodeType } from '../data/codeTypes.js';
+import { SOLO_PLAN } from '../data/soloPlan.js';
 
 export const DRILL_START = 5;     // solved coding exercises before the drill makes sense
 export const REDO_AFTER_DAYS = 3; // long enough to have forgotten the details
@@ -21,7 +22,7 @@ export const goalLanguage = goalId => GOAL_LANGUAGE[goalId] || 'python';
 export function todaysDrill(state, all, language, now = Date.now()) {
   const midnight = new Date(now).setHours(0, 0, 0, 0);
   const doneToday = c => passes(state.progress[c.id]).some(ts => ts >= midnight);
-  const code = all.filter(c => c.testCases);
+  const code = all.filter(c => isCodeType(c.type));
   const solved = code.filter(c => state.progress[c.id] && state.progress[c.id].pass);
 
   const pick = plan => {

@@ -42,6 +42,7 @@ index.html, app.html   landing page and app shell
 js/engine/             grading (executor.js), progress, lab progress (labs.js), recommended order
 js/render/             UI: lessons (reader.js), challenges, sidebar
 js/data/               tracks, lesson list, built-in challenges, challengeHealth.js
+                       catalog.js holds a small entry per exercise; exerciseFiles.js puts the rest into one file per track
 lessons/               web lessons (Markdown)
 languages/<lang>/      language lessons and challenge JSON
 tests/                 Vitest tests

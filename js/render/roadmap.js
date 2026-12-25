@@ -11,9 +11,9 @@ import { trackChallenges } from '../engine/core.js';
 import { STATE } from '../engine/app-context.js';
 import { labCounts, nextLab } from '../engine/labs.js';
 import { todaysDrill, goalLanguage, DRILL_START } from '../engine/drill.js';
-import { CHALLENGES } from '../data/challenges.js';
+import { CHALLENGES } from '../data/catalog.js';
 import { getAllChallenges } from '../data/challengeLoader.js';
-import { beginRedo } from './challenge.js';
+import { beginRedo } from '../engine/results.js';
 import { renderApp } from './layout.js';
 
 export { GOALS, currentGoal, stageStates };

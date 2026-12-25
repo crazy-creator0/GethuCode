@@ -1,5 +1,5 @@
-export const e = document.createElement.bind(document);
-export const txt = document.createTextNode.bind(document);
+export const e = tag => document.createElement(tag);
+export const txt = text => document.createTextNode(text);
 
 /** HTML-escape a string (replace &, <, >, ", '). */
 export function escHtml(s) {

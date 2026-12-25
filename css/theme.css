@@ -833,3 +833,6 @@ details.go-deeper[open] > summary { border-bottom: 1px solid var(--border); }
 .report-card pre { max-height: 150px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font: 12px/1.6 var(--mono); padding: 10px; border-radius: 10px; background: var(--surface-hover); }
 .report-btns { display: flex; flex-wrap: wrap; gap: 8px; }
 .quiz-before { margin-left: 10px; font-size: 13px; color: var(--text-dim); }
+
+.page-loading { padding: 48px 20px; text-align: center; color: var(--text-dim); font-size: 16px; }
+.page-loading b { color: var(--text); }

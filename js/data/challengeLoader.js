@@ -1,8 +1,4 @@
-import { isPlayableChallenge } from './challengeHealth.js';
-
-const challengeFiles = import.meta.glob('../../languages/*/challenges/**/*.json', { eager: true, import: 'default' });
-
-let loadedChallenges = null;
+import { LANGUAGE_CHALLENGES } from './catalog.js';
 
 // Map new python sub-track IDs to the legacy track values stored in JSON files
 const TRACK_ALIASES = {
@@ -21,33 +17,16 @@ export function trackIdOf(challenge) {
   return Object.keys(TRACK_ALIASES).find(id => TRACK_ALIASES[id] === challenge.track) || challenge.track;
 }
 
-function ensureLoaded() {
-  if (loadedChallenges) return;
-  loadedChallenges = [];
-  Object.keys(challengeFiles).forEach(function (path) {
-    let data = challengeFiles[path];
-    if (data && data.default) {
-      data = data.default;
-    }
-    if (data && data.id && isPlayableChallenge(data)) {
-      // Python tracks are now just "python"
-      loadedChallenges.push(data);
-    }
-  });
-}
-
 export function getLanguageChallenges(langId) {
   if (langId === 'python-polyglot') return getTrackChallenges('polyglot-survey', 'python');
-  ensureLoaded();
   const resolved = resolveTrackId(langId);
-  return loadedChallenges.filter(function (c) {
+  return LANGUAGE_CHALLENGES.filter(function (c) {
     return c.track === langId || c.track === resolved;
   });
 }
 
 export function getAllChallenges() {
-  ensureLoaded();
-  return loadedChallenges;
+  return LANGUAGE_CHALLENGES;
 }
 
 // For universal tracks (sql, testing, devops, security, polyglot), return
@@ -55,8 +34,7 @@ export function getAllChallenges() {
 // Challenges are matched by having track === trackId AND id starting with langId + '-'
 export function getTrackChallenges(trackId, langId) {
   if (!langId || !trackId) return [];
-  ensureLoaded();
-  return loadedChallenges.filter(function (c) {
+  return LANGUAGE_CHALLENGES.filter(function (c) {
     return c.track === trackId && c.id.startsWith(langId + '-');
   });
 }

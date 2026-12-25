@@ -29,6 +29,7 @@ export async function verifyPythonLessons(page) {
 
   // Exercise the real map and last-chapter controls with temporary in-memory progress.
   const navigation = await page.evaluate(async () => {
+    await (await import('/js/render/pages.js')).loadAllPages();
     const { renderPanel } = await import('/js/render/panel.js');
     const { STATE } = await import('/js/engine/app-context.js');
     const { VIEW } = await import('/js/engine/view-state.js');

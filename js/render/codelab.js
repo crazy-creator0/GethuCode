@@ -262,7 +262,3 @@ function renderCodeLab() {
   // Initial preview
   setTimeout(updatePreview, 50);
 }
-
-export function isCodeLabComplete(projectId) {
-  return STATE.codelabProjects && STATE.codelabProjects[projectId] && STATE.codelabProjects[projectId].completed;
-}

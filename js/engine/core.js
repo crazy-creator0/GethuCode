@@ -1,4 +1,4 @@
-import { CHALLENGES } from '../data/challenges.js';
+import { CHALLENGES } from '../data/catalog.js';
 import { getLanguageChallenges, getAllChallenges, resolveTrackId } from '../data/challengeLoader.js';
 import { inLessonOrder } from '../data/placement.js';
 import { TRACKS } from '../data/constants.js';
@@ -7,7 +7,8 @@ import { showToast } from '../utils/toast.js';
 import { BYPASS } from './bypass.js';
 import { STATE } from './app-context.js';
 import { VIEW } from './view-state.js';
-import { KNOWLEDGE_CHECK_MCQ_COUNT } from './executor.js';
+
+const KNOWLEDGE_CHECK_MCQ_COUNT = 3;
 
 var challengeById = null;
 

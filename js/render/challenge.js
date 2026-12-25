@@ -10,7 +10,7 @@ import { formatInline, formatPrompt } from '../utils/promptText.js';
 import { showToast } from '../utils/toast.js';
 import { STATE, PENDING_RESPONSE, LAST_RESULT, setPendingResponse, setLastResult } from '../engine/app-context.js';
 import { VIEW } from '../engine/view-state.js';
-import { CHALLENGES } from '../data/challenges.js';
+import { CHALLENGES } from '../data/catalog.js';
 import { getAllChallenges } from '../data/challengeLoader.js';
 import { executeChallenge, isPythonChallenge, isJavaChallenge, extractPythonFuncName, tracePython, warmPython, runSqlPreview } from '../engine/executor.js';
 import { sqlResultDoc, shopTablesHtml } from '../engine/sqlrun.js';
@@ -18,6 +18,7 @@ import { nodePreviewDoc } from '../engine/nodekit.js';
 import { LESSONS } from '../data/lessons.js';
 import { runJava, warmJava } from '../engine/java/client.js';
 import { runnerOf } from '../engine/runners.js';
+import { CODE_RESULTS } from '../engine/results.js';
 import { isCodeType } from '../data/codeTypes.js';
 import { pyVizDoc, pyVizLoadingDoc, pyVizPlaceholderDoc } from './pyviz.js';
 import {
@@ -29,19 +30,11 @@ import {
 } from '../engine/core.js';
 import { saveProgress } from '../engine/state.js';
 import { saveSoon } from '../engine/autosave.js';
-import { startRedo, endRedo } from '../engine/drill.js';
+import { endRedo } from '../engine/drill.js';
 import { versionsOf } from '../engine/versions.js';
 import { languageRow } from './taskLanguages.js';
 
-const CODE_RESULTS = {};
 const activeBlobUrls = {};
-
-/** Shows a solved exercise as if it were new. The old code is kept until the redo ends. */
-export function beginRedo(id) {
-  if (STATE.redo && STATE.redo[id]) return;
-  delete CODE_RESULTS[id];
-  startRedo(STATE, id);
-}
 
 function revokeBlobUrl(key) {
   if (activeBlobUrls[key]) {
