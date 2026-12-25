@@ -73,6 +73,8 @@ console.log("\nResults: " + passed + " passed, " + failed + " failed");
 - **Volume:** You should have a few of these (only for critical paths).
 - **Example:** Opening the browser, clicking "Add to Cart", clicking "Checkout", filling in Stripe details, and verifying the success page loads.
 
+**→ Challenge: Unit vs integration vs e2e boundaries**
+
 ---
 
 ## Chapter 2 — Writing Good Tests (and Bad Assertions)
@@ -112,6 +114,8 @@ test('throws an error for negative prices', () => {
   expect(() => calculateDiscount(-50, 20)).toThrow("Price cannot be negative");
 });
 ```
+
+**→ Challenge: Bad assertion**
 
 ### Where Bugs Live
 
@@ -156,6 +160,8 @@ test('processOrder sends a confirmation email', () => {
 A mock is a normal function that writes down how it was called. Build one yourself, then `vi.fn()` has no secrets any more.
 
 **→ Challenge: Build a Mock**
+
+**→ Challenge: Mock verification gap**
 
 ---
 
@@ -715,3 +721,5 @@ export default defineConfig({
 ```
 
 **→ Challenge: 100 Percent and Still Wrong**
+
+**→ Challenge: Async test that silently false-passes**

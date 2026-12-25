@@ -317,6 +317,8 @@ console.log(typeof fail);
 > [!mistake]
 > **`any` spreads.** `const x = anything.price` is also `any`, and so is everything built from it. One `any` can silently switch off checking across a file.
 
+**→ Challenge: any swallowing safety**
+
 ### Lab 2.5 — let vs const: Widening and `as const`
 
 ```ts
@@ -353,6 +355,8 @@ console.log(mine, yours, order.size, fixed.size, pick);
 **→ Challenge: Handle Unknown Data**
 **→ Challenge: Why Is It string?**
 **→ Challenge: Spot the Silent any**
+
+**→ Challenge: Inference gotcha**
 
 ---
 
@@ -529,6 +533,8 @@ console.log(c.name);
 **→ Challenge: Price for Every Size**
 **→ Challenge: Why Does the Literal Fail?**
 **→ Challenge: interface or type?**
+
+**→ Challenge: Structural typing surprise**
 
 ---
 
@@ -998,6 +1004,8 @@ console.log(names, prices);
 | `T extends { length: number }` | anything with a length | strings, arrays |
 | `K extends keyof T` | a real key of T | `pluck`, `sortBy`, `groupBy` |
 | `T[K]` | the type at that key | `Item["price"]` is `number` |
+
+**→ Challenge: Generic narrowing failure**
 
 ### Lab 6.4 — Generic Types and Interfaces
 
@@ -1489,6 +1497,8 @@ if (Array.isArray(raw)) console.log("items:", raw.length);
 | `localStorage.getItem(k)` | `string \| null` |
 | `catch (e)` | `unknown` |
 
+**→ Challenge: any vs unknown**
+
 ### Lab 9.3 — Type Guards: functions that check
 
 A **type guard** returns `value is Type`. If it returns true, TypeScript narrows the value.
@@ -1517,6 +1527,8 @@ console.log(strings.join(" + "));
 
 > [!mistake]
 > **A guard that doesn't check what it claims.** `function isItem(x: unknown): x is MenuItem { return true; }` compiles, and lies. TypeScript trusts your guard completely, so test it.
+
+**→ Challenge: TypeScript unknown narrowing trap**
 
 ### Lab 9.4 — Parse, Don't Trust: Validating API Data
 

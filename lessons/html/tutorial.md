@@ -660,6 +660,8 @@ A table is built **row by row**: each `<tr>` holds its cells from left to right.
 | `<thead>` / `<tbody>` / `<tfoot>` | header, body and summary rows. Long tables can repeat the header on every printed page. |
 | `scope="col"` / `scope="row"` | says whether a header labels a column or a row. Mani's screen reader then reads "Large, Filter coffee, ₹25". |
 
+**→ Challenge: Document structure gotcha**
+
 ---
 
 ### Lab 4.3 — Merging Cells
@@ -806,6 +808,8 @@ None of these, I just need a box for CSS? ─── yes → <div> (or <span> ins
 > [!mistake]
 > Thinking semantic tags make a page accessible **automatically**. They help a lot, but a `<nav>` full of "click here" links, images without `alt`, or a form without labels is still unusable. Semantics is the start of accessibility, not the whole of it (Chapter 7).
 
+**→ Challenge: Semantic sectioning**
+
 ---
 
 ### Lab 5.3 — `<div>` and `<span>`: Plain Boxes
@@ -950,6 +954,8 @@ Two ways to connect a label:
 
 > [!mistake]
 > Using `placeholder` instead of a label. The hint disappears as soon as you type, so people forget what the box was for, and many screen readers don't read it. A placeholder is an **example**, not a label.
+
+**→ Challenge: Broken label association**
 
 ---
 
@@ -1212,6 +1218,8 @@ Most laws and company rules ask for **WCAG 2.2 level AA**.
 > [!mistake]
 > Trusting an automatic score alone. Tools find about a third of the problems. "Is this alt text actually useful?" needs a human.
 
+**→ Challenge: Invalid nested interactive content**
+
 ---
 
 ### Lab 7.2 — ARIA: Only When HTML Isn't Enough
@@ -1242,6 +1250,8 @@ ARIA attributes add information for screen readers. **The first rule of ARIA: do
 
 > [!mistake]
 > `<div role="button">` instead of `<button>`. The role only changes what the screen reader **says**: you'd still have to add keyboard support, focus and Enter/Space handling yourself. A real `<button>` gives you all of that free. "No ARIA is better than bad ARIA."
+
+**→ Challenge: ARIA landmark roles**
 
 ---
 
@@ -1285,6 +1295,8 @@ ARIA attributes add information for screen readers. **The first rule of ARIA: do
 **→ Challenge: Predict: What Does Mani Hear?**
 
 **→ Challenge: Review: Bad ARIA**
+
+**→ Challenge: Accordion interaction model bug**
 
 ---
 
@@ -1812,6 +1824,8 @@ Before you call a page done, go through this list. It's the same list a senior d
 | it validates | paste it into validator.w3.org |
 | head is complete | description, Open Graph, canonical (Chapter 8) |
 | it loads fast | `defer` scripts, lazy images with width and height (Chapter 9) |
+
+**→ Challenge: HTML & CSS Structure Review**
 
 ### Lab 12.3 — Guided Project: Kavi's Kadai Homepage
 

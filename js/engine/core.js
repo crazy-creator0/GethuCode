@@ -1,5 +1,6 @@
 import { CHALLENGES } from '../data/challenges.js';
-import { getLanguageChallenges, getAllChallenges, getTrackChallenges } from '../data/challengeLoader.js';
+import { getLanguageChallenges, getAllChallenges, resolveTrackId } from '../data/challengeLoader.js';
+import { inLessonOrder } from '../data/placement.js';
 import { TRACKS } from '../data/constants.js';
 import { saveProgress } from './state.js';
 import { showToast } from '../utils/toast.js';
@@ -30,52 +31,22 @@ export function isChallengePassed(state, challengeId) {
   return !!(rec && rec.pass);
 }
 
-const LANGUAGE_TRACK_IDS = ['python', 'python-foundation', 'python-core', 'python-web', 'python-extras', 'python-polyglot', 'java', 'jscore'];
-var trackCache = null;
-var trackCacheLangPref = null;
+const trackCache = new Map();
 
+/** Every exercise of a track, whatever language the learner picked, in the order in which the lesson links them. */
 function getTrackChallengesCached(trackId) {
-  var langPref = STATE && STATE.langPref;
-  if (trackCache && trackCacheLangPref === langPref && trackCache.has(trackId)) {
-    return trackCache.get(trackId);
+  if (!trackCache.has(trackId)) {
+    const tracks = [trackId, resolveTrackId(trackId)];
+    const list = trackId === 'python-polyglot' ? getLanguageChallenges(trackId)
+      : CHALLENGES.concat(getAllChallenges()).filter(c => tracks.includes(c.track));
+    trackCache.set(trackId, inLessonOrder(list, trackId));
   }
-  if (!trackCache || trackCacheLangPref !== langPref) {
-    trackCache = new Map();
-    trackCacheLangPref = langPref;
-  }
-  var result;
-  if (LANGUAGE_TRACK_IDS.indexOf(trackId) !== -1) {
-    result = getLanguageChallenges(trackId);
-    if (trackId === 'jscore') {
-      // The chapter exercises of the JavaScript lessons (js-c<N>-*) come first, then the older JSON set.
-      var lessonSet = CHALLENGES.filter(function (c) { return c.track === 'jscore' && /^js-(?:kc-)?c\d/.test(c.id); });
-      var ids = new Set(lessonSet.map(function (c) { return c.id; }));
-      result = lessonSet.concat(result.filter(function (c) { return !ids.has(c.id); }));
-    }
-  } else {
-    if (langPref) {
-      var langSpecific = getTrackChallenges(trackId, langPref);
-      var common = CHALLENGES.filter(function (c) { return c.track === trackId; });
-      // Exercises that belong to a chapter are for everybody. Only the older mixed sets are swapped per language.
-      var byChapter = common.filter(function (c) { return /^[a-z]+-(?:kc-)?c\d/.test(c.id); });
-      result = langSpecific.length > 0 ? byChapter.concat(langSpecific) : common;
-    } else {
-      result = CHALLENGES.filter(function (c) { return c.track === trackId; });
-    }
-  }
-  trackCache.set(trackId, result);
-  return result;
+  return trackCache.get(trackId);
 }
 
 /** Return the ordered array of challenge IDs for a given track. */
 export function trackChallenges(trackId) {
   return getTrackChallengesCached(trackId);
-}
-
-/** Return { passed, total } counts for challenges in a track. */
-export function trackStats(state, trackId) {
-  const { passed, total } = countUnits(state, trackChallenges(trackId));
-  return { total, passed, pct: total ? Math.round(100 * passed / total) : 0 };
 }
 
 /** Count exercises. Versions of one task in several languages (same `alt`) count once, and one solved version is enough. */
@@ -88,15 +59,24 @@ export function countUnits(state, chs) {
   return { passed: [...units.values()].filter(Boolean).length, total: units.size };
 }
 
-/** Returns true when every challenge in the track has been passed. */
-export function isTrackComplete(state, trackId) {
-  const { passed, total } = trackStats(state, trackId);
-  return total > 0 && passed === total;
+/**
+ * The one rule behind every progress number: practice ladders and mastery projects (level 'mastery') are extra.
+ * They never stand between a learner and 100%. A list of only such work counts in full.
+ */
+export function progressOf(state, chs) {
+  const required = chs.filter(c => c.level !== 'mastery');
+  const { passed, total } = countUnits(state, required.length ? required : chs);
+  return { total, passed, pct: total ? Math.floor(100 * passed / total) : 0 };
 }
 
-/** Every non-optional challenge passed (items with level 'mastery' are optional). */
-export function isTrackCoreComplete(state, trackId) {
-  const { passed, total } = countUnits(state, trackChallenges(trackId).filter(c => c.level !== 'mastery'));
+/** Return { passed, total, pct } for a track. */
+export function trackStats(state, trackId) {
+  return progressOf(state, trackChallenges(trackId));
+}
+
+/** Every required exercise of the track is passed. */
+export function isTrackComplete(state, trackId) {
+  const { passed, total } = trackStats(state, trackId);
   return total > 0 && passed === total;
 }
 
@@ -105,15 +85,6 @@ function guard(id, fn) {
   if (_seen.has(id)) return false;
   _seen.add(id);
   try { return fn(); } finally { _seen.delete(id); }
-}
-
-// A Python learner can reach the shared labs without taking the frontend exam.
-// Retain the existing route for learners who already completed it.
-export function trackDependencies(state, track) {
-  if (state.langPref === 'python') {
-    if (track.id === 'polyglot-survey') return [['foundation-exam', 'python-web']];
-  }
-  return track.deps;
 }
 
 // Direct continuations first in the reader. On the map, prefer unfinished work
@@ -125,7 +96,7 @@ export function nextPythonTracks(state, fromId) {
     return t.id === 'python-extras' ? 3 : 2;
   };
   return TRACKS.filter(t => t.parent === 'python' && t.id !== fromId &&
-    trackChallenges(t.id).length && isReady(state, t.id) && !isTrackCoreComplete(state, t.id))
+    trackChallenges(t.id).length && isReady(state, t.id) && !isTrackComplete(state, t.id))
     .sort((a, b) => rank(a) - rank(b));
 }
 
@@ -137,28 +108,24 @@ export function isReady(state, trackId) {
   if (BYPASS) return true;
   const track = TRACKS.find(t => t.id === trackId);
   if (!track) return false;
-  const deps = trackDependencies(state, track);
+  const deps = track.deps;
   if (deps.length === 0) return true;
   // A track with no exercises can never be "complete", so it must not block the path:
   // it counts as passed once the learner is ready for it.
   // Optional "mastery" projects and capstones are not needed for the next track.
-  const passed = d => isTrackCoreComplete(state, d) || (trackChallenges(d).length === 0 && guard(d, () => isReady(state, d)));
+  const passed = d => isTrackComplete(state, d) || (trackChallenges(d).length === 0 && guard(d, () => isReady(state, d)));
   return deps.every(dep => Array.isArray(dep) ? dep.some(passed) : passed(dep));
 }
 
-/** Return { passed, total, tracked } counts for the entire app. */
+/** Progress over the entire app. */
 export function overallStats(state) {
-  const { passed, total } = countUnits(state, CHALLENGES.concat(getAllChallenges()));
-  return { total, passed, pct: total ? Math.round(100 * passed / total) : 0 };
+  return progressOf(state, CHALLENGES.concat(getAllChallenges()));
 }
 
 /** Return language-specific statistics for a backend language. */
 export function languageStats(state, langId) {
-  const chs = langId === 'python' ? getAllChallenges().filter(c => c.id.startsWith('python-'))
-    : TRACKS.some(t => t.id === langId) ? trackChallenges(langId)
-      : CHALLENGES.filter(c => langId === 'js' && c.track === 'node');
-  const { passed, total } = countUnits(state, chs);
-  return { total, passed, pct: total ? Math.round(100 * passed / total) : 0 };
+  return progressOf(state, langId === 'python' ? getAllChallenges().filter(c => c.id.startsWith('python-'))
+    : trackChallenges(langId === 'js' ? 'node' : langId));
 }
 
 // Count each shared Python exercise once. Historical passes without timestamps
@@ -232,7 +199,7 @@ export function isCoreComplete(state) {
 
 /** Returns true when the foundation exam track is complete with >= 60% passed. */
 export function isFoundationExamComplete(state) {
-  const examChs = CHALLENGES.filter(function (c) { return c.track === 'foundation-exam' && c.id.indexOf('refresher') === -1; });
+  const examChs = trackChallenges('foundation-exam');
   if (examChs.length === 0) return false;
   const passed = examChs.filter(function (c) { return isChallengePassed(state, c.id); }).length;
   return (passed / examChs.length) >= 0.60;
@@ -240,7 +207,7 @@ export function isFoundationExamComplete(state) {
 
 /** Returns true when it is mathematically impossible for the learner to reach 60% pass rate. */
 export function isFoundationExamFailed(state) {
-  const examChs = CHALLENGES.filter(function (c) { return c.track === 'foundation-exam' && c.id.indexOf('refresher') === -1; });
+  const examChs = trackChallenges('foundation-exam');
   if (examChs.length === 0) return false;
   const total = examChs.length;
   const passed = examChs.filter(function (c) { return isChallengePassed(state, c.id); }).length;
@@ -365,7 +332,7 @@ export function isKnowledgeCheckComplete(state, trackId) {
 export const EXAM_COOLDOWN_MS = 24 * 60 * 60 * 1000;
 
 export function getExamCooldown(state) {
-  var examChs = CHALLENGES.filter(function (c) { return c.track === 'foundation-exam' && c.id.indexOf('refresher') === -1; });
+  var examChs = trackChallenges('foundation-exam');
   var latestFail = 0;
   examChs.forEach(function (c) {
     var rec = state.progress[c.id];
@@ -477,13 +444,13 @@ export function getEfficiency(state, challengeId) {
 }
 
 // ===== ACHIEVEMENTS =====
-const LANGUAGE_PATHS = ['node', 'polyglot-survey', 'java', 'php', 'go', 'csharp', 'ruby', 'kotlin', 'swift', 'rust'];
+const LANGUAGE_PATHS = ['node', ['python-foundation', 'python-core', 'python-web'], 'java', 'php', 'go', 'csharp', 'ruby', 'kotlin', 'swift', 'rust'];
 const ACHIEVEMENTS = [
   { id: 'first_blood', name: 'First Blood', desc: 'Pass your first challenge', icon: '🥇', check: function (s) { return Object.keys(s.progress).length > 0 && Object.values(s.progress).some(v => v.pass); } },
   { id: 'streak_7', name: 'Streak Master', desc: 'Visit on 7 different days', icon: '🔥', check: function (s) { const days = new Set(Object.values(s.progress).map(v => v.lastAttemptAt ? new Date(v.lastAttemptAt).toDateString() : '').filter(Boolean)); return days.size >= 7; } },
   { id: 'bug_hunter', name: 'Bug Hunter', desc: 'Complete the capstone audit', icon: '🧹', check: function (s) { return s.capstone && s.capstone.submitted; } },
-  { id: 'language_lord', name: 'Language Lord', desc: 'Complete a full language path', icon: '🏆', check: function (s) { return LANGUAGE_PATHS.some(id => isTrackComplete(s, id)); } },
-  { id: 'reviewer', name: 'Reviewer', desc: 'Complete all tracks in any tier', icon: '💪', check: function (s) { return [1, 2, 3, 4].some(t => TRACKS.filter(tr => tr.tier === t).every(tr => isTrackComplete(s, tr.id))); } },
+  { id: 'language_lord', name: 'Language Lord', desc: 'Complete a full language path', icon: '🏆', check: function (s) { return LANGUAGE_PATHS.some(ids => [].concat(ids).every(id => isTrackComplete(s, id))); } },
+  { id: 'reviewer', name: 'Reviewer', desc: 'Complete all tracks in any tier', icon: '💪', check: function (s) { return [1, 2, 3, 4].some(t => TRACKS.filter(tr => tr.tier === t && trackChallenges(tr.id).length).every(tr => isTrackComplete(s, tr.id))); } },
   { id: 'first_try', name: 'First Try', desc: 'Pass 5 challenges on first try', icon: '🎯', check: function (s) { return Object.values(s.progress).filter(v => v.pass && v.attempts === 1).length >= 5; } },
   { id: 'comeback_kid', name: 'Comeback Kid', desc: 'Fail 3 times then pass', icon: '🔄', check: function (s) { return Object.values(s.progress).some(v => v.pass && v.attempts >= 3); } },
 ];
@@ -519,14 +486,14 @@ export function getLockedAchievements(state) {
 
 // ===== PREREQUISITE / SKILL TREE =====
 /** Get the prerequisite chain (ordered list of challenge IDs) for a given challenge in a track. */
-export function getPrerequisiteChain(trackId, state = STATE) {
+export function getPrerequisiteChain(trackId) {
   const track = TRACKS.find(t => t.id === trackId);
   if (!track) return [];
   const chain = [];
   function walk(t) {
     if (chain.indexOf(t.id) !== -1) return;
     chain.unshift(t.id);
-    trackDependencies(state, t).forEach(dep => {
+    t.deps.forEach(dep => {
       const depIds = Array.isArray(dep) ? dep : [dep];
       depIds.forEach(d => {
         const depTrack = TRACKS.find(x => x.id === d);

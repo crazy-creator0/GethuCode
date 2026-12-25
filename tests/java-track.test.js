@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { getLanguageChallenges } from '../js/data/challengeLoader.js';
+import { trackChallenges } from '../js/engine/core.js';
 import { trackMastery, masteryConfig } from '../js/render/mastery.js';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -51,7 +51,7 @@ describe('Java lessons', () => {
   const links = [...md.matchAll(/\*\*→ Challenge: (.+?)\*\*/g)].map(m => m[1]);
 
   it('link only to exercises that exist, and to every coding exercise once', () => {
-    expect(getLanguageChallenges('java').map(c => c.title)).toEqual(links);
+    expect(trackChallenges('java').map(c => c.title)).toEqual(links);
     const titles = new Set(all.map(c => c.title));
     expect(links.filter(t => !titles.has(t))).toEqual([]);
     for (const c of code) expect(links.filter(t => t === c.title).length, c.title).toBe(1);

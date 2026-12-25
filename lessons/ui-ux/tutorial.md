@@ -53,6 +53,8 @@ article {
 
 > **Gotcha:** `ch` is based on the font's zero character width, which varies per font. 65ch is an approximation. Test with your actual font.
 
+**→ Challenge: Paragraph measure gotcha**
+
 ### Font Pairing
 
 - **Serif + Sans-Serif** — Traditional, high contrast (e.g., Merriweather + Inter)
@@ -101,6 +103,8 @@ WCAG AAA (enhanced):
 ```
 
 **→ Challenge: Calculate the Contrast**
+
+**→ Challenge: Color contrast ratio FAIL**
 
 ### Accessible Color Palettes
 
@@ -152,6 +156,8 @@ Every interactive element must be reachable and operable by keyboard:
 
 > **Rule:** If a component uses `onClick`, it needs `role`, `tabindex`, and `onKeyDown` handlers (Space/Enter).
 
+**→ Challenge: Missing keyboard accessibility**
+
 ### Focus Indicators
 
 ```css
@@ -180,6 +186,8 @@ Every interactive element must be reachable and operable by keyboard:
 - `<h1>` over `<div role="heading" aria-level="1">`
 
 > **First Rule of ARIA:** If you can use a semantic HTML element, do that instead. ARIA adds complexity and is only correct if every attribute is managed perfectly.
+
+**→ Challenge: Dynamic content announcement gotcha**
 
 ### Errors in Forms
 
@@ -254,6 +262,8 @@ components/
   --border-color: #334155;
 }
 ```
+
+**→ Challenge: Broken design token swap**
 
 ---
 

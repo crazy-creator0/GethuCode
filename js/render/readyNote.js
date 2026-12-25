@@ -4,7 +4,7 @@
  */
 import { TRACKS } from '../data/constants.js';
 import { STATE } from '../engine/app-context.js';
-import { isReady, isTrackCoreComplete, trackDependencies } from '../engine/core.js';
+import { isReady, isTrackComplete } from '../engine/core.js';
 import { VIEW } from '../engine/view-state.js';
 import { escHtml } from '../utils/dom.js';
 import { renderApp } from './layout.js';
@@ -15,8 +15,8 @@ export function readyNote(trackId) {
   const track = TRACKS.find(t => t.id === trackId);
   if (!track || closed.has(trackId) || isReady(STATE, trackId)) return null;
   // For "one of these" groups, suggest the first.
-  const first = trackDependencies(STATE, track).map(d => Array.isArray(d) ? (d.some(x => isTrackCoreComplete(STATE, x)) ? null : d[0]) : d)
-    .map(id => TRACKS.find(t => t.id === id)).filter(t => t && !isTrackCoreComplete(STATE, t.id));
+  const first = track.deps.map(d => Array.isArray(d) ? (d.some(x => isTrackComplete(STATE, x)) ? null : d[0]) : d)
+    .map(id => TRACKS.find(t => t.id === id)).filter(t => t && !isTrackComplete(STATE, t.id));
   if (!first.length) return null;
   const note = document.createElement('div');
   note.className = 'ready-note';

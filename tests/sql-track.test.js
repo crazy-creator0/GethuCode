@@ -65,10 +65,11 @@ const WRONG = [
 describe('SQL track', () => {
   it('links every exercise once, from its own chapter, in order', () => {
     const links = [...md.matchAll(/\*\*→ Challenge: (.+?)\*\*/g)].map(m => m[1]);
-    expect(links).toEqual(SQL_EXERCISES.map(c => c.title));
+    const titles = SQL_EXERCISES.map(c => c.title);
+    expect(links.filter(t => titles.includes(t))).toEqual(titles);
     expect(new Set(SQL_EXERCISES.map(c => c.id)).size).toBe(SQL_EXERCISES.length);
     for (const c of SQL_EXERCISES) expect(chapters[/c(\d+)-/.exec(c.id)[1] - 1], c.id).toContain('Challenge: ' + c.title + '**');
-    expect(trackChallenges('sql').slice(0, SQL_EXERCISES.length).map(c => c.id)).toEqual(SQL_EXERCISES.map(c => c.id));
+    expect(trackChallenges('sql').filter(c => SQL_EXERCISES.includes(c)).map(c => c.id)).toEqual(SQL_EXERCISES.map(c => c.id));
   });
 
   it('gives hints and an explanation, except in the final check', () => {

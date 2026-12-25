@@ -21,8 +21,8 @@ export const pythonRubrics = {
   'python-core': rubric('Core', '12', [
     ['design', 'Functions, classes and types', 20, /^python-c[567]-/],
     ['errors', 'Errors and file handling', 20, /^python-c[89]-/],
-    ['storage', 'Databases and queries', 15, /^python-c10-/],
-    ['testing', 'Testing and APIs', 20, /^python-c1[12]-/],
+    ['storage', 'Databases and queries', 15, /^python-(?:c10|univ-sql)-/],
+    ['testing', 'Testing and APIs', 20, /^python-(?:c1[12]|univ-test)-/],
     ['knowledge', 'Knowledge checks', 10, /^python-kc-/]
   ]),
   'python-extras': rubric('Data Science', '28', [
@@ -35,8 +35,8 @@ export const pythonRubrics = {
   ]),
   'python-web': rubric('Web & APIs', '24', [
     ['async', 'Async programming', 20, /^python-c13-/],
-    ['security', 'Security', 15, /^python-c14-/],
-    ['deployment', 'Running in production', 10, /^python-c(?:15|19|20)-/],
+    ['security', 'Security', 15, /^python-(?:c14|univ-sec)-/],
+    ['deployment', 'Running in production', 10, /^python-(?:c(?:15|19|20)|univ-devops)-/],
     ['integration', 'Connecting services', 10, /^python-c1[678]-/],
     ['django', 'Django', 20, /^python-c2[1-4]-/],
     ['knowledge', 'Knowledge checks', 10, /^python-kc-/]

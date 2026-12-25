@@ -60,6 +60,8 @@ Not every CSS property can be transitioned. Only properties with **intermediate 
 
 > **Performance Rule:** Prefer `transform` and `opacity` for animations. They don't trigger layout or paint — only compositing. Animating `width` or `height` forces the browser to recalculate layout on every frame.
 
+**→ Challenge: Sliding Side Panel**
+
 ---
 
 ## Chapter 2 — CSS Transforms
@@ -98,6 +100,8 @@ The default transform origin is `center` (50% 50%). Change it:
 ```
 
 > **Real-world gotcha:** Without `perspective` on the parent, `rotateY` looks like a flat horizontal squeeze — not 3D at all. The `perspective` value controls how dramatic the depth appears (smaller = more dramatic).
+
+**→ Challenge: Hamburger to X Menu**
 
 ---
 
@@ -176,6 +180,12 @@ animation: slideIn 1s ease-out both;
 
 > `steps(8)` breaks the animation into exactly 8 discrete jumps — one per sprite frame. Without `steps()`, the browser would smoothly interpolate, showing blurry in-between frames instead of crisp sprites.
 
+**→ Challenge: Spinning Loader**
+
+**→ Challenge: Pulsing Glow Button**
+
+**→ Challenge: Typing Text Effect**
+
 ---
 
 ## Chapter 4 — Animation Performance
@@ -224,6 +234,8 @@ Tells the browser "this element will animate these properties" so it creates a s
 ```
 
 `translateZ(0)` is a legacy hack that forces GPU compositing. Modern browsers handle this better with `will-change`.
+
+**→ Challenge: CSS animation performance gotcha**
 
 ---
 
@@ -303,6 +315,8 @@ For users with reduced motion:
   to { opacity: 1; transform: translateY(0); }
 }
 ```
+
+**→ Challenge: Fade-In Card Grid**
 
 ---
 
@@ -437,6 +451,8 @@ For users with reduced motion:
   40% { transform: scale(1); }
 }
 ```
+
+**→ Challenge: Bouncing Ball**
 
 ---
 

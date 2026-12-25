@@ -1,3 +1,6 @@
+/** Any one backend language is enough. */
+const ONE_BACKEND = ['node', 'python-core', 'java', 'php', 'go', 'csharp', 'ruby', 'kotlin', 'swift', 'rust'];
+
 /** Languages whose lessons and challenges are still placeholders. Hidden until real content exists. Empty: every language has real lessons. */
 export const COMING_SOON = new Set();
 
@@ -111,7 +114,7 @@ const ALL_TRACKS = [
     }
   },
   {
-    id: 'polyglot-survey', name: 'Polyglot Survey', branch: 'advanced', tier: 3, deps: ['foundation-exam'],
+    id: 'polyglot-survey', name: 'Polyglot Survey', branch: 'advanced', tier: 3, deps: [ONE_BACKEND],
     context: {
       analogy: 'Different kitchens use different equipment. Python is a Japanese knife — precise and beloved. Go is a pressure cooker — blazing fast. Rust is a surgical instrument — safe by design.',
       why: 'The backend world is not one language. Your team might use Python for data work, Go for performance, or Java for enterprise. Understanding these languages\' specific traps makes you dangerous in any codebase.',
@@ -292,7 +295,7 @@ const ALL_TRACKS = [
     }
   },
   {
-    id: 'testing', name: 'Testing — Ship with Confidence', branch: 'advanced', tier: 4, deps: [['node','polyglot-survey','python-core','python-web','java','go','rust','php','ruby','csharp','kotlin','swift']],
+    id: 'testing', name: 'Testing — Ship with Confidence', branch: 'advanced', tier: 4, deps: [ONE_BACKEND],
     context: {
       analogy: 'Testing is like a flight simulator. You stress-test every scenario in a safe environment so the real plane never crashes.',
       why: 'You have built a backend. Now: HOW DO YOU KNOW it works? Testing lets you encode "this function should always return X when given Y" so future changes never silently break your app. Professional teams spend 3x less time fixing bugs when they test.',
@@ -322,7 +325,7 @@ const ALL_TRACKS = [
     }
   },
   {
-    id: 'security', name: 'Security / Ethical Hacking', branch: 'advanced', tier: 5, deps: [['node', 'polyglot-survey'], 'sql', 'devops'],
+    id: 'security', name: 'Security / Ethical Hacking', branch: 'advanced', tier: 5, deps: [ONE_BACKEND, 'sql', 'devops'],
     context: {
       analogy: 'Security is thinking like a burglar to design a better lock. You are learning to attack so you understand how to defend.',
       why: 'Your app is deployed. It has users. It has data. It is now a TARGET. Every technique you study here — XSS, SQL injection, CSRF, IDOR — was used in a real breach that cost real companies millions.',

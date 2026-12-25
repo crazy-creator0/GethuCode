@@ -1,9 +1,10 @@
 import { escHtml } from '../utils/dom.js';
-import { overallStats, isCoreComplete } from '../engine/core.js';
+import { isCoreComplete } from '../engine/core.js';
 import { LANGUAGES } from '../data/constants.js';
 import { VIEW } from '../engine/view-state.js';
 import { STATE } from '../engine/app-context.js';
 import { saveProgress } from '../engine/state.js';
+import { currentGoal, goalStats } from '../data/roadmap.js';
 import { renderApp } from './layout.js';
 
 function langMeta(id){
@@ -21,12 +22,13 @@ export function renderTopbar(){
 
   const right = document.createElement('div');
   right.className = 'topbar-right';
-  const stats = overallStats(STATE);
+  const goal = currentGoal();
+  const stats = goal && goalStats(goal);
   const lang = langMeta(STATE.langPref);
 
   const langHtml = isCoreComplete(STATE) ? '<button class="lang-pill" id="langPillBtn" aria-label="Switch language. Current: ' + escHtml(lang.label) + '"><span class="lang-dot" style="background:' + lang.color + '"></span>' + escHtml(lang.label) + '</button>' : '';
 
-  right.innerHTML = '<span class="topbar-solved">' + stats.passed + '/' + stats.total + ' solved</span>' +
+  right.innerHTML = (stats ? '<span class="topbar-solved" title="Your roadmap: ' + stats.passed + ' of ' + stats.total + ' exercises">🗺 ' + stats.pct + '%<span class="sr-only"> of your roadmap done</span></span>' : '') +
     '<button class="topbar-btn" id="playgroundBtn" aria-label="Open code playground"><span class="icon">🔬</span><span class="label">Lab</span></button>' +
     '<button class="topbar-btn" id="themeToggleBtn" aria-pressed="' + (STATE.theme === 'dark' ? 'true' : 'false') + '" aria-label="Toggle ' + (STATE.theme === 'dark' ? 'light' : 'dark') + ' theme"><span class="icon">' + (STATE.theme === 'dark' ? '☀' : '☾') + '</span><span class="label">' + (STATE.theme === 'dark' ? 'Light' : 'Dark') + '</span></button>' +
     langHtml;

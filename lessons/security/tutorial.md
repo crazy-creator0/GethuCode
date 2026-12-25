@@ -68,6 +68,8 @@ If you render this comment directly to the page, every user who reads the commen
 - **Sanitize Input/Output:** Never trust user input. Use libraries like `DOMPurify` to strip out dangerous tags before rendering HTML.
 - **Frameworks help:** Modern frameworks like React escape variables automatically. `{user.comment}` will render as plain text, not code. You have to explicitly use `dangerouslySetInnerHTML` to be vulnerable.
 
+**→ Challenge: Reflected XSS**
+
 ### Try It — SQL Injection Simulator
 
 ```js
@@ -128,6 +130,8 @@ db.execute(query, [req.body.email, req.body.password]); // The DB treats these a
 
 One more thing in both examples: a real program never compares the password in SQL. It loads the user by email and checks the **hash** (Chapter 4).
 
+**→ Challenge: SQL injection via parameterization gap**
+
 ### 3. Cross-Site Request Forgery (CSRF)
 
 CSRF tricks a victim's browser into executing an unwanted action on a site where they are authenticated.
@@ -138,6 +142,8 @@ You are logged into your bank. An attacker tricks you into clicking a link to `h
 **The Defense:**
 - **Anti-CSRF Tokens:** The server generates a unique token for every form. The form must submit the token. The attacker on `evil.com` cannot read the token from your bank page.
 - **SameSite Cookies:** Set your cookies to `SameSite=Lax` or `Strict` so the browser refuses to send them if the request originates from a different domain.
+
+**→ Challenge: CSRF**
 
 ---
 
@@ -191,6 +197,8 @@ if (req.user.id !== req.params.id && req.user.role !== 'admin') {
 }
 ```
 
+**→ Challenge: IDOR (Insecure Direct Object Reference)**
+
 ### SSRF (Server-Side Request Forgery)
 
 SSRF happens when an application fetches a URL provided by the user. 
@@ -208,6 +216,8 @@ Never search in the text of an address, because `https://images.example.evil.exa
 
 **→ Challenge: May the Server Go There?**
 
+**→ Challenge: SSRF via unchecked URL fetch**
+
 ---
 
 ## Chapter 4 — Secrets and Auth Storage
@@ -216,10 +226,14 @@ Never search in the text of an address, because `https://images.example.evil.exa
 If you put an API key, database password, or JWT secret directly in your code, it will end up on GitHub. 
 **Defense:** Always use Environment Variables (`.env`) and add `.env` to `.gitignore`.
 
+**→ Challenge: Hardcoded secret**
+
 ### Insecure JWT Storage
 JSON Web Tokens (JWTs) are used for authentication. Where do you store them on the frontend?
 - **Local Storage:** Very vulnerable to XSS. If a hacker runs a script on your page, they can read `localStorage.getItem('token')` and steal the session.
 - **HttpOnly Cookies:** The safest place. If a cookie is marked `HttpOnly`, JavaScript cannot read it. It prevents XSS token theft completely (though you must defend against CSRF).
+
+**→ Challenge: Insecure JWT storage**
 
 ### JWT Security Checklist
 ```js local

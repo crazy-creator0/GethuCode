@@ -1,15 +1,9 @@
 /** Roadmap data: goals, their stages, and progress helpers (no DOM, so tests can import it). */
 import { GOAL_KEY } from '../engine/backup.js';
 import { STATE } from '../engine/app-context.js';
-import { trackChallenges, countUnits } from '../engine/core.js';
+import { trackChallenges, progressOf } from '../engine/core.js';
 import { labCounts } from '../engine/labs.js';
-
-/** Same rule as chapterOf() in render/exercise.js: 3 for python-c3-x, '4B' for python-c4b-x. */
-function chapterOf(c) {
-  const m = /^(?:python|html|css|js|ts|react|java|php|go|csharp|ruby|kotlin|swift|rust|ai|solo|sql|node|pro|next|mcss|pwa)-(?:kc-)?c(\d+)([bc])?(?:-|$)/.exec(c && c.id || '');
-  if (!m) return null;
-  return m[2] ? m[1] + m[2].toUpperCase() : Number(m[1]);
-}
+import { chapterOf } from './placement.js';
 
 /** The last stage of every goal. Its coding tasks exist in Python, JavaScript and Java: one version counts. */
 const AI_STAGE = {
@@ -390,8 +384,8 @@ export function itemStats(item) {
   if (item.challenge) chs = chs.filter(c => c.id === item.challenge);
   if (item.exclude) chs = chs.filter(c => !item.exclude.includes(c.id));
   if (item.assessments !== undefined) chs = chs.filter(c => !!c.assessment === item.assessments);
-  if (item.chapters) chs = chs.filter(c => item.chapters.indexOf(String(chapterOf(c))) !== -1);
-  return countUnits(STATE, chs);
+  if (item.chapters) chs = chs.filter(c => item.chapters.indexOf(String(chapterOf(c, item.lesson || item.track))) !== -1);
+  return progressOf(STATE, chs);
 }
 
 /** Stage states: done, now (the first unfinished stage) or next. */
@@ -405,5 +399,11 @@ export function stageStates(goal) {
     if (!done && !foundNow) { state = 'now'; foundNow = true; }
     return { state: state, passed: passed, total: total };
   });
+}
+
+/** The whole path of a goal: { passed, total, pct }. */
+export function goalStats(goal) {
+  const sum = stageStates(goal).reduce((a, s) => ({ passed: a.passed + s.passed, total: a.total + s.total }), { passed: 0, total: 0 });
+  return { ...sum, pct: sum.total ? Math.floor(100 * sum.passed / sum.total) : 0 };
 }
 

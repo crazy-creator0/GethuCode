@@ -2984,6 +2984,8 @@ db.close()
 
 **Switch the question.** A courier counts deliveries instead of money. Show only cities with two or more completed deliveries. Write the query yourself by replacing the line `query = queries[step - 1]`. Which city disappears this time?
 
+**→ Challenge: SQLite Query Builder**
+
 #### Go deeper: Compare two ways to count
 
 ```sql
@@ -3144,6 +3146,8 @@ The SQL in this lab works in all three, apart from `EXPLAIN QUERY PLAN`, which i
 
 **→ Challenge: Best Seller Each Day**
 
+**→ Challenge: Report Generator**
+
 ---
 
 ### Lab 10.3 — Transactions: All or Nothing
@@ -3188,6 +3192,8 @@ def transfer_canvas(session: Session, canvas_id: int, new_owner_id: int) -> None
 **Local practice — Transaction Guard**
 
 Create a scratch SQLite table with a unique title. Import two canvases with the same title in one transaction. Check that neither row remains after the error. Retry with distinct titles and verify both were committed.
+
+**→ Challenge: Safe Insert**
 
 ### Lab 10.3B — SQLAlchemy Core: Below the ORM
 
@@ -3682,6 +3688,8 @@ Run: `pytest test_canvas.py -v`
 
 **→ Challenge: Test Basics**
 
+**→ Challenge: Pytest Basics**
+
 ### Lab 11.2 — Fixtures & Parametrize
 
 Fixtures provide reusable test context:
@@ -3711,6 +3719,8 @@ def test_canvas_width(word, expected_len):
 **Local practice — Fixture Forge**
 
 Add " Hi " and "ABCD". The renderer trims surrounding spaces before it builds the border, so the expected widths are 10 and 12. Run `python -m pytest -v` and check that all five examples appear separately.
+
+**→ Challenge: Parametrized Tests**
 
 ### Lab 11.2B — `monkeypatch`: pytest's Built-in Patcher
 
@@ -3750,6 +3760,8 @@ def test_render_uses_current_time(monkeypatch):
 **Local practice — Patch Bench**
 
 Set DATABASE_URL to a fictional SQLite URL with monkeypatch. Check that the loader reads it. In a separate test remove the variable and check the documented fallback. Run the tests in both orders to confirm isolation.
+
+**→ Challenge: Mock an API Call**
 
 ### Lab 11.3 — Mocks & Property Tests
 

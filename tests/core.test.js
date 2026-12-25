@@ -74,7 +74,7 @@ describe('trackStats()', () => {
   it('counts passed/total', () => {
     const state = makeState({ progress: { 'html-01': { pass: true }, 'html-02': { pass: false } } });
     expect(trackStats(state, 'html').passed).toBe(1);
-    expect(trackStats(state, 'html').total).toBe(getTrackChallenges('html').length);
+    expect(trackStats(state, 'html').total).toBe(getTrackChallenges('html').filter(c => c.level !== 'mastery').length);
   });
 });
 

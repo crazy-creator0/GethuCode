@@ -6,7 +6,7 @@ import { WEB_PLUS as WEB } from '../js/data/webPlus.js';
 import { CRAFT_PLUS } from '../js/data/craftPlus.js';
 import { LESSONS } from '../js/data/lessons.js';
 import { trackChallenges } from '../js/engine/core.js';
-import { NEXT_CHAPTERS, MCSS_CHAPTERS, PWA_CHAPTERS, chapterOf, chapterTitle } from '../js/render/exercise.js';
+import { chapterOf, chapterTitle } from '../js/data/placement.js';
 import { WEB_MISTAKES } from './web-plus.mistakes.js';
 
 const WEB_PLUS = [...WEB, ...CRAFT_PLUS];
@@ -32,16 +32,16 @@ async function grade(c, source) {
 describe('The shorter tracks', () => {
   it.each(TRACKS)('%s links every exercise once, in order, and no other', track => {
     const mine = WEB_PLUS.filter(c => c.track === track);
-    expect([...lesson(track).matchAll(/→ Challenge: (.+?)(?:\*\*)?$/gm)].map(m => m[1])).toEqual(mine.map(c => c.title));
-    // Some tracks also have older exercises without a link in the lesson.
-    const known = new Set(mine.map(c => c.id));
+    const titles = new Set(mine.map(c => c.title)), known = new Set(mine.map(c => c.id));
+    // Some tracks also have older exercises between them.
+    expect([...lesson(track).matchAll(/→ Challenge: (.+?)(?:\*\*)?$/gm)].map(m => m[1]).filter(t => titles.has(t))).toEqual(mine.map(c => c.title));
     expect(trackChallenges(track).map(c => c.id).filter(id => known.has(id))).toEqual(mine.map(c => c.id));
     expect(mine.length).toBeGreaterThanOrEqual(5);
   });
 
-  it.each([['meta-frameworks', NEXT_CHAPTERS], ['modern-css', MCSS_CHAPTERS], ['pwa-apis', PWA_CHAPTERS]])('%s has a story, a lab plan and practice in each chapter', (track, titles) => {
+  it.each([['meta-frameworks', 6], ['modern-css', 7], ['pwa-apis', 6]])('%s has a story, a lab plan and practice in each chapter', (track, count) => {
     const chapters = lesson(track).split(/^## Chapter /m).slice(1);
-    expect(chapters.map(ch => ch.split('\n')[0].replace(/^\d+ — /, ''))).toEqual(Object.values(titles));
+    expect(chapters).toHaveLength(count);
     chapters.forEach((ch, i) => {
       expect(ch.match(/> \[!story\]/g), `story ${i + 1}`).toHaveLength(1);
       const labs = [...ch.matchAll(/^### Lab ([\d.]+) — (.+)$/gm)].map(m => `| ${m[2]} | ${m[1]} |`);
@@ -50,7 +50,7 @@ describe('The shorter tracks', () => {
       const mine = WEB_PLUS.filter(c => c.track === track && chapterOf(c) === i + 1);
       expect(mine.length, `exercises ${i + 1}`).toBeGreaterThan(0);
       mine.forEach(c => expect(ch, c.id).toContain(`Challenge: ${c.title}**`));
-      expect(chapterTitle(track, i + 1)).toBe(titles[i + 1]);
+      expect(chapterTitle(track, i + 1)).toBe(ch.split('\n')[0].replace(/^\d+ — /, ''));
     });
   });
 

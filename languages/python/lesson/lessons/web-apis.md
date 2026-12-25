@@ -784,6 +784,8 @@ print("GOOD:", cursor.execute(query, (name,)).fetchall())   # returns nothing
 
 In a temporary SQLite database, add two products including "Chef's knife". Look up the quoted name with a bound parameter. Expect one exact match. A missing name should return no rows.
 
+**→ Challenge: SQL Injection Shield**
+
 ### Lab 14.1B — Password Input & Secure Handling
 
 Never echo passwords on screen. Python's `getpass` module hides input:
@@ -851,6 +853,8 @@ except Exception as e:
 **Local practice — Validation Shield**
 
 Test a filename validator with "sky.png", an empty string and a nested filename. Only "sky.png" should be accepted. Check that invalid input stops processing before a file is opened.
+
+**→ Challenge: Input Sanitizer**
 
 ### Lab 14.2B — SSRF Prevention
 
@@ -1001,6 +1005,8 @@ def read_users_me(current_user: User = Depends(get_current_user)):
 **Local practice — JWT Auth Service**
 
 With a local test client and synthetic accounts, check that unauthenticated creation fails and a valid test session can create a canvas. Confirm listing still works after the test session expires.
+
+**→ Challenge: Token Validator**
 
 ### Lab 14.4B — Login With Google
 
@@ -1479,6 +1485,8 @@ logger = logging.getLogger(__name__)
 
 Record two renders with distinct request IDs. Parse each line with json.loads and verify its request ID, word and nonnegative render_time_ms. Include a word containing a quote.
 
+**→ Challenge: Structured Logger**
+
 ### Lab 15.2 — Configuration with pydantic-settings
 
 Environment-based configuration:
@@ -1503,6 +1511,8 @@ settings = Settings()
 **Local practice — Config Manager**
 
 In a temporary project, load a fictional database URL and debug flag from a .env file. Override the flag in the process environment. Confirm that the override wins and the sample secret never appears in the log.
+
+**→ Challenge: Config Loader**
 
 ### Lab 15.3 — Packaging & Docker
 
@@ -1541,6 +1551,8 @@ CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0"]
 **Local practice — Package & Deploy**
 
 Build the sample image locally and start it on a loopback port. Request the health endpoint, expect HTTP 200 and check the JSON status. Stop the test container when finished. No public deployment is needed.
+
+**→ Challenge: Dockerfile Generator**
 
 ### Lab 15.3B — CI/CD Pipeline Deep Dive
 

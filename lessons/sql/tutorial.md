@@ -456,6 +456,8 @@ LEFT JOIN orders o ON o.customer_id = c.id;
 
 **→ Challenge: Customers Who Never Ordered**
 
+**→ Challenge: Join type semantics**
+
 ### Lab 4.4 — ON or WHERE?
 
 You want all customers with their **cancelled** orders:
@@ -945,6 +947,8 @@ Not everything that looks the same **is** the same fact.
 > [!try]
 > Draw the tables for a library on paper: books, members, loans. One book can have three copies. Where do you save the day a book must come back?
 
+**→ Challenge: Normalization tradeoff**
+
 ---
 
 ## Chapter 9 — Indexes and Speed
@@ -1041,6 +1045,8 @@ A small table, or a column with only two values, usually doesn't need one. Work 
 
 **→ Challenge: An Index on Everything?**
 
+**→ Challenge: Indexing tradeoffs**
+
 ---
 
 ## Chapter 10 — Transactions
@@ -1136,6 +1142,8 @@ The first one creates the row. The second one finds it and counts on. `excluded.
 > [!try]
 > Where else can "two at once" hurt? Think of a coupon that may be used once, a seat in a bus, and a username. For the username one word in the table is enough. Which one?
 
+**→ Challenge: Transaction isolation race condition**
+
 ---
 
 ## Chapter 11 — SQL in Your Program
@@ -1195,6 +1203,8 @@ LIMIT 100;
 An **ORM** (SQLAlchemy, Hibernate, Eloquent, Prisma) hides the SQL, and with it this problem. Switch on the SQL log while you develop, and count the queries of each page.
 
 **→ Challenge: One Page, 101 Queries**
+
+**→ Challenge: ORM lazy-load N+1**
 
 ### Lab 11.3 — Change Tables With Migrations
 
