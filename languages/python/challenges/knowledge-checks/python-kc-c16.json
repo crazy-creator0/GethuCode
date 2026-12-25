@@ -23,7 +23,7 @@
       "correct": false
     },
     {
-      "text": "An HTTP `GET` request to verify the endpoint exists",
+      "text": "An HTTP `GET` request for the same address, to check that the endpoint exists before it sends the real data",
       "correct": false
     },
     {

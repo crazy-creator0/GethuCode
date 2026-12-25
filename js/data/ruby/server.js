@@ -139,7 +139,7 @@ end
 	from import.rb:8:in 'Import#initialize'
 	from main.rb:5:in '<main>'
 `,
-    ['At line 14 of the CSV file, and at `import.rb` line 22, which reads it', 'At `parser.rb` line 989, because it stands on top', 'At `main.rb` line 5, because the program starts there', 'At `import.rb` line 8, because it is in the middle'],
+    ['At line 14 of the CSV file, and at `import.rb` line 22, which reads it', 'At `parser.rb` line 989, because it stands on top', 'At `main.rb` line 5, because the program starts there and every mistake begins at the first line', 'At `import.rb` line 8, because it is in the middle'],
     ['The message often says more than the lines below it. Which line 14 is meant?', 'Which is the first line that belongs to you?'],
     'The message names the cause: line 14 of the data has an open quote. The first own line, `import.rb:22`, shows where your program reads it. The library only reports the problem.'),
   C('c9-bill', ['debugging', 'reading-code'], 'The Bill Is Wrong', 'No trace, no red line. Only a guest who shakes their head.',
@@ -815,7 +815,7 @@ post "/check_in" do
   "welcome"
 end
 `,
-    ['Both threads see 1 free bed. Each asks the bank, and only then the number goes down', '`$free_beds` is `nil` in the second thread', 'Ruby can\'t subtract in two threads at all', '`halt` ends the wrong thread'],
+    ['Both threads see 1 free bed. Each asks the bank, and only then the number goes down', '`$free_beds` is `nil` in the second thread', 'Ruby can\'t subtract in two threads at all', '`halt` ends the wrong thread, so the first guest gets the answer that belongs to the second'],
     ['What happens during the second in which the bank is asked?', 'Between the question "is there a bed?" and the subtraction there is a gap.'],
     'The check and the change must be one step. Let the database decide: `UPDATE beds SET free = free - 1 WHERE free > 0` and look whether a row was changed. A `Mutex` helps only inside of one process, and servers run several.', { assessment: false })
 ];

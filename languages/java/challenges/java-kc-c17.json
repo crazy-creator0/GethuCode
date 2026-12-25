@@ -17,7 +17,7 @@
       "correct": false
     },
     {
-      "text": "Restart the worker",
+      "text": "Restart the worker, so that the cache is filled",
       "correct": false
     }
   ],

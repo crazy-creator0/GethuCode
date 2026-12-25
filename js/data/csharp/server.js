@@ -218,7 +218,7 @@ app.MapGet("/cart", (Cart cart) => cart.Items);
 
 class Cart { public List<Item> Items { get; } = []; }
 `,
-    ['Both share one cart, because a singleton exists once for the whole server', 'Each request gets an empty cart', 'It does not compile, because `Cart` has no interface', 'The cart is deleted after 20 minutes'],
+    ['Both share one cart, because a singleton exists once for the whole server', 'Each request gets an empty cart', 'It does not compile, because `Cart` has no interface', 'The cart is deleted after 20 minutes, because a singleton lives only as long as a session'],
     ['How many objects does `AddSingleton` make?', 'The other two are `AddScoped` (one for each request) and `AddTransient` (a new one each time).'],
     'A singleton is one object for all requests of all people. And because requests run at the same time, even its `List` can break. Data of one person belongs in the database, with the number of the person.'),
   C('c10-book', ['ASP.NET Core', 'validation', 'POST', 'DELETE'], 'Book, Look Up, Cancel', 'Whoever writes a public API meets broken input every day. A good answer says what is wrong.',
@@ -890,7 +890,7 @@ app.MapGet("/", (HttpRequest r) =>
     return $"visitor number {visits.Count}";
 });
 `,
-    ['Many requests run at the same time, and `List<T>` doesn\'t allow that', 'A `List<T>` can hold only 65,536 texts', 'The header is sometimes empty', '`MapGet` must not change data'],
+    ['Many requests run at the same time, and `List<T>` doesn\'t allow that', 'A `List<T>` can hold only 65,536 texts, and on that day the number of requests was higher', 'The header is sometimes empty', '`MapGet` must not change data'],
     [],
     'ASP.NET answers requests in parallel. `List<T>` is made for one thread at a time. Take a `lock`, a `ConcurrentQueue<T>`, or for a counter only `Interlocked.Increment`.', { assessment: true })
 ];

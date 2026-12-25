@@ -14,11 +14,11 @@
   "prompt": "In a FastAPI application, what is the primary role of a Pydantic model (e.g., `class User(BaseModel):`)?",
   "options": [
     {
-      "text": "To define the data shape, automatically parse JSON requests into Python objects, and validate types (returning a 422 error if the data is invalid)",
+      "text": "It describes the shape of the data; wrong JSON is refused with a 422 error",
       "correct": true
     },
     {
-      "text": "To directly interact with the database and execute SQL queries",
+      "text": "To talk to the database directly: each model runs its own SQL query when it is created",
       "correct": false
     },
     {

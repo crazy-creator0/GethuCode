@@ -9,7 +9,7 @@
   "prompt": "What is the benefit of List<Integer> over a raw List?",
   "options": [
     {
-      "text": "The list becomes immutable",
+      "text": "The list becomes immutable, so nobody can change it",
       "correct": false
     },
     {

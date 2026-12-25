@@ -13,7 +13,7 @@
   "prompt": "Why is using the standard `logging` module (e.g., `logger.error(\"msg\")`) preferred over using `print()` in a production backend application?",
   "options": [
     {
-      "text": "Logging allows you to attach severity levels, timestamps, context metadata, and route output to different destinations (files, log aggregators) without changing the code",
+      "text": "Every message gets a level and a time, and you can send it to a file or a service without changing the code",
       "correct": true
     },
     {
@@ -21,7 +21,7 @@
       "correct": false
     },
     {
-      "text": "Logging automatically prevents sensitive data like passwords from being written to the output",
+      "text": "Logging removes passwords and other sensitive data from every message automatically before it writes them anywhere",
       "correct": false
     },
     {

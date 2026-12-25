@@ -127,7 +127,7 @@ export const CSS_MORE = [
     code: ['<style>', '  .a { margin-bottom: 30px; }', '  .b { margin-top: 20px; }', '</style>', '<div class="a">Tea</div>', '<div class="b">Coffee</div>'],
     options: [
       { text: '30px: the margins collapse and the bigger one wins', correct: true },
-      { text: '50px: the margins add up', correct: false },
+      { text: '50px: the bottom and the top margin add up to one space', correct: false },
       { text: '20px: the later one wins', correct: false },
       { text: '10px: they subtract', correct: false }
     ],
@@ -143,7 +143,7 @@ export const CSS_MORE = [
     code: ['<style>', '  #menu li { color: blue; }', '  .menu .item.hot { color: green; }', '</style>', '<ul id="menu" class="menu">', '  <li class="item hot">Ginger tea</li>', '</ul>'],
     options: [
       { text: 'Blue: (1,0,1) beats (0,3,0), because one id beats any number of classes', correct: true },
-      { text: 'Green: three classes are worth more than one id', correct: false },
+      { text: 'Green: (0,3,0) has three classes, and three classes are worth more than one id', correct: false },
       { text: 'Green: it is written later', correct: false },
       { text: 'Black: the rules cancel out', correct: false }
     ],
@@ -290,7 +290,7 @@ export const CSS_MORE = [
     code: ['<head>', '  <title>Kavi Tea Kadai</title>', '  <!-- no <meta name="viewport"> -->', '</head>', '<style>', '  .board { grid-template-columns: 1fr; }', '  @media (min-width: 600px) { .board { grid-template-columns: repeat(3, 1fr); } }', '</style>'],
     options: [
       { text: 'A tiny zoomed-out page with 3 columns, because the phone pretends to be about 980px wide', correct: true },
-      { text: 'The 1-column phone layout, as planned', correct: false },
+      { text: 'The 1-column phone layout, because the media query asks for the width of the phone\'s screen', correct: false },
       { text: 'An error message', correct: false },
       { text: 'Nothing changes on phones, only tablets are affected', correct: false }
     ],
@@ -353,7 +353,7 @@ export const CSS_MORE = [
     options: [
       { text: 'It fades to green smoothly, but snaps straight back to brown', correct: true },
       { text: 'It fades smoothly both ways', correct: false },
-      { text: 'It snaps both ways: transitions don\'t work on :hover', correct: false },
+      { text: 'It snaps both ways, because transitions don\'t work on :hover', correct: false },
       { text: 'It stays green after the mouse leaves', correct: false }
     ],
     hints: ['When the mouse leaves, which rule applies to the button?', 'Does that rule have a transition?'],

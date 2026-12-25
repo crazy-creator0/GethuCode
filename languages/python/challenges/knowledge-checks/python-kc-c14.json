@@ -14,7 +14,7 @@
   "prompt": "Which of the following is the standard, secure way to handle API keys and database passwords in a Python application?",
   "options": [
     {
-      "text": "Load them from environment variables (e.g., using `os.environ` or a `.env` file) so they are injected at runtime and never committed to version control",
+      "text": "Read them from environment variables, so they never get into version control",
       "correct": true
     },
     {

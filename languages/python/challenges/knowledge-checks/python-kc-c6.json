@@ -26,7 +26,7 @@
       "correct": false
     },
     {
-      "text": "The name of the class attribute that holds the object's state",
+      "text": "The name of the class attribute in which the state of the object is kept",
       "correct": false
     }
   ],

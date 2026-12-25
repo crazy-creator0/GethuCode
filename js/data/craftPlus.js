@@ -73,7 +73,7 @@ const TESTING = [
     'Teams buy a feeling of safety with this number.',
     'This test runs every line and every branch. Coverage: 100 percent. What does the number **not** tell you?',
     'function discount(price, percent) {\n  return price - percent;\n}\n\ntest("discount", () => {\n  expect(discount(100, 20)).toBe(80);\n});',
-    ['If the result is right for other values: 200 with 20 percent gives 180 here and should be 160', 'If the function was called', 'How many lines were run', 'If the test is fast enough'],
+    ['If the result is right for other values: 200 with 20 percent gives 180 here and should be 160', 'If the function was called', 'How many lines were run', 'If the test is fast enough to run on every push, and if somebody else can understand it'],
     ['Calculate a second example by hand.', 'Was a line *run*, or was it *checked*?'],
     'Coverage shows what was **never** run. That is useful. But a line that was run can still be wrong. Choose the examples so that a wrong formula can\'t give the same answer by accident.')
 ];
@@ -130,7 +130,7 @@ const OPS = [
     'A wrong health check turns a small problem into a large one.',
     'The platform restarts a server if its check `/live` fails. The check asks the database. Now the database is slow for two minutes. What happens?',
     '',
-    ['All servers are restarted again and again, although they are healthy, and it takes longer until all is well', 'Nothing, the check only informs', 'The database is repaired', 'Only one server is restarted'],
+    ['All servers are restarted again and again, although they are healthy, and it takes longer until all is well', 'Nothing, the check only informs', 'The database is repaired', 'Only one server is restarted, and the platform waits until the database is quick again before it looks at the others'],
     ['Does a restart of your server help the database?', 'How many servers ask the same database?'],
     'Use two checks. `/live` says "my program is running" and asks nobody. `/ready` says "send me visitors" and may look at the database. If it fails, the server gets no visitors for a while, but nobody kills it.'),
   C('ops-canary', 'medium', ['rollout', 'metrics'], 'Go On, Wait or Go Back?',
@@ -183,7 +183,7 @@ const SAFE = [
     'Databases get stolen. Good hashing decides if that is a bad day or a disaster.',
     'Which way of storing passwords is right?',
     '',
-    ['A slow password hash with its own salt, such as Argon2id or bcrypt', 'SHA-256, because nobody can turn it around', 'Encrypted with a key that is on the server', 'As text, but only admins can see the table'],
+    ['A slow password hash with its own salt, such as Argon2id or bcrypt', 'SHA-256 without a salt, because nobody can turn it around and it is very fast', 'Encrypted with a key that is on the server', 'As text, but only admins can see the table'],
     ['How many SHA-256 can a graphics card calculate in one second? Billions.', 'If you can decrypt it, a thief with the key can too.'],
     'A password hash must be **slow**, so that guessing is expensive, and every password needs its own **salt**, so that equal passwords look different. SHA-256 was made to be fast, which is just wrong here.'),
   C('safe-token', 'hard', ['tokens', 'signatures', 'JWT'], 'Check a Token',
@@ -204,7 +204,7 @@ const SAFE = [
     'One forgotten escape is enough for XSS. A second lock helps when the first one is open.',
     'A page has this header. Somebody manages to put `<script>steal()</script>` into a comment. What happens?',
     'Content-Security-Policy: default-src \'self\'; script-src \'self\'',
-    ['The browser shows the comment but doesn\'t run the script, because scripts inside the page are not allowed', 'The script runs, because it is part of the page', 'The server deletes the comment', 'The page isn\'t shown at all'],
+    ['The browser shows the comment but doesn\'t run the script, because scripts inside the page are not allowed', 'The script runs, because it comes from the own server and is a part of the page like all the other text', 'The server deletes the comment', 'The page isn\'t shown at all'],
     ['`\'self\'` allows files from your own address. Is this script a file?', 'What would `\'unsafe-inline\'` change?'],
     'Scripts written into the page are blocked, unless you allow them with `\'unsafe-inline\'` or, better, with a nonce. You still have to escape texts. The header is the second lock and not the first.'),
   C('safe-limit', 'hard', ['rate limiting', 'sliding window'], 'Five Tries, Then Wait',
@@ -270,7 +270,7 @@ const UX = [
     'Every extra choice costs time, also the ones that nobody takes.',
     'A checkout page shows eleven buttons in the same size: pay now, later, save, share, compare and so on. Many people leave. What do you try first?',
     '',
-    ['One clear main button, and the rare actions in a small menu', 'Make all buttons larger', 'Give each button its own colour', 'Explain the buttons in a long text above'],
+    ['One clear main button, and the rare actions in a small menu', 'Make all buttons larger', 'Give each button its own colour', 'A long text above the buttons that explains what each of them does'],
     ['What do nine of ten visitors want on this page?'],
     'One main thing for each page. The rest may be there, but quieter. Then watch five people use it. They\'ll show you more than any discussion.')
 ];
@@ -295,7 +295,7 @@ const VUE = [
     'v-model on your own component looks like magic, until you see the two halves.',
     'What does `<StarRating v-model="stars" />` stand for?',
     '',
-    ['A prop goes in, and an event comes back: :modelValue="stars" and @update:modelValue="stars = $event"', 'The child changes the variable of the parent directly', 'A global store with the name stars', 'It works only for input fields'],
+    ['A prop goes in, and an event comes back: :modelValue="stars" and @update:modelValue="stars = $event"', 'The child gets the variable itself and changes it directly: stars = $event, without a message to the parent', 'A global store with the name stars', 'It works only for input fields'],
     ['Data down, events up.'],
     'The parent keeps the value, the child only asks for a change. Inside of the child, `const model = defineModel()` gives you a ref that does both halves.'),
   C('vue-computed', 'hard', ['computed', 'caching', 'laziness'], 'Build computed()',

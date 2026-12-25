@@ -18,7 +18,7 @@
       "correct": true
     },
     {
-      "text": "To automatically assert that a function's return value matches a hardcoded snapshot",
+      "text": "To assert automatically that a function's return value matches a snapshot that was saved during an earlier run of the tests",
       "correct": false
     },
     {
