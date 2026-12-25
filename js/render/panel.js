@@ -12,7 +12,9 @@ import { pythonActivity, progressOf, isChallengePassed, isTrackComplete, trackSt
          trackChallenges, getNextTracks, nextPythonTracks,
          scheduleKnowledgeCheck, getKnowledgeCheckStats, isKnowledgeCheckComplete } from '../engine/core.js';
 import { renderCapstone } from './capstone.js';
-import { renderLesson, buildPythonPreview } from './reader.js';
+import { renderLesson } from './reader.js';
+import { pyVizDoc, pyVizLoadingDoc } from './pyviz.js';
+import { tracePython } from '../engine/executor.js';
 import { renderChallenge } from './challenge.js';
 import { exerciseCardHtml } from './exercise.js';
 import { chapterOf, chapterTitle } from '../data/placement.js';
@@ -525,11 +527,11 @@ function renderPlayground() {
   wrap.innerHTML =
     '<div class="playground-header">' +
       '<h2 class="playground-title">🔬 Code Lab</h2>' +
-      '<p class="playground-subtitle">Experiment with HTML, CSS, JavaScript, and Python. Results update live.</p>' +
+      '<p class="playground-subtitle">Experiment with HTML, CSS and JavaScript, and see the result while you type. Python runs step by step.</p>' +
     '</div>' +
     '<div class="playground-mode-toggle" style="margin-bottom:16px; display:flex; gap:12px;">' +
       '<button id="pgModeWeb" class="playground-tab active" style="flex:1">Frontend Web</button>' +
-      '<button id="pgModePy" class="playground-tab" style="flex:1">Python (Visual REPL)</button>' +
+      '<button id="pgModePy" class="playground-tab" style="flex:1">Python (step by step)</button>' +
     '</div>' +
     '<div class="playground-layout">' +
       '<div class="playground-editor-pane">' +
@@ -545,7 +547,7 @@ function renderPlayground() {
           '<textarea id="playgroundHtml" class="playground-textarea" spellcheck="false"><div class="card">\n  <h2>Hello from the Lab</h2>\n  <p>Edit this HTML, CSS, or JS to experiment.</p>\n  <button id="labBtn">Click me</button>\n</div></textarea>' +
           '<textarea id="playgroundCss" class="playground-textarea" spellcheck="false" style="display:none">.card {\n  padding: 24px;\n  border-radius: 12px;\n  background: linear-gradient(135deg, #667eea, #764ba2);\n  color: white;\n  font-family: sans-serif;\n  max-width: 400px;\n}\nh2 { margin-top: 0; }\nbutton {\n  padding: 8px 20px;\n  border: none;\n  border-radius: 6px;\n  background: rgba(255,255,255,0.2);\n  color: white;\n  cursor: pointer;\n}</textarea>' +
           '<textarea id="playgroundJs" class="playground-textarea" spellcheck="false" style="display:none">document.getElementById("labBtn").addEventListener("click", function() {\n  alert("You clicked the lab button!");\n});</textarea>' +
-          '<textarea id="playgroundPy" class="playground-textarea" spellcheck="false" style="display:none; font-family:monospace; background:#1e1e2e; color:#cdd6f4;"># Welcome to the Visual REPL!\n\njar = ["🍬", "🍭"]\nprint("Jar has items:", len(jar))\n\njar.append("🍫")\n\nmy_set = set(["🍎", "🍎", "🍌"])\n</textarea>' +
+          '<textarea id="playgroundPy" class="playground-textarea" spellcheck="false" style="display:none; "># Real Python. Press Run, then walk through it step by step.\n\njar = ["🍬", "🍭"]\nprint("Jar has items:", len(jar))\n\njar.append("🍫")\n\nmy_set = set(["🍎", "🍎", "🍌"])\n</textarea>' +
         '</div>' +
       '</div>' +
       '<div class="playground-preview-pane">' +
@@ -571,16 +573,29 @@ function renderPlayground() {
     let previewTimer = null;
     let mode = 'web'; // 'web' or 'py'
 
+    /** Real Python, step by step, as in the lessons. Lines like "# input: 5" answer input(). */
+    function runPython() {
+      const code = pyTa.value;
+      const inputs = [...code.matchAll(/^# input: ?(.*)$/gm)].map(function (m) { return m[1]; });
+      iframe.dataset.vizFill = '1';
+      iframe.srcdoc = pyVizLoadingDoc({ page: true });
+      iframe.gcRetry = runPython;
+      runPyBtn.disabled = true;
+      tracePython(code, inputs, 15000, []).then(function (result) {
+        runPyBtn.disabled = false;
+        if (iframe.isConnected && mode === 'py') iframe.srcdoc = pyVizDoc(code, result, { page: true });
+      });
+    }
+
     function renderPlaygroundPreview() {
       if (mode === 'web') {
+        delete iframe.dataset.vizFill;
         const html = htmlTa ? htmlTa.value : '';
         const css = cssTa ? cssTa.value : '';
         const js = jsTa ? jsTa.value : '';
         iframe.srcdoc = '<!DOCTYPE html><html><head>' + memoryStorage + '<style>' + css + '</style></head><body>' + guardHtml(html) + '<script>' + guardLoops(js) + '<\/script></body></html>';
       } else if (mode === 'py') {
-        const pyCode = pyTa ? pyTa.value : '';
-        // Use the same logic from reader.js
-        iframe.srcdoc = buildPythonPreview(pyCode);
+        runPython();
       }
     }
 
