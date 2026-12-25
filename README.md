@@ -32,7 +32,8 @@ npm run dev      # http://localhost:5173
 Pushing to `main` runs `.github/workflows/ci.yml`: lint, then tests, then build, then deploy to **GitHub Pages**.
 Turn it on once in the repo under **Settings → Pages → Source: GitHub Actions**.
 
-A `Dockerfile` (nginx) is also included if you want to host it yourself.
+A `Dockerfile` (nginx) is also included if you want to host it yourself. It leaves out the engines for Go, C#, Ruby, Kotlin,
+Swift and Rust, because CI builds them with their own tools (`scripts/build_*_runtime.mjs`). Build them into `public/` first if you need these tracks.
 
 ## Project layout
 
