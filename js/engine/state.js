@@ -104,6 +104,17 @@ function renameExercises(state) {
   });
 }
 
+/**
+ * In these lessons the exercises moved from the end of a chapter into the lab they belong to. A lab that the learner had
+ * already marked as done, because it had no exercise then, stays done: see labStatus() in labs.js. The page only offers the mark in labs without exercises, so every old mark is a true one.
+ */
+function keepLabMarks(state) {
+  for (const lesson of ['html', 'jscore', 'ts', 'react']) {
+    const marks = state.labs?.[lesson];
+    for (const lab of Object.keys(marks || {})) if (marks[lab] === true) marks[lab] = 'before';
+  }
+}
+
 export function upgradeProgress(parsed) {
   let state = parsed;
   for (const [to, migrate] of MIGRATIONS) {
@@ -111,6 +122,7 @@ export function upgradeProgress(parsed) {
   }
   if (state.version !== 4) return defaultState();
   renameExercises(state);
+  keepLabMarks(state);
   return { ...defaultState(), ...state };
 }
 

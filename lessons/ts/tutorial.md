@@ -75,6 +75,8 @@ console.log(order.quantity);                            // ❌ Property 'quantit
 > [!tip]
 > Read **the last line** of a long error first. It's the most specific part: the exact property that doesn't match.
 
+**→ Challenge: Read the Error Code**
+
 ### Lab 1.3 — Types Disappear at Runtime
 
 Types exist only while checking. In the browser there is no `number` label, only JavaScript. So data that comes **from outside** (forms, APIs, localStorage) can still be wrong.
@@ -102,6 +104,8 @@ console.log(price + 3);                      // 15
 
 > [!mistake]
 > **Using `as` to silence an error.** `as` says "trust me". It never converts or checks anything. Chapter 9 shows how to check outside data properly.
+
+**→ Challenge: Do Types Exist at Runtime?**
 
 ### Lab 1.4 — Inference: You Write Fewer Types Than You Think
 
@@ -161,10 +165,10 @@ console.log(ok);
 > Change `price: number` to `price: any` above. The second test stops being an error: with `any`, TypeScript stops protecting you. That's why `any` fails exercises.
 
 **→ Challenge: Fix the ₹123 Bill**
+
 **→ Challenge: Label the Inputs**
+
 **→ Challenge: Make the Mistake an Error**
-**→ Challenge: Do Types Exist at Runtime?**
-**→ Challenge: Read the Error Code**
 
 ---
 
@@ -241,6 +245,10 @@ console.log(menu, prices, empty, name, qty, sizes);
 > [!mistake]
 > **`const` doesn't freeze arrays.** `const menu = []` can still `push`. Use `readonly` (or `as const`, Lab 2.5) to stop changes.
 
+**→ Challenge: Type the Menu**
+
+**→ Challenge: A Line on the Bill (Tuple)**
+
 ### Lab 2.3 — Literal Types and Simple Unions
 
 A **literal type** is one exact value. Join them with `|` (a **union**: "one of these") to allow only certain values.
@@ -274,6 +282,8 @@ sizePrice("Large");               // ❌ Argument of type '"Large"' is not assig
 
 > [!tip]
 > Your editor autocompletes literal unions. Typing `sizePrice("` shows the three sizes. Typos become impossible.
+
+**→ Challenge: Only Three Sizes**
 
 ### Lab 2.4 — any, unknown, never, null and undefined
 
@@ -319,6 +329,10 @@ console.log(typeof fail);
 
 **→ Challenge: any swallowing safety**
 
+**→ Challenge: Handle Unknown Data**
+
+**→ Challenge: Spot the Silent any**
+
 ### Lab 2.5 — let vs const: Widening and `as const`
 
 ```ts
@@ -349,12 +363,7 @@ console.log(mine, yours, order.size, fixed.size, pick);
 > [!tip]
 > `as const` + `(typeof list)[number]` lets you write a list **once** and get the type for free. No duplicate lists to keep in sync.
 
-**→ Challenge: Type the Menu**
-**→ Challenge: Only Three Sizes**
-**→ Challenge: A Line on the Bill (Tuple)**
-**→ Challenge: Handle Unknown Data**
 **→ Challenge: Why Is It string?**
-**→ Challenge: Spot the Silent any**
 
 **→ Challenge: Inference gotcha**
 
@@ -406,6 +415,8 @@ const bad: Order = { id: 2, item: "Vada" };   // ❌ Type '{ id: number; item: s
 > [!mistake]
 > **Writing the shape inline everywhere:** `(o: { id: number; item: string })` in five places drifts apart. Name it once with `type`.
 
+**→ Challenge: Write the Order Type**
+
 ### Lab 3.2 — Optional and readonly Properties
 
 ```ts
@@ -435,6 +446,8 @@ console.log(o.customer?.phone ?? "no phone");
 
 > [!mistake]
 > **`?` vs `| undefined`:** `note?: string` means the key may be absent. `note: string | undefined` means the key must be written (even as `undefined`). Use `?` for "optional".
+
+**→ Challenge: Optional Note, Fixed Id**
 
 ### Lab 3.3 — interface vs type, extends and &
 
@@ -468,6 +481,10 @@ console.log(tea, vada, ((s: Status) => s)("ready"));
 > [!tip]
 > Pick one style for object shapes in a project and stay consistent. Both are fine; mixing randomly is what confuses teammates.
 
+**→ Challenge: Drinks Extend Menu Items**
+
+**→ Challenge: interface or type?**
+
 ### Lab 3.4 — Index Signatures and Record
 
 When you don't know the keys in advance (prices by item name, counts by day), describe the **key type** and **value type**.
@@ -498,6 +515,8 @@ console.log(stock, sizePrice, sales);
 > [!mistake]
 > **`Record<string, T>` lies a little:** `sales["Coffee"]` has type `number` even if it's missing. Use `?? 0`, or turn on `noUncheckedIndexedAccess` (Chapter 12).
 
+**→ Challenge: Price for Every Size**
+
 ### Lab 3.5 — Structural Typing and Excess Property Checks
 
 TypeScript checks **shape**, not names. If an object has the needed properties, it fits, even if it has more.
@@ -527,12 +546,7 @@ console.log(c.name);
 > [!mistake]
 > **Thinking the type name protects you:** `CustomerId` and `OrderId` both `= number` are interchangeable. To make them different, use a **brand** (Chapter 11).
 
-**→ Challenge: Write the Order Type**
-**→ Challenge: Optional Note, Fixed Id**
-**→ Challenge: Drinks Extend Menu Items**
-**→ Challenge: Price for Every Size**
 **→ Challenge: Why Does the Literal Fail?**
-**→ Challenge: interface or type?**
 
 **→ Challenge: Structural typing surprise**
 
@@ -587,6 +601,8 @@ function half(n: number): number {      // ❌ Function lacks ending return stat
 > [!tip]
 > Writing the return type catches mistakes **inside** the function (like a missing `return` on one path). Inference alone would just say `number | undefined`.
 
+**→ Challenge: Spot the Missing Return**
+
 ### Lab 4.2 — Optional, Default and Rest Parameters
 
 ```ts
@@ -619,6 +635,10 @@ bill2({ price: 12, glases: 2 });     // ❌ Object literal may only specify know
 
 > [!mistake]
 > **Optional parameter before a required one:** `(a?: number, b: number)` is an error. Optional ones go last, or use an options object.
+
+**→ Challenge: Type the Bill Function**
+
+**→ Challenge: Options Object With Defaults**
 
 ### Lab 4.3 — Function Types and Callbacks
 
@@ -654,6 +674,8 @@ eachOrder(["Tea", "Vada"], (item, i) => console.log(i + 1, item));
 > [!tip]
 > When a function type is known (like `rule: PriceRule`), you don't need to annotate the callback's parameters. TypeScript infers them from where it's used ("contextual typing").
 
+**→ Challenge: A Price Rule Type**
+
 ### Lab 4.4 — never, Overloads and Type Predicates (Preview)
 
 ```ts
@@ -688,6 +710,8 @@ console.log(one + 1, many.length);
 > [!mistake]
 > **Overusing overloads:** most of the time a union parameter or a generic (Chapter 6) is simpler. Overloads are for library-style APIs.
 
+**→ Challenge: Never Returns**
+
 ### Lab 4.5 — Typing Functions You Didn't Write
 
 Real projects use typed libraries. Reading their function types is a daily skill.
@@ -717,12 +741,7 @@ console.log(timer > 0, sorted);
 > [!tip]
 > Ctrl/Cmd + click a function in your editor jumps to its type. Reading `.d.ts` files is how seniors learn APIs fast.
 
-**→ Challenge: Type the Bill Function**
-**→ Challenge: Options Object With Defaults**
-**→ Challenge: A Price Rule Type**
-**→ Challenge: Never Returns**
 **→ Challenge: What Does find() Return?**
-**→ Challenge: Spot the Missing Return**
 
 ---
 
@@ -798,6 +817,12 @@ console.log(sameTable("t1", "t1"));
 > [!mistake]
 > **`if (qty)` on a number:** `0` is falsy, so "0 teas" looks like "no value". Use `qty !== undefined`.
 
+**→ Challenge: Format an Id**
+
+**→ Challenge: What Is Left After the Check?**
+
+**→ Challenge: Spot the Zero Bug**
+
 ### Lab 5.3 — Narrowing With in, instanceof and Array.isArray
 
 ```ts
@@ -826,6 +851,8 @@ console.log(count("Tea"), count(["Tea", "Vada"]));
 | `"key" in obj` | object types with different keys |
 | `x instanceof Date` | classes: `Date`, `Error`, `HTMLElement`, your own |
 | `Array.isArray(x)` | `T \| T[]` |
+
+**→ Challenge: Cash or UPI?**
 
 ### Lab 5.4 — Discriminated Unions
 
@@ -858,6 +885,8 @@ const wrong: Payment = { kind: "upi", given: 50 };   // ❌ Object literal may o
 
 > [!tip]
 > This is the most useful TypeScript pattern in frontend work. You'll use it in React state and reducers constantly.
+
+**→ Challenge: Label Every Payment**
 
 ### Lab 5.5 — Exhaustiveness: Never Forget a Case
 
@@ -893,12 +922,7 @@ Add `case "wallet": return "Wallet";` and the error disappears: every case is co
 > [!mistake]
 > **`default: return "Other"`** hides new cases forever. Use `default` only for `assertNever`.
 
-**→ Challenge: Format an Id**
-**→ Challenge: Cash or UPI?**
-**→ Challenge: Label Every Payment**
 **→ Challenge: Catch the Forgotten Case**
-**→ Challenge: What Is Left After the Check?**
-**→ Challenge: Spot the Zero Bug**
 
 ---
 
@@ -943,6 +967,8 @@ const oops = () => drink?.toFixed(2);          // ❌ Property 'toFixed' does no
 
 > [!analogy]
 > A generic is a tiffin box with a label slot. The box works for idli or rice; whatever you put in is what you get out, and the label says which.
+
+**→ Challenge: A Generic first()**
 
 ### Lab 6.2 — Inference and Multiple Type Parameters
 
@@ -1007,6 +1033,8 @@ console.log(names, prices);
 
 **→ Challenge: Generic narrowing failure**
 
+**→ Challenge: Pluck a Column**
+
 ### Lab 6.4 — Generic Types and Interfaces
 
 Types can have blanks too. This is how API responses, boxes and lists are typed.
@@ -1042,6 +1070,10 @@ console.log(menuRes.data[0].name, countRes.data, label, qty, entry);
 | `ApiResponse<T>` | your own API layer |
 | `React.useState<T>` | React state (React track) |
 
+**→ Challenge: Longest of Two**
+
+**→ Challenge: Type the API Response**
+
 ### Lab 6.5 — Generics in Everyday Code
 
 ```ts
@@ -1074,11 +1106,8 @@ console.log(stock.get("Tea"), seen.size);
 > **Generic that isn't needed:** `function len<T>(s: string): number` uses no `T`. If a type parameter appears only once, you probably don't need it.
 > **Returning `T` you didn't receive:** `function make<T>(): T` can't actually build a T. That's a lie waiting to happen.
 
-**→ Challenge: A Generic first()**
-**→ Challenge: Pluck a Column**
-**→ Challenge: Longest of Two**
-**→ Challenge: Type the API Response**
 **→ Challenge: Do You Need a Generic?**
+
 **→ Challenge: Group Orders by Table**
 
 ---
@@ -1125,6 +1154,8 @@ console.log(ready, shown.name);
 | `Required<T>` | every property required | after validation |
 | `Readonly<T>` | every property read-only | props, state, config |
 
+**→ Challenge: Patch a Menu Item**
+
 ### Lab 7.2 — Pick and Omit
 
 ```ts
@@ -1149,6 +1180,8 @@ console.log(tag, item, add);
 > [!tip]
 > `Omit` does not check that the key exists: `Omit<MenuItem, "cots">` silently does nothing. Double-check spelling (or use `Pick` with the keys you want).
 
+**→ Challenge: Hide the Cost Price**
+
 ### Lab 7.3 — Record: Lookup Tables
 
 ```ts
@@ -1167,6 +1200,8 @@ console.log(sizePrice.large, statusColor.ready, labels);
 ```
 
 When Kavi adds a `"served"` status, every `Record<Status, …>` table turns red until it gets a value. No screen forgets.
+
+**→ Challenge: Colour for Every Status**
 
 ### Lab 7.4 — ReturnType, Parameters, Awaited, NonNullable
 
@@ -1202,6 +1237,8 @@ console.log(o.status, makeOrder(...args).item, m.length, n);
 | `Awaited<P>` | what a promise resolves to | API helpers |
 | `NonNullable<T>` | T without null/undefined | after a null check |
 
+**→ Challenge: Type From the Function**
+
 ### Lab 7.5 — Deriving Types From Values (typeof, keyof, as const)
 
 The "single source of truth" trick: write data once, derive types from it.
@@ -1231,11 +1268,8 @@ for (const s of SIZES) console.log(s);              // a real array too
 > [!mistake]
 > **Forgetting `as const`:** without it, `SIZES` is `string[]`, so `Size` becomes plain `string`, and nothing is checked.
 
-**→ Challenge: Patch a Menu Item**
-**→ Challenge: Hide the Cost Price**
-**→ Challenge: Colour for Every Status**
-**→ Challenge: Type From the Function**
 **→ Challenge: Sizes From One List**
+
 **→ Challenge: Which Utility Type?**
 
 ---
@@ -1321,6 +1355,12 @@ console.log(box.tagName, btn.textContent, qty.value);
 > [!mistake]
 > **Sprinkling `!` everywhere** turns TypeScript's null safety off. Each `!` is a promise you must keep.
 
+**→ Challenge: Read the Quantity Box**
+
+**→ Challenge: A Safe $ Helper**
+
+**→ Challenge: Spot the Dangerous !**
+
 ### Lab 8.3 — Event Types
 
 ```ts
@@ -1356,6 +1396,8 @@ input.addEventListener("click", onSubmit);       // ❌ Type 'MouseEvent' is mis
 > [!tip]
 > `e.currentTarget` is the element you attached the listener to, and is usually a better choice than `e.target` (which can be a child element).
 
+**→ Challenge: Type the Click Handler**
+
 ### Lab 8.4 — as vs satisfies
 
 `as` **overrides** TypeScript ("trust me"). `satisfies` **checks** a value against a type but keeps its precise inferred type.
@@ -1382,6 +1424,10 @@ console.log(theme.accent, routes.home);
 
 > [!mistake]
 > **`as` to make an error go away** is the most common way AI-written TypeScript hides bugs. When you see `as`, ask: "what checks this at runtime?"
+
+**→ Challenge: satisfies the Theme**
+
+**→ Challenge: What Does as Check?**
 
 ### Lab 8.5 — A Typed Form Handler
 
@@ -1411,13 +1457,6 @@ const wrong: OrderForm = { item: "Tea", qty: "2", parcel: true };   // ❌ Type 
 | `FormData` values are `FormDataEntryValue \| null` | they're strings (or files), never numbers |
 | convert with `Number()` / `=== "on"` | turn text into the real type |
 | validate, then return the typed object | the rest of the app can trust `OrderForm` |
-
-**→ Challenge: Read the Quantity Box**
-**→ Challenge: A Safe $ Helper**
-**→ Challenge: Type the Click Handler**
-**→ Challenge: satisfies the Theme**
-**→ Challenge: What Does as Check?**
-**→ Challenge: Spot the Dangerous !**
 
 ---
 
@@ -1471,6 +1510,8 @@ main();
 > [!tip]
 > A forgotten `await` is a classic bug. TypeScript catches it when you use the result as if it were the value (like `.length` above).
 
+**→ Challenge: Type the Loader**
+
 ### Lab 9.2 — Don't Lie About JSON
 
 `res.json()` returns `Promise<any>`. Writing `as MenuItem[]` hides the risk; it doesn't remove it.
@@ -1498,6 +1539,8 @@ if (Array.isArray(raw)) console.log("items:", raw.length);
 | `catch (e)` | `unknown` |
 
 **→ Challenge: any vs unknown**
+
+**→ Challenge: What Type Is JSON.parse?**
 
 ### Lab 9.3 — Type Guards: functions that check
 
@@ -1529,6 +1572,8 @@ console.log(strings.join(" + "));
 > **A guard that doesn't check what it claims.** `function isItem(x: unknown): x is MenuItem { return true; }` compiles, and lies. TypeScript trusts your guard completely, so test it.
 
 **→ Challenge: TypeScript unknown narrowing trap**
+
+**→ Challenge: Write a Type Guard**
 
 ### Lab 9.4 — Parse, Don't Trust: Validating API Data
 
@@ -1566,6 +1611,8 @@ console.log(parseMenu(null));
 > [!tip]
 > In real projects, teams use **Zod**: `const Menu = z.array(z.object({ name: z.string(), price: z.number() }))` and `type Menu = z.infer<typeof Menu>`. It's the same idea as this lab, done by a library.
 
+**→ Challenge: Parse the Menu Safely**
+
 ### Lab 9.5 — Errors Are unknown
 
 ```ts
@@ -1590,6 +1637,8 @@ main();
 | `new Error("x")` | `e instanceof Error ? e.message : …` |
 | a string `throw "x"` | `String(e)` |
 | anything | a helper `errorMessage(e: unknown): string` |
+
+**→ Challenge: Read Any Error**
 
 ### Lab 9.6 — Loading States as a Discriminated Union
 
@@ -1620,12 +1669,7 @@ const impossible: Load<number> = { status: "loading", data: 5 };   // ❌ Object
 | `loading`, `error`, `data` flags | `loading: true` **and** `error` set at once | only one status at a time |
 | `data` may be undefined in "success" | extra null checks | `data` exists only in success |
 
-**→ Challenge: Type the Loader**
-**→ Challenge: Write a Type Guard**
-**→ Challenge: Parse the Menu Safely**
-**→ Challenge: Read Any Error**
 **→ Challenge: Model the Loading State**
-**→ Challenge: What Type Is JSON.parse?**
 
 ---
 
@@ -1680,6 +1724,8 @@ const reset = () => { cart.total = 0; };  // ❌ Cannot assign to 'total' becaus
 | `#field` | this class only | enforced by JavaScript too |
 | `readonly` | read by all, set once | |
 
+**→ Challenge: A Cart With a Private List**
+
 ### Lab 10.2 — implements and abstract
 
 An `interface` can describe what a class must provide. `implements` makes TypeScript check it.
@@ -1720,6 +1766,8 @@ console.log(methods.map(m => m.pay(36)), new DailyReport().print());
 > [!tip]
 > In frontend code you'll write few classes (React uses functions). Interfaces describing **objects** are far more common than class hierarchies.
 
+**→ Challenge: Implement the Payment Interface**
+
 ### Lab 10.3 — Modules: export, import and import type
 
 Each `.ts` file is a module. Types are exported and imported just like values.
@@ -1753,6 +1801,8 @@ import * as menu from "./menu";            // namespace import: menu.MENU, menu.
 > [!mistake]
 > **Circular imports** (`a.ts` imports `b.ts` which imports `a.ts`) cause `undefined` at runtime. `import type` doesn't count, so moving shared types into `types.ts` often fixes it.
 
+**→ Challenge: Which Import Disappears?**
+
 ### Lab 10.4 — Enums vs Union Literals vs as const
 
 ```ts
@@ -1784,6 +1834,10 @@ console.log(s1, s2, s3, Object.values(STATUS));
 > [!tip]
 > Node.js can now run `.ts` files by just **stripping** types. Enums and `namespace` can't be stripped, which is another reason modern code prefers unions and `as const`.
 
+**→ Challenge: Statuses as const**
+
+**→ Challenge: enum or Union?**
+
 ### Lab 10.5 — Types for Libraries: .d.ts and @types
 
 ```text
@@ -1813,12 +1867,6 @@ declare const APP_VERSION: string;
 | `@types/x` | community types for library `x` |
 | `declare module "x"` | your own minimal types for an untyped library |
 | `declare const X: T` | "this global exists at runtime, trust me" |
-
-**→ Challenge: A Cart With a Private List**
-**→ Challenge: Implement the Payment Interface**
-**→ Challenge: Statuses as const**
-**→ Challenge: Which Import Disappears?**
-**→ Challenge: enum or Union?**
 
 ---
 
@@ -1867,6 +1915,8 @@ console.log(name, get(config, "currency"));
 | `T[number]` | "the item type of array T" |
 | `typeof value` | "the type of this variable" |
 
+**→ Challenge: A Typed get()**
+
 ### Lab 11.2 — Mapped Types
 
 A mapped type loops over keys to build a new type. `Partial`, `Readonly` and `Record` are mapped types.
@@ -1895,6 +1945,8 @@ console.log(draft, touched, cleared, getters.getPrice());
 | `{ [K in keyof T]?: … }` / `-?` | add / remove optional |
 | `{ readonly [K …] }` / `-readonly` | add / remove readonly |
 | `{ [K in keyof T as NewName]: … }` | renamed keys |
+
+**→ Challenge: Make Every Field Nullable**
 
 ### Lab 11.3 — Conditional Types and infer
 
@@ -1930,6 +1982,10 @@ console.log(a, e);
 | `Exclude<T, U>` | `T extends U ? never : T` |
 | `Extract<T, U>` | `T extends U ? T : never` |
 
+**→ Challenge: Unwrap the Array**
+
+**→ Challenge: Read the Conditional Type**
+
 ### Lab 11.4 — Template Literal Types
 
 ```ts
@@ -1955,6 +2011,8 @@ console.log(w, ok);
 | `` `${A}:${B}` `` | event names, route keys, i18n keys |
 | `` `${number}px` `` | CSS values |
 | `Capitalize`, `Uppercase`, `Lowercase` | `onClick`-style handler names |
+
+**→ Challenge: Only Valid Event Names**
 
 ### Lab 11.5 — Branded Types: Same Shape, Different Meaning
 
@@ -1986,12 +2044,7 @@ cancelOrder(101);                                  // ❌ Argument of type 'numb
 > [!mistake]
 > **Advanced types everywhere** make code hard to read. Use them in shared helpers and library-like code; keep app code simple.
 
-**→ Challenge: A Typed get()**
-**→ Challenge: Make Every Field Nullable**
-**→ Challenge: Unwrap the Array**
-**→ Challenge: Only Valid Event Names**
 **→ Challenge: Don't Mix the Ids**
-**→ Challenge: Read the Conditional Type**
 
 ---
 
@@ -2049,6 +2102,8 @@ npx tsc --noEmit --watch     # re-check on every save
 > [!tip]
 > Vite, esbuild and Node's type stripping **don't check types**; they only remove them. Something still has to run `tsc --noEmit` (your editor, a script, CI).
 
+**→ Challenge: Which Tool Checks Types?**
+
 ### Lab 12.2 — What strict Turns On
 
 ```ts
@@ -2081,6 +2136,8 @@ console.log(first?.length ?? "nothing at index 5");
 | `useUnknownInCatchVariables` | `catch (e)` is `unknown` |
 | `noUncheckedIndexedAccess` | `arr[i]` / `record[k]` may be missing |
 | `exactOptionalPropertyTypes` | `x?: T` can't be set to `undefined` explicitly |
+
+**→ Challenge: Handle the Missing Index**
 
 ### Lab 12.3 — Moving a JavaScript Project, Step by Step
 
@@ -2117,6 +2174,10 @@ export function total(lines) {
 
 > [!mistake]
 > **Big-bang rewrites** stall for weeks. Convert gradually, starting with files that have no imports, and keep the app shipping.
+
+**→ Challenge: Type a JS Function With JSDoc**
+
+**→ Challenge: expect-error or ignore?**
 
 ### Lab 12.4 — Type Checking in the Editor, Lint and CI
 
@@ -2182,10 +2243,6 @@ for (const [k, v] of Object.entries(prices)) console.log(k, v);   // safer
 | `readonly T[]` | it won't change your array |
 | `T \| undefined` result | handle the missing case |
 
-**→ Challenge: Handle the Missing Index**
-**→ Challenge: Type a JS Function With JSDoc**
-**→ Challenge: Which Tool Checks Types?**
-**→ Challenge: expect-error or ignore?**
 **→ Challenge: Loop Over Object Keys Safely**
 
 ---
@@ -2229,6 +2286,8 @@ console.log(orders.length);
 > [!tip]
 > If an error mentions a huge type, hover the variable to see what TypeScript *thinks* it is. Usually it's wider than you expected (`string` instead of `"small"`).
 
+**→ Challenge: Read the Long Error**
+
 ### Lab 13.2 — Reviewing AI-Written TypeScript: the Five Lies
 
 ```ts
@@ -2261,6 +2320,12 @@ console.log(refund({ customerId: 7 }), typeof data.amount, found, isPayment(5), 
 | guard returning `true` | does it check every property? | check each field |
 | `@ts-ignore` | what error is hidden? | fix it, or `@ts-expect-error` + TODO |
 
+**→ Challenge: Fix the AI's Refund Code**
+
+**→ Challenge: Replace the as With a Check**
+
+**→ Challenge: Which Line Lies?**
+
 ### Lab 13.3 — Too Loose, Too Tight, Just Right
 
 ```ts
@@ -2287,6 +2352,8 @@ console.log(a.status);
 
 > [!tip]
 > Types can't express everything (like "qty must be positive"). That's what runtime validation and tests are for. Don't torture the type system.
+
+**→ Challenge: Tighten the Order Type**
 
 ### Lab 13.4 — Debugging With Hover, satisfies and Helper Types
 
@@ -2340,12 +2407,7 @@ console.log("type tests are checked by the compiler, not run");
 > [!tip]
 > The exercises in this track work exactly like this: hidden "must compile" and "must be an error" tests.
 
-**→ Challenge: Fix the AI's Refund Code**
-**→ Challenge: Replace the as With a Check**
-**→ Challenge: Tighten the Order Type**
 **→ Challenge: Write a Type Test**
-**→ Challenge: Which Line Lies?**
-**→ Challenge: Read the Long Error**
 
 ---
 

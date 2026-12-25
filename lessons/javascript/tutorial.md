@@ -44,6 +44,8 @@ JavaScript runs in every browser, on servers (Node.js) and even in phone apps. I
 > [!mistake]
 > **Putting a plain `<script src>` in `<head>` without `defer`:** `document.querySelector("#title")` returns `null`, because the `<h1>` isn't there yet.
 
+**→ Challenge: Predict: Script Before the Page**
+
 ### Lab 1.2 — Talking Out Loud: `console.log`
 
 `console.log(...)` prints to the **console**: the box under the preview here, or F12 → Console in a real browser. Programmers use it all day to see what their code is doing.
@@ -97,6 +99,8 @@ console.log("3. Add tea powder");
 > **Comments that repeat the code:** `count++; // add one to count` says nothing new. Write *why*: `count++; // a refill counts as a new tea`.
 > **Case matters:** `Console.log` and `console.Log` are errors. JavaScript is case-sensitive.
 
+**→ Challenge: Predict: What Prints First?**
+
 ### Lab 1.4 — Reading Your First Error
 
 Errors are not failure. They are JavaScript telling you exactly what went wrong, and where.
@@ -116,6 +120,8 @@ console.log("This line never runs, because the error stopped the program");
 
 > [!tip]
 > Read errors **from the top**: the message, then the file and line number (`app.js:12`). Click it in DevTools to jump to the line.
+
+**→ Challenge: Review: Which Line Breaks?**
 
 ### Lab 1.5 — How Challenges Work: a Box That `return`s
 
@@ -151,15 +157,9 @@ console.log(teaPrice() * 2);   // 24
 > [!ivlothaan]
 > JavaScript makes pages do things. Put it in a file with `defer`. `console.log` to see values. Statements run top to bottom. An error message tells you what and where: read it, don't fear it.
 
-**→ Challenge: Predict: Script Before the Page**
-
-**→ Challenge: Predict: What Prints First?**
-
 **→ Challenge: Fix the Error: Not Defined**
 
 **→ Challenge: Return, Don't Print**
-
-**→ Challenge: Review: Which Line Breaks?**
 
 ---
 
@@ -208,6 +208,8 @@ Good names: `teasSold`, `isOpen`, `menuItems` (camelCase, says what it holds). B
 > [!try]
 > Make `const price = 12` and `let glasses = 3`. Add one more glass, then print the total bill.
 
+**→ Challenge: Predict: Can a const Array Change?**
+
 ### Lab 2.2 — Strings and Template Literals
 
 A **string** is text in quotes: `"…"`, `'…'` or backticks `` `…` ``.
@@ -235,6 +237,8 @@ console.log(item.length, item.toUpperCase(), item.includes("tea"));
 
 > [!mistake]
 > **Quotes instead of backticks:** `"Hi ${name}"` prints `${name}` literally. `${ }` only works inside backticks.
+
+**→ Challenge: Vanakkam, Customer**
 
 ### Lab 2.3 — Numbers and Maths
 
@@ -265,6 +269,10 @@ console.log(Math.round(2.5), Math.floor(2.9), Math.ceil(2.1), Math.max(4, 9, 2))
 > [!try]
 > How many full ₹12 teas can you buy with ₹100, and how much change is left? (Use `Math.floor` and `%`.)
 
+**→ Challenge: Kavi's First Bill**
+
+**→ Challenge: Total in Paise**
+
 ### Lab 2.4 — Booleans, `null`, `undefined` and `typeof`
 
 ```js
@@ -290,6 +298,8 @@ console.log(customer === undefined, discount === null);
 
 > [!mistake]
 > **`typeof null === "object"`** is a 1995 bug kept for compatibility. Check null with `x === null`.
+
+**→ Challenge: Predict: What Is typeof null?**
 
 ### Lab 2.5 — Type Conversion: The "23" Bug
 
@@ -318,17 +328,7 @@ console.log(Boolean(""), Boolean("0"), Boolean(0));                   // false t
 > [!ivlothaan]
 > `const` by default, `let` when it changes. Strings in quotes, `${ }` inside backticks. Numbers can surprise you (`0.1 + 0.2`, `NaN`); count money in paise. Input is always text: convert with `Number()` before you add.
 
-**→ Challenge: Vanakkam, Customer**
-
-**→ Challenge: Kavi's First Bill**
-
 **→ Challenge: Spot the Bug: 2 + 3 = 23?**
-
-**→ Challenge: Predict: What Is typeof null?**
-
-**→ Challenge: Total in Paise**
-
-**→ Challenge: Predict: Can a const Array Change?**
 
 ---
 
@@ -408,6 +408,10 @@ The checks run **top to bottom**, and only the first true branch runs. Order mat
 > [!try]
 > Add a branch so 12–15 says "Lunch time: meals ready".
 
+**→ Challenge: Delivery Charge**
+
+**→ Challenge: Review: Which Line Assigns Instead of Compares?**
+
 ### Lab 3.3 — `&&`, `||`, `!` and Truthy / Falsy
 
 ```js
@@ -441,6 +445,10 @@ console.log(Boolean("0"), Boolean([]), Boolean({}), Boolean(-1));               
 > **`0` is falsy:** `if (qty)` treats a real quantity of 0 as "missing".
 
 **→ Challenge: Coercion + array gotcha**
+
+**→ Challenge: Is the Kadai Open?**
+
+**→ Challenge: Predict: Truthy or Falsy?**
 
 ### Lab 3.4 — Ternary `? :` and `switch`
 
@@ -481,6 +489,8 @@ console.log(PRICES[size] ?? 12);
 > **Forgetting `break` in `switch`:** it "falls through" and runs the next case too.
 > **Nested ternaries:** `a ? b : c ? d : e` is hard to read. Use `if` or a lookup.
 
+**→ Challenge: Tea Size Price**
+
 ### Lab 3.5 — Safe Defaults: `??`, `||` and `?.`
 
 ```js
@@ -509,17 +519,7 @@ console.log(note);
 > [!ivlothaan]
 > Compare with `===`. `if / else if / else` runs the first true branch. `&&` both, `||` either, `!` not. Six values are falsy; everything else, even `[]`, is truthy. Use `??` for defaults (keeps 0), `?.` for data that might be missing.
 
-**→ Challenge: Is the Kadai Open?**
-
-**→ Challenge: Delivery Charge**
-
-**→ Challenge: Tea Size Price**
-
-**→ Challenge: Predict: Truthy or Falsy?**
-
 **→ Challenge: Spot the Bug: Zero Glasses**
-
-**→ Challenge: Review: Which Line Assigns Instead of Compares?**
 
 ---
 
@@ -567,6 +567,10 @@ for (let i = 0; i < prices.length; i++) {
 
 > [!try]
 > Print the 12 times table: `12 × 1 = 12` up to `12 × 10 = 120`.
+
+**→ Challenge: Predict: How Many Rounds?**
+
+**→ Challenge: Review: The Off-by-One Loop**
 
 ### Lab 4.2 — `while` and `do … while`
 
@@ -622,6 +626,8 @@ for (const [item, price] of Object.entries(prices)) {   // keys and values toget
 > [!mistake]
 > **`for…in` on an array:** you get the indexes as *strings* ("0", "1"), not the items. Use `for…of`.
 
+**→ Challenge: Count the Big Orders**
+
 ### Lab 4.4 — `break`, `continue` and Nested Loops
 
 ```js
@@ -651,6 +657,8 @@ for (let row = 1; row <= 3; row++) {        // a loop inside a loop
 | `break` | stop the whole loop |
 | `continue` | skip the rest of this round |
 | nested loops | grids, tables, comparing every pair (can get slow: Chapter 16) |
+
+**→ Challenge: Find the First Empty Jar**
 
 ### Lab 4.5 — Five Loop Patterns You'll Use Forever
 
@@ -691,15 +699,7 @@ console.log(report);
 
 **→ Challenge: Day's Sales**
 
-**→ Challenge: Count the Big Orders**
-
-**→ Challenge: Find the First Empty Jar**
-
 **→ Challenge: The Price Board**
-
-**→ Challenge: Predict: How Many Rounds?**
-
-**→ Challenge: Review: The Off-by-One Loop**
 
 **→ Challenge: FizzBuzz**
 
@@ -780,6 +780,8 @@ console.log(double(6), add(2, 3), shout("tea"), now(), slip("Vada", 2), makeOrde
 > [!mistake]
 > **Arrow with `{}` and no `return`:** `const double = n => { n * 2 };` returns `undefined`. Remove the braces, or write `return`.
 
+**→ Challenge: Review: The Missing return**
+
 ### Lab 5.3 — Parameters: Defaults, Rest and Options Objects
 
 ```js
@@ -807,6 +809,10 @@ console.log(order({ item: "Tea", sugar: false }));         // names make calls r
 | rest | `(...items)` | "any number of" (sum, logging) |
 | options object | `({ item, qty })` | 3+ inputs, or optional ones in any order |
 | spread when calling | `Math.max(...prices)` | pass an array as separate arguments |
+
+**→ Challenge: Morning Discount**
+
+**→ Challenge: Total of Any Number of Items**
 
 ### Lab 5.4 — Scope: Where a Name Lives
 
@@ -844,6 +850,8 @@ function early() { return "I was declared below!"; }
 > [!mistake]
 > **Global variables everywhere:** any code can change them, so bugs hide. Keep variables in the smallest scope that works.
 
+**→ Challenge: Predict: The Scope Puzzle**
+
 ### Lab 5.5 — Functions as Values: Callbacks
 
 Functions are values: you can store them, pass them in and return them.
@@ -873,6 +881,8 @@ setTimeout(() => console.log("Tea is ready (1 second later)"), 1000);  // the br
 
 > [!mistake]
 > **Calling instead of passing:** `setTimeout(makeTea(), 1000)` runs `makeTea` *now*. Pass the function itself: `setTimeout(makeTea, 1000)`.
+
+**→ Challenge: Apply to Every Price**
 
 ### Lab 5.6 — Closures: Functions That Remember
 
@@ -907,6 +917,8 @@ console.log(withGst(100), withGst(240));                 // 105 252
 
 **→ Challenge: Closures 101**
 
+**→ Challenge: Make a Token Counter**
+
 ### Lab 5.7 — Pure Functions and Side Effects
 
 ```js
@@ -930,18 +942,6 @@ console.log(dailyTotal);
 
 > [!ivlothaan]
 > A function is a recipe: inputs (parameters) → `return` the output. Arrows for small helpers. Defaults, rest `...` and options objects for flexible inputs. Variables live in their block. Functions are values you can pass in (callbacks) and they remember where they were made (closures). Prefer pure functions; keep side effects few.
-
-**→ Challenge: Morning Discount**
-
-**→ Challenge: Total of Any Number of Items**
-
-**→ Challenge: Apply to Every Price**
-
-**→ Challenge: Make a Token Counter**
-
-**→ Challenge: Predict: The Scope Puzzle**
-
-**→ Challenge: Review: The Missing return**
 
 **→ Challenge: Predict: Pure or Not?**
 
@@ -1054,6 +1054,12 @@ menu.forEach((item, i) => console.log(i + 1, item.name));      // just DO someth
 > **Using `forEach` to build a list:** `const names = menu.forEach(i => i.name)` is `undefined`. Use `map`.
 > **Forgetting to return in `{ }`:** `menu.map(i => { i.name })` gives `[undefined, …]`.
 
+**→ Challenge: Under ₹15**
+
+**→ Challenge: Add GST to Every Price**
+
+**→ Challenge: Review: Where Did the List Go?**
+
 ### Lab 6.4 — Searching: `find`, `some`, `every`
 
 ```js
@@ -1077,6 +1083,8 @@ console.log(orders.findLast(o => o.paid).item);   // the last match: Coffee
 | "is there at least one…?" | `some` |
 | "are all of them…?" | `every` |
 | "is this exact value in the list?" | `includes` |
+
+**→ Challenge: Is Anything Unpaid?**
 
 ### Lab 6.5 — `reduce`: Many Values Into One
 
@@ -1109,6 +1117,8 @@ console.log(Object.groupBy(menu, item => item.type));        // grouping (Baseli
 
 **→ Challenge: JavaScript Array Methods Review**
 
+**→ Challenge: Count Each Item Sold**
+
 ### Lab 6.6 — Sorting Correctly
 
 ```js
@@ -1137,19 +1147,9 @@ console.log(byPrice.map(i => i.name), byName.map(i => i.name), menu.map(i => i.n
 > [!ivlothaan]
 > Read with `[i]` and `at(-1)`; add/remove with push/pop. Copy with `[...list]`. `map` transforms, `filter` selects, `find`/`some`/`every` search, `reduce` combines. Sort numbers with `(a, b) => a - b`, and prefer methods that don't change the original.
 
-**→ Challenge: Under ₹15**
-
-**→ Challenge: Add GST to Every Price**
-
-**→ Challenge: Is Anything Unpaid?**
-
 **→ Challenge: Sort the Menu by Price**
 
-**→ Challenge: Count Each Item Sold**
-
 **→ Challenge: Predict: Sorting Numbers**
-
-**→ Challenge: Review: Where Did the List Go?**
 
 ---
 
@@ -1257,6 +1257,10 @@ console.log(a, b);
 | `{ ...defaults, ...options }` | settings with defaults |
 | `const [x, y] = list` | functions returning two values, `useState` in React |
 
+**→ Challenge: Order Slip**
+
+**→ Challenge: Update Without Changing**
+
 ### Lab 7.4 — References: Why Copies Surprise You
 
 Numbers and strings are **copied**. Objects and arrays are **shared**: the variable holds an address, not the thing.
@@ -1293,6 +1297,10 @@ console.log(order === sameOrder);       // true: the same object
 > [!mistake]
 > **Comparing objects with `===`** checks "same object?", not "same contents". Compare the fields you care about.
 
+**→ Challenge: Predict: Are They Equal?**
+
+**→ Challenge: Review: The Shared Order**
+
 ### Lab 7.5 — Looping Over Objects: keys, values, entries
 
 ```js
@@ -1315,6 +1323,8 @@ for (const [item, price] of Object.entries(prices)) console.log(`${item}: ₹${p
 | sum the values | `Object.values(obj).reduce(...)` |
 | change every value | `Object.fromEntries(Object.entries(obj).map(...))` |
 | how many keys | `Object.keys(obj).length` |
+
+**→ Challenge: Double Every Price**
 
 ### Lab 7.6 — JSON: Objects as Text
 
@@ -1368,17 +1378,7 @@ for (const [item, n] of stock) console.log(item, n);
 > [!ivlothaan]
 > Objects hold named details: `obj.key`, `obj[var]`. Methods use `this`. Destructure to pull values out, spread to copy-with-changes. Objects are shared by reference: copy with spread (shallow) or `structuredClone` (deep). JSON turns objects into text and back. `Set` for unique values, `Map` for lookup tables.
 
-**→ Challenge: Order Slip**
-
-**→ Challenge: Update Without Changing**
-
 **→ Challenge: Unique Customers**
-
-**→ Challenge: Double Every Price**
-
-**→ Challenge: Predict: Are They Equal?**
-
-**→ Challenge: Review: The Shared Order**
 
 **→ Challenge: Array Dedup**
 
@@ -1431,6 +1431,8 @@ console.log("  hi  ".trim(), "Tea".repeat(3), s[0], s.at(-1));
 
 **→ Challenge: Reverse a String**
 
+**→ Challenge: Customer Initials**
+
 ### Lab 8.2 — Cleaning User Input
 
 ```js
@@ -1449,6 +1451,8 @@ console.log(pretty);                                          // "Priya"
 
 > [!tip]
 > Clean **both sides** of a comparison: the user's text and the data. Search, login emails, coupon codes and tags all need it.
+
+**→ Challenge: Clean the Search**
 
 ### Lab 8.3 — Patterns With Regular Expressions
 
@@ -1483,6 +1487,8 @@ console.log(date[1], date[2], date[3]);              // capture groups: year mon
 > **Forgetting `^…$`:** `/\d{6}/` also matches "1234567" (it contains 6 digits). Anchor patterns that must match the **whole** text.
 > **Regex for everything:** emails and HTML are too complex for a simple regex. Use `<input type="email">` and real parsers.
 
+**→ Challenge: Valid Mobile Number**
+
 ### Lab 8.4 — Formatting Numbers and Money
 
 ```js
@@ -1508,6 +1514,8 @@ console.log(inr.format(paise / 100));                 // …format only to show 
 
 > [!mistake]
 > **Doing maths on `toFixed` results:** `(1.5).toFixed(2) + 1` is `"1.501"` (text!). Format last.
+
+**→ Challenge: Format the Bill in Rupees**
 
 ### Lab 8.5 — `Math` and Random Numbers
 
@@ -1556,14 +1564,6 @@ console.log(new Date(2027, 0, 31 + 1).getDate());        // 1: dates roll over t
 
 > [!ivlothaan]
 > String methods return new strings: slice, split, join, replace, trim. Clean input before comparing. Regex for patterns (`^`, `$`, `\d`, `{n}`). Format money with `Intl.NumberFormat("en-IN")`, calculate in paise. Dates: months start at 0, subtract to get milliseconds, format with `Intl.DateTimeFormat`.
-
-**→ Challenge: Clean the Search**
-
-**→ Challenge: Customer Initials**
-
-**→ Challenge: Valid Mobile Number**
-
-**→ Challenge: Format the Bill in Rupees**
 
 **→ Challenge: Days Until the Offer Ends**
 
@@ -1624,6 +1624,8 @@ console.log(new Date(2027, 0, 31 + 1).getDate());        // 1: dates roll over t
 > **`null` errors:** `document.querySelector("#titel").textContent` → `Cannot read properties of null`. Check the selector, and that the script runs after the HTML (`defer`).
 > **Treating a NodeList like an array:** it has `forEach` but no `map`. Use `[...list]`.
 
+**→ Challenge: Predict: What Does querySelectorAll Return?**
+
 ### Lab 9.2 — Changing Text, Attributes, Classes and Styles
 
 ```html
@@ -1659,6 +1661,12 @@ console.log(new Date(2027, 0, 31 + 1).getDate());        // 1: dates roll over t
 | data | `el.dataset.price` ↔ `data-price` | store small facts on elements |
 | style | `el.style.color = "red"` | only for values computed in JS |
 | form values | `input.value`, `checkbox.checked` | Chapter 10 |
+
+**→ Challenge: Change Today's Special**
+
+**→ Challenge: Open or Closed Sign**
+
+**→ Challenge: Prices From data- Attributes**
 
 ### Lab 9.3 — Creating, Inserting and Removing
 
@@ -1727,6 +1735,8 @@ The professional pattern: keep the **data** in JavaScript, and write one `render
 > [!analogy] The menu board and the notebook
 > The notebook (data) is the truth. The board (DOM) is just a copy drawn from it. Never read prices back from the board; update the notebook, then redraw. This is exactly how React works.
 
+**→ Challenge: Build the Menu from Data**
+
 ### Lab 9.5 — `innerHTML` vs `textContent`: Safety
 
 ```html
@@ -1748,6 +1758,8 @@ The professional pattern: keep the **data** in JavaScript, and write one `render
 
 > [!mistake]
 > **`innerHTML` with user data** is a cross-site scripting (XSS) hole: an attacker's script runs on your site with your users' logins. It is one of the most common real security bugs.
+
+**→ Challenge: Show the Name Safely**
 
 ### Lab 9.6 — Moving Around the Tree, and Sizes
 
@@ -1771,18 +1783,6 @@ The professional pattern: keep the **data** in JavaScript, and write one `render
 
 > [!ivlothaan]
 > Find with `querySelector` (one) or `querySelectorAll` (many). Change with `textContent`, `classList`, properties and `dataset`. Make with `createElement` + `append`, delete with `remove()`. Keep data in JS and `render()` the page from it. Never put user text in `innerHTML`.
-
-**→ Challenge: Change Today's Special**
-
-**→ Challenge: Build the Menu from Data**
-
-**→ Challenge: Open or Closed Sign**
-
-**→ Challenge: Prices From data- Attributes**
-
-**→ Challenge: Show the Name Safely**
-
-**→ Challenge: Predict: What Does querySelectorAll Return?**
 
 ---
 
@@ -1838,6 +1838,8 @@ Click the buttons in the preview:
 > [!mistake]
 > **`addEventListener("click", update())`** calls `update` immediately and passes its result. Pass the function: `update`, or `() => update()`.
 > **`onclick="…"` in HTML:** mixes JS into HTML and allows only one handler. Use `addEventListener`.
+
+**→ Challenge: Tea Counter**
 
 ### Lab 10.2 — The Event Object
 
@@ -1902,6 +1904,10 @@ Events **bubble** up from the clicked element to its parents. So one listener on
 | 1 listener instead of 1000 | less memory, faster |
 | `e.target.closest(sel)` | finds the button even if you clicked an icon inside it |
 
+**→ Challenge: Remove Any Order**
+
+**→ Challenge: Predict: Which Element Is e.target?**
+
 ### Lab 10.4 — Forms: Submit, Read and Validate
 
 ```html
@@ -1951,6 +1957,10 @@ Events **bubble** up from the clicked element to its parents. So one listener on
 > **Forgetting `preventDefault()`:** the page reloads and your new item vanishes.
 > **Listening to the button's click instead of the form's `submit`:** pressing Enter in a field won't work.
 > **Validating only in JavaScript:** a server must check again. Browser checks are for the user's convenience, not security.
+
+**→ Challenge: Take the Order**
+
+**→ Challenge: Validate Before Adding**
 
 ### Lab 10.5 — Keyboard and Accessibility
 
@@ -2003,17 +2013,7 @@ Everything you can do with a mouse must work with a keyboard.
 > [!ivlothaan]
 > `el.addEventListener("event", handler)`: change the data, then update the page. The handler gets an event object (`e.target`, `e.key`). Delegate: one listener on the parent + `e.target.closest()`. Forms: listen to `submit`, `preventDefault()`, read, clean, validate, then use. Use real buttons so the keyboard works.
 
-**→ Challenge: Tea Counter**
-
-**→ Challenge: Take the Order**
-
-**→ Challenge: Remove Any Order**
-
 **→ Challenge: Live Menu Search**
-
-**→ Challenge: Validate Before Adding**
-
-**→ Challenge: Predict: Which Element Is e.target?**
 
 ---
 
@@ -2150,6 +2150,8 @@ makeTea(5).catch(err => console.log("Second order:", err.message));
 
 **→ Challenge: Event loop microtask ordering**
 
+**→ Challenge: Predict: The Event Loop Order**
+
 ### Lab 11.5 — `async` / `await`: Async Code That Reads Like a Recipe
 
 `await` pauses **this function** until the promise settles, without freezing the page. Errors become normal `try/catch`.
@@ -2190,6 +2192,12 @@ console.log("This prints before 'Serving Mani'");   // main() didn't block us
 > **Forgetting `await`:** `const menu = getMenu();` gives you a pending promise, not the menu. `menu.length` is `undefined`.
 > **`await` in `forEach`:** `forEach` doesn't wait. Use `for…of` with `await`, or `Promise.all`.
 
+**→ Challenge: Load the Menu**
+
+**→ Challenge: Wait, Then Serve**
+
+**→ Challenge: Review: The Forgotten await**
+
 ### Lab 11.6 — Many at Once: `Promise.all` and Friends
 
 ```js
@@ -2225,17 +2233,9 @@ demo();
 > [!ivlothaan]
 > One thread: sync code first, then promise callbacks, then timers and events. Timers: `setTimeout`, `setInterval`, always clear. A promise is a token for a future value: `then` / `catch` / `finally`. `async`/`await` makes it read top to bottom, with `try/catch`. Independent jobs? `Promise.all` runs them together.
 
-**→ Challenge: Load the Menu**
-
-**→ Challenge: Wait, Then Serve**
-
 **→ Challenge: Load Everything at Once**
 
 **→ Challenge: Some Messages Can Fail**
-
-**→ Challenge: Predict: The Event Loop Order**
-
-**→ Challenge: Review: The Forgotten await**
 
 ---
 
@@ -2320,6 +2320,12 @@ loadMenu("/menuu").catch(err => console.log("Failed:", err.message));
 > [!mistake]
 > **Not checking `res.ok`:** `fetch` only rejects when the network fails. A 404 or 500 "succeeds", and you try to show an error page as a menu.
 
+**→ Challenge: Check the Response First**
+
+**→ Challenge: Predict: fetch and a 404**
+
+**→ Challenge: Review: The Unchecked Response**
+
 ### Lab 12.3 — Loading, Error and Empty States
 
 Every screen that fetches data has four states. Show all of them.
@@ -2360,6 +2366,8 @@ Every screen that fetches data has four states. Show all of them.
 | empty | "No orders yet" + what to do next |
 | data | the content |
 
+**→ Challenge: Loading, Error, Data**
+
 ### Lab 12.4 — Sending Data: `POST` JSON
 
 ```js
@@ -2385,6 +2393,8 @@ console.log(options);
 | `body: JSON.stringify(data)` | the body must be text |
 | `Authorization: "Bearer …"` | logged-in requests (tokens: Chapter 14) |
 
+**→ Challenge: Send the Order as JSON**
+
 ### Lab 12.5 — Building URLs Safely
 
 ```js
@@ -2402,6 +2412,8 @@ console.log(fromPage.searchParams.get("category"), Number(fromPage.searchParams.
 
 > [!mistake]
 > **Gluing user text into URLs:** `"/menu?q=" + text` breaks on `&`, `#` or spaces. Use `URLSearchParams`.
+
+**→ Challenge: Build the Search URL**
 
 ### Lab 12.6 — Timeouts, Cancelling and CORS
 
@@ -2428,18 +2440,6 @@ slow.catch(err => console.log(err.name));        // AbortError
 
 > [!ivlothaan]
 > `fetch(url)` → check `res.ok` → `await res.json()`. Wrap in `try/catch` for network errors. Show loading, error, empty and data states. POST with `method`, a JSON `Content-Type` and `JSON.stringify(body)`. Build URLs with `URLSearchParams`. Abort what you no longer need; CORS is fixed on the server.
-
-**→ Challenge: Check the Response First**
-
-**→ Challenge: Build the Search URL**
-
-**→ Challenge: Send the Order as JSON**
-
-**→ Challenge: Loading, Error, Data**
-
-**→ Challenge: Predict: fetch and a 404**
-
-**→ Challenge: Review: The Unchecked Response**
 
 ---
 
@@ -2510,6 +2510,12 @@ console.log(readCart('["Tea"]'), readCart("{oops"), readCart(null));
 > [!mistake]
 > **The silent catch:** `catch (e) {}` hides errors forever. At least log it, and tell the user something went wrong.
 
+**→ Challenge: Always Close the Shutter**
+
+**→ Challenge: Predict: Does finally Run?**
+
+**→ Challenge: Review: The Swallowed Error**
+
 ### Lab 13.3 — `throw`: Making Your Own Errors
 
 ```js
@@ -2544,6 +2550,8 @@ for (const q of [2, 0, 80, 1.5]) {
 | throw early on bad input | the error points at the real cause |
 | custom error classes | handle form errors differently from bugs |
 
+**→ Challenge: Throw a Helpful Error**
+
 ### Lab 13.4 — Defensive Code
 
 ```js
@@ -2568,6 +2576,10 @@ console.log(lineTotal(12, 3), lineTotal(12, 0));
 | guard clauses | `if (!user) return;` at the top |
 | validate at the edges | check input from forms, URLs, APIs, storage |
 | `Number.isFinite(x)` | rejects `NaN` and `Infinity` |
+
+**→ Challenge: Spot the Bug: The Broken Cart**
+
+**→ Challenge: Parse the Price Safely**
 
 ### Lab 13.5 — The Debugger and Console Tools
 
@@ -2625,18 +2637,6 @@ getMenu();                           // a promise with no catch → unhandledrej
 > [!ivlothaan]
 > Read the error name, message and the first stack line in your code. `try/catch` where you can recover; never swallow errors silently. `throw new Error("clear message")` early on bad input. Guard with `?.`, `??` and guard clauses. Debug with breakpoints: reproduce, read, guess, check, fix.
 
-**→ Challenge: Spot the Bug: The Broken Cart**
-
-**→ Challenge: Throw a Helpful Error**
-
-**→ Challenge: Always Close the Shutter**
-
-**→ Challenge: Parse the Price Safely**
-
-**→ Challenge: Predict: Does finally Run?**
-
-**→ Challenge: Review: The Swallowed Error**
-
 ---
 
 ## Chapter 14 — Browser APIs and Storage
@@ -2689,6 +2689,12 @@ localStorage.removeItem("visits");
 > **Storing login tokens or secrets in `localStorage`:** any script on the page (including one injected by XSS) can read it. Prefer `HttpOnly` cookies set by the server.
 > **Forgetting it's text:** `getItem("count") + 1` gives `"51"`. Parse it.
 
+**→ Challenge: Save and Load the Cart**
+
+**→ Challenge: Predict: What Does localStorage Store?**
+
+**→ Challenge: Predict: Where Should a Login Token Live?**
+
 ### Lab 14.2 — Debounce and Throttle
 
 Some events fire **many times a second** (`input`, `scroll`, `resize`). Two patterns calm them down:
@@ -2724,6 +2730,10 @@ for (let i = 0; i < 10; i++) setTimeout(onScroll, i * 50);   // prints ~3 times,
 | throttle | you need **regular** updates while it continues | scroll progress bar, infinite scroll, dragging |
 
 **→ Challenge: Broken debounce**
+
+**→ Challenge: Write debounce**
+
+**→ Challenge: Predict: Debounce or Throttle?**
 
 ### Lab 14.3 — `IntersectionObserver`: React When Things Come Into View
 
@@ -2814,17 +2824,7 @@ console.log(crypto.randomUUID());                         // a unique id for new
 > [!ivlothaan]
 > `localStorage` keeps text forever: `JSON.stringify` to save, `JSON.parse` in a `try` to load; no secrets. Debounce for "final value", throttle for "regular updates". `IntersectionObserver` instead of scroll maths. `requestAnimationFrame` for JS animation. The URL can hold state that users share.
 
-**→ Challenge: Save and Load the Cart**
-
-**→ Challenge: Write debounce**
-
 **→ Challenge: Read the Filters From the URL**
-
-**→ Challenge: Predict: What Does localStorage Store?**
-
-**→ Challenge: Predict: Debounce or Throttle?**
-
-**→ Challenge: Predict: Where Should a Login Token Live?**
 
 ---
 
@@ -2878,6 +2878,8 @@ export function cartTotal(items) { return addGst(items.reduce((s, i) => s + i.pa
 > **Missing `.js` or `./`** in browser imports: `import x from "money"` fails without a bundler. Write `"./money.js"`.
 > **Opening the file with `file://`:** modules need a server (Vite: `npm run dev`).
 
+**→ Challenge: Predict: Named or Default Import?**
+
 ### Lab 15.2 — Classes: A Blueprint for Objects
 
 ```js
@@ -2916,6 +2918,8 @@ console.log(b.id, b.total, a instanceof Order);     // 2 15 true
 | `static` | `Order.nextId` | belongs to the class, not each object |
 | `new Order(...)` | make one | |
 
+**→ Challenge: A Cart Class**
+
 ### Lab 15.3 — Private Fields and Validation
 
 ```js
@@ -2945,6 +2949,8 @@ console.log(w.balance);       // 64
 > [!tip]
 > Private fields protect **rules** (a balance can't go negative). Everything must go through methods that check them.
 
+**→ Challenge: A Wallet With a Private Balance**
+
 ### Lab 15.4 — Inheritance: `extends` and `super`
 
 ```js
@@ -2970,6 +2976,8 @@ console.log(p.describe(), p instanceof Order);
 
 > [!mistake]
 > **Deep inheritance trees** (Animal → Pet → Dog → Puppy…) get hard to change. Prefer small classes and composition (an object that *has* a helper rather than *is* one).
+
+**→ Challenge: Parcel Orders Cost More**
 
 ### Lab 15.5 — `this`: Who Called Me?
 
@@ -3011,6 +3019,10 @@ new Timer().start();
 
 **→ Challenge: this binding**
 
+**→ Challenge: Fix the Lost this**
+
+**→ Challenge: Predict: this Inside a Callback**
+
 ### Lab 15.6 — Under the Hood: Prototypes
 
 Classes are a nicer way to write JavaScript's older system: **prototypes**. Every object has a hidden link to another object where it looks up missing properties.
@@ -3028,18 +3040,6 @@ console.log(Object.getPrototypeOf(arr) === Array.prototype);   // where map/filt
 
 > [!ivlothaan]
 > Modules: one file, one job; `export` what others need, `import` what you use. Classes: a blueprint with a `constructor`, fields, methods, getters and `#private` data. `extends` + `super` to build on a class. `this` depends on how a function is called: arrows keep the outer `this`, `bind` fixes it.
-
-**→ Challenge: A Cart Class**
-
-**→ Challenge: A Wallet With a Private Balance**
-
-**→ Challenge: Parcel Orders Cost More**
-
-**→ Challenge: Fix the Lost this**
-
-**→ Challenge: Predict: Named or Default Import?**
-
-**→ Challenge: Predict: this Inside a Callback**
 
 ---
 
@@ -3095,6 +3095,8 @@ console.log("binary search steps for 10,000:", steps); // ~13
 > [!tip]
 > You don't need maths proofs. Ask: "Is there a loop inside a loop over big data?" If yes, there's usually a faster way with a `Set` or `Map`.
 
+**→ Challenge: Predict: How Much Work?**
+
 ### Lab 16.2 — Pick the Right Container: Array, Set, Map
 
 ```js
@@ -3124,6 +3126,8 @@ console.log(byId.get(12345));                                       // instant l
 | count things | Map / object | frequency counter (Lab 16.7) |
 
 **→ Challenge: Two Sum**
+
+**→ Challenge: Predict: Which Is Faster?**
 
 ### Lab 16.3 — Stacks and Queues
 
@@ -3161,6 +3165,8 @@ console.log(balanced("f(a[1]) { }"), balanced("f(a[1)]"));
 
 **→ Challenge: Valid Parentheses**
 
+**→ Challenge: Undo the Last Change**
+
 ### Lab 16.4 — Searching: Linear and Binary
 
 ```js
@@ -3189,6 +3195,8 @@ console.log(linearSearch(prices, 25), binarySearch(prices, 25), binarySearch(pri
 | `find` / `indexOf` (linear) | small or unsorted data: almost always fine |
 | binary search | big **sorted** data searched often (timelines, price ranges) |
 | a `Map` index | lookups by exact key |
+
+**→ Challenge: Binary Search the Price List**
 
 ### Lab 16.5 — Sorting: How It Works and How to Use It
 
@@ -3250,6 +3258,8 @@ printTree(categories);
 > [!mistake]
 > **No base case:** the function calls itself forever → `RangeError: Maximum call stack size exceeded`.
 
+**→ Challenge: Count Every Category**
+
 ### Lab 16.7 — Five Patterns That Solve Most Problems
 
 ```js
@@ -3300,19 +3310,9 @@ console.log(Object.groupBy([{ n: "Tea", t: "drink" }, { n: "Vada", t: "snack" },
 
 **→ Challenge: Two Items That Make the Total**
 
-**→ Challenge: Binary Search the Price List**
-
-**→ Challenge: Undo the Last Change**
-
-**→ Challenge: Count Every Category**
-
 **→ Challenge: Best Three Days in a Row**
 
 **→ Challenge: Is It a Palindrome?**
-
-**→ Challenge: Predict: Which Is Faster?**
-
-**→ Challenge: Predict: How Much Work?**
 
 ---
 
@@ -3362,6 +3362,8 @@ console.log(p(orders.map(o => ({ p: o.price, q: o.qty, s: o.status[0] }))), bill
 | one function, one job | `lineTotal`, `applyBulkDiscount` |
 | don't repeat yourself (DRY), but not too early | extract after the 2nd or 3rd copy |
 
+**→ Challenge: Review: The Magic Number**
+
 ### Lab 17.2 — Immutability and Composition
 
 ```js
@@ -3384,6 +3386,8 @@ console.log(cart[0].qty, updated[0].qty);
 | don't change data, make new data | no surprise changes elsewhere; easy undo; React depends on it |
 | small pure functions | easy to test and reuse |
 | compose them (`pipe`) | readable steps, top to bottom |
+
+**→ Challenge: pipe the Steps**
 
 ### Lab 17.3 — Observer / Pub-Sub: "Tell Me When It Changes"
 
@@ -3411,6 +3415,8 @@ shop.emit("order", { customer: "Priya", item: "Vada" });   // only the printer n
 ```
 
 You've used this already: `addEventListener` is the browser's observer. State libraries, WebSockets and Node's `EventEmitter` all work this way.
+
+**→ Challenge: Build a Tiny Event Emitter**
 
 ### Lab 17.4 — Factory and Module Patterns
 
@@ -3466,6 +3472,10 @@ placeOrder(); placeOrder(); placeOrder();             // a double-click can't se
 > [!mistake]
 > **Memoizing functions that aren't pure:** if the result depends on time or outside data, the cache serves stale answers.
 
+**→ Challenge: Memoize the Slow Price**
+
+**→ Challenge: Only Once**
+
 ### Lab 17.6 — Proxy: Intercepting Objects (Advanced)
 
 ```js
@@ -3489,16 +3499,6 @@ A `Proxy` sits in front of an object and can watch or change every read and writ
 
 > [!ivlothaan]
 > Name things for what they mean; keep functions small; no magic numbers. Make new data instead of changing old data, and compose small pure functions. Observer = "notify listeners". Factories and modules hide private details. Memoize pure, slow functions; `once` for "only the first time".
-
-**→ Challenge: Build a Tiny Event Emitter**
-
-**→ Challenge: Memoize the Slow Price**
-
-**→ Challenge: Only Once**
-
-**→ Challenge: pipe the Steps**
-
-**→ Challenge: Review: The Magic Number**
 
 **→ Challenge: Predict: What Does the Proxy Print?**
 
@@ -3583,6 +3583,10 @@ inChunks(3e7, 5e6);
 | toggle classes | set many inline styles one by one |
 | render only what's visible for huge lists ("virtualisation") | 50,000 rows in the DOM |
 
+**→ Challenge: Render 500 Rows at Once**
+
+**→ Challenge: Review: The Layout Thrash**
+
 ### Lab 18.3 — Memory Leaks
 
 A **leak** is memory your app no longer needs but can't be freed, because something still points to it.
@@ -3618,6 +3622,10 @@ console.log("cleanups done");
 > [!tip]
 > React's `useEffect` cleanup function exists exactly for leaks 1 and 2. Learn the habit now: **everything you start, you stop**.
 
+**→ Challenge: Clean Up the Listener**
+
+**→ Challenge: Predict: Which One Leaks?**
+
 ### Lab 18.4 — `WeakMap`, `WeakSet` and `WeakRef`
 
 ```js
@@ -3643,6 +3651,8 @@ console.log(processed.has(order));
 | `WeakSet` | "have I seen this object?" without keeping it alive |
 | `Map` | you need to loop over entries or keys are strings/numbers |
 
+**→ Challenge: Cache With a WeakMap**
+
 ### Lab 18.5 — Measure First
 
 ```js
@@ -3666,16 +3676,6 @@ console.log(performance.getEntriesByName("render")[0].duration >= 0);
 
 > [!ivlothaan]
 > One thread runs your JS and the page: split or move heavy work. Change the DOM in batches; read, then write. Everything you start (timers, listeners) you stop. `WeakMap` for data attached to objects. And always measure before and after.
-
-**→ Challenge: Clean Up the Listener**
-
-**→ Challenge: Cache With a WeakMap**
-
-**→ Challenge: Render 500 Rows at Once**
-
-**→ Challenge: Review: The Layout Thrash**
-
-**→ Challenge: Predict: Which One Leaks?**
 
 ---
 
@@ -3757,6 +3757,8 @@ describe("deliveryCharge", () => {
 | `toContain(x)` | an array/text contains x |
 | `toBeCloseTo(0.3)` | decimals (avoids `0.1 + 0.2` problems) |
 
+**→ Challenge: Write a Tiny expect**
+
 ### Lab 19.3 — Arrange, Act, Assert, and Edge Cases
 
 ```text
@@ -3781,6 +3783,8 @@ Most bugs live at the **edges**. For every function, ask:
 | missing / wrong type | `null`, `undefined`, `"12"` |
 | big | 10,000 items, ₹1 crore |
 | weird text | spaces, Tamil text, emoji, `<script>` |
+
+**→ Challenge: Predict: Which Edge Case Is Missing?**
 
 ### Lab 19.4 — Testing Async Code and Mocks
 
@@ -3821,6 +3825,10 @@ it("debounce waits", () => {
 > [!mistake]
 > **Forgetting `await`/`return` in an async test:** the test finishes before the check runs and passes even when the code is broken.
 
+**→ Challenge: Review: The Test That Always Passes**
+
+**→ Challenge: Predict: Why Mock fetch?**
+
 ### Lab 19.5 — Testing the Page Like a User
 
 ```text
@@ -3860,15 +3868,7 @@ it("adds an order when the form is submitted", () => {
 > [!ivlothaan]
 > A test calls your code and checks the result. Many unit tests, some integration, a few E2E. Arrange, act, assert; test the edges. Mock the network and timers. Test pages the way users use them. Red → green → refactor.
 
-**→ Challenge: Write a Tiny expect**
-
 **→ Challenge: Make the Tests Pass**
-
-**→ Challenge: Predict: Which Edge Case Is Missing?**
-
-**→ Challenge: Review: The Test That Always Passes**
-
-**→ Challenge: Predict: Why Mock fetch?**
 
 ---
 

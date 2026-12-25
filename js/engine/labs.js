@@ -52,8 +52,9 @@ export function saveLabIndex(lessonId, labs) {
 export function labStatus(state, lessonId, lab) {
   const total = lab.ids.length;
   const solved = lab.ids.filter(ids => ids.split('|').some(id => isChallengePassed(state, id))).length;
-  const marked = !!(state.labs && state.labs[lessonId] && state.labs[lessonId][lab.id]);
-  return { done: total ? solved === total : marked, solved, total, manual: !total };
+  const mark = state.labs?.[lessonId]?.[lab.id];
+  // A mark never replaces the exercises, unless it is from the time before they moved into this lab.
+  return { done: total ? solved === total || mark === 'before' : !!mark, solved, total, manual: !total };
 }
 
 export function markLab(state, lessonId, labId, done) {

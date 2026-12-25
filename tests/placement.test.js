@@ -18,6 +18,14 @@ const links = id => lessonLinks(fs.readFileSync(LESSONS.find(l => l.id === id).p
 const tracks = TRACKS.filter(t => trackChallenges(t.id).length).map(t => t.id);
 
 describe('Placement of exercises', () => {
+  it('lets the learner practise right after reading: most labs link an exercise', () => {
+    for (const id of ['html', 'jscore', 'ts', 'react']) {
+      const labs = fs.readFileSync(LESSONS.find(l => l.id === id).path, 'utf8').split(/^(?=##+ )/m).filter(x => x.startsWith('### Lab '));
+      const share = labs.filter(x => x.includes('**→ Challenge: ')).length / labs.length;
+      expect(share, id).toBeGreaterThan(0.7);
+    }
+  });
+
   it('puts every exercise into a track, whatever language the learner picked', () => {
     const inTracks = new Set(tracks.flatMap(id => trackChallenges(id)));
     expect(all.filter(c => !inTracks.has(c)).map(c => c.id)).toEqual([]);

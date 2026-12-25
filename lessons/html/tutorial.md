@@ -84,6 +84,8 @@ Attributes that work on **every** element (`id`, `class`, `title`, `lang`, `hidd
 > [!try]
 > Add `hidden` to the first paragraph. It disappears. Remove it and it's back.
 
+**→ Challenge: Predict: disabled="false"**
+
 ---
 
 ### Lab 1.2 — Tags Inside Tags, and Tags with No Inside
@@ -130,6 +132,10 @@ Some tags have **nothing inside**, so they have no closing tag. They are called 
 
 **Block vs inline.** Block elements (`div`, `p`, `h1`, `ul`, `section`) start on a new line and take the full width. Inline elements (`span`, `a`, `strong`, `img`) sit inside a line of text. That's only the default look; CSS can change it. What matters for nesting is the rule table above.
 
+**→ Challenge: Spot the Bug: The Giant Heading**
+
+**→ Challenge: Review: The Broken Paragraph**
+
 ---
 
 ### Lab 1.3 — The Page Skeleton
@@ -163,6 +169,8 @@ Every real page starts with this skeleton. Change the `<title>` and look at what
 
 > [!tip]
 > In VS Code, type `!` and press Tab: it writes this whole skeleton for you. Now you know what each line means.
+
+**→ Challenge: Hello, Kadai**
 
 ---
 
@@ -220,14 +228,6 @@ You wrote one paragraph containing a div. The browser built **two empty-ish para
 > [!ivlothaan]
 > HTML = text wrapped in labels: `<tag attribute="value">text</tag>`. Elements nest by rules, some are empty, booleans are on just by being there, and every page uses the same skeleton. When something looks wrong, compare your source with the DOM. That's the whole language. The rest is learning which elements exist.
 
-**→ Challenge: Hello, Kadai**
-
-**→ Challenge: Spot the Bug: The Giant Heading**
-
-**→ Challenge: Predict: disabled="false"**
-
-**→ Challenge: Review: The Broken Paragraph**
-
 ---
 
 ## Chapter 2 — Text: Headings, Paragraphs, Lists
@@ -278,6 +278,8 @@ Kavi Tea Kadai
 
 > [!mistake]
 > Using a heading to make text big ("Sale today!" as an `<h1>`), or bold text instead of a heading. Screen reader users jump from heading to heading. Fake headings are invisible to them; real ones are their table of contents.
+
+**→ Challenge: Review: The Skipped Heading**
 
 ---
 
@@ -355,6 +357,12 @@ Three kinds, and they can go inside each other:
 > [!mistake]
 > Putting the inner list **after** `</li>`. The nested `<ul>` must sit **inside** the parent `<li>`, before it closes. And `<li>` can only live directly inside a `<ul>` or `<ol>`.
 
+**→ Challenge: The Menu Board**
+
+**→ Challenge: Tea Recipe Steps**
+
+**→ Challenge: Menu with Sections**
+
 ---
 
 ### Lab 2.4 — Special Text Tags
@@ -396,15 +404,7 @@ Three kinds, and they can go inside each other:
 > [!ivlothaan]
 > Headings for the outline, `<p>` for sentences, `<strong>`/`<em>` for meaning, `<ul>`/`<ol>`/`<dl>` for lists, and a special tag for quotes, dates, code and addresses. That's every piece of text on the web.
 
-**→ Challenge: The Menu Board**
-
-**→ Challenge: Tea Recipe Steps**
-
-**→ Challenge: Menu with Sections**
-
 **→ Challenge: Predict: Three Lines of Address**
-
-**→ Challenge: Review: The Skipped Heading**
 
 ---
 
@@ -452,6 +452,12 @@ Three kinds, and they can go inside each other:
 
 > [!mistake]
 > Link text like "click here" or "read more". Screen reader users often list all links on a page, and hear "click here, click here, read more". Write what the link **does**: "Download the menu (PDF)".
+
+**→ Challenge: Find Us**
+
+**→ Challenge: Jump Links**
+
+**→ Challenge: Predict: Where Does the Link Go?**
 
 ---
 
@@ -515,6 +521,8 @@ Use `srcset`/`sizes` for the **same** picture at different sizes; use `<picture>
 > [!mistake]
 > `alt="image"`, `alt="photo.jpg"` or `alt="picture of tea"`. Screen readers already say "image". Just describe it: `alt="Masala tea in a glass"`.
 
+**→ Challenge: Shop Photo**
+
 ---
 
 ### Lab 3.3 — Video, Audio and Embeds
@@ -575,14 +583,6 @@ Subtitles come from a small `.vtt` text file:
 > [!ivlothaan]
 > `<a href>` for going somewhere (sites, pages, sections, phone, WhatsApp, downloads). `<img alt>` for pictures, with width, height and lazy loading. `<video>`, `<audio>` and `<iframe>` for everything that moves or plays.
 
-**→ Challenge: Find Us**
-
-**→ Challenge: Shop Photo**
-
-**→ Challenge: Jump Links**
-
-**→ Challenge: Predict: Where Does the Link Go?**
-
 **→ Challenge: Review: The Unsafe Embed**
 
 ---
@@ -634,6 +634,8 @@ Subtitles come from a small `.vtt` text file:
 
 A table is built **row by row**: each `<tr>` holds its cells from left to right.
 
+**→ Challenge: Review: Table for Layout**
+
 ---
 
 ### Lab 4.2 — A Clear, Accessible Table
@@ -662,6 +664,10 @@ A table is built **row by row**: each `<tr>` holds its cells from left to right.
 
 **→ Challenge: Document structure gotcha**
 
+**→ Challenge: Price Table**
+
+**→ Challenge: Spot the Bug: Fake Headers**
+
 ---
 
 ### Lab 4.3 — Merging Cells
@@ -687,13 +693,7 @@ A table is built **row by row**: each `<tr>` holds its cells from left to right.
 > [!ivlothaan]
 > Table → rows (`tr`) → cells (`th` for headers, `td` for data). Add `caption`, `thead`/`tbody` and `scope` so everyone understands it. Merge with `colspan` and `rowspan`.
 
-**→ Challenge: Price Table**
-
-**→ Challenge: Spot the Bug: Fake Headers**
-
 **→ Challenge: Predict: How Wide Is the Row?**
-
-**→ Challenge: Review: Table for Layout**
 
 ---
 
@@ -750,6 +750,10 @@ A table is built **row by row**: each `<tr>` holds its cells from left to right.
 | `<nav>` | the main group of navigation links | not every link group, just the main ones |
 | `<main>` | the content unique to this page | **only one** per page |
 | `<footer>` | address, copyright, extra links | can also be the bottom of an article |
+
+**→ Challenge: Page Zones**
+
+**→ Challenge: Review: Two Mains**
 
 ---
 
@@ -810,6 +814,10 @@ None of these, I just need a box for CSS? ─── yes → <div> (or <span> ins
 
 **→ Challenge: Semantic sectioning**
 
+**→ Challenge: Blog Post Card**
+
+**→ Challenge: Pick the Tag: Customer Review**
+
 ---
 
 ### Lab 5.3 — `<div>` and `<span>`: Plain Boxes
@@ -832,15 +840,7 @@ When **no** meaningful tag fits and you need a box only for styling, use `<div>`
 > [!ivlothaan]
 > `header`, `nav`, `main`, `footer` for the big zones. `section`, `article`, `aside` for the parts. `div` and `span` only for styling. Meaning first, boxes second.
 
-**→ Challenge: Page Zones**
-
-**→ Challenge: Blog Post Card**
-
 **→ Challenge: Refactor the Div Soup**
-
-**→ Challenge: Pick the Tag: Customer Review**
-
-**→ Challenge: Review: Two Mains**
 
 ---
 
@@ -1061,6 +1061,10 @@ A good error message says **what's wrong and how to fix it**: "Enter 10 digits, 
 > [!mistake]
 > Thinking browser checks are security. Anyone can turn them off or send a request without your form at all. Client-side validation is for **convenience**; the **server** must check everything again (you'll do that in the backend tracks).
 
+**→ Challenge: Order Form**
+
+**→ Challenge: Phone Number Rules**
+
 ---
 
 ### Lab 6.4 — Sending the Form
@@ -1120,10 +1124,6 @@ A good error message says **what's wrong and how to fix it**: "Enter 10 digits, 
 
 > [!ivlothaan]
 > `<form>` holds the fields. Each field gets a `<label>`, a `name` and the right `type`. Add `required`, `pattern`, `min`/`max` to help people. `method="post"` for orders, `get` for search. That's every form on the internet.
-
-**→ Challenge: Order Form**
-
-**→ Challenge: Phone Number Rules**
 
 **→ Challenge: Predict: What Gets Sent?**
 
@@ -1253,6 +1253,12 @@ ARIA attributes add information for screen readers. **The first rule of ARIA: do
 
 **→ Challenge: ARIA landmark roles**
 
+**→ Challenge: Fix the Page for Mani**
+
+**→ Challenge: Predict: What Does Mani Hear?**
+
+**→ Challenge: Review: Bad ARIA**
+
 ---
 
 ### Lab 7.3 — Built-in Widgets
@@ -1289,12 +1295,6 @@ ARIA attributes add information for screen readers. **The first rule of ARIA: do
 
 > [!ivlothaan]
 > Right tag for the job, `alt` on images, labels on inputs, headings in order, real buttons. ARIA only when HTML can't do it. Test with the keyboard and a screen reader. That's a page everyone can use.
-
-**→ Challenge: Fix the Page for Mani**
-
-**→ Challenge: Predict: What Does Mani Hear?**
-
-**→ Challenge: Review: Bad ARIA**
 
 **→ Challenge: Accordion interaction model bug**
 
@@ -1373,6 +1373,8 @@ station. Open 6 AM–10 PM, every day.
 | `link rel="manifest"` | a small JSON file with the app name and icons, so the site can be installed |
 | `theme-color` | colours the phone's browser bar |
 
+**→ Challenge: Share Card**
+
 ---
 
 ### Lab 8.3 — Canonical and Robots
@@ -1397,6 +1399,8 @@ Keep pages **out** of search results (a thank-you page, a test page):
 
 > [!mistake]
 > Copying a test page's `noindex` into the live site. The whole site quietly disappears from Google. Check the `robots` tag before every launch.
+
+**→ Challenge: Predict: The Vanishing Site**
 
 ---
 
@@ -1439,11 +1443,7 @@ Structured data gives Google **facts** in a format it can't misread. It's a `<sc
 > [!ivlothaan]
 > A unique title and description, a viewport, Open Graph for sharing, a canonical URL, careful `robots`, and JSON-LD facts. Plus clean semantic HTML. That's what gets a small kadai found.
 
-**→ Challenge: Share Card**
-
 **→ Challenge: Search-Ready Head**
-
-**→ Challenge: Predict: The Vanishing Site**
 
 ---
 
@@ -1506,6 +1506,8 @@ defer    HTML ██████████████       runs after the HT
 > [!tip]
 > Default choice: put scripts in the `<head>` with `defer`. They download early but never block.
 
+**→ Challenge: Predict: Which Script Runs First?**
+
 ### Lab 9.3 — Give the Browser a Head Start
 
 ```html
@@ -1547,8 +1549,6 @@ defer    HTML ██████████████       runs after the HT
 > CSS in the head, scripts with `defer` (or `async` for independent ones), a preconnect or preload for what's critical, lazy images below the fold with width and height. That's most of HTML performance.
 
 **→ Challenge: Make It Load Fast**
-
-**→ Challenge: Predict: Which Script Runs First?**
 
 ---
 
@@ -1620,6 +1620,8 @@ HTML never shows an error. It follows fixed repair rules, the same in every mode
 
 The text appears **above** the table, because a `<div>` isn't allowed there.
 
+**→ Challenge: Predict: Where Does the Div Go?**
+
 ### Lab 10.3 — Your Debugging Tools
 
 | Tool | How | Shows |
@@ -1639,6 +1641,10 @@ A debugging routine that works for any "my HTML looks wrong":
 3. Run the validator on the page: fix the FIRST error, re-check (one mistake causes many errors)
 4. Check the Console for 404s (wrong file paths)
 ```
+
+**→ Challenge: Fix the Validator Errors**
+
+**→ Challenge: Review: View Source vs Inspect**
 
 ### Lab 10.4 — Works Everywhere
 
@@ -1662,12 +1668,6 @@ A debugging routine that works for any "my HTML looks wrong":
 
 > [!ivlothaan]
 > The browser turns your text into a DOM tree and silently repairs mistakes. When the page looks wrong, inspect the tree, compare with the source, run the validator, read the console. Build the plain HTML version first, then enhance it.
-
-**→ Challenge: Fix the Validator Errors**
-
-**→ Challenge: Predict: Where Does the Div Go?**
-
-**→ Challenge: Review: View Source vs Inspect**
 
 ---
 
@@ -1736,6 +1736,8 @@ Content inside `<template>` is **not shown** and doesn't load images or run. Jav
 </script>
 ```
 
+**→ Challenge: Confirm Order Dialog**
+
 ### Lab 11.3 — Web Components (Introduction)
 
 You can create **your own HTML elements**. A custom element name **must contain a hyphen**:
@@ -1768,8 +1770,6 @@ You can create **your own HTML elements**. A custom element name **must contain 
 
 > [!ivlothaan]
 > `popover` for simple pop-ups with no JS, `<dialog>` for modal questions, `<template>` for HTML that JavaScript stamps out, and custom elements (with a hyphen) for your own reusable tags.
-
-**→ Challenge: Confirm Order Dialog**
 
 **→ Challenge: Review: The Custom Element Name**
 
