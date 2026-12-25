@@ -15,7 +15,7 @@
   "prompt": "Why should you always use parameterized queries (e.g., `cursor.execute(\"SELECT * FROM users WHERE id=?\", (user_id,))`) instead of string formatting for SQL?",
   "options": [
     {
-      "text": "Parameterized queries send user input as data, not as SQL text, so the database never interprets it as code \u2014 this is the only reliable defense against SQL injection",
+      "text": "The user's text is sent as data, so the database never reads it as SQL",
       "correct": true
     },
     {

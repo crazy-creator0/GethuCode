@@ -12,7 +12,7 @@ const NEXT = [
     'Search engines, link previews and slow phones only see what is in the first answer.',
     'You open "View source" of a page and see this. How was the page made?',
     '<body>\n  <div id="root"></div>\n  <script src="/app.js"></script>\n</body>',
-    ['In the browser: until app.js has loaded and run, the page is empty', 'On the server, for every visit', 'At build time, as a finished file', 'It is broken'],
+    ['In the browser: until app.js has loaded and run, the page is empty', 'On the server for every visit, because the browser received an HTML file', 'At build time, as a finished file', 'It is broken'],
     ['Where are the words of the page?', '"View source" shows the first answer of the server, not what JavaScript made of it.'],
     'This is a client-rendered page. The text appears only after JavaScript has loaded, started and fetched the data. A framework such as Next.js sends the words in the first answer.'),
   C('next-c1-html', 'medium', ['server rendering', 'escaping'], 'Render a Page on the Server',
@@ -109,7 +109,7 @@ const NEXT = [
     'A check in one place that people walk around is not a check.',
     '`proxy.js` (called `middleware.js` before Next.js 16) sends everybody without a login cookie from `/admin` to `/login`. Is the admin area safe now?',
     '',
-    ['No. It is a quick first look at the cookie. Every page and action that reads or changes data must check the login itself', 'Yes, every request passes the proxy', 'Yes, if the cookie has a long name', 'No, because cookies can\'t be read in the proxy'],
+    ['No. It is a quick first look at the cookie. Every page and action that reads or changes data must check the login itself', 'Yes: every request goes through the proxy first, so nobody without the cookie can ever reach a page, an action or the data behind it', 'Yes, if the cookie has a long name', 'No, because cookies can\'t be read in the proxy'],
     ['Does somebody who has any cookie with that name get in?', 'Which place touches the data?'],
     'The documentation says it clearly: the proxy is for quick redirects, not a full login check. Put the real check next to the data, so no way leads around it.'),
 
@@ -130,7 +130,7 @@ const NEXT = [
     'The best framework is the smallest one that does the job.',
     'A school wants a website: 40 pages of text and pictures, one search box, no login. Which choice sends the **least** JavaScript to the visitor and is still pleasant to build?',
     '',
-    ['Astro: finished HTML pages, and only the search box is JavaScript', 'A React app that is built completely in the browser', 'Next.js with "use client" in the layout', 'A new framework of your own'],
+    ['Astro: finished HTML pages, and only the search box is JavaScript', 'A React app that is built completely in the browser, because it loads only once', 'Next.js with "use client" in the layout', 'A new framework of your own'],
     ['How many of the 40 pages need a click?', 'Look for "HTML first, small islands of JavaScript".'],
     'Astro makes plain HTML and loads JavaScript only for the parts that you mark. Next.js or React Router fit better if most pages have logins, forms and personal data.')
 ];
@@ -170,7 +170,7 @@ const MCSS = [
     'This is the mistake that nearly everybody makes with their first container query.',
     'The card never becomes red, however wide it is. Why?',
     '.card { container-type: inline-size; }\n@container (min-width: 300px) {\n  .card { background: red; }\n}',
-    ['The query styles things inside a container. The card can\'t be changed by a question about itself', 'min-width is not allowed in @container', 'It needs !important', 'container-type must be on the html element'],
+    ['The query styles things inside a container. The card can\'t be changed by a question about itself', 'The unit is wrong: a container query can\'t compare a width in px, only in the units cqw and cqi', 'It needs !important', 'container-type must be on the html element'],
     ['Imagine it worked, and the rule made the card smaller. What then?', 'Which box does `.card` ask?'],
     'If a box could react to its own width, it could change its width and ask again for ever. So a query always looks at a container further out. Put `container-type` on the parent, or style an element inside the card.'),
 
@@ -261,7 +261,7 @@ const MCSS = [
     'There is no best way to write CSS. There is one that fits your team and your framework.',
     'A new Next.js app uses many **Server Components**. The team wants styles that need no JavaScript in the browser. Which choice does **not** fit?',
     '',
-    ['A CSS-in-JS library that makes the styles while the page runs in the browser', 'CSS Modules', 'Tailwind', 'Plain CSS with layers and tokens'],
+    ['A CSS-in-JS library that makes the styles while the page runs in the browser', 'CSS Modules', 'Tailwind, because its classes are turned into styles when a component is drawn for the first time', 'Plain CSS with layers and tokens'],
     ['Which of the four needs a running component to know its styles?'],
     'Libraries that create styles at run time need client components. The other three make a finished CSS file at build time. Some newer CSS-in-JS tools also do that, so read how a tool works before you choose.')
 ];
@@ -305,7 +305,7 @@ const PWA = [
     'This is the question that every team with a service worker hears after the first release.',
     'You put a new version online with a new service worker. A customer reloads the page **once** and still sees the old version. What happened?',
     '',
-    ['The new worker is installed, but it waits until all pages of the old one are closed', 'The server is broken', 'The customer must delete the browser', 'Service workers can never be updated'],
+    ['The new worker is installed, but it waits until all pages of the old one are closed', 'The server is broken', 'The browser keeps an old service worker until the customer deletes all data of the site', 'Service workers can never be updated'],
     ['What would happen to an open page if its files changed under it?', 'Look in DevTools, Application, Service workers: "waiting to activate".'],
     'The new worker waits, so an open page doesn\'t get half old and half new files. Friendly apps show "New version, press to reload" and then call `skipWaiting()`.'),
 
@@ -328,7 +328,7 @@ const PWA = [
     'The wrong strategy shows old prices, or makes a fast app slow.',
     'A picture has the name `tea.4f9a2c.avif`. If the picture changes, the name changes too. Which strategy is best?',
     '',
-    ['Cache first: if it is stored, never ask the network', 'Network first: always ask for a new one', 'Never store it', 'Ask both every time and compare the pictures'],
+    ['Cache first: if it is stored, never ask the network', 'Network first: always ask for a new one, and use the stored one only without internet', 'Never store it', 'Ask both every time and compare the pictures'],
     ['Can the content behind this name ever be different?'],
     'A name with a fingerprint never changes its content, so the stored one is always right. Use network first for the menu and the prices, and "show the old one, refresh behind the scenes" for things like a profile picture.'),
 
@@ -360,7 +360,7 @@ const PWA = [
     'The bigger tool is not the better one. It is one more thing that can break.',
     'A page shows the live score of a cricket match. The visitors only watch. What is the simplest thing that fits?',
     '',
-    ['Server-sent events: the server talks, the page listens, and it reconnects by itself', 'A WebSocket, because it is live', 'Loading the whole page again every second', 'Web push'],
+    ['Server-sent events: the server talks, the page listens, and it reconnects by itself', 'A WebSocket, because everything that is live needs a connection in both directions', 'Loading the whole page again every second', 'Web push'],
     ['Does the visitor send anything?', 'Which one is a normal HTTP answer that never ends?'],
     'If only the server talks, server-sent events are enough: normal HTTP, automatic reconnect, `new EventSource("/score")`. A WebSocket is for both directions: chat, games, drawing together.'),
   C('pwa-c5-parse', 'hard', ['server-sent events', 'streams', 'parsing'], 'Read the Live Stream',
@@ -383,7 +383,7 @@ const PWA = [
     'If somebody presses "Block" once, you can never ask again.',
     'Your shop wants to send a message when the order is ready. When do you ask for the permission to show notifications?',
     '',
-    ['After the order, when the customer presses "Tell me when it is ready"', 'As soon as the page opens', 'After 30 seconds', 'Every time until they say yes'],
+    ['After the order, when the customer presses "Tell me when it is ready"', 'As soon as the page opens', 'After 30 seconds, because by then people know the shop and have read enough', 'Every time until they say yes'],
     ['At which moment does the customer want it?', 'The question of the browser should be no surprise.'],
     'Ask at the moment when the person sees the use, and after a click. On an iPhone, web push works only if the app was added to the home screen first.'),
   C('pwa-c6-share', 'medium', ['feature detection', 'errors'], 'Share, Copy or Say Sorry',
@@ -434,7 +434,7 @@ const STATE_TRACK = [
     'Every switch doubles the number of situations that your page can be in.',
     'A payment page has `isLoading`, `isError`, `isPaid` and `isOpen`, each true or false. How many combinations can exist, and what is the better idea?',
     '',
-    ['16. Use one value such as "open", "paying", "paid" or "failed"', '4. It is fine as it is', '8. Add one more switch', '16. Write an if for each of them'],
+    ['16. Use one value such as "open", "paying", "paid" or "failed"', '4. It is fine as it is', '8. Add one more switch', '16. Write an if for each of them, so that no case is forgotten'],
     ['2 × 2 × 2 × 2', 'Can a page be paid and loading and broken at the same time?'],
     'Four switches make 16 worlds, and most of them make no sense. One value has exactly the worlds that you allow. XState builds on this idea.'),
   C('state-stream', 'hard', ['streams', 'RxJS', 'higher-order functions'], 'Build a Little RxJS',
@@ -531,7 +531,7 @@ const PERF_TRACK = [
     'On most pages the largest thing is a picture, and it is found too late.',
     'The large picture at the top appears after 4 seconds. The waterfall shows: the picture **starts** to load only after 3 seconds, when JavaScript has run. What helps most?',
     '',
-    ['Put the picture as an <img> with fetchpriority="high" into the first HTML', 'Make the picture a little smaller', 'Add loading="lazy"', 'Add a loading animation'],
+    ['Put the picture as an <img> with fetchpriority="high" into the first HTML', 'Make the picture a little smaller', 'Add loading="lazy" to the picture, so that the browser can load the rest of the page first', 'Add a loading animation'],
     ['Which of the 4 seconds are lost: loading or waiting?', 'When can the browser know that the picture exists?'],
     'The picture itself needs one second. The other three are lost because nobody told the browser about it. In the first HTML the browser finds it at once. Lazy loading would make it even later.'),
   C('perf-shift', 'hard', ['CLS', 'algorithms', 'sliding window'], 'Calculate the Jumping',
@@ -567,7 +567,7 @@ const PERF_TRACK = [
     'People press again if nothing happens within a fifth of a second.',
     'A click sorts 200,000 rows. That takes 900 ms, and only then the button shows "Sorting…". What makes the click **feel** quick and keeps the page alive?',
     'button.onclick = () => {\n  button.textContent = "Sorting…";\n  rows.sort(byPrice);\n  draw(rows);\n};',
-    ['Sort in a Web Worker and draw when the result comes back', 'Call the function twice', 'Put it into an async function without any await', 'Wait 900 ms before you start'],
+    ['Sort in a Web Worker and draw when the result comes back', 'Call the function twice', 'Put the sorting into an async function, because everything in it runs next to the page', 'Wait 900 ms before you start'],
     ['The browser can draw only when your function has ended.', 'Does the word `async` alone move work to another place?'],
     'While your function runs, nothing is drawn, not even the new text. A worker has its own thread. For smaller jobs it is enough to let the browser breathe between pieces of work.')
 ];

@@ -368,7 +368,7 @@ export const FRONTEND_CHALLENGES = [
     code: ['<table>', '  <div>Today\'s prices</div>', '  <tr><td>Tea</td><td>₹12</td></tr>', '</table>'],
     options: [
       { text: 'Above the table: a div is not allowed inside a table, so it is moved out', correct: true },
-      { text: 'In the first row of the table', correct: false },
+      { text: 'In the first row of the table, as a cell that stretches over all of the columns', correct: false },
       { text: 'It is deleted', correct: false },
       { text: 'Below the table', correct: false }
     ],
@@ -550,7 +550,7 @@ export const FRONTEND_CHALLENGES = [
     code: ['<input value="Mani" disabled="false">'],
     options: [
       { text: 'The input is disabled: the attribute is present, so it is on', correct: true },
-      { text: 'The input is enabled, because the value is "false"', correct: false },
+      { text: 'The input is enabled, because the value of the attribute is "false"', correct: false },
       { text: 'The browser shows an error', correct: false },
       { text: 'The input is hidden', correct: false }
     ],
@@ -625,7 +625,7 @@ export const FRONTEND_CHALLENGES = [
     code: ['<tr>', '  <td>Tea + vada combo</td>', '  <td colspan="2">₹25</td>', '</tr>'],
     options: [
       { text: '3: the second cell spans 2 columns', correct: true },
-      { text: '2: there are only two cells', correct: false },
+      { text: '2: there are only two cells in this row', correct: false },
       { text: '4', correct: false },
       { text: 'It breaks the table', correct: false }
     ],
@@ -699,7 +699,7 @@ export const FRONTEND_CHALLENGES = [
     code: ['<button type="button">🛒</button>'],
     options: [
       { text: 'Something like "shopping cart emoji, button" (or just "button"), which doesn\'t say what it does', correct: true },
-      { text: '"View your order, button"', correct: false },
+      { text: '"View your order, button", because it reads the class name of the button as its label', correct: false },
       { text: 'Nothing: the button is skipped', correct: false },
       { text: 'The page title', correct: false }
     ],

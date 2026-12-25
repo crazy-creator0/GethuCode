@@ -859,7 +859,7 @@ func main() {
     'This is a sliding window, the same idea as in chapter 5, only with time instead of an index.', { difficulty: 'hard' }),
   M('kc-c11-shutdown', ['graceful shutdown', 'context'], 'Closing Time', 'Every deploy stops the old program. What happens to the customers who are in the middle of paying?',
     'What does `server.Shutdown(ctx)` do?', 'ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)\ndefer cancel()\nerr := server.Shutdown(ctx)',
-    ['It takes no new connections and waits up to 10 seconds for the running requests', 'It cuts all connections at once', 'It waits 10 seconds and then restarts the server', 'It stops new requests and waits as long as it takes'],
+    ['It takes no new connections and waits up to 10 seconds for the running requests', 'It cuts all connections at once', 'It waits 10 seconds and then restarts the server', 'It stops new requests and waits as long as it takes, because a running request may never be cut off'],
     ['Think of a shop at closing time: the door is locked, but who is inside may still pay.', 'What is the timeout for?'],
     'New visitors are refused, the running ones may finish, and after 10 seconds it is over anyway. `server.Close()` would be the hard way.'),
 
@@ -1301,7 +1301,7 @@ func main() {
     [], 'The handler knows who asks and never uses it. `... WHERE id = ? AND customer = ?` with the user closes the hole. The placeholder protects from SQL injection, but not from curious customers. This bug is called IDOR and is among the most common ones.', { assessment: true }),
   M('kc-c12-start', ['planning'], 'Final Check: An Empty File', 'This is the moment that decides if you can program or only finish programs of others.',
     'Your boss wants a service that sends each boat its weather in the morning. You have an empty file and no AI. What do you do **first**?', '',
-    ['Write one example by hand: this boat, this weather, this message. Then the function that makes exactly this message', 'Set up the database, Docker and the folders', 'Look for a framework that can do everything', 'Write main from top to bottom and test it at the end'],
+    ['Write one example by hand: this boat, this weather, this message. Then the function that makes exactly this message', 'Set up the database, Docker, the folders and the tests, so that you can fully concentrate on the logic when you begin with it', 'Look for a framework that can do everything', 'Write main from top to bottom and test it at the end'],
     [], 'A small example shows what goes in and what comes out. The function without network and database is easy to write and to test. Everything else is wrapped around it, one layer after the other.', { assessment: true })
 ];
 

@@ -425,7 +425,7 @@ while (reader.ReadLine() is string line)
     Parse(line);
 }
 `,
-    ['It is closed, because `using` closes it on every way out', 'It stays open until the program ends', 'It is closed only if `Parse` closes it', 'It is deleted'],
+    ['It is closed, because `using` closes it on every way out', 'It stays open until the program ends', 'It is closed only if `Parse` closes it before it throws the exception', 'It is deleted'],
     ['What is the job of the word `using` in front of `var`?', 'It works like a `try` with a `finally`.'],
     '`using` calls `Dispose()` when the block ends, whether by the last line, by `return` or by an exception.'),
   C('c7-import', ['File', 'TryParse', 'reports'], 'The Import With a Report', 'Real files are dirty. A good import takes what is good and says exactly what is not.',

@@ -304,7 +304,7 @@ function depth(array $parcel): int
   // ---------- 5 DSA ----------
   M('kc-c5-steps', ['Big-O'], 'Which One Is Still Fast Tomorrow?', 'With 50 customers every code is fast. With 50,000 you see who has counted the steps.',
     '`$orders` and `$blocked` have 10,000 entries each. Roughly how many steps does this need, and what helps?', `foreach ($orders as $order) {\n    if (in_array($order['customer'], $blocked)) {\n        $stopped[] = $order;\n    }\n}`,
-    ['Up to 100,000,000. Make the names the keys once with array_flip and ask isset', '20,000. It is already as fast as possible', '10,000. in_array is one step', 'Up to 100,000,000. Sorting $orders first makes it fast'],
+    ['Up to 100,000,000. Make the names the keys once with array_flip and ask isset', '20,000. It is already as fast as possible', '10,000. in_array is one step', 'Up to 100,000,000. Sorting $orders first makes it fast, because in_array stops at the right place'],
     ['`in_array` looks at one entry after another.', 'How does an array find a **key**?'],
     '`in_array` walks through the list, for every order again. `isset($blocked[$name])` goes straight to the key. That is about 20,000 steps in total.'),
   C('c5-pair', ['hash map'], 'Two Rolls, One Job', 'The best known interview question. The trick behind it is in half of all other questions.',
@@ -687,7 +687,7 @@ function cheapest(int $grams, Delivery ...$ways): ?Delivery
   // ---------- 7 Types ----------
   M('kc-c7-strict', ['strict_types'], 'Who Turned "12 cards" Into 12?', 'Silent conversions hide mistakes until the bill is wrong.',
     'What happens in the last line?', `declare(strict_types=1);\n\nfunction total(int $count): int\n{\n    return $count * 250;\n}\n\necho total('12');`,
-    ['A TypeError: with strict_types a text is not an int', '3000, because PHP converts the text', '0, because a text has no value', '3000 and a warning'],
+    ['A TypeError: with strict_types a text is not an int', '3000, because PHP converts the text to a number', '0, because a text has no value', '3000 and a warning'],
     ['What does the first line change?', 'Without `strict_types`, PHP would convert `\'12\'` and even accept it silently.'],
     'With `strict_types=1` this file may only pass real ints. Convert texts from forms yourself, in one place, and check them there.'),
   C('c7-parse', ['validation', 'typed objects', 'named constructor'], 'From an Array to an Order', 'After this point no other code has to ask "is this field there?" again.',
@@ -1568,7 +1568,7 @@ function verify(string $token, int $now, string $secret): ?array
     'This is "autowiring". In Laravel the container is called `app()`, and `bind` is written in a service provider.', { difficulty: 'hard', demo: 'class Log {} class Mailer { public function __construct(public Log $log) {} }\nprint_r((new Container)->get(Mailer::class));' }),
   M('kc-c14-eager', ['Eloquent', 'N+1'], 'Why Is the Laravel Page Slow?', 'Eloquent hides the SQL. That is comfortable, until you have 200 orders.',
     'The page shows 200 orders. The log shows 201 SQL queries. What do you change?', `$orders = Order::latest()->take(200)->get();\n\nforeach ($orders as $order) {\n    echo $order->customer->name;\n}`,
-    ['Order::with(\'customer\')->latest()->take(200)->get(), then it is 2 queries', 'Order::all(), because all orders at once are faster', 'Put the loop into a queue', 'Nothing. 201 queries are normal for 200 orders'],
+    ['Order::with(\'customer\')->latest()->take(200)->get(), then it is 2 queries', 'Order::all(), because all orders at once are faster', 'Put the loop into a queue', 'Nothing. 201 queries are normal for 200 orders, and the database can do thousands per second'],
     ['When does Laravel load the customer of an order?', 'How can you tell Laravel in advance that you need the customers?'],
     '`with(\'customer\')` loads all customers with one more query. In development `Model::preventLazyLoading()` throws an error when you forget it.'),
   C('c14-cache', ['caching', 'TTL'], 'Calculate Once an Hour', 'The front page of a big shop is calculated once and served a thousand times.',

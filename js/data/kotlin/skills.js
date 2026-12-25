@@ -252,7 +252,7 @@ fun load(): List<Int> =
         emptyList()
     }
 `,
-    ['An empty list, as if there were no buses at all', 'All numbers besides the broken one', 'A NumberFormatException', '`null`'],
+    ['An empty list, as if there were no buses at all', 'All numbers besides the broken one', 'A NumberFormatException, because the conversion failed inside of the `try`', '`null`'],
     ['Where does the program go on after the exception?', 'What does the caller know about line 3?'],
     'One bad line throws, the net catches it, and all good lines are gone without a word. Catch only what you expect (`FileNotFoundException`), or use `toIntOrNull` and report the broken line.'),
   C('c6-tests', ['kotlin.test', 'edge cases'], 'Write Tests That Find Something', 'A test that can\'t fail is worth nothing. Good tests look at the borders.',

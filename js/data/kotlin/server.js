@@ -737,7 +737,7 @@ class NewsLoader(private val scope: CoroutineScope, private val api: Api) {
     '`catch (e: Exception)` also catches the `CancellationException`, and the loop goes on. Even worse: after that, every `delay` throws at once, and the loop runs without a break. Throw it again first, or write `while (isActive)` **and** catch only what you expect, like `IOException`.', { assessment: true }),
   M('kc-c12-start', ['planning'], 'Final Check: An Empty File', 'Nobody gives you a starter at work.',
     'You should write a tool that splits the costs of a bus trip among friends. The file is empty. What do you do first?', '',
-    ['Write down two or three examples with input and result, also a strange one, then the smallest function that solves the first', 'Look for a library that does it', 'Make all classes and interfaces that could be needed later', 'Ask an AI for the whole program and look at it afterwards'],
+    ['Write down two or three examples with input and result, also a strange one, then the smallest function that solves the first', 'Look for a library that does it', 'Make all classes, interfaces and folders that could be needed later, so that the code doesn\'t have to be moved again', 'Ask an AI for the whole program and look at it afterwards'],
     [],
     'Examples show what you have not understood yet, and they are your first tests. After that, one small thing that runs beats a big plan. You did it like this in all three projects.', { assessment: true })
 ];

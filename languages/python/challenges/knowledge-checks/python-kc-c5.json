@@ -13,7 +13,7 @@
   "prompt": "What is the primary purpose of using `@functools.wraps(func)` inside a decorator's wrapper function?",
   "options": [
     {
-      "text": "It preserves the original function's `__name__` and `__doc__` metadata on the wrapper, so introspection tools and debuggers still see the original function's identity",
+      "text": "The wrapper keeps the name and the docstring of the original function",
       "correct": true
     },
     {
@@ -25,7 +25,7 @@
       "correct": false
     },
     {
-      "text": "It is required for the decorator to work with async functions",
+      "text": "It is required for async functions: without it, the decorated function can't be awaited",
       "correct": false
     }
   ],

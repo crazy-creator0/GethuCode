@@ -27,7 +27,7 @@ export const CSS_P1 = [
     code: ['<style>', '  @layer base, components;', '  @layer components {', '    #menu a { color: crimson; }', '  }', '  a.link { color: green; }', '</style>', '<nav id="menu"><a class="link" href="#">Order</a></nav>'],
     options: [
       { text: 'Green: unlayered normal styles beat every layer, before specificity is compared', correct: true },
-      { text: 'Crimson: #menu a has an id, so it is more specific', correct: false },
+      { text: 'Crimson: #menu a has an id, so it is more specific than the unlayered rule with a class', correct: false },
       { text: 'Crimson: components is the last layer, so it wins', correct: false },
       { text: 'The browser default blue', correct: false }
     ],
@@ -42,7 +42,7 @@ export const CSS_P1 = [
     code: ['<style>', '  :is(#today, .menu) li { color: crimson; }', '  .menu li.item { color: green; }', '</style>', '<ul class="menu"><li class="item">Tea</li></ul>'],
     options: [
       { text: 'Crimson: :is() takes its most specific argument (#today), so it is (1,0,1)', correct: true },
-      { text: 'Green: (0,2,1) beats :is() because #today did not match', correct: false },
+      { text: 'Green: (0,2,1) beats :is(), because the list has no id and #today did not match', correct: false },
       { text: 'Green: it is written later', correct: false },
       { text: 'Crimson, because :is() always wins', correct: false }
     ],
@@ -133,7 +133,7 @@ export const CSS_P1 = [
       { text: 'The transform makes .card the containing block, so "fixed" is measured from the card', correct: true },
       { text: 'position: fixed does not work on buttons', correct: false },
       { text: 'It needs z-index: 9999', correct: false },
-      { text: 'fixed only works inside <body>, not inside divs', correct: false }
+      { text: 'position: fixed only works for direct children of <body>, and this button is inside a card', correct: false }
     ],
     hints: ['What is the containing block of a fixed element normally?', 'Which properties on an ancestor change that?'],
     explanation: 'transform (also filter, perspective, contain: paint, will-change: transform) on an ancestor makes it the containing block for fixed descendants. Move the button outside the transformed element, or remove the transform.'
@@ -160,7 +160,7 @@ export const CSS_P1 = [
     code: ['.card { width: 200px; transition: width .3s; }', '.card:hover { width: 260px; }'],
     options: [
       { text: 'Layout, paint and composite: a new size moves things around', correct: true },
-      { text: 'Only composite', correct: false },
+      { text: 'Only composite: the finished picture of the card is stretched', correct: false },
       { text: 'Only paint', correct: false },
       { text: 'Nothing: transitions are pre-calculated', correct: false }
     ],
@@ -175,7 +175,7 @@ export const CSS_P1 = [
     code: ['.btn {', '  background: #8b4513;', '  background: oklch(45% 0.1 50);', '}'],
     options: [
       { text: '#8b4513: the browser drops the declaration it doesn\'t understand and keeps the earlier one', correct: true },
-      { text: 'No background: the whole rule is invalid', correct: false },
+      { text: 'No background: one declaration that it doesn\'t understand makes the whole rule invalid, so all of it is skipped', correct: false },
       { text: 'Black: oklch is converted to the nearest colour', correct: false },
       { text: 'The page shows an error', correct: false }
     ],
@@ -280,7 +280,7 @@ export const CSS_P1 = [
     prompt: 'You want a card to slide 20px to the right on hover. Which change is usually the cheapest for the browser?',
     options: [
       { text: 'transform: translateX(20px), because it can often skip layout and paint (measure to confirm)', correct: true },
-      { text: 'left: 20px on a relative element', correct: false },
+      { text: 'left: 20px on an element with position: relative, because it moves only this one element and nothing around it', correct: false },
       { text: 'margin-left: 20px', correct: false },
       { text: 'They are all exactly the same cost', correct: false }
     ],

@@ -11,7 +11,7 @@ fn main() {
     println!("{shop} {customer}");
 }
 `,
-    ['It does not compile: after line 3, `shop` has nothing any more', 'It prints `drill drill`', 'It prints an empty name and `drill`', 'It stops with a panic in line 4'],
+    ['It does not compile: after line 3, `shop` has nothing any more', 'It prints `drill drill`', 'It prints an empty name and `drill`', 'It stops with a panic in line 4, because `shop` is empty'],
     ['There is one drill. Line 3 hands it over. Who has it then?', 'Rust looks at this **before** the program runs.'],
     'A `String` has exactly one owner. `let customer = shop;` moves it, and the old name is empty. The compiler refuses line 4, so nobody can use something that is already gone. A small number like an `i32` would simply be copied.'),
   C('c1-slip', ['read_line', 'parse', 'formatting'], 'The Slip of Paper', 'Reading lines, cleaning them and printing them nicely is what every small tool does.',
@@ -245,7 +245,7 @@ fn main() {
     println!("{first}");
 }
 `,
-    ['`push` may move the whole list to another place, and `first` would point to the old one', 'A `Vec` can\'t get more than its first elements', '`first` must be `mut` as well', '`"drill"` has another type than `"saw"`'],
+    ['`push` may move the whole list to another place, and `first` would point to the old one', 'A `Vec` can\'t get more than its first elements', '`first` must be `mut` as well', '`"drill"` has another type than `"saw"`, so it doesn\'t fit into a list that was made for the text `"saw"`'],
     ['`first` is used in the last line. So its borrow is alive during the `push`.', 'What does a list do when it has no room for one more?'],
     'Either many may look, or one may change. While `first` looks into the list, `push` isn\'t allowed. In C++, the same code compiles and reads memory that belongs to somebody else. Way out: use `first` before the `push`, or copy the value (`let first = tools[0];`).'),
 
@@ -498,7 +498,7 @@ fn can_lend(state: &State) -> bool {
     }
 }
 `,
-    ['It doesn\'t compile until somebody decides what `Broken` means here', '`can_lend` gives `false` for `Broken`', '`can_lend` panics for `Broken`', 'Only a warning is shown'],
+    ['It doesn\'t compile until somebody decides what `Broken` means here', '`can_lend` gives `false` for `Broken`', '`can_lend` panics as soon as somebody asks for a tool that is `Broken`', 'Only a warning is shown'],
     ['Must a `match` handle all cases?', 'What would be different with `_ => false` at the end?'],
     'A `match` must be complete. So the compiler lists every place where the new variant is forgotten. With `_ => false` it would be quiet, and a wrong guess could hide for years. Use `_` only when "everything else" is really what you mean.'),
   C('c4-price', ['traits', 'dyn', 'default methods'], 'Everything That Can Be Rented', 'A trait lets you write the bill once, for things that nobody has invented yet.',

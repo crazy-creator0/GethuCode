@@ -119,7 +119,7 @@ export const SQL_EXERCISES = [
     { difficulty: 'hard', extra: [empty], starter: "SELECT c.name, COUNT(o.id) AS paid_orders\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.id\nWHERE o.status = 'paid'\nGROUP BY c.id, c.name;\n" }),
   M('kc-c4-rows', ['JOIN', 'duplicate rows'], 'More Rows Than Orders', 'A sum that is too high often comes from a join that repeats rows.',
     'There are 6 orders. After `orders JOIN order_items` you see 9 rows. Why?', [],
-    ['An order with several items appears once for each item', 'The join has a bug', 'Cancelled orders are counted twice', 'The database adds empty rows'],
+    ['An order with several items appears once for each item', 'The join has a bug', 'Cancelled orders are counted twice: once as an order and once as cancelled', 'The database adds empty rows'],
     ['How many items does order 101 have?', 'A join gives one row for every pair that matches.'],
     'One row per matching pair. If you now add up a column of `orders`, orders with several items count several times.'),
 
@@ -149,7 +149,7 @@ export const SQL_EXERCISES = [
     'CASE turns each row into 1 or NULL, and COUNT skips NULL. With SUM you would need COALESCE for the empty shop.', { extra: [empty] }),
   M('kc-c5-order', ['order of execution'], 'Why Is the Column Unknown?', 'If you know the order in which SQL works, many error messages explain themselves.',
     'In PostgreSQL, this query fails: "column amount does not exist". Why?', ['SELECT price * 2 AS amount', 'FROM products', 'WHERE amount > 30;'],
-    ['WHERE runs before SELECT, so the name `amount` doesn\'t exist yet', 'You can\'t calculate in SELECT', '`amount` is a reserved word', 'WHERE only works with text'],
+    ['WHERE runs before SELECT, so the name `amount` doesn\'t exist yet', 'You can\'t calculate in SELECT when the query also has a WHERE or an ORDER BY', '`amount` is a reserved word', 'WHERE only works with text'],
     ['In which order does the database work through the lines?', 'FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY.'],
     'The database works in the order FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY. Write `WHERE price * 2 > 30`. SQLite forgives this, most others don\'t.'),
 
@@ -216,7 +216,7 @@ export const SQL_EXERCISES = [
       { tries: ["INSERT INTO phones (customer_id, number) VALUES (99, '900001')", 'INSERT INTO phones (customer_id) VALUES (1)', "INSERT INTO phones (number) VALUES ('900001')"], description: 'no unknown customer and no empty values' }] }),
   M('kc-c8-price', ['design', 'history'], 'The Old Bill Changed', 'Shops have lost court cases because old bills showed new prices.',
     'In our practice shop, `order_items` holds only the number of cups. Kavi raises the price of tea. What happens to last month\'s bills?', [],
-    ['They show the new price, so the price must be saved in `order_items` when the order is made', 'Nothing, because bills never change', 'The database refuses the new price', 'The old orders are deleted'],
+    ['They show the new price, so the price must be saved in `order_items` when the order is made', 'Nothing, because a bill is written once and the database never changes the old rows of a table again', 'The database refuses the new price', 'The old orders are deleted'],
     ['Where does the bill read its price from?', 'Which facts belong to the moment of the order?'],
     'A price on a bill is a fact about that day. Real shops save `unit_price` in the order line. That isn\'t a repeated value, it is history.'),
 
@@ -241,7 +241,7 @@ export const SQL_EXERCISES = [
       { seed: BY_DAY, description: 'all orders in April' }, { seed: BY_DAY + "INSERT INTO orders VALUES (120, 1, '2026-05-01', 'paid'), (121, 1, '2026-04-30', 'paid'), (122, 1, '2026-03-31', 'paid');", description: 'the first and last day of the month' }, { seed: BY_DAY, planOfAnswer: true, description: 'your query uses the index' }] }),
   M('kc-c9-cost', ['index', 'trade-off'], 'An Index on Everything?', 'Each index makes reading faster and writing slower.',
     'A teammate wants an index on every column of `orders`, "to be safe". What is the best answer?', [],
-    ['Each index must be updated on every write, so only add those that a real query needs', 'Good idea, indexes are free', 'A table can only have one index', 'Indexes make reading slower'],
+    ['Each index must be updated on every write, so only add those that a real query needs', 'Good idea: indexes are free, and the database picks the best one by itself for reading and for writing', 'A table can only have one index', 'Indexes make reading slower'],
     ['What happens to the indexes when a new order is saved?', 'Look at the slow queries first.'],
     'An index is a second copy of data that must stay correct. Measure first, then add the index that fits the slow query.'),
 
@@ -265,7 +265,7 @@ export const SQL_EXERCISES = [
     { starter: 'INSERT INTO order_items (order_id, product_id, cups) VALUES (101, 1, 2);\n', cases: [{ check: 'SELECT order_id, product_id, cups FROM order_items ORDER BY 1, 2', description: '2 and 2 make 4 cups' }, { seed: 'DELETE FROM order_items WHERE order_id = 101 AND product_id = 1;', check: 'SELECT order_id, product_id, cups FROM order_items ORDER BY 1, 2', description: 'the row is new' }] }),
   M('kc-c10-lost', ['race condition', 'isolation'], 'The Lost Cup', 'This bug never shows up when you test alone.',
     'Two programs read `stock = 10` at the same time. Both calculate `10 - 1` and write `stock = 9`. Two cups were sold. What is the simplest repair?', [],
-    ['Let the database calculate: `UPDATE products SET stock = stock - 1 WHERE …`', 'Read the stock twice before writing', 'Add an index on `stock`', 'Write the 9 a little later'],
+    ['Let the database calculate: `UPDATE products SET stock = stock - 1 WHERE …`', 'Read the stock twice before writing, and start again when the two numbers are not the same', 'Add an index on `stock`', 'Write the 9 a little later'],
     ['Who should do the calculation?', 'The database can lock the row while it changes it.'],
     'With `stock = stock - 1` the second UPDATE waits for the first and then reads 9. If you must read first, use a transaction with `SELECT … FOR UPDATE` in PostgreSQL or MySQL.'),
 
@@ -277,12 +277,12 @@ export const SQL_EXERCISES = [
     'The f-string glues the text into the command. Write `db.execute("SELECT * FROM customers WHERE name = ?", (name,))`. Cleaning the text yourself always misses a case.'),
   M('kc-c11-n1', ['N+1 queries'], 'One Page, 101 Queries', 'The N+1 problem is the most common reason for a slow page.',
     'A page shows 100 orders. The program runs one query for the orders and then one more **for each order** to get the customer\'s name. What do you change?', [],
-    ['Get orders and names in one query with a JOIN', 'Buy a faster server', 'Run the 100 queries at the same time', 'Show the page without names'],
+    ['Get orders and names in one query with a JOIN', 'Buy a faster server', 'Run the 100 small queries at the same time and wait for all', 'Show the page without names'],
     ['How many trips to the database are needed?', 'The names are one JOIN away.'],
     'Each trip costs time, even when the query is fast. One JOIN replaces 101 trips. In an ORM look for "eager loading": `joinedload`, `with()`, `include`.'),
   M('kc-c11-orphan', ['migrations'], 'Add a Required Column', 'Changing a table that is in use needs small, safe steps.',
     'The live table `customers` has 50,000 rows. It needs a new required column `phone`. Which way is safest?', [],
-    ['Add it as optional, fill the old rows, then make it required', 'Add it with NOT NULL straight away', 'Delete the table and create it again', 'Save the phone number in the `name` column'],
+    ['Add it as optional, fill the old rows, then make it required', 'Add it with NOT NULL straight away, so no row can be without a phone', 'Delete the table and create it again', 'Save the phone number in the `name` column'],
     ['What should the old 50,000 rows contain at the moment the column appears?', 'The old program is still running during the change.'],
     'Three small steps, each one safe while the old program still runs. Write each step as a migration file in git, so every computer gets the same tables.'),
 

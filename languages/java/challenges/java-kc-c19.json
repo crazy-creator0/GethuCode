@@ -13,7 +13,7 @@
       "correct": false
     },
     {
-      "text": "Treat every request as successful",
+      "text": "Treat every request as successful until it is back",
       "correct": false
     },
     {

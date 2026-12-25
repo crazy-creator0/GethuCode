@@ -345,7 +345,7 @@ func main() {
   // ---------- 6 Packages, Tests and Tools ----------
   M('kc-c6-capital', ['packages', 'visibility'], 'Who May Use It?', 'In Go the first letter of a name decides who sees it. There is no `public` or `private`.',
     'The package `ice` has this code. What can `main` use?', 'package ice\n\ntype Box struct {\n\tKilos int\n\towner string\n}\n\nfunc New(owner string) Box { return Box{owner: owner} }\n\nfunc melt(b *Box) { b.Kilos-- }',
-    ['ice.Box, ice.New and the field Kilos', 'Everything', 'ice.New only', 'ice.Box and ice.New, but no field'],
+    ['ice.Box, ice.New and the field Kilos', 'Everything', 'ice.New only', 'ice.Box and ice.New, but no field of a Box'],
     ['Look at the first letters.', 'The rule is the same for types, functions, fields and methods.'],
     'A capital letter exports a name. `owner` and `melt` stay inside of the package, and the compiler makes sure of it.'),
   C('c6-tests', ['testing', 'table tests', 'borders'], 'Write Tests That Find Something', 'A test that is always green is worthless. Here somebody has built bugs in, and your tests have to notice.',

@@ -10,7 +10,7 @@ seats.add(3)
 println(seats)
 seats = mutableListOf(9)
 `,
-    ['The last line does not compile. Without it, the program prints `[1, 2, 3]`', 'The second line does not compile, because `seats` is a `val`', 'It prints `[1, 2, 3]`, and then `seats` is `[9]`', 'It prints `[1, 2]`, because a `val` never changes'],
+    ['The last line does not compile. Without it, the program prints `[1, 2, 3]`', 'The second line does not compile, because `seats` is a `val` and a `val` can\'t be changed in any way', 'It prints `[1, 2, 3]`, and then `seats` is `[9]`', 'It prints `[1, 2]`, because a `val` never changes'],
     ['`val` locks the name. What does it say about the things inside?', 'Which line puts a **new** list behind the name?'],
     '`val` means: this name always points to the same thing. The thing itself may still change when it is a `MutableList`. For a list that nobody changes, take `listOf`.'),
   C('c1-ticket', ['readln', 'String', 'format'], 'Print a Ticket', 'Reading lines, cleaning them and printing them in columns is what every small tool does.',

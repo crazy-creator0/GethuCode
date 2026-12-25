@@ -9,7 +9,7 @@
   "prompt": "What must be true for this binary search?",
   "options": [
     {
-      "text": "All prices differ",
+      "text": "All prices are different from each other",
       "correct": false
     },
     {

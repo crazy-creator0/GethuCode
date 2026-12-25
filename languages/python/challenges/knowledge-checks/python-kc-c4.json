@@ -13,7 +13,7 @@
   "prompt": "What is the key difference between `[x*2 for x in range(1000)]` and `(x*2 for x in range(1000))`?",
   "options": [
     {
-      "text": "The list comprehension builds all 1000 values in memory immediately; the generator expression produces them one at a time on demand",
+      "text": "The list holds all 1000 values at once; the generator makes one at a time",
       "correct": true
     },
     {

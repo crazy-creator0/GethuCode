@@ -14,7 +14,7 @@
   "prompt": "What is the difference between `raise ValueError(\"bad\")` and `raise ValueError(\"bad\") from original_error`?",
   "options": [
     {
-      "text": "The `from` form sets the `__cause__` attribute, explicitly chaining the new exception to the original one so both appear in the traceback",
+      "text": "With `from`, the traceback names the original error as the direct cause",
       "correct": true
     },
     {

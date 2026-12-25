@@ -9,7 +9,7 @@
   "prompt": "Why commit a Maven wrapper with a project?",
   "options": [
     {
-      "text": "To run a consistent Maven version",
+      "text": "To replace the JDK, so that nobody has to install Java",
       "correct": true
     },
     {

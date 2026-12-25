@@ -9,7 +9,7 @@
   "prompt": "Why copy a build manifest before frequently changing source files?",
   "options": [
     {
-      "text": "To skip tests automatically",
+      "text": "To skip the tests automatically when nothing changed",
       "correct": false
     },
     {

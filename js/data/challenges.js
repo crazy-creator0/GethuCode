@@ -78,7 +78,7 @@ export const CHALLENGES = [
     ],
     options:[
       { text:'Make the outer element a plain <div class="card">, and put a real <button> for the action next to the <a> link', correct:true },
-      { text:'Change the outer <button> to <div role="button" tabindex="0"> and keep the link inside it', correct:false },
+      { text:'Change the outer <button> to <div role="button" tabindex="0">, and keep the link inside it so that both can be clicked', correct:false },
       { text:'Add `pointer-events: none` to the inner <a>', correct:false },
       { text:'Add `event.stopPropagation()` only, keep both elements as-is', correct:false },
       { text:'Nest the <button> inside the <a> instead', correct:false }
@@ -93,7 +93,7 @@ export const CHALLENGES = [
     hints:['CSS styling is a visual-only layer — assistive technology reads the semantic element, not the visual appearance.', 'Which consumers of your HTML cannot see the CSS but rely on the element type?'],
     options:[
       { text:'It doesn\'t matter as long as CSS makes it look right', correct:false },
-      { text:'Screen readers can\'t announce column/row header associations, and the cells lose their implicit `scope`-based semantics for sighted-plus-AT and print/CSV re-parsing tools', correct:true },
+      { text:'Screen readers can\'t tell the user which header a cell belongs to', correct:true },
       { text:'<td> elements can\'t be styled with `font-weight: bold`', correct:false },
       { text:'Browsers will throw a rendering error and refuse to display the table', correct:false }
     ],
@@ -139,7 +139,7 @@ export const CHALLENGES = [
     prompt:'You need a photo gallery where items should wrap into rows AND align into a strict column grid so items in row 2 line up under items in row 1 even with mixed content heights. Which is the better default tool?',
     hints:['Flexbox is one-dimensional (row OR column). Grid is two-dimensional (row AND column).', 'If items in different rows must align vertically, you need grid\'s explicit column tracks.'],
     options:[
-      { text:'Flexbox with `flex-wrap: wrap`', correct:false },
+      { text:'Flexbox with `flex-wrap: wrap` and a fixed `flex-basis`, because wrapped rows always line up with each other', correct:false },
       { text:'CSS Grid with defined columns (e.g. `grid-template-columns: repeat(auto-fill, minmax(160px,1fr))`)', correct:true },
       { text:'Floats with `clear: both`', correct:false },
       { text:'Absolute positioning with manually calculated offsets', correct:false }
@@ -165,9 +165,9 @@ export const CHALLENGES = [
       '}'
     ],
     options:[
-      { text:'The header\'s `transform` creates a new stacking context, so its z-index:10 is compared against siblings within its parent rather than globally — the fix is to remove the unnecessary transform (or restructure so .modal isn\'t trapped inside a lower stacking context)', correct:true },
+      { text:'The header\'s `transform` creates a new stacking context: remove the transform, or move the modal out of it', correct:true },
       { text:'z-index only works on elements with `position: absolute`, never `fixed`', correct:false },
-      { text:'The modal\'s z-index needs to be even higher, like 99999', correct:false },
+      { text:'The modal\'s z-index needs to be even higher, like 99999, because the header is written later in the same document', correct:false },
       { text:'CSS evaluates z-index alphabetically by class name when values are close', correct:false }
     ],
     explanation:'Any element with a `transform` (among other properties like `filter`, `opacity < 1`, or `will-change`) creates a new stacking context. If .modal is rendered as a descendant of an ancestor that\'s itself trapped in a lower stacking context than .header, raising the modal\'s own z-index number does nothing — stacking contexts are compared as whole units, not by digging into their children\'s raw z-index values. Piling on a bigger number is the classic symptom-chasing non-fix.'
@@ -491,8 +491,8 @@ export const CHALLENGES = [
     prompt:'You\'re typing a function that parses untrusted JSON from an API. Why prefer `unknown` over `any` for the parsed result?',
     hints:['With `any`, you can call ANY method on the value without TypeScript complaining. Is that safe for untrusted data?', '`unknown` requires type narrowing before use — which is exactly the discipline you want for external data.'],
     options:[
-      { text:'`unknown` is faster at runtime', correct:false },
-      { text:'`unknown` forces a type check or assertion before you can use the value in any specific way, while `any` lets you call/access anything on it with zero compiler pushback', correct:true },
+      { text:'`unknown` is faster at runtime, because the compiler adds a quick check while it removes the types from your code', correct:false },
+      { text:'`any` turns the type checker off for this value, `unknown` makes you check it before use', correct:true },
       { text:'There\'s no real difference; `unknown` is just a stylistic alias for `any`', correct:false },
       { text:'`unknown` can only be used for primitive types, not objects', correct:false }
     ],
@@ -506,9 +506,9 @@ export const CHALLENGES = [
     hints:['The difference is whether the object is passed directly as a literal or through a variable.', 'TypeScript applies extra scrutiny to object literals passed directly — excess properties trigger an error because typos are likely in fresh objects.'],
     options:[
       { text:'Both should fail; this is a TypeScript bug', correct:false },
-      { text:'TypeScript is structurally typed and allows excess properties on values assigned through a variable, but applies stricter "excess property checking" only to object literals passed directly, to catch likely typos', correct:true },
+      { text:'An object literal that is passed directly gets an extra check for unknown properties', correct:true },
       { text:'Object literals are always checked with `any`, so they can never match an interface', correct:false },
-      { text:'Variables are only type-checked at declaration, never at the call site', correct:false }
+      { text:'Variables are only type-checked where they are declared, and never again at the place where they are used', correct:false }
     ],
     explanation:'TypeScript\'s structural typing normally means "if it has the right shape, it\'s compatible" — extra properties are fine on a variable, because some other value with the same shape could legitimately have them. But a fresh object literal passed straight into a typed context gets extra excess-property scrutiny, since an unexpected `z` there is far more likely to be a typo (like `y` misspelled as `z`) than an intentional wider type.'
   },
@@ -529,10 +529,10 @@ export const CHALLENGES = [
       '}'
     ],
     options:[
-      { text:'The real bug isn\'t narrowing — `item.toString().length` is a `number`, but the function\'s return type promises `T | undefined`; fix the return type to `number | undefined` (or return `item` itself if that was the intent)', correct:true },
+      { text:'Correct the return type: `item.toString().length` is a `number`, not a `T`', correct:true },
       { text:'Replace `if (item)` with `if (item !== null)`', correct:false },
       { text:'Add `as any` to `item` inside the if block', correct:false },
-      { text:'Change `T` to `unknown` in the generic signature', correct:false }
+      { text:'Change `T` to `unknown` in the generic signature, so that TypeScript narrows it inside of the if block', correct:false }
     ],
     explanation:'The narrowing itself is working correctly — inside `if (item)`, TypeScript already excludes `undefined` and knows `item: T`. The actual mismatch is that the function body returns a `number` (from `.length`) while the signature promises `T | undefined`. Reaching for `as any` or fiddling with the null check treats the symptom; the real fix is making the declared return type match what\'s actually being returned.'
   },
@@ -573,8 +573,8 @@ export const CHALLENGES = [
     ],
     options:[
       { text:'`useState` doesn\'t support arrays of objects', correct:false },
-      { text:'The object and array are mutated in place, so `setItems(items)` passes the same reference React already has — React\'s shallow comparison sees "no change" and skips the re-render', correct:true },
-      { text:'`find` doesn\'t work correctly on arrays created by useState', correct:false },
+      { text:'The same array is changed in place, so React sees the same reference and skips the update', correct:true },
+      { text:'`find` doesn\'t return the real item for an array created by useState, only a copy of it, so the change is lost', correct:false },
       { text:'The function needs to be declared with `useCallback`', correct:false }
     ],
     explanation:'React decides whether to re-render by comparing the new state reference to the old one. Mutating `item.done` directly and calling `setItems` with the *same* array reference gives React nothing to detect — from its perspective, identical reference means identical state. The fix is to build a new array/object: `setItems(items.map(i => i.id===id ? {...i, done:!i.done} : i))`.'
@@ -596,8 +596,8 @@ export const CHALLENGES = [
       '}'
     ],
     options:[
-      { text:'`process()` itself must be buggy and calling setProcessed recursively', correct:false },
-      { text:'`config` is a new object literal created fresh on every render, so it never equals the previous render\'s `config` by reference — the effect re-runs every render, which triggers a state update, which triggers another render, forever', correct:true },
+      { text:'`process()` itself must be buggy: it calls setProcessed again and again until the tab has no memory left', correct:false },
+      { text:'`config` is a new object on every render, so the effect runs again after each update', correct:true },
       { text:'useEffect can\'t accept a dependency array with objects at all', correct:false },
       { text:'`data` is missing from the dependency array', correct:false }
     ],
@@ -619,7 +619,7 @@ export const CHALLENGES = [
     ],
     options:[
       { text:'Use a stable, unique identifier from the data itself as the key, e.g. `key={item.id}`, instead of the array index', correct:true },
-      { text:'Remove the `key` prop entirely so React doesn\'t try to track identity', correct:false },
+      { text:'Remove the `key` prop entirely, so that React doesn\'t try to track which row is which and keeps every input where it is', correct:false },
       { text:'Change `defaultValue` to `value` without adding an onChange handler', correct:false },
       { text:'Wrap each `<li>` in `React.memo`', correct:false }
     ],
@@ -632,8 +632,8 @@ export const CHALLENGES = [
     prompt:'A search box fires an API request per keystroke. Fast typing sometimes shows results for an earlier, shorter query overwriting the latest one. What\'s the most robust fix inside useEffect?',
     hints:['The problem is ordering — older responses arriving after newer ones.', 'useEffect\'s cleanup function can set a flag or call AbortController.abort() to ignore stale responses.'],
     options:[
-      { text:'Add a fixed setTimeout delay of exactly 300ms and hope it\'s always enough', correct:false },
-      { text:'Use a cleanup flag (or AbortController) captured in the effect closure that marks stale in-flight requests as ignored, so only the most recent effect\'s response is applied to state', correct:true },
+      { text:'Wait with a setTimeout of exactly 300ms before each request, because the answers then always come back in order', correct:false },
+      { text:'Mark the older request as stale in the cleanup function, or abort it with AbortController', correct:true },
       { text:'Disable the input while any request is pending', correct:false },
       { text:'Switch from useEffect to useLayoutEffect', correct:false }
     ],
@@ -649,8 +649,8 @@ export const CHALLENGES = [
     hints:['reactive() returns a Proxy wrapping the original object. Reassigning the variable replaces the Proxy.', 'ref() stores the value in a .value property — the ref object itself is stable, only the .value changes.'],
     options:[
       { text:'`reactive` objects can never be updated at all', correct:false },
-      { text:'`reactive` returns a Proxy wrapping the *original* object — replacing the whole variable binding with a new object loses that Proxy entirely, while `ref` reactivity lives on the stable `.value` property, which can be reassigned freely', correct:true },
-      { text:'`ref` only works for primitive numbers, not objects', correct:false },
+      { text:'The new object replaces the Proxy itself; with `ref`, only the value inside of the same ref changes', correct:true },
+      { text:'`ref` works only for primitive numbers and `reactive` only for objects, so the two can never be compared with each other', correct:false },
       { text:'Both behave identically; this is a common misconception', correct:false }
     ],
     explanation:'Vue\'s reactive() wraps a given object in a Proxy that tracks mutations to *that specific object\'s* properties. Assigning a brand-new object to the `state` variable just points the variable elsewhere — Vue\'s template bindings still reference the original proxied object, so the new one is invisible. ref() sidesteps this by keeping a stable container (`.value`) whose reassignment is itself the tracked operation, which is why `count.value = 1` works cleanly for reassignment.'
@@ -679,8 +679,8 @@ export const CHALLENGES = [
     hints:['watch is for side effects (API calls, logging). computed is for derived state.', 'computed automatically tracks its dependencies and caches the result.'],
     solutionCode:'// Use computed instead of watch\nconst fullName = computed(() => firstName.value + " " + lastName.value);',
     options:[
-      { text:'Keep the watch — watches are always preferred for derived state', correct:false },
-      { text:'Use a `computed(() => firstName.value + " " + lastName.value)` instead — it\'s declarative, automatically tracks its dependencies, is cached until a dependency changes, and can\'t drift out of sync the way an imperative watch-and-assign can', correct:true },
+      { text:'Keep the watch: watches are always preferred for values that depend on two or more other values', correct:false },
+      { text:'Use a `computed`: it follows its dependencies by itself and can\'t get out of step', correct:true },
       { text:'Neither works; derived values need a custom Vue plugin', correct:false },
       { text:'Use `v-model` directly on `fullName` instead', correct:false }
     ],
@@ -715,9 +715,9 @@ export const CHALLENGES = [
     prompt:'`const { count } = reactive({count: 0})` — why does `count` stop being reactive the moment it\'s destructured like this?',
     hints:['Destructuring reads the current value ONCE into a plain local variable.', 'The Proxy that provides reactivity only intercepts property access on the object itself, not on extracted variables.'],
     options:[
-      { text:'Destructuring assignment copies out the primitive *value* at that moment, breaking the live link to the Proxy — reassigning the source object later won\'t update this local `count` variable, and this local variable can\'t update the source either', correct:true },
+      { text:'It copies the number out at that moment, so the link to the Proxy is gone', correct:true },
       { text:'`reactive()` doesn\'t support objects with a `count` property', correct:false },
-      { text:'Destructuring is not valid JavaScript syntax for Proxy objects', correct:false },
+      { text:'Destructuring is not valid JavaScript syntax for Proxy objects, so `count` becomes undefined', correct:false },
       { text:'It stays fully reactive; this is a misconception', correct:false }
     ],
     explanation:'reactive()\'s Proxy only intercepts *property access on the object itself* — destructuring reads the current primitive value once and copies it into a plain local variable with no connection back to the proxy. This is precisely why Vue provides `toRefs()`: it converts each property of a reactive object into its own ref that preserves the reactive link, safe to destructure.'
@@ -732,8 +732,8 @@ export const CHALLENGES = [
     hints:['OnPush checks @Input references, not deep property changes.', 'Does mutating a nested property change the top-level object reference?'],
     options:[
       { text:'OnPush components never re-render automatically under any circumstances', correct:false },
-      { text:'OnPush only re-checks the component when an `@Input` reference changes (or an event/observable inside it fires) — mutating a nested property in place doesn\'t change the `config` object\'s reference, so Angular sees "no change"', correct:true },
-      { text:'OnPush requires `ChangeDetectorRef.detectChanges()` to be called manually before every render, always', correct:false },
+      { text:'OnPush looks only at the reference of the input, and that didn\'t change', correct:true },
+      { text:'OnPush needs a call of `ChangeDetectorRef.detectChanges()` before every single render, always', correct:false },
       { text:'`@Input()` properties can\'t hold objects, only primitives', correct:false }
     ],
     explanation:'OnPush is a reference-based optimization: Angular skips checking the component unless an @Input reference changes, an event originates from within the component, or an observable bound with the async pipe emits. In-place mutation of a nested property never changes the top-level object reference, so the OnPush check has nothing to detect. The fix is immutable updates: `this.config = {...this.config, theme:"dark"}`.'
@@ -764,8 +764,8 @@ export const CHALLENGES = [
     hints:['Angular\'s DI creates a new injector instance for each lazy-loaded module.', 'When a module declares its own provider for a service, it shadows the root provider within that module\'s scope.'],
     options:[
       { text:'Angular throws a compile-time error for the duplicate provider', correct:false },
-      { text:'The lazy-loaded module gets its own separate instance of the service, scoped to that module\'s injector — components in that feature module silently stop sharing state with the rest of the app', correct:true },
-      { text:'Nothing changes; `providedIn: \'root\'` always overrides any other provider registration', correct:false },
+      { text:'The lazy module gets an own instance, so it no longer shares state with the rest of the app', correct:true },
+      { text:'Nothing changes, because `providedIn: \'root\'` always overrides every other registration of the same provider', correct:false },
       { text:'The app crashes on startup with a circular dependency error', correct:false }
     ],
     explanation:'Angular\'s hierarchical injector creates a new instance whenever a provider is registered at a more specific injector level, including a lazy-loaded module\'s own injector — this silently shadows the root singleton for anything resolved within that module\'s subtree. It\'s a classic DI pitfall because there\'s no error, just quietly diverging state that\'s hard to trace without knowing Angular\'s provider resolution rules.'
@@ -785,8 +785,8 @@ export const CHALLENGES = [
       '}'
     ],
     options:[
-      { text:'Native `setTimeout` calls run inside zone.js just like everything else by default in a standard Angular app, so this should already trigger change detection — the real cause is more likely a `runOutsideAngular` call upstream or `NgZone`-agnostic third-party code; wrap the update in `this.ngZone.run(() => this.status = "ready")` to be explicit and safe', correct:true },
-      { text:'Replace `setTimeout` with `setInterval`', correct:false },
+      { text:'The callback probably runs outside of Angular\'s zone: wrap the update in `this.ngZone.run(...)`', correct:true },
+      { text:'Replace `setTimeout` with `setInterval`, because Angular checks the view only after timers that run more than once', correct:false },
       { text:'Move the assignment outside `ngOnInit` entirely', correct:false },
       { text:'Add `!important` equivalent by calling `detectChanges()` inside the template', correct:false }
     ],
@@ -800,7 +800,7 @@ export const CHALLENGES = [
     hints:['Default change detection in Angular checks the entire component tree on every cycle.', 'Signals\' fine-grained reactivity only pays off when combined with OnPush strategy.'],
     options:[
       { text:'It re-renders and re-evaluates `count()` regardless, because default strategy checks the whole tree on every cycle', correct:true },
-      { text:'It\'s skipped entirely, because Signals opt every consuming component into OnPush automatically', correct:false },
+      { text:'It\'s skipped entirely, because a Signal moves every component that reads it into the OnPush strategy automatically', correct:false },
       { text:'It throws a runtime error because Signals require OnPush', correct:false },
       { text:'Nothing happens until the signal itself changes, even with default strategy', correct:false }
     ],
@@ -851,8 +851,8 @@ export const CHALLENGES = [
       '}'
     ],
     options:[
-      { text:'1 total — the loop is optimized automatically by the ORM', correct:false },
-      { text:'51 (1 + 50) — this is the classic N+1 problem; fix it with a single batched query, e.g. eager-loading via `.populate()`/`JOIN`, or `User.find({_id: {$in: authorIds}})` and mapping results back in memory', correct:true },
+      { text:'1: the ORM sees the loop and turns it into one query by itself, so there is nothing that you have to repair here', correct:false },
+      { text:'51: 1 for the posts and 50 for the authors; load all the authors with one query instead', correct:true },
       { text:'2 — one for the posts, one shared query for all authors automatically', correct:false },
       { text:'50 — the initial posts fetch doesn\'t count as a query', correct:false }
     ],
@@ -866,8 +866,8 @@ export const CHALLENGES = [
     hints:['Every Book\'s `author` resolver runs independently unless batched.', 'The fix collects all author lookups within the same tick into a single batched query.'],
     options:[
       { text:'1 — GraphQL batches nested field resolution automatically by default', correct:false },
-      { text:'Up to 21 (1 for books + up to 20 for authors) — the standard fix is a DataLoader that batches and caches per-request author lookups by id into a single underlying query per tick', correct:true },
-      { text:'20 — the top-level books query doesn\'t count since it\'s the entry point', correct:false },
+      { text:'Up to 21; a DataLoader collects the author ids and loads them with one query', correct:true },
+      { text:'20: the query for the books doesn\'t count, because it is the entry point of the request', correct:false },
       { text:'GraphQL schemas prevent N+1 by design, so this can\'t happen', correct:false }
     ],
     explanation:'GraphQL\'s per-field resolver model means each Book\'s `author` field independently triggers its own resolver call unless something intervenes — this is the GraphQL-flavored version of the same N+1 problem, and it\'s easy to miss because the query itself "looks" like one request. DataLoader is the standard solution: it collects all the individual `author(id)` lookups requested within the same tick and issues one batched underlying query (e.g. `WHERE id IN (...)`), then resolves each pending resolver from that single result set.'
@@ -891,10 +891,10 @@ export const CHALLENGES = [
       '});'
     ],
     options:[
-      { text:'Perform the check-and-deduct as a single atomic database operation (e.g. a conditional update like `updateOne({_id, balance: {$gte: amount}}, {$inc: {balance: -amount}})`, or wrap it in a transaction with proper isolation), instead of reading balance, checking it in application code, then writing back separately', correct:true },
+      { text:'Check and deduct in one atomic update, with the balance as a condition of the update', correct:true },
       { text:'Add `await` in front of the `if` statement', correct:false },
       { text:'Increase the server\'s request timeout', correct:false },
-      { text:'Cache the account balance in memory to speed up the check', correct:false }
+      { text:'Keep the account balance in memory, so that the check runs much faster and the second request comes too late', correct:false }
     ],
     explanation:'The bug is a classic check-then-act race condition (also called TOCTOU): between reading `account.balance` and writing the updated value back, another concurrent request can read the same pre-deduction balance and also pass its check, so both requests deduct independently against a balance that was only ever validated once. The fix pushes the check and the update into one atomic database operation so the database itself guarantees no other write can slip in between the check and the deduction.'
   },
@@ -929,8 +929,8 @@ export const CHALLENGES = [
       '}'
     ],
     options:[
-      { text:'Nothing is wrong; Java auto-null-checks method chains', correct:false },
-      { text:'Any of `user`, `user.getAddress()`, or `getCity()` could return null depending on incomplete data — chain them safely with `Optional`, e.g. `Optional.ofNullable(user).map(User::getAddress).map(Address::getCity).map(String::toUpperCase).orElse(null)`, or add explicit null checks', correct:true },
+      { text:'Nothing is wrong: since Java 8, a chain of method calls stops by itself at the first value that is null', correct:false },
+      { text:'`user`, the address or the city can be null; chain them with `Optional` or check each one', correct:true },
       { text:'Replace `.toUpperCase()` with `.toString().toUpperCase()`', correct:false },
       { text:'Mark the method `synchronized`', correct:false }
     ],
@@ -963,8 +963,8 @@ export const CHALLENGES = [
       'json.Unmarshal(data, &config)'
     ],
     options:[
-      { text:'Nothing; Go automatically panics on any ignored error', correct:false },
-      { text:'Both the file-read error and the unmarshal error are discarded with `_` or unchecked — if the file is missing, `data` is nil/empty, and the code proceeds to unmarshal garbage into `config` with zero indication anything went wrong', correct:true },
+      { text:'Nothing is wrong: Go stops the program with a panic for every error that you ignore with `_`', correct:false },
+      { text:'Both errors are ignored, so a missing file leaves `config` empty without any message', correct:true },
       { text:'`os.ReadFile` doesn\'t return an error in modern Go versions', correct:false },
       { text:'`json.Unmarshal` should be replaced with `json.Marshal`', correct:false }
     ],
@@ -991,8 +991,8 @@ export const CHALLENGES = [
       '}'
     ],
     options:[
-      { text:'This code has no leak; the timeout branch cleans everything up automatically', correct:false },
-      { text:'If `slowFetch` takes longer than 2 seconds, the function returns "timeout" and moves on, but the goroutine is still blocked trying to send on the unbuffered channel `ch` forever, since nothing will ever receive from it again — the goroutine leaks permanently', correct:true },
+      { text:'There is no leak: the timeout branch closes the channel and stops the goroutine of slowFetch by itself', correct:false },
+      { text:'After the timeout nobody receives from `ch`, so the goroutine waits forever to send', correct:true },
       { text:'The bug is that `ch` should be a buffered channel of size 100', correct:false },
       { text:'`select` statements always leak goroutines by design', correct:false }
     ],
@@ -1011,8 +1011,8 @@ export const CHALLENGES = [
     ],
     options:[
       { text:'`.unwrap()` is always safe on `Result` types in Rust', correct:false },
-      { text:'`.unwrap()` panics immediately if `parse()` returns `Err` (e.g. non-numeric or negative input) — in many server setups an unhandled panic in a request handler can take down the whole process/thread rather than just failing that one request', correct:true },
-      { text:'The function should use `.expect()` instead, which behaves completely differently from `.unwrap()`', correct:false },
+      { text:'`.unwrap()` panics when `parse()` returns `Err`, instead of answering with an error', correct:true },
+      { text:'The function should use `.expect()`, which returns an error to the caller and never panics like `.unwrap()` does', correct:false },
       { text:'`u32` cannot be parsed from a string in Rust under any circumstances', correct:false }
     ],
     explanation:'`unwrap()` is a deliberate "trust me" escape hatch that turns any `Err` into an immediate panic — perfectly fine for prototypes or cases you\'ve proven can\'t fail, but a liability on any path that touches untrusted input like a request body. The idiomatic fix is to propagate the error with `?` up to a handler that converts it into a proper error response (e.g. `input.parse::<u32>().map_err(|_| AppError::BadRequest)?`), so malformed input becomes a normal 400 response instead of a crash.'
@@ -1065,9 +1065,9 @@ export const CHALLENGES = [
     hints:['Every index must be updated on every INSERT, UPDATE, and DELETE.', 'Indexes are for speeding up specific read patterns — they come at a write-performance cost.'],
     options:[
       { text:'More indexes are always strictly better with no downside', correct:false },
-      { text:'Every index has to be updated on every insert/update/delete, so indexing all 12 columns would significantly slow down the heavy write path for query patterns that mostly don\'t exist yet — indexes should match actual query patterns, not be applied blanket', correct:true },
+      { text:'No: every index makes each insert slower, so add only those that real queries need', correct:true },
       { text:'Indexes only affect SELECT performance and have zero cost on writes', correct:false },
-      { text:'Indexes are free in terms of both storage and write performance in modern databases', correct:false }
+      { text:'Yes: in modern databases an index costs neither storage nor time, so more of them can only help', correct:false }
     ],
     explanation:'Indexes trade write cost and storage for read speed on specific access patterns — each index is its own data structure that must be kept in sync with every write. Blanket-indexing every column on a write-heavy table with narrow read patterns (mostly primary key lookups) adds real overhead to the hot path for query patterns that may never actually be used, which is the opposite of the workload\'s needs.'
   },
@@ -1079,8 +1079,8 @@ export const CHALLENGES = [
     hints:['Fully normalized tables make aggregate queries expensive — COUNT(*) over millions of rows on every page load.', 'One approach: store a pre-computed count alongside the normalized data, updated when orders change.'],
     options:[
       { text:'Fully normalize further by splitting orders into even more tables', correct:false },
-      { text:'Deliberately denormalize by maintaining a cached/derived `order_count` column on the customers table, updated via trigger or application logic, accepting slight staleness risk in exchange for O(1) reads', correct:true },
-      { text:'Normalization has no performance implications; the slowness must be a missing index only', correct:false },
+      { text:'Keep a derived `order_count` column on the customers and update it with every order', correct:true },
+      { text:'Normalization has no influence on speed, so the only possible reason is an index that is missing somewhere', correct:false },
       { text:'Switch entirely to a NoSQL database as the only valid fix', correct:false }
     ],
     explanation:'Normalization optimizes for data integrity and avoiding update anomalies, but it isn\'t free for read-heavy aggregate queries — computing an aggregate over millions of normalized rows on every page load is expensive. A common, well-understood tradeoff is selective denormalization: maintain a derived summary value alongside the normalized source of truth, updated consistently (trigger, transaction, or event-driven), accepting the small maintenance cost for a fast, predictable read. This isn\'t "no normalization" or "switch databases" — it\'s a targeted, deliberate tradeoff.'
@@ -1092,8 +1092,8 @@ export const CHALLENGES = [
     prompt:'Two transactions both run `SELECT stock FROM products WHERE id=1` (reads 10), then both independently compute `10 - 1 = 9` and `UPDATE products SET stock=9`, even though two units should have been sold, leaving stock at 8. Under READ COMMITTED isolation, why does this happen, and which fix actually closes the gap?',
     hints:['READ COMMITTED guarantees each read sees committed data, but NOT that two transactions can\'t read the same value and act on it independently.', 'The fix either locks the row during the read (SELECT ... FOR UPDATE) or combines check-and-update into one atomic operation.'],
     options:[
-      { text:'This is impossible under READ COMMITTED; the isolation level already prevents it', correct:false },
-      { text:'READ COMMITTED only guarantees each individual read/write sees committed data, not that the whole read-then-write sequence is atomic — the fix is either `SELECT ... FOR UPDATE` to lock the row for the duration of the transaction, or an atomic `UPDATE products SET stock = stock - 1 WHERE id=1 AND stock >= 1`', correct:true },
+      { text:'This can\'t happen: READ COMMITTED lets the second transaction wait until the first one has finished', correct:false },
+      { text:'Reading and writing are two steps here; lock the row, or do both in one UPDATE', correct:true },
       { text:'The fix is to lower the isolation level to READ UNCOMMITTED', correct:false },
       { text:'Adding more indexes on the products table resolves the race', correct:false }
     ],
@@ -1125,9 +1125,9 @@ export const CHALLENGES = [
     hints:['This test exercises the full real stack — browser, server, database — all together.', 'The testing pyramid recommends many fast unit tests, some integration tests, and few e2e tests for critical paths.'],
     options:[
       { text:'A unit test — it\'s testing one login function in isolation', correct:false },
-      { text:'An end-to-end (e2e) test, typically run via a tool like Cypress — best for validating real user flows across the whole stack, but slower and more brittle than lower-level tests, so it should cover critical paths rather than every edge case', correct:true },
+      { text:'An end-to-end test: close to real use, but slow, so keep it for the most important paths', correct:true },
       { text:'This can\'t be classified; all tests that touch a browser are the same category', correct:false },
-      { text:'An integration test, because it only tests two components together', correct:false }
+      { text:'An integration test, because a browser and a server are exactly two components that are tested together', correct:false }
     ],
     explanation:'e2e tests exercise the full real system — UI, server, database — the way an actual user would, which is exactly what Cypress-style browser-driven tests are for. They\'re valuable for catching issues unit and integration tests can\'t see (real network calls, real rendering, real timing), but they\'re slow and more prone to flakiness, so the standard testing-pyramid advice is to reserve e2e coverage for critical user journeys and push edge-case coverage down into faster unit/integration tests.'
   },
@@ -1145,8 +1145,8 @@ export const CHALLENGES = [
     ],
     options:[
       { text:'Nothing; `toBeTruthy()` is a perfectly sufficient assertion for any function', correct:false },
-      { text:'`toBeTruthy()` passes for almost any non-falsy value (an empty object, a string, a stray boolean) — it doesn\'t verify the user was actually created with the right name, id, or shape, so the test would still pass even if createUser silently returned garbage', correct:true },
-      { text:'The test should use `expect(result).not.toBeFalsy()` instead, which is functionally different', correct:false },
+      { text:'It passes for almost any value, so a user with the wrong name or id would pass too', correct:true },
+      { text:'It should be `expect(result).not.toBeFalsy()`, which is stricter because it also checks the type of the result', correct:false },
       { text:'`async`/`await` can\'t be used inside `test()` blocks', correct:false }
     ],
     explanation:'A weak assertion like `toBeTruthy()` gives a false sense of coverage — it turns green for almost any truthy return value, including a completely broken implementation that returns `{}` or `true`. A meaningful assertion checks the actual expected shape and values, e.g. `expect(result).toEqual({id: expect.any(String), name: "Ana"})`, so the test would actually fail if user creation broke.'
@@ -1163,8 +1163,8 @@ export const CHALLENGES = [
       'expect(sendEmail).toHaveBeenCalled();'
     ],
     options:[
-      { text:'Nothing is missing; `toHaveBeenCalled()` is sufficient verification for any mock', correct:false },
-      { text:'`toHaveBeenCalled()` only checks that the function was invoked at all — it says nothing about *what arguments* it was called with, so a call to `sendEmail(wrongAddress, ...)` passes the test just as easily as a correct call; the fix is `toHaveBeenCalledWith(user.email, ...)`', correct:true },
+      { text:'Nothing: `toHaveBeenCalled()` is enough, and a wrong address can only be found in production', correct:false },
+      { text:'It doesn\'t check the arguments; use `toHaveBeenCalledWith(user.email, ...)`', correct:true },
       { text:'`jest.fn()` cannot be used to mock async functions', correct:false },
       { text:'The test needs to call `sendEmail.mockClear()` before the assertion', correct:false }
     ],
@@ -1205,8 +1205,8 @@ export const CHALLENGES = [
     ],
     options:[
       { text:'Nothing can be done; Docker always reinstalls dependencies on every build', correct:false },
-      { text:'Copy only `package.json`/`package-lock.json` and run `npm install` *before* copying the rest of the source — Docker caches each layer, so if the lockfile hasn\'t changed, the cached dependency layer is reused instead of reinstalling from scratch', correct:true },
-      { text:'Replace `RUN npm install` with `RUN npm install --force` to skip caching issues', correct:false },
+      { text:'Copy the package files and install first, then copy the rest, so the install layer stays in the cache', correct:true },
+      { text:'Replace `RUN npm install` with `RUN npm install --force`, so that Docker keeps the packages of the last build in its cache', correct:false },
       { text:'Remove `WORKDIR` to speed up the build', correct:false }
     ],
     explanation:'Docker builds images layer by layer and caches each layer based on its inputs — `COPY . .` before `npm install` means *any* source file change invalidates the cache for that COPY layer, which cascades and invalidates the following `npm install` layer too, forcing a full reinstall every time. Reordering so dependency files are copied and installed first means that expensive layer only gets invalidated when the lockfile itself actually changes, not on every source edit.'
@@ -1218,8 +1218,8 @@ export const CHALLENGES = [
     prompt:'A production image built from a Node app ends up 1.2GB, containing the full node_modules with devDependencies, test files, .git history, and build tool caches. What combination of fixes addresses this properly?',
     hints:['One fix prevents unnecessary files from entering the build context.', 'The other fix splits the build into stages: one with dev deps for building, one with only production files for running.'],
     options:[
-      { text:'Just add `RUN rm -rf node_modules/.cache` at the end of the Dockerfile', correct:false },
-      { text:'Add a `.dockerignore` (excluding .git, tests, local node_modules, etc.) to keep the build context clean, and use a multi-stage build that installs/builds in one stage then copies only the compiled output and production dependencies into a slim final stage', correct:true },
+      { text:'Add `RUN rm -rf node_modules/.cache .git tests` as the last line, because a later layer makes the earlier ones smaller', correct:false },
+      { text:'A `.dockerignore`, and a multi-stage build that copies only the result into a slim image', correct:true },
       { text:'Switch the base image to `node:20` from `node:20-alpine` to reduce size', correct:false },
       { text:'Nothing can meaningfully reduce image size for a Node app', correct:false }
     ],
@@ -1239,8 +1239,8 @@ export const CHALLENGES = [
     ],
     options:[
       { text:'`npm test` should be replaced with `npm run test`', correct:false },
-      { text:'`|| true` swallows the test command\'s exit code and always reports success to the CI runner, so the pipeline treats a failing test suite as "step passed" and proceeds straight to the deploy step regardless of the real result', correct:true },
-      { text:'The deploy step needs to run before the test step', correct:false },
+      { text:'`|| true` hides the failure, so the step always counts as passed', correct:true },
+      { text:'The deploy step needs to run before the test step, so that there is something to test', correct:false },
       { text:'CI pipelines can\'t block deployment under any configuration', correct:false }
     ],
     explanation:'`|| true` is a shell trick that forces a command\'s exit code to always be 0 (success), no matter what the original command actually returned — often added at some point to "unblock" a flaky pipeline, then forgotten. CI systems gate subsequent steps on exit codes, so this line makes the whole test step lie about its outcome, and the deploy step runs unconditionally. Removing `|| true` (letting a real test failure produce a non-zero exit code) restores the intended gate.'
@@ -1270,8 +1270,8 @@ export const CHALLENGES = [
     hints:['Does the browser have access to process.env at runtime?', 'The bundler replaces `process.env.API_URL` with its literal value during the BUILD step — what value does it use?'],
     options:[
       { text:'Nothing; environment variables are always read fresh at runtime in any JS app', correct:false },
-      { text:'Client-side bundlers (webpack, Vite, etc.) typically inline `process.env.API_URL` as a literal string *at build time* — the value baked into the bundle at build time is the one that ships everywhere, so setting a different runtime env var in staging vs. production has zero effect on an already-built bundle; the app needs either a separate build per environment or a runtime-injected config approach', correct:true },
-      { text:'The bug is that `API_URL` should be renamed to `REACT_APP_API_URL`', correct:false },
+      { text:'The address is written into the bundle at build time: build once per environment, or load the settings when the app starts', correct:true },
+      { text:'The variable has the wrong name: `REACT_APP_API_URL` would be read from the server again each time that a visitor opens the page', correct:false },
       { text:'This only affects server-side Node apps, never client-side bundles', correct:false }
     ],
     explanation:'This is one of the most common real-world deployment footguns: build-time env substitution (standard in most client-side JS bundlers) means the "environment variable" isn\'t actually read at runtime in the browser at all — it\'s a static string baked in during the build step, once. Shipping one build artifact across multiple environments and expecting per-environment runtime env vars to take effect silently fails, because there\'s no code left in the bundle that reads `process.env` dynamically. The fix is either building a separate bundle per environment, or switching to a pattern where config is fetched/injected at container startup or page load rather than compiled in.'
@@ -1304,8 +1304,8 @@ export const CHALLENGES = [
       'db.query(`SELECT * FROM users WHERE active=$1 ORDER BY ${sort}`, [true]);'
     ],
     options:[
-      { text:'It isn\'t actually a risk — parameterized placeholders can\'t be used for ORDER BY anyway, so string interpolation is the only option and it\'s fine here', correct:false },
-      { text:'Any part of a SQL string built via concatenation from user input is injectable, regardless of clause — an attacker can supply `sort=1; DROP TABLE users;--` or a subquery-based payload, since the database doesn\'t know or care which clause the malicious text landed in', correct:true },
+      { text:'It isn\'t a risk: a placeholder can\'t be used for ORDER BY, so joining the strings is the only way and every database expects it', correct:false },
+      { text:'Text from a user must never become a part of the SQL, whatever the clause; allow only known column names', correct:true },
       { text:'This is only exploitable if the database is MySQL, not PostgreSQL', correct:false },
       { text:'The fix is to remove the ORDER BY clause entirely from all queries', correct:false }
     ],
@@ -1319,8 +1319,8 @@ export const CHALLENGES = [
     hints:['Cookies are sent by the browser based on the TARGET domain, not the origin page.', 'The fix involves a token that the legitimate site embeds in its forms that an attacker\'s page cannot forge.'],
     options:[
       { text:'It\'s not exploitable; cookies can only be sent by the site that set them', correct:false },
-      { text:'Browsers automatically attach cookies to requests regardless of which site initiated them, so a malicious page can trigger a form POST (or fetch, if CORS allows) to the bank\'s endpoint and the victim\'s browser will include their valid session cookie — the standard fix is a CSRF token tied to the session that must be included in the request body and verified server-side, plus SameSite cookie attributes', correct:true },
-      { text:'The fix is to switch from cookies to localStorage for session storage, which fully solves it', correct:false },
+      { text:'The browser adds the bank\'s cookie to requests from other sites too; use a CSRF token and SameSite cookies', correct:true },
+      { text:'The session is kept in a cookie: with localStorage the browser would attach it only to requests that come from the bank\'s own pages', correct:false },
       { text:'This can only happen over HTTP, never HTTPS', correct:false }
     ],
     explanation:'This is exactly what Cross-Site Request Forgery exploits: cookies are attached by the browser based on the target domain, not the origin of the page making the request, so a hostile page can silently submit a form to the bank\'s domain and ride on the victim\'s already-authenticated session. A CSRF token (a secret value the legitimate app embeds in its own forms/requests and the server verifies) breaks this because the attacker\'s page has no way to know or fetch that token. `SameSite=Lax/Strict` cookies add a strong complementary layer by refusing to send the cookie on many cross-site requests in the first place.'
@@ -1348,8 +1348,8 @@ export const CHALLENGES = [
     hints:['Can JavaScript running on the page read localStorage? Can it read httpOnly cookies?', 'Cookies are sent automatically with requests — localStorage tokens must be manually attached.'],
     options:[
       { text:'There\'s no real difference in security between the two approaches', correct:false },
-      { text:'`localStorage` is fully readable by any JavaScript running on the page, so a successful XSS attack anywhere on the site can steal the token directly — an httpOnly cookie is inaccessible to JavaScript entirely, so XSS alone can\'t exfiltrate it (though the app then needs CSRF protections since cookies are sent automatically)', correct:true },
-      { text:'`localStorage` tokens expire automatically after 5 minutes for security, cookies don\'t', correct:false },
+      { text:'Any script on the page can read `localStorage`, so one XSS hole is enough to steal the token', correct:true },
+      { text:'`localStorage` deletes a token after 5 minutes, so it is the safer place but users have to log in more often', correct:false },
       { text:'httpOnly cookies can\'t be used for authentication at all', correct:false }
     ],
     explanation:'This is a genuine, actively-debated security tradeoff rather than a one-sided mistake: localStorage is convenient and avoids CSRF concerns since nothing is sent automatically, but any XSS vulnerability anywhere on the page grants full read access to whatever is in localStorage, including the token. httpOnly cookies close that specific door (JS literally cannot read them) but reopen the CSRF door instead, which then needs its own mitigations (CSRF tokens, SameSite). Neither option is "just correct" — the choice depends on what other defenses are already in place.'
@@ -1368,9 +1368,9 @@ export const CHALLENGES = [
     ],
     options:[
       { text:'Nothing is missing; `requireAuth` is sufficient protection for this route', correct:false },
-      { text:'The handler authenticates *who* the user is but never authorizes whether *this specific user* is allowed to see *this specific invoice* — it needs an ownership check like `if (invoice.userId !== req.user.id) return res.status(403).end();` before returning the data', correct:true },
+      { text:'It checks who is logged in, but not whether this invoice belongs to them', correct:true },
       { text:'The route should require an API key instead of session-based auth', correct:false },
-      { text:'MongoDB IDs are inherently unguessable, so this isn\'t actually exploitable', correct:false }
+      { text:'The ids of a database can\'t be guessed, so this can only happen when a user shares the link', correct:false }
     ],
     explanation:'This is the classic IDOR pattern: authentication ("are you logged in") and authorization ("are you allowed to access *this* resource") are separate concerns, and this handler only implements the first one. Any authenticated user can enumerate or guess IDs and pull back data belonging to other users, because nothing ever compares the requested resource\'s owner against the requesting user\'s identity. The fix requires an explicit per-resource ownership/permission check, not just a login gate.'
   },
@@ -1391,8 +1391,8 @@ export const CHALLENGES = [
       '});'
     ],
     options:[
-      { text:'Validate and restrict the target before fetching: resolve the hostname, reject private/internal/loopback IP ranges and the cloud metadata address (169.254.169.254), enforce an allowlist of protocols (https only) and ideally known-safe domains, and consider proxying through an isolated fetcher with no access to internal networks', correct:true },
-      { text:'Add a try/catch around the `fetch` call so failures don\'t crash the server', correct:false },
+      { text:'Check the address first: only https, and no private or internal IP ranges, also after a redirect', correct:true },
+      { text:'Add a try/catch around the `fetch` call and answer with a general message, so the attacker never sees what came back', correct:false },
       { text:'Rename `imageUrl` to `avatarUrl` for clarity', correct:false },
       { text:'Increase the request timeout so slow internal responses don\'t fail', correct:false }
     ],
@@ -1404,7 +1404,7 @@ export const CHALLENGES = [
     id:'ui-ux-01', track:'ui-ux', type:'mcq', difficulty:'easy', concepts:['color','contrast','accessibility'],
     title:'Color contrast ratio FAIL',
     whyMatters:'A real healthcare app was sued because users with low vision could not read gray text on light gray backgrounds. WCAG contrast ratios are legally enforceable in many countries.',
-    prompt:'You have a light gray `#9CA3AF` text on a white `#FFFFFF` background. The contrast ratio is ~3.2:1. Which statement is correct?',
+    prompt:'You have a light gray `#8A9099` text on a white `#FFFFFF` background. The contrast ratio is ~3.2:1. Which statement is correct?',
     options:[
       { text:'It passes WCAG AA for normal text (requires 4.5:1) but fails for large text', correct:false },
       { text:'It fails WCAG AA for normal text (requires 4.5:1) but passes for large text (requires 3:1)', correct:true },
@@ -1415,7 +1415,7 @@ export const CHALLENGES = [
       'WCAG AA normal text requires 4.5:1 contrast. Large text (18px+ bold or 24px+ regular) requires 3:1.',
       '3.2:1 is above 3:1 but below 4.5:1 — so it passes for which size?'
     ],
-    explanation:'WCAG AA requires 4.5:1 for normal text and 3:1 for large text. 3.2:1 passes the large text threshold but fails normal text. A real-world fix would be darkening the gray to ~#6B7280 (Gray 500, ratio 4.6:1) for normal text, keeping #9CA3AF only for labels/metadata at larger sizes.'
+    explanation:'WCAG AA requires 4.5:1 for normal text and 3:1 for large text. 3.2:1 passes the large text threshold but fails normal text. A real-world fix would be darkening the gray to ~#6B7280 (Gray 500, ratio 4.8:1) for normal text, keeping #8A9099 only for labels/metadata at larger sizes.'
   },
   {
     id:'ui-ux-02', track:'ui-ux', type:'mcq', difficulty:'medium', concepts:['typography','type-scale','readability'],
@@ -1467,7 +1467,7 @@ export const CHALLENGES = [
     ],
     options:[
       { text:'Define CSS custom properties for each color role and reference them in components, then redeclare the custom properties in [data-theme="dark"]', correct:true },
-      { text:'Use JavaScript to iterate all elements and swap colors on theme change', correct:false },
+      { text:'Use JavaScript to walk over all elements each time the theme changes, and swap every light colour for its dark partner', correct:false },
       { text:'Override each component\'s dark styles with !important', correct:false },
       { text:'Create a separate dark-mode.css file loaded when dark mode is active', correct:false }
     ],
@@ -1505,7 +1505,7 @@ export const CHALLENGES = [
     prompt:'You have a card grid that should display 3 columns on desktop, 2 on tablet, and 1 on mobile. The cards should have equal height regardless of content. Which approach is best?',
     options:[
       { text:'display: grid; grid-template-columns: repeat(3, 1fr); with media queries changing repeat count', correct:true },
-      { text:'display: flex; flex-wrap: wrap; with flex-basis: 33%;', correct:false },
+      { text:'display: flex; flex-wrap: wrap; and flex-basis: 33% for each of the cards, with a fixed height so that they match', correct:false },
       { text:'float: left; width: 33.33%;', correct:false },
       { text:'display: table; with table-cell', correct:false }
     ],
@@ -1705,7 +1705,7 @@ export const CHALLENGES = [
       { text:'if (typeof data === "object" && data !== null && "name" in data) { data.name }', correct:true },
       { text:'const name = data.name;', correct:false },
       { text:'if (data.name) { ... }', correct:false },
-      { text:'const name = (data as any).name;', correct:false }
+      { text:'const name = (data as any).name; because `as any` makes TypeScript check the value at runtime', correct:false }
     ],
     hints:[
       '`unknown` requires type narrowing before access. `typeof`, null check, and `in` operator are all needed.',
@@ -1760,9 +1760,9 @@ export const CHALLENGES = [
     whyMatters:'Angular apps using OnPush strategy fail to update when data mutates instead of replacing. This is the #1 performance bug in Angular enterprise apps.',
     prompt:'An Angular component has `changeDetection: ChangeDetectionStrategy.OnPush` and receives an `@Input() items: string[]`. The parent pushes to the array: `this.items.push("new")`. Why doesn\'t the child re-render?',
     options:[
-      { text:'OnPush only checks reference equality — `push()` mutates the array without changing the reference. Use `this.items = [...this.items, "new"]` instead', correct:true },
+      { text:'`push()` keeps the same reference. Pass a new array: `this.items = [...this.items, "new"]`', correct:true },
       { text:'OnPush disables all change detection for that component tree', correct:false },
-      { text:'Angular\'s zone.js should catch array mutations automatically', correct:false },
+      { text:'Angular\'s zone.js notices every change of an array by itself, so the reason must be somewhere else in the parent', correct:false },
       { text:'You need to call `ChangeDetectorRef.markForCheck()` before pushing', correct:false }
     ],
     hints:[
@@ -1826,7 +1826,7 @@ export const CHALLENGES = [
     options:[
       { text:'Use the todo\'s unique id as the key instead of the array index: `key={todo.id}`', correct:true },
       { text:'Remove the key prop entirely', correct:false },
-      { text:'Use `key={Math.random()}` to force re-render', correct:false },
+      { text:'Use `key={Math.random()}`, so that React makes every row new after each change and nothing can get mixed up', correct:false },
       { text:'Add `shouldComponentUpdate` to prevent re-renders', correct:false }
     ],
     hints:[
@@ -1842,9 +1842,9 @@ export const CHALLENGES = [
     whyMatters:'Screen reader users cannot see toasts, loading spinners, or status updates that appear dynamically. Without ARIA live regions, these updates are invisible to assistive technology.',
     prompt:'Your app shows a toast notification "Order placed successfully!" when a user completes checkout. The toast appears and disappears after 3 seconds. Screen reader users never hear it. What is the minimal fix?',
     options:[
-      { text:'Add `role="status"` and `aria-live="polite"` to the toast container, ensuring it exists in the DOM before content is injected', correct:true },
+      { text:'Add `role="status"` to a container that is in the page before the text goes in', correct:true },
       { text:'Add `tabindex="0"` to the toast so it becomes focusable', correct:false },
-      { text:'Move focus to the toast element with .focus() when it appears', correct:false },
+      { text:'Move the focus to the toast with .focus() when it appears, and back again after 3 seconds', correct:false },
       { text:'Add `aria-label="Order placed successfully!"` to the toast', correct:false }
     ],
     hints:[

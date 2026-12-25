@@ -21,7 +21,7 @@
       "correct": false
     },
     {
-      "text": "It spawns a new background thread to execute the function",
+      "text": "It spawns a new background thread that executes the function while your code goes on with the next line",
       "correct": false
     },
     {

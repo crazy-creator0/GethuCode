@@ -26,7 +26,7 @@
       "correct": false
     },
     {
-      "text": "There is no practical difference \u2014 both allow O(1) membership testing",
+      "text": "There is no practical difference: both keep the order, allow duplicates and find an item in the same time",
       "correct": false
     }
   ],

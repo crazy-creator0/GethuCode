@@ -25,7 +25,7 @@ struct Counter: View {
     }
 }
 `,
-    ['It does not compile. `tickets` needs `@State` in front of it', 'It works, and each tap shows one more', 'It compiles, but the number on the screen stays 0', 'It crashes at the first tap'],
+    ['It does not compile. `tickets` needs `@State` in front of it', 'It works, and each tap shows one more', 'It compiles, but the number on the screen stays 0 after each tap', 'It crashes at the first tap'],
     ['A view is a `struct`. What may a computed property like `body` change in its own struct?', 'Views are thrown away and made new all the time. Where should the number live in the meantime?'],
     'A view is only a description, made new again and again. `@State` puts the number into a place outside that SwiftUI keeps, and each change of it draws the view again.'),
   C('c10-cart', ['enum', 'state', 'struct'], 'One Function Decides Everything', 'When every change goes through one function, you can test an app without ever opening it.',
@@ -325,7 +325,7 @@ app.get("films", ":id") { request in
     return try await films.find(id)
 }
 `,
-    ['The whole server stops, and all 500 guests lose their connection', 'Only this guest gets a `500`', 'Only this guest gets a `404`', 'The request waits forever'],
+    ['The whole server stops, and all 500 guests lose their connection', 'Only this guest gets a `500`', 'Only this guest gets a `404`', 'The request waits forever, and the other guests don\'t notice it'],
     ['`Int("abc")` is `nil`. What does `!` do then?', 'Is a crash an error that somebody can catch?'],
     'A `!` on `nil` isn\'t an error that can be caught: it ends the whole process. In a server, write `guard let id = … else { throw Abort(.badRequest) }`. Then one guest gets a `400`, and nobody else notices.'),
   C('c11-api', ['JSON', 'HTTP', 'Codable', 'validation'], 'The Film API', 'A small API with all its rules: this is what many job interviews ask you to build.',
