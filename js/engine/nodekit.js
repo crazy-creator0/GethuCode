@@ -3,6 +3,7 @@
  * scripts/check_node.mjs runs every lesson block and every exercise here AND in real Node with real
  * Express, and fails when the output differs. Add a feature only together with a block that uses it.
  */
+import { guardLoops, loopPrelude } from './loopGuard.js';
 
 /**
  * Runs INSIDE the sandbox. It is serialised with toString, so it must not use anything outside itself.
@@ -724,9 +725,10 @@ const wrap = (source, kind) => {
  */
 export function nodeProgram(source, setup = {}) {
   const local = Object.entries(setup.modules || {}).map(([name, code]) => JSON.stringify(name) + ':' + wrap(code, '')).join(',');
-  return `var __kit=${nodeKit.toString()};
+  return `${loopPrelude(1500)}
+var __kit=${nodeKit.toString()};
 var __local={${local}};
-var __main=${wrap(source, 'async ')};
+var __main=${wrap(guardLoops(source, { prelude: false }), 'async ')};
 async function lab(more){
   var setup=Object.assign(${JSON.stringify({ env: setup.env, files: setup.files, argv: setup.argv })},more);
   setup.modules=Object.assign({},__local,setup.modules);

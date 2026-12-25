@@ -37,6 +37,7 @@
   "dependencies": {
     "@bjorn3/browser_wasi_shim": "^0.4.2",
     "@ruby/wasm-wasi": "^2.10.1",
+    "acorn": "^8.19.2",
     "morphdom": "^2.7.8",
     "typescript": "6.0.3"
   }

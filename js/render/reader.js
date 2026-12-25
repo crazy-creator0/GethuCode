@@ -1,3 +1,4 @@
+import { guardLoops, guardHtml } from '../engine/loopGuard.js';
 import { setupFor, mountPythonSetup, suggestPythonSetup } from './pythonSetup.js';
 import { mountRecall } from './recall.js';
 import { assistEditor } from './editorAssist.js';
@@ -2291,6 +2292,7 @@ window.updateTutorialPreview = function (id, lang, opts) {
   // ── HTML previews: write the user's code wrapped in a full document ──
   if (lang === 'html') {
     let tableStyles = '';
+    code = guardHtml(code);
     if (code.indexOf('<table') !== -1) {
       tableStyles = 'table{border-collapse:collapse;margin:8px 0}td,th{border:1px solid #aaa;padding:6px 10px;text-align:left}th{background:#f0f0f0;font-weight:600}caption{caption-side:bottom;font-size:12px;color:#666;padding:4px}';
     }
@@ -2411,7 +2413,7 @@ window.updateTutorialPreview = function (id, lang, opts) {
       gcPreviewRuntime('function(){return document.getElementById("console-layer")}'),
       // Wrap user code in try/catch so compile errors show nicely
       topAwait ? '(async function () { try {' : 'try {',
-      code,
+      guardLoops(code),
       '} catch(e) {',
       '  let d = document.createElement("div");',
       '  d.className = "err";',
@@ -4905,7 +4907,7 @@ export function transpilePythonToJS(code) {
 }
 
 export function buildPythonPreview(code) {
-  let jsCode = escapeScriptTag(transpilePythonToJS(code));
+  let jsCode = escapeScriptTag(guardLoops(transpilePythonToJS(code)));
   let pyDoc = [
     '<!DOCTYPE html><html><head><style>',
     '.section-label{display:flex;align-items:center;gap:6px;padding:5px 12px;background:#181825;border-bottom:1px solid #313244;font-size:10px;text-transform:uppercase;letter-spacing:0.05em;color:#6c7086;font-family:monospace}',
