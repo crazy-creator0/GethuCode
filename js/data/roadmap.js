@@ -376,27 +376,34 @@ export function setGoal(id) {
   try { localStorage.setItem(GOAL_KEY, id); } catch (e) { /* storage off */ }
 }
 
-export function itemStats(item) {
-  if (item.days) return { passed: (labCounts(STATE, item.lesson) || { done: 0 }).done, total: item.days };
-  if (item.lab) return { passed: STATE.labs?.[item.lesson]?.[item.lab] ? 1 : 0, total: 1 };
-  if (!item.track) return { passed: 0, total: 0 };
+/** The exercises that belong to one item of a stage. */
+export function itemExercises(item) {
+  if (!item.track || item.days || item.lab) return [];
   let chs = trackChallenges(item.track);
   if (item.challenge) chs = chs.filter(c => c.id === item.challenge);
   if (item.exclude) chs = chs.filter(c => !item.exclude.includes(c.id));
   if (item.assessments !== undefined) chs = chs.filter(c => !!c.assessment === item.assessments);
   if (item.chapters) chs = chs.filter(c => item.chapters.indexOf(String(chapterOf(c, item.lesson || item.track))) !== -1);
-  return progressOf(STATE, chs);
+  return chs;
 }
 
-/** Stage states: done, now (the first unfinished stage) or next. */
+export function itemStats(item) {
+  if (item.days) return { passed: (labCounts(STATE, item.lesson) || { done: 0 }).done, total: item.days };
+  if (item.lab) return { passed: STATE.labs?.[item.lesson]?.[item.lab] ? 1 : 0, total: 1 };
+  if (!item.track) return { passed: 0, total: 0 };
+  return progressOf(STATE, itemExercises(item));
+}
+
+/** Stage states: done, known (the learner showed it in the start check), now (the first unfinished stage) or next. */
 export function stageStates(goal) {
   let foundNow = false;
-  return goal.stages.map(function (st) {
+  const start = STATE._startAt?.[goal.id] || 0; // from the short check, see js/engine/startCheck.js
+  return goal.stages.map(function (st, i) {
     let passed = 0, total = 0;
     st.items.forEach(function (it) { if (it.optional) return; const s = itemStats(it); passed += s.passed; total += s.total; });
     const done = total > 0 && passed >= total;
-    let state = done ? 'done' : 'next';
-    if (!done && !foundNow) { state = 'now'; foundNow = true; }
+    let state = done ? 'done' : i < start ? 'known' : 'next';
+    if (state === 'next' && !foundNow) { state = 'now'; foundNow = true; }
     return { state: state, passed: passed, total: total };
   });
 }

@@ -31,6 +31,7 @@ import {
 import { saveProgress } from '../engine/state.js';
 import { saveSoon } from '../engine/autosave.js';
 import { endRedo } from '../engine/drill.js';
+import { noteHelp, skillOf, skillLevel, skillName, FREE_HINTS } from '../engine/learning.js';
 import { versionsOf } from '../engine/versions.js';
 import { languageRow } from './taskLanguages.js';
 
@@ -159,6 +160,15 @@ function openLab(track, challenge) {
   renderApp();
 }
 
+/** What the last solution says about the chapter, and when it comes back. */
+function levelText(challenge) {
+  const key = skillOf(challenge), level = skillLevel(STATE, key), name = skillName(key);
+  const last = (STATE.progress[challenge.id].history || []).findLast(function (h) { return h.ok; }) || {};
+  const helped = last.s ? ' You looked at the solution this time, so try the next one without it.' : last.w ? ' This one needed more than one try.' : last.h > FREE_HINTS ? ' You used late hints this time, so try the next one without them.' : '';
+  const text = { solved: 'solved. Solve ' + (helped ? 'exercises' : 'one more') + ' without help to reach "Solved alone".', alone: 'solved alone. In a week or later, a review shows if you remember it.', kept: 'remembered. Well done.' }[level];
+  return name + ': ' + text + helped;
+}
+
 /** After solving: back to the lesson, or on to the next exercise. */
 function solvedLinks(track, chs, challenge) {
   const row = document.createElement('div');
@@ -174,7 +184,21 @@ function solvedLinks(track, chs, challenge) {
   if (hasLesson(track)) add('← Back to lesson', 'primary', function () { openLab(track, challenge); });
   const next = chs.slice(chs.indexOf(challenge) + 1).find(function (c) { return !isChallengePassed(STATE, c.id); });
   if (next) add('Next exercise: ' + next.title + ' →', 'outline', function () { VIEW.challengeId = next.id; renderApp(); });
+  const note = document.createElement('p');
+  note.className = 'solved-level';
+  note.textContent = levelText(challenge);
+  row.appendChild(note);
   return row;
+}
+
+/** Says that a solved exercise is open again, with the way out. */
+function redoBar(challenge) {
+  const code = isCodeType(challenge.type), bar = document.createElement('div');
+  bar.className = 'redo-bar';
+  bar.innerHTML = code ? '<span>🔁 <b>Write it again.</b> You solved this before. Can you do it from an empty editor?</span><button type="button" class="btn outline">Bring back my old code</button>'
+    : '<span>🔁 <b>Review.</b> You answered this before. Do you still know it?</span><button type="button" class="btn outline">Not now</button>';
+  bar.querySelector('button').onclick = function () { delete CODE_RESULTS[challenge.id]; endRedo(STATE, challenge.id, true); renderApp(); };
+  return bar;
 }
 
 export function renderChallenge(track, chs, challenge) {
@@ -255,13 +279,7 @@ export function renderChallenge(track, chs, challenge) {
     leftPane.appendChild(head);
     const versions = versionsOf(trackChallenges(track.id), challenge);
     if (versions.length > 1) leftPane.appendChild(languageRow(versions, challenge, function (id) { VIEW.challengeId = id; }));
-    if (redoing) {
-      const bar = document.createElement('div');
-      bar.className = 'redo-bar';
-      bar.innerHTML = '<span>🔁 <b>Write it again.</b> You solved this before. Can you do it from an empty editor?</span><button type="button" class="btn outline">Bring back my old code</button>';
-      bar.querySelector('button').onclick = function () { delete CODE_RESULTS[challenge.id]; endRedo(STATE, challenge.id, true); renderApp(); };
-      leftPane.appendChild(bar);
-    }
+    if (redoing) leftPane.appendChild(redoBar(challenge));
 
     const prompt = document.createElement('div');
     prompt.className = 'prompt-text';
@@ -290,6 +308,7 @@ export function renderChallenge(track, chs, challenge) {
       '<div class="challenge-title"><h1>' + esc(challenge.title) + '</h1><button aria-label="Star this exercise" aria-pressed="' + isBookmarked(STATE, challenge.id) + '" class="bookmark-btn' + (isBookmarked(STATE, challenge.id) ? ' bookmarked' : '') + '" id="bmBtn' + challenge.id + '">' + (isBookmarked(STATE, challenge.id) ? '⭐' : '☆') + '</button></div>' +
       '<div class="challenge-meta"><span class="badge difficulty-' + challenge.difficulty + '">' + challenge.difficulty + '</span></div>';
     card.appendChild(head);
+    if (redoing) card.appendChild(redoBar(challenge));
 
     if (challenge.whyMatters) {
       const why = document.createElement('div');
@@ -909,6 +928,8 @@ function hintLadder(challenge, result) {
     btn.onclick = function () {
       if (!STATE.hintsShown) STATE.hintsShown = {};
       STATE.hintsShown[challenge.id] = shown + 1;
+      noteHelp(STATE, challenge.id, 'hints');
+      saveProgress(STATE);
       const fresh = hintLadder(challenge, result);
       box.replaceWith(fresh);
     };
@@ -916,6 +937,8 @@ function hintLadder(challenge, result) {
   } else if (challenge.solutionCode) {
     btn.textContent = '👀 Still stuck? Show the solution';
     btn.onclick = function () {
+      noteHelp(STATE, challenge.id, 'solution');
+      saveProgress(STATE);
       const pre = document.createElement('pre');
       pre.className = 'prompt-pre hint-solution';
       pre.textContent = challenge.solutionCode;
@@ -1006,6 +1029,8 @@ function renderStandardChallenge(card, challenge, isCompleted, isShowingSolution
       showBtn.textContent = '💡 Show Solution';
       showBtn.onclick = function () {
         STATE.testPhase[challenge.id] = 'solution';
+        noteHelp(STATE, challenge.id, 'solution');
+        saveProgress(STATE);
         renderApp();
       };
       card.appendChild(showBtn);
@@ -1100,6 +1125,8 @@ function renderStandardChallenge(card, challenge, isCompleted, isShowingSolution
     card.appendChild(box); // hint box sits above the button (button appended below)
     hintBtn.onclick = function () {
       if (hintIndex < challenge.hints.length) {
+        noteHelp(STATE, challenge.id, 'hints');
+        saveProgress(STATE);
         box.style.display = 'block';
         const row = document.createElement('div');
         row.className = 'hint-row';
@@ -1120,6 +1147,7 @@ function renderStandardChallenge(card, challenge, isCompleted, isShowingSolution
 
 function submitChallenge(challenge) {
   const ok = grade(challenge, PENDING_RESPONSE);
+  if (ok) endRedo(STATE, challenge.id);
   recordAttempt(STATE, challenge.id, ok);
 
   if (ok) {

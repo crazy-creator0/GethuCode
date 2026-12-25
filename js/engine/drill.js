@@ -4,6 +4,7 @@
  */
 import { isCodeType } from '../data/codeTypes.js';
 import { SOLO_PLAN } from '../data/soloPlan.js';
+import { clearHelp } from './learning.js';
 
 export const DRILL_START = 5;     // solved coding exercises before the drill makes sense
 export const REDO_AFTER_DAYS = 3; // long enough to have forgotten the details
@@ -50,7 +51,9 @@ export function startRedo(state, id) {
   state.testPhase[id] = null;
   if (state.testAnswers[codeKey(id)] !== undefined) state.testAnswers[oldKey(id)] = state.testAnswers[codeKey(id)];
   delete state.testAnswers[codeKey(id)];
+  if (state.testFailedQs) state.testFailedQs[id] = false;
   if (state.hintsShown) delete state.hintsShown[id];
+  clearHelp(state, id); // help from the first time does not count any more
 }
 
 /** Ends it. `bringBack` puts the old code into the editor again. */
