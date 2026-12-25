@@ -11,7 +11,7 @@ An interactive, browser-based path from your first line of HTML to full-stack an
   - JavaScript and CSS run in a sandboxed iframe.
   - Python runs as real Python in the browser through [Pyodide](https://pyodide.org).
 - **Python track:** Foundations through NumPy and Pandas. It's open from day one, so data-science learners don't have to finish the web track first.
-- **Works offline:** after the first visit, a service worker caches the app. Progress is stored in your browser and can be exported or imported as JSON.
+- **Works offline:** after the first visit, the app and all lessons open without internet. The TypeScript checker and languages such as Go or Kotlin follow once you have used them online. Python and SQL need internet. Progress is stored in your browser and can be exported or imported as JSON.
 
 ## Run it locally
 
