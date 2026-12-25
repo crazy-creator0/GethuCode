@@ -95,6 +95,8 @@ document.addEventListener('keydown', function(e){
       if (opts[idx]) opts[idx].click();
       break;
     case 'Enter':
+      // Enter on a button, a link or another control already does what that control says.
+      if (e.repeat || e.target.closest('button, a[href], select, summary, [role="button"], [role="tab"], [role="option"], [role="menuitem"]')) break;
       const prim = document.querySelector('.btn.primary');
       if (prim) prim.click();
       break;
