@@ -320,6 +320,8 @@ export function executeHTML(userCode, testCases, timeoutMs, opts) {
     frame.setAttribute('aria-hidden', 'true');
     frame.tabIndex = -1;
     frame.style.cssText = 'position:fixed;left:-10000px;top:0;width:1024px;height:768px;border:0;visibility:hidden';
+    // Reading a size makes the browser lay out the frame now. Without it, 100dvh can still be 0.
+    const setWidth = function (w) { frame.style.width = w + 'px'; void frame.offsetWidth; void frame.contentWindow.innerWidth; };
     let done = false;
     const finish = function (out) {
       if (done) return;
@@ -334,17 +336,18 @@ export function executeHTML(userCode, testCases, timeoutMs, opts) {
       try {
         const doc = frame.contentDocument;
         const win = frame.contentWindow;
+        setWidth(1024);
         const results = testCases.map(function (tc, i) {
           const msgs = (tc.checks || []).map(function (ck) {
             if (ck.not) {
               // Inverted check, e.g. "NOT side by side on a phone"
               const inner = Object.assign({}, ck, { not: false });
-              if (ck.width) frame.style.width = ck.width + 'px';
-              try { return checkOne(doc, win, userCode, inner) === true ? (ck.message || 'This should not be true at ' + win.innerWidth + 'px.') : true; } finally { frame.style.width = '1024px'; }
+              if (ck.width) setWidth(ck.width);
+              try { return checkOne(doc, win, userCode, inner) === true ? (ck.message || 'This should not be true at ' + win.innerWidth + 'px.') : true; } finally { setWidth(1024); }
             }
             if (!ck.width) return checkOne(doc, win, userCode, ck);
-            frame.style.width = ck.width + 'px';
-            try { return checkOne(doc, win, userCode, ck); } finally { frame.style.width = '1024px'; }
+            setWidth(ck.width);
+            try { return checkOne(doc, win, userCode, ck); } finally { setWidth(1024); }
           }).filter(function (r) { return r !== true; });
           return { index: i, pass: msgs.length === 0, hint: msgs[0] || '', actual: msgs[0] || 'ok', expected: tc.description };
         });
