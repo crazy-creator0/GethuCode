@@ -1,6 +1,8 @@
 /** PHP worker: loads PHP from the CDN once, then runs one job at a time. Every run gets a fresh PHP from the saved parts. */
 import { runPhp, gradePhp } from './core.js';
 import { collect } from './output.js';
+import { checkFiles } from '../checkFiles.js';
+import { PHP_FILES } from '../engineHashes.js';
 
 // The web build of PHP asks for a page. It needs none of it, only the names.
 self.window = self;
@@ -12,6 +14,7 @@ let parts = null;
 function load(cdn, compiled) {
   if (parts) return parts;
   parts = (async () => {
+    await checkFiles(cdn, PHP_FILES);
     const [{ PhpWeb }, mb, sqlite] = await Promise.all(['php-wasm@0.2.0/PhpWeb.mjs', 'php-wasm-mbstring@0.2.0/index.mjs', 'php-wasm-sqlite@0.2.0/index.mjs']
       .map(path => import(/* @vite-ignore */ cdn + path)));
     const libs = [mb, sqlite].flatMap(m => m.getLibs({ phpVersion: '8.4' }));
