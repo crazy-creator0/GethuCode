@@ -2,13 +2,14 @@
 import { LANGUAGES, TRACKS } from '../data/constants.js';
 import { CHALLENGES } from '../data/challenges.js';
 import { getAllChallenges, resolveTrackId } from '../data/challengeLoader.js';
-import { STATE_SCHEMA, validateStateImport } from '../utils/validate.js';
+import { validateStateImport } from '../utils/validate.js';
 import { escHtml } from '../utils/dom.js';
 import { showToast } from '../utils/toast.js';
 import { BYPASS, setBypass, saveBypass } from '../engine/bypass.js';
 import { VIEW } from '../engine/view-state.js';
 import { STATE } from '../engine/app-context.js';
-import { saveProgress, restoreProgress } from '../engine/state.js';
+import { saveProgress, damagedSave, damagedText, releaseDamagedSave, closeDamagedNotice } from '../engine/state.js';
+import { makeBackup, restoreBackup } from '../engine/backup.js';
 import { checkTierUnlocks } from '../engine/core.js';
 import { renderLangPicker } from './langpicker.js';
 import { renderTopbar } from './topbar.js';
@@ -56,6 +57,35 @@ function renderAppError(error) {
     if (retryBtn) retryBtn.onclick = function() { renderApp(); };
   }, 0);
   return container;
+}
+
+function download(name, text) {
+  const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(function() {
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }, 100);
+}
+
+/** Tells the learner that the saved progress could not be read, and offers its text. */
+function renderDamagedNotice() {
+  const box = document.createElement('div');
+  box.className = 'damaged-notice';
+  box.setAttribute('role', 'alert');
+  box.innerHTML = '<div><b>Your saved progress could not be read.</b> ' +
+    (damagedSave.restored ? 'You see the last good copy, so your newest work may be missing.' : 'There was no second copy, so you start with an empty page.') +
+    (damagedSave.locked ? ' <b>New progress is not saved until you download the damaged file.</b>' : ' The damaged file is kept.') + '</div>' +
+    '<button class="btn primary">Download the damaged file</button><button class="btn outline">Close</button>';
+  const [get, close] = box.querySelectorAll('button');
+  get.onclick = function () { download('gethucode-damaged-save.txt', damagedText()); releaseDamagedSave(); renderApp(); };
+  close.hidden = !!damagedSave.locked;
+  close.onclick = function () { closeDamagedNotice(); renderApp(); };
+  return box;
 }
 
 function renderSafe(fn, fallbackMsg) {
@@ -108,6 +138,7 @@ export function renderApp(){
     if (bypassBar) fragment.appendChild(bypassBar);
 
     fragment.appendChild(renderSafe(renderTopbar, 'Failed to render topbar'));
+    if (damagedSave) fragment.appendChild(renderDamagedNotice());
     const layout = document.createElement('div');
     layout.className = 'main-layout';
     layout.appendChild(renderSafe(renderSidebar, 'Failed to render sidebar'));
@@ -197,18 +228,7 @@ export function renderApp(){
 
       const exportBtn = document.getElementById('exportProgressBtn');
       if (exportBtn) exportBtn.onclick = function(){
-        const data = JSON.stringify(STATE, null, 2);
-        const blob = new Blob([data], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'gethucode-progress.json';
-        document.body.appendChild(a);
-        a.click();
-        setTimeout(function() {
-          document.body.removeChild(a);
-          URL.revokeObjectURL(url);
-        }, 100);
+        download('gethucode-progress.json', JSON.stringify(makeBackup(STATE), null, 2));
         showToast('✔ Progress exported');
       };
 
@@ -229,8 +249,7 @@ export function renderApp(){
                 return;
               }
               if (!window.confirm('Replace progress on this device with the selected backup? Export your current progress first if you want to keep it.')) return;
-              const backup = Object.fromEntries(Object.entries(imported).filter(([key]) => Object.hasOwn(STATE_SCHEMA, key)));
-              if (!restoreProgress(STATE, backup)) {
+              if (!restoreBackup(STATE, imported)) {
                 showToast('Import could not be saved. Your existing progress is unchanged.');
                 return;
               }

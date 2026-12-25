@@ -99,6 +99,7 @@ describe('loadProgress()', () => {
   });
 
   it('returns default state when stored version is invalid', () => {
+    localStorage.clear();
     localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: 99, progress: {} }));
     const state = loadProgress();
     expect(state.version).toBe(4);

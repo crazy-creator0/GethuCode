@@ -5,6 +5,7 @@ import { BYPASS } from '../engine/bypass.js';
 import { VIEW } from '../engine/view-state.js';
 import { STATE } from '../engine/app-context.js';
 import { saveProgress } from '../engine/state.js';
+import { saveSoon, saveNow } from '../engine/autosave.js';
 import {
   overallStats, trackStats, isTrackComplete,
   getBookmarkedChallenges, getEarnedAchievements,
@@ -410,18 +411,22 @@ function renderSidebar() {
       ta.oninput = function () {
         if (!STATE.notes) STATE.notes = {};
         STATE.notes['_global'] = ta.value;
-        const saved = document.getElementById('noteSaved');
-        if (saved) {
-          saved.classList.add('show');
-          clearTimeout(saved._hideTimer);
-          saved._hideTimer = setTimeout(function () { saved.classList.remove('show'); }, 1500);
-        }
+        saveSoon(noteSaved);
       };
-      ta.onchange = function () { saveProgress(STATE); };
+      ta.onchange = saveNow;
     }
   }, 0);
 
   return sb;
+}
+
+/** Shows "saved" for a moment, after the note really is in the storage. */
+function noteSaved(ok) {
+  const label = document.getElementById('noteSaved');
+  if (!label || !ok) return;
+  label.classList.add('show');
+  clearTimeout(label._hideTimer);
+  label._hideTimer = setTimeout(function () { label.classList.remove('show'); }, 1500);
 }
 
 /** The ✓ or "3/9" shown next to a chapter title. */

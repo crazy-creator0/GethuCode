@@ -3,6 +3,7 @@ import { VIEW } from './engine/view-state.js';
 import { BYPASS, setBypass, saveBypass } from './engine/bypass.js';
 import { showToast } from './utils/toast.js';
 import { renderApp } from './render/layout.js';
+import { STORAGE_KEY, takeOtherTab } from './engine/state.js';
 
 window.onerror = function(msg, url, line, col, err) {
   reportError({ msg: String(msg), url: url, line: line, col: col, stack: err && err.stack });
@@ -109,6 +110,13 @@ document.addEventListener('keydown', function(e){
 
 // Show the shortcuts tip once, and only on devices with a real keyboard.
 setTimeout(function(){
+// Another tab saved progress: take it over, so both tabs show the same.
+window.addEventListener('storage', function (e) {
+  if (e.key !== STORAGE_KEY || !takeOtherTab(STATE)) return;
+  // Pages with an open editor or lesson are not drawn again, so nobody loses the place while reading or typing.
+  if (!VIEW.challengeId && !VIEW.lessonId && !VIEW.showingPlayground && !document.activeElement?.matches('input, textarea')) renderApp();
+});
+
   var KEY = 'wdm_shortcut_tip_seen';
   var hasKeyboard = !(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
   var seen = false;

@@ -28,6 +28,7 @@ import {
 } from '../engine/core.js';
 import { saveProgress } from '../engine/state.js';
 import { startRedo, endRedo } from '../engine/drill.js';
+import { saveSoon } from '../engine/autosave.js';
 import { versionsOf } from '../engine/versions.js';
 import { languageRow } from './taskLanguages.js';
 
@@ -487,10 +488,14 @@ function renderCodeEditorSplit(splitLayout, challenge, isCompleted, leftPane) {
 
   // Bind live preview logic
   ta.oninput = function () {
+  let previewTimer = null;
     updateLineNums(challenge.id);
     if (!STATE.testAnswers) STATE.testAnswers = {};
     STATE.testAnswers[challenge.id + '_code'] = ta.value;
-    updateLivePreview(challenge.id, ta.value);
+    saveSoon();
+    // Not on every key: a half-written loop would run again and again.
+    clearTimeout(previewTimer);
+    previewTimer = setTimeout(function () { updateLivePreview(challenge.id, ta.value); }, 350);
   };
   ta.onscroll = function () {
     const nums = document.getElementById('lineNums_' + challenge.id);
