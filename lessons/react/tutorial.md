@@ -80,6 +80,8 @@ function App() {
 > [!mistake]
 > **`function header()` + `<header />`** renders an empty HTML `<header>`, not your component. Capitalise component names.
 
+**→ Challenge: One Stamp, Three Cards**
+
 ### Lab 1.3 — How React Updates the Page
 
 ```jsx
@@ -143,6 +145,8 @@ root.render(<App />);
 
 > [!tip]
 > In these lessons and exercises, `useState`, `useEffect` and the other hooks are already available, and `App` is mounted for you. `import { useState } from "react";` lines are allowed (and you'll write them in real projects).
+
+**→ Challenge: Mount It Yourself**
 
 ### Lab 1.5 — How React Exercises Work
 
@@ -222,6 +226,8 @@ function App() {
 | `<p>Hi</p>` | `createElement("p", null, "Hi")` |
 | `<Card title="Tea" />` | `createElement(Card, { title: "Tea" })` |
 | `<a href={url}>Go</a>` | `createElement("a", { href: url }, "Go")` |
+
+**→ Challenge: The Same Page Without JSX**
 
 ### Lab 2.2 — Curly Braces: JavaScript Inside JSX
 
@@ -506,6 +512,8 @@ function App() {
 | a part has its own job | `Cart`, `SearchBox` |
 | a file passes ~150 lines | split by section |
 
+**→ Challenge: Take the Price Out**
+
 ### Lab 3.5 — Props Are Read-Only
 
 A component must **never change its props**. Data flows down; to change it, the parent passes a function (Chapter 7).
@@ -582,6 +590,8 @@ function App() {
 
 > [!mistake]
 > **Curly braces without return:** `items.map(i => { <li>{i}</li> })` renders nothing. Use `( )` or write `return`.
+
+**→ Challenge: Spot the Bug: The Empty List**
 
 ### Lab 4.2 — Keys: Which Item Is Which?
 
@@ -725,6 +735,8 @@ function App() {
 
 > [!mistake]
 > **`.sort()` on props or state** mutates the original array. Use `.toSorted()` or `[...list].sort()`.
+
+**→ Challenge: Cheapest First, and Back**
 
 ---
 
@@ -918,6 +930,8 @@ function App() {
 | re-render with same type at same place | kept |
 | component removed then shown again | reset |
 | `key` changes | reset (a deliberate "fresh start") |
+
+**→ Challenge: A Fresh Note for Each Table**
 
 ---
 
@@ -1118,6 +1132,8 @@ function App() {
 > [!tip]
 > React 19 also supports `<form action={fn}>`, where `fn` receives the FormData directly. Libraries like React Hook Form build on uncontrolled inputs for speed.
 
+**→ Challenge: Read the Form Once**
+
 ---
 
 ## Chapter 7 — Thinking in React
@@ -1154,6 +1170,8 @@ function App() {
 | one component = one job | `SearchBar` only handles the search inputs |
 | repeated rows become a component | `MenuRow`, `CartLine` |
 | name by what it **is**, not how it looks | `Cart`, not `RightBox` |
+
+**→ Challenge: Cut the Screen Into Pieces**
 
 ### Lab 7.2 — Step 2: Find the Minimal State
 
@@ -1331,6 +1349,8 @@ function App() {
 | `[pending]` | run again only when `pending` changed |
 | `[]` | run once after the first render |
 | no array | run after **every** render (rarely what you want) |
+
+**→ Challenge: The Sign Outside React**
 
 ### Lab 8.2 — Cleanup: Timers and Listeners
 
@@ -1668,6 +1688,8 @@ function Menu() {
 > [!tip]
 > Learn the by-hand version first (it's what the library does), then use the library in real apps. Frameworks like Next.js also fetch on the server (Next.js track).
 
+**→ Challenge: Predict: How Many Requests?**
+
 ---
 
 ## Chapter 10 — Refs: Remembering Without Re-rendering
@@ -1805,6 +1827,8 @@ function App() {
 |---|---|
 | 19+ | `function Box({ ref })` |
 | 16.3–18 | `const Box = forwardRef((props, ref) => …)` (still works) |
+
+**→ Challenge: Focus Your Own Component**
 
 ---
 
@@ -2145,6 +2169,8 @@ function App() {
 > [!mistake]
 > **One giant context for everything:** every reader re-renders when anything changes. Split by topic (theme, user, cart), and keep fast-changing values out of widely used contexts.
 
+**→ Challenge: Skip the Middle Man**
+
 ---
 
 ## Chapter 13 — Custom Hooks: Reuse the Logic, Not the Screen
@@ -2300,6 +2326,8 @@ function App() {
 | `useOnline()` | `online`/`offline` events + cleanup |
 | `useMediaQuery("(max-width: 600px)")` | `matchMedia` listener |
 
+**→ Challenge: Write useLoad**
+
 ### Lab 13.5 — The Rules of Hooks
 
 React remembers hooks **by their order**. The first `useState` call in a render is "slot 1", the second is "slot 2", and so on. If the order changes, the slots get mixed up.
@@ -2396,6 +2424,8 @@ function App() {
 
 > [!ivlothaan]
 > Re-render ≠ slow. Measure first (React DevTools → Profiler → "Highlight updates"). Only fix what is actually slow.
+
+**→ Challenge: Predict: How Often Does the Header Render?**
 
 ### Lab 14.2 — memo: Skip a Child When Props Are the Same
 
@@ -2549,6 +2579,8 @@ function App() {
 > [!try]
 > In Lab 14.3, remove `useCallback` and type in the box with React DevTools "Highlight updates" on. Every row flashes. Put it back: only the list changes.
 
+**→ Challenge: Show 50, Not 3,000**
+
 ---
 
 ## Chapter 15 — Routing: Many Pages, One App
@@ -2599,6 +2631,8 @@ function App() {
 | every link loads a new HTML file | one HTML file, JS swaps components |
 | state (cart) is lost on each click | state survives navigation |
 | works without JS | needs a router library |
+
+**→ Challenge: A Table of Pages**
 
 ### Lab 15.2 — A Tiny Hash Router
 
@@ -2763,6 +2797,8 @@ function App() {
 > [!try]
 > In Lab 15.3, add a "Next item" button that goes from `/item/1` to `/item/2` by reading the param and adding 1.
 
+**→ Challenge: Only for Staff**
+
 ---
 
 ## Chapter 16 — React + TypeScript
@@ -2925,6 +2961,8 @@ function useToggle(initial = false): [boolean, () => void] {   // tuple return t
 | context with no sensible default | `createContext<Value \| null>(null)` + a hook that throws |
 | hook returning a pair | a tuple `[boolean, () => void]` (else TS infers `(boolean \| (() => void))[]`) |
 | generic list component | `function List<T>({ items, render }: { items: T[]; render: (x: T) => React.ReactNode })` |
+
+**→ Challenge: The Hook That Throws**
 
 ### Lab 16.5 — Status as a Discriminated Union
 

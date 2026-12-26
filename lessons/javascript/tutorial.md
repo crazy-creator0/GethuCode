@@ -73,6 +73,8 @@ console.table([{ item: "Tea", price: 12 }, { item: "Vada", price: 10 }]);
 > [!try]
 > Print your name, your age plus 10, and a table of three of your favourite snacks.
 
+**→ Challenge: The Morning Report**
+
 ### Lab 1.3 — Statements, Comments and Semicolons
 
 A program is a list of **statements**, run top to bottom, one at a time.
@@ -598,6 +600,8 @@ console.log("tried", tries, "times");
 | `while` | repeat until something changes (stock runs out, a game ends) |
 | `do … while` | must run at least once (ask, then check) |
 
+**→ Challenge: How Long Until It Boils?**
+
 ### Lab 4.3 — `for … of` and `for … in`
 
 ```js
@@ -752,6 +756,8 @@ console.log(greet("Mani"));             // prints, then undefined
 > **Forgetting `return`:** the function works but gives back `undefined`.
 > **Forgetting the `()`:** `bill` is the recipe itself; `bill()` runs it.
 > **Wrong argument order:** `bill(3, 12)` and `bill(12, 3)` are the same here only by luck. For many inputs, pass an object (Lab 5.3).
+
+**→ Challenge: Write the Recipe: Change**
 
 ### Lab 5.2 — Arrow Functions and Function Expressions
 
@@ -993,6 +999,8 @@ console.log(menu.join(" · "));
 > [!mistake]
 > **`if (menu.indexOf("Tea"))`**: "Tea" at index 0 is falsy! Use `includes`, or `indexOf(...) !== -1`.
 
+**→ Challenge: Next in the Queue**
+
 ### Lab 6.2 — Slice, Splice, Spread and Copies
 
 ```js
@@ -1024,6 +1032,8 @@ console.log(both);
 
 > [!mistake]
 > **`const b = a` and thinking it's a copy.** Arrays are shared by reference (Chapter 7 explains why). Copy with `[...a]`.
+
+**→ Challenge: Put the Special on Top**
 
 ### Lab 6.3 — `map` and `filter`: Transform and Select
 
@@ -1205,6 +1215,8 @@ console.log(order);
 > [!mistake]
 > **`order.field` when the key is in a variable:** looks for a key literally named "field". Use `order[field]`.
 
+**→ Challenge: Show Any Field**
+
 ### Lab 7.2 — Methods and `this`
 
 A function stored in an object is a **method**. Inside it, `this` is the object before the dot.
@@ -1226,6 +1238,8 @@ console.log(cart.total(), cart.items.length);   // 22 2
 
 > [!mistake]
 > **Arrow functions as methods:** `total: () => this.items…` breaks, because arrows don't have their own `this`. Use the method shorthand `total() { … }`. (`this` in depth: Chapter 15.)
+
+**→ Challenge: The Sugar Jar**
 
 ### Lab 7.3 — Destructuring and Spread
 
@@ -1352,6 +1366,8 @@ try {
 | keys in double quotes | `{"item":"Tea"}` |
 | no functions, no `undefined` | dropped by `stringify` |
 | dates become text | turn them back with `new Date(text)` |
+
+**→ Challenge: Read a Saved Order**
 
 ### Lab 7.7 — `Set` and `Map`
 
@@ -1534,6 +1550,8 @@ console.log(roundTo(37, 5));                           // 35: round to the neare
 > [!mistake]
 > **`Math.random()` for passwords or tokens:** it's not secure. Use `crypto.getRandomValues` or `crypto.randomUUID()`.
 
+**→ Challenge: Spot the Bug: The Unfair Lucky Draw**
+
 ### Lab 8.6 — Dates and Times
 
 ```js
@@ -1700,6 +1718,8 @@ console.log(new Date(2027, 0, 31 + 1).getDate());        // 1: dates roll over t
 | `el.remove()` | delete |
 | `parent.replaceChildren(...items)` | swap all children (or empty it) |
 
+**→ Challenge: Change the Menu Board**
+
 ### Lab 9.4 — Render the Page From Data
 
 The professional pattern: keep the **data** in JavaScript, and write one `render()` function that draws the page from it. Change the data → call `render()` again.
@@ -1783,6 +1803,8 @@ The professional pattern: keep the **data** in JavaScript, and write one `render
 
 > [!ivlothaan]
 > Find with `querySelector` (one) or `querySelectorAll` (many). Change with `textContent`, `classList`, properties and `dataset`. Make with `createElement` + `append`, delete with `remove()`. Keep data in JS and `render()` the page from it. Never put user text in `innerHTML`.
+
+**→ Challenge: Which Card Is It In?**
 
 ---
 
@@ -1870,6 +1892,8 @@ The browser passes an **event object** to your handler with details about what h
 | `keydown` | a key goes down | shortcuts, Escape to close |
 | `focus` / `blur` | an element gets / loses focus | showing help text |
 | `DOMContentLoaded` | HTML is ready | starting your app (or use `defer`) |
+
+**→ Challenge: Ask the Event**
 
 ### Lab 10.3 — Event Delegation: One Listener for Many Items
 
@@ -1989,6 +2013,8 @@ Everything you can do with a mouse must work with a keyboard.
 | `Escape` closes dialogs and menus | trap focus with no way out |
 | announce updates with `role="status"`/`"alert"` | change things silently |
 
+**→ Challenge: Close It With Escape**
+
 ### Lab 10.6 — Common Event Patterns
 
 ```html
@@ -2064,6 +2090,8 @@ console.log("2: still serving");
 > [!mistake]
 > **`setTimeout(fn, 0)` runs "immediately":** no, it runs after the current code and all promise callbacks.
 
+**→ Challenge: Predict: The Late Timer**
+
 ### Lab 11.2 — Timers: `setTimeout` and `setInterval`
 
 ```js
@@ -2091,6 +2119,8 @@ const timer = setInterval(() => {                                  // again and 
 > **Forgetting `clearInterval`:** it runs forever, even after the element is gone (a memory leak, Chapter 18).
 > **Trusting the delay exactly:** `1000` means "at least 1000 ms", not exactly.
 
+**→ Challenge: The Kettle Countdown**
+
 ### Lab 11.3 — Callbacks and Why We Moved On
 
 The first async style: "call me back when you're done".
@@ -2112,6 +2142,8 @@ boilMilk(a => {
 ```
 
 Each step nests deeper ("callback hell"), and handling an error in each level is painful. **Promises** fix this.
+
+**→ Challenge: Two Steps With Callbacks**
 
 ### Lab 11.4 — Promises: A Token for a Future Value
 
@@ -2284,6 +2316,8 @@ Response:  200 OK
 | `429` | too many requests | wait, then retry |
 | `500`–`599` | the server broke | "Something went wrong, try again" |
 
+**→ Challenge: What Does the Status Say?**
+
 ### Lab 12.2 — `GET` With `fetch` and `res.ok`
 
 Real code looks like the commented lines. The runnable example uses a **fake server** with the same shape, so it works anywhere:
@@ -2441,6 +2475,8 @@ slow.catch(err => console.log(err.name));        // AbortError
 > [!ivlothaan]
 > `fetch(url)` → check `res.ok` → `await res.json()`. Wrap in `try/catch` for network errors. Show loading, error, empty and data states. POST with `method`, a JSON `Content-Type` and `JSON.stringify(body)`. Build URLs with `URLSearchParams`. Abort what you no longer need; CORS is fixed on the server.
 
+**→ Challenge: Cancel the Old Search**
+
 ---
 
 ## Chapter 13 — Errors and Debugging
@@ -2483,6 +2519,8 @@ try {
 
 > [!tip]
 > The **stack trace** lists the chain of calls, newest first. Find the first line that is **your** code: that's where to look.
+
+**→ Challenge: Review: Read the Stack Trace**
 
 ### Lab 13.2 — `try`, `catch`, `finally`
 
@@ -2614,6 +2652,8 @@ console.timeEnd("bill");
 > [!tip]
 > A debugging method: **reproduce** → **read** the error → **form a guess** → **check it** (breakpoint or log) → fix → test again. Change one thing at a time.
 
+**→ Challenge: Pick the Tool: Order 4,812**
+
 ### Lab 13.6 — Errors in Async Code
 
 ```js
@@ -2636,6 +2676,8 @@ getMenu();                           // a promise with no catch → unhandledrej
 
 > [!ivlothaan]
 > Read the error name, message and the first stack line in your code. `try/catch` where you can recover; never swallow errors silently. `throw new Error("clear message")` early on bad input. Guard with `?.`, `??` and guard clauses. Debug with breakpoints: reproduce, read, guess, check, fix.
+
+**→ Challenge: Spot the Bug: The catch That Never Runs**
 
 ---
 
@@ -2768,6 +2810,8 @@ for (let i = 0; i < 10; i++) setTimeout(onScroll, i * 50);   // prints ~3 times,
 > [!mistake]
 > **Checking `getBoundingClientRect()` on every scroll event:** it's slow and forces layout. Observers do it efficiently.
 
+**→ Challenge: Show the Cards Once**
+
 ### Lab 14.4 — `requestAnimationFrame`: Smooth Animation in JS
 
 ```html
@@ -2794,6 +2838,8 @@ for (let i = 0; i < 10; i++) setTimeout(onScroll, i * 50);   // prints ~3 times,
 
 > [!tip]
 > For most animations, **CSS** transitions are simpler and faster. Use `requestAnimationFrame` for things CSS can't do: counters, canvas, games, drag.
+
+**→ Challenge: Count Up to Today's Sales**
 
 ### Lab 14.5 — URL, History and Clipboard
 
@@ -3041,6 +3087,8 @@ console.log(Object.getPrototypeOf(arr) === Array.prototype);   // where map/filt
 > [!ivlothaan]
 > Modules: one file, one job; `export` what others need, `import` what you use. Classes: a blueprint with a `constructor`, fields, methods, getters and `#private` data. `extends` + `super` to build on a class. `this` depends on how a function is called: arrows keep the outer `this`, `bind` fixes it.
 
+**→ Challenge: Own, Borrowed or Missing?**
+
 ---
 
 ## Chapter 16 — Data Structures and Algorithms for Frontend
@@ -3226,6 +3274,8 @@ console.log(top.map(m => m.n));
 | positive | `b` comes first |
 | `0` | keep their order (sort is **stable**) |
 | `a.x - b.x \|\| a.y - b.y` | sort by x, then by y |
+
+**→ Challenge: The Best-Seller List**
 
 ### Lab 16.6 — Recursion: Trees in Your UI
 
@@ -3444,6 +3494,8 @@ console.log(o.total, o.count, o.items);               // 20 2 undefined: items i
 | module (a file) | group related code; one shared instance |
 | observer | "notify everyone when X happens" |
 
+**→ Challenge: A Token Counter Factory**
+
 ### Lab 17.5 — Memoize and Once: Remember Results
 
 ```js
@@ -3552,6 +3604,8 @@ inChunks(3e7, 5e6);
 
 > [!tip]
 > The **INP** web vital (Interaction to Next Paint, good ≤ 200 ms) measures exactly this: how long a tap waits because JavaScript is busy.
+
+**→ Challenge: Work in Small Bites**
 
 ### Lab 18.2 — Fast DOM Updates
 
@@ -3677,6 +3731,8 @@ console.log(performance.getEntriesByName("render")[0].duration >= 0);
 > [!ivlothaan]
 > One thread runs your JS and the page: split or move heavy work. Change the DOM in batches; read, then write. Everything you start (timers, listeners) you stop. `WeakMap` for data attached to objects. And always measure before and after.
 
+**→ Challenge: Measure It Properly**
+
 ---
 
 ## Chapter 19 — Testing JavaScript
@@ -3707,6 +3763,8 @@ Write **many** unit tests, **some** integration tests, **a few** E2E tests (the 
 
 > [!tip]
 > A test is just code: call your function with an input, and check the output is what you expected. You've done this in every challenge of this course.
+
+**→ Challenge: Pick the Test: Free Delivery**
 
 ### Lab 19.2 — Your First Test (Feel It Here)
 
@@ -3851,6 +3909,8 @@ it("adds an order when the form is submitted", () => {
 | `getByText("Mani")` | what the user sees |
 | avoid `.querySelector(".btn-3")` | breaks when CSS changes |
 
+**→ Challenge: Review: The Test That Breaks Without a Bug**
+
 ### Lab 19.6 — The TDD Loop
 
 **Test-Driven Development**: write a failing test first, then the smallest code to pass it, then clean up.
@@ -3930,6 +3990,8 @@ Every front-end app, from a counter to Instagram, is three parts:
 
 > [!tip]
 > This "data → render" idea is exactly what React does for you. Learn it by hand here, and React will feel obvious. It's also how you check AI-written code: is there one source of truth, or is the data scattered across the page?
+
+**→ Challenge: One Cart, One Truth**
 
 ### Lab 20.2 — Guided Project: Kavi's Order App
 
@@ -4014,3 +4076,5 @@ Your Browser (Frontend)              Server (Backend)
 
 > [!ivlothaan]
 > Data → render → events is every app. Plan the data and actions before you code. Build from briefs, then prove it alone in the assessment. You now know JavaScript well enough to judge it, which is the skill AI can't replace. Next stop: TypeScript and React.
+
+**→ Challenge: Where Does This Code Belong?**

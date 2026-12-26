@@ -49,6 +49,8 @@ Look at the preview: TypeScript lists the two errors **and** the JavaScript stil
 > **"TypeScript makes my code slower."** No. Types are removed before running; the JavaScript is the same.
 > **"It compiled, so it's correct."** Types catch *shape* mistakes (string vs number), not logic mistakes (`price + glasses` instead of `*`).
 
+**→ Challenge: Predict: Green, but Right?**
+
 ### Lab 1.2 — Reading a Type Error
 
 Every error has three parts: **where** (line), **what** (the message) and a **code** (`TS2322`). Read the message slowly; it almost always says the fix.
@@ -140,6 +142,8 @@ console.log(shop, big, order.item.toUpperCase());
 > [!mistake]
 > **Annotating everything:** `const x: number = 5` adds noise. **Annotating nothing:** parameters without types become `any` (error in strict mode, TS7006).
 
+**→ Challenge: One Type Is Enough**
+
 ### Lab 1.5 — How TypeScript Exercises Work
 
 TypeScript exercises are graded by the **real TypeScript compiler** in strict mode, plus tests:
@@ -212,6 +216,8 @@ const shout = () => price.toUpperCase();   // ❌ Property 'toUpperCase' does no
 
 > [!mistake]
 > **`String`, `Number`, `Boolean` with capitals** are wrapper objects. Always write lowercase `string`, `number`, `boolean`.
+
+**→ Challenge: Small Letters, Please**
 
 ### Lab 2.2 — Arrays and Tuples
 
@@ -784,6 +790,8 @@ With a union you may only use what **all** members share, until you **narrow** (
 | `string \| null` | nothing | everything on `string` |
 | `Cash \| Upi` | common properties like `kind` | all properties of that member |
 
+**→ Challenge: A Price in Two Shapes**
+
 ### Lab 5.2 — Narrowing With typeof, Truthiness and Equality
 
 ```ts
@@ -999,6 +1007,8 @@ console.log(lengths);
 | `U`, `V` | second, third |
 | `K`, `V` | key and value (`Map<K, V>`) |
 | descriptive | `TItem`, `TResult` in bigger code |
+
+**→ Challenge: Names Meet Prices**
 
 ### Lab 6.3 — Constraints: extends and keyof
 
@@ -1319,6 +1329,8 @@ console.log(h3?.tagName);
 > [!mistake]
 > **`Element` has no `.value`.** Only `HTMLInputElement`, `HTMLSelectElement`, `HTMLTextAreaElement` do. Ask for the specific type.
 
+**→ Challenge: Read a Box That May Be Missing**
+
 ### Lab 8.2 — Handling null: if, ?., ! and a Helper
 
 ```ts
@@ -1457,6 +1469,8 @@ const wrong: OrderForm = { item: "Tea", qty: "2", parcel: true };   // ❌ Type 
 | `FormData` values are `FormDataEntryValue \| null` | they're strings (or files), never numbers |
 | convert with `Number()` / `=== "on"` | turn text into the real type |
 | validate, then return the typed object | the rest of the app can trust `OrderForm` |
+
+**→ Challenge: From the Form to a Booking**
 
 ---
 
@@ -1868,6 +1882,8 @@ declare const APP_VERSION: string;
 | `declare module "x"` | your own minimal types for an untyped library |
 | `declare const X: T` | "this global exists at runtime, trust me" |
 
+**→ Challenge: Types for the Old Printer**
+
 ---
 
 ## Chapter 11 — Advanced Types
@@ -2207,6 +2223,8 @@ export function total(lines) {
 > [!tip]
 > `no-floating-promises` catches the forgotten `await` (Lab 9.1) even when you don't use the result. It's one of the most valuable lint rules for async frontend code.
 
+**→ Challenge: Which Tool Finds the Forgotten await?**
+
 ### Lab 12.5 — Reading Library Types
 
 Hover a library function or Ctrl/Cmd+click it. Learn to read the signature:
@@ -2378,6 +2396,8 @@ console.log(menu.length, menu2[1].veg);
 | assign to a wrong type on purpose | read the type in the error |
 | `Debug<T>` / "Prettify" | read intersections as one object |
 
+**→ Challenge: A Type You Can Read**
+
 ### Lab 13.5 — Testing Your Types
 
 Types are code; test them like code. Two common tools:
@@ -2448,6 +2468,8 @@ console.log("graded by the compiler");
 
 > [!tip]
 > Before running tests, write two lines yourself: one correct use and one wrong use. If the wrong one compiles, your types are too loose.
+
+**→ Challenge: Which Test Fails?**
 
 ### Lab 14.2 — Capstone: Kavi's Typed Order App
 
@@ -2528,3 +2550,5 @@ Six questions, **no hints and no solutions**. They cover narrowing, generics, ut
 
 > [!ivlothaan]
 > TypeScript is just JavaScript with labels, plus a checker that reads them. Ivlothaan. Everything else in this track is a smarter way to write the labels.
+
+**→ Challenge: A Reducer, Ready for React**
