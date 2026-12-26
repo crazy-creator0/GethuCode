@@ -23,6 +23,7 @@ export const txt = (selector, value) => ({ type: 'text', selector, value });
 export const notTxt = (selector, value) => ({ type: 'notText', selector, value });
 export const click = selector => ({ type: 'click', selector });
 export const type = (selector, value) => ({ type: 'type', selector, value: String(value) });
+export const key = (selector, value) => ({ type: 'key', selector, value });
 export const submit = selector => ({ type: 'submit', selector });
 export const wait = ms => ({ type: 'wait', ms });
 export const focused = selector => ({ type: 'focused', selector });

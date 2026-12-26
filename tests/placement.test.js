@@ -18,11 +18,11 @@ const links = id => lessonLinks(fs.readFileSync(LESSONS.find(l => l.id === id).p
 const tracks = TRACKS.filter(t => trackChallenges(t.id).length).map(t => t.id);
 
 describe('Placement of exercises', () => {
-  it('lets the learner practise right after reading: most labs link an exercise', () => {
+  it('lets the learner practise right after reading: every lab links an exercise', () => {
     for (const id of ['html', 'jscore', 'ts', 'react']) {
       const labs = fs.readFileSync(LESSONS.find(l => l.id === id).path, 'utf8').split(/^(?=##+ )/m).filter(x => x.startsWith('### Lab '));
-      const share = labs.filter(x => x.includes('**→ Challenge: ')).length / labs.length;
-      expect(share, id).toBeGreaterThan(0.7);
+      expect(labs.length, id).toBeGreaterThan(40);
+      expect(labs.filter(x => !x.includes('**→ Challenge: ')).map(x => x.split('\n')[0]), id).toEqual([]);
     }
   });
 

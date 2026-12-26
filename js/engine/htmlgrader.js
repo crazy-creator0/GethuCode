@@ -372,6 +372,7 @@ export function executeHTML(userCode, testCases, timeoutMs, opts) {
  *   click     selector              (dispatches a real click)
  *   focus     selector
  *   type      selector, value       (sets the value and fires an input event)
+ *   key       selector, value       (presses a key there, e.g. 'Escape'; it bubbles like a real one)
  *   submit    selector              (submits the form, so submit listeners run)
  *   wait      ms
  * Actions are shared across tests: test 2 sees the page as test 1 left it.
@@ -393,6 +394,7 @@ function domCheckerMain(testCases) {
       el.dispatchEvent(new Event('input', { bubbles: true }));
       el.dispatchEvent(new Event('change', { bubbles: true }));
     }
+    if (ck.type === 'key') el.dispatchEvent(new KeyboardEvent('keydown', { key: ck.value, bubbles: true, cancelable: true }));
     if (ck.type === 'submit') { if (el.requestSubmit) el.requestSubmit(); else el.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })); }
     return sleep(30).then(function () { return true; });
   }
@@ -404,7 +406,7 @@ function domCheckerMain(testCases) {
       var steps = Promise.resolve();
       (tc.checks || []).forEach(function (ck) {
         steps = steps.then(function () {
-          if (['click', 'focus', 'type', 'submit', 'wait'].indexOf(ck.type) !== -1) return act(ck).then(function (r) { if (r !== true) msgs.push(r); });
+          if (['click', 'focus', 'type', 'key', 'submit', 'wait'].indexOf(ck.type) !== -1) return act(ck).then(function (r) { if (r !== true) msgs.push(r); });
           var r = checkOne(document, window, window.__gcSrc || '', ck);
           if (r !== true) msgs.push(r);
         });
