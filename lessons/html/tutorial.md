@@ -201,6 +201,8 @@ Some characters have special meaning in HTML, so you write them as **entities**:
 | `&` | `&amp;` |
 | © | `&copy;` |
 
+**→ Challenge: The Text That Disappeared**
+
 ### Lab 1.5 — Your Code vs What the Browser Built
 
 The browser never shows an error for bad HTML. It **quietly repairs** it, and the repair is often not what you meant. Look at what this becomes:
@@ -227,6 +229,8 @@ You wrote one paragraph containing a div. The browser built **two empty-ish para
 
 > [!ivlothaan]
 > HTML = text wrapped in labels: `<tag attribute="value">text</tag>`. Elements nest by rules, some are empty, booleans are on just by being there, and every page uses the same skeleton. When something looks wrong, compare your source with the DOM. That's the whole language. The rest is learning which elements exist.
+
+**→ Challenge: Predict: Count the Paragraphs**
 
 ---
 
@@ -306,6 +310,8 @@ Kavi Tea Kadai
 
 > [!tip]
 > `<strong>` vs `<b>`: both look bold. `<strong>` tells screen readers and Google "this matters". Use `<strong>` when it's important, `<b>` when it's just a style.
+
+**→ Challenge: The Offer Board**
 
 ---
 
@@ -1017,6 +1023,8 @@ Two ways to connect a label:
 > [!tip]
 > `checked` (radio, checkbox) and `selected` (option) set the default choice.
 
+**→ Challenge: Let the Customer Choose**
+
 ---
 
 ### Lab 6.3 — Let the Browser Check Answers
@@ -1344,6 +1352,8 @@ station. Open 6 AM–10 PM, every day.
 > [!mistake]
 > The same `<title>` on every page ("Home"). Google can't tell your pages apart, and bookmarks all say "Home". Every page gets its own title.
 
+**→ Challenge: Every Page Is Called Home**
+
 ---
 
 ### Lab 8.2 — Sharing and Installing
@@ -1479,6 +1489,8 @@ The browser reads your HTML top to bottom. Some tags make it **stop and wait**:
 | a plain `<script>` | blocks **reading** the HTML | the script might change the page |
 | images | no | they fill in as they arrive |
 
+**→ Challenge: Predict: When Does the Heading Appear?**
+
 ### Lab 9.2 — Scripts That Don't Block
 
 ```html
@@ -1525,6 +1537,8 @@ defer    HTML ██████████████       runs after the HT
 
 > [!mistake]
 > Preloading everything. Each preload competes with the rest, so the important things get **slower**. Preload one or two critical files only.
+
+**→ Challenge: Too Many Head Starts**
 
 ### Lab 9.4 — Images and Lean Markup
 
@@ -1598,6 +1612,8 @@ CSS text  →           CSSOM  ──┴→ render tree → layout → paint →
 
 CSS styles the tree, and JavaScript reads and changes the tree, never your text file.
 
+**→ Challenge: From the Tree Back to HTML**
+
 ### Lab 10.2 — How Browsers "Fix" Your Mistakes
 
 HTML never shows an error. It follows fixed repair rules, the same in every modern browser:
@@ -1669,6 +1685,8 @@ A debugging routine that works for any "my HTML looks wrong":
 > [!ivlothaan]
 > The browser turns your text into a DOM tree and silently repairs mistakes. When the page looks wrong, inspect the tree, compare with the source, run the validator, read the console. Build the plain HTML version first, then enhance it.
 
+**→ Challenge: It Works Without JavaScript**
+
 ---
 
 ## Chapter 11 — Modern HTML: Dialogs, Templates and Components
@@ -1711,6 +1729,8 @@ A debugging routine that works for any "my HTML looks wrong":
 | use for | menus, tips, small offers | confirmations, forms that need an answer |
 
 `<form method="dialog">` closes the dialog when a button is pressed, no script needed.
+
+**→ Challenge: Two Little Windows, No Script**
 
 ### Lab 11.2 — `<template>`: HTML Waiting to Be Used
 
@@ -1808,6 +1828,8 @@ Professionals sketch the page as boxes before writing a single tag:
 
 > [!tip]
 > This plan is also exactly what you'd give an AI tool. If you can plan it, you can check what the AI gives back, and fix it when it's wrong.
+
+**→ Challenge: From the Plan to the Boxes**
 
 ### Lab 12.2 — Check Your Own Page
 

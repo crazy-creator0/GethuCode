@@ -16,6 +16,10 @@ import { TS_P1 } from './tsP1.js';
 import { TS_P2 } from './tsP2.js';
 import { REACT_P1 } from './reactP1.js';
 import { REACT_P2 } from './reactP2.js';
+import { HTML_LABS } from './labs/html.js';
+import { JS_LABS } from './labs/js.js';
+import { TS_LABS } from './labs/ts.js';
+import { REACT_LABS } from './labs/react.js';
 
 export const FRONTEND_CHALLENGES = [
   {
@@ -1200,7 +1204,7 @@ export const FRONTEND_CHALLENGES = [
 // Keep JavaScript exercises in chapter order too (old + new sets).
 (function () {
   const chOf = c => Number((c.id.match(/^js-(?:kc-)?c(\d+)-/) || [])[1] || 99);
-  const js = FRONTEND_CHALLENGES.filter(c => c.track === 'jscore').concat(JS_P1, JS_P2)
+  const js = FRONTEND_CHALLENGES.filter(c => c.track === 'jscore').concat(JS_P1, JS_P2, JS_LABS)
     .map((c, i) => ({ c, i })).sort((a, b) => chOf(a.c) - chOf(b.c) || a.i - b.i).map(x => x.c);
   const first = FRONTEND_CHALLENGES.findIndex(c => c.track === 'jscore');
   const rest = FRONTEND_CHALLENGES.filter(c => c.track !== 'jscore');
@@ -1211,13 +1215,16 @@ export const FRONTEND_CHALLENGES = [
 // TypeScript exercises (graded by the real compiler, see executeTS), in chapter order, after JavaScript.
 (function () {
   const chOf = c => Number((c.id.match(/^ts-(?:kc-)?c(\d+)-/) || [])[1] || 99);
-  const ts = TS_P1.concat(TS_P2).map((c, i) => ({ c, i })).sort((a, b) => chOf(a.c) - chOf(b.c) || a.i - b.i).map(x => x.c);
+  const ts = TS_P1.concat(TS_P2, TS_LABS).map((c, i) => ({ c, i })).sort((a, b) => chOf(a.c) - chOf(b.c) || a.i - b.i).map(x => x.c);
   FRONTEND_CHALLENGES.push(...ts);
 })();
 
 // React exercises (real React in a sandbox, see executeReact), in chapter order, after TypeScript.
 (function () {
   const chOf = c => Number((c.id.match(/^react-(?:kc-)?c(\d+)-/) || [])[1] || 99);
-  const rx = REACT_P1.concat(REACT_P2).map((c, i) => ({ c, i })).sort((a, b) => chOf(a.c) - chOf(b.c) || a.i - b.i).map(x => x.c);
+  const rx = REACT_P1.concat(REACT_P2, REACT_LABS).map((c, i) => ({ c, i })).sort((a, b) => chOf(a.c) - chOf(b.c) || a.i - b.i).map(x => x.c);
   FRONTEND_CHALLENGES.push(...rx);
 })();
+
+// One exercise for each lab that had none. Lists follow the links in the lesson, see placement.js.
+FRONTEND_CHALLENGES.push(...HTML_LABS);
