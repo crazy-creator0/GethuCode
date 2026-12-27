@@ -28,7 +28,18 @@ for (const width of [390, 1280]) {
   await fits();
 
   await page.locator('#winDone a').click();
+  await page.locator('.pq').waitFor();
+  assert.equal(await page.locator('.rm-goal').count(), 0, 'the questions come first');
+  await fits();
+  await page.getByRole('button', { name: 'I don\'t know yet' }).click();
+  await page.locator('[data-path-back]').click();
+  await page.getByRole('button', { name: 'Find the answer that is hidden in a lot of numbers' }).click();
+  await page.getByRole('button', { name: 'Work out which tea earns the most money' }).click();
+  await page.getByRole('button', { name: 'No, never' }).click();
   await page.locator('.rm-goal').first().waitFor();
+  assert.equal(await page.locator('.rm-goal').count(), 3, 'every road can still be picked');
+  assert.match(await page.locator('.rm-goal.best').innerText(), /Suggested for you\s+Data analyst/);
+  await fits();
   assert.doesNotMatch(await page.locator('.sidebar-summary').innerText(), /0\/\d/, 'no big number that starts at 0');
   assert.match(await page.locator('.rm-goal[data-goal="data"]').innerText(), /begin with Excel, without programming/);
   await page.locator('.rm-goal[data-goal="data"]').click();

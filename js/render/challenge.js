@@ -5,6 +5,7 @@ import { whatDiffers } from '../utils/resultDiff.js';
 import { domPageDoc } from '../engine/htmlgrader.js';
 import { guardLoops, guardHtml } from '../engine/loopGuard.js';
 import { esc, renderApp } from './layout.js';
+import { openExercise, redraw } from './inlineExercise.js';
 import { e, escHtml } from '../utils/dom.js';
 import { formatInline, formatPrompt } from '../utils/promptText.js';
 import { showToast } from '../utils/toast.js';
@@ -107,7 +108,7 @@ function renderKnowledgeCheck() {
       KC_PICK = { id: item.challengeId, oi: oi };
       STATE.testAnswers[item.challengeId] = oi;
       if (opt.correct) markKnowledgeCheckDone(STATE, item.challengeId);
-      renderApp();
+      redraw();
     };
     optsDiv.appendChild(btn);
   });
@@ -134,7 +135,7 @@ function renderKnowledgeCheck() {
         showToast('✔ Quick check done. Nice work!');
       }
       saveProgress(STATE);
-      renderApp();
+      redraw();
     };
     card.appendChild(next);
   }
@@ -146,7 +147,7 @@ function renderKnowledgeCheck() {
       KC_PICK = null;
       KC_TOTAL = 0;
       saveProgress(STATE);
-      renderApp();
+      redraw();
     };
   }, 0);
   return wrap;
@@ -170,7 +171,7 @@ function levelText(challenge) {
 }
 
 /** After solving: back to the lesson, or on to the next exercise. */
-function solvedLinks(track, chs, challenge) {
+function solvedLinks(track, chs, challenge, here) {
   const row = document.createElement('div');
   row.className = 'solved-next';
   const add = function (label, cls, onclick) {
@@ -181,8 +182,20 @@ function solvedLinks(track, chs, challenge) {
     b.onclick = onclick;
     row.appendChild(b);
   };
-  if (hasLesson(track)) add('← Back to lesson', 'primary', function () { openLab(track, challenge); });
-  const next = chs.slice(chs.indexOf(challenge) + 1).find(function (c) { return !isChallengePassed(STATE, c.id); });
+  if (here) {
+    // Inside the lesson: read on below, or solve the next exercise of this lab.
+    const more = here.next();
+    if (more) add('Next exercise: ' + more.title + ' →', 'primary', more.open);
+    add('Continue the lesson ↓', more ? 'outline' : 'primary', function () {
+      // What comes next in the lab: the card may stand alone in its paragraph.
+      let at = here.box;
+      while (!at.nextElementSibling && !at.matches('.lab-panel, .chapter-content-inner')) at = at.parentElement;
+      const after = at.nextElementSibling;
+      here.close();
+      if (after) after.scrollIntoView({ block: 'center' });
+    });
+  } else if (hasLesson(track)) add('← Back to lesson', 'primary', function () { openLab(track, challenge); });
+  const next = !here && chs.slice(chs.indexOf(challenge) + 1).find(function (c) { return !isChallengePassed(STATE, c.id); });
   if (next) add('Next exercise: ' + next.title + ' →', 'outline', function () { VIEW.challengeId = next.id; renderApp(); });
   const note = document.createElement('p');
   note.className = 'solved-level';
@@ -197,11 +210,12 @@ function redoBar(challenge) {
   bar.className = 'redo-bar';
   bar.innerHTML = code ? '<span>🔁 <b>Write it again.</b> You solved this before. Can you do it from an empty editor?</span><button type="button" class="btn outline">Bring back my old code</button>'
     : '<span>🔁 <b>Review.</b> You answered this before. Do you still know it?</span><button type="button" class="btn outline">Not now</button>';
-  bar.querySelector('button').onclick = function () { delete CODE_RESULTS[challenge.id]; endRedo(STATE, challenge.id, true); renderApp(); };
+  bar.querySelector('button').onclick = function () { delete CODE_RESULTS[challenge.id]; endRedo(STATE, challenge.id, true); redraw(); };
   return bar;
 }
 
-export function renderChallenge(track, chs, challenge) {
+/** `here` is given when the exercise is open inside its lesson (see inlineExercise.js). */
+export function renderChallenge(track, chs, challenge, here) {
   if (STATE.knowledgeCheckQueue && STATE.knowledgeCheckQueue.length > 0) {
     const kc = renderKnowledgeCheck();
     if (kc) return kc;
@@ -209,6 +223,7 @@ export function renderChallenge(track, chs, challenge) {
 
   const wrap = document.createElement('div');
   wrap.className = 'challenge-wrap';
+  const heading = here ? 'h3' : 'h1';
   const redoing = !!(STATE.redo && STATE.redo[challenge.id]);
   const isCompleted = isChallengePassed(STATE, challenge.id) && !redoing;
   if (isPythonChallenge(challenge) && challenge.type === 'code') setTimeout(warmPython, 800);
@@ -227,7 +242,7 @@ export function renderChallenge(track, chs, challenge) {
   kcBtn.onclick = function () {
     scheduleKnowledgeCheck(STATE, track.id);
     if (STATE.knowledgeCheckQueue && STATE.knowledgeCheckQueue.length > 0) {
-      renderApp();
+      redraw();
     } else {
       showToast('No knowledge check questions available for this track');
     }
@@ -247,13 +262,13 @@ export function renderChallenge(track, chs, challenge) {
     back.textContent = 'View mastery score';
     back.onclick = () => {
       VIEW.challengeId = null;
-      renderApp();
+      redraw();
     };
     crumb.appendChild(back);
   } else {
     crumb.appendChild(kcBtn);
   }
-  wrap.appendChild(crumb);
+  if (!here) wrap.appendChild(crumb);
 
   if (isCodeType(challenge.type)) {
     wrap.style.display = 'flex';
@@ -264,7 +279,7 @@ export function renderChallenge(track, chs, challenge) {
     headerSplit.style.padding = '10px 20px';
     headerSplit.style.borderBottom = '1px solid var(--border)';
     headerSplit.appendChild(crumb);
-    wrap.appendChild(headerSplit);
+    if (!here) wrap.appendChild(headerSplit);
 
     const splitLayout = document.createElement('div');
     splitLayout.className = 'split-layout';
@@ -274,11 +289,11 @@ export function renderChallenge(track, chs, challenge) {
     const head = document.createElement('div');
     head.className = 'challenge-head';
     head.innerHTML =
-      '<div class="challenge-title"><h1>' + esc(challenge.title) + '</h1><button aria-label="Star this exercise" aria-pressed="' + isBookmarked(STATE, challenge.id) + '" class="bookmark-btn' + (isBookmarked(STATE, challenge.id) ? ' bookmarked' : '') + '" id="bmBtn' + challenge.id + '">' + (isBookmarked(STATE, challenge.id) ? '⭐' : '☆') + '</button></div>' +
+      '<div class="challenge-title"><' + heading + '>' + esc(challenge.title) + '</' + heading + '><button aria-label="Star this exercise" aria-pressed="' + isBookmarked(STATE, challenge.id) + '" class="bookmark-btn' + (isBookmarked(STATE, challenge.id) ? ' bookmarked' : '') + '" id="bmBtn' + challenge.id + '">' + (isBookmarked(STATE, challenge.id) ? '⭐' : '☆') + '</button></div>' +
       '<div class="challenge-meta"><span class="badge difficulty-' + challenge.difficulty + '">' + challenge.difficulty + '</span></div>';
     leftPane.appendChild(head);
     const versions = versionsOf(trackChallenges(track.id), challenge);
-    if (versions.length > 1) leftPane.appendChild(languageRow(versions, challenge, function (id) { VIEW.challengeId = id; }));
+    if (versions.length > 1) leftPane.appendChild(languageRow(versions, challenge, function (id) { if (openExercise()) VIEW.openExercise = id; else VIEW.challengeId = id; }, redraw));
     if (redoing) leftPane.appendChild(redoBar(challenge));
 
     const prompt = document.createElement('div');
@@ -292,12 +307,12 @@ export function renderChallenge(track, chs, challenge) {
     if (isCompleted) {
       // Right under the Run button, so the way on is visible without scrolling past the test list.
       const results = leftPane.querySelector('.test-results');
-      leftPane.insertBefore(solvedLinks(track, chs, challenge), results);
+      leftPane.insertBefore(solvedLinks(track, chs, challenge, here), results);
     }
 
     wrap.appendChild(splitLayout);
   } else {
-    wrap.appendChild(crumb);
+    if (!here) wrap.appendChild(crumb);
     const card = document.createElement('div');
     card.className = 'challenge-card';
     const isShowingSolution = STATE.testPhase[challenge.id] === 'solution';
@@ -305,7 +320,7 @@ export function renderChallenge(track, chs, challenge) {
     const head = document.createElement('div');
     head.className = 'challenge-head';
     head.innerHTML =
-      '<div class="challenge-title"><h1>' + esc(challenge.title) + '</h1><button aria-label="Star this exercise" aria-pressed="' + isBookmarked(STATE, challenge.id) + '" class="bookmark-btn' + (isBookmarked(STATE, challenge.id) ? ' bookmarked' : '') + '" id="bmBtn' + challenge.id + '">' + (isBookmarked(STATE, challenge.id) ? '⭐' : '☆') + '</button></div>' +
+      '<div class="challenge-title"><' + heading + '>' + esc(challenge.title) + '</' + heading + '><button aria-label="Star this exercise" aria-pressed="' + isBookmarked(STATE, challenge.id) + '" class="bookmark-btn' + (isBookmarked(STATE, challenge.id) ? ' bookmarked' : '') + '" id="bmBtn' + challenge.id + '">' + (isBookmarked(STATE, challenge.id) ? '⭐' : '☆') + '</button></div>' +
       '<div class="challenge-meta"><span class="badge difficulty-' + challenge.difficulty + '">' + challenge.difficulty + '</span></div>';
     card.appendChild(head);
     if (redoing) card.appendChild(redoBar(challenge));
@@ -323,13 +338,13 @@ export function renderChallenge(track, chs, challenge) {
     card.appendChild(prompt);
 
     renderStandardChallenge(card, challenge, isCompleted, isShowingSolution, chs);
-    if (isCompleted) card.appendChild(solvedLinks(track, chs, challenge));
+    if (isCompleted) card.appendChild(solvedLinks(track, chs, challenge, here));
     wrap.appendChild(card);
   }
 
   setTimeout(function () {
     const bmBtn = document.getElementById('bmBtn' + challenge.id);
-    if (bmBtn) bmBtn.onclick = function (e) { e.stopPropagation(); toggleBookmark(STATE, challenge.id); renderApp(); };
+    if (bmBtn) bmBtn.onclick = function (e) { e.stopPropagation(); toggleBookmark(STATE, challenge.id); redraw(); };
   }, 0);
   return wrap;
 }
@@ -821,10 +836,12 @@ function handleCodeSubmit(challenge, code) {
     }
     setLastResult({ ok: ok, challengeId: challenge.id });
 
-    renderApp();
+    redraw();
     // The page is new and starts at the top. A long task would hide the results below it.
-    const wrap = document.getElementById('resultsWrap_' + challenge.id);
-    if (wrap && wrap.getBoundingClientRect().top > window.innerHeight * 0.7) wrap.scrollIntoView({ block: 'center' });
+    const here = openExercise();
+    const wrap = here && here.box.querySelector('.solved-next') || document.getElementById('resultsWrap_' + challenge.id);
+    const top = wrap ? wrap.getBoundingClientRect().top : 0;
+    if (top > window.innerHeight * 0.7 || (here && top < 200)) wrap.scrollIntoView({ block: 'center' });
   });
 }
 
@@ -868,7 +885,7 @@ function renderTestResults(wrap, challenge, result) {
         STATE.testPhase[challenge.id] = null;
         CODE_RESULTS[challenge.id] = null;
         showToast('Your code is saved. Come back to it anytime.');
-        renderApp();
+        redraw();
       };
       wrap.appendChild(skipBtn);
     }
@@ -1017,7 +1034,7 @@ function renderStandardChallenge(card, challenge, isCompleted, isShowingSolution
     retryBtn.style.marginTop = '10px';
     retryBtn.onclick = function () {
       STATE.testFailedQs[challenge.id] = false;
-      renderApp();
+      redraw();
     };
     card.appendChild(retryBtn);
 
@@ -1031,7 +1048,7 @@ function renderStandardChallenge(card, challenge, isCompleted, isShowingSolution
         STATE.testPhase[challenge.id] = 'solution';
         noteHelp(STATE, challenge.id, 'solution');
         saveProgress(STATE);
-        renderApp();
+        redraw();
       };
       card.appendChild(showBtn);
     }
@@ -1051,7 +1068,7 @@ function renderStandardChallenge(card, challenge, isCompleted, isShowingSolution
           row.onclick = function () {
             VIEW.trackId = 'foundation-exam';
             VIEW.challengeId = rc.id;
-            renderApp();
+            redraw();
           };
           refreshBox.appendChild(row);
         });
@@ -1158,7 +1175,7 @@ function submitChallenge(challenge) {
   }
 
   setLastResult({ ok: ok, challengeId: challenge.id });
-  renderApp();
+  redraw();
 }
 
 // Expose sync on scroll for line numbers
