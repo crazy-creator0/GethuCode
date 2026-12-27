@@ -1,0 +1,115 @@
+{
+  "id": "python-c28-growth",
+  "track": "python-pt4",
+  "type": "code",
+  "difficulty": "hard",
+  "concepts": [
+    "pandas",
+    "resample",
+    "growth"
+  ],
+  "title": "Month on Month",
+  "whyMatters": "\"Are we growing?\" is the first question in almost every business meeting.",
+  "prompt": "Write `growth(rows)` that shows how much the sales changed from month to month. Each row is a dict with `date` (text such as `\"2026-01-31\"`) and `amount`. Add up the amounts per calendar month and return a list of `[month, total, growth]`, oldest month first.\n- `month` looks like `\"2026-01\"`\n- `growth` is the change from the month before in percent, rounded to 1 decimal. It is `None` for the first month\n- A month without sales between two others is in the list with total 0. The month after a 0 has growth `None`\n\nExample: 100 in January and 150 in February → `[[\"2026-01\", 100, None], [\"2026-02\", 150, 50.0]]`",
+  "functionSignature": "def growth(rows: list) -> list:",
+  "starterCode": "import pandas as pd\n\ndef growth(rows: list) -> list:\n    df = pd.DataFrame(rows)\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          {
+            "date": "2026-01-05",
+            "amount": 100
+          },
+          {
+            "date": "2026-02-01",
+            "amount": 90
+          },
+          {
+            "date": "2026-02-20",
+            "amount": 60
+          }
+        ]
+      ],
+      "expected": [
+        [
+          "2026-01",
+          100,
+          null
+        ],
+        [
+          "2026-02",
+          150,
+          50.0
+        ]
+      ],
+      "description": "two months"
+    },
+    {
+      "input": [
+        [
+          {
+            "date": "2026-01-10",
+            "amount": 40
+          },
+          {
+            "date": "2025-12-31",
+            "amount": 60
+          }
+        ]
+      ],
+      "expected": [
+        [
+          "2025-12",
+          60,
+          null
+        ],
+        [
+          "2026-01",
+          40,
+          -33.3
+        ]
+      ],
+      "description": "a new year, and rows that are not sorted"
+    },
+    {
+      "input": [
+        [
+          {
+            "date": "2026-01-10",
+            "amount": 80
+          },
+          {
+            "date": "2026-03-10",
+            "amount": 50
+          }
+        ]
+      ],
+      "expected": [
+        [
+          "2026-01",
+          80,
+          null
+        ],
+        [
+          "2026-02",
+          0,
+          -100.0
+        ],
+        [
+          "2026-03",
+          50,
+          null
+        ]
+      ],
+      "description": "a month without sales"
+    }
+  ],
+  "solutionCode": "import pandas as pd\n\ndef growth(rows: list) -> list:\n    df = pd.DataFrame(rows)\n    df[\"date\"] = pd.to_datetime(df[\"date\"])\n    totals = df.set_index(\"date\")[\"amount\"].resample(\"MS\").sum()\n    result = []\n    old = 0\n    for month, total in totals.items():\n        change = round((total - old) / old * 100, 1) if old else None\n        result.append([month.strftime(\"%Y-%m\"), int(total), None if change is None else float(change)])\n        old = total\n    return result",
+  "hints": [
+    "`resample(\"MS\").sum()` also gives you the months without sales. `groupby` does not.",
+    "Growth is (new − old) ÷ old × 100. What must you check before you divide?",
+    "Go through the totals with `.items()` and remember the total of the month before."
+  ],
+  "explanation": "`resample` walks over the calendar, so an empty month appears with 0. You cannot divide by 0, so the month after it has no growth in percent."
+}

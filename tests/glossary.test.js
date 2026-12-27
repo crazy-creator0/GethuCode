@@ -3,7 +3,10 @@ import fs from 'node:fs';
 import { GLOSSARY, GLOSSARY_CHAPTERS } from '../js/data/glossary.js';
 import { findTerms } from '../js/render/glossary.js';
 
-const md = fs.readFileSync('languages/python/lesson/lessons/foundation.md', 'utf8').replace(/\r/g, '');
+const read = name => fs.readFileSync('languages/python/lesson/lessons/' + name + '.md', 'utf8').replace(/\r/g, '');
+const md = read('foundation');
+const lessons = { 'python-foundation': md, 'python-extras': read('extras') };
+const home = e => e.lesson || 'python-foundation';
 const entries = Object.entries(GLOSSARY);
 
 describe('Definitions in lessons', () => {
@@ -15,15 +18,15 @@ describe('Definitions in lessons', () => {
     }
   });
 
-  it('never gives one word two definitions', () => {
+  it('never gives one word two definitions in the same lesson', () => {
     for (const field of ['words', 'code']) {
-      const all = entries.flatMap(([, e]) => e[field] || []);
+      const all = entries.flatMap(([, e]) => (e[field] || []).map(w => home(e) + ' ' + w));
       expect(new Set(all).size).toBe(all.length);
     }
   });
 
   it('names a real lab for every term', () => {
-    for (const [id, e] of entries) expect(md, id).toContain('### Lab ' + e.lab.split('/')[1] + ' ');
+    for (const [id, e] of entries) expect(lessons[home(e)], id).toContain('### Lab ' + e.lab.split('/')[1] + ' ');
   });
 
   it('finds whole words only', () => {
@@ -33,9 +36,11 @@ describe('Definitions in lessons', () => {
   });
 
   it('is used by the chapters that have it switched on', () => {
-    for (const chapter of GLOSSARY_CHAPTERS['python-foundation']) {
-      const text = md.split(/^(?=## )/m).find(c => c.startsWith('## Chapter ' + chapter + ' '));
-      expect(findTerms(text).length).toBeGreaterThan(50);
+    for (const [lesson, chapters] of Object.entries(GLOSSARY_CHAPTERS)) {
+      for (const chapter of chapters) {
+        const text = lessons[lesson].split(/^(?=## )/m).find(c => c.startsWith('## Chapter ' + chapter + ' '));
+        expect(findTerms(text, lesson).length, lesson + ' ' + chapter).toBeGreaterThan(lesson === 'python-foundation' ? 50 : 10);
+      }
     }
   });
 });

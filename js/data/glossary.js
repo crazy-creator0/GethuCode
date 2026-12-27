@@ -4,7 +4,8 @@
  * words: how the term appears in running text (whole words, any case).
  * code:  the same term when it stands alone as `code`.
  * example / shows: a small Python program and exactly what it prints.
- * lab:   where the lessons teach it properly, as "chapter/lab" of Python Foundations.
+ * lab:   where the lesson teaches it properly, as "chapter/lab".
+ * lesson: the lesson that uses the word this way. Python Foundations if it is left out.
  */
 export const GLOSSARY = {
   output: { term: 'Output', words: ['output'], means: 'What a program shows to the person who runs it.',
@@ -201,8 +202,53 @@ export const GLOSSARY = {
     deeper: 'With 2 items the positions are 0 and 1. The usual reasons are an empty list, or a range that goes one step too far.', lab: '3/3.1' },
   valueerror: { term: 'ValueError', code: ['ValueError'], means: 'Python says: the type is right, but this value does not work.',
     example: 'try:\n    int("tea")\nexcept ValueError:\n    print("not a number")', shows: 'not a number',
-    deeper: 'int() accepts texts, so "tea" has the right type but no number in it. Your own functions can raise a ValueError for bad input.', lab: '1/1.7' }
+    deeper: 'int() accepts texts, so "tea" has the right type but no number in it. Your own functions can raise a ValueError for bad input.', lab: '1/1.7' },
+  series: { term: 'Series', lesson: 'python-extras', words: ['series'], code: ['Series'], means: 'One column of a table: values of one type, each with a row label.',
+    example: 'import pandas as pd\ncups = pd.Series([2, 3, 1])\nprint(cups.sum())', shows: '6',
+    deeper: 'A Series is like a list that can calculate. cups * 15 multiplies every value at once, without a loop.', lab: '27/27.1' },
+  dataframe: { term: 'DataFrame', lesson: 'python-extras', words: ['dataframe', 'dataframes'], code: ['DataFrame'], means: 'A table with named columns and labelled rows, like one sheet of a spreadsheet.',
+    example: 'import pandas as pd\ndf = pd.DataFrame({"item": ["Tea", "Bun"], "qty": [2, 1]})\nprint(df.shape)', shows: '(2, 2)',
+    deeper: 'Every column is a Series, and they all share the same row labels. shape gives rows first, then columns.', lab: '27/27.1' },
+  timeseries: { term: 'Time series', lesson: 'python-extras', words: ['time series'], means: 'Values with a date or time for each one, in the order of time.',
+    example: 'import pandas as pd\ns = pd.Series([10, 20], index=pd.to_datetime(["2026-01-05", "2026-01-06"]))\nprint(s.loc["2026-01-06"])', shows: '20',
+    deeper: 'The order matters here. If you shuffle the rows, sums stay the same, but growth and running totals become wrong. Sort by time first.', lab: '28/28.3' },
+  rowindex: { term: 'Index', lesson: 'python-extras', words: ['index'], code: ['index'], means: 'The labels of the rows. Without your own labels they are 0, 1, 2 and so on.',
+    example: 'import pandas as pd\ns = pd.Series([30, 60], index=["B1", "B2"])\nprint(s["B2"])', shows: '60',
+    deeper: 'After a filter the rows keep their old labels, so there can be holes such as 0, 2, 5. reset_index(drop=True) numbers them again.', lab: '27/27.1' },
+  dtype: { term: 'dtype', lesson: 'python-extras', words: ['dtype', 'dtypes'], code: ['dtype', '.dtype', 'df.dtypes'], means: 'The type of all values in one column, for example whole number, decimal, text or date.',
+    example: 'import pandas as pd\nprint(pd.Series([1, 2]).dtype)\nprint(pd.Series([1, None]).dtype)', shows: 'int64\nfloat64',
+    deeper: 'A column has only one dtype. One gap turns whole numbers into decimals, and one text turns the whole column into text.', lab: '27/27.1' },
+  mask: { term: 'Mask', lesson: 'python-extras', words: ['mask', 'masks', 'boolean mask'], means: 'A column of True and False, one for each row. It decides which rows stay.',
+    example: 'import pandas as pd\nprice = pd.Series([15, 40, 25])\nmask = price > 20\nprint(mask.tolist())\nprint(price[mask].tolist())', shows: '[False, True, True]\n[40, 25]',
+    deeper: 'True counts as 1, so mask.sum() tells you how many rows fit the rule before you filter anything.', lab: '27/27.2' },
+  missing: { term: 'Missing value', lesson: 'python-extras', words: ['missing value', 'missing values'], code: ['NaN'], means: 'A field where nobody wrote a value. pandas shows it as NaN, NaT or <NA>.',
+    example: 'import pandas as pd\nqty = pd.Series([2, None, 3])\nprint(qty.isna().sum())\nprint(qty.sum())', shows: '1\n5.0',
+    deeper: 'sum and mean skip the gaps without telling you. That is why you count them first.', lab: '27/27.3' },
+  coerce: { term: 'errors="coerce"', lesson: 'python-extras', code: ['errors="coerce"'], means: 'Tells pandas: if you cannot read a value, make it a gap and go on.',
+    example: 'import pandas as pd\nx = pd.to_numeric(pd.Series(["20", "free"]), errors="coerce")\nprint(x.isna().sum())', shows: '1',
+    deeper: 'Without it, pandas stops with a ValueError at the first bad value. With it, you must count the new gaps yourself.', lab: '27/27.3B' },
+  groupby: { term: 'groupby', lesson: 'python-extras', code: ['groupby'], means: 'Makes one group of rows for each different value, so you can calculate per group.',
+    example: 'import pandas as pd\ndf = pd.DataFrame({"item": ["Tea", "Bun", "Tea"], "amount": [15, 20, 30]})\nprint(df.groupby("item")["amount"].sum()["Tea"])', shows: '45',
+    deeper: 'It works in three steps: split the rows into groups, calculate for each group, put the results into a new table.', lab: '28/28.1' },
+  aggregation: { term: 'Aggregation', lesson: 'python-extras', words: ['aggregation', 'aggregations', 'aggregate'], means: 'Turning many values into one: a sum, an average, a count or a maximum.',
+    example: 'import pandas as pd\namount = pd.Series([15, 20, 30])\nprint(amount.max(), amount.count())', shows: '30 3',
+    deeper: 'An aggregation throws the single rows away. If the result looks strange, go back and look at the rows of that group.', lab: '28/28.1' },
+  leftjoin: { term: 'Left join', lesson: 'python-extras', words: ['left join'], code: ['how="left"'], means: 'Joins two tables and keeps every row of the first one, also when nothing matches.',
+    example: 'import pandas as pd\na = pd.DataFrame({"name": ["Ravi", "Sara"]})\nb = pd.DataFrame({"name": ["Ravi"], "area": ["Adyar"]})\nprint(len(a.merge(b, on="name", how="left")))', shows: '2',
+    deeper: 'The columns of the second table are empty where nothing was found. If a key is there twice in the second table, the row of the first table is doubled.', lab: '28/28.2' },
+  innerjoin: { term: 'Inner join', lesson: 'python-extras', words: ['inner join'], code: ['how="inner"'], means: 'Joins two tables and keeps only the rows that have a match on both sides.',
+    example: 'import pandas as pd\na = pd.DataFrame({"name": ["Ravi", "Sara"]})\nb = pd.DataFrame({"name": ["Ravi"], "area": ["Adyar"]})\nprint(len(a.merge(b, on="name")))', shows: '1',
+    deeper: 'This is what merge does when you do not write how=. Rows without a match disappear without a warning, so compare the number of rows.', lab: '28/28.2' },
+  pivot: { term: 'Pivot table', lesson: 'python-extras', words: ['pivot table', 'pivot tables'], means: 'A summary grid: one thing in the rows, another in the columns, a calculated number in each cell.',
+    example: 'import pandas as pd\ndf = pd.DataFrame({"item": ["Tea", "Tea"], "month": ["Jan", "Feb"], "amount": [30, 45]})\nprint(df.pivot_table(index="item", columns="month", values="amount", aggfunc="sum").loc["Tea", "Feb"])', shows: '45',
+    deeper: 'It is groupby on two columns, with the second one laid across the top. Without aggfunc, pandas calculates the average and not the sum.', lab: '28/28.3' },
+  resample: { term: 'resample', lesson: 'python-extras', code: ['resample', 'resample()'], means: 'Puts rows into equal pieces of time, such as weeks or months, so you can add them up.',
+    example: 'import pandas as pd\ndays = pd.to_datetime(["2026-01-05", "2026-03-02"])\ns = pd.Series([10, 20], index=days)\nprint(s.resample("MS").sum().tolist())', shows: '[10, 0, 20]',
+    deeper: 'It walks over the calendar, so a month without rows appears too. groupby shows only the months that are in the data.', lab: '28/28.3' },
+  percent: { term: 'Growth in percent', lesson: 'python-extras', words: ['growth in percent'], code: ['pct_change'], means: 'How much something changed, compared with the value before: (new − old) ÷ old × 100.',
+    example: 'old, new = 200, 250\nprint((new - old) / old * 100)', shows: '25.0',
+    deeper: 'The old value is the base. If the base is 0, there is no answer. If it is very small, the percentage looks huge.', lab: '28/28.3C' }
 };
 
 /** Lessons and chapters where the words can be tapped. */
-export const GLOSSARY_CHAPTERS = { 'python-foundation': ['1', '2', '3', '4'] };
+export const GLOSSARY_CHAPTERS = { 'python-foundation': ['1', '2', '3', '4'], 'python-extras': ['27', '28'] };
