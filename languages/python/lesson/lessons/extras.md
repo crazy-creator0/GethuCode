@@ -282,7 +282,7 @@ The iterator version doubles each element after converting it to a Python int. T
   <div class="nb3-stats" id="nb3stats"></div>
   <div class="nb3-toolbar">
     <button id="nb3curve">Curve scores: min(scores + 5, 100)</button>
-    <button id="nb3race">Race: loop vs vectorized (1M elements)</button>
+    <button id="nb3race">Measure: separate objects vs packed numbers (1M)</button>
   </div>
   <div class="nb3-race" id="nb3race-out"></div>
 </div>
@@ -330,18 +330,24 @@ The iterator version doubles each element after converting it to a Python int. T
   });
   document.getElementById('nb3race').addEventListener('click', ()=>{
     const out = document.getElementById('nb3race-out');
+    // Real timings, measured in this browser: a loop over boxed objects against one over a packed number array.
+    const n = 1000000;
+    const boxed = Array.from({length:n}, (_, i) => ({value:i}));
+    const packed = Float64Array.from({length:n}, (_, i) => i);
+    const best = job => { let b = Infinity; for (let r = 0; r < 5; r++) { const t = performance.now(); job(); b = Math.min(b, performance.now() - t); } return b; };
+    let a1 = 0, a2 = 0;
+    const loopMs = best(() => { a1 = 0; boxed.forEach(o => { a1 += o.value * 2; }); });
+    const vecMs = best(() => { a2 = 0; for (let i = 0; i < n; i++) a2 += packed[i] * 2; });
+    const top = Math.max(loopMs, vecMs, 0.01);
     out.innerHTML = `
-      <div class="row loop"><span>loop</span><div class="track"><div class="fill"></div></div><span id="nb3lt"></span></div>
-      <div class="row vec"><span>vectorized</span><div class="track"><div class="fill"></div></div><span id="nb3vt"></span></div>
+      <div class="row loop"><span>separate objects</span><div class="track"><div class="fill"></div></div><span>${loopMs.toFixed(1)} ms</span></div>
+      <div class="row vec"><span>packed numbers</span><div class="track"><div class="fill"></div></div><span>${vecMs.toFixed(1)} ms</span></div>
+      <div>${a1 === a2 ? 'Both give the same total.' : 'The totals differ!'} Measured just now on your device, in JavaScript. The code above measures Python and NumPy.</div>
     `;
-    const loopMs = (60+Math.random()*40).toFixed(1);
-    const vecMs = (1.2+Math.random()*0.8).toFixed(2);
     requestAnimationFrame(()=>{
-      out.querySelector('.loop .fill').style.width='100%';
-      out.querySelector('.vec .fill').style.width = (vecMs/loopMs*100)+'%';
+      out.querySelector('.loop .fill').style.width = (loopMs/top*100)+'%';
+      out.querySelector('.vec .fill').style.width = (vecMs/top*100)+'%';
     });
-    document.getElementById('nb3lt').textContent = loopMs+' ms';
-    document.getElementById('nb3vt').textContent = vecMs+' ms';
   });
 })();
 </script>
@@ -859,6 +865,24 @@ print(rotated, mirrored)
 
 Concepts in this chapter: `Series` vs `DataFrame`, reading data, selection & filtering, handling missing values, dtypes
 
+> [!story] The file from the billing machine
+> Kavi's new billing machine can export every bill as a file. Kavi opens it, full of hope: "Now tell me which item earns the most." But the file is a mess. Tea is written in three ways, one bill is there twice, one quantity is empty, and somebody typed 200 cups instead of 2.
+> Every real file looks like this. An analyst's first job is to find these problems **before** giving an answer.
+
+**What you will learn in this chapter:**
+
+| The question at Kavi's kadai | pandas idea | Lab |
+|---|---|---|
+| How do I open the file as a table? | Series, DataFrame, `read_csv` | 27.1 |
+| Can I trust this file? | five checks for every new file | 27.1B |
+| Which rows do I need? | masks, `.loc`, sorting | 27.2 |
+| How do I turn a question into code? | small steps | 27.2B |
+| What do I do with gaps and wrong values? | missing values, types, duplicates | 27.3 |
+| How do I clean a whole file and prove it? | a cleaning log | 27.3B |
+
+> [!need]
+> You need lists and dicts (Python Foundations, Chapter 3) and comparisons such as `>` and `==` (Chapter 2). From NumPy you only need one idea: **one operation can work on a whole column at once** (Lab 25.3).
+
 Pandas builds on NumPy to give you labeled, tabular data — the tool of choice for loading, cleaning, and exploring real-world datasets (CSV exports, database dumps, API responses). If NumPy is "arrays with math," pandas is "spreadsheets with code" — every column is backed by a NumPy array under the hood, so the vectorization habits from Chapters 25–26 carry over directly.
 
 ```bash
@@ -902,6 +926,26 @@ print(open("output.csv").read())
 ```
 
 `df.info()` and `df.describe()` answer two different questions: `.info()` tells you about **structure** — column names, dtypes, and non-null counts, which is where you'll first spot unexpected missing data or a numeric column that was read in as text. `.describe()` tells you about **distribution** — count, mean, std, min/max, and quartiles for numeric columns, which is where you'll first spot outliers or an implausible min/max (like a negative `views` count).
+
+> [!deeper] What is inside a DataFrame?
+> A DataFrame is a set of columns that share the same row labels. Each column is a Series with **one type**. That is why one wrong value changes a whole column: if a single price is written as `₹20`, pandas keeps all the prices of that column as text, and you can no longer calculate with them.
+
+```python
+import pandas as pd
+
+good = pd.Series(["15", "20"]).astype(int)
+bad = pd.Series(["15", "₹20"])
+print(good.sum())      # numbers: 35
+print(bad.sum())       # texts are joined: 15₹20
+```
+
+> [!mistake]
+> - Trusting a column because it *looks* like numbers. Check `df.dtypes`. Text columns show `object` in pandas 2 and `str` in pandas 3.
+> - Losing zeros at the front. `read_csv` turns the code `007` into the number 7. Read codes and phone numbers as text: `pd.read_csv(file, dtype={"code": str})`.
+> - Forgetting `index=False` in `to_csv`. The row numbers then come back as an extra column named `Unnamed: 0`.
+
+> [!ivlothaan]
+> A Series is one column. A DataFrame is many columns side by side. `read_csv` opens a file as a table, `.info()` shows its structure and `.describe()` shows its numbers.
 
 **Mini-Lab:** Build a `DataFrame` of 5 canvases with columns `title`, `views`, and `style`, then run `.info()` and `.describe()` and explain one thing each tells you.
 
@@ -965,7 +1009,85 @@ print(open("output.csv").read())
 </script>
 ```
 
+### Lab 27.1B — Five Questions for Every New File
+
+Do not calculate anything yet. First ask the file five questions. This takes two minutes and saves you from a wrong report.
+
+| Question | Code | What you look for |
+|---|---|---|
+| How big is it? | `df.shape` | far fewer or more rows than you expected |
+| Does each column have the right type? | `df.dtypes` | a price or date stored as text |
+| What is missing? | `df.isna().sum()` | gaps in columns that you need |
+| Is anything there twice? | `df.duplicated().sum()` | the same bill counted two times |
+| Do the values make sense? | `.min()`, `.max()`, `.value_counts()` | negative prices, 200 cups, "tea" and "Tea" |
+
+Here is Kavi's file. Read the seven rows yourself first and find the problems. Then run the code and compare.
+
+```python
+import pandas as pd
+from io import StringIO
+
+text = """bill,date,item,qty,price,customer
+B01,05/01/2026,Tea,2,15,Ravi
+B02,05/01/2026,tea ,1,15,Mani
+B03,06/01/2026,Vada,3,₹20,Ravi
+B03,06/01/2026,Vada,3,₹20,Ravi
+B04,06/01/2026,Coffee,,25,
+B05,07/01/2026,COFFEE,2,25,Sara
+B06,07/01/2026,Tea,200,15,Mani
+"""
+df = pd.read_csv(StringIO(text))       # StringIO lets us read a text as if it were a file
+
+print("1. Rows and columns:", df.shape)
+print("2. Types:")
+print(df.dtypes)
+print("3. Missing:")
+print(df.isna().sum())
+print("4. Repeated rows:", df.duplicated().sum())
+print("5. Quantity from", df["qty"].min(), "to", df["qty"].max())
+print(df["item"].value_counts())
+```
+
+**How to read this output:**
+
+| What you see | What it means | What to do |
+|---|---|---|
+| `price` is text, not a number | the `₹` sign is part of the value | remove the sign, then change the type |
+| `qty` has 1 missing value | nobody knows how much was sold on B04 | ask, or leave the bill out and say so |
+| `customer` has 1 missing value | the machine did not ask for a name | keep the bill, write `"Unknown"` |
+| 1 repeated row | B03 was exported twice | keep it once |
+| `qty` goes up to 200 | maybe a typing mistake, maybe a wedding order | **ask Kavi**, never guess |
+| Tea, `tea ` with a space, and COFFEE | the same items, written differently | make the spelling equal |
+
+> [!deeper] Why not simply delete the strange rows?
+> A strange value is a question, not a mistake. 200 cups could be a wedding order, and then it is the most important row in the file. If you delete it without asking, your report is wrong and nobody can see it. Good analysts write down what they found, ask the person who knows, and keep a note of the answer.
+
+> [!mistake]
+> Jumping straight to `df["price"].sum()`. On this file it does not even stop with an error. It joins the texts into something like `1515₹20₹20252515`. In a bigger file, a repeated row or a wrong 200 gives a number that looks completely normal. That is much more dangerous.
+
+> [!ivlothaan]
+> Size, types, gaps, repeats, strange values. Ask these five before the first calculation, every time.
+
+> [!try]
+> Add the line `B07,08/01/2026,Vada,-2,20,Sara` to the text and run it again. Which of the five questions finds the problem?
+
+**→ Challenge: First Look**
+
 ### Lab 27.2 — Selection & Filtering
+
+"Show me only the big bills." Choosing rows is the thing you will do most often. pandas does it in two steps, and it helps to look at each step alone:
+
+```python
+import pandas as pd
+
+df = pd.DataFrame({"item": ["Tea", "Vada", "Coffee"], "amount": [30, 60, 25]})
+
+mask = df["amount"] > 28      # step 1: one True or False for every row
+print(mask)
+print(df[mask])               # step 2: keep only the rows with True
+```
+
+The True/False column is called a **mask**. When a filter gives you the wrong rows, print the mask. You will see at once which row got the wrong answer.
 
 Two selectors matter most: `.loc` (label-based) and `.iloc` (position-based):
 
@@ -1003,6 +1125,26 @@ print(df.sort_values(["style", "views"]))
 For complex filters, `df.query("views > 100 and style == 'box'")` reads closer to plain English and avoids the `&`/parentheses trap above — worth knowing even though boolean masking is more common in practice.
 
 In pandas 2.2, chained assignment can warn or fail to update the parent. With Copy-on-Write (the default in pandas 3), modifying a selection will not update the parent. Use one df.loc assignment to change the parent, or .copy() for an explicitly independent working table.
+
+| You want | Write |
+|---|---|
+| one column | `df["item"]` |
+| two columns | `df[["item", "amount"]]` (a list inside the brackets) |
+| rows that fit a rule | `df[df["amount"] > 28]` |
+| both rules true | `df[(rule1) & (rule2)]` |
+| one of the rules true | `df[(rule1) \| (rule2)]` |
+| the opposite | `df[~(rule)]` |
+| one of several values | `df[df["item"].isin(["Tea", "Coffee"])]` |
+| text that contains something | `df[df["item"].str.contains("tea", case=False, na=False)]` |
+| rows **and** columns | `df.loc[rule, ["item", "amount"]]` |
+
+> [!mistake]
+> - `df["item", "amount"]` gives a `KeyError`. For more than one column you need the double brackets.
+> - `df[df["amount"] > 28]["paid"] = True` does not change `df`. Use one step: `df.loc[df["amount"] > 28, "paid"] = True`.
+> - After a filter the old row labels stay (0, 2, 5). `df.loc[1]` can then fail although the table has rows. Use `.iloc[1]` for "the second row".
+
+> [!ivlothaan]
+> A rule gives a mask, the mask keeps the rows. `.loc` uses labels, `.iloc` uses positions.
 
 **Mini-Lab:** From your canvas `DataFrame`, select only canvases with `style == "box"` and `views` above the column's own mean, sorted by `views` descending.
 
@@ -1065,7 +1207,92 @@ In pandas 2.2, chained assignment can warn or fail to update the parent. With Co
 </script>
 ```
 
+### Lab 27.2B — From a Question to Code
+
+Many people know the pandas commands and still sit in front of an empty editor. The missing skill is **cutting a question into small steps**. Practise it like this: worked example, half-finished example, and then one on your own.
+
+**1. Watch.** Kavi asks: *"Which item earned the most, if we only look at small bills under ₹50?"*
+
+| Words in the question | Step | pandas |
+|---|---|---|
+| "earned" | I need money, but I only have quantity and price | `df["amount"] = df["qty"] * df["price"]` |
+| "only bills under ₹50" | keep some rows | `small = df[df["amount"] < 50]` |
+| "which item" | add up per item | `.groupby("item")["amount"].sum()` |
+| "the most" | sort, biggest first | `.sort_values(ascending=False)` |
+
+```python
+import pandas as pd
+
+df = pd.DataFrame({
+    "item": ["Tea", "Vada", "Coffee", "Tea", "Tea"],
+    "qty": [2, 3, 1, 1, 3],
+    "price": [15, 20, 25, 15, 15],
+})
+df["amount"] = df["qty"] * df["price"]
+small = df[df["amount"] < 50]
+print(small)                      # look at the rows before you add them up
+answer = small.groupby("item")["amount"].sum().sort_values(ascending=False)
+print(answer)
+```
+
+`groupby` gets its own lab in Chapter 28. For now read it as "for each item".
+
+**2. Finish it.** *"How many cups of tea did we sell in bills with more than one cup?"* Two steps are done. Replace the `0` with the last step.
+
+```python
+import pandas as pd
+
+df = pd.DataFrame({"item": ["Tea", "Vada", "Tea", "Tea"], "qty": [2, 3, 1, 3]})
+tea = df[df["item"] == "Tea"]
+more = tea[tea["qty"] > 1]
+cups = 0          # your turn: add up the qty column of more
+print("Cups:", cups)
+```
+
+<details>
+<summary>Check your answer</summary>
+
+`cups = more["qty"].sum()` prints `Cups: 5`. The bills with 2 and 3 cups count, the bill with 1 cup does not.
+
+</details>
+
+**3. On your own.** *"What was the biggest bill for Coffee?"* First write the steps in words. Then write the code.
+
+<details>
+<summary>Check your steps</summary>
+
+Make an `amount` column. Keep the rows where `item` is Coffee. Take `.max()` of `amount`.
+
+</details>
+
+> [!mistake]
+> Writing everything in one long line at the start. When the number is wrong, you cannot see which part is wrong. Write one step per line and print in between. You can join the lines later.
+
+> [!ivlothaan]
+> Underline the words in the question. Each word becomes one small step: make a column, keep rows, group, sort.
+
 ### Lab 27.3 — Cleaning Data: Missing Values & Dtypes
+
+"What should I put into the empty field?" Many courses answer: zero. That is often wrong. An empty quantity does not mean that nothing was sold. It means that **nobody wrote it down**. Decide like this:
+
+| The gap means | Example | What to do |
+|---|---|---|
+| really nothing | no discount was given | fill with `0` |
+| not known, and you need it | the quantity of a bill | ask. If nobody knows, leave the row out and count how many you left out |
+| not known, and you do not need it | the customer name in a sales total | keep the row, write `"Unknown"` |
+| the same as the row above | a date written only once per page | `ffill()`, after you sorted the rows |
+
+See what a wrong zero does to an average:
+
+```python
+import pandas as pd
+
+minutes = pd.Series([10, None, 14])
+print("Average of the known values:", minutes.mean())
+print("Average after filling with 0:", minutes.fillna(0).mean())
+```
+
+12 minutes became 8 minutes. No customer ever waited 8 minutes.
 
 **Profile before filling.** Each row should represent one reading in minutes. Count repeated IDs before calculating means. Here the repeated record is an exact duplicate and negative readings are impossible.
 
@@ -1124,6 +1351,18 @@ clean = (
 )
 print(clean)
 ```
+
+> [!deeper] Why does a gap turn whole numbers into decimals?
+> pandas writes a gap in a number column as `NaN`, "not a number". `NaN` is itself a decimal value. A column has only one type, so `[120, None, 85]` becomes `120.0, NaN, 85.0`. `Int64` with a capital I is a newer type that can hold whole numbers and gaps together.
+> One more surprise: `NaN` is not equal to anything, not even to itself. So `df["views"] == None` never finds a gap. Use `df["views"].isna()`.
+
+> [!mistake]
+> - `df.dropna()` without `subset`. One empty note field throws away a whole good row. Name the columns that you really need.
+> - `df.drop_duplicates()` on its own line does nothing to `df`. It gives you a new table. Write `df = df.drop_duplicates()`.
+> - Removing "duplicates" that are real. Two teas for ₹15 on the same day can be two customers. Compare the bill number, not only the values.
+
+> [!ivlothaan]
+> Ask first what the gap means. Then fill, keep or leave out, and always say how many rows it was.
 
 **Mini-Lab:** Given a `DataFrame` with missing `title` and `views` values, drop rows missing a title, fill missing `views` with `0`, and reset the index — all in one chained expression.
 
@@ -1191,6 +1430,85 @@ print(clean)
 })();
 </script>
 ```
+
+### Lab 27.3B — Clean Kavi's Bills from Start to End
+
+Now put everything together. We clean the whole file one problem at a time and **print the number of rows after each step**. This is the cleaning log. With it you can answer the question every boss asks: "Why is your total different from mine?"
+
+```python
+import pandas as pd
+from io import StringIO
+
+text = """bill,date,item,qty,price,customer
+B01,05/01/2026,Tea,2,15,Ravi
+B02,05/01/2026,tea ,1,15,Mani
+B03,06/01/2026,Vada,3,₹20,Ravi
+B03,06/01/2026,Vada,3,₹20,Ravi
+B04,06/01/2026,Coffee,,25,
+B05,07/01/2026,COFFEE,2,25,Sara
+B06,07/01/2026,Tea,200,15,Mani
+"""
+df = pd.read_csv(StringIO(text))
+print("Start:", len(df), "rows")
+
+df = df.drop_duplicates()                                     # B03 was there twice
+print("Without repeated rows:", len(df))
+
+df["item"] = df["item"].str.strip().str.title()               # "tea ", "COFFEE" -> "Tea", "Coffee"
+df["price"] = pd.to_numeric(df["price"].str.replace("₹", ""), errors="coerce")
+df["date"] = pd.to_datetime(df["date"], format="%d/%m/%Y")    # day first, as we write it in India
+df["customer"] = df["customer"].fillna("Unknown")
+
+no_qty = df[df["qty"].isna()]                                 # B04: nobody knows
+ask = df[df["qty"] > 50]                                      # B06: 200 cups?
+clean = df[df["qty"].notna() & (df["qty"] <= 50)].copy()
+clean["amount"] = clean["qty"] * clean["price"]
+
+print("Left out, no quantity:", no_qty["bill"].tolist())
+print("Left out, ask Kavi:", ask["bill"].tolist())
+print("Used for the report:", len(clean))
+assert len(clean) + len(no_qty) + len(ask) == len(df)         # no row was lost on the way
+print(clean[["bill", "item", "amount"]])
+print("Total: ₹", clean["amount"].sum())
+```
+
+**What each tool does:**
+
+| Tool | Before | After |
+|---|---|---|
+| `.str.strip()` | `"tea "` | `"tea"` |
+| `.str.title()` | `"COFFEE"` | `"Coffee"` |
+| `.str.replace("₹", "")` | `"₹20"` | `"20"` |
+| `pd.to_numeric(..., errors="coerce")` | `"20"`, `"free"` | `20.0`, `NaN` |
+| `pd.to_datetime(..., format="%d/%m/%Y")` | `"05/01/2026"` | 5 January 2026 |
+
+> [!deeper] The date that is wrong without an error
+> `05/01/2026` is 5 January in India and May 1 in the USA. Without a `format`, pandas reads it the American way. It gives no error, and your January sales move to May. Always say which format the file has. Run this and compare:
+
+```python
+import pandas as pd
+
+print(pd.to_datetime("05/01/2026").strftime("%d %B %Y"))
+print(pd.to_datetime("05/01/2026", format="%d/%m/%Y").strftime("%d %B %Y"))
+```
+
+**The number of bill B06.** Look at the difference that one row makes. With 200 cups the total is ₹3,155. Without it, the total is ₹155. If you send ₹3,155 and Kavi typed 200 by mistake, Kavi orders milk for a day that never happened.
+
+**Write the note for your report.** Three short sentences are enough:
+
+> I used 4 of 7 rows. One row was there twice. B04 has no quantity, and B06 shows 200 cups, so I left both out until you confirm them.
+
+> [!mistake]
+> - Changing the original file. Read it, clean a copy in Python and save the result under a new name. You will need the original again.
+> - `errors="coerce"` without counting. It turns every value it cannot read into a gap, silently. Count the gaps before and after.
+
+> [!ivlothaan]
+> One problem, one step, one row count. Rows used plus rows left out must give the rows you started with.
+
+> [!try]
+> Kavi calls back: "200 was a mistake, it was 2." Change that one value with `df.loc[df["bill"] == "B06", "qty"] = 2` right after the first cleaning step. What is the new total?
+
+**→ Challenge: Bill Cleaner**
 
 #### Go deeper: Practice ladder
 
@@ -1293,9 +1611,45 @@ print(by_style)
 
 Concepts in this chapter: `groupby` & aggregation, merge/join/concat, pivot tables, time series, `apply`/vectorized alternatives
 
+> [!story] Three questions before the shop opens
+> The file is clean. Kavi's partner sits down with a cup of tea and asks: "Which item brings the most money? Which area do our customers come from? Are we better than last month?"
+> None of the answers is in a single row. You have to put rows together, bring in a second table, and compare time.
+
+**What you will learn in this chapter:**
+
+| The partner's question | pandas idea | Lab |
+|---|---|---|
+| How much per item? | `groupby` | 28.1 |
+| Where do the customers live? | `merge` | 28.2 |
+| Why is the total suddenly double? | checking a join | 28.2B |
+| How does it change by month? | dates, `resample`, pivot tables | 28.3 |
+| Are we growing? | growth in percent | 28.3C |
+| What do I tell the partner? | the answer in three sentences | 28.5C |
+
+> [!need]
+> Finish Lab 27.2B and Lab 27.3B first. If you know SQL already, you have a head start: `groupby` is `GROUP BY` and `merge` is `JOIN`.
+
 This chapter is where pandas stops feeling like "a nicer spreadsheet" and starts feeling like "a query engine" — `groupby`, `merge`, and `pivot_table` together cover most of what you'd otherwise reach for SQL to do.
 
 ### Lab 28.1 — GroupBy & Aggregation
+
+"How much did each item bring in?" By hand you would make one pile of bills per item and then add up each pile. Look at both ways side by side:
+
+```python
+import pandas as pd
+
+df = pd.DataFrame({"item": ["Tea", "Vada", "Tea", "Coffee", "Vada"],
+                   "amount": [30, 60, 15, 50, 20]})
+
+piles = {}                                    # by hand: one pile per item
+for item, amount in zip(df["item"], df["amount"]):
+    piles[item] = piles.get(item, 0) + amount
+print(piles)
+
+print(df.groupby("item")["amount"].sum())     # pandas does the same in one line
+```
+
+Read the pandas line from left to right: **for each** `item`, take `amount`, and add it up.
 
 `groupby` is pandas' split-apply-combine engine — split rows into groups, apply an aggregation, combine the results. Nothing actually happens until you call an aggregation like `.sum()` or `.agg()`; `df.groupby("style")` on its own just returns a lazy `GroupBy` object describing the plan.
 
@@ -1347,6 +1701,39 @@ df["style_total"] = df.groupby("style")["views"].transform("sum")   # same lengt
 df["pct_of_style"] = df["views"] / df["style_total"]
 print(df)
 ```
+
+| You want per group | Write |
+|---|---|
+| the total | `.sum()` |
+| the average, the middle value | `.mean()`, `.median()` |
+| how many rows | `.size()` |
+| how many rows with a value | `.count()` (gaps are not counted) |
+| how many **different** values | `.nunique()` |
+| several at once, with your own names | `.agg(total=("amount", "sum"), bills=("bill", "nunique"))` |
+
+> [!deeper] The average of averages is a trap
+> Two shops: one has 1 bill of ₹100, the other has 9 bills of ₹20. The shop averages are 100 and 20, and the average of these two is 60. But the 10 bills together make ₹280, so the real average bill is ₹28. Small groups count too much when you average the averages. Go back to the rows, or divide total money by total bills.
+
+```python
+import pandas as pd
+
+df = pd.DataFrame({"shop": ["A"] + ["B"] * 9, "amount": [100] + [20] * 9})
+per_shop = df.groupby("shop")["amount"].mean()
+print(per_shop)
+print("Average of the averages:", per_shop.mean())
+print("Real average bill:", df["amount"].mean())
+```
+
+> [!mistake]
+> - Rows without a group name disappear. `groupby` leaves them out silently, and your total is too small. Use `groupby("area", dropna=False)`.
+> - "Tea" and "tea" become two groups. Clean the names first (Lab 27.3B).
+> - Counting rows when you want bills. One bill with three items has three rows. Use `nunique` on the bill number.
+
+> [!ivlothaan]
+> `groupby("what")["number"].sum()` means "for each what, add up the number". Always compare the sum of the groups with the total before.
+
+> [!try]
+> Take the first example of this lab and sort the result, biggest first, with `.sort_values(ascending=False)`.
 
 **Mini-Lab:** Group your canvas `DataFrame` by `style` and compute total views, average views, and canvas count per style in a single `.agg()` call. *Stretch goal:* add a `pct_of_style` column using `.transform()` as shown above, and confirm it sums to 1.0 within each style group.
 
@@ -1401,6 +1788,20 @@ print(df)
 [Visual SQL joins](./backend/visual-sql.html#join) · [Running totals by group](./backend/visual-sql.html#window)
 
 **Explain the Result** · [Check your totals before and after a join](#lab/python-reasoning/16/16.1)
+
+The bills know only the customer's name. The area is in another table. `merge` looks up each name in the second table and adds what it finds:
+
+```python
+import pandas as pd
+
+bills = pd.DataFrame({"customer": ["Ravi", "Mani", "Ravi", "Sara"], "amount": [30, 15, 60, 50]})
+people = pd.DataFrame({"customer": ["Ravi", "Mani"], "area": ["Adyar", "Velachery"]})
+
+print(bills.merge(people, on="customer", how="inner"))   # Sara's bill is gone
+print(bills.merge(people, on="customer", how="left"))    # Sara stays, area is empty
+```
+
+Sara is not in the people list. The **inner** join throws the bill away, and ₹50 is missing in your report without any warning. The **left** join keeps every bill. For reports, start with `how="left"`.
 
 An equality join in SQL does not match NULL to NULL. Pandas merge can match missing keys together. Remove missing lookup keys when unknown customers must stay unmatched. Concatenating aligned columns keeps duplicates, unlike SQL UNION.
 
@@ -1500,6 +1901,63 @@ Quick reference for which rows survive each join type: **inner** keeps only rows
 </script>
 ```
 
+### Lab 28.2B — The Total That Doubled
+
+This is one of the most common mistakes in real reports, and it gives no error. Look at the people list: Ravi is there twice, because Ravi moved house.
+
+```python
+import pandas as pd
+
+bills = pd.DataFrame({"bill": ["B1", "B2", "B3"], "customer": ["Ravi", "Mani", "Ravi"], "amount": [30, 15, 60]})
+people = pd.DataFrame({"customer": ["Ravi", "Ravi", "Mani"], "area": ["Adyar", "Guindy", "Velachery"]})
+
+joined = bills.merge(people, on="customer", how="left")
+print(joined)
+print("Before:", len(bills), "rows, ₹", bills["amount"].sum())
+print("After: ", len(joined), "rows, ₹", joined["amount"].sum())
+```
+
+Each of Ravi's bills found **two** matching rows, so each bill is now in the table twice. The total went from ₹105 to ₹195.
+
+**The three checks after every join:**
+
+```python
+import pandas as pd
+
+bills = pd.DataFrame({"bill": ["B1", "B2", "B3"], "customer": ["Ravi", "Mani", "Sara"], "amount": [30, 15, 60]})
+people = pd.DataFrame({"customer": ["Ravi", "Ravi", "Mani"], "area": ["Adyar", "Guindy", "Velachery"]})
+
+newest = people.drop_duplicates("customer", keep="last")          # one row per customer
+joined = bills.merge(newest, on="customer", how="left",
+                     validate="many_to_one", indicator=True)      # stops if a customer is there twice
+
+assert len(joined) == len(bills)                                  # 1. the same number of rows
+assert joined["amount"].sum() == bills["amount"].sum()            # 2. the same total
+missing = joined[joined["_merge"] == "left_only"]                 # 3. who was not found?
+print("No area for:", missing["customer"].tolist())
+print(joined[["bill", "customer", "area"]])
+```
+
+| `validate=` | It checks |
+|---|---|
+| `"many_to_one"` | the second table has each key only once (the usual lookup) |
+| `"one_to_one"` | both tables have each key only once |
+| `"one_to_many"` | the first table has each key only once |
+
+> [!deeper] Which of the two rows is right?
+> `keep="last"` is a decision, not a cleaning trick. Here we say "the last address is the newest". That is only true if the list is sorted by time. If there is a date column, sort by it first. If nothing tells you which row is right, ask.
+
+> [!mistake]
+> Calling `drop_duplicates()` on the joined table to "repair" the total. It can also remove real bills that happen to look the same. Repair the lookup table **before** the join.
+
+> [!ivlothaan]
+> Same rows, same total, and who was not found. Three checks after every join.
+
+> [!try]
+> Remove `drop_duplicates` from the second example and join with `people` directly. Read the error message that `validate` gives you.
+
+**→ Challenge: Join Check**
+
 ### Lab 28.3 — Time Series & Pivot Tables
 
 Pandas has first-class datetime support — essential for any "activity over time" analysis:
@@ -1567,6 +2025,21 @@ print(df[["title", "views", "is_popular"]])
 ```
 
 `.apply()` isn't forbidden — it's the right tool when the logic genuinely can't be expressed as vectorized operations (e.g. calling an external API per row, or complex conditional string parsing). The rule of thumb: reach for it last, after checking whether a boolean mask, `.map()`, or `np.where()` can do the same job.
+
+| Part of a date | Write | Example |
+|---|---|---|
+| year, month, day | `.dt.year`, `.dt.month`, `.dt.day` | 2026, 1, 5 |
+| name of the day | `.dt.day_name()` | Monday |
+| the month as one label | `.dt.to_period("M")` | 2026-01 |
+| your own text form | `.dt.strftime("%d %b")` | 05 Jan |
+| days between two dates | `(df["paid"] - df["ordered"]).dt.days` | 3 |
+
+> [!mistake]
+> - Grouping by `.dt.month` when the file has two years. January 2025 and January 2026 fall into the same group. Use `.dt.to_period("M")`.
+> - Sorting dates that are still text. `"10/01/2026"` comes before `"9/01/2026"`, because texts are compared letter by letter.
+
+> [!ivlothaan]
+> First turn the text into real dates. Then `resample` adds up per week or month, and `pivot_table` puts one thing in the rows and another in the columns.
 
 **Mini-Lab:** Convert a `created_at` column to datetime, resample to get daily total views, and build a pivot table of total views by `style` per month.
 
@@ -1710,6 +2183,58 @@ assert units.rolling("24h").sum().iloc[-1] == 4
 
 IDs break ties. Two records can span more than a day. The last 24 hours exclude the lower boundary by default. An empty UTC day stays unknown. Flag the first and last day if the export does not cover a full day.
 
+### Lab 28.3C — Are We Growing?
+
+"February was ₹1,100. Is that good?" A number alone says nothing. It needs something to compare with: last month, last year, or the target.
+
+**Growth in percent** = (new − old) ÷ old × 100.
+
+```python
+import pandas as pd
+
+sales = pd.Series([1000, 1100, 990], index=["Jan", "Feb", "Mar"])
+report = pd.DataFrame({
+    "sales": sales,
+    "change": sales.diff(),                            # new minus old
+    "growth_%": (sales.pct_change() * 100).round(1),   # the same change in percent
+})
+print(report)
+```
+
+January is empty. There is no month before it, so there is no growth to calculate. Do not write 0 there, because 0 would mean "nothing changed".
+
+**Up 10% and then down 10% is not back to the start.** Sales went from 1,000 to 1,100 and then to 990. The second 10% is taken from a bigger number.
+
+**Is the month finished?** This is the check that beginners forget:
+
+```python
+import pandas as pd
+
+days = pd.date_range("2026-01-01", "2026-03-10")       # the export stops on 10 March
+df = pd.DataFrame({"day": days, "amount": 100})
+month = df["day"].dt.to_period("M")
+report = df.groupby(month)["amount"].agg(["sum", "count"])
+report["per_day"] = report["sum"] / report["count"]
+print(report)
+```
+
+March looks like a disaster: ₹1,000 after ₹2,800. But March has only 10 days in the file. Per day, nothing changed. February is also shorter than January, so even two full months are not perfectly equal. Compare the sales **per day**, or leave out the unfinished month and say so.
+
+> [!deeper] Percent or percentage points?
+> The share of customers who come back rises from 20% to 25%. That is 5 percentage points more. It is also 25 percent more, because 5 is a quarter of 20. Both are correct, and they sound very different. Write which one you mean.
+
+> [!mistake]
+> - A big percentage on a tiny number. From 1 sale to 3 sales is "+200%". Always show the real numbers next to the percentage.
+> - A missing month. If a month has no sales, `groupby` leaves it out, and `pct_change` compares with the wrong month. `resample("MS").sum()` keeps the empty month as 0.
+
+> [!ivlothaan]
+> Compare with something, compare equal lengths of time, and show the real numbers next to the percent.
+
+> [!try]
+> Change the end of the export to 31 March. What happens to `sum`, and what happens to `per_day`?
+
+**→ Challenge: Month on Month**
+
 ### Lab 28.4 — Window calculations and data quality
 
 A grouped rolling calculation must be ordered by time within each group. Validate dates and quantities before calculating totals.
@@ -1801,6 +2326,53 @@ start = perf_counter()
 amount = pd.read_parquet("sales.parquet", columns=["amount"])["amount"]
 print(amount.sum(), amount.count(), perf_counter() - start)
 ```
+
+### Lab 28.5C — Say What You Found
+
+Your code is right, and still the partner asks: "So what should I do?" The last step of an analysis is language. A useful answer has three parts:
+
+| Part | Question | Example |
+|---|---|---|
+| **What** | What do the numbers say? | "Tea brings ₹45 of every ₹100 we earn." |
+| **So what** | Why does it matter? | "If the milk is late, we lose almost half of the day's money." |
+| **Now what** | What should we do next? | "Let us find a second milk supplier this week." |
+
+**The same result, told in two ways:**
+
+| Weak | Strong |
+|---|---|
+| "I did a groupby on item and merged the menu table." | "Tea earns the most: ₹4,500 of ₹10,000 in January." |
+| "Coffee is performing badly." | "Coffee fell from ₹900 to ₹600. It was out of stock on 8 days." |
+| "Sales went up because of the new sign." | "Sales rose in the week after the new sign. There was also a festival, so we cannot say yet which one helped." |
+
+The last line is important. Two things that happen together are not always cause and effect. Say what you know, and say what you do not know.
+
+```python
+import pandas as pd
+
+df = pd.DataFrame({"item": ["Tea", "Vada", "Coffee", "Bun"], "amount": [4500, 2600, 1900, 1000]})
+total = df["amount"].sum()
+top = df.sort_values("amount", ascending=False).iloc[0]
+share = top["amount"] / total * 100
+
+print(f"{top['item']} earns the most: ₹{top['amount']:,} of ₹{total:,} ({share:.0f}%).")
+```
+
+**Before you send it, read it as the partner:**
+
+- Is the answer in the **first** sentence?
+- Does every number have a unit and a time ("₹4,500 in January")?
+- Did you say which rows you left out?
+- Could the partner decide something with it?
+
+> [!mistake]
+> Showing all twelve tables that you made. The partner asked one question. Give one answer, one chart, and keep the rest for later questions.
+
+> [!ivlothaan]
+> What the numbers say, why it matters, what to do next. The answer comes first and the method last.
+
+> [!try]
+> Take the result of Lab 28.3C. Write the three sentences for the partner about March. Remember that March is not finished.
 
 ### Lab 28.6 — Independent analytics capstone
 

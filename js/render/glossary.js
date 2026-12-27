@@ -2,19 +2,23 @@
 import { GLOSSARY, GLOSSARY_CHAPTERS } from '../data/glossary.js';
 import { chapterKey } from '../data/chapterKey.js';
 
-const byWord = new Map(), byCode = new Map();
+const HOME = 'python-foundation';
+const index = {}; // lesson id → its words, because one word can mean something else in another lesson
 for (const [id, entry] of Object.entries(GLOSSARY)) {
-  (entry.words || []).forEach(w => byWord.set(w, id));
-  (entry.code || []).forEach(c => byCode.set(c, id));
+  const own = index[entry.lesson || HOME] ||= { byWord: new Map(), byCode: new Map() };
+  (entry.words || []).forEach(w => own.byWord.set(w, id));
+  (entry.code || []).forEach(c => own.byCode.set(c, id));
 }
 // "binary search" is a way to search and has nothing to do with binary numbers, so no word counts right before "search".
 // Longer words first, so "whole number" wins over a shorter word at the same place.
-const WORDS = [...byWord.keys()].sort((a, b) => b.length - a.length).join('|');
+for (const own of Object.values(index)) {
+  own.pattern = new RegExp('(?<![\\w-])(?:' + [...own.byWord.keys()].sort((a, b) => b.length - a.length).join('|') + ')(?![\\w-]| search)', 'gi');
+}
 
-/** The glossary words in a text: [{ id, at, text }]. */
-export function findTerms(text) {
-  return [...text.matchAll(new RegExp('(?<![\\w-])(?:' + WORDS + ')(?![\\w-]| search)', 'gi'))]
-    .map(m => ({ id: byWord.get(m[0].toLowerCase()), at: m.index, text: m[0] }));
+/** The glossary words of a lesson in a text: [{ id, at, text }]. */
+export function findTerms(text, lessonId = HOME) {
+  const { byWord, pattern } = index[lessonId];
+  return [...text.matchAll(pattern)].map(m => ({ id: byWord.get(m[0].toLowerCase()), at: m.index, text: m[0] }));
 }
 
 const SKIP = 'pre, a, button, summary, textarea, h1, h2, h3, h4, th, svg, .callout-head, .callout-story, .code-block, .ex-card, .recall-card, .lab-foot, .lab-status, .learn-tiles';
@@ -81,7 +85,7 @@ export function mountGlossary(root, lessonId, chapter) {
     for (const start of nodes) {
       const code = start.parentElement.closest('code');
       if (code) {
-        const id = byCode.get(code.textContent.trim());
+        const id = index[lessonId].byCode.get(code.textContent.trim());
         if (!id || seen.has(id)) continue;
         seen.add(id);
         const place = document.createComment('');
@@ -90,7 +94,7 @@ export function mountGlossary(root, lessonId, chapter) {
         continue;
       }
       let node = start, from = 0;
-      for (const { id, at, text } of findTerms(start.data)) {
+      for (const { id, at, text } of findTerms(start.data, lessonId)) {
         if (seen.has(id)) continue;
         seen.add(id);
         const word = node.splitText(at - from);

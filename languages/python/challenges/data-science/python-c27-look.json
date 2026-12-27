@@ -1,0 +1,96 @@
+{
+  "id": "python-c27-look",
+  "track": "python-pt4",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "pandas",
+    "isna",
+    "duplicated"
+  ],
+  "title": "First Look",
+  "whyMatters": "Every analysis starts with these checks. They find the wrong file before the wrong report.",
+  "prompt": "Write `first_look(rows)` that checks a new file before anyone calculates with it. `rows` is a list of dicts. Return a dict:\n- `\"rows\"`: the number of rows\n- `\"missing\"`: a dict from each column that has gaps to its number of gaps. Leave out columns without gaps\n- `\"repeated\"`: how many rows are exact copies of an earlier row\n\nExample: two equal rows `{\"item\": \"tea\", \"qty\": None}` → `{\"rows\": 2, \"missing\": {\"qty\": 2}, \"repeated\": 1}`",
+  "functionSignature": "def first_look(rows: list) -> dict:",
+  "starterCode": "import pandas as pd\n\ndef first_look(rows: list) -> dict:\n    df = pd.DataFrame(rows)\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          {
+            "item": "tea",
+            "qty": 2
+          },
+          {
+            "item": "tea",
+            "qty": 2
+          },
+          {
+            "item": null,
+            "qty": null
+          },
+          {
+            "item": "bun",
+            "qty": null
+          }
+        ]
+      ],
+      "expected": {
+        "rows": 4,
+        "missing": {
+          "item": 1,
+          "qty": 2
+        },
+        "repeated": 1
+      },
+      "description": "gaps and one copy"
+    },
+    {
+      "input": [
+        [
+          {
+            "item": "tea",
+            "qty": 1
+          }
+        ]
+      ],
+      "expected": {
+        "rows": 1,
+        "missing": {},
+        "repeated": 0
+      },
+      "description": "a clean file has no gaps"
+    },
+    {
+      "input": [
+        [
+          {
+            "item": "tea",
+            "qty": 0
+          },
+          {
+            "item": "tea",
+            "qty": 0
+          },
+          {
+            "item": "tea",
+            "qty": 0
+          }
+        ]
+      ],
+      "expected": {
+        "rows": 3,
+        "missing": {},
+        "repeated": 2
+      },
+      "description": "zero is a value, not a gap"
+    }
+  ],
+  "solutionCode": "import pandas as pd\n\ndef first_look(rows: list) -> dict:\n    df = pd.DataFrame(rows)\n    gaps = df.isna().sum()\n    return {\n        \"rows\": len(df),\n        \"missing\": {column: int(n) for column, n in gaps.items() if n > 0},\n        \"repeated\": int(df.duplicated().sum()),\n    }",
+  "hints": [
+    "`df.isna().sum()` gives one number per column. Which of them do you want to keep?",
+    "`df.duplicated()` marks every copy after the first one with True. True counts as 1 in a sum.",
+    "pandas numbers are not plain Python numbers. Put `int(...)` around them."
+  ],
+  "explanation": "`isna()` marks the gaps, and `sum()` counts them for each column. `duplicated()` does the same for whole rows. A 0 is a real value, so it is not a gap."
+}

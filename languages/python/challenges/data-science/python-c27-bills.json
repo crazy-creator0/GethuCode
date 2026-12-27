@@ -1,0 +1,105 @@
+{
+  "id": "python-c27-bills",
+  "track": "python-pt4",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "pandas",
+    "to_numeric",
+    "drop_duplicates"
+  ],
+  "title": "Bill Cleaner",
+  "whyMatters": "A report that says which rows it left out can be trusted. One that hides them cannot.",
+  "prompt": "Write `clean_bills(rows)` that cleans the bills of a day and says which ones it had to reject. Each row is a dict with `bill`, `qty` and `price`. The price is a text such as `\"₹1,200\"` or `\"15\"`. Follow these steps:\n1. keeps only the first row of each `bill` number\n2. turns the price into a number (remove `₹` and `,`)\n3. rejects a bill if its price is not a number, or its `qty` is missing or below 1\n\nReturn `{\"revenue\": total of qty × price as a whole number, \"rejected\": [bill numbers in file order]}`.\n\nExample: `[{\"bill\": \"B1\", \"qty\": 2, \"price\": \"₹15\"}, {\"bill\": \"B2\", \"qty\": 1, \"price\": \"free\"}]` → `{\"revenue\": 30, \"rejected\": [\"B2\"]}`",
+  "functionSignature": "def clean_bills(rows: list) -> dict:",
+  "starterCode": "import pandas as pd\n\ndef clean_bills(rows: list) -> dict:\n    df = pd.DataFrame(rows)\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          {
+            "bill": "B1",
+            "qty": 2,
+            "price": "₹15"
+          },
+          {
+            "bill": "B2",
+            "qty": 1,
+            "price": "free"
+          },
+          {
+            "bill": "B1",
+            "qty": 2,
+            "price": "₹15"
+          }
+        ]
+      ],
+      "expected": {
+        "revenue": 30,
+        "rejected": [
+          "B2"
+        ]
+      },
+      "description": "a repeated bill and a price that is no number"
+    },
+    {
+      "input": [
+        [
+          {
+            "bill": "B1",
+            "qty": 1,
+            "price": "₹1,200"
+          },
+          {
+            "bill": "B2",
+            "qty": null,
+            "price": "20"
+          },
+          {
+            "bill": "B3",
+            "qty": 3,
+            "price": "20"
+          }
+        ]
+      ],
+      "expected": {
+        "revenue": 1260,
+        "rejected": [
+          "B2"
+        ]
+      },
+      "description": "a comma in the price and a missing quantity"
+    },
+    {
+      "input": [
+        [
+          {
+            "bill": "B9",
+            "qty": 0,
+            "price": "10"
+          },
+          {
+            "bill": "B8",
+            "qty": -2,
+            "price": "10"
+          }
+        ]
+      ],
+      "expected": {
+        "revenue": 0,
+        "rejected": [
+          "B9",
+          "B8"
+        ]
+      },
+      "description": "nothing usable: file order stays"
+    }
+  ],
+  "solutionCode": "import pandas as pd\n\ndef clean_bills(rows: list) -> dict:\n    df = pd.DataFrame(rows).drop_duplicates(\"bill\")\n    text = df[\"price\"].str.replace(\"₹\", \"\").str.replace(\",\", \"\")\n    df[\"price\"] = pd.to_numeric(text, errors=\"coerce\")\n    df[\"qty\"] = pd.to_numeric(df[\"qty\"])\n    good = df[\"price\"].notna() & (df[\"qty\"] >= 1)\n    kept = df[good]\n    return {\n        \"revenue\": int((kept[\"qty\"] * kept[\"price\"]).sum()),\n        \"rejected\": df.loc[~good, \"bill\"].tolist(),\n    }",
+  "hints": [
+    "`drop_duplicates(\"bill\")` looks only at the bill number and keeps the first row.",
+    "`pd.to_numeric(text, errors=\"coerce\")` turns \"free\" into a gap instead of stopping.",
+    "Make one mask `good`. The kept rows are `df[good]`, the rejected ones `df[~good]`."
+  ],
+  "explanation": "One mask splits the table into two parts, so no row can get lost: every bill is either in the revenue or in the rejected list. A comparison with a gap is False, so a missing quantity is rejected too."
+}

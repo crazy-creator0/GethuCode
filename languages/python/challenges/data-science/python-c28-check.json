@@ -1,0 +1,114 @@
+{
+  "id": "python-c28-check",
+  "track": "python-pt4",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "pandas",
+    "merge",
+    "validate"
+  ],
+  "title": "Join Check",
+  "whyMatters": "A lookup table with a repeated key makes totals too big without any error.",
+  "prompt": "Write `join_total(rows, menu)` that adds up what the bills are worth, without counting any bill twice. `rows` has bills with `item` and `qty`. `menu` has `item` and `price`, but an item can be there more than once. The **last** price is the right one.\n\nReturn a dict:\n- `\"total\"`: the sum of qty × price for the items that are on the menu\n- `\"unknown\"`: the items without a price, each once, from A to Z\n- `\"bills\"`: the number of rows after the join. It must be the same as before\n\nExample: rows `[{\"item\": \"tea\", \"qty\": 2}]`, menu tea 10 and then tea 15 → `{\"total\": 30, \"unknown\": [], \"bills\": 1}`",
+  "functionSignature": "def join_total(rows: list, menu: list) -> dict:",
+  "starterCode": "import pandas as pd\n\ndef join_total(rows: list, menu: list) -> dict:\n    df = pd.DataFrame(rows)\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          {
+            "item": "tea",
+            "qty": 2
+          }
+        ],
+        [
+          {
+            "item": "tea",
+            "price": 10
+          },
+          {
+            "item": "tea",
+            "price": 15
+          }
+        ]
+      ],
+      "expected": {
+        "total": 30,
+        "unknown": [],
+        "bills": 1
+      },
+      "description": "the last price counts, and only once"
+    },
+    {
+      "input": [
+        [
+          {
+            "item": "bun",
+            "qty": 1
+          },
+          {
+            "item": "tea",
+            "qty": 1
+          },
+          {
+            "item": "juice",
+            "qty": 2
+          },
+          {
+            "item": "bun",
+            "qty": 5
+          }
+        ],
+        [
+          {
+            "item": "tea",
+            "price": 12
+          }
+        ]
+      ],
+      "expected": {
+        "total": 12,
+        "unknown": [
+          "bun",
+          "juice"
+        ],
+        "bills": 4
+      },
+      "description": "items without a price stay in the table"
+    },
+    {
+      "input": [
+        [
+          {
+            "item": "tea",
+            "qty": 1
+          },
+          {
+            "item": "tea",
+            "qty": 1
+          }
+        ],
+        [
+          {
+            "item": "tea",
+            "price": 15
+          }
+        ]
+      ],
+      "expected": {
+        "total": 30,
+        "unknown": [],
+        "bills": 2
+      },
+      "description": "two equal bills are both real"
+    }
+  ],
+  "solutionCode": "import pandas as pd\n\ndef join_total(rows: list, menu: list) -> dict:\n    df = pd.DataFrame(rows)\n    prices = pd.DataFrame(menu).drop_duplicates(\"item\", keep=\"last\")\n    joined = df.merge(prices, on=\"item\", how=\"left\", validate=\"many_to_one\")\n    unknown = joined.loc[joined[\"price\"].isna(), \"item\"]\n    return {\n        \"total\": int((joined[\"qty\"] * joined[\"price\"]).sum()),\n        \"unknown\": sorted(unknown.unique()),\n        \"bills\": len(joined),\n    }",
+  "hints": [
+    "Repair the menu before the join: one row for each item.",
+    "`drop_duplicates(\"item\", keep=\"last\")` keeps the last price.",
+    "`how=\"left\"` keeps the bills without a price. Their price is a gap, and `sum()` skips gaps."
+  ],
+  "explanation": "The menu has one row per item before the join, so no bill can be doubled. The left join keeps unknown items, so you can report them instead of losing them."
+}
