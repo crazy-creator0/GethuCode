@@ -27,7 +27,7 @@ function solve() {
   switch (t.action) {
     case 'sort': select('A1:B5'); return toolbarSort(t.dir);
     case 'filter': toolbarFilterToggle(); openFilterDropdown(t.col, document.querySelector('.filter-icon')); clearAllFilterValues(); toggleFilterValue(t.value, true); return applyFilterDropdown();
-    case 'condformat': select(t.range); toolbarCondFormat(); return fill({ modalOp: t.op, modalVal: t.value });
+    case 'condformat': select(t.range); toolbarCondFormat(); return fill({ modalOp: t.op, modalVal: t.value, modalColor: t.color === 'red' ? '#f4c7c3' : '#b7e1cd' });
     case 'validation-list': select(t.range); toolbarValidation(); return fill({ modalOpts: t.options.join(', ') });
     case 'validation-range':
       select(t.range); toolbarValidation();
@@ -81,7 +81,7 @@ for (const [skin, width, height] of [['sheets', 390, 844], ['excel', 1280, 860]]
   console.log(`${solved} challenges solved at ${width}px (${skin} view)`);
 
   // A typed-in answer is not a formula that works.
-  await page.evaluate(() => { openChallenge('w8', 0); selectCell('B1'); commitActiveCellValue('=COUNTIF(A1:A6,"Completed")*0+3'); }); // eslint-disable-line no-undef
+  await page.evaluate(() => { openChallenge('w8', 0); selectCell('B1'); commitActiveCellValue('=COUNTIF(A1:A6,"Due")*0+3'); }); // eslint-disable-line no-undef
   await page.getByRole('button', { name: /Check My Work/ }).click();
   assert.match(await page.locator('#feedback-box').innerText(), /not when the data changes/);
 

@@ -1,1108 +1,1404 @@
 /* ==========================================================
-   GAME CONTENT
-   Structure: WORLDS[] -> each has lessons[] + challenges[]
-   Challenge shape:
-     { id, title, kicker, story, task, type, grid, target,
-       hints[], explain, xp, coins, boss? }
+   The lessons and challenges of the Excel page.
+
+   A world has one lesson and its challenges.
+   Lesson: { title, prof, words, points, sheet, example, mistakes, recap, diagram? }
+     words    [word, what it means]
+     sheet    { rows, notes } a small table; engine.js works out its formulas,
+              so the numbers on the page are always what the formula gives
+     mistakes [what goes wrong, how to repair it]
+   Challenge: { id, title, kicker, story, task, type, grid, target, hints, explain, xp, coins, boss? }
+     A question has options, answer, and why: one line for every option.
+     The last hint of a formula challenge has the full formula (see solutionOf).
+   The ids are saved in the learner's browser, so they must not change.
    ========================================================== */
 
 const WORLDS = [
 
 // ---------------------------------------------------------
 {
-  id:'w1', icon:'🧭', name:'Sheets Basics', tagline:'The Grid Awakens',
+  id:'w1', icon:'🧭', name:'Sheets Basics', tagline:'Cells, rows and columns',
   lesson:{
-    title:'Welcome to the Grid',
-    prof:`Pull up a chair, recruit. A spreadsheet is just a giant grid of boxes called <b>cells</b>. Vertical stacks are <b>columns</b> (lettered A, B, C…), horizontal stacks are <b>rows</b> (numbered 1, 2, 3…). Where a column and row cross, you get a cell name like <b>B4</b> — think of it as a seat number in a theatre: column is the aisle, row is the seat.`,
-    points:[
-      'Google Sheets is a free, web-based spreadsheet at sheets.google.com — click Blank to start, and it autosaves to Drive as you type.',
-      'The <b>Formula bar</b> above the grid shows exactly what\'s really inside the selected cell — including formulas hidden behind a displayed number.',
-      'Click a cell, type, hit <b>Enter</b> to save and move down. Use the toolbar to bold, align or colour text — or right-click a cell for insert/delete options.'
+    title:`Find your way in the grid`,
+    prof:`Kavi has a small stationery shop. Until last week every sale went into a paper notebook, and adding up one month took a whole evening. A spreadsheet does that in a second, but first you have to know <b>where</b> things go. The page is a grid of boxes. Each box has an address made of a letter and a number, like <b>B4</b>: go to column B, then down to row 4.`,
+    words:[
+      [`Cell`, `One box. It holds one thing: a word, a number, a date or a formula.`],
+      [`Column`, `Cells below each other. Columns have letters: A, B, C.`],
+      [`Row`, `Cells next to each other. Rows have numbers: 1, 2, 3. In a data table, one row is one record, for example one sale.`],
+      [`Formula bar`, `The long box above the grid. It shows what is really stored in the selected cell.`]
     ],
-    example:'Imagine a school office: Column A = Student Name, Column B = Marks. Row 2 is Aditya\'s row. Cell B2 is literally "Aditya\'s marks box."'
+    points:[
+      `Tap a cell and type. <b>Enter</b> saves and goes down, <b>Tab</b> saves and goes right. <b>Esc</b> throws away what you were typing.`,
+      `Put the headings in row 1 and one record in each row below. Sorting, filters, pivot tables and Python all expect this shape.`,
+      `One column, one kind of data. A price column has prices only, never "40 rupees" in one cell and 40 in the next.`,
+      `The grid shows a <b>result</b>, the formula bar shows the <b>content</b>. A cell can show 440 while it contains a calculation.`,
+      `Google Sheets is free in the browser (sheets.google.com) and saves by itself. Everything in this world works the same way in Excel.`
+    ],
+    sheet:{ rows:[['Item','Price','Sold'],['Pen',10,24],['Notebook',45,8],['Eraser',5,30]],
+      notes:[`Row 1 has the headings. Rows 2 to 4 are three items, one per row.`, `The price of a notebook is in <b>B3</b>: column B, row 3.`, `How many erasers were sold? Look in <b>C4</b>: 30.`] },
+    example:`A hospital keeps patients in the same shape: column A has the name, column B the age, column C the visit date. The person in row 57 is one patient, from A57 to C57.`,
+    mistakes:[
+      [`Leaving empty rows inside the table to make it look nicer.`, `Tools such as sort and filter stop at an empty row. Use colour or borders instead.`],
+      [`Writing "10 rs" in a price cell.`, `That is text, so it can't be added. Type 10 and use the ₹ format button.`]
+    ],
+    recap:`An address is column letter first, then row number. Headings go in row 1, one record per row, one kind of data per column.`
   },
   challenges:[
-    { id:'w1c1', title:'Name the Seat', kicker:'Orientation', type:'mcq',
-      story:'Your manager scribbles on a napkin: "Put the Q1 revenue in the box at column C, row 4." Which cell is that?',
-      options:['C4','4C','CC4','C44'], answer:0,
-      hints:['Column letter always comes first in a cell name.','Then the row number follows immediately, no space.','It reads like "C, row 4" → C4.'],
-      explain:'Cell names are always COLUMN-letter then ROW-number, e.g. C4 — never the other way round.', xp:10, coins:5
+    { id:'w1c1', title:`Which box?`, kicker:'Orientation', type:'mcq',
+      story:`Kavi calls from the shop: "The electricity bill is in column C, row 4. Can you check it?"`,
+      task:`Which cell do you open?`,
+      options:['C4','4C','D3','C:4'], answer:0,
+      why:[``, `The parts are right, but the letter comes first.`, `That is one column too far right and one row too high.`, `A colon joins two cells to a range, such as C4:C9. One cell has no colon.`],
+      hints:[`A cell address has two parts: a letter and a number.`,`The letter is the column. It is written first.`,`Column C and row 4 together give C4.`],
+      explain:`Letter first, number second: C4. You will use these addresses in every formula, so it is worth reading them without thinking.`, xp:10, coins:5
     },
-    { id:'w1c2', title:'Your First Entry', kicker:'Data entry', type:'value',
-      story:'A new spreadsheet, a blank canvas. Every office record starts the same way: label it, then fill it in.',
-      task:'Click cell A1 and type <b>Revenue</b>, press Enter. Then in B1 type <b>15000</b>.',
+    { id:'w1c2', title:`The first sale`, kicker:'Data entry', type:'value',
+      story:`The new sheet is empty. Kavi's first line is the amount in the cash box this morning.`,
+      task:`Type <b>Cash box</b> in A1 and <b>2500</b> in B1.`,
       grid:{ cols:6, rows:8, data:{} },
-      target:{ cells:{A1:'Revenue', B1:15000} },
-      hints:['Click the cell first so it\'s selected (blue outline).','Type the text, then press Enter — don\'t forget Enter, it\'s what saves the value.','A1 gets the word "Revenue", B1 gets the number 15000 (no currency symbol needed).'],
-      explain:'Typing directly into a selected cell and pressing Enter commits the value and moves you one row down — the fastest way to enter data.', xp:10, coins:5
+      target:{ cells:{A1:'Cash box', B1:2500} },
+      hints:[`Tap A1 once. A coloured frame shows that it is selected.`,`Type the words and press Tab. That saves them and takes you to B1.`,`Type 2500 without a rupee sign and press Enter.`],
+      explain:`A label on the left and its number on the right. The number is stored as a plain 2500, so a formula can use it later.`, xp:10, coins:5
     },
-    { id:'w1c3', title:'Make It Pop', kicker:'Formatting', type:'format',
-      story:'Headers should shout, not whisper. Bold your header row so nobody scrolls past it by accident.',
-      task:'Select cell A1 (already containing "Revenue") and click <b>Bold</b> in the toolbar.',
-      grid:{ cols:6, rows:8, data:{A1:'Revenue'} },
+    { id:'w1c3', title:`Make the heading stand out`, kicker:'Formatting', type:'format',
+      story:`The sheet will soon have hundreds of rows. A bold heading helps the eye to find the top.`,
+      task:`Make the text in A1 <b>bold</b> with the toolbar.`,
+      grid:{ cols:6, rows:8, data:{A1:'Item', B1:'Price', A2:'Pen', B2:10} },
       target:{ cell:'A1', format:{bold:true} },
-      hints:['Select the cell first.','Look for the <b>B</b> button in the toolbar — that\'s bold.','One click toggles it on; the text should render heavier/darker.'],
-      explain:'Bold, italics, alignment and colour all live in the toolbar and apply instantly to the selected cell(s) — same as Word or Docs.', xp:10, coins:5, boss:false
+      hints:[`Formatting works on the selected cell, so select A1 first.`,`Look for the button with a thick B.`,`Ctrl+B does the same on a keyboard. Press it once; a second time switches it off.`],
+      explain:`Bold changes how the cell <b>looks</b>, not what it <b>contains</b>. Look at the formula bar: it still says Item. That difference matters for every format, also for ₹ and %.`, xp:10, coins:5
     },
-    { id:'w1c3b', title:'Where\'s the Real Content?', kicker:'Formula bar', type:'mcq',
-      story:'A cell shows 15000, but you suspect there\'s more to it than a typed number.',
-      task:'Which part of Sheets shows you EXACTLY what\'s stored in the selected cell, formula or not?',
-      options:['The status bar at the bottom','The Formula bar above the grid','The sheet tab name','The browser tab title'], answer:1,
-      hints:['It sits directly above the column letters, below the toolbar.','It shows raw content — even a formula that displays as a plain number.','Click any cell and look right there — it updates instantly.'],
-      explain:'The Formula bar always reveals a cell\'s true content, even when the grid only shows a calculated result.', xp:10, coins:5
+    { id:'w1c3b', title:`What is really in there?`, kicker:'Formula bar', type:'mcq',
+      story:`Cell D9 shows 440. Kavi wants to know whether somebody typed 440 or the sheet calculated it.`,
+      task:`Where do you look?`,
+      options:['At the sheet tab','In the formula bar','At the colour of the cell','At the row number'], answer:1,
+      why:[`The tab only shows the name of the sheet.`, ``, `Typed and calculated numbers look the same in the grid.`, `The row number says where the cell is, not what is inside.`],
+      hints:[`The grid itself shows only the result.`,`Select the cell, then look above the column letters.`,`If the long box above the grid starts with =, the number was calculated.`],
+      explain:`Select the cell and read the formula bar. <code>=SUM(D2:D8)</code> means calculated, a plain 440 means typed. Analysts do this first when a number looks wrong.`, xp:10, coins:5
     },
-    { id:'w1c4', title:'Boss: Build a Mini Table', kicker:'Boss Battle', type:'value', boss:true,
-      story:'Final drill for World 1: recreate a tiny attendance log from scratch, headers and all.',
-      task:'Fill A1="Name", B1="Present", A2="Riya", B2="Yes" exactly as shown.',
+    { id:'w1c4', title:`Boss: a table from zero`, kicker:'Boss Battle', type:'value', boss:true,
+      story:`Kavi hires Meena for the evening shift and needs a list of who works when.`,
+      task:`Type the headings <b>Name</b> in A1 and <b>Shift</b> in B1. Below them, type <b>Meena</b> in A2 and <b>Evening</b> in B2.`,
       grid:{ cols:6, rows:8, data:{} },
-      target:{ cells:{A1:'Name', B1:'Present', A2:'Riya', B2:'Yes'} },
-      hints:['Work left to right, top to bottom — A1, B1, then A2, B2.','Text is typed exactly as written, capitalisation matters for this drill.','Press Enter after each cell, or Tab to move right instead of down.'],
-      explain:'You just built the skeleton of every real spreadsheet: a header row describing the data, then data rows underneath.', xp:20, coins:15
+      target:{ cells:{A1:'Name', B1:'Shift', A2:'Meena', B2:'Evening'} },
+      hints:[`Headings go in row 1, the first person goes in row 2.`,`Tab moves right, Enter moves down.`,`At the end A1 has Name, B1 has Shift, A2 has Meena and B2 has Evening.`],
+      explain:`This is a proper data table: headings on top, one person per row. When ten more people join, the shape stays the same and only grows downwards.`, xp:20, coins:15
     }
   ]
 },
 
 // ---------------------------------------------------------
 {
-  id:'w2', icon:'➕', name:'Basic Formulas', tagline:'Where Numbers Learn to Talk',
+  id:'w2', icon:'➕', name:'Basic Formulas', tagline:'Let the sheet do the counting',
   lesson:{
-    title:'Formulas 101',
-    prof:`Every formula starts with <b>=</b> — that equals sign tells Sheets "don\'t just show this, calculate it." A range like <b>A1:A5</b> means "everything from A1 down to A5." Think of it as a shopping cart of cells.`,
-    points:[
-      '<code>=SUM(A1:A5)</code> adds values — perfect for a total sales column.',
-      '<code>=AVERAGE(B2:B6)</code> gets the mean — great for average test scores.',
-      '<code>=MAX(C1:C10)</code> finds the highest value — say, peak website traffic.',
-      '<code>=IF(D1>100,"High","Low")</code> makes a decision based on a condition — a budget flag that labels itself.'
+    title:`Your first formulas`,
+    prof:`Kavi types five sales and then takes out a calculator to add them. Stop! The sheet can do that, and it will do it again by itself when a number changes. A formula starts with an <b>equals sign</b>. It tells the sheet: work this out, don't just write it down.`,
+    words:[
+      [`Formula`, `A calculation in a cell. It always starts with =.`],
+      [`Function`, `A ready-made calculation with a name, such as SUM.`],
+      [`Range`, `A block of cells, written as first:last. A1:A5 means A1, A2, A3, A4 and A5.`],
+      [`Argument`, `What you give to a function between its brackets. Commas separate them: IF gets three.`]
     ],
-    example:'A class teacher keeps marks in B2:B30. =AVERAGE(B2:B30) instantly tells her the class average — no calculator needed.'
+    points:[
+      `<code>=SUM(A1:A5)</code> adds everything in the range.`,
+      `<code>=AVERAGE(A1:A5)</code> adds everything and divides by how many <b>numbers</b> there are. Empty cells don't count.`,
+      `<code>=MAX(A1:A5)</code> gives the largest number, <code>=MIN(A1:A5)</code> the smallest.`,
+      `<code>=IF(A1&gt;500,"Big","Small")</code> asks a question. The second part is the answer for yes, the third part the answer for no.`,
+      `Text inside a formula needs double quotes: <code>"Big"</code>. Numbers and cell addresses have none.`,
+      `Functions go inside each other. The sheet works out the inner one first.`
+    ],
+    sheet:{ rows:[['Day','Sales'],['Mon',620],['Tue',480],['Wed',910],['Total','=SUM(B2:B4)'],['Average','=AVERAGE(B2:B4)'],['Best day','=MAX(B2:B4)'],['Target met?','=IF(B5>=2000,"Yes","No")']],
+      notes:[`620 + 480 + 910 = 2010.`, `2010 divided by 3 days is 670.`, `Wednesday was the best day.`, `B5 is 2010. That is at least 2000, so IF answers with its second part.`] },
+    example:`A teacher has 40 marks in B2:B41. <code>=AVERAGE(B2:B41)</code> gives the class average, and when one mark is corrected, the average corrects itself too.`,
+    mistakes:[
+      [`Forgetting the = sign. The cell shows the words SUM(A1:A5).`, `Put = in front.`],
+      [`Adding cells one by one: =A1+A2+A3+A4+A5.`, `It works, but when a row is inserted in the middle, the new cell is left out. A range includes it.`],
+      [`Writing =IF(A1>500,Big,Small).`, `Without quotes the sheet looks for something named Big and shows #NAME?.`]
+    ],
+    recap:`= starts a formula, a colon makes a range, commas separate the parts, and text needs double quotes.`
   },
   challenges:[
-    { id:'w2c1', title:'Total the Till', kicker:'SUM', type:'formula',
-      story:'Chennai Snacks Corner logs daily sales in column A. The owner wants one number: the week\'s total.',
-      task:'In B1, write a formula that sums A1:A5.',
-      grid:{ cols:6, rows:8, data:{A1:1200,A2:950,A3:1600,A4:800,A5:1100} },
-      target:{ cell:'B1', value:5650, mustUse:['SUM'] },
-      hints:['The function that adds a range is SUM.','Syntax: =SUM(range).','Try =SUM(A1:A5) in B1.'],
-      explain:'=SUM(A1:A5) adds every value in that range. If you insert a new row inside the range, Sheets stretches the range automatically.', xp:15, coins:8
+    { id:'w2c1', title:`Five days of sales`, kicker:'SUM', type:'formula',
+      story:`Monday to Friday are in column A. Kavi wants one number for the week.`,
+      task:`In B1, add up A1:A5.`,
+      grid:{ cols:6, rows:8, data:{A1:620,A2:480,A3:910,A4:350,A5:740} },
+      target:{ cell:'B1', value:3100, mustUse:['SUM'] },
+      hints:[`One function adds a whole range.`,`Its name is SUM, and the range goes between the brackets.`,`Try =SUM(A1:A5) in B1.`],
+      explain:`SUM adds the five cells: 3100. Change Tuesday's number and the total changes at once. Insert a row in the middle and the range grows with it.`, xp:15, coins:8
     },
-    { id:'w2c2', title:'Class Average', kicker:'AVERAGE', type:'formula',
-      story:'A teacher wants the average of 5 quiz scores without breaking out a calculator.',
-      task:'In B1, calculate the average of A1:A5.',
-      grid:{ cols:6, rows:8, data:{A1:78,A2:85,A3:91,A4:66,A5:74} },
-      target:{ cell:'B1', value:78.8, mustUse:['AVERAGE'] },
-      hints:['AVERAGE = the "mean" function.','Same shape as SUM: =AVERAGE(range).','Try =AVERAGE(A1:A5).'],
-      explain:'=AVERAGE(A1:A5) adds the range then divides by the count of numbers — exactly what SUM/COUNT would do manually.', xp:15, coins:8
+    { id:'w2c2', title:`A normal day`, kicker:'AVERAGE', type:'formula',
+      story:`"How much do I sell on a normal day?" asks Kavi. The total doesn't answer that.`,
+      task:`In B1, work out the average of A1:A5.`,
+      grid:{ cols:6, rows:8, data:{A1:62,A2:48,A3:91,A4:35,A5:77} },
+      target:{ cell:'B1', value:62.6, mustUse:['AVERAGE'] },
+      hints:[`Total divided by how many: that is an average.`,`The function has the same name in English: AVERAGE.`,`Try =AVERAGE(A1:A5).`],
+      explain:`313 divided by 5 is 62.6. Be careful with one very big or very small day: it pulls the average away from a normal day. The statistics chapter shows what to do then.`, xp:15, coins:8
     },
-    { id:'w2c3', title:'Peak Traffic', kicker:'MAX', type:'formula',
-      story:'Your website logs hourly visitors. Marketing wants to know: what was our best hour?',
-      task:'In B1, find the highest value in A1:A6.',
-      grid:{ cols:6, rows:8, data:{A1:340,A2:512,A3:288,A4:701,A5:405,A6:299} },
-      target:{ cell:'B1', value:701, mustUse:['MAX'] },
-      hints:['MAX finds the single largest number in a range.','Syntax: =MAX(range).','Try =MAX(A1:A6).'],
-      explain:'=MAX(A1:A6) scans the range and returns the biggest number found. MIN works identically for the smallest.', xp:15, coins:8
+    { id:'w2c3', title:`The best hour`, kicker:'MAX', type:'formula',
+      story:`Column A has the number of customers in each hour. Meena should help in the busiest one.`,
+      task:`In B1, find the largest number in A1:A6.`,
+      grid:{ cols:6, rows:8, data:{A1:12,A2:19,A3:7,A4:31,A5:24,A6:15} },
+      target:{ cell:'B1', value:31, mustUse:['MAX'] },
+      hints:[`You need the maximum.`,`The function is the first three letters of that word.`,`Try =MAX(A1:A6).`],
+      explain:`MAX looks at all six numbers and gives 31. It tells you how much, not when. Finding the hour that belongs to it is a job for MATCH, in a later world.`, xp:15, coins:8
     },
-    { id:'w2c4', title:'Budget Flag', kicker:'IF', type:'formula',
-      story:'Finance wants any spend over ₹100 auto-labelled "High", otherwise "Low" — no manual tagging.',
-      task:'In B1, write a formula: if A1 is greater than 100, show "High", else "Low".',
-      grid:{ cols:6, rows:8, data:{A1:145} },
-      target:{ cell:'B1', value:'High', mustUse:['IF'] },
-      hints:['IF needs 3 parts: the test, what to show if TRUE, what to show if FALSE.','Text results need quotes: "High" and "Low".','Try =IF(A1>100,"High","Low").'],
-      explain:'=IF(A1>100,"High","Low") tests a condition and picks one of two outcomes — the backbone of decision-making in Sheets.', xp:18, coins:10
+    { id:'w2c4', title:`Free delivery?`, kicker:'IF', type:'formula',
+      story:`Orders above ₹500 are delivered free. Kavi wants the sheet to say which ones.`,
+      task:`In B1, show <b>Free</b> if A1 is more than 500, otherwise <b>Pay</b>.`,
+      grid:{ cols:6, rows:8, data:{A1:640} },
+      target:{ cell:'B1', value:'Free', mustUse:['IF'] },
+      hints:[`IF has three parts: the question, the answer for yes, the answer for no.`,`The question is A1>500. The two answers are text, so they need quotes.`,`Try =IF(A1>500,"Free","Pay").`],
+      explain:`640 is more than 500, so the second part, Free, is shown. Exactly 500 would give Pay, because > means more than. Use >= when 500 should count too.`, xp:18, coins:10
     },
-    { id:'w2c4b', title:'Every Formula Starts With…', kicker:'Formula basics', type:'mcq',
-      story:'A teammate typed SUM(A1:A5) directly into a cell and it just showed as plain text instead of calculating.',
-      task:'What did they forget?',
-      options:['A closing parenthesis','The leading = sign','A comma between arguments','Quotes around the range'], answer:1,
-      hints:['Sheets needs to be told "calculate this," not "just display this text."','That one character sits right before every formula, no exceptions.','Try typing =SUM(A1:A5) instead — that leading symbol is the fix.'],
-      explain:'Every formula must start with = — without it, Sheets treats the entry as plain text, however formula-shaped it looks.', xp:10, coins:5
+    { id:'w2c4b', title:`Why is there no result?`, kicker:'Formula basics', type:'mcq',
+      story:`Meena typed SUM(A1:A5) and pressed Enter. The cell shows exactly those letters.`,
+      task:`What is missing?`,
+      options:['Quotes around the range','The = at the start','A space after SUM','A second range'], answer:1,
+      why:[`Quotes would turn the range into plain text.`, ``, `Spaces don't matter here.`, `SUM is happy with one range.`],
+      hints:[`The sheet thinks that Meena wrote a note.`,`One sign turns a note into a calculation.`,`It is the first character of every formula you have seen so far.`],
+      explain:`Without = everything is text. With it, the sheet calculates: <code>=SUM(A1:A5)</code>.`, xp:10, coins:5
     },
-    { id:'w2c5', title:'Boss: Chain the Logic', kicker:'Boss Battle', type:'formula', boss:true,
-      story:'Combine what you\'ve learned: total a range, then flag it in one shot.',
-      task:'In B1, write a formula that shows "High" if the sum of A1:A5 is greater than 4000, else "Low".',
-      grid:{ cols:6, rows:8, data:{A1:1200,A2:950,A3:1600,A4:800,A5:1100} },
-      target:{ cell:'B1', value:'High', mustUse:['IF','SUM'] },
-      hints:['Nest one function inside another — SUM goes where a number would normally go.','IF still needs 3 parts: test, true-result, false-result.','Try =IF(SUM(A1:A5)>4000,"High","Low").'],
-      explain:'=IF(SUM(A1:A5)>4000,"High","Low") nests SUM inside IF\'s condition — functions can feed straight into each other, no helper cell required.', xp:22, coins:14
+    { id:'w2c5', title:`Boss: did we reach the target?`, kicker:'Boss Battle', type:'formula', boss:true,
+      story:`The weekly target is ₹3000. Kavi wants one cell that checks the five days and says it in a word.`,
+      task:`In B1, show <b>Reached</b> if the sum of A1:A5 is more than 3000, otherwise <b>Missed</b>. Use one formula.`,
+      grid:{ cols:6, rows:8, data:{A1:620,A2:480,A3:910,A4:350,A5:740} },
+      target:{ cell:'B1', value:'Reached', mustUse:['IF','SUM'] },
+      hints:[`Start with IF. Its question is about a sum, not about one cell.`,`A function can stand where a number would stand: SUM(A1:A5)>3000 is the question.`,`Try =IF(SUM(A1:A5)>3000,"Reached","Missed").`],
+      explain:`The inner SUM runs first and gives 3100. Then IF asks: is 3100 more than 3000? Yes. Putting one function into another is called nesting.`, xp:22, coins:14
     }
   ]
 },
 
 // ---------------------------------------------------------
 {
-  id:'w2b', icon:'🖱', name:'Sheets Toolbox', tagline:'Sort, Filter, Chart & Share',
+  id:'w2b', icon:'🖱', name:'Sheets Toolbox', tagline:'Sort, filter, chart and share',
   lesson:{
-    title:'Beyond the Formula Bar',
-    prof:`Not every spreadsheet skill is a formula. Sorting, filtering, charting and sharing all live in the toolbar and menus — point-and-click moves that reshape or present your data without typing a single <b>=</b>.`,
-    points:[
-      '<b>Data &gt; Sort range</b> reorders rows by a chosen column, keeping each row intact.',
-      '<b>Filter</b> hides rows that don\'t match a rule, without deleting anything — press <b>Ctrl+Shift+L</b> to toggle it on/off. That is the Excel shortcut; in Google Sheets you first turn on <b>Help &gt; Keyboard shortcuts &gt; Enable compatible spreadsheet shortcuts</b>.',
-      '<b>Insert &gt; Chart</b> turns a range into a visual — pick the chart type that fits the comparison you\'re making.',
-      '<b>Share</b> controls who can Edit, Comment, or only View a sheet.'
+    title:`Answers without a formula`,
+    prof:`A customer asks: "Which is your cheapest notebook?" Kavi has 200 items and no time for formulas. Two taps are enough: filter the list to notebooks, sort it by price. Many questions at work are answered with the menus, and a good analyst knows when a formula is not needed.`,
+    words:[
+      [`Sort`, `Put the rows in order. The whole row moves, so a name stays with its number.`],
+      [`Filter`, `Show only the rows that fit. The others are hidden, not deleted.`],
+      [`Ascending`, `Small to large, or A to Z. The opposite is descending.`],
+      [`Access`, `What another person may do with your sheet: only look, comment, or change it.`]
     ],
-    example:'A support team filters a 500-row ticket log down to just "Open" tickets, sorts it by priority, then shares it as Commenter-only with a stakeholder who shouldn\'t be able to edit the data.'
+    points:[
+      `<b>Data → Sort range</b> puts the selected rows in order. Select the <b>whole table</b>, not only one column, so that the rows stay together.`,
+      `<b>Data → Create a filter</b> puts a small arrow on every heading. Tap one and choose the values that you want to see.`,
+      `<b>Ctrl+Shift+L</b> switches a filter on and off in Excel and on this page.`,
+      `<b>Insert → Chart</b> draws the selected cells. Start from the question: comparing things needs bars, following time needs a line.`,
+      `<b>Share</b> has three levels. A viewer can look, a commenter can also write remarks, an editor can change everything.`
+    ],
+    sheet:{ rows:[['Item','Kind','Price'],['Notebook A5','Notebook',45],['Notebook B5','Notebook',30],['Gel pen','Pen',20],['Notebook A4','Notebook',80]],
+      notes:[`Filter on Kind = Notebook hides row 4 for now.`, `Sort on Price, small to large, brings Notebook B5 to the top: ₹30 is the cheapest.`] },
+    example:`A support team opens its list of 900 tickets, filters it to Open, sorts by date, and the oldest open ticket is in the first row. The other tickets come back when the filter is cleared.`,
+    mistakes:[
+      [`Sorting only the price column.`, `The prices move and the names stay, so every price belongs to a wrong item. Undo at once with Ctrl+Z, then select the whole table.`],
+      [`Thinking that filtered rows are gone, and typing the data again.`, `Look for the filter arrow. Row numbers that jump, such as 1, 2, 5, show that rows are hidden.`]
+    ],
+    recap:`Sorting moves whole rows, a filter only hides, a chart starts with a question, and people get the lowest access that is enough for their work.`
   },
   challenges:[
-    { id:'w2b1', title:'Sort the Leaderboard', kicker:'Data > Sort range', type:'action',
-      story:'A gaming leaderboard is a mess. Sort it so the highest scorer sits on top.',
-      task:'Select A1:B5, then use the <b>Sort ↓ (Z→A on column B)</b> toolbar button to sort by Score descending.',
-      grid:{ cols:6, rows:8, data:{A1:'Player',B1:'Score',A2:'Kabir',B2:820,A3:'Zoya',B3:960,A4:'Arjun',B4:710,A5:'Meera',B5:890} },
+    { id:'w2b1', title:`Best sellers first`, kicker:'Data > Sort range', type:'action',
+      story:`Column B says how many were sold. Kavi wants the best seller on top before ordering new stock.`,
+      task:`Select A1:B5 and sort it by <b>Sold</b>, largest first (Z→A).`,
+      grid:{ cols:6, rows:8, data:{A1:'Item',B1:'Sold',A2:'Pen',B2:52,A3:'Bag',B3:87,A4:'Ruler',B4:41,A5:'Notebook',B5:66} },
       target:{ action:'sort', range:'A2:B5', col:'B', dir:'desc' },
-      hints:['Highlight the whole table first, header included.','The Sort button lives in the toolbar — pick the column and direction.','Descending means biggest number first.'],
-      explain:'Data > Sort range reorders rows based on a chosen column, keeping each row\'s other cells glued together — Zoya\'s 960 stays paired with her name.', xp:18, coins:10
+      hints:[`Drag from A1 to B5, so that names and numbers are both selected.`,`Largest first is called descending. On the toolbar it is Z→A.`,`With A1:B5 selected, press Sort Z→A. Bag should be the first item.`],
+      explain:`Bag 87, Notebook 66, Pen 52, Ruler 41. Each name moved together with its number, and the heading stayed on top.`, xp:18, coins:10
     },
-    { id:'w2b2', title:'Filter the Noise', kicker:'Filter view', type:'action',
-      story:'A support log has tickets from every team. Support wants to see only "Open" tickets.',
-      task:'Turn on the <b>Filter</b> toggle, then filter column B to show only rows where the value is "Open".',
-      grid:{ cols:6, rows:8, data:{A1:'Ticket',B1:'Status',A2:'#101',B2:'Open',A3:'#102',B3:'Closed',A4:'#103',B4:'Open',A5:'#104',B5:'Closed'} },
-      target:{ action:'filter', col:'B', value:'Open' },
-      hints:['Look for the funnel icon in the toolbar — that\'s Filter. Or just press Ctrl+Shift+L.','After turning it on, click the filter icon on the header cell of column B.','Choose to keep only "Open" and hide everything else.'],
-      explain:'Filtering hides rows that don\'t match your rule without deleting data — turn it off any time to see everything again. Ctrl+Shift+L is the Excel shortcut for turning a filter on and off.', xp:18, coins:10
+    { id:'w2b2', title:`Who still has to pay?`, kicker:'Filter view', type:'action',
+      story:`Four bills, and some are not paid yet. Kavi wants to call only those customers.`,
+      task:`Turn on the <b>filter</b> and show only the rows with <b>Due</b> in column B.`,
+      grid:{ cols:6, rows:8, data:{A1:'Bill',B1:'Status',A2:'B-201',B2:'Due',A3:'B-202',B3:'Paid',A4:'B-203',B4:'Due',A5:'B-204',B5:'Paid'} },
+      target:{ action:'filter', col:'B', value:'Due' },
+      hints:[`The filter button looks like a funnel. Ctrl+Shift+L works too.`,`A small arrow appears next to the letter B. Tap it.`,`Tap Clear, tick only Due, and press OK.`],
+      explain:`B-201 and B-203 are left. The paid bills are hidden, not deleted: switch the filter off and they are back.`, xp:18, coins:10
     },
-    { id:'w2b3', title:'Pick the Right Chart', kicker:'Insert > Chart', type:'mcq',
-      story:'You have monthly sales for 4 regions and want to compare them visually at a glance.',
-      task:'Which chart type best compares categories side-by-side?',
-      options:['Bar chart','Pie chart showing only one month','A single number','No chart, just bold the text'], answer:0,
-      hints:['You need to compare several categories against each other.','Pie charts are best for parts-of-a-whole, not side-by-side comparison.','Bar/column charts line categories up next to each other.'],
-      explain:'Select your data, then Insert > Chart. Sheets often guesses the right type, but bar/column charts are the classic choice for comparing categories.', xp:12, coins:6
+    { id:'w2b3', title:`Four shops, one picture`, kicker:'Insert > Chart', type:'mcq',
+      story:`Kavi's cousins have shops too. They want to compare last month's sales of the four shops.`,
+      task:`Which chart shows best who sold more?`,
+      options:['A bar chart','A line chart','A pie chart of one shop','A scatter chart'], answer:0,
+      why:[``, `A line suggests that one shop turns into the next. Lines are for time.`, `One shop alone can't be compared with anything.`, `A scatter chart compares two numbers per point, such as price and sales.`],
+      hints:[`You compare separate things, not days that follow each other.`,`Our eyes compare lengths very well.`,`One bar per shop, next to each other.`],
+      explain:`Bars start at zero and stand side by side, so the longest one wins at a glance.`, xp:12, coins:6
     },
-    { id:'w2b4', title:'Boss: Who Gets Editor Access?', kicker:'Sharing & permissions', type:'mcq', boss:true,
-      story:'You\'re sharing a budget sheet. Your manager needs to update numbers, an auditor just needs to leave comments, and the intern only needs to view it.',
-      task:'What permission should the auditor get?',
-      options:['Viewer','Commenter','Editor','Owner'], answer:1,
-      hints:['The auditor needs to interact — but not change numbers.','Viewer can only look, no interaction at all.','Commenter can leave notes/questions without editing the actual data.'],
-      explain:'Share (top-right) lets you set Viewer / Commenter / Editor per person — matching access to what each collaborator actually needs to do.', xp:20, coins:12
+    { id:'w2b4', title:`Boss: who may do what?`, kicker:'Sharing & permissions', type:'mcq', boss:true,
+      story:`Kavi shares the accounts. Meena enters sales every day. The tax adviser should ask questions about single cells, but must not change a number.`,
+      task:`Which access does the tax adviser get?`,
+      options:['Viewer','Commenter','Editor','No access, send a photo'], answer:1,
+      why:[`A viewer can only look and can't leave a question on a cell.`, ``, `An editor can change every number, also by accident.`, `On a photo nobody can check a formula or answer a question.`],
+      hints:[`Give the lowest level that still lets the person work.`,`Looking is not enough: there must be a place for questions.`,`There is a level between looking and editing.`],
+      explain:`A commenter reads everything and writes remarks on cells, while the numbers stay safe. Meena needs Editor.`, xp:20, coins:12
     }
   ]
 },
 
 // ---------------------------------------------------------
 {
-  id:'w3', icon:'🔗', name:'Cell References', tagline:'Anchors & Freedom',
+  id:'w3', icon:'🔗', name:'Cell References', tagline:'What moves when you copy',
   lesson:{
-    title:'Relative, Absolute, Mixed',
-    prof:`When you copy a formula, Sheets normally slides the references along with it — that\'s <b>relative</b>. Sometimes you want one cell to stay glued in place no matter where you copy to — that\'s <b>absolute</b>, written with dollar signs like <b>$A$1</b>. A <b>mixed</b> reference locks only the row or only the column, like <b>A$1</b> or <b>$A1</b>.`,
-    points:[
-      'Relative (A1): changes when copied to another cell — the default behaviour.',
-      'Absolute ($A$1): fixed reference that never changes when copied — perfect for a single tax rate or exchange rate used everywhere.',
-      'Mixed (A$1 or $A1): partially fixed — locks the row OR the column, not both.'
+    title:`One formula for a thousand rows`,
+    prof:`Kavi has 1000 items. Nobody writes 1000 formulas: you write one and copy it down. While it is copied, the sheet changes the addresses in it, row by row. Mostly that is what you want. Sometimes one address must <b>stay</b>, for example the cell with the discount. A dollar sign pins it.`,
+    words:[
+      [`Reference`, `A cell address inside a formula.`],
+      [`Relative`, `A1 without dollars. It moves when the formula is copied.`],
+      [`Absolute`, `$A$1. Column and row are pinned, so it never moves.`],
+      [`Mixed`, `One part is pinned: $A1 keeps the column, A$1 keeps the row.`]
     ],
-    example:'A shop has one GST rate in cell $B$1 = 18%. Every product\'s price formula multiplies by $B$1 — copy it down 200 rows and it still points at the same rate cell.'
+    points:[
+      `Read the dollar as "<b>keep the next part</b>". In $A1 it stands before A, so the column stays. In A$1 it stands before 1, so the row stays.`,
+      `Copy <code>=A2*B2</code> one row down and it becomes <code>=A3*B3</code>. Each row reads its own cells.`,
+      `Copy <code>=A2*$E$1</code> one row down and it becomes <code>=A3*$E$1</code>. The price changes, the discount cell stays.`,
+      `Moving a formula with cut and paste is different: all its references stay the same.`,
+      `Put rates such as tax or discount into <b>their own cell</b> and point to it. Then one change updates the whole sheet.`,
+      `<b>F4</b> puts the dollars in while you type a formula: $A$1, A$1, $A1, A1, and round again.`
+    ],
+    sheet:{ rows:[['Price','Qty','Total','Discount'],[100,2,'=A2*B2',0.1],[250,1,'=A3*B3',''],[40,5,'=A4*B4',''],['After discount','','=C2*(1-$D$2)','']],
+      notes:[`Written once in C2.`, `Copied down: 2 became 3 in both references.`, `Copied again.`, `$D$2 would stay the same in every copy, so all totals use the same 10%.`] },
+    example:`A travel office has the dollar rate in $F$1 and 300 hotel prices in dollars. Each row calculates <code>=B2*$F$1</code>. In the morning somebody types the new rate in one cell, and 300 prices in rupees are correct again.`,
+    mistakes:[
+      [`Copying =A2*E1 down without dollars.`, `Row 3 reads E2, which is empty, so the result is 0. Pin it: =A2*$E$1.`],
+      [`Typing the rate into every formula: =A2*0.18.`, `When the rate changes, you must find and repair all of them. Keep it in one cell.`]
+    ],
+    recap:`No dollar moves, a dollar stays. It pins only the part that comes right after it.`
   },
   challenges:[
-    { id:'w3c1', title:'Drag It Down', kicker:'Relative reference', type:'formula',
-      story:'Each row has quantity × price. Write one formula and it should adapt as you think about copying it down.',
-      task:'In C1, multiply A1 by B1 using a normal (relative) formula.',
-      grid:{ cols:6, rows:8, data:{A1:4,B1:250} },
-      target:{ cell:'C1', value:1000, mustUse:[] },
-      hints:['A plain reference like A1 is relative by default.','Multiplication uses the * symbol.','Try =A1*B1.'],
-      explain:'=A1*B1 uses relative references — if copied to C2 it automatically becomes =A2*B2, adapting to the new row.', xp:15, coins:8
+    { id:'w3c1', title:`Price times quantity`, kicker:'Relative reference', type:'formula',
+      story:`Three customers, three bills. Write the first formula in a way that can be copied down.`,
+      task:`In C1, multiply A1 by B1.`,
+      grid:{ cols:6, rows:8, data:{A1:45,B1:6,A2:10,B2:20,A3:80,B3:2} },
+      target:{ cell:'C1', value:270, mustUse:[] },
+      hints:[`Point to the two cells. Don't type 45 and 6.`,`Multiplying is written with a star: *`,`Try =A1*B1.`],
+      explain:`45 × 6 = 270. Now drag the small square at the corner of C1 down to C3. The copies read =A2*B2 and =A3*B3 without any typing.`, xp:15, coins:8
     },
-    { id:'w3c2', title:'The Fixed GST Rate', kicker:'Absolute reference', type:'formula',
-      story:'One GST rate cell (B1) applies to every product. You need a formula that would NOT shift if copied down to other rows.',
-      task:'In C1, multiply A1 by the GST rate in B1, but lock B1 as an absolute reference.',
-      grid:{ cols:6, rows:8, data:{A1:500, B1:0.18} },
-      target:{ cell:'C1', value:90, mustUse:['$B$1'] },
-      hints:['Absolute references use dollar signs before both the column letter and row number.','It should look like $B$1, not B1.','Try =A1*$B$1.'],
-      explain:'=A1*$B$1 fixes B1 with dollar signs — copy this formula anywhere and it always reads the same GST-rate cell, only A1 shifts.', xp:20, coins:10
+    { id:'w3c2', title:`One tax rate for all`, kicker:'Absolute reference', type:'formula',
+      story:`The GST rate is in B1 and belongs to every price in column A.`,
+      task:`In C1, multiply A1 by the rate in B1. Pin B1 so that a copy still reads it.`,
+      grid:{ cols:6, rows:8, data:{A1:250, B1:0.12, A2:400, A3:60} },
+      target:{ cell:'C1', value:30, mustUse:['$B$1'] },
+      hints:[`A1 may move, B1 must stay.`,`To pin a cell completely, both the letter and the number get a dollar.`,`Try =A1*$B$1.`],
+      explain:`12% of 250 is 30. In row 2 the copy says =A2*$B$1: the price moved on, the rate stayed.`, xp:20, coins:10
     },
-    { id:'w3c3', title:'Mixed Signals', kicker:'Mixed reference', type:'formula',
-      story:'You want column A to always be used, but the row should still be free to shift when copied sideways or down — a "lock only the column" job.',
-      task:'In C1, write a formula that adds 10 to A1, locking only the column letter of A1 (not the row).',
-      grid:{ cols:6, rows:8, data:{A1:5} },
-      target:{ cell:'C1', value:15, mustUse:['$A1'] },
-      hints:['Mixed references only put a $ in front of ONE part.','To lock the column but not the row: $A1.','Try =$A1+10.'],
-      explain:'$A1 locks column A but leaves the row number free to change — the opposite, A$1, would lock the row and free the column.', xp:20, coins:10
+    { id:'w3c3', title:`Pin the column only`, kicker:'Mixed reference', type:'formula',
+      story:`Column A has the normal price. Every column to the right adds something to it, so all of them must read column A, each in its own row.`,
+      task:`In C1, add 15 to A1. Pin the <b>column</b> of A1, but not the row.`,
+      grid:{ cols:6, rows:8, data:{A1:80, A2:120} },
+      target:{ cell:'C1', value:95, mustUse:['$A1'] },
+      hints:[`Only one dollar is needed.`,`It stands before the part that must stay: the letter.`,`Try =$A1+15.`],
+      explain:`Copied to the right it still reads column A. Copied down it reads $A2, because the row is free.`, xp:20, coins:10
     },
-    { id:'w3c3b', title:'Copy It Sideways', kicker:'Relative vs absolute', type:'mcq',
-      story:'You copy the formula =A1*$B$1 from C1 across to D1 (one column to the right, same row).',
-      task:'What happens to the two references?',
-      options:['Both shift to B1*$C$1','A1 shifts to B1, $B$1 stays $B$1','Both stay exactly the same','Sheets throws a #REF! error'], answer:1,
-      hints:['The $ signs are the key — they lock whatever comes right after them.','A1 has no $, so it\'s free to slide with the copy, same as any relative reference.','$B$1 is fully locked — both the column AND the row — so it can\'t move at all.'],
-      explain:'A relative reference (A1) shifts with the copy; a fully absolute one ($B$1) never moves, no matter which direction you copy it.', xp:12, coins:6
+    { id:'w3c3b', title:`One step to the right`, kicker:'Relative vs absolute', type:'mcq',
+      story:`C1 contains =A1*$B$1. Kavi copies it to D1, one column to the right.`,
+      task:`What does D1 contain?`,
+      options:['=B1*$C$1','=B1*$B$1','=A1*$B$1','=A2*$B$1'], answer:1,
+      why:[`$B$1 has dollars on both parts, so it can't become $C$1.`, ``, `A1 has no dollar, so it moves with the copy.`, `The row changes only when you copy up or down.`],
+      hints:[`Take the two references one by one.`,`A1 is free. One step to the right turns A into B.`,`$B$1 is pinned on both sides.`],
+      explain:`A1 becomes B1 and $B$1 stays. If the result must still use column A, write =$A1*$B$1.`, xp:12, coins:6
     },
-    { id:'w3c4', title:'Boss: Spot the Reference', kicker:'Boss Battle', type:'mcq', boss:true,
-      story:'A colleague shows you a formula from a cell they copied three times: =B$2*C2. What kind of reference is B$2?',
-      options:['Relative','Absolute','Mixed (row locked, column free)','Not a valid reference'], answer:2,
-      hints:['Check where the dollar sign sits.','A single $ before the row number only locks the row.','The column letter B has no $, so it can still shift.'],
-      explain:'B$2 locks the row (2) but lets the column shift as you copy sideways — a classic mixed reference used in tables you copy both across and down.', xp:20, coins:12
+    { id:'w3c4', title:`Boss: read the dollar`, kicker:'Boss Battle', type:'mcq', boss:true,
+      story:`In a price table you find the formula =$A3*C$1.`,
+      task:`What is pinned in <b>C$1</b>?`,
+      options:['The column','Nothing','The row','Column and row'], answer:2,
+      why:[`There is no dollar before C, so the column is free.`, `There is a dollar, so one part is pinned.`, ``, `That would be $C$1, with two dollars.`],
+      hints:[`Look at what comes right after the dollar.`,`It is a number.`,`Numbers are rows.`],
+      explain:`The dollar stands before the 1, so row 1 stays while the column can move. $A3 does the opposite. With this pair, one formula fills a whole multiplication table.`, xp:20, coins:12
     }
   ]
 },
 
 // ---------------------------------------------------------
 {
-  id:'w4', icon:'⚠', name:'Errors', tagline:'Bugs Have Feelings Too',
+  id:'w4', icon:'⚠', name:'Errors', tagline:'What the red words mean',
   lesson:{
-    title:'Reading the Red Text',
-    prof:`Errors aren\'t punishments — they\'re Sheets telling you exactly what went wrong, if you know how to read them. Learn the four common ones and you\'ll fix 90% of spreadsheet panics in seconds.`,
-    points:[
-      '<b>#DIV/0!</b> — you divided by zero. Check the denominator cell.',
-      '<b>#REF!</b> — a cell your formula depended on was deleted or moved. Fix the reference.',
-      '<b>#VALUE!</b> — wrong type of data, like adding text to a number. Check your inputs.',
-      '<b>#NAME?</b> — a misspelled function or unrecognised name, like =SUME() instead of =SUM(). Double-check spelling.'
+    title:`An error is a message`,
+    prof:`Suddenly Kavi's total shows <b>#VALUE!</b> and the first thought is: I broke it. You didn't. An error is the sheet telling you what kind of problem it found. Read the word, look at the cells the formula uses, and the repair often takes ten seconds.`,
+    words:[
+      [`Error value`, `A result that starts with #. It says why the calculation did not work.`],
+      [`Denominator`, `The number you divide by. In A1/C1 it is C1.`],
+      [`Data type`, `The kind of content: number, text, date, or TRUE and FALSE.`]
     ],
-    example:'A student divides total marks by number of subjects, but the subjects cell is accidentally blank (=0). Boom: #DIV/0!. The fix isn\'t magic — just check the denominator.'
+    points:[
+      `<b>#DIV/0!</b> You divided by zero or by an empty cell. Look at the cell after the /.`,
+      `<b>#REF!</b> The formula points to a cell that no longer exists, mostly after a row or column was deleted. Undo, or point to the right cell.`,
+      `<b>#VALUE!</b> Text stands where a number is needed. "12 pcs" and "twelve" are text.`,
+      `<b>#NAME?</b> The sheet doesn't know a word in the formula: a spelling mistake in the function, or text without quotes.`,
+      `<b>#N/A</b> Not available: a search ran, but found nothing.`,
+      `One error spreads. If B1 is wrong, every formula that reads B1 is wrong too. Go back to the <b>first</b> one.`
+    ],
+    sheet:{ rows:[['Sales','Bills','Per bill'],[1200,4,'=A2/B2'],[900,0,'=A3/B3'],['zero',5,'=A4/B4'],[600,3,'=SUMM(A5:B5)']],
+      notes:[`A normal result: 1200 / 4.`, `B3 is 0, and nobody can divide by 0.`, `A4 has a word. Text can't be divided.`, `There is no function named SUMM.`] },
+    example:`A report shows #REF! on Monday morning. On Friday somebody deleted column F because it "looked empty". Undo is gone by now, but the version history (File → Version history) still has Friday's sheet.`,
+    mistakes:[
+      [`Typing over the error with a number.`, `The red word is gone, but the formula too, and next month the number is old. Repair the cause.`],
+      [`Checking the last formula first.`, `It may only repeat an error from another cell. Look at the cells it reads.`]
+    ],
+    recap:`DIV: divided by zero. REF: the cell is gone. VALUE: text instead of a number. NAME: unknown word. N/A: not found.`
   },
   challenges:[
-    { id:'w4c1', title:'The Empty Denominator', kicker:'#DIV/0!', type:'formula',
-      story:'A formula divides total sales by number of transactions — but someone deleted the transaction count, leaving it blank (which acts like 0).',
-      task:'B1 currently errors with #DIV/0! because C1 is 0. Fix it by changing C1 to the correct transaction count: 5.',
-      grid:{ cols:6, rows:8, data:{A1:1000, C1:0, B1:'=A1/C1'} },
-      target:{ cell:'C1', value:5 },
-      hints:['The error is #DIV/0! — that means something is being divided by zero.','Look at the denominator cell (C1) — it\'s currently 0.','Change C1 to 5 and the error clears itself, no formula edit needed.'],
-      explain:'#DIV/0! always means a denominator evaluated to zero (or blank). Fixing the source data — not the formula — often solves it instantly.', xp:15, coins:8
+    { id:'w4c1', title:`Divided by nothing`, kicker:'#DIV/0!', type:'formula',
+      story:`B1 divides the sales in A1 by the number of bills in C1. Nobody has entered the bills yet, so there is a 0.`,
+      task:`There were <b>8</b> bills. Repair the data, not the formula.`,
+      grid:{ cols:6, rows:8, data:{A1:960, C1:0, B1:'=A1/C1'} },
+      target:{ cell:'C1', value:8 },
+      hints:[`#DIV/0! is about the number after the / sign.`,`The formula in B1 reads that number from C1.`,`Type 8 in C1 and watch B1.`],
+      explain:`B1 shows 120 now. The formula was fine all the time; it only waited for a real number.`, xp:15, coins:8
     },
-    { id:'w4c2', title:'The Vanishing Cell', kicker:'#REF!', type:'formula',
-      story:'A formula pointed at D1, but D1 got deleted, leaving a broken #REF! error in B1. Point the formula at the cell that actually holds the number now: A1.',
-      task:'B1 shows #REF! (simulated). Rewrite B1 to correctly reference A1 instead.',
-      grid:{ cols:6, rows:8, data:{A1:250, B1:'=#REF!+10'} },
-      target:{ cell:'B1', value:260, mustUse:['A1'] },
-      hints:['#REF! means the formula points at a cell that no longer exists.','Re-point the formula at a cell that DOES exist — A1 holds the real value.','Try =A1+10.'],
-      explain:'#REF! shows up when a referenced cell, row, or column was deleted. The fix is to update the formula to point at a valid cell.', xp:15, coins:8
+    { id:'w4c2', title:`The cell is gone`, kicker:'#REF!', type:'formula',
+      story:`B1 used to add a delivery fee of 50 to an amount. Then the column with the amount was deleted. The amount is in A1 now.`,
+      task:`Repair B1: A1 plus 50.`,
+      grid:{ cols:6, rows:8, data:{A1:480, B1:'=#REF!+50'} },
+      target:{ cell:'B1', value:530, mustUse:['A1'] },
+      hints:[`Tap B1 and look at the formula bar. #REF! stands where an address was.`,`Put the address of the amount there.`,`Try =A1+50.`],
+      explain:`480 + 50 = 530. The sheet can't guess which cell you mean after a deletion, so #REF! always needs your decision.`, xp:15, coins:8
     },
-    { id:'w4c3', title:'Text Meets Number', kicker:'#VALUE!', type:'formula',
-      story:'A1 accidentally contains the text "twelve" instead of the number 12, breaking a formula that adds A1+B1. Fix the data type in A1.',
-      task:'Change A1 from the text "twelve" to the number 12.',
-      grid:{ cols:6, rows:8, data:{A1:'twelve', B1:8, C1:'=A1+B1'} },
-      target:{ cell:'A1', value:12 },
-      hints:['#VALUE! usually means a formula expected a number but got text.','Find the cell holding text where a number belongs — that\'s A1.','Replace "twelve" with the digit 12.'],
-      explain:'#VALUE! flags a type mismatch — Sheets can\'t do math on the word "twelve". Typing the numeral instead fixes it immediately.', xp:15, coins:8
+    { id:'w4c3', title:`A word between numbers`, kicker:'#VALUE!', type:'formula',
+      story:`C1 adds the stock of two shelves. Meena wrote one of them as a word.`,
+      task:`Change A1 from "fifteen" to the number <b>15</b>.`,
+      grid:{ cols:6, rows:8, data:{A1:'fifteen', B1:20, C1:'=A1+B1'} },
+      target:{ cell:'A1', value:15 },
+      hints:[`#VALUE! means that a cell has the wrong kind of content.`,`Look at A1. For us it is a number, for the sheet it is seven letters.`,`Type 15 in A1.`],
+      explain:`C1 shows 35 now. In real files the text is harder to see: "15 " with a space or "15 pcs". Text sits on the left side of a cell and numbers on the right, and that is a good first clue.`, xp:15, coins:8
     },
-    { id:'w4c4', title:'Spell It Right', kicker:'#NAME?', type:'formula',
-      story:'Someone typed =SUME(A1:A3) instead of the real function name, and Sheets has no idea what "SUME" means.',
-      task:'In B1, write the correctly spelled SUM formula for A1:A3.',
-      grid:{ cols:6, rows:8, data:{A1:10,A2:20,A3:30} },
-      target:{ cell:'B1', value:60, mustUse:['SUM'] },
-      hints:['#NAME? means Sheets doesn\'t recognise a function name — usually a typo.','The real function is spelled S-U-M, nothing extra.','Try =SUM(A1:A3).'],
-      explain:'#NAME? is almost always a spelling mistake in a function name (or a missing quote around text). Sheets is picky about exact spelling.', xp:15, coins:8
+    { id:'w4c4', title:`One letter too many`, kicker:'#NAME?', type:'formula',
+      story:`Someone wrote =SUMM(A1:A3) and got #NAME?.`,
+      task:`Write the correct formula in B1: the sum of A1:A3.`,
+      grid:{ cols:6, rows:8, data:{A1:35,A2:15,A3:70} },
+      target:{ cell:'B1', value:120, mustUse:['SUM'] },
+      hints:[`#NAME? means: I don't know this word.`,`The function has only one M.`,`Try =SUM(A1:A3).`],
+      explain:`While you type, the sheet suggests function names. Take one from the list, and spelling mistakes can't happen.`, xp:15, coins:8
     },
-    { id:'w4c4b', title:'#N/A Detective', kicker:'Lookup errors', type:'mcq',
-      story:'A VLOOKUP formula returns #N/A instead of the customer\'s name you expected.',
-      task:'What does #N/A almost always mean here?',
-      options:['The formula has a typo in its function name','The search value wasn\'t found in the lookup range','A cell is dividing by zero','The range reference no longer exists'], answer:1,
-      hints:['#N/A is short for "not available" — think missing, not broken.','It\'s the classic lookup-function error: VLOOKUP, MATCH, XLOOKUP all raise it the same way.','Double-check the exact value you\'re searching for actually exists in the range — spelling and spacing count.'],
-      explain:'#N/A means the lookup ran fine but genuinely couldn\'t find a match — different from #NAME? (typo) or #REF! (broken reference).', xp:12, coins:6
+    { id:'w4c4b', title:`Nothing found`, kicker:'Lookup errors', type:'mcq',
+      story:`A formula looks for the price of "Stapler" in the price list and shows #N/A.`,
+      task:`What is the most likely reason?`,
+      options:['The function name is spelled wrong','There is no "Stapler" in the list','The price is zero','The price list was deleted'], answer:1,
+      why:[`That gives #NAME?.`, ``, `Then the result would simply be 0.`, `That gives #REF!.`],
+      hints:[`N/A stands for "not available".`,`The formula worked. The search had no result.`,`Compare the searched word with the list, letter by letter.`],
+      explain:`The search ran and found no match. Check the spelling and hidden spaces: "Stapler" and "Stapler " are different texts.`, xp:12, coins:6
     },
-    { id:'w4c5', title:'Boss: Match the Error', kicker:'Boss Battle', type:'mcq', boss:true,
-      story:'Quick-fire round: a formula returns #VALUE! after someone pasted "N/A" into a numeric column. What\'s the real cause?',
-      options:['Dividing by zero','A deleted cell reference','Text sitting where a number is expected','A misspelled function name'], answer:2,
-      hints:['#VALUE! is about the TYPE of data, not a missing reference or division.','"N/A" is text, not a number.','That mismatch is exactly what #VALUE! flags.'],
-      explain:'#VALUE! specifically flags type mismatches — text where a formula expected a number (or vice versa).', xp:20, coins:12
+    { id:'w4c5', title:`Boss: find the cause`, kicker:'Boss Battle', type:'mcq', boss:true,
+      story:`Yesterday =B2*C2 worked. Today it shows #VALUE!. Meena pasted new data in the evening, and C2 now contains <b>5 kg</b>.`,
+      task:`What went wrong?`,
+      options:['C2 is empty','Column C was deleted','C2 is text, not a number','The star must be an x'], answer:2,
+      why:[`An empty cell counts as 0, so the result would be 0.`, `A deleted column gives #REF!.`, ``, `The star is the correct sign for multiplying.`],
+      hints:[`#VALUE! is about the kind of content.`,`Can you multiply "5 kg" by 3 on a calculator?`,`The letters turn the whole cell into text.`],
+      explain:`"5 kg" is text. Store the 5 as a number and write the unit in the heading: Weight (kg).`, xp:20, coins:12
     }
   ]
 },
 
 // ---------------------------------------------------------
 {
-  id:'w5', icon:'🧰', name:'Productivity Functions', tagline:'Sheets, Formatting & Multiple Tabs',
+  id:'w5', icon:'🧰', name:'Productivity Functions', tagline:'Small helpers for every day',
   lesson:{
-    title:'The Daily-Driver Toolkit',
-    prof:`Some functions you\'ll use every single day. Add multiple sheet tabs to keep different data separate (Students / Attendance / Fees), and reference across them with <code>SheetName!A1</code>. Conditional formatting paints cells automatically based on rules you set once.`,
-    points:[
-      '<code>=COUNT(A1:A10)</code> counts non-empty numeric cells — great for "how many entries so far?"',
-      '<code>=CONCAT(A1,B1)</code> joins text from multiple cells — merge first + last name.',
-      '<code>=TEXT(TODAY(),"dd-mmm-yyyy")</code> formats today\'s date nicely, e.g. "04-Aug-2025".',
-      '<code>=UNIQUE(A1:A100)</code> strips duplicates — instantly cleans a messy list.',
-      'Click the <b>+</b> at the bottom to add a sheet; reference another tab\'s cell with <code>\'Sheet2\'!A1</code>.',
-      'Format > Conditional formatting paints cells automatically — e.g. colour any value over 100 green.'
+    title:`Small helpers for every day`,
+    prof:`Kavi's file grows: one tab for sales, one for customers, one for salaries. The same little jobs come back every day. How many entries are there? Which names are double? What is today's date? For each of them there is a short function, and tabs can read from each other.`,
+    words:[
+      [`Sheet tab`, `One page of the file. The tabs are at the bottom.`],
+      [`Conditional formatting`, `Colour that depends on a rule. When the value changes, the colour changes too.`],
+      [`Spill`, `One formula fills several cells with its results.`],
+      [`Format code`, `Letters that say how a date is written: dd is the day, mmm the short month, yyyy the year.`]
     ],
-    example:'An HR sheet has "Sheet1" for employees and "Sheet2" for salaries. =\'Sheet2\'!B2 pulls a salary straight into the main employee list.'
+    points:[
+      `<code>=COUNT(A1:A10)</code> counts the cells with <b>numbers</b>. <code>=COUNTA(A1:A10)</code> counts everything that is not empty, also text.`,
+      `<code>=CONCAT(A1,B1)</code> joins two texts without a space. <code>=A1&amp;" "&amp;B1</code> does it with a space.`,
+      `<code>=TODAY()</code> is today's date. It has brackets, but nothing between them.`,
+      `<code>=TEXT(TODAY(),"dd-mmm-yyyy")</code> writes a date the way you want, such as 05-Jan-2027. The result is text.`,
+      `<code>=UNIQUE(A1:A100)</code> lists every value once and spills downwards.`,
+      `<code>=Payroll!B2</code> reads cell B2 of the tab Payroll. A name with a space needs single quotes: <code>='My shop'!B2</code>.`,
+      `<b>Format → Conditional formatting</b> colours cells by a rule, for example every amount above 1000.`
+    ],
+    sheet:{ rows:[['Customer','Paid','Different names'],['Asha',200,'=UNIQUE(A2:A5)'],['Ravi','',''],['Asha',150,''],['Imran',90,''],['Payments','=COUNT(B2:B5)','']],
+      notes:[`UNIQUE stands in C2 only. Ravi and Imran spilled into the cells below.`, `Four rows, but only three numbers. Ravi's cell is empty.`] },
+    example:`A school has the tabs Students, Fees and Results. The front page shows <code>=COUNTA(Students!A2:A500)</code>: the number of students, always up to date, without opening the other tab.`,
+    mistakes:[
+      [`Using COUNT for names and getting 0.`, `COUNT sees only numbers. Use COUNTA for text.`],
+      [`Something stands in the way of a spill.`, `UNIQUE never writes over your data. Sheets shows #REF!, Excel #SPILL!. Empty the cells below the formula.`],
+      [`Calculating with the result of TEXT.`, `It is text. Calculate with the real date first, format it last.`]
+    ],
+    recap:`COUNT for numbers, COUNTA for everything, UNIQUE for a list without repeats, TabName!A1 for another tab.`
   },
   challenges:[
-    { id:'w5c1', title:'How Many Entries?', kicker:'COUNT', type:'formula',
-      story:'A signup form dumped scores into column A, with some rows still blank. HR wants to know how many actually filled it in.',
-      task:'In B1, count the non-empty numeric cells in A1:A6.',
-      grid:{ cols:6, rows:8, data:{A1:70,A2:85,A4:60,A6:91} },
+    { id:'w5c1', title:`How many have paid?`, kicker:'COUNT', type:'formula',
+      story:`Column A has one row per customer. An amount means paid, an empty cell means not yet.`,
+      task:`In B1, count the numbers in A1:A6.`,
+      grid:{ cols:6, rows:8, data:{A1:250,A2:90,A4:400,A6:120} },
       target:{ cell:'B1', value:4, mustUse:['COUNT'] },
-      hints:['COUNT only counts cells holding numbers.','Blank cells are simply skipped.','Try =COUNT(A1:A6).'],
-      explain:'=COUNT(A1:A6) tallies numeric entries only, ignoring blanks and text — handy for "how many records so far?"', xp:15, coins:8
+      hints:[`You want to know how many, not how much.`,`COUNT looks only at cells with a number.`,`Try =COUNT(A1:A6).`],
+      explain:`4 of 6 customers have paid. SUM would answer another question: how much money came in.`, xp:15, coins:8
     },
-    { id:'w5c2', title:'Join the Names', kicker:'CONCAT', type:'formula',
-      story:'First names live in A1, last names in B1. Marketing wants a single "Full Name" column.',
-      task:'In C1, combine A1 and B1 into one value.',
-      grid:{ cols:6, rows:8, data:{A1:'Ananya', B1:'Rao'} },
-      target:{ cell:'C1', value:'AnanyaRao', mustUse:['CONCAT'] },
-      hints:['CONCAT joins text from multiple cells together.','Syntax: =CONCAT(cell1,cell2).','Try =CONCAT(A1,B1).'],
-      explain:'=CONCAT(A1,B1) glues text together with no separator. (In World 9 you\'ll meet TEXTJOIN, which can add a space or comma between values.)', xp:15, coins:8
+    { id:'w5c2', title:`Build a bill number`, kicker:'CONCAT', type:'formula',
+      story:`Every bill number is a shop code and a number, written together.`,
+      task:`In C1, join A1 and B1.`,
+      grid:{ cols:6, rows:8, data:{A1:'KAVI-', B1:'0427'} },
+      target:{ cell:'C1', value:'KAVI-0427', mustUse:['CONCAT'] },
+      hints:[`Joining texts is called concatenating.`,`The function CONCAT takes the two cells, with a comma between them.`,`Try =CONCAT(A1,B1).`],
+      explain:`CONCAT puts nothing between the parts. That is right for a code. In a real sheet, format B1 as text first, or 0427 becomes 427. For first and last name you want a space: =A1&" "&B1.`, xp:15, coins:8
     },
-    { id:'w5c3', title:'Stamp Today\'s Date', kicker:'TEXT + TODAY', type:'formula',
-      story:'A report footer should always show today\'s date, formatted neatly as dd-mmm-yyyy, and update automatically every day.',
-      task:'In A1, format today\'s date as dd-mmm-yyyy using TEXT and TODAY together.',
+    { id:'w5c3', title:`Date on the bill`, kicker:'TEXT + TODAY', type:'formula',
+      story:`Every printed bill should carry the date of the day, written like 05-Jan-2027.`,
+      task:`In A1, show today's date in the form <b>dd-mmm-yyyy</b>.`,
       grid:{ cols:6, rows:8, data:{} },
       target:{ cell:'A1', mustUse:['TEXT','TODAY'], patternType:'date-ddmmmyyyy' },
-      hints:['You need two functions working together: TODAY() gets the date, TEXT() formats it.','The format code for this style is "dd-mmm-yyyy".','Try =TEXT(TODAY(),"dd-mmm-yyyy").'],
-      explain:'TODAY() returns the live date, and TEXT() reshapes how it displays — this pair auto-updates every day the sheet is opened.', xp:18, coins:10
+      hints:[`TODAY() gives the date. Another function decides how it looks.`,`TEXT has two parts: the date and the format code in quotes.`,`Try =TEXT(TODAY(),"dd-mmm-yyyy").`],
+      explain:`Tomorrow the cell shows tomorrow's date. For a bill that must keep its date forever, type the date instead: Ctrl+; does it in one step.`, xp:18, coins:10
     },
-    { id:'w5c4', title:'Clean the Duplicates', kicker:'UNIQUE', type:'formula',
-      story:'A customer list has accidental repeats from double form-submissions. Marketing wants a clean, duplicate-free list.',
-      task:'In C1, produce the list of unique values from A1:A6 (result should start in C1).',
-      grid:{ cols:6, rows:8, data:{A1:'Delhi',A2:'Pune',A3:'Delhi',A4:'Mumbai',A5:'Pune',A6:'Chennai'} },
-      target:{ cell:'C1', spillRows:[['Delhi'],['Pune'],['Mumbai'],['Chennai']], mustUse:['UNIQUE'] },
-      hints:['UNIQUE strips out repeated values, keeping the first occurrence.','Syntax: =UNIQUE(range).','Try =UNIQUE(A1:A6).'],
-      explain:'=UNIQUE(A1:A6) spills a clean list of distinct values downward from C1 — no manual dedup needed.', xp:18, coins:10
+    { id:'w5c4', title:`Which towns do we deliver to?`, kicker:'UNIQUE', type:'formula',
+      story:`Column A has the town of every order. Kavi wants each town once.`,
+      task:`In C1, list the different towns of A1:A6.`,
+      grid:{ cols:6, rows:8, data:{A1:'Madurai',A2:'Theni',A3:'Madurai',A4:'Karur',A5:'Theni',A6:'Salem'} },
+      target:{ cell:'C1', spillRows:[['Madurai'],['Theni'],['Karur'],['Salem']], mustUse:['UNIQUE'] },
+      hints:[`One function keeps the first of each value and drops the repeats.`,`Write it only in C1. The other results fill the cells below.`,`Try =UNIQUE(A1:A6).`],
+      explain:`Four towns, in the order they first appear. When an order from a new town comes in, the list grows by itself.`, xp:18, coins:10
     },
-    { id:'w5c5', title:'Reach Across Sheets', kicker:'Multiple sheets', type:'formula',
-      story:'Salaries live on a second tab called "Payroll". Your main sheet needs to display one employee\'s salary from there.',
-      task:'In A1, reference cell B2 on the sheet named Payroll.',
-      grid:{ cols:6, rows:8, data:{}, otherSheet:{name:'Payroll', data:{B2:52000}} },
-      target:{ cell:'A1', value:52000, mustUse:["Payroll!B2"] },
-      hints:['Cross-sheet references use the pattern SheetName!Cell.','If the sheet name has spaces you\'d wrap it in quotes, but "Payroll" is one word so it\'s simple.','Try =Payroll!B2.'],
-      explain:'SheetName!Cell (or \'Sheet Name\'!Cell if the name has spaces) pulls a value straight from another tab — perfect for splitting data across Students / Attendance / Fees tabs.', xp:20, coins:12
+    { id:'w5c5', title:`Look into another tab`, kicker:'Multiple sheets', type:'formula',
+      story:`Meena's salary is in the tab <b>Payroll</b>, cell B2. The front page should show it.`,
+      task:`In A1, read cell B2 of the tab Payroll.`,
+      grid:{ cols:6, rows:8, data:{}, otherSheet:{name:'Payroll', data:{A1:'Name',B1:'Salary',A2:'Meena',B2:14500}} },
+      target:{ cell:'A1', value:14500, mustUse:["Payroll!B2"] },
+      hints:[`The address starts with the name of the tab.`,`An exclamation mark stands between the tab and the cell.`,`Try =Payroll!B2.`],
+      explain:`14500 comes straight from the other tab. Change it there and the front page changes. You never have to keep the same number in two places.`, xp:20, coins:12
     },
-    { id:'w5c6', title:'Boss: Paint It Green', kicker:'Conditional formatting', type:'action', boss:true,
-      story:'A sales tracker should visually flag any month over ₹1,00,000 in green, so managers spot winners at a glance — no manual colouring.',
-      task:'Select A1:A5, open Conditional formatting, and set a rule: value > 100000 → green fill.',
-      grid:{ cols:6, rows:8, data:{A1:120000,A2:85000,A3:99000,A4:150000,A5:60000} },
-      target:{ action:'condformat', range:'A1:A5', op:'>', value:100000, color:'green' },
-      hints:['Format menu > Conditional formatting opens the rule builder.','The rule needs: condition "greater than", value 100000, and a green fill colour.','Once applied, A1 and A4 should turn green automatically.'],
-      explain:'Conditional formatting rules re-evaluate live — if a value later drops below the threshold, the colour disappears automatically. No manual re-painting ever again.', xp:22, coins:14
+    { id:'w5c6', title:`Boss: colour the good days`, kicker:'Conditional formatting', type:'action', boss:true,
+      story:`Kavi doesn't want to read five numbers. Days above ₹1000 should turn green by themselves.`,
+      task:`Select A1:A5 and make a conditional formatting rule: greater than <b>1000</b>, green.`,
+      grid:{ cols:6, rows:8, data:{A1:1250,A2:840,A3:1000,A4:1610,A5:720} },
+      target:{ action:'condformat', range:'A1:A5', op:'>', value:1000, color:'green' },
+      hints:[`Select the five cells first. The rule belongs to the selection.`,`Open Conditional formatting. Choose > and type 1000.`,`Press Apply. A1 and A4 turn green, but A3 with exactly 1000 does not.`],
+      explain:`The rule stays awake. Type 1300 in A2 and it turns green too. If 1000 itself should count, the rule needs ≥.`, xp:22, coins:14
     }
   ]
 },
 
 // ---------------------------------------------------------
 {
-  id:'w6', icon:'🛡', name:'Data Tools', tagline:'Validation, Protection & Pivots',
+  id:'w6', icon:'🛡', name:'Data Tools', tagline:'Keep the data clean and safe',
   lesson:{
-    title:'Keeping Data Clean & Safe',
-    prof:`A spreadsheet used by many people needs guardrails: dropdown lists so people can\'t typo "Marketing" as "Marketting", locked ranges so nobody overwrites a formula by accident, and pivot tables to summarise thousands of rows into one tidy view.`,
-    points:[
-      'Data > Data validation builds dropdown lists or restricts entries (e.g. only numbers 1–100).',
-      'Edit > Find and replace hunts down and swaps text, even inside formulas.',
-      'Right-click a cell > Comment to leave feedback; tag a teammate with @email to notify them.',
-      'Data > Protect sheets and ranges stops others from editing key formulas or headers.',
-      'Insert > Pivot table drags fields into Rows/Columns/Values to instantly summarise data.',
-      'Handy shortcuts: Ctrl+/ (list shortcuts), Ctrl+Shift+V (paste values only), Ctrl+Arrow (jump across data), Ctrl+Space (select column), Shift+Space (select row).'
+    title:`Stop mistakes before they happen`,
+    prof:`Three people type in Kavi's file now. One writes "Chennai", one "chennai " and one "Chenai". For the eye it is one city, for the sheet there are three. Cleaning later costs hours. It is much cheaper to let the sheet accept <b>only correct entries</b>, and to lock what nobody should touch.`,
+    words:[
+      [`Data validation`, `A rule about what may be typed in a cell.`],
+      [`Dropdown`, `A list to choose from. Nobody can misspell a word they don't type.`],
+      [`Protected range`, `Cells that others can't change.`],
+      [`Pivot table`, `A summary that groups rows and adds them up, without a formula.`]
     ],
-    example:'A shared "Vendor Requests" sheet uses a dropdown (Data validation) for Department, so nobody accidentally types "Sales " with a trailing space that breaks a lookup later.'
+    points:[
+      `<b>Data → Data validation</b> allows only a list of words, or only numbers between two limits.`,
+      `<b>Edit → Find and replace</b> (Ctrl+H) changes a word everywhere at once. Look at how many cells it changed.`,
+      `<b>Right-click → Comment</b> puts a question on a cell. The number stays as it is, and colleagues can answer.`,
+      `<b>Data → Protect sheets and ranges</b> locks headings and formulas against accidents.`,
+      `<b>Insert → Pivot table</b> turns thousands of rows into a small table: one line per group.`,
+      `<b>File → Download</b> saves the sheet as Excel, PDF or CSV for people who work with other programs.`,
+      `Keys that save time: Ctrl+Shift+V pastes values without formulas, Ctrl+Arrow jumps to the edge of the data, Ctrl+Space selects the column, Shift+Space the row.`
+    ],
+    sheet:{ rows:[['City','Orders','Counted as Chennai'],['Chennai',4,'=IF(A2="Chennai",B2,0)'],['Chenai',3,'=IF(A3="Chennai",B3,0)'],['Chennai ',5,'=IF(A4="Chennai",B4,0)'],['All','=SUM(B2:B4)','=SUM(C2:C4)']],
+      notes:[`Spelled correctly, so its 4 orders count.`, `One n is missing: 3 orders are lost.`, `A space at the end, which nobody can see: 5 orders are lost.`, `There were 12 orders.`, `The report says 4. A dropdown would have prevented this.`] },
+    example:`A clinic lets the reception choose the doctor from a dropdown and accepts only ages from 0 to 120. When the year is over, the report needs no cleaning at all.`,
+    mistakes:[
+      [`Colouring wrong entries red and thinking they are blocked.`, `Conditional formatting only shows them. Only validation stops them.`],
+      [`Replacing "1" with "one" in the whole sheet.`, `Then 2100 becomes "2one00". Search for something longer and check the result.`]
+    ],
+    recap:`Validation stops wrong entries, protection stops wrong changes, comments ask, and a pivot table summarises.`
   },
   challenges:[
-    { id:'w6c1', title:'Dropdown Discipline', kicker:'Data validation — list', type:'action',
-      story:'A requisition form keeps getting inconsistent department names typed by hand. Force a clean dropdown instead.',
-      task:'Select B1:B4 and add a Data validation rule with a dropdown list: Sales, Marketing, Finance, HR.',
-      grid:{ cols:6, rows:8, data:{A1:'Request 1',A2:'Request 2',A3:'Request 3',A4:'Request 4'} },
-      target:{ action:'validation-list', range:'B1:B4', options:['Sales','Marketing','Finance','HR'] },
-      hints:['Data menu > Data validation opens the rule panel.','Choose "List of items" and type the four department names, comma-separated.','Once applied, clicking any cell in B1:B4 should show a dropdown arrow.'],
-      explain:'A dropdown list guarantees every entry matches one of your approved values — no typos, no stray spaces, no broken lookups later.', xp:18, coins:10
+    { id:'w6c1', title:`Choose, don't type`, kicker:'Data validation — list', type:'action',
+      story:`Column B says how a customer paid. So far there is "Cash", "cash" and "csh".`,
+      task:`Give B1:B4 a dropdown with these items: <b>Cash, UPI, Card, Credit</b>.`,
+      grid:{ cols:6, rows:8, data:{A1:'Bill 1',A2:'Bill 2',A3:'Bill 3',A4:'Bill 4'} },
+      target:{ action:'validation-list', range:'B1:B4', options:['Cash','UPI','Card','Credit'] },
+      hints:[`Select B1:B4 first, then open Data validation.`,`The rule type is a dropdown list of items.`,`Type Cash, UPI, Card, Credit with commas and press Apply.`],
+      explain:`Every cell has a list now. All reports about payments will find exactly four words, never six spellings.`, xp:18, coins:10
     },
-    { id:'w6c2', title:'Keep It In Range', kicker:'Data validation — number range', type:'action',
-      story:'A quiz score column should never accept anything outside 0–100 — not even by accident.',
-      task:'Select A1:A5 and set a Data validation rule restricting entries to numbers between 0 and 100.',
+    { id:'w6c2', title:`Only sensible numbers`, kicker:'Data validation — number range', type:'action',
+      story:`Discounts in the shop go from 0 to 40 percent. Last week somebody typed 400.`,
+      task:`Let A1:A5 accept only numbers between <b>0</b> and <b>40</b>.`,
       grid:{ cols:6, rows:8, data:{} },
-      target:{ action:'validation-range', range:'A1:A5', min:0, max:100 },
-      hints:['Data validation isn\'t only for dropdowns — it can restrict number ranges too.','Choose "Number between" and set the min and max.','0 and 100 are your boundaries here.'],
-      explain:'Restricting the number range rejects invalid entries at the source — much safer than catching bad data after the fact.', xp:18, coins:10
+      target:{ action:'validation-range', range:'A1:A5', min:0, max:40 },
+      hints:[`It is the same window as for the dropdown.`,`Change the rule type to "Number between".`,`The smallest number is 0, the largest is 40.`],
+      explain:`Try it: type 400 in A1. The sheet refuses it. The mistake never gets into the data, so nobody has to find it later.`, xp:18, coins:10
     },
-    { id:'w6c3', title:'Find & Fix', kicker:'Find and replace', type:'action',
-      story:'A report labels quarters as "Q1" everywhere, but the client wants the friendlier "Quarter 1" instead.',
-      task:'Use Find and replace to change every "Q1" to "Quarter 1" in the sheet.',
-      grid:{ cols:6, rows:8, data:{A1:'Q1',A2:'Q1 Sales',A3:'Q2',B1:'Q1 Target'} },
-      target:{ action:'findreplace', find:'Q1', replace:'Quarter 1' },
-      hints:['Edit menu > Find and replace opens the tool (or Ctrl+H).','Type "Q1" in Find and "Quarter 1" in Replace.','Click Replace all to catch every occurrence at once.'],
-      explain:'Find and replace can even search inside formulas, which is a lifesaver when a column gets renamed and dozens of formulas need updating.', xp:15, coins:8
+    { id:'w6c3', title:`A new name everywhere`, kicker:'Find and replace', type:'action',
+      story:`The supplier "Raj" is called "Raj Traders" now, and the name is in many cells.`,
+      task:`Replace every <b>Raj</b> with <b>Raj Traders</b>.`,
+      grid:{ cols:6, rows:8, data:{A1:'Raj',A2:'Bill Raj',A3:'Mani',B1:'Pay Raj on Friday'} },
+      target:{ action:'findreplace', find:'Raj', replace:'Raj Traders' },
+      hints:[`Ctrl+H opens the window.`,`The old word goes into the first box, the new one into the second.`,`Find Raj, replace with Raj Traders, then Apply. Three cells change.`],
+      explain:`All three cells changed at once, and Mani stayed. Do it only once: a second time would give "Raj Traders Traders".`, xp:15, coins:8
     },
-    { id:'w6c4', title:'Leave a Note', kicker:'Comments', type:'action',
-      story:'You spot a suspicious number but aren\'t sure if it\'s a typo. Flag it for a teammate without changing the data.',
-      task:'Right-click cell A1 and add a Comment: "Please verify this figure."',
-      grid:{ cols:6, rows:8, data:{A1:88888} },
+    { id:'w6c4', title:`Ask, don't change`, kicker:'Comments', type:'action',
+      story:`A1 says that one pen costs ₹1000. That looks wrong, but only Kavi knows.`,
+      task:`Put a <b>comment</b> on A1 and ask about it, for example "Is this price correct?"`,
+      grid:{ cols:6, rows:8, data:{A1:1000, B1:'Price of one pen'} },
       target:{ action:'comment', cell:'A1' },
-      hints:['Right-click the cell to open the context menu.','Choose "Comment" (not the data itself).','Type your note and post it — a small marker appears on the cell.'],
-      explain:'Comments (and @mentions) create a conversation thread attached to a cell — resolved once the question is answered, without ever touching the underlying value.', xp:12, coins:6
+      hints:[`Select A1. The number itself must stay.`,`The button looks like a speech bubble.`,`Type your question and press Apply. A small corner marks the cell.`],
+      explain:`The question sits on the cell it is about, and the data is untouched. Never correct a number that you only <b>think</b> is wrong.`, xp:12, coins:6
     },
-    { id:'w6c5', title:'Lock the Headers', kicker:'Protect ranges', type:'action',
-      story:'Twelve people edit this sheet. Someone always manages to overwrite the header row by mistake.',
-      task:'Select A1:C1 and Protect this range so it can\'t be edited.',
-      grid:{ cols:6, rows:8, data:{A1:'Name',B1:'Score',C1:'Grade'} },
+    { id:'w6c5', title:`Hands off the headings`, kicker:'Protect ranges', type:'action',
+      story:`Meena typed a sale over the heading "Price" by mistake, and all formulas that looked for it stopped working.`,
+      task:`Protect A1:C1.`,
+      grid:{ cols:6, rows:8, data:{A1:'Item',B1:'Price',C1:'Stock',A2:'Pen',B2:10,C2:140} },
       target:{ action:'protect', range:'A1:C1' },
-      hints:['Data menu > Protect sheets and ranges.','Choose "Range" and select A1:C1.','A small lock icon should now appear on the protected cells.'],
-      explain:'Protected ranges are the spreadsheet equivalent of "please don\'t touch" tape — essential for shared team workbooks with critical headers or formulas.', xp:18, coins:10
+      hints:[`Select the three headings.`,`Look for Protect, in the Data menu or on the toolbar.`,`A small lock appears in each of the three cells.`],
+      explain:`Try to type in A1 now: it refuses. The rows below are still open for work. In Google Sheets you can also choose who may still edit.`, xp:18, coins:10
     },
-    { id:'w6c5b', title:'Guard the Data’s Shape', kicker:'Validation vs formatting', type:'mcq',
-      story:'You want to stop teammates from typing a negative number into a "Quantity" column, not just make negative numbers look red.',
-      task:'Which tool actually blocks the bad entry, rather than just styling it?',
-      options:['Conditional formatting','Data validation','Bold text','Freeze rows'], answer:1,
-      hints:['One of these only changes appearance after the fact — the number still gets saved.','The other one can reject the entry at the moment of typing.','Data > Data validation is the one with real "stop the entry" power.'],
-      explain:'Conditional formatting only changes how a cell looks; Data validation can actually reject entries that break a rule, right as they\'re typed.', xp:12, coins:6
+    { id:'w6c5b', title:`Show or stop?`, kicker:'Validation vs formatting', type:'mcq',
+      story:`Nobody should be able to enter a negative quantity.`,
+      task:`Which tool really prevents it?`,
+      options:['Conditional formatting','Data validation','A comment on the heading','A filter'], answer:1,
+      why:[`It paints the wrong number red, but the number is saved.`, ``, `A comment is a request. It can't stop anybody.`, `A filter hides rows that are already there.`],
+      hints:[`Three of them do something after the number is already in the sheet.`,`One of them acts at the moment of typing.`,`You used it for the discount.`],
+      explain:`Validation refuses the entry. Colour is still useful, for values that are allowed but unusual.`, xp:12, coins:6
     },
-    { id:'w6c6', title:'Boss: Summarise with a Pivot', kicker:'Pivot tables', type:'action', boss:true,
-      story:'Raw sales rows by region are useless at a glance. Managers want one summary: total sales per region.',
-      task:'Build a Pivot table grouping by Region (col A) and summing Sales (col B).',
-      grid:{ cols:6, rows:10, data:{A1:'Region',B1:'Sales',A2:'North',B2:400,A3:'South',B3:250,A4:'North',B4:600,A5:'South',B5:300,A6:'East',B6:500} },
+    { id:'w6c6', title:`Boss: one line per shelf`, kicker:'Pivot tables', type:'action', boss:true,
+      story:`Every sale has a kind of product and an amount. Kavi wants one line per kind.`,
+      task:`Make a pivot table: group by <b>Kind</b> (column A) and add up <b>Amount</b> (column B).`,
+      grid:{ cols:6, rows:10, data:{A1:'Kind',B1:'Amount',A2:'Paper',B2:300,A3:'Pens',B3:120,A4:'Paper',B4:450,A5:'Pens',B5:80,A6:'Bags',B6:600} },
       target:{ action:'pivot', groupCol:'A', valueCol:'B', agg:'sum' },
-      hints:['Insert > Pivot table starts the wizard.','Drag the Region field into Rows, Sales into Values.','Set the Values aggregation to SUM (it\'s the default for numbers).'],
-      explain:'A pivot table regroups raw rows into instant summaries — North: 1000, South: 550, East: 500 — without a single manual formula.', xp:25, coins:16
+      hints:[`Insert → Pivot table opens a new sheet with settings on the side.`,`Rows decides the groups, Values decides what is added up.`,`Rows: Kind. Values: Amount with SUM.`],
+      explain:`Paper 750, Pens 200, Bags 600, and 1550 in total. You wrote no formula. The last world is all about pivot tables.`, xp:25, coins:16
     },
-    { id:'w6c7', title:'Fast Fingers', kicker:'Keyboard shortcuts', type:'mcq',
-      story:'You just copied a formula, but you only want the resulting numbers pasted — not the formula itself, so it won\'t break when the source moves.',
-      task:'Which shortcut pastes values only?',
-      options:['Ctrl + Space','Ctrl + Shift + V','Shift + Space','Ctrl + /'], answer:1,
-      hints:['This isn\'t about selecting rows or columns.','It\'s specifically about how something gets pasted.','Ctrl+Shift+V is the "paste values only" shortcut.'],
-      explain:'Ctrl+Shift+V pastes just the calculated values, stripping out the formula — useful when you want to "freeze" a result. Ctrl+Space selects a column, Shift+Space selects a row, Ctrl+/ lists all shortcuts.', xp:12, coins:6
+    { id:'w6c7', title:`Only the numbers, please`, kicker:'Keyboard shortcuts', type:'mcq',
+      story:`Column D has formulas. Kavi wants to send the results to someone, without the formulas behind them.`,
+      task:`Which keys paste only the values?`,
+      options:['Ctrl + V','Ctrl + Shift + V','Ctrl + Space','Ctrl + H'], answer:1,
+      why:[`This pastes everything, formulas too.`, ``, `This selects the whole column.`, `This opens Find and replace.`],
+      hints:[`It is the normal paste with one more key.`,`The extra key is Shift.`,`Ctrl + Shift + V.`],
+      explain:`The result is stored as a plain number. It won't change any more, also when the cells behind the old formula change.`, xp:12, coins:6
     },
-    { id:'w6c8', title:'Ready to Send', kicker:'Exporting', type:'mcq',
-      story:'A client without a Google account needs your report as a file they can open offline in Excel.',
-      task:'Which menu path lets you export the sheet as an .xlsx file?',
-      options:['File > Share','File > Download > Microsoft Excel (.xlsx)','Format > Number','Insert > Chart'], answer:1,
-      hints:['You need a file, not a shared link.','The File menu has a Download submenu with format choices.','One of those choices is the Excel format.'],
-      explain:'File > Download offers Excel, PDF, CSV and more — perfect for sending reports to people without Sheets access, or for offline archiving.', xp:12, coins:6
+    { id:'w6c8', title:`A file for the accountant`, kicker:'Exporting', type:'mcq',
+      story:`The accountant works in Excel, without internet, and wants to see the formulas.`,
+      task:`What does Kavi send from Google Sheets?`,
+      options:['File → Download → PDF','File → Download → Microsoft Excel (.xlsx)','A screenshot','File → Download → CSV'], answer:1,
+      why:[`A PDF is good for reading and printing, but has no formulas.`, ``, `Nobody can calculate with a picture.`, `A CSV has only the values of one tab: no formulas and no colours.`],
+      hints:[`The file must open in Excel and keep its formulas.`,`Look in the File menu, under Download.`,`The ending of an Excel file is .xlsx.`],
+      explain:`.xlsx keeps all tabs, formulas and formats. Use PDF for something to print, and CSV for moving plain data into another program, such as Python.`, xp:12, coins:6
     }
   ]
 },
 
 // ---------------------------------------------------------
 {
-  id:'w7', icon:'🧠', name:'Logical Operators', tagline:'Teaching Sheets to Decide',
+  id:'w7', icon:'🧠', name:'Logical Operators', tagline:'Yes or no questions',
   lesson:{
-    title:'TRUE, FALSE, and Everything Between',
-    prof:`Logical operators compare two values and hand back a simple verdict: TRUE or FALSE. Combine them with IF, AND, OR, and NOT and your spreadsheet starts making real decisions — like a tiny, tireless intern.`,
-    points:[
-      '<code>=</code> equal to, <code>&lt;&gt;</code> not equal to, <code>&gt;</code> greater than, <code>&lt;</code> less than, <code>&gt;=</code> at least, <code>&lt;=</code> at most.',
-      '<code>=IF(A1&gt;100,"Over Budget","Within Budget")</code> — one condition, one outcome per branch.',
-      '<code>=AND(B1&gt;=50,C1&lt;100)</code> — every condition must be TRUE.',
-      '<code>=OR(D1="Yes",E1="Confirmed")</code> — at least one condition must be TRUE.',
-      '<code>=NOT(F1="Paid")</code> — flips a TRUE/FALSE result.',
-      'Nest them: <code>=IF(AND(A1&gt;50,OR(B1="Approved",C1="Pending")),"Go","Stop")</code>.'
+    title:`Teach the sheet to decide`,
+    prof:`All day long Kavi decides by simple rules. Stock below 10? Order more. Regular customer and a bill above ₹500? Give a discount. Every rule is a question with the answer yes or no. The sheet calls these answers <b>TRUE</b> and <b>FALSE</b>, and with four small functions you can turn any shop rule into a formula.`,
+    words:[
+      [`Condition`, `A question that is TRUE or FALSE, such as B2<10.`],
+      [`Comparison operator`, `The sign between the two sides: =, <>, >, <, >= or <=.`],
+      [`Nesting`, `Putting one function inside another, such as AND inside IF.`],
+      [`Edge case`, `The value right on the border, such as exactly 10 in the rule "below 10". Always test it.`]
     ],
-    example:'A loan approval sheet: =IF(AND(Score>=700,Income>=30000),"Approved","Review") auto-decides who needs a human to look twice.'
+    points:[
+      `<code>=</code> equal, <code>&lt;&gt;</code> not equal, <code>&gt;</code> more than, <code>&lt;</code> less than, <code>&gt;=</code> this or more, <code>&lt;=</code> this or less.`,
+      `<code>=AND(B2&lt;10,C2="Pen")</code> is TRUE only if <b>all</b> parts are TRUE.`,
+      `<code>=OR(B2&lt;10,C2="Pen")</code> is TRUE if <b>at least one</b> part is TRUE.`,
+      `<code>=NOT(C2="Pen")</code> turns TRUE into FALSE and FALSE into TRUE.`,
+      `AND and OR only answer TRUE or FALSE. To show a word or a number, put them into IF: <code>=IF(AND(…),"Order","Wait")</code>.`,
+      `Build a long rule from the inside out. Write the inner part alone in a cell, check its answer, then wrap the next function around it.`
+    ],
+    sheet:{ rows:[['Item','Stock','Sold a lot?','Order?'],['Pen',6,'Yes','=IF(AND(B2<10,C2="Yes"),"Order","Wait")'],['Stapler',3,'No','=IF(AND(B3<10,C3="Yes"),"Order","Wait")'],['Notebook',10,'Yes','=IF(AND(B4<10,C4="Yes"),"Order","Wait")']],
+      notes:[`6 is below 10, and it sells well. Both are TRUE.`, `Low stock, but nobody buys it. One FALSE is enough to say no.`, `Exactly 10 is <b>not</b> below 10. If 10 should count, write <=.`] },
+    example:`A college gives a scholarship to students with at least 85% who also come from the district or play for the state: <code>=IF(AND(B2&gt;=0.85,OR(C2="Yes",D2="State")),"Scholarship","No")</code>.`,
+    mistakes:[
+      [`Writing 10<B2<20 as in maths.`, `The sheet compares 10<B2 first and then TRUE<20. Write =AND(B2>10,B2<20).`],
+      [`Mixing up AND and OR because of everyday language. "Show me Chennai and Madurai" means OR: no city is both.`, `Ask: must one row fit both parts, or is one enough?`]
+    ],
+    recap:`AND needs all, OR needs one, NOT turns around, and IF turns the answer into something to read. Test the value on the border.`
   },
   challenges:[
-    { id:'w7c1', title:'Compare the Basics', kicker:'Comparison operators', type:'mcq',
-      story:'Quick check before we combine operators into formulas.',
-      task:'Which operator means "not equal to"?',
-      options:['=','<>','>=','<='], answer:1,
-      hints:['Equal to uses a plain =.','"Not equal" needs two symbols together.','It looks like angle brackets facing away from each other: <>.'],
-      explain:'<> means "not equal to" in Sheets — so =A1<>100 is TRUE whenever A1 is anything other than 100.', xp:10, coins:5
+    { id:'w7c1', title:`Everything except`, kicker:'Comparison operators', type:'mcq',
+      story:`Kavi wants to mark every bill that is not from Chennai.`,
+      task:`Which sign means "not equal to"?`,
+      options:['=','<>','>=','!='], answer:1,
+      why:[`This is "equal to".`, ``, `This means "this or more".`, `Python and JavaScript write it like this. Sheets and Excel don't know it.`],
+      hints:[`It is made of two signs.`,`Smaller or larger, but never the same.`,`The signs are < and >, written together.`],
+      explain:`<code>=A1&lt;&gt;"Chennai"</code> is TRUE for every other text, also for an empty cell.`, xp:10, coins:5
     },
-    { id:'w7c2', title:'Budget Flag, Take Two', kicker:'IF', type:'formula',
-      story:'Finance revisits the budget check: over 100 should read "Over Budget", otherwise "Within Budget".',
-      task:'In B1, flag A1 as "Over Budget" if greater than 100, else "Within Budget".',
-      grid:{ cols:6, rows:8, data:{A1:145} },
-      target:{ cell:'B1', value:'Over Budget', mustUse:['IF'] },
-      hints:['Same shape as before: =IF(test,true-result,false-result).','The test is A1>100.','Try =IF(A1>100,"Over Budget","Within Budget").'],
-      explain:'=IF(A1>100,"Over Budget","Within Budget") — the same IF pattern as before, now with clearer labels.', xp:15, coins:8
+    { id:'w7c2', title:`Time to order`, kicker:'IF', type:'formula',
+      story:`When fewer than 10 pieces are left, Kavi has to order new ones.`,
+      task:`In B1, show <b>Order</b> if A1 is less than 10, otherwise <b>Enough</b>.`,
+      grid:{ cols:6, rows:8, data:{A1:7} },
+      target:{ cell:'B1', value:'Order', mustUse:['IF'] },
+      hints:[`The question compares A1 with 10.`,`"Less than" is the sign <, and both words need quotes.`,`Try =IF(A1<10,"Order","Enough").`],
+      explain:`7 is less than 10. Type 10 in A1 and the word changes to Enough: the border itself is not "less than".`, xp:15, coins:8
     },
-    { id:'w7c3', title:'Both Must Be True', kicker:'AND', type:'formula',
-      story:'A form entry is only "Valid" if B1 is at least 50 AND C1 is under 100. Miss either condition and it\'s "Invalid".',
-      task:'In D1, mark "Valid" only if B1>=50 AND C1<100.',
-      grid:{ cols:6, rows:8, data:{B1:60, C1:80} },
-      target:{ cell:'D1', value:'Valid', mustUse:['AND'] },
-      hints:['AND() takes multiple conditions and needs ALL of them TRUE.','Wrap it inside IF: =IF(AND(cond1,cond2),"Valid","Invalid").','Try =IF(AND(B1>=50,C1<100),"Valid","Invalid").'],
-      explain:'AND() only returns TRUE when every condition inside it is TRUE — a strict all-or-nothing gate.', xp:18, coins:10
+    { id:'w7c3', title:`Both must fit`, kicker:'AND', type:'formula',
+      story:`Free gift wrapping is for bills of at least ₹300 <b>and</b> at most 5 items, because wrapping takes time.`,
+      task:`B1 is the bill, C1 the number of items. In D1, show <b>Wrap</b> if both rules fit, otherwise <b>No</b>.`,
+      grid:{ cols:6, rows:8, data:{B1:360, C1:4} },
+      target:{ cell:'D1', value:'Wrap', mustUse:['AND'] },
+      hints:[`"At least 300" is >=300. "At most 5" is <=5.`,`Put both into AND, and AND into IF.`,`Try =IF(AND(B1>=300,C1<=5),"Wrap","No").`],
+      explain:`360 is enough and 4 items are few enough: TRUE and TRUE. Change C1 to 6 and the answer is No, although the bill is still high enough.`, xp:18, coins:10
     },
-    { id:'w7c4', title:'Either Will Do', kicker:'OR', type:'formula',
-      story:'An order can proceed if D1 is "Yes" OR E1 is "Confirmed" — just one is enough.',
-      task:'In F1, show "Proceed" if D1="Yes" OR E1="Confirmed", else "Hold".',
-      grid:{ cols:6, rows:8, data:{D1:'No', E1:'Confirmed'} },
-      target:{ cell:'F1', value:'Proceed', mustUse:['OR'] },
-      hints:['OR() only needs ONE condition to be TRUE.','Wrap it in IF: =IF(OR(cond1,cond2),"Proceed","Hold").','Try =IF(OR(D1="Yes",E1="Confirmed"),"Proceed","Hold").'],
-      explain:'OR() is far more forgiving than AND() — any single TRUE condition is enough to pass the whole test.', xp:18, coins:10
+    { id:'w7c4', title:`One is enough`, kicker:'OR', type:'formula',
+      story:`Kavi delivers when the customer is over 60 years old <b>or</b> lives in the same street.`,
+      task:`D1 is the age, E1 says whether it is the same street. In F1, show <b>Deliver</b> if D1 is more than 60 or E1 is "Yes", otherwise <b>Pick up</b>.`,
+      grid:{ cols:6, rows:8, data:{D1:34, E1:'Yes'} },
+      target:{ cell:'F1', value:'Deliver', mustUse:['OR'] },
+      hints:[`One TRUE is enough, so you need OR.`,`The two parts are D1>60 and E1="Yes".`,`Try =IF(OR(D1>60,E1="Yes"),"Deliver","Pick up").`],
+      explain:`34 is not over 60, but the street fits, and that is enough. With AND this customer would have to walk.`, xp:18, coins:10
     },
-    { id:'w7c5', title:'Flip the Switch', kicker:'NOT', type:'formula',
-      story:'F1 tracks payment status. You need the opposite label: if F1 is NOT "Paid", show "Unpaid".',
-      task:'In G1, show "Unpaid" if F1 is not equal to "Paid" (use NOT), else "Paid".',
-      grid:{ cols:6, rows:8, data:{F1:'Pending'} },
-      target:{ cell:'G1', value:'Unpaid', mustUse:['NOT'] },
-      hints:['NOT() reverses a TRUE/FALSE result.','=IF(NOT(F1="Paid"),"Unpaid","Paid") reads almost like English.','Type it into G1: =IF(NOT(F1="Paid"),"Unpaid","Paid").'],
-      explain:'NOT(F1="Paid") flips the logic — TRUE becomes FALSE and vice versa, useful for "everything except this one case" rules.', xp:18, coins:10
+    { id:'w7c5', title:`Turn it around`, kicker:'NOT', type:'formula',
+      story:`Orders can have many states: New, Packed, On the way. Only "Delivered" is finished, all others are still open.`,
+      task:`In G1, show <b>Open</b> if F1 is not "Delivered", otherwise <b>Done</b>. Use NOT.`,
+      grid:{ cols:6, rows:8, data:{F1:'Packed'} },
+      target:{ cell:'G1', value:'Open', mustUse:['NOT'] },
+      hints:[`Ask first whether F1 is "Delivered". Then turn the answer around.`,`NOT goes around the comparison: NOT(F1="Delivered").`,`Try =IF(NOT(F1="Delivered"),"Open","Done").`],
+      explain:`Packed is not Delivered, so the order is open. You didn't have to list all the other states, also not the ones that somebody will invent next month.`, xp:18, coins:10
     },
-    { id:'w7c6', title:'Boss: Nest Your Logic', kicker:'Nested AND/OR/IF', type:'formula', boss:true,
-      story:'Final gate: proceed ("Go") only if A1 > 50 AND (B1 is "Approved" OR C1 is "Pending"). Anything else: "Stop".',
-      task:'In D1, build the nested formula described above.',
-      grid:{ cols:6, rows:8, data:{A1:65, B1:'Approved', C1:'Rejected'} },
-      target:{ cell:'D1', value:'Go', mustUse:['IF','AND','OR'] },
-      hints:['Build from the inside out: first the OR, then wrap it in AND with A1>50, then wrap that whole thing in IF.','=IF(AND(A1>50,OR(B1="Approved",C1="Pending")),"Go","Stop").','Double-check parentheses — every opening one needs a matching closer.'],
-      explain:'Nesting lets one formula express multi-layered business rules — exactly how real approval workflows get automated.', xp:28, coins:18
+    { id:'w7c6', title:`Boss: the discount rule`, kicker:'Nested AND/OR/IF', type:'formula', boss:true,
+      story:`Kavi explains the rule: "A bill must be above ₹500. And the customer must be a member, or it must be a Sunday."`,
+      task:`A1 is the bill, B1 is "Member" or "Guest", C1 is the day. In D1, show <b>10% off</b> if the rule fits, otherwise <b>Full price</b>.`,
+      grid:{ cols:6, rows:8, data:{A1:720, B1:'Guest', C1:'Sunday'} },
+      target:{ cell:'D1', value:'10% off', mustUse:['IF','AND','OR'] },
+      hints:[`Start inside: member or Sunday is OR(B1="Member",C1="Sunday").`,`This whole OR is one part of an AND. The other part is A1>500.`,`Try =IF(AND(A1>500,OR(B1="Member",C1="Sunday")),"10% off","Full price").`],
+      explain:`720 is above 500, and Sunday makes the OR true. Interviews love rules like this: say them in words first, then translate them from the inside out.`, xp:28, coins:18
     },
-    { id:'w7c7', title:'Cell Value or Literal?', kicker:'Dynamic vs static', type:'mcq',
-      story:'Two colleagues write formulas differently: one uses =A1+B1, the other uses =100+200. A month later the inputs change.',
-      task:'Which formula automatically updates when the underlying numbers change?',
-      options:['=100+200 (literal values)','=A1+B1 (cell references)','Neither updates automatically','Both update identically either way'], answer:1,
-      hints:['A literal value is baked into the formula text itself — it can\'t react to anything.','A cell reference points at a living cell whose content can change.','Only one of these two can be dynamic.'],
-      explain:'=A1+B1 is dynamic: change A1 or B1 and the formula recalculates instantly. =100+200 is frozen forever at 300 — great for quick one-off math, bad for anything meant to update.', xp:15, coins:8
+    { id:'w7c7', title:`A number that never wakes up`, kicker:'Dynamic vs static', type:'mcq',
+      story:`Two people calculate rent plus electricity. One writes =A1+B1, the other =6000+850. Next month electricity is 910.`,
+      task:`What happens when 910 is typed in B1?`,
+      options:['Both results change','Only =A1+B1 changes','Only =6000+850 changes','No result changes'], answer:1,
+      why:[`6000+850 doesn't look at any cell, so it can't notice B1.`, ``, `It is the other way round.`, `A1+B1 is calculated again as soon as B1 changes.`],
+      hints:[`Which formula reads a cell?`,`Numbers written in the formula stay as they are.`,`A reference always looks at what is in the cell now.`],
+      explain:`=A1+B1 is alive. Numbers written into a formula are called hard-coded, and they are the most common reason for an old number in a report.`, xp:15, coins:8
     }
   ]
 },
 
 // ---------------------------------------------------------
 {
-  id:'w8', icon:'🎯', name:'Intermediate Formulas', tagline:'Conditional Counting & Summing',
+  id:'w8', icon:'🎯', name:'Intermediate Formulas', tagline:'Count and add with a rule',
   lesson:{
-    title:'COUNTIF, SUMIF & Friends',
-    prof:`These functions add a rule to counting and summing: "only count/sum the rows that match this condition." The *S suffix (COUNTIFS, SUMIFS) means "more than one condition at once."`,
-    points:[
-      '<code>=COUNTIF(A2:A100,"Completed")</code> counts only cells matching "Completed".',
-      '<code>=SUMIF(B2:B100,"Electronics",C2:C100)</code> sums column C wherever column B says "Electronics".',
-      '<code>=AVERAGEIF(D2:D100,"&gt;80",D2:D100)</code> averages only values over 80.',
-      '<code>=COUNTIFS(A2:A100,"Yes",B2:B100,"&gt;10")</code> — multi-condition COUNTIF.',
-      '<code>=SUMIFS(C2:C100,A2:A100,"Confirmed",B2:B100,"Electronics")</code> — multi-condition SUMIF.'
+    title:`Only the rows that fit`,
+    prof:`"How much did we sell in total?" is easy. But the real questions sound like this: how much did we sell <b>to schools</b>? How many bills are <b>unpaid</b>? Every such question has a rule in it. SUMIF and COUNTIF take the rule and skip all other rows. If you learn only one world for an analyst interview, take this one.`,
+    words:[
+      [`Criterion`, `The rule that a cell must fit. Several of them are called criteria.`],
+      [`Criteria range`, `The cells in which the rule is checked.`],
+      [`Sum range`, `The cells that are added up when their row fits.`],
+      [`Wildcard`, `A star stands for any text: "Note*" fits Notebook and Notepad.`]
     ],
-    example:'An order tracker sums Electronics revenue only, or counts how many orders are Confirmed AND for Electronics, all without a single manual filter.'
+    points:[
+      `<code>=COUNTIF(A2:A100,"Due")</code> counts the cells that say Due.`,
+      `<code>=SUMIF(A2:A100,"School",B2:B100)</code> looks for School in A and adds the numbers from B in the same rows.`,
+      `<code>=AVERAGEIF(B2:B100,"&gt;500")</code> gives the average of all numbers above 500.`,
+      `With an <b>S</b> at the end there can be many rules: COUNTIFS, SUMIFS, AVERAGEIFS. A row must fit all of them.`,
+      `Careful with the order. SUMIF has the sum range <b>last</b>, SUMIFS has it <b>first</b>.`,
+      `A comparison goes into quotes: <code>"&gt;500"</code>. If the limit is in a cell, join it: <code>"&gt;"&amp;E1</code>.`
+    ],
+    sheet:{ rows:[['Customer','Amount','Status'],['School',1200,'Paid'],['Asha',90,'Due'],['School',800,'Due'],['School total','=SUMIF(A2:A4,"School",B2:B4)',''],['Bills due','=COUNTIF(C2:C4,"Due")',''],['School and due','=SUMIFS(B2:B4,A2:A4,"School",C2:C4,"Due")','']],
+      notes:[`Rows 2 and 4 are School: 1200 + 800.`, `Rows 3 and 4 say Due.`, `Only row 4 fits both rules: 800.`] },
+    example:`A call centre has one row per call. <code>=COUNTIFS(B:B,"Billing",C:C,"&gt;10")</code> answers in one cell how many billing calls took longer than ten minutes.`,
+    mistakes:[
+      [`Ranges of different length, such as A2:A100 and B2:B90.`, `SUMIFS shows an error. Start and end all ranges in the same rows.`],
+      [`Writing the parts of SUMIF into SUMIFS.`, `SUMIFS begins with the numbers to add. Use SUMIFS every time, also for one rule, and you only have to learn one order.`]
+    ],
+    recap:`Where do I look, what must be there, what do I add? SUMIFS starts with what to add.`
   },
   challenges:[
-    { id:'w8c1', title:'Count the Completed', kicker:'COUNTIF', type:'formula',
-      story:'A task tracker lists statuses in column A. HR wants to know how many tasks say "Completed".',
-      task:'In B1, count how many cells in A1:A6 equal "Completed".',
-      grid:{ cols:6, rows:8, data:{A1:'Completed',A2:'Pending',A3:'Completed',A4:'Completed',A5:'Pending',A6:'In Progress'} },
+    { id:'w8c1', title:`Bills to chase`, kicker:'COUNTIF', type:'formula',
+      story:`Column A has the state of six bills. Kavi wants to know how many customers to call.`,
+      task:`In B1, count the cells in A1:A6 that say <b>Due</b>.`,
+      grid:{ cols:6, rows:8, data:{A1:'Paid',A2:'Due',A3:'Paid',A4:'Due',A5:'Due',A6:'Part paid'} },
       target:{ cell:'B1', value:3, mustUse:['COUNTIF'] },
-      hints:['COUNTIF takes a range and a condition to match.','Syntax: =COUNTIF(range,"criterion").','Try =COUNTIF(A1:A6,"Completed").'],
-      explain:'=COUNTIF(A1:A6,"Completed") only counts exact matches to "Completed" — case is usually ignored but spelling must match.', xp:18, coins:10
+      hints:[`Counting with a rule: COUNT and IF in one name.`,`First the range, then the word in quotes.`,`Try =COUNTIF(A1:A6,"Due").`],
+      explain:`Three cells are exactly Due. Capital letters don't matter, "due" would count too. "Part paid" is another text.`, xp:18, coins:10
     },
-    { id:'w8c2', title:'Electronics Revenue', kicker:'SUMIF', type:'formula',
-      story:'Column B holds product categories, column C holds sale amounts. Finance wants the total for "Electronics" only.',
-      task:'In D1, sum C1:C5 where B1:B5 equals "Electronics".',
-      grid:{ cols:6, rows:8, data:{B1:'Electronics',C1:500,B2:'Clothing',C2:300,B3:'Electronics',C3:700,B4:'Clothing',C4:200,B5:'Electronics',C5:150} },
-      target:{ cell:'D1', value:1350, mustUse:['SUMIF'] },
-      hints:['SUMIF needs three parts: the condition range, the condition, then the range to actually sum.','Syntax: =SUMIF(condition_range,"criterion",sum_range).','Try =SUMIF(B1:B5,"Electronics",C1:C5).'],
-      explain:'=SUMIF(B1:B5,"Electronics",C1:C5) checks column B for matches, then adds up the corresponding values from column C.', xp:18, coins:10
+    { id:'w8c2', title:`What did the school spend?`, kicker:'SUMIF', type:'formula',
+      story:`Column B has the customer, column C the amount. The school asks for its total.`,
+      task:`In D1, add the amounts in C1:C5 where B1:B5 says <b>School</b>.`,
+      grid:{ cols:6, rows:8, data:{B1:'School',C1:640,B2:'Asha',C2:75,B3:'School',C3:1210,B4:'Office',C4:330,B5:'School',C5:150} },
+      target:{ cell:'D1', value:2000, mustUse:['SUMIF'] },
+      hints:[`Three parts: where to look, what to look for, what to add.`,`Look in B1:B5, add from C1:C5.`,`Try =SUMIF(B1:B5,"School",C1:C5).`],
+      explain:`640 + 1210 + 150 = 2000. The rows of Asha and the office are skipped.`, xp:18, coins:10
     },
-    { id:'w8c3', title:'Above-Average Only', kicker:'AVERAGEIF', type:'formula',
-      story:'You only want the average of scores that are already above 80 — the "high performers" average.',
-      task:'In B1, average the values in A1:A6 that are greater than 80.',
-      grid:{ cols:6, rows:8, data:{A1:92,A2:65,A3:88,A4:74,A5:95,A6:81} },
-      target:{ cell:'B1', value:89, mustUse:['AVERAGEIF'] },
-      hints:['AVERAGEIF works like SUMIF/COUNTIF but averages instead.','Syntax: =AVERAGEIF(range,"criterion",average_range).','Try =AVERAGEIF(A1:A6,">80",A1:A6).'],
-      explain:'=AVERAGEIF(A1:A6,">80",A1:A6) filters to values over 80 (92, 88, 95, 81) then averages just those — 89.', xp:20, coins:12
+    { id:'w8c3', title:`The average big bill`, kicker:'AVERAGEIF', type:'formula',
+      story:`Many tiny bills hide what the big customers spend. Kavi wants the average of bills above ₹200.`,
+      task:`In B1, average the numbers in A1:A6 that are more than 200.`,
+      grid:{ cols:6, rows:8, data:{A1:320,A2:45,A3:260,A4:200,A5:500,A6:30} },
+      target:{ cell:'B1', value:360, mustUse:['AVERAGEIF'] },
+      hints:[`It has the same shape as COUNTIF.`,`The rule is a comparison in quotes: ">200".`,`Try =AVERAGEIF(A1:A6,">200").`],
+      explain:`320, 260 and 500 fit, and their average is 360. The bill of exactly 200 is not more than 200. A third part is only needed when the numbers are in another column than the rule.`, xp:20, coins:12
     },
-    { id:'w8c4', title:'Two Conditions, One Count', kicker:'COUNTIFS', type:'formula',
-      story:'You need rows where column A says "Yes" AND column B is greater than 10 — both conditions at once.',
-      task:'In C1, count rows where A1:A5="Yes" and B1:B5>10.',
-      grid:{ cols:6, rows:8, data:{A1:'Yes',B1:15,A2:'No',B2:20,A3:'Yes',B3:5,A4:'Yes',B4:12,A5:'No',B5:8} },
+    { id:'w8c4', title:`Two rules, one count`, kicker:'COUNTIFS', type:'formula',
+      story:`Column A says if a customer is a member, column B how often they came this month. Kavi has a gift for members who came more than 4 times.`,
+      task:`In C1, count the rows where A1:A5 is <b>Member</b> and B1:B5 is more than 4.`,
+      grid:{ cols:6, rows:8, data:{A1:'Member',B1:6,A2:'Guest',B2:9,A3:'Member',B3:4,A4:'Member',B4:8,A5:'Guest',B5:2} },
       target:{ cell:'C1', value:2, mustUse:['COUNTIFS'] },
-      hints:['COUNTIFS stacks condition-pairs: range1,criterion1,range2,criterion2…','Syntax: =COUNTIFS(range1,"crit1",range2,"crit2").','Try =COUNTIFS(A1:A5,"Yes",B1:B5,">10").'],
-      explain:'=COUNTIFS(A1:A5,"Yes",B1:B5,">10") only counts rows 1 and 4 — both "Yes" AND over 10.', xp:22, coins:14
+      hints:[`Two rules need the function with the S.`,`Give pairs: range, rule, range, rule.`,`Try =COUNTIFS(A1:A5,"Member",B1:B5,">4").`],
+      explain:`Rows 1 and 4 fit both rules. Row 2 came 9 times but is a guest, and row 3 is a member who came exactly 4 times.`, xp:22, coins:14
     },
-    { id:'w8c5', title:'Boss: Confirmed Electronics', kicker:'SUMIFS', type:'formula', boss:true,
-      story:'Finance now wants revenue only from orders that are BOTH "Confirmed" status AND "Electronics" category — the toughest filter yet.',
-      task:'In D1, sum C1:C5 where A1:A5="Confirmed" and B1:B5="Electronics".',
-      grid:{ cols:6, rows:8, data:{A1:'Confirmed',B1:'Electronics',C1:500,A2:'Confirmed',B2:'Clothing',C2:300,A3:'Pending',B3:'Electronics',C3:700,A4:'Confirmed',B4:'Electronics',C4:250,A5:'Pending',B5:'Clothing',C5:150} },
-      target:{ cell:'D1', value:750, mustUse:['SUMIFS'] },
-      hints:['SUMIFS puts the sum range FIRST, unlike SUMIF: =SUMIFS(sum_range,range1,crit1,range2,crit2).','Both conditions must match on the same row to count.','Try =SUMIFS(C1:C5,A1:A5,"Confirmed",B1:B5,"Electronics").'],
-      explain:'=SUMIFS(C1:C5,A1:A5,"Confirmed",B1:B5,"Electronics") only sums rows 1 and 4 (500+250=750) — the multi-condition powerhouse of Sheets reporting.', xp:28, coins:18
+    { id:'w8c5', title:`Boss: money still on the way`, kicker:'SUMIFS', type:'formula', boss:true,
+      story:`How much does the school still have to pay? Column A has the customer, B the status, C the amount.`,
+      task:`In D1, add C1:C5 where A1:A5 is <b>School</b> and B1:B5 is <b>Due</b>.`,
+      grid:{ cols:6, rows:8, data:{A1:'School',B1:'Due',C1:430,A2:'School',B2:'Paid',C2:900,A3:'Office',B3:'Due',C3:250,A4:'School',B4:'Due',C4:620,A5:'Office',B5:'Paid',C5:140} },
+      target:{ cell:'D1', value:1050, mustUse:['SUMIFS'] },
+      hints:[`Say it aloud: add C, where A is School, and where B is Due.`,`SUMIFS begins with the numbers to add. Then come the pairs.`,`Try =SUMIFS(C1:C5,A1:A5,"School",B1:B5,"Due").`],
+      explain:`430 + 620 = 1050. This is exactly the kind of question that a manager asks in a meeting, and now it takes one cell.`, xp:28, coins:18
     }
   ]
 },
 
 // ---------------------------------------------------------
 {
-  id:'w9', icon:'🧭', name:'Lookup Kingdom', tagline:'VLOOKUP, HLOOKUP, XLOOKUP & Text Magic',
+  id:'w9', icon:'🧭', name:'Lookup Kingdom', tagline:'Fetch the right value',
   lesson:{
-    title:'The GPS of Spreadsheets',
-    prof:`Lookups find a needle in a haystack: "find this value, then bring me the info next to it." VLOOKUP searches down a column, HLOOKUP searches across a row, and XLOOKUP is the flexible modern successor to both. We\'ll also cover the text-shaping trio LOWER/UPPER/PROPER, plus SPLIT and TEXTJOIN.`,
-    points:[
-      '<code>=VLOOKUP("Apple",A2:C100,2,FALSE)</code> — searches column A for "Apple", returns column 2 of that row. FALSE = exact match.',
-      '<code>=HLOOKUP("Q1",A1:D5,2,FALSE)</code> — searches row 1 for "Q1", returns row 2 of that column.',
-      '<code>=XLOOKUP("Banana",A2:A100,C2:C100,"Not Found")</code> — flexible, works either direction, has a built-in fallback.',
-      '<code>=LOWER()</code>, <code>=UPPER()</code>, <code>=PROPER()</code> reshape text case.',
-      '<code>=SPLIT(text,delimiter)</code> breaks a string into separate cells; <code>=TEXTJOIN(delimiter,ignore_empty,range)</code> stitches them back together.'
+    title:`Look it up, don't type it`,
+    prof:`On the bill Kavi writes only the name of the item. The price is in the price list, a few columns away. Your finger would do it like this: go down the list until you find the name, then go right to the price. <b>VLOOKUP</b> and <b>XLOOKUP</b> do exactly what your finger does, for one item or for ten thousand.`,
+    words:[
+      [`Lookup`, `Find a value in one place and bring back something that belongs to it.`],
+      [`Key`, `The value you search for, such as an item name or a bill number. It should be there only once.`],
+      [`Exact match`, `Only the same value counts. In VLOOKUP you ask for it with FALSE.`],
+      [`Delimiter`, `The sign between parts of a text, such as the comma in "Pen, Bag".`]
     ],
-    example:'A price list has fruit names in column A, prices in column C. =XLOOKUP("Banana",A2:A100,C2:C100,"Not Found") instantly finds Banana\'s price — or politely says "Not Found".'
+    points:[
+      `<code>=VLOOKUP("Pen",A2:C50,3,FALSE)</code>: search Pen in the <b>first</b> column of the block, bring the value from its <b>third</b> column, exact match only.`,
+      `The V stands for vertical, so it goes down. <code>HLOOKUP</code> does the same along a row.`,
+      `<code>=XLOOKUP("Pen",A2:A50,C2:C50,"Not in the list")</code> is newer and easier: where to search, where to fetch, and what to say if nothing is found.`,
+      `<code>UPPER</code>, <code>LOWER</code> and <code>PROPER</code> change big and small letters: PEN, pen, Pen.`,
+      `<code>=SPLIT(A1,", ")</code> cuts a text into several cells. <code>=TEXTJOIN(", ",TRUE,A1:A9)</code> joins cells into one text and skips the empty ones.`
+    ],
+    sheet:{ rows:[['Item','Shelf','Price','On the bill','Price'],['Pen','A',10,'Bag','=VLOOKUP(D2,A2:C4,3,FALSE)'],['Bag','C',650,'Pen','=XLOOKUP(D3,A2:A4,C2:C4,"Not in the list")'],['Ruler','A',15,'Glue','=XLOOKUP(D4,A2:A4,C2:C4,"Not in the list")']],
+      notes:[`Bag is found in row 3. The third column of that row is 650.`, `XLOOKUP needs no column number.`, `There is no Glue, so the last part is shown.`] },
+    example:`HR gets a list of 300 employee numbers and has to add the department to each. One XLOOKUP into the staff list, copied down 300 rows, replaces a whole day of copying by hand.`,
+    mistakes:[
+      [`Leaving out FALSE in VLOOKUP.`, `Then it looks for something near and may bring a wrong price without any error. Always write FALSE.`],
+      [`Searching a price list where "Pen" stands twice.`, `Only the first one is found. Check the key with COUNTIF: every count must be 1.`],
+      [`Copying the formula down without dollars: the list A2:C4 moves too.`, `Pin it: $A$2:$C$4.`]
+    ],
+    recap:`What do I search, where do I search, what do I bring back? VLOOKUP counts columns and needs FALSE; XLOOKUP gets two ranges.`
   },
   challenges:[
-    { id:'w9c1', title:'Find the Apple\'s Price', kicker:'VLOOKUP', type:'formula',
-      story:'A produce price list has names in column A and prices in column C. Look up the price of "Apple".',
-      task:'In E1, VLOOKUP "Apple" in A1:C3, returning column 3 (the price), exact match.',
-      grid:{ cols:6, rows:8, data:{A1:'Apple',B1:'Fruit',C1:40,A2:'Banana',B2:'Fruit',C2:20,A3:'Mango',B3:'Fruit',C3:60} },
-      target:{ cell:'E1', value:40, mustUse:['VLOOKUP'] },
-      hints:['VLOOKUP syntax: =VLOOKUP(search_value,range,column_index,FALSE).','Count from the first column of the range: A is 1, B is 2, C is 3. The price is in C, so column_index is 3.','Try =VLOOKUP("Apple",A1:C3,3,FALSE).'],
-      explain:'=VLOOKUP("Apple",A1:C3,3,FALSE) scans column A top-to-bottom for "Apple", then returns the 3rd column of that row: 40. FALSE forces an exact match. Leave it out and VLOOKUP guesses with an approximate match, one of the most common mistakes at work.', xp:20, coins:12
+    { id:'w9c1', title:`What does the bag cost?`, kicker:'VLOOKUP', type:'formula',
+      story:`A1:C3 is the price list: item, shelf and price.`,
+      task:`In E1, find the price of <b>Bag</b> with VLOOKUP, exact match.`,
+      grid:{ cols:6, rows:8, data:{A1:'Pen',B1:'Shelf A',C1:10,A2:'Bag',B2:'Shelf C',C2:650,A3:'Ruler',B3:'Shelf A',C3:15} },
+      target:{ cell:'E1', value:650, mustUse:['VLOOKUP'] },
+      hints:[`Four parts: what, where, which column, FALSE.`,`Count the columns of the block: A is 1, B is 2, C is 3.`,`Try =VLOOKUP("Bag",A1:C3,3,FALSE).`],
+      explain:`Bag stands in row 2, and the third column there has 650. The 3 is a position in the block A1:C3. If somebody inserts a column, it can point to the wrong one.`, xp:20, coins:12
     },
-    { id:'w9c2', title:'Read the Row', kicker:'HLOOKUP', type:'formula',
-      story:'Quarterly labels sit across row 1, values sit in row 2. Find the value under "Q2".',
-      task:'In E1, HLOOKUP "Q2" in A1:D2, returning row 2, exact match.',
-      grid:{ cols:6, rows:8, data:{A1:'Q1',B1:'Q2',C1:'Q3',D1:'Q4',A2:100,B2:150,C2:130,D2:170} },
-      target:{ cell:'E1', value:150, mustUse:['HLOOKUP'] },
-      hints:['HLOOKUP searches across a ROW instead of down a column.','Syntax: =HLOOKUP(search_value,range,row_index,FALSE).','Try =HLOOKUP("Q2",A1:D2,2,FALSE).'],
-      explain:'=HLOOKUP("Q2",A1:D2,2,FALSE) scans row 1 for "Q2", then returns the value from row 2 in that same column.', xp:20, coins:12
+    { id:'w9c2', title:`Along the row`, kicker:'HLOOKUP', type:'formula',
+      story:`Some tables lie on their side: the days are in row 1 and the sales below them in row 2.`,
+      task:`In E1, find the sales of <b>Wed</b> with HLOOKUP, exact match.`,
+      grid:{ cols:6, rows:8, data:{A1:'Mon',B1:'Tue',C1:'Wed',D1:'Thu',A2:620,B2:480,C2:910,D2:350} },
+      target:{ cell:'E1', value:910, mustUse:['HLOOKUP'] },
+      hints:[`It works like VLOOKUP, but you count rows and not columns.`,`The sales are in the second row of the block.`,`Try =HLOOKUP("Wed",A1:D2,2,FALSE).`],
+      explain:`It found Wed in the first row and went one down: 910. You will rarely build such tables yourself, but reports from others often look like this.`, xp:20, coins:12
     },
-    { id:'w9c3', title:'The Modern Master', kicker:'XLOOKUP', type:'formula',
-      story:'Same fruit price list, but this time use the more flexible XLOOKUP, with a graceful fallback if nothing matches.',
-      task:'In E1, XLOOKUP "Banana" in A1:A3, returning matching value from C1:C3, with "Not Found" as the fallback.',
-      grid:{ cols:6, rows:8, data:{A1:'Apple',C1:40,A2:'Banana',C2:20,A3:'Mango',C3:60} },
-      target:{ cell:'E1', value:20, mustUse:['XLOOKUP'] },
-      hints:['XLOOKUP syntax: =XLOOKUP(search_value,search_range,return_range,fallback).','No column counting needed — just point at the two ranges directly.','Try =XLOOKUP("Banana",A1:A3,C1:C3,"Not Found").'],
-      explain:'XLOOKUP is direction-agnostic and always defaults to exact match, plus it lets you define exactly what to show when nothing\'s found — cleaner than VLOOKUP\'s #N/A.', xp:22, coins:14
+    { id:'w9c3', title:`With a polite answer`, kicker:'XLOOKUP', type:'formula',
+      story:`Column A has bill numbers, column C the names of the customers. A caller asks about bill 304.`,
+      task:`In E1, find the name for bill <b>304</b> with XLOOKUP. If there is none, show <b>No such bill</b>.`,
+      grid:{ cols:6, rows:8, data:{A1:302,C1:'Asha',A2:303,C2:'Ravi',A3:304,C3:'Imran'} },
+      target:{ cell:'E1', value:'Imran', mustUse:['XLOOKUP'] },
+      hints:[`Where to search: A1:A3. Where to fetch: C1:C3.`,`304 is a number, so it has no quotes. The polite answer is text and has them.`,`Try =XLOOKUP(304,A1:A3,C1:C3,"No such bill").`],
+      explain:`Imran. Change 304 to 999 and the cell says "No such bill" instead of #N/A. XLOOKUP also takes an exact match by itself and can fetch from the left.`, xp:22, coins:14
     },
-    { id:'w9c4', title:'Case Control', kicker:'LOWER / UPPER / PROPER', type:'formula',
-      story:'A messy name entry "sivaADITHYA" needs to become properly capitalised for a certificate: "Sivaadithya".',
-      task:'In B1, use PROPER to fix the capitalisation of A1.',
-      grid:{ cols:6, rows:8, data:{A1:'sivaADITHYA'} },
-      target:{ cell:'B1', value:'Sivaadithya', mustUse:['PROPER'] },
-      hints:['PROPER capitalises the first letter of each word.','Syntax: =PROPER(text).','Try =PROPER(A1).'],
-      explain:'PROPER standardises messy capitalisation instantly — great for cleaning up names or product titles before a merge.', xp:15, coins:8
+    { id:'w9c4', title:`Names for the envelope`, kicker:'LOWER / UPPER / PROPER', type:'formula',
+      story:`A customer typed the name with the caps key on. On an envelope it should look right.`,
+      task:`In B1, write the name of A1 with one big letter at the start of each word.`,
+      grid:{ cols:6, rows:8, data:{A1:'fATHIMA bEEVI'} },
+      target:{ cell:'B1', value:'Fathima Beevi', mustUse:['PROPER'] },
+      hints:[`UPPER makes all letters big, LOWER makes all small.`,`The third function writes text as a proper name.`,`Try =PROPER(A1).`],
+      explain:`Fathima Beevi. Look at the results before you print them: PROPER makes "McDonald" into "Mcdonald".`, xp:15, coins:8
     },
-    { id:'w9c5', title:'Break It Apart', kicker:'SPLIT', type:'formula',
-      story:'One cell has "Apple, Banana, Cherry" jammed together. Separate it into individual cells.',
-      task:'In B1, split A1 by the delimiter ", " so results spill into separate cells.',
-      grid:{ cols:6, rows:8, data:{A1:'Apple, Banana, Cherry'} },
-      target:{ cell:'B1', spill:['Apple','Banana','Cherry'], mustUse:['SPLIT'] },
-      hints:['SPLIT breaks text apart at a delimiter you choose.','Syntax: =SPLIT(text,delimiter).','Try =SPLIT(A1,", ").'],
-      explain:'=SPLIT(A1,", ") spills "Apple", "Banana", "Cherry" into B1, C1, D1 — the reverse of joining text together.', xp:18, coins:10
+    { id:'w9c5', title:`One cell, three items`, kicker:'SPLIT', type:'formula',
+      story:`An order came by phone message and somebody pasted it into one cell.`,
+      task:`In B1, cut A1 at each comma and space, so that every item gets its own cell.`,
+      grid:{ cols:6, rows:8, data:{A1:'Pen, Ruler, Glue'} },
+      target:{ cell:'B1', spill:['Pen','Ruler','Glue'], mustUse:['SPLIT'] },
+      hints:[`The function needs the text and the sign between the items.`,`The sign is a comma followed by a space, in quotes: ", ".`,`Try =SPLIT(A1,", ").`],
+      explain:`Pen, Ruler and Glue spill into B1, C1 and D1. Now each of them can be counted or looked up.`, xp:18, coins:10
     },
-    { id:'w9c6', title:'Boss: Stitch It Back', kicker:'TEXTJOIN', type:'formula', boss:true,
-      story:'Now do the opposite: three separate fruit cells need to become one clean, comma-separated string for a report.',
-      task:'In D1, TEXTJOIN A1:A3 with ", " as the delimiter, ignoring empty cells.',
-      grid:{ cols:6, rows:8, data:{A1:'Apple',A2:'Banana',A3:'Cherry'} },
-      target:{ cell:'D1', value:'Apple, Banana, Cherry', mustUse:['TEXTJOIN'] },
-      hints:['TEXTJOIN syntax: =TEXTJOIN(delimiter,ignore_empty,range).','The delimiter here is ", " and ignore_empty should be TRUE.','Try =TEXTJOIN(", ",TRUE,A1:A3).'],
-      explain:'=TEXTJOIN(", ",TRUE,A1:A3) merges a whole range into one tidy string, skipping any blanks along the way — SPLIT\'s natural partner in crime.', xp:22, coins:14
+    { id:'w9c6', title:`Boss: a shopping list in one line`, kicker:'TEXTJOIN', type:'formula', boss:true,
+      story:`Kavi wants to send the order to the supplier as one line of text. One cell of the list is empty.`,
+      task:`In D1, join A1:A4 with a comma and a space, and skip the empty cell.`,
+      grid:{ cols:6, rows:8, data:{A1:'Pen',A2:'Bag',A4:'Glue'} },
+      target:{ cell:'D1', value:'Pen, Bag, Glue', mustUse:['TEXTJOIN'] },
+      hints:[`Three parts: the sign between, whether to skip empty cells, the range.`,`TRUE means: yes, skip the empty ones.`,`Try =TEXTJOIN(", ",TRUE,A1:A4).`],
+      explain:`Pen, Bag, Glue. With FALSE you would see "Pen, Bag, , Glue", because the empty cell would also get its comma.`, xp:22, coins:14
     }
   ]
 },
 
 // ---------------------------------------------------------
 {
-  id:'w10', icon:'🛠', name:'Error Handling', tagline:'Formulas That Fail Gracefully',
+  id:'w10', icon:'🛠', name:'Error Handling', tagline:'Expect the problem',
   lesson:{
-    title:'Catching Errors Before Users See Them',
-    prof:`Instead of letting a scary #DIV/0! or #N/A leak into a report, wrap formulas so they fail politely with a friendly message — or a fallback value that keeps downstream formulas working.`,
-    points:[
-      '<code>=IFERROR(value,value_if_error)</code> catches ANY error and replaces it with a fallback.',
-      '<code>=ISERROR(value)</code> just checks — returns TRUE/FALSE without hiding anything.',
-      '<code>=IFNA(value,value_if_na)</code> catches ONLY #N/A errors, letting other errors through.',
-      '<code>=ISNA(value)</code> specifically checks for #N/A.',
-      '<code>=ISNUMBER(value)</code> confirms a cell actually holds a number before you calculate with it.'
+    title:`When something is missing`,
+    prof:`On a new sheet the average per bill shows #DIV/0! until the first bill comes. Nothing is broken, the data just isn't there yet. For such <b>expected</b> gaps you can tell the formula what to show instead. But take care: hiding an error that you did <b>not</b> expect is like switching off the smoke alarm.`,
+    words:[
+      [`Fallback`, `What is shown instead of an error, for example "No bills yet".`],
+      [`IS function`, `A function that only checks and answers TRUE or FALSE: ISNUMBER, ISERROR, ISNA.`],
+      [`Input`, `A value that a formula gets from somebody, and that can be wrong.`]
     ],
-    example:'=IF(ISNUMBER(A2), IFERROR(A2*2,"Err"), "Not a number") — doubles A2 if it\'s numeric, and gracefully handles both bad inputs and calculation errors.'
+    points:[
+      `<code>=IFERROR(A2/B2,"No bills yet")</code> shows the result, or the fallback if there is <b>any</b> error.`,
+      `<code>=IFNA(VLOOKUP(…),"New item")</code> reacts only to <b>#N/A</b>, "not found". All other errors stay visible, and that is good.`,
+      `<code>=ISERROR(A2/B2)</code> answers TRUE or FALSE and changes nothing. Use it to count or colour the problems.`,
+      `<code>=ISNA(…)</code> is the same question, only for "not found".`,
+      `<code>=ISNUMBER(A2)</code> checks the input before you calculate. The text "12 pcs" gives FALSE.`,
+      `Prefer a word or an empty text as a fallback. A 0 looks like a real result and pulls averages down.`
+    ],
+    sheet:{ rows:[['Sales','Bills','Per bill','Is A a number?'],[1200,4,'=IFERROR(A2/B2,"No bills yet")','=ISNUMBER(A2)'],[0,0,'=IFERROR(A3/B3,"No bills yet")','=ISNUMBER(A3)'],['12 pcs',3,'=IFERROR(A4/B4,"No bills yet")','=ISNUMBER(A4)']],
+      notes:[`No error, so the normal result 300 is shown.`, `0 / 0 is an error, and the fallback fits.`, `Careful! Here the fallback is <b>wrong</b>: there are 3 bills, but the sales are text. IFERROR hides that. The last column shows it.`] },
+    example:`A bank checks a list of new accounts. In a helper column stands <code>=ISNUMBER(C2)</code> for the postcode. A filter on FALSE shows the eleven rows that need a phone call.`,
+    mistakes:[
+      [`Putting IFERROR around everything from the beginning.`, `First make the formula work without it. Add it only for a gap that you can name.`],
+      [`Using 0 as the fallback of a price lookup.`, `Then a new item is sold for free. Show "New item" instead.`]
+    ],
+    recap:`IFERROR catches everything, IFNA only "not found", and the IS functions just answer yes or no. Hide only what you expect.`
   },
   challenges:[
-    { id:'w10c1', title:'Fallback Instead of Fear', kicker:'IFERROR', type:'formula',
-      story:'A division formula (A2/B2) might hit #DIV/0! if B2 is ever blank. Wrap it so it shows "N/A" instead of a scary error.',
-      task:'In C2, divide A2 by B2, but show "N/A" instead of any error.',
-      grid:{ cols:6, rows:8, data:{A2:100, B2:0} },
-      target:{ cell:'C2', value:'N/A', mustUse:['IFERROR'] },
-      hints:['IFERROR wraps around a risky formula and gives a fallback.','Syntax: =IFERROR(risky_formula,"fallback").','Try =IFERROR(A2/B2,"N/A").'],
-      explain:'=IFERROR(A2/B2,"N/A") lets the formula fail silently and shows a friendly fallback — no more #DIV/0! scaring your report viewers.', xp:18, coins:10
+    { id:'w10c1', title:`Before the first customer`, kicker:'IFERROR', type:'formula',
+      story:`At 9 in the morning there are no sales and no bills. The cell for sales per bill should not frighten anybody.`,
+      task:`In C2, divide A2 by B2. If there is an error, show <b>No bills yet</b>.`,
+      grid:{ cols:6, rows:8, data:{A1:'Sales',B1:'Bills',C1:'Per bill',A2:0,B2:0} },
+      target:{ cell:'C2', value:'No bills yet', mustUse:['IFERROR'] },
+      hints:[`First think of the calculation alone: A2/B2.`,`Put it into IFERROR. The second part is the text to show.`,`Try =IFERROR(A2/B2,"No bills yet").`],
+      explain:`Type 500 in A2 and 4 in B2: the cell shows 125 by itself. The fallback only appears while it is needed.`, xp:18, coins:10
     },
-    { id:'w10c2', title:'Just Check, Don\'t Hide', kicker:'ISERROR', type:'formula',
-      story:'Before deciding what to do, you first want to know: does A2/B2 actually error out or not?',
-      task:'In D2, check whether A2/B2 is an error (TRUE/FALSE), without hiding it.',
-      grid:{ cols:6, rows:8, data:{A2:100, B2:0} },
+    { id:'w10c2', title:`Only tell me`, kicker:'ISERROR', type:'formula',
+      story:`Kavi doesn't want to hide the problem, but to find it. A second column should say TRUE where a calculation fails.`,
+      task:`In D2, check whether A2/B2 gives an error.`,
+      grid:{ cols:6, rows:8, data:{A2:750, B2:0} },
       target:{ cell:'D2', value:true, mustUse:['ISERROR'] },
-      hints:['ISERROR just reports TRUE or FALSE — it doesn\'t replace anything.','Syntax: =ISERROR(formula).','Try =ISERROR(A2/B2).'],
-      explain:'=ISERROR(A2/B2) returns TRUE here since B2 is 0 — useful inside a bigger IF() when you want custom logic instead of a simple fallback.', xp:18, coins:10
+      hints:[`The function starts with IS and asks a yes or no question.`,`The calculation goes into its brackets.`,`Try =ISERROR(A2/B2).`],
+      explain:`TRUE: nobody can divide by 0. In a long list you would now filter on TRUE and repair only those rows.`, xp:18, coins:10
     },
-    { id:'w10c3', title:'Only Catch #N/A', kicker:'IFNA', type:'formula',
-      story:'A VLOOKUP for "Cat" fails because "Cat" isn\'t in the list — that\'s a #N/A error specifically. Catch just that.',
-      task:'In C1, VLOOKUP "Cat" in A1:B2 and show "Not found" only if it\'s a #N/A error.',
-      grid:{ cols:6, rows:8, data:{A1:'Dog',B1:5,A2:'Bird',B2:3} },
-      target:{ cell:'C1', value:'Not found', mustUse:['IFNA','VLOOKUP'] },
-      hints:['IFNA wraps specifically around #N/A-prone formulas like VLOOKUP.','Syntax: =IFNA(lookup_formula,"fallback").','Try =IFNA(VLOOKUP("Cat",A1:B2,2,FALSE),"Not found").'],
-      explain:'=IFNA(VLOOKUP("Cat",A1:B2,2,FALSE),"Not found") only intercepts #N/A — if some other unrelated error occurred, IFNA would let it show through, unlike IFERROR which catches everything.', xp:22, coins:14
+    { id:'w10c3', title:`A new item`, kicker:'IFNA', type:'formula',
+      story:`The supplier sent "Compass", but it is not in the price list yet. That is a normal thing and needs a friendly answer.`,
+      task:`In C1, look up <b>Compass</b> in A1:B2 (price in column 2, exact match). If it isn't found, show <b>New item</b>. Use IFNA and VLOOKUP.`,
+      grid:{ cols:6, rows:8, data:{A1:'Glue',B1:35,A2:'Tape',B2:20} },
+      target:{ cell:'C1', value:'New item', mustUse:['IFNA','VLOOKUP'] },
+      hints:[`Write the lookup first: VLOOKUP("Compass",A1:B2,2,FALSE).`,`IFNA goes around it. Its second part is the friendly answer.`,`Try =IFNA(VLOOKUP("Compass",A1:B2,2,FALSE),"New item").`],
+      explain:`Compass is missing, so "New item" appears. If the price list itself were deleted, you would still see #REF!. With IFERROR that disaster would also be called "New item".`, xp:22, coins:14
     },
-    { id:'w10c4', title:'Spot the Missing Match', kicker:'ISNA', type:'formula',
-      story:'Same lookup for "Dog" this time — but you just want a TRUE/FALSE check for whether it failed with #N/A.',
-      task:'In D1, check whether VLOOKUP "Dog" in A1:B2 returns #N/A.',
-      grid:{ cols:6, rows:8, data:{A1:'Dog',B1:5,A2:'Bird',B2:3} },
+    { id:'w10c4', title:`Is it missing?`, kicker:'ISNA', type:'formula',
+      story:`Now the other item from the delivery: "Glue". Is it missing in the price list?`,
+      task:`In D1, use ISNA to check whether the VLOOKUP for <b>Glue</b> in A1:B2 finds nothing.`,
+      grid:{ cols:6, rows:8, data:{A1:'Glue',B1:35,A2:'Tape',B2:20} },
       target:{ cell:'D1', value:false, mustUse:['ISNA','VLOOKUP'] },
-      hints:['ISNA checks specifically for the #N/A error, nothing else.','Syntax: =ISNA(formula).','Try =ISNA(VLOOKUP("Dog",A1:B2,2,FALSE)).'],
-      explain:'=ISNA(VLOOKUP("Dog",A1:B2,2,FALSE)) is FALSE here because "Dog" IS found — no #N/A occurred.', xp:20, coins:12
+      hints:[`Take the lookup from the last task, with another word.`,`ISNA goes around it and has only one part.`,`Try =ISNA(VLOOKUP("Glue",A1:B2,2,FALSE)).`],
+      explain:`FALSE means: it is not missing, Glue was found. Read IS functions as a question, then TRUE and FALSE are clear. This trick compares two lists: which of our items does the supplier not have?`, xp:20, coins:12
     },
-    { id:'w10c5', title:'Boss: The Real-World Mashup', kicker:'ISNUMBER + IFERROR', type:'formula', boss:true,
-      story:'Final challenge: build a bulletproof formula that doubles A2 if it\'s a genuine number, otherwise says "Not a number" — and even catches weird calculation errors along the way.',
-      task:'In B2, combine ISNUMBER and IFERROR: if A2 is a number, show A2*2 (catching any calc errors as "Err"), else show "Not a number".',
-      grid:{ cols:6, rows:8, data:{A2:21} },
-      target:{ cell:'B2', value:42, mustUse:['IF','ISNUMBER','IFERROR'] },
-      hints:['Start with the outer shell: =IF(ISNUMBER(A2), ..., "Not a number").','Inside the TRUE branch, wrap the actual math in IFERROR: IFERROR(A2*2,"Err").','Full formula: =IF(ISNUMBER(A2),IFERROR(A2*2,"Err"),"Not a number").'],
-      explain:'ISNUMBER gates the input, IFERROR guards the calculation. Layered defenses like this are what production-grade sheets look like.', xp:30, coins:20
+    { id:'w10c5', title:`Boss: a formula for real life`, kicker:'ISNUMBER + IFERROR', type:'formula', boss:true,
+      story:`Meena types sales in A2 and bills in B2. Sometimes she types a word, and sometimes there are no bills. Each case should get its own message.`,
+      task:`In C2: if A2 is not a number, show <b>Check sales</b>. If it is, show A2/B2, and <b>No bills yet</b> if that gives an error.`,
+      grid:{ cols:6, rows:8, data:{A1:'Sales',B1:'Bills',C1:'Per bill',A2:900,B2:0} },
+      target:{ cell:'C2', value:'No bills yet', mustUse:['IF','ISNUMBER','IFERROR'] },
+      hints:[`The outer shell asks about the input: IF(ISNUMBER(A2), … ,"Check sales").`,`In the middle stands the calculation with its fallback: IFERROR(A2/B2,"No bills yet").`,`Try =IF(ISNUMBER(A2),IFERROR(A2/B2,"No bills yet"),"Check sales").`],
+      explain:`Try all three cases: 900 and 0, 900 and 3, the word "many". Three inputs, three clear answers. The reader knows at once whether something is missing or wrong.`, xp:30, coins:20
     }
   ]
 },
 
 // ---------------------------------------------------------
 {
-  id:'w11', icon:'🚀', name:'Advanced Formulas', tagline:'QUERY, FILTER & Dynamic References',
+  id:'w11', icon:'🚀', name:'Advanced Formulas', tagline:'One formula, a whole report',
   lesson:{
-    title:'Power-User Territory',
-    prof:`This is where Sheets starts feeling like a mini database. QUERY lets you write SQL-flavoured commands. FILTER pulls out exactly the rows you want. INDIRECT and ADDRESS let a formula build its OWN references out of text. IMPORTRANGE pulls in data from a completely different spreadsheet.`,
-    points:[
-      '<code>=MAXIFS(range,crit_range,"crit")</code> / <code>=MINIFS(...)</code> — conditional extremes.',
-      '<code>=COUNTUNIQUE(range)</code> counts distinct values.',
-      '<code>=FILTER(range,condition1,condition2...)</code> returns only matching rows.',
-      '<code>=QUERY(data,"SELECT B,C WHERE D&gt;500",1)</code> — SQL-style SELECT / WHERE / ORDER BY / GROUP BY / LIMIT.',
-      '<code>=IMPORTRANGE("url","Sheet!A2:D100")</code> pulls data from another spreadsheet (needs one-time "Allow access"). Try the real workflow: <button class="btn btn-ghost btn-sm" onclick="copyDemoImportUrl()">📋 Copy a demo link</button> then in the sandbox type <code>=IMPORTRANGE("https://docs.google.com/spreadsheets/d/1LAZYLEARNER-DEMO-EXTERNAL-SHEET/edit","A1:C6")</code> — exactly like pasting a real spreadsheet\'s share link.',
-      '<code>=INDIRECT("B2")</code> turns text into a live reference; <code>=ADDRESS(2,3)</code> builds a reference string like $C$2.'
+    title:`A formula that writes a table`,
+    prof:`So far one formula gave one answer. The functions of this world give back whole <b>tables</b>: all orders from the north, or one line per region with its total. FILTER picks rows. QUERY picks, groups and sorts, in a language that is very close to <b>SQL</b>. So everything you learn here helps you with databases too.`,
+    words:[
+      [`Spill`, `The result needs more than one cell and fills the cells to the right and below.`],
+      [`Query`, `A question to a table, written in a fixed order: SELECT, WHERE, GROUP BY, ORDER BY.`],
+      [`Group by`, `Put all rows with the same value together and make one line of them.`],
+      [`Indirect reference`, `An address that is stored as text and turned into a real one.`]
     ],
-    example:'A regional dashboard: =QUERY(A1:D100,"SELECT B, SUM(C) GROUP BY B",1) turns a thousand raw rows into a clean per-region summary in one line.'
+    points:[
+      `<code>=MAXIFS(B2:B9,A2:A9,"North")</code> and <code>MINIFS</code>: the largest and smallest number among the rows that fit. Like SUMIFS, the numbers come first.`,
+      `<code>=COUNTUNIQUE(A2:A9)</code> counts how many <b>different</b> values there are.`,
+      `<code>=FILTER(A2:C9,B2:B9="North",C2:C9&gt;500)</code> gives back all rows that fit every rule. The original stays as it is.`,
+      `<code>=QUERY(A1:C9,"SELECT B, SUM(C) GROUP BY B",1)</code> makes a summary. The letters are columns, and the 1 says that there is one heading row.`,
+      `<code>=IMPORTRANGE("link","A1:C6")</code> reads a range from <b>another file</b>. The real one asks once for permission. This page has a practice file: <button class="btn btn-ghost btn-sm" onclick="copyDemoImportUrl()">📋 Copy demo link</button>`,
+      `<code>=INDIRECT("B2")</code> makes an address from text. <code>=ADDRESS(2,3)</code> does the opposite: row 2, column 3 is the text $C$2.`
+    ],
+    sheet:{ rows:[['Region','Sales','Written once','spilled'],['North',400,'=QUERY(A1:B5,"SELECT A, SUM(B) GROUP BY A",1)',''],['South',250,'',''],['North',600,'',''],['East',500,'','']],
+      notes:[`The only formula is in <b>C2</b>. It filled eight cells: a heading and three regions, each with its sum.`, `North has two rows: 400 + 600 = 1000. The regions come in the order of the alphabet.`] },
+    example:`A sales manager keeps one sheet with 20,000 orders. A second tab has one line: <code>=QUERY(Orders!A:F,"SELECT C, SUM(F) WHERE D = 'Paid' GROUP BY C ORDER BY SUM(F) DESC",1)</code>. It is the ranking of the regions, and it is always up to date.`,
+    mistakes:[
+      [`Using double quotes for a word inside a QUERY: "WHERE A = "North"".`, `The text ends too early. Use single quotes inside: "WHERE A = 'North'".`],
+      [`FILTER with ranges of different length.`, `The rows and all rules need the same first and last row.`],
+      [`Writing INDIRECT everywhere.`, `When you insert a column, an address written as text doesn't move. Use it only if you really need it.`]
+    ],
+    recap:`MAXIFS for one number, FILTER for the rows that fit, QUERY for a summary. The result spills, so leave room below and to the right.`
   },
   challenges:[
-    { id:'w11c1', title:'Best of the North', kicker:'MAXIFS', type:'formula',
-      story:'Column A = Region, column B = Sales. Find the single highest sale, but only counting the "North" region.',
-      task:'In D1, find the MAX of B1:B5 where A1:A5="North".',
-      grid:{ cols:6, rows:8, data:{A1:'North',B1:400,A2:'South',B2:900,A3:'North',B3:750,A4:'South',B4:300,A5:'North',B5:200} },
-      target:{ cell:'D1', value:750, mustUse:['MAXIFS'] },
-      hints:['MAXIFS syntax: =MAXIFS(max_range,criteria_range,"criterion").','You want the max of B where A equals "North".','Try =MAXIFS(B1:B5,A1:A5,"North").'],
-      explain:'=MAXIFS(B1:B5,A1:A5,"North") only looks at North\'s sales (400, 750, 200) and returns the highest: 750.', xp:20, coins:12
+    { id:'w11c1', title:`Best day in Madurai`, kicker:'MAXIFS', type:'formula',
+      story:`Kavi's family has shops in two cities. Column A has the city, column B the sales of a day.`,
+      task:`In D1, find the largest number in B1:B5 where A1:A5 is <b>Madurai</b>.`,
+      grid:{ cols:6, rows:8, data:{A1:'Madurai',B1:420,A2:'Theni',B2:980,A3:'Madurai',B3:730,A4:'Theni',B4:310,A5:'Madurai',B5:560} },
+      target:{ cell:'D1', value:730, mustUse:['MAXIFS'] },
+      hints:[`MAX with a rule.`,`First the numbers, then the pair of range and word, as in SUMIFS.`,`Try =MAXIFS(B1:B5,A1:A5,"Madurai").`],
+      explain:`730. The largest number of all is 980, but that belongs to Theni.`, xp:20, coins:12
     },
-    { id:'w11c2', title:'Worst of the South', kicker:'MINIFS', type:'formula',
-      story:'Same data, opposite question: what\'s the lowest sale in the "South" region?',
-      task:'In D1, find the MIN of B1:B5 where A1:A5="South".',
-      grid:{ cols:6, rows:8, data:{A1:'North',B1:400,A2:'South',B2:900,A3:'North',B3:750,A4:'South',B4:300,A5:'North',B5:200} },
-      target:{ cell:'D1', value:300, mustUse:['MINIFS'] },
-      hints:['MINIFS is MAXIFS\'s twin, for the smallest value.','Syntax: =MINIFS(min_range,criteria_range,"criterion").','Try =MINIFS(B1:B5,A1:A5,"South").'],
-      explain:'=MINIFS(B1:B5,A1:A5,"South") only considers South\'s two sales (900, 300) and returns the smaller: 300.', xp:20, coins:12
+    { id:'w11c2', title:`Worst day in Theni`, kicker:'MINIFS', type:'formula',
+      story:`The same list, the opposite question.`,
+      task:`In D1, find the smallest number in B1:B5 where A1:A5 is <b>Theni</b>.`,
+      grid:{ cols:6, rows:8, data:{A1:'Madurai',B1:120,A2:'Theni',B2:980,A3:'Madurai',B3:730,A4:'Theni',B4:310,A5:'Madurai',B5:560} },
+      target:{ cell:'D1', value:310, mustUse:['MINIFS'] },
+      hints:[`It is built like MAXIFS.`,`Only the name of the function and the city change.`,`Try =MINIFS(B1:B5,A1:A5,"Theni").`],
+      explain:`310, the smaller one of 980 and 310. The 120 is from Madurai and doesn't count.`, xp:20, coins:12
     },
-    { id:'w11c3', title:'How Many Different?', kicker:'COUNTUNIQUE', type:'formula',
-      story:'A signup list has repeat entries. How many genuinely different names are there?',
-      task:'In B1, count the unique values in A1:A6.',
-      grid:{ cols:6, rows:8, data:{A1:'Rahul',A2:'Priya',A3:'Rahul',A4:'Zoya',A5:'Priya',A6:'Aman'} },
-      target:{ cell:'B1', value:4, mustUse:['COUNTUNIQUE'] },
-      hints:['COUNTUNIQUE counts distinct values, ignoring repeats.','Syntax: =COUNTUNIQUE(range).','Try =COUNTUNIQUE(A1:A6).'],
-      explain:'=COUNTUNIQUE(A1:A6) sees Rahul, Priya, Zoya, Aman as the 4 distinct names, ignoring the repeats.', xp:18, coins:10
+    { id:'w11c3', title:`People, not visits`, kicker:'COUNTUNIQUE', type:'formula',
+      story:`Six visits today, but some people came twice. How many different people were there?`,
+      task:`In B1, count the different names in A1:A6.`,
+      grid:{ cols:6, rows:8, data:{A1:'Asha',A2:'Ravi',A3:'Asha',A4:'Imran',A5:'Asha',A6:'Ravi'} },
+      target:{ cell:'B1', value:3, mustUse:['COUNTUNIQUE'] },
+      hints:[`COUNTA would say 6. You want every name only once.`,`The name of the function is COUNT and UNIQUE together.`,`Try =COUNTUNIQUE(A1:A6).`],
+      explain:`3 people: Asha, Ravi and Imran. "Visits or visitors?" is a question to ask before every report, because the two numbers can be very different. In SQL it is COUNT(DISTINCT name).`, xp:18, coins:10
     },
-    { id:'w11c4', title:'Filter the Winners', kicker:'FILTER', type:'formula',
-      story:'You only want rows where Region is "North" AND Sales are over 500 — everything else should vanish from the view.',
-      task:'In E1, FILTER A1:C5 to rows where B1:B5="North" and C1:C5>500 (spill starting E1).',
-      grid:{ cols:6, rows:8, data:{A1:'Order1',B1:'North',C1:600,A2:'Order2',B2:'South',C2:900,A3:'Order3',B3:'North',C3:300,A4:'Order4',B4:'North',C4:700,A5:'Order5',B5:'South',C5:200} },
-      target:{ cell:'E1', spillRows:[['Order1','North',600],['Order4','North',700]], mustUse:['FILTER'] },
-      hints:['FILTER syntax: =FILTER(range,condition1,condition2).','Both conditions need to be TRUE for a row to survive.','Try =FILTER(A1:C5,B1:B5="North",C1:C5>500).'],
-      explain:'=FILTER(A1:C5,B1:B5="North",C1:C5>500) keeps only Order1 and Order4 — both North AND over 500 — and spills them as a clean mini-table.', xp:24, coins:15
+    { id:'w11c4', title:`Big orders from Madurai`, kicker:'FILTER', type:'formula',
+      story:`Kavi wants to thank the customers in Madurai with orders above ₹500, and needs the full rows.`,
+      task:`In E1, show the rows of A1:C5 where B1:B5 is <b>Madurai</b> and C1:C5 is more than 500.`,
+      grid:{ cols:7, rows:8, data:{A1:'Asha',B1:'Madurai',C1:640,A2:'Ravi',B2:'Theni',C2:900,A3:'Imran',B3:'Madurai',C3:310,A4:'Devi',B4:'Madurai',C4:875,A5:'Sam',B5:'Theni',C5:120} },
+      target:{ cell:'E1', spillRows:[['Asha','Madurai',640],['Devi','Madurai',875]], mustUse:['FILTER'] },
+      hints:[`First say what comes back: the whole block A1:C5.`,`Then write one rule after the other, with commas.`,`Try =FILTER(A1:C5,B1:B5="Madurai",C1:C5>500).`],
+      explain:`Asha and Devi fit both rules. The filter from the toolbar hides rows; this one makes a new table and leaves the list alone.`, xp:24, coins:15
     },
-    { id:'w11c5', title:'SQL in a Cell', kicker:'QUERY — SELECT/WHERE', type:'formula',
-      story:'A raw dataset needs just two columns, filtered to high performers, without touching the original data.',
-      task:'In F1, QUERY A1:C4 to SELECT B,C WHERE C>500 (with 1 header row).',
-      grid:{ cols:6, rows:8, data:{A1:'Order',B1:'Region',C1:'Sales',A2:'O1',B2:'North',C2:600,A3:'O2',B3:'South',C3:400,A4:'O3',B4:'North',C4:700} },
-      target:{ cell:'F1', spillRows:[['Region','Sales'],['North',600],['North',700]], mustUse:['QUERY'] },
-      hints:['QUERY syntax: =QUERY(range,"SELECT ... WHERE ...",headers).','The letters inside the query are the column letters of the sheet: B is Region, C is Sales.','Try =QUERY(A1:C4,"SELECT B, C WHERE C > 500",1).'],
-      explain:'QUERY treats your range like a mini-database: SELECT picks columns, WHERE filters rows — SQL syntax, spreadsheet convenience.', xp:26, coins:16
+    { id:'w11c5', title:`Ask the table`, kicker:'QUERY — SELECT/WHERE', type:'formula',
+      story:`For a poster Kavi needs only the item and the price, and only things below ₹50.`,
+      task:`In F1, query A1:C4: take the columns <b>B</b> and <b>C</b> where <b>C is less than 50</b>. There is one heading row.`,
+      grid:{ cols:7, rows:8, data:{A1:'Code',B1:'Item',C1:'Price',A2:'P1',B2:'Pen',C2:10,A3:'B7',B3:'Bag',C3:650,A4:'G2',B4:'Glue',C4:35} },
+      target:{ cell:'F1', spillRows:[['Item','Price'],['Pen',10],['Glue',35]], mustUse:['QUERY'] },
+      hints:[`Three parts: the table, the question in quotes, the number of heading rows.`,`The question starts with SELECT B, C and goes on with WHERE.`,`Try =QUERY(A1:C4,"SELECT B, C WHERE C < 50",1).`],
+      explain:`SELECT chooses columns, WHERE chooses rows. In a database you would write SELECT item, price FROM products WHERE price < 50. Only the names are different.`, xp:26, coins:16
     },
-    { id:'w11c6', title:'Group and Total', kicker:'QUERY — GROUP BY', type:'formula',
-      story:'Now summarise: total sales per region, not row by row.',
-      task:'In F1, QUERY A1:C4 to SELECT B, SUM(C) GROUP BY B (with 1 header row).',
-      grid:{ cols:6, rows:8, data:{A1:'Order',B1:'Region',C1:'Sales',A2:'O1',B2:'North',C2:600,A3:'O2',B3:'South',C3:400,A4:'O3',B4:'North',C4:700} },
-      target:{ cell:'F1', spillRows:[['Region','sum Sales'],['North',1300],['South',400]], mustUse:['QUERY','GROUP BY'] },
-      hints:['GROUP BY collapses rows sharing the same value into one summary row.','SUM() inside SELECT aggregates a numeric column per group.','Try =QUERY(A1:C4,"SELECT B, SUM(C) GROUP BY B",1).'],
-      explain:'=QUERY(A1:C4,"SELECT B, SUM(C) GROUP BY B",1) collapses North\'s two rows into one total (1300) — this is how dashboards get built from raw logs.', xp:28, coins:18
+    { id:'w11c6', title:`One line per city`, kicker:'QUERY — GROUP BY', type:'formula',
+      story:`Now the summary: how much did each city sell?`,
+      task:`In F1, query A1:C4: take <b>B</b> and the <b>sum of C</b>, grouped by <b>B</b>. There is one heading row.`,
+      grid:{ cols:7, rows:8, data:{A1:'Bill',B1:'City',C1:'Sales',A2:'B1',B2:'Madurai',C2:640,A3:'B2',B3:'Theni',C3:900,A4:'B3',B4:'Madurai',C4:310} },
+      target:{ cell:'F1', spillRows:[['City','sum Sales'],['Madurai',950],['Theni',900]], mustUse:['QUERY','GROUP BY'] },
+      hints:[`GROUP BY makes one line of all rows with the same city.`,`The column that is not grouped needs a calculation: SUM(C).`,`Try =QUERY(A1:C4,"SELECT B, SUM(C) GROUP BY B",1).`],
+      explain:`Madurai: 640 + 310 = 950. Every column after SELECT is either in GROUP BY or inside a calculation. SQL has the same rule, and interviewers like to ask about it.`, xp:28, coins:18
     },
-    { id:'w11c6i', title:'Bringing In Live Data', kicker:'IMPORTRANGE', type:'formula',
-      story:'Your manager keeps regional sales in a totally different spreadsheet. Instead of screenshotting it every week, pull it in live with IMPORTRANGE — using a real shareable link, exactly like the actual feature.',
-      task:'Copy the demo link from the lesson (📋 Copy demo link), then in D1 write =IMPORTRANGE("that link","A1:C3") to pull in the header row plus the first two data rows of the demo sales sheet.',
+    { id:'w11c6i', title:`From another file`, kicker:'IMPORTRANGE', type:'formula',
+      story:`The other shop keeps its own file. Kavi wants to see its numbers here, without asking for a photo every evening.`,
+      task:`In D1, read <b>A1:C3</b> from the practice file with IMPORTRANGE. Get its link here: <button class="btn btn-ghost btn-sm" onclick="copyDemoImportUrl()">📋 Copy demo link</button>`,
       grid:{ cols:6, rows:8, data:{} },
-      target:{ cell:'D1', spillRows:[['Region','Product','Sales'],['North','Widget',420],['South','Gadget',260]], mustUse:['IMPORTRANGE'] },
-      hints:['Scroll back to the lesson and tap 📋 Copy demo link to grab the exact URL.','Syntax: =IMPORTRANGE("url","range") — use "A1:C3" as the range.','Paste the copied link as the first argument in quotes, then "A1:C3" as the second: =IMPORTRANGE("https://docs.google.com/spreadsheets/d/1LAZYLEARNER-DEMO-EXTERNAL-SHEET/edit","A1:C3")'],
-      explain:'This is the real IMPORTRANGE workflow: grab a spreadsheet\'s share link, name a range on it, and the data spills in live — exactly like pulling from any real external Sheet, just pointed at a demo source that can never go offline mid-lesson.', xp:22, coins:14
+      target:{ cell:'D1', spillRows:[['City','Item','Sales'],['Karur','Pen',420],['Salem','Bag',260]], mustUse:['IMPORTRANGE'] },
+      hints:[`Two parts, both in quotes: the link and the range.`,`Tap "Copy demo link", start with =IMPORTRANGE(" and paste the link.`,`Try =IMPORTRANGE("https://docs.google.com/spreadsheets/d/GETHUCODE-PRACTICE-FILE/edit","A1:C3")`],
+      explain:`Three rows from another file. In the real Google Sheets the cell first shows #REF! with a button "Allow access". Press it once, and from then on the numbers follow the other file.`, xp:22, coins:14
     },
-    { id:'w11c7', title:'Boss: Text Becomes a Reference', kicker:'INDIRECT + ADDRESS', type:'formula', boss:true,
-      story:'You want a formula that builds its OWN cell reference out of plain text — the ultimate flexibility move.',
-      task:'In D1, use INDIRECT to fetch the value of the cell named in A1 (A1 contains the text "B2", and B2 contains 77).',
-      grid:{ cols:6, rows:8, data:{A1:'B2', B2:77} },
+    { id:'w11c7', title:`Boss: the address is in a cell`, kicker:'INDIRECT + ADDRESS', type:'formula', boss:true,
+      story:`Kavi writes in A1 which cell to look at. Today it says B3, tomorrow perhaps B4.`,
+      task:`In D1, show the value of the cell whose address is written in A1.`,
+      grid:{ cols:6, rows:8, data:{A1:'B3', B2:120, B3:77, B4:45} },
       target:{ cell:'D1', value:77, mustUse:['INDIRECT'] },
-      hints:['INDIRECT turns a text string into a real, live reference.','Syntax: =INDIRECT(text_that_looks_like_a_reference).','Since A1 holds the text "B2", try =INDIRECT(A1).'],
-      explain:'=INDIRECT(A1) reads the text inside A1 ("B2") and treats it as a live reference, fetching B2\'s value (77). Combine with ADDRESS(row,col) to build that text dynamically from numbers.', xp:26, coins:16
+      hints:[`=A1 would only show the text B3.`,`One function turns text into a real address.`,`Try =INDIRECT(A1).`],
+      explain:`INDIRECT reads "B3" in A1, goes to B3 and finds 77. Type B4 in A1 and you get 45. With tab names it works too: =INDIRECT(A1&"!B2") reads from the month that is written in A1.`, xp:26, coins:16
     }
   ]
 },
 
 // ---------------------------------------------------------
 {
-  id:'w12', icon:'🥋', name:'Regex Dojo', tagline:'Pattern Matching, Beginner Belt',
+  id:'w12', icon:'🥋', name:'Regex Dojo', tagline:'Describe the shape of a text',
   lesson:{
-    title:'Patterns, Not Just Text',
-    prof:`Regular expressions ("regex") describe a SHAPE of text rather than exact text. Sheets uses them in REGEXMATCH, REGEXEXTRACT and REGEXREPLACE. We\'ll cover the beginner-friendly core, straight out of the RE2 syntax reference.`,
-    points:[
-      '<code>.</code> matches any single character. <code>\\d</code> matches any digit. <code>\\w</code> matches any word character.',
-      '<code>*</code> = zero or more, <code>+</code> = one or more, <code>?</code> = zero or one.',
-      '<code>[abc]</code> matches any ONE of a, b, or c. <code>[A-Za-z]</code> matches any letter.',
-      '<code>^</code> anchors the start of the text, <code>$</code> anchors the end.',
-      '<code>=REGEXMATCH(text,pattern)</code> returns TRUE/FALSE. <code>=REGEXEXTRACT(text,pattern)</code> pulls out the matching part. <code>=REGEXREPLACE(text,pattern,replacement)</code> swaps matches for something else.'
+    title:`The shape of a phone number`,
+    prof:`Kavi asked 200 people for their phone number and got everything: spaces, names, nine digits. You can't compare each cell with a correct number, because all are different. But they have the same <b>shape</b>: ten digits and nothing else. A regex describes a shape, and the sheet checks every cell against it.`,
+    words:[
+      [`Regex`, `Short for regular expression: a pattern that describes a text.`],
+      [`Digit`, `One of the signs 0 to 9. In a regex it is written \\d.`],
+      [`Quantifier`, `Says how often: + is one or more, {10} is exactly ten times.`],
+      [`Anchor`, `^ is the start of the text and $ is the end. They stop extra signs from slipping in.`]
     ],
-    example:'=REGEXMATCH(A1,"^\\d+$") checks if A1 is ALL digits, nothing else — perfect for validating a phone number field.'
+    points:[
+      `<code>\\d</code> is one digit, <code>[A-Z]</code> one big letter, <code>[a-z]</code> one small letter, <code>.</code> any one sign.`,
+      `<code>+</code> one or more, <code>*</code> none or more, <code>?</code> none or one, <code>{4}</code> exactly four.`,
+      `<code>^</code> and <code>$</code> make the pattern fit the <b>whole</b> text. Without them it is enough if the shape is somewhere inside.`,
+      `<code>=REGEXMATCH(A2,"^\\d{10}$")</code> checks and answers TRUE or FALSE.`,
+      `<code>=REGEXEXTRACT(A2,"\\d+")</code> brings back the first part that fits.`,
+      `<code>=REGEXREPLACE(A2,"\\D","")</code> replaces <b>every</b> part that fits. \\D means "not a digit", so this keeps only the digits.`,
+      `Read a pattern piece by piece: <code>^[A-Z]{2}\\d{4}$</code> is start, two big letters, four digits, end.`
+    ],
+    sheet:{ rows:[['Typed','Ten digits?','Only the digits'],['9812345670','=REGEXMATCH(A2,"^\\d{10}$")','=REGEXREPLACE(A2,"\\D","")'],['98123 45670','=REGEXMATCH(A3,"^\\d{10}$")','=REGEXREPLACE(A3,"\\D","")'],['981234567','=REGEXMATCH(A4,"^\\d{10}$")','=REGEXREPLACE(A4,"\\D","")']],
+      notes:[`Ten digits from start to end.`, `The space breaks the shape. The last column repairs it.`, `Nine digits. No formula can repair that; somebody has to ask again.`] },
+    example:`A courier company gets addresses in one long text. <code>=REGEXEXTRACT(A2,"\\d{6}")</code> finds the six digits of the PIN code, wherever they stand.`,
+    mistakes:[
+      [`Checking a phone number with only \\d{10}.`, `Twelve digits fit too, because ten of them are inside. Add ^ and $.`],
+      [`Checking a real number. Google Sheets wants <b>text</b> here and shows #VALUE! for the number 40718.`, `Add an empty text to turn it into text: =REGEXMATCH(A1&"","^\\d+$"). This page accepts both.`],
+      [`Writing a dot and meaning a real dot.`, `A dot stands for any sign. Write \\. for a real one.`]
+    ],
+    recap:`Which signs, how many, and from start to end? MATCH checks, EXTRACT brings, REPLACE changes.`
   },
   challenges:[
-    { id:'w12c1', title:'Digits Only, Please', kicker:'REGEXMATCH + anchors', type:'formula',
-      story:'A form field should contain ONLY digits, start to finish — no letters, no spaces.',
-      task:'In B1, check whether A1 matches "only digits from start to end" using REGEXMATCH.',
-      grid:{ cols:6, rows:8, data:{A1:'98765'} },
+    { id:'w12c1', title:`Only digits?`, kicker:'REGEXMATCH + anchors', type:'formula',
+      story:`A1 should be a customer number. It may have any length, but only digits.`,
+      task:`In B1, check that A1 has digits and nothing else, from start to end.`,
+      grid:{ cols:6, rows:8, data:{A1:'40718'} },
       target:{ cell:'B1', value:true, mustUse:['REGEXMATCH'] },
-      hints:['^ anchors the start, $ anchors the end — together they mean "the WHOLE string".','\\d+ means "one or more digits".','Try =REGEXMATCH(A1,"^\\d+$").'],
-      explain:'^\\d+$ forces the ENTIRE string to be digits — without the anchors, "abc123" would still match because it merely CONTAINS digits somewhere.', xp:20, coins:12
+      hints:[`One or more digits is \\d+.`,`^ before it and $ after it make it count for the whole text.`,`Try =REGEXMATCH(A1,"^\\d+$").`],
+      explain:`TRUE. Without ^ and $ the text "No. 40718 (old)" would also pass, because there are digits inside.`, xp:20, coins:12
     },
-    { id:'w12c2', title:'Pull Out the Numbers', kicker:'REGEXEXTRACT', type:'formula',
-      story:'An order ID like "ORD-4521" has the useful part buried inside. Extract just the digits.',
-      task:'In B1, extract the digit sequence from A1.',
-      grid:{ cols:6, rows:8, data:{A1:'ORD-4521'} },
-      target:{ cell:'B1', value:'4521', mustUse:['REGEXEXTRACT'] },
-      hints:['\\d+ matches a run of one or more digits.','REGEXEXTRACT pulls out the first matching piece, ignoring the rest.','Try =REGEXEXTRACT(A1,"\\d+").'],
-      explain:'=REGEXEXTRACT(A1,"\\d+") scans until it finds a run of digits (4521) and returns just that piece, discarding "ORD-".', xp:20, coins:12
+    { id:'w12c2', title:`Get the number out`, kicker:'REGEXEXTRACT', type:'formula',
+      story:`The label on a box says more than Kavi needs. Only the bill number is important.`,
+      task:`In B1, take the digits out of A1.`,
+      grid:{ cols:6, rows:8, data:{A1:'Bill-7305 / shop'} },
+      target:{ cell:'B1', value:'7305', mustUse:['REGEXEXTRACT'] },
+      hints:[`The words around it don't matter. Describe only what you want.`,`You want one or more digits.`,`Try =REGEXEXTRACT(A1,"\\d+").`],
+      explain:`It finds the first run of digits: 7305. The result is <b>text</b>. To calculate with it, write =VALUE(REGEXEXTRACT(A1,"\\d+")).`, xp:20, coins:12
     },
-    { id:'w12c3', title:'Letters Only Check', kicker:'Character classes', type:'formula',
-      story:'A "Name" field should contain only letters and spaces — no digits, no symbols.',
-      task:'In B1, check whether A1 matches "one or more letters" using a character class, from start to end.',
-      grid:{ cols:6, rows:8, data:{A1:'Anjali'} },
+    { id:'w12c3', title:`Only letters?`, kicker:'Character classes', type:'formula',
+      story:`Two customers typed their phone number into the field for the name.`,
+      task:`In B1, check that A1 has only letters, big or small, from start to end.`,
+      grid:{ cols:6, rows:8, data:{A1:'Fathima'} },
       target:{ cell:'B1', value:true, mustUse:['REGEXMATCH'] },
-      hints:['A character class like [A-Za-z] matches any single letter, upper or lower.','Add + to mean "one or more", and anchors ^ $ to cover the whole string.','Try =REGEXMATCH(A1,"^[A-Za-z]+$").'],
-      explain:'[A-Za-z]+ built from a character class + quantifier is the classic "letters only" pattern — swap the class contents to allow different characters.', xp:22, coins:13
+      hints:[`Square brackets list the signs that are allowed.`,`[A-Za-z] is one letter. You need one or more of them.`,`Try =REGEXMATCH(A1,"^[A-Za-z]+$").`],
+      explain:`TRUE. But think of real names: "Anbu Selvan" has a space and "O'Neil" a sign, and நிலா is not in A to Z at all. A rule that is too strict sends away real customers.`, xp:22, coins:13
     },
-    { id:'w12c4', title:'Redact the Numbers', kicker:'REGEXREPLACE', type:'formula',
-      story:'Privacy policy: replace every digit in a phone number with "#" before sharing a sample report.',
-      task:'In B1, replace every digit in A1 with "#".',
-      grid:{ cols:6, rows:8, data:{A1:'9876543210'} },
-      target:{ cell:'B1', value:'##########', mustUse:['REGEXREPLACE'] },
-      hints:['\\d matches a single digit — no + needed since REGEXREPLACE swaps EVERY match, not just the first.','Syntax: =REGEXREPLACE(text,pattern,replacement).','Try =REGEXREPLACE(A1,"\\d","#").'],
-      explain:'=REGEXREPLACE(A1,"\\d","#") swaps every individual digit for "#", masking the whole number while keeping its length visible.', xp:22, coins:13
+    { id:'w12c4', title:`Hide the number`, kicker:'REGEXREPLACE', type:'formula',
+      story:`Kavi wants to show the list to a friend, but the phone numbers belong to the customers.`,
+      task:`In B1, replace every digit of A1 with <b>#</b>.`,
+      grid:{ cols:6, rows:8, data:{A1:'98765 43210'} },
+      target:{ cell:'B1', value:'##### #####', mustUse:['REGEXREPLACE'] },
+      hints:[`Three parts: the text, what to find, what to write instead.`,`One digit is \\d. All of them are replaced, one by one.`,`Try =REGEXREPLACE(A1,"\\d","#").`],
+      explain:`Ten digits became ten #, and the space stayed. With \\d+ each group would become only one #. Before you share data, always ask who is in it.`, xp:22, coins:13
     },
-    { id:'w12c5', title:'Boss: Build the Validator', kicker:'Regex + IF, final exam prep', type:'formula', boss:true,
-      story:'Final dojo test: build a single formula that labels A1 "Valid Code" only if it\'s exactly 3 letters followed by 4 digits (like "ABC1234"), else "Invalid".',
-      task:'In B1, use REGEXMATCH inside IF to validate the pattern 3 letters + 4 digits, start to end.',
-      grid:{ cols:6, rows:8, data:{A1:'ABC1234'} },
-      target:{ cell:'B1', value:'Valid Code', mustUse:['IF','REGEXMATCH'] },
-      hints:['You need exactly 3 letters, then exactly 4 digits: {n} specifies an exact repeat count.','Pattern: ^[A-Za-z]{3}\\d{4}$','Full formula: =IF(REGEXMATCH(A1,"^[A-Za-z]{3}\\d{4}$"),"Valid Code","Invalid").'],
-      explain:'{3} and {4} pin down EXACT counts (not "at least"), and the anchors make sure nothing extra sneaks in before or after — a production-grade validation pattern.', xp:32, coins:22
+    { id:'w12c5', title:`Boss: a real product code?`, kicker:'Regex + IF', type:'formula', boss:true,
+      story:`All product codes have two big letters and four digits, such as PN0042. Typing mistakes should be found at once.`,
+      task:`In B1, show <b>OK</b> if A1 has exactly this shape, otherwise <b>Check</b>.`,
+      grid:{ cols:6, rows:8, data:{A1:'PN0042'} },
+      target:{ cell:'B1', value:'OK', mustUse:['IF','REGEXMATCH'] },
+      hints:[`Translate it piece by piece: start, two big letters, four digits, end.`,`Exactly two is {2}, exactly four is {4}. The result goes into IF.`,`Try =IF(REGEXMATCH(A1,"^[A-Z]{2}\\d{4}$"),"OK","Check").`],
+      explain:`PN0042 fits. Test it with PN042, pn0042 and PN00421: all three should say Check. A pattern is only finished when you have tested what it must <b>refuse</b>.`, xp:32, coins:22
     }
   ]
 },
 
 // ---------------------------------------------------------
 {
-  id:'w13', icon:'✂', name:'Text & Date Functions', tagline:'Slicing Strings, Taming Dates',
+  id:'w13', icon:'✂', name:'Text & Date Functions', tagline:'Cut texts, count days',
   lesson:{
-    title:'Every Cell Is Raw Material',
-    prof:`Real-world data is messy: names buried in emails, dates stored as text, prices with stray spaces. LEFT/RIGHT/MID slice text by position, TRIM cleans stray spaces, and the DATE family turns calendar math into a formula instead of a guess.`,
-    points:[
-      '<code>=LEFT(text,n)</code> / <code>=RIGHT(text,n)</code> grab characters from the start or end. <code>=MID(text,start,n)</code> grabs from the middle.',
-      '<code>=LEN(text)</code> counts characters. <code>=TRIM(text)</code> strips extra spaces (but keeps single spaces between words).',
-      '<code>=FIND(needle,text)</code> returns the position of a substring — useful before slicing with MID.',
-      '<code>=DATE(year,month,day)</code> builds a real date. <code>=YEAR(d)</code>, <code>=MONTH(d)</code>, <code>=DAY(d)</code> pull the pieces back out.',
-      '<code>=DATEDIF(start,end,"Y"/"M"/"D")</code> calculates age, tenure, or days-between — the unit letter controls the granularity.',
-      '<code>=ROUND(n,digits)</code>, <code>=ROUNDUP</code>, <code>=ROUNDDOWN</code> control precision; <code>=ABS(n)</code> strips a negative sign.'
+    title:`Cut a text, count the days`,
+    prof:`A bill number like <b>MDU-2026-118</b> says three things: the city, the year and the number. People see that at once. A formula has to be told where to cut. And dates have a secret that explains many strange results: for the sheet, a date is just <b>a number of days</b>. That is why you can subtract two dates.`,
+    words:[
+      [`Character`, `One sign in a text. Letters, digits, spaces and dashes all count.`],
+      [`Position`, `The place of a character, counted from 1 on the left.`],
+      [`Date serial number`, `The days since 30 December 1899. 1 January 2026 is 46023.`],
+      [`Absolute value`, `A number without its minus sign. Not related to the $ of absolute references.`]
     ],
-    example:'A username like "rahul.verma@co.com" — =LEFT(A1,FIND(".",A1)-1) grabs "rahul" by finding the dot first, then slicing everything before it.'
+    points:[
+      `<code>LEFT(A1,3)</code> takes 3 characters from the start, <code>RIGHT(A1,3)</code> from the end, <code>MID(A1,5,4)</code> takes 4 beginning at position 5.`,
+      `<code>LEN(A1)</code> counts the characters. It finds spaces that you can't see.`,
+      `<code>TRIM(A1)</code> removes spaces at both ends and leaves only one between words.`,
+      `<code>FIND("-",A1)</code> tells the position of the first dash. Give the answer to LEFT or MID when the length is different in every row.`,
+      `<code>=B1-A1</code> with two dates gives the days between them. <code>DATEDIF(A1,B1,"M")</code> gives whole months, "Y" whole years, "D" days.`,
+      `<code>YEAR(A1)</code>, <code>MONTH(A1)</code>, <code>DAY(A1)</code> take a date apart, and <code>DATE(2026,12,31)</code> builds one.`,
+      `<code>ROUND(A1,2)</code> rounds to 2 decimals. <code>ABS(A1)</code> takes the minus sign away.`
+    ],
+    sheet:{ rows:[['Bill','City','Year','Number'],['MDU-2026-118','=LEFT(A2,3)','=MID(A2,5,4)','=RIGHT(A2,3)'],['MDU-2026-9','=LEFT(A3,3)','=MID(A3,5,4)','=RIGHT(A3,3)'],['Characters','=LEN(A2)','=LEN(A3)','']],
+      notes:[`Position 5 is the 2 of 2026, right after the first dash.`, `City and year are right, but the last three characters are "6-9". The number is shorter here, so counting from the end goes wrong. Then you need FIND.`, `LEN shows why: 12 characters above, only 10 below.`] },
+    example:`HR has the day on which everybody started. <code>=DATEDIF(B2,TODAY(),"Y")</code> shows the full years for the anniversary list, and it is right again every morning.`,
+    mistakes:[
+      [`Two names look the same, but the lookup finds nothing.`, `Compare them with LEN. Often one has a space at the end. TRIM repairs it.`],
+      [`A date shows as 46023.`, `Nothing is lost. Set the format of the cell to Date.`],
+      [`Calculating with the result of LEFT or MID.`, `It is text, also when it looks like a number. Put VALUE( ) around it.`]
+    ],
+    recap:`LEFT, MID and RIGHT cut, FIND tells where, TRIM cleans, and dates are days that you can subtract.`
   },
   challenges:[
-    { id:'w13c1', title:'First Three Letters', kicker:'LEFT', type:'formula',
-      story:'A product code system uses the first 3 letters of the category name as a prefix.',
-      task:'In B1, grab the first 3 characters of A1.',
-      grid:{ cols:6, rows:8, data:{A1:'Furniture'} },
-      target:{ cell:'B1', value:'Fur', mustUse:['LEFT'] },
-      hints:['LEFT syntax: =LEFT(text,number_of_characters).','You want the first 3 characters of A1.','Try =LEFT(A1,3).'],
-      explain:'=LEFT(A1,3) reads from the very start of the text and grabs exactly 3 characters: "Fur".', xp:16, coins:9
+    { id:'w13c1', title:`Which city is it?`, kicker:'LEFT', type:'formula',
+      story:`Every bill number starts with a short name of the city in three letters.`,
+      task:`In B1, take the first 3 characters of A1.`,
+      grid:{ cols:6, rows:8, data:{A1:'THN-2026-044'} },
+      target:{ cell:'B1', value:'THN', mustUse:['LEFT'] },
+      hints:[`The start of a text is on the left.`,`Two parts: the cell and how many characters.`,`Try =LEFT(A1,3).`],
+      explain:`THN for Theni. Now SUMIFS or a pivot table can group the bills by city, although nobody ever typed the city in its own column.`, xp:16, coins:9
     },
-    { id:'w13c2', title:'Last Four Digits', kicker:'RIGHT', type:'formula',
-      story:'For security, only the last 4 digits of a card number should ever be shown.',
-      task:'In B1, grab the last 4 characters of A1.',
-      grid:{ cols:6, rows:8, data:{A1:'4512778893324521'} },
-      target:{ cell:'B1', value:'4521', mustUse:['RIGHT'] },
-      hints:['RIGHT syntax: =RIGHT(text,number_of_characters).','You want the last 4 characters.','Try =RIGHT(A1,4).'],
-      explain:'=RIGHT(A1,4) counts backwards from the end of the text and grabs the last 4 characters: "4521".', xp:16, coins:9
+    { id:'w13c2', title:`The last four`, kicker:'RIGHT', type:'formula',
+      story:`On the phone Kavi asks only for the last four digits of the mobile number. That is enough to find a customer, and nobody in the queue hears the rest.`,
+      task:`In B1, take the last 4 characters of A1.`,
+      grid:{ cols:6, rows:8, data:{A1:'98765 43210'} },
+      target:{ cell:'B1', value:'3210', mustUse:['RIGHT'] },
+      hints:[`The end of a text is on the right.`,`It is built like LEFT.`,`Try =RIGHT(A1,4).`],
+      explain:`3210. It is text, and that is good here: as a number, 0321 would lose its zero.`, xp:16, coins:9
     },
-    { id:'w13c3', title:'Grab the Middle', kicker:'MID', type:'formula',
-      story:'A date stored as "2026-06-09" needs just the month — that\'s characters 6 through 7.',
-      task:'In B1, grab 2 characters from A1 starting at position 6.',
-      grid:{ cols:6, rows:8, data:{A1:'2026-06-09'} },
-      target:{ cell:'B1', value:'06', mustUse:['MID'] },
-      hints:['MID syntax: =MID(text,start_position,number_of_characters).','Position 6 is right after the first dash.','Try =MID(A1,6,2).'],
-      explain:'=MID(A1,6,2) starts counting at character 6 ("0" of "06") and grabs 2 characters, landing exactly on the month.', xp:18, coins:10
+    { id:'w13c3', title:`From the middle`, kicker:'MID', type:'formula',
+      story:`Kavi wants to compare years. The year stands in the middle of the bill number.`,
+      task:`In B1, take 4 characters of A1, beginning at position 5.`,
+      grid:{ cols:6, rows:8, data:{A1:'THN-2026-044'} },
+      target:{ cell:'B1', value:'2026', mustUse:['MID'] },
+      hints:[`MID has three parts: the cell, where to begin, how many.`,`Count from 1: T, H, N, dash, and then the 2 is number 5.`,`Try =MID(A1,5,4).`],
+      explain:`2026. The dash is a character too. Forgetting to count it is the usual mistake.`, xp:18, coins:10
     },
-    { id:'w13c4', title:'Clean the Spaces', kicker:'TRIM', type:'formula',
-      story:'A pasted-in name has stray leading/trailing spaces messing up a VLOOKUP elsewhere.',
-      task:'In B1, clean up the extra spaces around and inside A1.',
-      grid:{ cols:6, rows:8, data:{A1:'   Zoya   Khan   '} },
-      target:{ cell:'B1', value:'Zoya Khan', mustUse:['TRIM'] },
-      hints:['TRIM removes leading/trailing spaces AND collapses doubled-up internal spaces to one.','Syntax: =TRIM(text).','Try =TRIM(A1).'],
-      explain:'=TRIM(A1) strips the outer padding and squashes the double space in the middle down to one — the classic fix for copy-pasted data.', xp:16, coins:9
+    { id:'w13c4', title:`Spaces that nobody sees`, kicker:'TRIM', type:'formula',
+      story:`A name was copied from a chat. It looks fine, but the lookup says that this customer doesn't exist.`,
+      task:`In B1, clean the spaces of A1.`,
+      grid:{ cols:6, rows:8, data:{A1:'  Imran    Ali '} },
+      target:{ cell:'B1', value:'Imran Ali', mustUse:['TRIM'] },
+      hints:[`There are spaces before, after, and too many in the middle.`,`One function cuts all of them down.`,`Try =TRIM(A1).`],
+      explain:`Imran Ali, with one space. Cleaning comes <b>before</b> every lookup and every count. Text from websites can have a special space that TRIM leaves there; SUBSTITUTE(A1,CHAR(160)," ") removes that one.`, xp:16, coins:9
     },
-    { id:'w13c5', title:'Find, Then Slice', kicker:'FIND + LEFT combo', type:'formula',
-      story:'Pull just the username out of an email address — everything before the "@".',
-      task:'In B1, find the position of "@" in A1, then LEFT that many characters minus one.',
-      grid:{ cols:6, rows:8, data:{A1:'rahul.verma@co.com'} },
-      target:{ cell:'B1', value:'rahul.verma', mustUse:['LEFT','FIND'] },
-      hints:['FIND("@",A1) tells you WHERE the @ sits.','LEFT needs a character count, not a position — subtract 1 so the @ itself isn\'t included.','Try =LEFT(A1,FIND("@",A1)-1).'],
-      explain:'FIND locates the @ at position 12; LEFT then grabs everything before it (12-1=11 characters) — a formula pair you\'ll reuse constantly.', xp:24, coins:15
+    { id:'w13c5', title:`Everything before the @`, kicker:'FIND + LEFT', type:'formula',
+      story:`The part before the @ will be the user name. It has a different length in every row, so you can't simply count to 10.`,
+      task:`In B1, take the part of A1 before the <b>@</b>.`,
+      grid:{ cols:6, rows:8, data:{A1:'devi.shop@example.com'} },
+      target:{ cell:'B1', value:'devi.shop', mustUse:['LEFT','FIND'] },
+      hints:[`FIND("@",A1) tells you where the @ stands.`,`The @ itself must not come along, so take one character less.`,`Try =LEFT(A1,FIND("@",A1)-1).`],
+      explain:`The @ is at position 10, so LEFT takes 9 characters. The formula measures every row for itself, and that is why it can be copied down.`, xp:24, coins:15
     },
-    { id:'w13c6', title:'How Many Days?', kicker:'DATEDIF', type:'formula',
-      story:'An employee joined on a date in A1; today is stored in B1. HR wants the tenure in whole days.',
-      task:'In C1, calculate the number of days between A1 and B1 using DATEDIF with unit "D".',
-      grid:{ cols:6, rows:8, data:{A1:'2026-01-01', B1:'2026-01-31'} },
-      target:{ cell:'C1', value:30, mustUse:['DATEDIF'] },
-      hints:['DATEDIF syntax: =DATEDIF(start_date,end_date,unit).','"D" as the unit means whole days.','Try =DATEDIF(A1,B1,"D").'],
-      explain:'=DATEDIF(A1,B1,"D") counts the whole days between Jan 1 and Jan 31: 30 days.', xp:22, coins:13
+    { id:'w13c6', title:`How long have they waited?`, kicker:'DATEDIF', type:'formula',
+      story:`A bill was written on the date in A1 and paid on the date in B1.`,
+      task:`In C1, use DATEDIF to count the <b>days</b> between them.`,
+      grid:{ cols:6, rows:8, data:{A1:'2026-11-20', B1:'2026-12-08'} },
+      target:{ cell:'C1', value:18, mustUse:['DATEDIF'] },
+      hints:[`Three parts: start, end, unit.`,`The unit for days is "D". The earlier date comes first.`,`Try =DATEDIF(A1,B1,"D").`],
+      explain:`18 days: 10 until the end of November and 8 in December. =B1-A1 gives the same. DATEDIF is needed for whole months and years, for example an age.`, xp:22, coins:13
     },
-    { id:'w13c7', title:'Boss: Round Trip Price', kicker:'ROUND + ABS', type:'formula', boss:true,
-      story:'A refund calculation produced a negative, oddly-precise number. Make it positive and round it to 2 decimal places for the invoice.',
-      task:'In B1, take the absolute value of A1 and round it to 2 decimals.',
-      grid:{ cols:6, rows:8, data:{A1:-149.6666} },
-      target:{ cell:'B1', value:149.67, mustUse:['ROUND','ABS'] },
-      hints:['ABS strips the negative sign first: ABS(A1).','Then wrap that in ROUND(...,2) for 2 decimal places.','Try =ROUND(ABS(A1),2).'],
-      explain:'ABS(A1) turns -149.6666 into 149.6666, and ROUND(...,2) tidies it to 149.67 — clean, positive, invoice-ready.', xp:28, coins:18
+    { id:'w13c7', title:`Boss: a clean difference`, kicker:'ROUND + ABS', type:'formula', boss:true,
+      story:`In the evening Kavi compares the cash box with the bills. The difference is −37.4567. For the notebook, only the size matters, with two decimals.`,
+      task:`In B1, show A1 without its minus sign, rounded to 2 decimals.`,
+      grid:{ cols:6, rows:8, data:{A1:-37.4567} },
+      target:{ cell:'B1', value:37.46, mustUse:['ROUND','ABS'] },
+      hints:[`Two steps: first ABS, then ROUND around it.`,`ROUND needs a second part: how many decimals.`,`Try =ROUND(ABS(A1),2).`],
+      explain:`37.46. ROUND changes the number itself. The buttons for decimals only change how it looks, and the sheet still calculates with 37.4567.`, xp:28, coins:18
     }
   ]
 },
 
 // ---------------------------------------------------------
 {
-  id:'w14', icon:'🎯', name:'INDEX / MATCH & Sorting', tagline:'The Lookup Everyone Eventually Learns',
+  id:'w14', icon:'🎯', name:'INDEX / MATCH & Sorting', tagline:'Look in any direction',
   lesson:{
-    title:'Beyond VLOOKUP',
-    prof:`VLOOKUP can only search left-to-right and breaks if columns get reordered. INDEX+MATCH fixes both problems: MATCH finds the POSITION of something, and INDEX fetches whatever sits at that position — in ANY direction. It's the pairing most spreadsheet professionals reach for by default.`,
-    points:[
-      '<code>=MATCH(value,range,0)</code> returns the POSITION of value inside range (0 = exact match).',
-      '<code>=INDEX(range,row_num)</code> returns whatever sits at that row inside range.',
-      'Combined: <code>=INDEX(returnRange,MATCH(lookupValue,lookupRange,0))</code> — MATCH finds "where", INDEX fetches "what".',
-      'Unlike VLOOKUP, INDEX+MATCH can look LEFT — the return column doesn\'t have to be to the right of the lookup column.',
-      '<code>=SORT(range,col,is_ascending)</code> sorts a range with a formula, without touching the original data.',
-      '<code>=CHOOSE(index,opt1,opt2,...)</code> and <code>=SWITCH(value,case1,result1,...,default)</code> pick between options by formula.'
+    title:`Two small steps beat one big one`,
+    prof:`VLOOKUP has a weakness: it can only bring something from the <b>right</b> side. If the price stands left of the name, it is helpless. The older and stronger way has two steps, like finding a seat in a train. MATCH tells you the <b>number</b> of the seat, and INDEX goes to that number and looks who sits there.`,
+    words:[
+      [`Position in a range`, `The how-manyth cell it is, counted from the start of the range, not from row 1 of the sheet.`],
+      [`Return range`, `The cells from which the answer comes.`],
+      [`Sort by formula`, `SORT makes a new, ordered table and leaves the old one alone.`]
     ],
-    example:'A price list has Product in column B, Price in column A (price on the LEFT of the name — VLOOKUP can\'t do this). =INDEX(A:A,MATCH("Notebook",B:B,0)) fetches the price anyway.'
+    points:[
+      `<code>=MATCH("Bag",B2:B9,0)</code> gives the position of Bag in the range. The 0 means exact match.`,
+      `<code>=INDEX(A2:A9,3)</code> gives the value of the third cell in the range.`,
+      `Together: <code>=INDEX(A2:A9,MATCH("Bag",B2:B9,0))</code>. Read it from the inside: where is Bag? Bring me that cell from A.`,
+      `Both ranges must start in the <b>same row</b>, or you get the value of a neighbour.`,
+      `<code>=SORT(A2:B9,2,FALSE)</code> orders the table by its second column, largest first. TRUE means smallest first.`,
+      `<code>=CHOOSE(2,"Low","Middle","High")</code> takes the second option. <code>=SWITCH(A1,"P","Pen","B","Bag","?")</code> translates short codes.`,
+      `Why learn it when there is XLOOKUP? Because many offices still have an Excel without XLOOKUP, and because old files are full of it.`
+    ],
+    sheet:{ rows:[['Price','Item','Question','Answer'],[10,'Pen','Position of Bag','=MATCH("Bag",B2:B4,0)'],[650,'Bag','Second price','=INDEX(A2:A4,2)'],[15,'Ruler','Price of Bag','=INDEX(A2:A4,MATCH("Bag",B2:B4,0))']],
+      notes:[`Bag is in row 3 of the sheet, but it is the <b>second</b> cell of B2:B4.`, `The second cell of A2:A4 is 650.`, `Both steps in one formula. The price is left of the name, and that is no problem.`] },
+    example:`A hotel has the room number in the last column of its booking file and wants to find it by the guest's name in a middle column, or the other way round. INDEX and MATCH work in both directions.`,
+    mistakes:[
+      [`Leaving out the 0 in MATCH.`, `Then it expects a sorted list and may give a wrong position without an error.`],
+      [`INDEX(A1:A9, …) with MATCH(…, B2:B9, 0).`, `One range starts a row earlier, so the answer is one row off. Compare the first row of both.`]
+    ],
+    recap:`MATCH finds where, INDEX brings what. Same first row for both ranges, and a 0 at the end of MATCH.`
   },
   challenges:[
-    { id:'w14c1', title:'Where Is It?', kicker:'MATCH', type:'formula',
-      story:'Before you can fetch a value, you need to know WHERE it lives. Find the position of "Priya" in the list.',
-      task:'In C1, find the exact position of "Priya" within A1:A5.',
-      grid:{ cols:6, rows:8, data:{A1:'Rahul',A2:'Zoya',A3:'Priya',A4:'Aman',A5:'Neha'} },
-      target:{ cell:'C1', value:3, mustUse:['MATCH'] },
-      hints:['MATCH syntax: =MATCH(value,range,0) — the 0 means "exact match only".','"Priya" sits in the 3rd position of the list.','Try =MATCH("Priya",A1:A5,0).'],
-      explain:'=MATCH("Priya",A1:A5,0) scans the range and reports that "Priya" is the 3rd item — a position, not the value itself.', xp:20, coins:12
+    { id:'w14c1', title:`Which place in the queue?`, kicker:'MATCH', type:'formula',
+      story:`Five customers wait for their school books. Devi calls and asks how long it will take.`,
+      task:`In C1, find the position of <b>Devi</b> in A1:A5.`,
+      grid:{ cols:6, rows:8, data:{A1:'Asha',A2:'Ravi',A3:'Imran',A4:'Devi',A5:'Sam'} },
+      target:{ cell:'C1', value:4, mustUse:['MATCH'] },
+      hints:[`The answer is a number, not a name.`,`What do I search, where, and 0 for an exact match.`,`Try =MATCH("Devi",A1:A5,0).`],
+      explain:`She is number 4. If the range started at A2, the answer would be 3: positions are counted inside the range.`, xp:20, coins:12
     },
-    { id:'w14c2', title:'Fetch by Position', kicker:'INDEX', type:'formula',
-      story:'Now the reverse: you know the position (3), fetch what\'s actually sitting there.',
-      task:'In C1, return the 3rd value from the range A1:A5.',
-      grid:{ cols:6, rows:8, data:{A1:'Rahul',A2:'Zoya',A3:'Priya',A4:'Aman',A5:'Neha'} },
-      target:{ cell:'C1', value:'Priya', mustUse:['INDEX'] },
-      hints:['INDEX syntax: =INDEX(range,row_number).','You want position 3 from A1:A5.','Try =INDEX(A1:A5,3).'],
-      explain:'=INDEX(A1:A5,3) jumps straight to the 3rd cell in the range and returns its value: "Priya".', xp:18, coins:11
+    { id:'w14c2', title:`Who is next?`, kicker:'INDEX', type:'formula',
+      story:`Two people have been served. Who is number 3?`,
+      task:`In C1, bring the third value of A1:A5.`,
+      grid:{ cols:6, rows:8, data:{A1:'Asha',A2:'Ravi',A3:'Imran',A4:'Devi',A5:'Sam'} },
+      target:{ cell:'C1', value:'Imran', mustUse:['INDEX'] },
+      hints:[`This is MATCH turned around: you know the position and want the value.`,`Two parts: the range and the position.`,`Try =INDEX(A1:A5,3).`],
+      explain:`Imran. INDEX alone looks boring, because you had to know the 3. It becomes strong when another formula finds the number.`, xp:18, coins:11
     },
-    { id:'w14c3', title:'The Classic Combo', kicker:'INDEX + MATCH', type:'formula',
-      story:'Now do it in one move: look up a name and fetch the score sitting next to it, without VLOOKUP.',
-      task:'In D1, use INDEX+MATCH to fetch the score for "Aman" (names in A1:A5, scores in B1:B5).',
-      grid:{ cols:6, rows:8, data:{A1:'Rahul',B1:88,A2:'Zoya',B2:91,A3:'Priya',B3:76,A4:'Aman',B4:95,A5:'Neha',B5:82} },
-      target:{ cell:'D1', value:95, mustUse:['INDEX','MATCH'] },
-      hints:['First MATCH finds WHERE "Aman" sits in A1:A5.','Then INDEX uses that position to fetch from B1:B5 instead.','Try =INDEX(B1:B5,MATCH("Aman",A1:A5,0)).'],
-      explain:'MATCH finds "Aman" at position 4; INDEX then returns the 4th value from B1:B5 (95) — the same result as VLOOKUP, but able to look in any direction.', xp:26, coins:16
+    { id:'w14c3', title:`Both steps together`, kicker:'INDEX + MATCH', type:'formula',
+      story:`Column A has names, column B what each person still has to pay.`,
+      task:`In D1, find how much <b>Ravi</b> has to pay. Use INDEX and MATCH.`,
+      grid:{ cols:6, rows:8, data:{A1:'Asha',B1:90,A2:'Imran',B2:240,A3:'Devi',B3:0,A4:'Ravi',B4:375,A5:'Sam',B5:60} },
+      target:{ cell:'D1', value:375, mustUse:['INDEX','MATCH'] },
+      hints:[`First the position: MATCH("Ravi",A1:A5,0).`,`Give this position to INDEX. The answer comes from B1:B5.`,`Try =INDEX(B1:B5,MATCH("Ravi",A1:A5,0)).`],
+      explain:`MATCH says 4, and INDEX takes the fourth cell of B1:B5: 375. Insert a column between A and B, and the formula still works. A VLOOKUP with a fixed column number would not.`, xp:26, coins:16
     },
-    { id:'w14c4', title:'Boss: Look Left', kicker:'INDEX + MATCH beats VLOOKUP', type:'formula', boss:true,
-      story:'The price is in column A, the product name is in column B — to the RIGHT of what you want. VLOOKUP can\'t look backwards. INDEX+MATCH can.',
-      task:'In D1, fetch the price for "Notebook" (prices in A1:A4, names in B1:B4).',
-      grid:{ cols:6, rows:8, data:{A1:120,B1:'Pen',A2:45,B2:'Eraser',A3:80,B3:'Notebook',A4:200,B4:'Bag'} },
-      target:{ cell:'D1', value:80, mustUse:['INDEX','MATCH'] },
-      hints:['MATCH finds where "Notebook" sits in B1:B4.','INDEX then fetches from A1:A4 — the column to the LEFT.','Try =INDEX(A1:A4,MATCH("Notebook",B1:B4,0)).'],
-      explain:'This is the exact scenario VLOOKUP fails at: the answer column sits to the left of the lookup column. INDEX+MATCH doesn\'t care about direction — it just needs a position and a range.', xp:32, coins:20
+    { id:'w14c4', title:`Boss: look to the left`, kicker:'INDEX + MATCH beats VLOOKUP', type:'formula', boss:true,
+      story:`The supplier's list has the price first and the item after it. VLOOKUP can't do this one.`,
+      task:`In D1, find the price of <b>Glue</b>. The prices are in A1:A4, the items in B1:B4.`,
+      grid:{ cols:6, rows:8, data:{A1:9,B1:'Pen',A2:580,B2:'Bag',A3:28,B3:'Glue',A4:12,B4:'Ruler'} },
+      target:{ cell:'D1', value:28, mustUse:['INDEX','MATCH'] },
+      hints:[`Search in the column with the items, B1:B4.`,`Fetch from the column with the prices, A1:A4.`,`Try =INDEX(A1:A4,MATCH("Glue",B1:B4,0)).`],
+      explain:`Glue is third in B, and the third price in A is 28. "When would you use INDEX and MATCH instead of VLOOKUP?" is a classic interview question. Now you have the answer and an example.`, xp:32, coins:20
     },
-    { id:'w14c5', title:'Sort Without Touching the Data', kicker:'SORT', type:'formula',
-      story:'You need a ranked leaderboard, but the original score list must stay in its original order elsewhere.',
-      task:'In D1, SORT A1:B4 by column 2 (score), descending.',
-      grid:{ cols:6, rows:8, data:{A1:'Zoya',B1:70,A2:'Rahul',B2:95,A3:'Neha',B3:88,A4:'Aman',B4:60} },
-      target:{ cell:'D1', spillRows:[['Rahul',95],['Neha',88],['Zoya',70],['Aman',60]], mustUse:['SORT'] },
-      hints:['SORT syntax: =SORT(range,sort_column,is_ascending).','Column 2 is the score column; FALSE means descending.','Try =SORT(A1:B4,2,FALSE).'],
-      explain:'=SORT(A1:B4,2,FALSE) reorders the rows by score, highest first, and spills a brand-new ranked table — the source data never moves.', xp:26, coins:16
+    { id:'w14c5', title:`A ranking that updates itself`, kicker:'SORT', type:'formula',
+      story:`The list must stay in the order of the shelves. For the notice board Kavi wants a ranking next to it.`,
+      task:`In D1, show A1:B4 ordered by the second column, <b>largest first</b>.`,
+      grid:{ cols:6, rows:8, data:{A1:'Pen',B1:52,A2:'Bag',B2:87,A3:'Glue',B3:19,A4:'Ruler',B4:41} },
+      target:{ cell:'D1', spillRows:[['Bag',87],['Pen',52],['Ruler',41],['Glue',19]], mustUse:['SORT'] },
+      hints:[`Three parts: the table, the number of the column, the direction.`,`FALSE means not ascending, so the largest comes first.`,`Try =SORT(A1:B4,2,FALSE).`],
+      explain:`The new table starts with Bag 87. Change a number on the left, and the ranking orders itself again. The sort button in the toolbar can't do that.`, xp:26, coins:16
     }
   ]
 },
 
 // ---------------------------------------------------------
 {
-  id:'w15', icon:'🎲', name:'Beyond the Grid', tagline:'Charts, Automation & Sharing Superpowers',
+  id:'w15', icon:'🎲', name:'Beyond the Grid', tagline:'Charts, names and automation',
   lesson:{
-    title:'Sheets Is More Than Formulas',
-    prof:`The real power tools in Sheets rarely live in a cell. Charts turn numbers into a story, checkboxes and named ranges make sheets self-documenting, ARRAYFORMULA and Apps Script automate the boring parts, and IMPORT functions pull in the outside world.`,
-    points:[
-      '<b>Charts:</b> select data → Insert → Chart. Sheets suggests a chart type, but you can always override it in the Chart editor.',
-      '<b>Named ranges</b> (Data → Named ranges) let a formula say <code>=SUM(Q1_Sales)</code> instead of <code>=SUM(B2:B40)</code> — self-documenting and immune to accidental range shifts.',
-      '<b>Checkboxes</b> (Insert → Checkbox, or Data validation → Checkbox) store TRUE/FALSE in a cell — perfect for to-do trackers feeding a COUNTIF.',
-      '<code>=ARRAYFORMULA(A1:A100*B1:B100)</code> applies one formula down an entire range at once, instead of copy-pasting it 100 times.',
-      '<code>=IMPORTRANGE(url,range)</code> pulls live data from another spreadsheet — grab the URL, name a range, done. This app ships a working demo source: <button class="btn btn-ghost btn-sm" onclick="copyDemoImportUrl()">📋 Copy demo link</button> then try <code>=IMPORTRANGE("[demo link]","A1:C6")</code> in the sandbox for real spilled results. <code>=IMPORTHTML(url,"table",1)</code> and <code>=IMPORTXML(url,xpath)</code> pull data straight from web pages (conceptual only — no network access here).',
-      '<b>Apps Script</b> (Extensions → Apps Script) is JavaScript that runs inside your sheet — custom functions, triggers, and full automations. <b>Macros</b> (Extensions → Macros → Record macro) capture your clicks as a replayable script without writing any code.',
-      'Google <b>Forms</b> can write every submission straight into a linked Sheet, turning a form into a live database.'
+    title:`Let the sheet work alone`,
+    prof:`Every Monday Kavi copies the sales of the week, colours the heading and makes the same chart. That is twenty minutes, 52 times a year. A sheet can do much of this without anyone. This world shows what is possible, so that you know <b>which tool to look for</b> when a task comes back again and again.`,
+    words:[
+      [`Named range`, `A name for a block of cells, such as Sales for B2:B90.`],
+      [`Macro`, `A recording of your clicks that can be played again.`],
+      [`Script`, `A small program. In Google Sheets it is written in Apps Script, which is JavaScript.`],
+      [`Trigger`, `Something that starts a script by itself, for example every Monday at 8.`]
     ],
-    example:'A quiz built in Google Forms auto-populates a response Sheet; a QUERY formula on that sheet then builds a live leaderboard — zero manual copy-pasting, ever.'
+    points:[
+      `<b>Data → Named ranges</b> gives cells a name. <code>=SUM(Sales)</code> can be read aloud, <code>=SUM(B2:B90)</code> can't.`,
+      `<code>=ARRAYFORMULA(A2:A*B2:B)</code> fills a whole column from one cell, also for rows that come later.`,
+      `<b>Insert → Checkbox</b> puts TRUE or FALSE into a cell. <code>=COUNTIF(C2:C50,TRUE)</code> counts what is finished.`,
+      `<code>=IMPORTHTML(link,"table",1)</code> reads the first table of a web page. It fails when the page changes or forbids it. This page here can't open other websites.`,
+      `<b>Google Forms</b> writes each answer as a new row into a sheet. Formulas and charts on it update by themselves.`,
+      `<b>Extensions → Macros</b> records clicks. <b>Extensions → Apps Script</b> is for everything that a recording can't do, such as sending a mail.`,
+      `<b>Choosing a chart:</b> time needs a line, comparing needs bars, two numbers per point need a scatter chart. A pie works only for 2 or 3 parts of one whole.`
+    ],
+    sheet:{ rows:[['Task','Done?','Minutes'],['Count cash',true,10],['Order pens',false,15],['Clean shelf',true,20],['Finished','=COUNTIF(B2:B4,TRUE)',''],['Minutes left','=SUMIFS(C2:C4,B2:B4,FALSE)','']],
+      notes:[`Two checkboxes are ticked. A ticked box is TRUE.`, `Only "Order pens" is open: 15 minutes.`] },
+    example:`A dance school puts a QR code on the door. Parents fill in a form, each answer becomes a row, and a chart on the office screen shows how many children will come on Saturday. Nobody types anything twice.`,
+    mistakes:[
+      [`Automating something that you have done only once.`, `Do it by hand three times first. Then you know the steps and the special cases.`],
+      [`Allowing a script from somebody you don't know.`, `A script can read and change your files. Read what it asks for before you press Allow.`]
+    ],
+    recap:`Names make formulas readable, forms collect, macros repeat clicks, scripts do the rest. First understand the task, then automate it.`
   },
   challenges:[
-    { id:'w15c1', title:'Picking a Chart', kicker:'Insert > Chart', type:'mcq',
-      story:'You have monthly revenue for 12 months and want to show the trend over time at a glance.',
-      options:['Line chart','Pie chart','Scatter chart with no trendline','A single merged cell'], answer:0,
-      hints:['Trends over TIME are what line charts are built for.','Pie charts compare parts of a single whole, not a sequence.','Twelve months in order is a timeline, not a collection of separate shares.'],
-      explain:'Line charts are the default choice for showing change over a continuous sequence like months — pie charts are for a snapshot breakdown of one moment.', xp:12, coins:6
+    { id:'w15c1', title:`Twelve months in one picture`, kicker:'Insert > Chart', type:'mcq',
+      story:`Kavi wants to see whether the shop grows. There is one number for each month of the year.`,
+      task:`Which chart fits?`,
+      options:['A line chart','A pie chart with 12 pieces','A scatter chart of price and quantity','A table with bold numbers'], answer:0,
+      why:[``, `Months are not parts of one cake, and nobody can compare 12 thin pieces.`, `That answers another question: do cheaper things sell more?`, `A table is exact, but the eye doesn't see the direction.`],
+      hints:[`The months follow each other.`,`You want to see up and down.`,`One line through the twelve points shows the direction.`],
+      explain:`Time goes from left to right, and the line shows growth, holidays and bad months at one glance.`, xp:12, coins:6
     },
-    { id:'w15c2', title:'One Formula, Whole Column', kicker:'ARRAYFORMULA', type:'mcq',
-      story:'You want C1:C500 to each equal A times B, without dragging a formula down 500 rows or leaving blank cells for future rows.',
-      options:['Wrap the formula in ARRAYFORMULA and put it once in C1','Copy-paste the formula into all 500 cells manually','Use a checkbox instead','It can\'t be done in Sheets'], answer:0,
-      hints:['ARRAYFORMULA is designed to expand ONE formula across a whole range automatically.','It also keeps working if new rows get added below.','No dragging, no copy-paste needed.'],
-      explain:'=ARRAYFORMULA(A1:A500*B1:B500) in a single cell (C1) computes the whole column at once and even covers rows you add later.', xp:16, coins:9
+    { id:'w15c2', title:`Rows that don't exist yet`, kicker:'ARRAYFORMULA', type:'mcq',
+      story:`New sales are added every day. Column C should always be A times B, without copying the formula down each evening.`,
+      task:`What do you do in Google Sheets?`,
+      options:['Write one ARRAYFORMULA at the top of column C','Copy the formula 5000 rows down to be safe','Type the results','Hide column C'], answer:0,
+      why:[``, `It works for a while, but it makes the file slow and fills it with zeros.`, `Then the numbers don't change with the data.`, `Hiding a column calculates nothing.`],
+      hints:[`One formula should be responsible for the whole column.`,`Array means: many values at once.`,`The formula stands only in the first cell of the column.`],
+      explain:`<code>=ARRAYFORMULA(IF(A2:A="","",A2:A*B2:B))</code> also leaves empty rows empty. Excel tables copy the formula into new rows by themselves.`, xp:16, coins:9
     },
-    { id:'w15c3', title:'Self-Documenting Ranges', kicker:'Named ranges', type:'mcq',
-      story:'A formula reads =SUM(Q1_Revenue) instead of =SUM(B2:B90). How was that made possible?',
-      options:['Data → Named ranges, giving B2:B90 the name "Q1_Revenue"','It\'s a typo that Sheets auto-corrected','Renaming the sheet tab','Impossible — ranges can\'t have names'], answer:0,
-      hints:['Sheets lets you assign a plain-English name to any range.','Once named, that word can be used anywhere a range reference would go.','Find it under the Data menu.'],
-      explain:'Named ranges (Data → Named ranges) turn cryptic references into readable labels, and they auto-adjust if rows are inserted inside the range.', xp:14, coins:8
+    { id:'w15c3', title:`A formula that you can read`, kicker:'Named ranges', type:'mcq',
+      story:`In a colleague's file you find =SUM(Rent). There is no cell with that address.`,
+      task:`What is Rent?`,
+      options:['A name for a range, made under Data → Named ranges','A spelling mistake','The name of a new function','A hidden comment'], answer:0,
+      why:[``, `Then the cell would show #NAME?, not a result.`, `Functions have brackets behind their name.`, `Comments can't be used in formulas.`],
+      hints:[`The formula works, so the sheet knows the word.`,`Somebody gave a name to a block of cells.`,`The Data menu has a list of all names.`],
+      explain:`Open Data → Named ranges to see which cells belong to Rent. The name also moves along when rows are inserted.`, xp:14, coins:8
     },
-    { id:'w15c4', title:'Recording Without Coding', kicker:'Macros', type:'mcq',
-      story:'You do the same 6-click formatting routine every Monday and want Sheets to replay it for you — without learning to code.',
-      options:['Extensions → Macros → Record macro','Write a VLOOKUP','Insert a checkbox','Rename the sheet'], answer:0,
-      hints:['This feature literally watches your clicks and keystrokes.','It then saves them as a replayable, one-click action.','No JavaScript required — that\'s what Apps Script is for if you DO want to code.'],
-      explain:'Record macro captures your exact sequence of actions and lets you replay it (even bind it to a keyboard shortcut) — the no-code path to automation, while Apps Script is the code-it-yourself path.', xp:14, coins:8
+    { id:'w15c4', title:`Six clicks every Monday`, kicker:'Macros', type:'mcq',
+      story:`Kavi formats the weekly report in the same six steps every time and has never written a program.`,
+      task:`What is the easiest help?`,
+      options:['Record a macro','Learn Apps Script first','Use SUMIFS','Protect the sheet'], answer:0,
+      why:[``, `It can do more, but for six fixed clicks a recording is enough.`, `SUMIFS adds numbers. It can't click for you.`, `Protection stops changes. Kavi wants to make them.`],
+      hints:[`The steps are always the same.`,`Something could watch and repeat them.`,`Extensions → Macros → Record macro.`],
+      explain:`Record once, give it a name and a key, and play it every Monday. Behind the recording is Apps Script. Opening it is a nice way to see your first script.`, xp:14, coins:8
     },
-    { id:'w15c5', title:'Pulling in a Live Table', kicker:'IMPORTHTML / IMPORTXML', type:'mcq',
-      story:'A public webpage has an HTML table of exchange rates you want mirrored live inside your sheet.',
-      options:['=IMPORTHTML(url,"table",1)','=VLOOKUP(url,A:A,1,0)','=CONCATENATE(url)','Copy-paste it once, forever frozen'], answer:0,
-      hints:['This function is specifically built to grab an HTML table or list from a web page.','The "1" picks which table on the page, if there are several.','It refreshes automatically as the source page updates.'],
-      explain:'=IMPORTHTML(url,"table",1) pulls a live table straight off a webpage into your sheet — IMPORTXML does the same for more general page elements using an XPath.', xp:16, coins:9
+    { id:'w15c5', title:`The table on a web page`, kicker:'IMPORTHTML', type:'mcq',
+      story:`A public web page shows today's vegetable prices in a table. Kavi's aunt wants them in her sheet.`,
+      task:`Which formula reads the table?`,
+      options:['=IMPORTHTML(link,"table",1)','=IMPORTRANGE(link,"A1:C9")','=VLOOKUP(link,A:C,3,FALSE)','=TEXTJOIN(link)'], answer:0,
+      why:[``, `That one reads another Google Sheet, not a web page.`, `VLOOKUP searches in cells. It can't open a page.`, `TEXTJOIN only joins texts.`],
+      hints:[`Web pages are written in HTML.`,`Import plus HTML.`,`The 1 stands for the first table on the page.`],
+      explain:`The prices come in and are refreshed about once an hour. If the owner rebuilds the page, the formula may break, so don't build your accounts on it.`, xp:16, coins:9
     },
-    { id:'w15c6', title:'Boss: Forms to Live Dashboard', kicker:'Google Forms + QUERY', type:'mcq', boss:true,
-      story:'A daily feedback form should feed a live-updating summary dashboard with zero manual work after setup.',
-      options:['Link the Form to a response Sheet, then build a QUERY/pivot on that sheet','Manually retype every response into a second sheet','Screenshot the form results daily','Ask each respondent to also fill a separate spreadsheet'], answer:0,
-      hints:['Google Forms can write every submission directly into a Sheet automatically.','Once responses land in a sheet, formulas like QUERY or a Pivot Table can summarise them live.','The whole point is that no human re-types anything.'],
-      explain:'A linked Form writes each response as a new row the instant it\'s submitted; a QUERY or Pivot Table built on top of that sheet then updates itself — a fully automated feedback-to-dashboard pipeline.', xp:24, coins:16
+    { id:'w15c6', title:`Boss: nobody types twice`, kicker:'Google Forms + QUERY', type:'mcq', boss:true,
+      story:`Customers should tell Kavi which books they want. On Friday Kavi needs one line per book with the number of wishes.`,
+      task:`Which way needs no work after it is set up?`,
+      options:['A form that writes into a sheet, and a pivot table or QUERY on that sheet','Photos of paper notes in a chat group','One shared sheet in which every customer may edit everything','A form, and every Friday somebody copies the answers into a new file'], answer:0,
+      why:[``, `Somebody must read and type every photo.`, `Customers can delete or see the rows of others.`, `The copying is exactly the work that should disappear.`],
+      hints:[`Collecting and counting should both happen by themselves.`,`Google Forms can fill a sheet, one row per answer.`,`On this sheet, a summary counts the rows per book.`],
+      explain:`Form, sheet, summary: this chain is behind many small business tools. Everybody types once, and the count is always up to date.`, xp:24, coins:16
     }
   ]
 },
 
 // ---------------------------------------------------------
 {
-  id:'w16', icon:'📗', name:'Excel Bridge', tagline:'Same Brain, Different Ribbon',
+  id:'w16', icon:'📗', name:'Excel Bridge', tagline:'From Google Sheets to Excel',
   lesson:{
-    title:'Crossing Over to Microsoft Excel',
-    prof:`Everything you\'ve learned transfers — the formula logic is nearly identical. What changes is the toolbar, a handful of Excel-only features, and a few naming differences. This world is a translation guide, not a restart.`,
-    points:[
-      '<b>Ribbon vs menus:</b> Excel groups commands into a "Ribbon" (Home, Insert, Data, Formulas tabs) instead of Sheets\' simple menu bar — same commands, different geography.',
-      '<b>Power Query</b> (Data → Get & Transform) is Excel\'s heavyweight data-cleaning tool — merging, reshaping and cleaning messy source data before it even hits a sheet. Sheets has no direct equivalent; IMPORTRANGE/QUERY cover a slice of this.',
-      '<b>Macros use VBA</b> (Visual Basic for Applications) instead of Apps Script\'s JavaScript — same idea (record or code your automation), different language underneath.',
-      '<b>Goal Seek &amp; Solver</b> (Data tab) work backwards: tell Excel the RESULT you want, and it finds the input that produces it — useful for "what interest rate gets me to this monthly payment?"',
-      '<b>Excel Tables</b> (Insert → Table) turn a range into a structured, auto-expanding object with named columns (<code>=SUM(Sales[Amount])</code>) — Google Sheets has its own version: Format → Convert to table.',
-      'Function-wise almost everything matches 1:1 (SUM, IF, VLOOKUP, INDEX/MATCH). XLOOKUP exists in both. Excel adds a few of its own like <code>TEXTSPLIT</code>, <code>LET</code>, and <code>@</code>, which means "only the value from this row". In both apps a formula can fill several cells at once; this is called spilling.',
-      '<b>Files:</b> Excel saves as .xlsx locally (or to OneDrive); Sheets autosaves to Google Drive continuously — there\'s no explicit "Save" button in Sheets because there\'s nothing to lose.'
+    title:`Excel is a cousin, not a stranger`,
+    prof:`Most job adverts say "Excel", not "Google Sheets". Don't worry: the grid, the addresses and almost all formulas of the last worlds are the same. It is like riding a friend's bike. The brakes feel different for a minute, but you already know how to ride. This world shows where things are and what Excel can do more.`,
+    words:[
+      [`Ribbon`, `The wide toolbar of Excel. Its tabs are Home, Insert, Formulas, Data, Review and View.`],
+      [`Power Query`, `The part of Excel that loads files, cleans them and remembers every step.`],
+      [`Excel table`, `A range with a name that grows by itself. You make it with Ctrl+T.`],
+      [`Goal Seek`, `A tool that calculates backwards: you give the result, it finds the input.`]
     ],
-    example:'A finance team building a loan calculator would reach for Goal Seek in Excel ("what payment hits exactly $0 balance after 60 months?") — a feature Sheets doesn\'t have a built-in equivalent for.'
+    points:[
+      `The <b>same</b> in both: SUM, IF, COUNTIFS, SUMIFS, VLOOKUP, INDEX, MATCH, dollar signs, error names.`,
+      `<b>Ctrl+T</b> makes a table. Then you can write <code>=SUM(Sales[Amount])</code>, and new rows are included. In Google Sheets it is Format → Convert to table.`,
+      `<b>Data → Get Data</b> opens Power Query. Clean a file once, and next month press only Refresh. For analysts this is the biggest gain of Excel, and Power BI has the same tool.`,
+      `<b>Data → What-If Analysis → Goal Seek</b>: "Which price do I need for a profit of ₹10,000?"`,
+      `Recorded macros in Excel are written in <b>VBA</b>, in Google Sheets in Apps Script (JavaScript).`,
+      `Only in Google Sheets: QUERY, IMPORTRANGE, SPLIT, COUNTUNIQUE. Excel uses PivotTables, Power Query and TEXTSPLIT for these jobs.`,
+      `Excel on a computer has files. Save with <b>Ctrl+S</b>, or switch on AutoSave when the file is in OneDrive.`
+    ],
+    sheet:{ rows:[['Price per bag','Cost per bag','Bags sold','Profit'],[650,480,40,'=(A2-B2)*C2'],[700,480,40,'=(A3-B3)*C3'],[730,480,40,'=(A4-B4)*C4']],
+      notes:[`Kavi wants a profit of 10,000. ₹650 is not enough.`, `Better, but still below it.`, `Found by trying: ₹730. Goal Seek does this trying for you, in one step.`] },
+    example:`An office gets twelve files a year from its branches, each with the same mess: empty rows, wrong headings, dates as text. In Power Query somebody cleans the first one. The other eleven need one click each.`,
+    mistakes:[
+      [`Sending a Google Sheet with QUERY as an Excel file.`, `Excel doesn't know QUERY. Build that summary as a PivotTable before you send it.`],
+      [`Opening a CSV file with a double click in Excel, and losing the zeros of 00421.`, `Load it with Data → From Text/CSV and set the column to Text.`]
+    ],
+    recap:`Your formulas come with you. New are the places of the buttons, Ctrl+T, Power Query and Goal Seek.`
   },
   challenges:[
-    { id:'w16c1', title:'Working Backwards', kicker:'Goal Seek', type:'mcq',
-      story:'You know the monthly payment you WANT. You need Excel to figure out what interest rate produces exactly that payment.',
-      options:['Data → What-If Analysis → Goal Seek','SUMIFS','Conditional formatting','Freeze panes'], answer:0,
-      hints:['This tool works in reverse: you set the desired OUTPUT, and it solves for the INPUT.','It lives under the Data tab\'s "What-If Analysis" menu.','Google Sheets has no exact built-in equivalent to this one.'],
-      explain:'Goal Seek adjusts one input cell until a target output cell hits the value you specify — a "solve backwards" tool with no direct Sheets equivalent.', xp:14, coins:8
+    { id:'w16c1', title:`From the result to the price`, kicker:'Goal Seek', type:'mcq',
+      story:`The formula for the profit is ready. Kavi knows the profit that is needed and asks which price leads to it.`,
+      task:`Which Excel tool finds the price?`,
+      options:['Goal Seek','Conditional formatting','A PivotTable','Text to Columns'], answer:0,
+      why:[``, `It colours cells, it doesn't change a price.`, `It summarises rows that are already there.`, `It cuts texts apart.`],
+      hints:[`Normally you give the inputs and get the result. Here it is the other way round.`,`The tool looks for a goal.`,`Data → What-If Analysis → Goal Seek.`],
+      explain:`You name three things: the cell with the profit, the value it should have, and the cell that may change. Excel tries until it fits. In Google Sheets there is an add-on for it.`, xp:14, coins:8
     },
-    { id:'w16c2', title:'Excel\'s Automation Language', kicker:'VBA vs Apps Script', type:'mcq',
-      story:'You want to record and later edit a macro in Excel. What language will the recorded code actually be written in?',
-      options:['VBA (Visual Basic for Applications)','JavaScript','Python','SQL'], answer:0,
-      hints:['Excel macros are built on Microsoft\'s own scripting language, distinct from Sheets\' JavaScript-based Apps Script.','It\'s been part of Office for decades.','The acronym starts with "Visual Basic".'],
-      explain:'Excel macros run on VBA; Google Sheets\' equivalent (Apps Script) runs on JavaScript — same automation concept, different language underneath.', xp:12, coins:7
+    { id:'w16c2', title:`What did the recorder write?`, kicker:'VBA vs Apps Script', type:'mcq',
+      story:`You recorded a macro in the Excel program on your computer and open it to change one line.`,
+      task:`Which language do you see?`,
+      options:['VBA','JavaScript','Python','SQL'], answer:0,
+      why:[``, `This is what Google Sheets writes.`, `Python in Excel exists, but the recorder doesn't write it.`, `SQL asks databases. It can't click buttons.`],
+      hints:[`It is Microsoft's own language for Office.`,`The first two letters stand for Visual Basic.`,`Visual Basic for Applications.`],
+      explain:`VBA. You don't need it as a beginner. But when a job advert says "macros", this is what is meant. Files with macros end in .xlsm.`, xp:12, coins:7
     },
-    { id:'w16c3', title:'Structured Data, Not Just a Range', kicker:'Excel Tables', type:'mcq',
-      story:'You want a range that auto-expands as you add rows, with formulas that reference column NAMES instead of cell letters.',
-      options:['Insert → Table','Freeze the top row','Merge cells','Insert → Chart'], answer:0,
-      hints:['This turns a plain range into a self-expanding, named-column object.','Formulas referencing it look like =SUM(TableName[ColumnName]) instead of =SUM(B2:B40).','It\'s under the Insert tab.'],
-      explain:'Excel Tables auto-grow as you add rows and let formulas use readable column names — in Google Sheets the same idea is Format → Convert to table.', xp:16, coins:9
+    { id:'w16c3', title:`A range that grows`, kicker:'Excel Tables', type:'mcq',
+      story:`Every day new sales are typed under the old ones. The total at the top always forgets the new rows.`,
+      task:`What solves this in Excel for good?`,
+      options:['Turn the range into a table with Ctrl+T','Change the formula every evening','Freeze the top row','Merge the empty cells below'], answer:0,
+      why:[``, `One evening somebody forgets it.`, `Then the heading stays in view, but the total is still wrong.`, `Merged cells make trouble for sorting, and don't add anything.`],
+      hints:[`Excel should know that the new row belongs to the old ones.`,`There is an object that has a name and grows.`,`Insert → Table, or Ctrl+T.`],
+      explain:`Now =SUM(Sales[Amount]) always takes the whole column. PivotTables and charts that are built on the table grow too.`, xp:16, coins:9
     },
-    { id:'w16c4', title:'Boss: The Great Function Overlap', kicker:'Cross-platform formulas', type:'mcq', boss:true,
-      story:'You just built a spreadsheet in Google Sheets using INDEX, MATCH, IF and SUMIFS, and need to hand it to a colleague who only has Microsoft Excel.',
-      options:['It will work almost unchanged — these functions exist in both, with matching syntax','It must be entirely rebuilt from scratch, function by function','Excel doesn\'t support IF statements','Only VLOOKUP survives the switch, everything else breaks'], answer:0,
-      hints:['The vast majority of core functions — SUM, IF, INDEX, MATCH, SUMIFS, VLOOKUP — share the exact same name and argument order in both programs.','This is precisely why the skills genuinely transfer between the two.','A few advanced functions (QUERY, ARRAYFORMULA-as-default) differ, but the core formula layer is nearly identical.'],
-      explain:'Core spreadsheet functions are effectively a shared language between Sheets and Excel — the real differences show up in automation (Apps Script vs VBA), data prep (Power Query), and a handful of platform-only tools like Goal Seek.', xp:26, coins:18
+    { id:'w16c4', title:`Boss: will it work over there?`, kicker:'Cross-platform formulas', type:'mcq', boss:true,
+      story:`Your report in Google Sheets uses SUMIFS, INDEX, MATCH and one QUERY. The boss opens it in Excel.`,
+      task:`What do you change before you send it?`,
+      options:['Only the QUERY: build this summary as a PivotTable','Nothing, all of it works in Excel','Everything, because formulas can\'t be moved','SUMIFS, because Excel has only SUMIF'], answer:0,
+      why:[``, `Excel doesn't know QUERY and can only keep its last values.`, `Most functions have the same name and the same parts.`, `SUMIFS has been in Excel since 2007.`],
+      hints:[`Three of the four functions exist in both programs.`,`One of them belongs only to Google.`,`It is the one with SELECT in it.`],
+      explain:`SUMIFS, INDEX and MATCH move without a change. Before you send a file to somebody with another program, open it there once yourself. Excel for the web is free.`, xp:26, coins:18
     }
   ]
 },
 
 // ---------------------------------------------------------
 {
-  id:'w17', icon:'📊', name:'Dashboard Architect', tagline:'Turn Raw Data into Decisions',
+  id:'w17', icon:'📊', name:'Dashboard Architect', tagline:'One page, one decision',
   lesson:{
-    title:'Building Dashboards That Tell a Story',
-    prof:`A dashboard is a single screen that turns thousands of rows into decisions. It's built from three ingredients: <b>KPI scorecards</b> (one big number), <b>charts</b> (the shape of the story), and <b>summary tables</b> (QUERY / pivots). The magic is that every card is formula-driven — change the source data and every tile updates instantly. No copy-paste, no stale screenshots.`,
-    points:[
-      'A KPI card is just a formula: <code>=SUM(Sales)</code> for total revenue, <code>=AVERAGE(Orders)</code> for order value, <code>=MAX()</code> for the best day.',
-      'Charts: select your data → Insert → Chart. <b>Line</b> for trends over time, <b>bar</b> for comparing categories, <b>pie</b> for parts of a whole.',
-      'QUERY is the dashboard engine: <code>=QUERY(data,"SELECT A, SUM(B) GROUP BY A",1)</code> builds a live summary table.',
-      'Conditional formatting turns a plain table into an alert system — paint anything below target red, above target green.',
-      'Interactive dashboards add dropdowns (Data validation) so a viewer can slice the data themselves without touching formulas.'
+    title:`One page that answers the question`,
+    prof:`On Monday morning Kavi has three minutes. "Are we doing well? Where do I have to look?" A dashboard answers this on <b>one page</b>, without scrolling and without explaining. The hard part is not the colours. It is choosing the few numbers that lead to a decision, and leaving out all the others.`,
+    words:[
+      [`Dashboard`, `One page that shows the state of things. In a car, it is speed and fuel, not the whole engine.`],
+      [`KPI`, `Key performance indicator: a number that tells whether a goal is reached, such as sales per week.`],
+      [`Scorecard`, `One KPI, shown large, best with its goal or last week's number next to it.`],
+      [`Source data`, `The sheet with the raw rows. The dashboard only reads it.`]
     ],
-    example:'A monthly sales dashboard: the top row holds three scorecards (Revenue, Orders, Avg Order Value), the middle holds a line chart of revenue by month, and the bottom holds a QUERY summary by region — every tile updating the moment a new row lands in the source data.',
+    points:[
+      `<b>1. Question.</b> Write down who reads it and what they decide with it. For Kavi: do I order more, and what?`,
+      `<b>2. Data.</b> Keep the raw rows in their own tab. Nobody types on the dashboard.`,
+      `<b>3. Top row.</b> Two to four scorecards: <code>=SUM(…)</code> for the total, <code>=AVERAGE(…)</code> for a typical bill.`,
+      `<b>4. Middle.</b> One chart that shows the direction, most often a line over time.`,
+      `<b>5. Below.</b> One small table for the details, from QUERY or a pivot table.`,
+      `<b>6. Signals.</b> Colour only what needs attention. If everything is coloured, nothing stands out.`,
+      `A number alone says little. "₹5,750" becomes useful as "₹5,750, goal ₹5,000".`
+    ],
+    sheet:{ rows:[['Week','Sales','','Card','Value'],['W1',1200,'','Sales','=SUM(B2:B5)'],['W2',900,'','Goal',5000],['W3',1500,'','Goal reached','=E2/E3'],['W4',1100,'','Status','=IF(E2>=E3,"On track","Below goal")']],
+      notes:[`The four weeks together: 4700.`, `The goal is typed in one cell. It is an input.`, `0.94 means 94%. Give the cell the % format.`, `The last card says it in words. A busy reader needs only this one.`] },
+    example:`A clinic shows three cards on its screen: patients today, average waiting time, free beds. When the waiting time is over 30 minutes the card turns red, and somebody opens a second desk. The number leads to an action. That is a good KPI.`,
     diagram:`<svg viewBox="0 0 640 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Dashboard anatomy diagram">
       <text x="70" y="20" font-size="12" font-weight="700" fill="var(--ink)" text-anchor="middle">Source data</text>
       <rect x="10" y="30" width="120" height="130" rx="6" fill="var(--panel)" stroke="var(--grid-line-strong)"/>
@@ -1147,74 +1443,89 @@ const WORLDS = [
 
       <defs><marker id="db-arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="var(--accent-blue)"/></marker></defs>
     </svg>
-    <div class="ld-caption">Source data feeds every tile through formulas — change a row, and the scorecard, chart and table all update together.</div>`
+    <div class="ld-caption">The rows on the left are the only place where somebody types. Cards, chart and table read them.</div>`,
+    mistakes:[
+      [`Fifteen charts on one page, because the data was there.`, `Ask for each one: what would I do differently after seeing it? If the answer is "nothing", remove it.`],
+      [`A bar chart that doesn't start at zero.`, `Then 105 looks twice as big as 100. Bars always start at zero.`]
+    ],
+    recap:`Question first, raw data in its own tab, few cards, one chart, one table, and colour only as a signal.`
   },
   challenges:[
-    { id:'w17c1', title:'Total Revenue Card', kicker:'KPI Scorecard — SUM', type:'formula',
-      story:'You\'re building the top row of a sales dashboard. The first scorecard needs one big number: total revenue for the quarter.',
-      task:'In B1, sum the sales figures stored in C2:C6.',
-      grid:{ cols:6, rows:8, data:{C2:1200,C3:900,C4:1500,C5:800,C6:1350} },
-      target:{ cell:'B1', value:5750, mustUse:['SUM'] },
-      hints:['A scorecard is just a formula pointing at the source data.','You\'re adding the range C2:C6.','Try =SUM(C2:C6).'],
-      explain:'=SUM(C2:C6) makes the scorecard live — when new sales rows land, the card updates itself. That\'s the whole point of a formula-driven dashboard.', xp:18, coins:10
+    { id:'w17c1', title:`Card one: the total`, kicker:'KPI scorecard: SUM', type:'formula',
+      story:`The first card shows what the shop sold in five weeks. The weekly numbers are in column C.`,
+      task:`In B1, add up C2:C6.`,
+      grid:{ cols:6, rows:8, data:{A1:'Sales',C1:'Per week',C2:1150,C3:980,C4:1420,C5:760,C6:1340} },
+      target:{ cell:'B1', value:5650, mustUse:['SUM'] },
+      hints:[`A card is a normal formula in a big font.`,`The range starts below the heading, in C2.`,`Try =SUM(C2:C6).`],
+      explain:`5650. The card reads the data, so nobody has to type it. For new weeks, use a longer range or a table.`, xp:18, coins:10
     },
-    { id:'w17c2', title:'Average Order Value', kicker:'KPI Scorecard — AVERAGE', type:'formula',
-      story:'The second scorecard answers: "how much is the average order really worth?" It\'s a signal for pricing and promotions teams.',
-      task:'In B1, calculate the average of the order amounts in B2:B6.',
-      grid:{ cols:6, rows:8, data:{B2:250,B3:320,B4:180,B5:410,B6:290} },
-      target:{ cell:'B1', value:290, mustUse:['AVERAGE'] },
-      hints:['Average order value uses the AVERAGE function.','The range is B2:B6.','Try =AVERAGE(B2:B6).'],
-      explain:'=AVERAGE(B2:B6) — a second live scorecard. Together with SUM these two cards tell the classic revenue story: how much, and at what average ticket size.', xp:18, coins:10
+    { id:'w17c2', title:`Card two: a typical bill`, kicker:'KPI scorecard: AVERAGE', type:'formula',
+      story:`More sales can mean more customers or bigger bills. The second card shows which one it is.`,
+      task:`In B1, work out the average bill from B2:B6.`,
+      grid:{ cols:6, rows:8, data:{A1:'Average bill',B2:240,B3:310,B4:180,B5:420,B6:350} },
+      target:{ cell:'B1', value:300, mustUse:['AVERAGE'] },
+      hints:[`Total divided by the number of bills.`,`One function does both.`,`Try =AVERAGE(B2:B6).`],
+      explain:`₹300 per bill. In reports this is called average order value. If sales go up and this number stays, more people came to the shop.`, xp:18, coins:10
     },
-    { id:'w17c3', title:'Which Chart Tells the Trend?', kicker:'Choosing the right chart', type:'mcq',
-      story:'Your dashboard tracks monthly revenue across 12 months and needs to make the up-and-down trend obvious at a glance.',
-      task:'Which chart type best shows a trend over time?',
-      options:['Line chart','Pie chart of one month','Bar chart comparing unrelated categories','A merged cell with bold text'], answer:0,
-      hints:['A trend over time needs a continuous sequence visualised as a path.','Pie charts show parts of a single whole, not movement over time.','Line charts connect points in chronological order, exposing ups and downs.'],
-      explain:'Line charts are the default for time-series trends — the connected dots make rises, falls and seasonality instantly visible. Save pies for "share of total".', xp:12, coins:6
+    { id:'w17c3', title:`The picture in the middle`, kicker:'Choosing the right chart', type:'mcq',
+      story:`The question for the middle of the page is: "Are the weekly sales going up or down?"`,
+      task:`Which chart do you put there?`,
+      options:['A line chart of sales per week','A pie chart of sales per week','A bar chart of sales per item','A big logo of the shop'], answer:0,
+      why:[``, `A pie shows shares of a whole. It can't show a direction.`, `This is a good chart for another question: what sells best?`, `It takes the best place on the page and says nothing.`],
+      hints:[`The words "going up or down" are about time.`,`The weeks must stand in their order, from left to right.`,`A line leads the eye from one week to the next.`],
+      explain:`Start with the question, then the chart almost chooses itself. Give the chart a title that says the answer, such as "Sales grow since May".`, xp:12, coins:6
     },
-    { id:'w17c4', title:'Live Summary Table', kicker:'QUERY for the dashboard', type:'formula',
-      story:'Raw rows are fine for the database, useless for the meeting. The dashboard needs one tidy summary: total sales per region, updating live.',
-      task:'In F1, QUERY A1:B6 to SELECT A, SUM(B) GROUP BY A (with 1 header row).',
-      grid:{ cols:6, rows:8, data:{A1:'Region',B1:'Sales',A2:'North',B2:400,A3:'South',B3:250,A4:'North',B4:600,A5:'South',B5:300,A6:'East',B6:500} },
-      target:{ cell:'F1', spillRows:[['Region','sum Sales'],['East',500],['North',1000],['South',550]], mustUse:['QUERY','GROUP BY'] },
-      hints:['QUERY treats your range like a mini-database: SELECT picks columns, SUM() aggregates, GROUP BY collapses per region.','The letters inside the query are the column letters of the sheet: A is Region, B is Sales.','Try =QUERY(A1:B6,"SELECT A, SUM(B) GROUP BY A",1).'],
-      explain:'This one formula IS the dashboard summary table — East ₹500, North ₹1000, South ₹550 (GROUP BY sorts by name) — and it rebuilds itself whenever the source rows change.', xp:26, coins:16
+    { id:'w17c4', title:`The table below`, kicker:'QUERY for the dashboard', type:'formula',
+      story:`If the total is low, Kavi asks "where?". A small table with one line per kind of product gives the answer.`,
+      task:`In F1, query A1:B6: take <b>A</b> and the <b>sum of B</b>, grouped by <b>A</b>. There is one heading row.`,
+      grid:{ cols:7, rows:8, data:{A1:'Kind',B1:'Sales',A2:'Paper',B2:300,A3:'Pens',B3:120,A4:'Paper',B4:450,A5:'Pens',B5:80,A6:'Bags',B6:600} },
+      target:{ cell:'F1', spillRows:[['Kind','sum Sales'],['Bags',600],['Paper',750],['Pens',200]], mustUse:['QUERY','GROUP BY'] },
+      hints:[`One line per kind means GROUP BY A.`,`SELECT needs the kind and the sum: A, SUM(B).`,`Try =QUERY(A1:B6,"SELECT A, SUM(B) GROUP BY A",1).`],
+      explain:`Bags 600, Paper 750, Pens 200. Add ORDER BY SUM(B) DESC, and the strongest kind is always on top.`, xp:26, coins:16
     },
-    { id:'w17c5', title:'Auto-Alert on Targets', kicker:'Conditional formatting', type:'action',
-      story:'Managers want winners to stand out instantly: any monthly figure over ₹1,00,000 should glow green on the dashboard, no manual painting.',
-      task:'Select A1:A5, open Conditional formatting, and set a rule: value > 100000 → green fill.',
-      grid:{ cols:6, rows:8, data:{A1:120000,A2:85000,A3:99000,A4:150000,A5:60000} },
-      target:{ action:'condformat', range:'A1:A5', op:'>', value:100000, color:'green' },
-      hints:['Format menu → Conditional formatting opens the rule builder.','Rule: "greater than" 100000, fill green.','Once applied, A1 and A4 turn green automatically.'],
-      explain:'Conditional formatting is the dashboard\'s alarm system — the rule re-evaluates live, so a dip below target un-paints itself with zero maintenance.', xp:22, coins:14
+    { id:'w17c5', title:`A signal, not a rainbow`, kicker:'Conditional formatting', type:'action',
+      story:`The page shows five days. Weak days, below ₹800, should catch the eye. All others stay plain.`,
+      task:`Give A1:A5 a rule: less than <b>800</b>, red.`,
+      grid:{ cols:6, rows:8, data:{A1:1150,A2:760,A3:980,A4:640,A5:1340} },
+      target:{ action:'condformat', range:'A1:A5', op:'<', value:800, color:'red' },
+      hints:[`Select A1:A5 and open Conditional formatting.`,`This time the sign is <, and the colour is red.`,`Type 800 and press Apply. A2 and A4 turn red.`],
+      explain:`Two days out of five need a question: what happened there? Some people can't tell red from green, so on a real dashboard add a word or a sign too.`, xp:22, coins:14
     },
-    { id:'w17c6', title:'Boss: Chart the Story', kicker:'Insert > Chart', type:'action', boss:true,
-      story:'Final step: the dashboard is nothing without its centrepiece. Turn the monthly revenue data into a bar chart so the board can read the story at a glance.',
-      task:'Select A1:B5, open Insert > Chart, and create a <b>Bar</b> chart from the selected range.',
-      grid:{ cols:6, rows:8, data:{A1:'Month',B1:'Revenue',A2:'Jan',B2:120,A3:'Feb',B3:150,A4:'Mar',B4:135,A5:'Apr',B5:170} },
+    { id:'w17c6', title:`Boss: draw the comparison`, kicker:'Insert > Chart', type:'action', boss:true,
+      story:`For the meeting with the family Kavi wants to compare the four kinds of products in one picture.`,
+      task:`Select A1:B5 and insert a <b>Bar</b> chart.`,
+      grid:{ cols:6, rows:8, data:{A1:'Kind',B1:'Sales',A2:'Paper',B2:750,A3:'Pens',B3:200,A4:'Bags',B4:600,A5:'Books',B5:410} },
       target:{ action:'chart', type:'bar' },
-      hints:['Select the whole table first — labels in column A, values in column B.','Toolbar → 📊 Chart opens the chart builder.','Pick "Bar chart" from the chart type menu.'],
-      explain:'You just built the visual heart of a dashboard: a chart that re-renders whenever the data changes. Scorecards + QUERY summary + chart = a complete, live reporting screen.', xp:26, coins:16
+      hints:[`Select names and numbers together, with the headings.`,`Open Insert → Chart, or the chart button.`,`Choose Bar chart and press Apply.`],
+      explain:`Four bars, and Paper is the longest. Sort the table before you draw: bars from large to small are read twice as easily. Cards, table, signal and chart: you have built all parts of a dashboard.`, xp:26, coins:16
     }
   ]
 },
 
 // ---------------------------------------------------------
 {
-  id:'w18', icon:'🔁', name:'Pivot Mastery', tagline:'From Rows to Insights in One Click',
+  id:'w18', icon:'🔁', name:'Pivot Mastery', tagline:'Thousands of rows, one small table',
   lesson:{
-    title:'Pivot Tables, Mastered',
-    prof:`A pivot table summarises thousands of rows by dragging fields into <b>Rows</b>, optionally <b>Columns</b>, and <b>Values</b>. Each value field gets its own aggregation — <b>SUM</b> for totals, <b>COUNT</b> for tallies, <b>AVERAGE</b> for means, <b>MIN/MAX</b> for extremes — and you can stack several value fields at once (e.g. SUM of Sales AND AVERAGE of Sales, side by side). Group by more than one Row field for a multi-level breakdown, add a <b>Columns</b> field to turn the summary into a full cross-tab, and layer on any number of <b>filters</b> (checkbox-style, just like a normal column filter) to slice the source rows before grouping. If you can think "group by X, split by Y, aggregate Z, only where W", a pivot builds it in seconds — with live grand totals for both rows and columns.`,
-    points:[
-      '<b>Rows</b> = what you\'re grouping by. <b>Columns</b> (optional) = a second dimension that spreads groups sideways into a cross-tab. <b>Values</b> = the number(s) you\'re aggregating.',
-      'Pick the aggregation that answers the question: SUM for totals, COUNT for how-many, AVERAGE for typical value, MIN/MAX for extremes — add several value fields to answer more than one question in the same pivot.',
-      'Two Row fields = a multi-level pivot (e.g. Region then Product) — one line for every pair. Real Sheets and Excel can also show a subtotal per region. Add a Columns field on top and you get a true cross-tab: Region down the side, Channel across the top.',
-      'Filters are checkbox lists exactly like a normal column filter — tick off which values stay before the pivot groups anything. Add more than one filter to slice on multiple conditions at once.',
-      'Grand totals (bottom row, and a right-hand total column once you add a Columns field) are computed from the real underlying numbers, so AVERAGE/MIN/MAX stay accurate — never an "average of averages".',
-      'In Google Sheets and here, a pivot is live: change a source value and the summary updates. <b>In Excel you must refresh it</b> (right-click → Refresh, or Data → Refresh All). A pivot that was never refreshed shows old numbers.'
+    title:`Four boxes, any summary`,
+    prof:`A pivot table is the tool analysts open first. It needs no formula. You only put headings into four boxes: what goes <b>down</b>, what goes <b>across</b>, what is <b>calculated</b>, and which rows <b>count at all</b>. The trick is to translate the question. "Sales <u>per city</u>" becomes city in Rows, sales in Values.`,
+    words:[
+      [`Field`, `One column of the source data, known by its heading.`],
+      [`Aggregation`, `How many values become one: SUM, COUNT, AVERAGE, MIN or MAX.`],
+      [`Cross-tab`, `A summary with groups down the side and across the top, like a timetable.`],
+      [`Grand total`, `The result over all rows that are left after the filter.`]
     ],
-    example:'5,000 order rows → Pivot with Rows: Region, Columns: Channel, Values: SUM of Sales, Filter: Status = Confirmed. Instantly: North/Online ₹6.1L, North/Store ₹4.1L, South/Online ₹5.2L… with a Grand Total column and row doing the arithmetic for you.',
+    points:[
+      `<b>Rows</b>: the word after "per" in the question. One line for each value.`,
+      `<b>Columns</b>: a second "per", spread to the right. Use it for something with few values, such as cash or card.`,
+      `<b>Values</b>: the number and the way to calculate it. "How much" is SUM, "how many" is COUNT, "typical" is AVERAGE, "largest" is MAX.`,
+      `<b>Filters</b>: which rows take part. The word after "only" in the question.`,
+      `Two fields in Rows give two levels: city, and inside it the product.`,
+      `The grand total of an average is the average of <b>all rows</b>, not the average of the averages.`,
+      `Here and in Google Sheets the pivot follows the data. <b>In Excel you must press Refresh</b> (Data → Refresh All), or you show old numbers.`
+    ],
+    sheet:{ rows:[['City','Item','Sales','Per city',''],['Madurai','Pen',300,'Madurai','=SUMIF(A2:A6,D2,C2:C6)'],['Theni','Pen',200,'Theni','=SUMIF(A2:A6,D3,C2:C6)'],['Madurai','Bag',700,'Karur','=SUMIF(A2:A6,D4,C2:C6)'],['Karur','Pen',500,'All','=SUM(E2:E4)'],['Theni','Bag',350,'','']],
+      notes:[`This is what a pivot does, written by hand: one line for each city, with its sum.`, `By hand you must know the cities before. A pivot finds them alone, and with two taps it shows items instead of cities.`] },
+    example:`"What is the average bill per city, only for card payments?" Rows: City. Values: Bill with AVERAGE. Filter: Payment = Card. Read the question like this in an interview, aloud, before you touch the mouse.`,
     diagram:`<svg viewBox="0 0 640 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Pivot table anatomy diagram">
       <text x="70" y="22" font-size="12" font-weight="700" fill="var(--ink)" text-anchor="middle">Raw data</text>
       <rect x="10" y="32" width="120" height="140" rx="6" fill="var(--panel)" stroke="var(--grid-line-strong)"/>
@@ -1261,72 +1572,78 @@ const WORLDS = [
 
       <defs><marker id="pv-arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="var(--accent-blue)"/></marker></defs>
     </svg>
-    <div class="ld-caption">Drag fields into <b>Rows</b>, optional <b>Columns</b>, <b>Values</b> and <b>Filters</b> — the pivot builds the summary table automatically.</div>`
+    <div class="ld-caption">Left the raw rows, in the middle the four boxes, right the result: one line per region and a grand total.</div>`,
+    mistakes:[
+      [`The pivot counts instead of adding.`, `One cell in the column has text or is empty, and Excel then chooses COUNT. Clean the column, then set SUM.`],
+      [`Two lines for the same city.`, `"Theni" and "Theni " are two texts. Clean with TRIM first.`],
+      [`Data without headings, or with empty rows.`, `The boxes need one heading per column. Fill row 1 and remove empty rows.`]
+    ],
+    recap:`"Per" goes into Rows or Columns, the number into Values, "only" into Filters. In Excel, refresh.`
   },
   challenges:[
-    { id:'w18c1', title:'Total by Region', kicker:'Pivot — SUM', type:'action',
-      story:'First pass: managers want total sales per region from the raw order log. A pivot does this in one click.',
-      task:'Build a Pivot table grouping by Region (col A) and summing Sales (col B).',
-      grid:{ cols:6, rows:8, data:{A1:'Region',B1:'Sales',A2:'North',B2:400,A3:'South',B3:250,A4:'North',B4:600,A5:'South',B5:300,A6:'East',B6:500} },
+    { id:'w18c1', title:`Sales per city`, kicker:'Pivot: SUM', type:'action',
+      story:`Five sales from three cities. The family asks: how much did we sell per city?`,
+      task:`Make a pivot table. Rows: <b>City</b> (A). Values: <b>Sales</b> (B) with <b>SUM</b>.`,
+      grid:{ cols:6, rows:8, data:{A1:'City',B1:'Sales',A2:'Madurai',B2:420,A3:'Theni',B3:260,A4:'Madurai',B4:580,A5:'Theni',B5:310,A6:'Karur',B6:500} },
       target:{ action:'pivot', groupCol:'A', valueCol:'B', agg:'sum' },
-      hints:['Toolbar → ▦ Pivot opens the pivot builder.','Group by column A, sum values from column B.','Leave the aggregation on SUM.'],
-      explain:'SUM groups each region and adds its sales — North 1000, South 550, East 500. This is the single most-used pivot in business reporting.', xp:24, coins:14
+      hints:[`"Per city" tells you what goes into Rows.`,`"How much" means SUM.`,`Rows: City. Values: Sales, SUM.`],
+      explain:`Madurai 1000, Theni 570, Karur 500, together 2070. Always compare the grand total with a simple SUM of the column. If they differ, rows are missing.`, xp:24, coins:14
     },
-    { id:'w18c2', title:'Count the Orders', kicker:'Pivot — COUNT', type:'action',
-      story:'Same region data, but this time the question is "how many orders did each region place?", not "how much money?".',
-      task:'Build a Pivot table grouping by Region (col A) and counting the orders in col B.',
-      grid:{ cols:6, rows:8, data:{A1:'Region',B1:'Order',A2:'North',B2:1,A3:'South',B3:1,A4:'North',B4:1,A5:'South',B5:1,A6:'East',B6:1} },
+    { id:'w18c2', title:`How many bills?`, kicker:'Pivot: COUNT', type:'action',
+      story:`The same cities, another question: how many <b>bills</b> did each one write?`,
+      task:`Make a pivot table. Rows: <b>City</b> (A). Values: <b>Bill</b> (B) with <b>COUNT</b>.`,
+      grid:{ cols:6, rows:8, data:{A1:'City',B1:'Bill',A2:'Madurai',B2:1041,A3:'Theni',B3:1042,A4:'Madurai',B4:1043,A5:'Theni',B5:1044,A6:'Karur',B6:1045} },
       target:{ action:'pivot', groupCol:'A', valueCol:'B', agg:'count' },
-      hints:['A tally needs COUNT, not SUM.','Keep Group by = A, Values = B, and switch the aggregation to COUNT.','North should show 2, South 2, East 1.'],
-      explain:'COUNT counts rows per group instead of adding values — perfect for order volumes, ticket counts, or "how many customers per region".', xp:24, coins:14
+      hints:[`Adding bill numbers makes no sense.`,`"How many" means COUNT.`,`Rows: City. Values: Bill, and change SUM to COUNT.`],
+      explain:`Madurai 2, Theni 2, Karur 1. With SUM you would get 2084 for Madurai: a number that looks real and means nothing. The sheet doesn't warn you. Only you know what a column means.`, xp:24, coins:14
     },
-    { id:'w18c3', title:'Average by Category', kicker:'Pivot — AVERAGE', type:'action',
-      story:'Marketing wants the average order value per product category — is Furniture bringing in bigger baskets than Toys?',
-      task:'Build a Pivot table grouping by Category (col A) and taking the AVERAGE of col B.',
-      grid:{ cols:6, rows:8, data:{A1:'Category',B1:'Amount',A2:'Furniture',B2:500,A3:'Toys',B3:120,A4:'Furniture',B4:700,A5:'Toys',B5:80,A6:'Toys',B6:160} },
+    { id:'w18c3', title:`Who has the bigger bills?`, kicker:'Pivot: AVERAGE', type:'action',
+      story:`Do people spend more with a card than with cash?`,
+      task:`Make a pivot table. Rows: <b>Payment</b> (A). Values: <b>Bill</b> (B) with <b>AVERAGE</b>.`,
+      grid:{ cols:6, rows:8, data:{A1:'Payment',B1:'Bill',A2:'Card',B2:520,A3:'Cash',B3:110,A4:'Card',B4:680,A5:'Cash',B5:90,A6:'Cash',B6:160} },
       target:{ action:'pivot', groupCol:'A', valueCol:'B', agg:'avg' },
-      hints:['Average order value needs the AVERAGE aggregation.','Group by A, values from B, aggregation = AVERAGE.','Furniture should average 600; Toys average 120.'],
-      explain:'AVERAGE divides each group\'s total by its row count — Furniture (500+700)/2 = 600 vs Toys (120+80+160)/3 = 120. Instant basket-size comparison.', xp:26, coins:16
+      hints:[`Compare typical bills, not totals.`,`There are more cash bills than card bills, so a sum would not be fair.`,`Rows: Payment. Values: Bill, AVERAGE.`],
+      explain:`Card 600, Cash 120. The grand total says 312, the average of all five bills, not 360, the middle of 600 and 120. With only five bills this is a hint, not a proof.`, xp:26, coins:16
     },
-    { id:'w18c4', title:'Peak Budget by Department', kicker:'Pivot — MAX', type:'action',
-      story:'Finance needs to know the single largest budget line in each department — not the total, the peak.',
-      task:'Build a Pivot table grouping by Department (col A) and finding the MAX of col B.',
-      grid:{ cols:6, rows:8, data:{A1:'Dept',B1:'Budget',A2:'IT',B2:450,A3:'Sales',B3:300,A4:'IT',B4:900,A5:'Sales',B5:150,A6:'Sales',B6:420} },
+    { id:'w18c4', title:`The largest order`, kicker:'Pivot: MAX', type:'action',
+      story:`For the delivery van Kavi has to know the biggest order of each customer.`,
+      task:`Make a pivot table. Rows: <b>Customer</b> (A). Values: <b>Boxes</b> (B) with <b>MAX</b>.`,
+      grid:{ cols:6, rows:8, data:{A1:'Customer',B1:'Boxes',A2:'School',B2:14,A3:'Office',B3:6,A4:'School',B4:32,A5:'Office',B5:9,A6:'Office',B6:3} },
       target:{ action:'pivot', groupCol:'A', valueCol:'B', agg:'max' },
-      hints:['You want the biggest single value per group — that\'s MAX.','Group by A, values from B, aggregation = MAX.','IT should show 900; Sales should show 420.'],
-      explain:'MAX (and its twin MIN) answers extreme-value questions per group — the biggest budget line, the hottest day, the longest call — without scanning rows manually.', xp:26, coins:16
+      hints:[`One single order must fit into the van, not all of them together.`,`The largest value is MAX.`,`Rows: Customer. Values: Boxes, MAX.`],
+      explain:`School 32, Office 9. The van needs room for 32 boxes. The average would have said 23, and nine boxes would stay on the street.`, xp:26, coins:16
     },
-    { id:'w18c5', title:'Two-Level Breakdown', kicker:'Pivot — multiple rows', type:'action',
-      story:'Region totals aren\'t enough — leadership wants a two-level breakdown: total sales by Region, then by Product within each region.',
-      task:'Build a Pivot table grouping by Region (col A) AND Product (col B), summing Sales (col C).',
-      grid:{ cols:6, rows:8, data:{A1:'Region',B1:'Product',C1:'Sales',A2:'North',B2:'Widget',C2:300,A3:'North',B3:'Gadget',C3:400,A4:'South',B4:'Widget',C4:200,A5:'South',B5:'Gadget',C5:500,A6:'North',B6:'Gadget',C6:150} },
+    { id:'w18c5', title:`City, then item`, kicker:'Pivot: two levels', type:'action',
+      story:`Madurai sells well. But with what? The family wants every city, and inside it every item.`,
+      task:`Make a pivot table. Rows: <b>City</b> (A) and then <b>Item</b> (B). Values: <b>Sales</b> (C) with <b>SUM</b>.`,
+      grid:{ cols:6, rows:8, data:{A1:'City',B1:'Item',C1:'Sales',A2:'Madurai',B2:'Pen',C2:320,A3:'Madurai',B3:'Bag',C3:450,A4:'Theni',B4:'Pen',C4:180,A5:'Theni',B5:'Bag',C5:540,A6:'Madurai',B6:'Bag',C6:200} },
       target:{ action:'pivot', groupCols:['A','B'], valueCol:'C', agg:'sum' },
-      hints:['This pivot needs TWO group fields.','Set the first group to A (Region) and the second to B (Product).','Sum values from column C.'],
-      explain:'A multi-level pivot groups by the first field, then sub-groups by the second — North/Widget 300, North/Gadget 550, South/Widget 200, South/Gadget 500. Real Sheets and Excel can add a subtotal line for each region too.', xp:30, coins:18
+      hints:[`"Every city, and inside it every item" is two groups.`,`Add a second field under Rows.`,`Rows: City, then Item. Values: Sales, SUM.`],
+      explain:`Madurai: Bag 650, Pen 320. Theni: Bag 540, Pen 180. The order of the two fields is the order of your thoughts: first the city, then what it sells.`, xp:30, coins:18
     },
-    { id:'w18c6', title:'Confirmed Only', kicker:'Pivot — filter', type:'action',
-      story:'The raw log mixes Confirmed and Cancelled orders. Management wants a summary of only the Confirmed ones — slice before you group.',
-      task:'Build a Pivot table grouping by Region (col A), summing Sales (col C), filtered to rows where Status (col B) = "Confirmed".',
-      grid:{ cols:6, rows:8, data:{A1:'Region',B1:'Status',C1:'Sales',A2:'North',B2:'Confirmed',C2:400,A3:'North',B3:'Cancelled',C3:600,A4:'South',B4:'Confirmed',C4:300,A5:'South',B5:'Confirmed',C5:250} },
-      target:{ action:'pivot', groupCol:'A', valueCol:'C', agg:'sum', filter:{col:'B', op:'=', val:'Confirmed'} },
-      hints:['Add a filter on column B with the value "Confirmed".','The filter removes Cancelled rows BEFORE they reach the grouping step.','North should total 400, South 550.'],
-      explain:'Pivot filters run before aggregation, so Cancelled rows never pollute the totals — North 400, South 550. This is how live dashboards stay trustworthy.', xp:32, coins:20
+    { id:'w18c6', title:`Only what was paid`, kicker:'Pivot: filter', type:'action',
+      story:`Some orders were cancelled. They must not be in the sales.`,
+      task:`Make a pivot table. Rows: <b>City</b> (A). Values: <b>Sales</b> (C) with <b>SUM</b>. Filter: <b>Status</b> (B) is <b>Paid</b>.`,
+      grid:{ cols:6, rows:8, data:{A1:'City',B1:'Status',C1:'Sales',A2:'Madurai',B2:'Paid',C2:400,A3:'Madurai',B3:'Cancelled',C3:900,A4:'Theni',B4:'Paid',C4:350,A5:'Theni',B5:'Paid',C5:150} },
+      target:{ action:'pivot', groupCol:'A', valueCol:'C', agg:'sum', filter:{col:'B', op:'=', val:'Paid'} },
+      hints:[`The word "only" belongs into Filters.`,`Filter the field Status and keep just one value.`,`Rows: City. Values: Sales, SUM. Filter: Status, only Paid.`],
+      explain:`Madurai 400, Theni 500. Without the filter Madurai would win with 1300, and the family would praise the wrong shop. Write the filter next to every report: "paid orders only".`, xp:32, coins:20
     },
-    { id:'w18c7', title:'Boss: The Full Pipeline', kicker:'Master pivot', type:'action', boss:true,
-      story:'The final gauntlet: a two-level pivot, summed, sliced by channel — the exact combination used in real weekly sales reviews.',
-      task:'Build a Pivot table grouping by Region (col A) AND Product (col B), summing Sales (col D), filtered to rows where Channel (col C) = "Online".',
-      grid:{ cols:6, rows:8, data:{A1:'Region',B1:'Product',C1:'Channel',D1:'Sales',A2:'North',B2:'Widget',C2:'Online',D2:300,A3:'North',B3:'Widget',C3:'Store',D3:700,A4:'South',B4:'Gadget',C4:'Online',D4:500,A5:'South',B5:'Widget',C5:'Online',D5:200,A6:'North',B6:'Gadget',C6:'Online',D6:150} },
-      target:{ action:'pivot', groupCols:['A','B'], valueCol:'D', agg:'sum', filter:{col:'C', op:'=', val:'Online'} },
-      hints:['Stack the pieces: two group fields (A and B), one value field (D), one filter (C = Online).','The Store row must be excluded before grouping.','Expected: North/Widget 300, North/Gadget 150, South/Gadget 500, South/Widget 200.'],
-      explain:'Rows × Values × Filter — the complete pivot toolkit in one shot. When you can build this on demand, you\'re reading raw logs like a reporting pro.', xp:40, coins:26
+    { id:'w18c7', title:`Boss: the whole question`, kicker:'Pivot: all together', type:'action', boss:true,
+      story:`"Show me the sales per city and item, but only the ones that were ordered by phone."`,
+      task:`Make a pivot table. Rows: <b>City</b> (A), then <b>Item</b> (B). Values: <b>Sales</b> (D) with <b>SUM</b>. Filter: <b>Order</b> (C) is <b>Phone</b>.`,
+      grid:{ cols:6, rows:8, data:{A1:'City',B1:'Item',C1:'Order',D1:'Sales',A2:'Madurai',B2:'Pen',C2:'Phone',D2:240,A3:'Madurai',B3:'Pen',C3:'Shop',D3:800,A4:'Theni',B4:'Bag',C4:'Phone',D4:450,A5:'Theni',B5:'Pen',C5:'Phone',D5:120,A6:'Madurai',B6:'Bag',C6:'Phone',D6:650} },
+      target:{ action:'pivot', groupCols:['A','B'], valueCol:'D', agg:'sum', filter:{col:'C', op:'=', val:'Phone'} },
+      hints:[`Take the sentence apart: "per … and …", "sales", "only".`,`Two fields in Rows, one in Values, one in Filters.`,`Rows: City, Item. Values: Sales, SUM. Filter: Order, only Phone.`],
+      explain:`Madurai Bag 650, Madurai Pen 240, Theni Bag 450, Theni Pen 120. The sale of 800 in the shop is not in it. You translated a spoken question into a report, and that is the daily work of an analyst.`, xp:40, coins:26
     },
-    { id:'w18c8', title:'Legend: The Cross-Tab', kicker:'Pivot — Rows × Columns', type:'action', boss:true,
-      story:'The regional director wants ONE table that shows every region down the side and every channel across the top, with sales inside — a true cross-tab, not a stacked list.',
-      task:'Build a Pivot table with Rows: Region (col A), Columns: Channel (col C), Values: SUM of Sales (col D).',
-      grid:{ cols:6, rows:8, data:{A1:'Region',B1:'Product',C1:'Channel',D1:'Sales',A2:'North',B2:'Widget',C2:'Online',D2:300,A3:'North',B3:'Widget',C3:'Store',D3:700,A4:'South',B4:'Gadget',C4:'Online',D4:500,A5:'South',B5:'Widget',C5:'Store',D5:200,A6:'North',B6:'Gadget',C6:'Online',D6:150} },
+    { id:'w18c8', title:`Final boss: down and across`, kicker:'Pivot: rows and columns', type:'action', boss:true,
+      story:`On one small page the family wants to compare phone and shop for every city, side by side.`,
+      task:`Make a pivot table. Rows: <b>City</b> (A). Columns: <b>Order</b> (C). Values: <b>Sales</b> (D) with <b>SUM</b>.`,
+      grid:{ cols:6, rows:8, data:{A1:'City',B1:'Item',C1:'Order',D1:'Sales',A2:'Madurai',B2:'Pen',C2:'Phone',D2:240,A3:'Madurai',B3:'Pen',C3:'Shop',D3:800,A4:'Theni',B4:'Bag',C4:'Phone',D4:450,A5:'Theni',B5:'Pen',C5:'Shop',D5:120,A6:'Madurai',B6:'Bag',C6:'Phone',D6:650} },
       target:{ action:'pivot', groupCol:'A', colCols:['C'], valueCol:'D', agg:'sum' },
-      hints:['This is the one pivot skill you haven\'t used yet: the Columns field.','Rows = A (Region). Columns = C (Channel). Values = D (Sales), aggregation SUM.','You should see North/Online, North/Store, South/Online, South/Store laid out as a grid, with a Grand Total column and row.'],
-      explain:'Adding a Columns field turns a flat list into a real cross-tab — the same summary a PIVOT() formula or a business-intelligence tool would produce. Rows × Columns × Values is the complete mental model behind every pivot table you\'ll ever build, in Sheets, Excel, or anywhere else.', xp:45, coins:30
+      hints:[`"Side by side" is a sign for the box Columns.`,`The cities go down, phone and shop go across.`,`Rows: City. Columns: Order. Values: Sales, SUM.`],
+      explain:`Madurai has 890 by phone and 800 in the shop, Theni 450 and 120. Rows, Columns, Values and Filters: you have used all four boxes. The same boxes wait for you in Excel, Power BI and most other tools.`, xp:45, coins:30
     }
   ]
 }
@@ -1343,8 +1660,7 @@ WORLDS.forEach((w, wi)=>{
 
 /* ==========================================================
    ACHIEVEMENTS — 100+ badges. Some are handcrafted milestones,
-   the rest are auto-generated per world/function so every
-   concept has its own trophy (per the "100+ achievements" brief).
+   the rest are generated, one for each world and each challenge.
    ========================================================== */
 const HANDCRAFTED_ACHIEVEMENTS = [
   {id:'first_formula', icon:'🧮', name:'First Formula', desc:'Wrote your very first formula.'},
@@ -1414,15 +1730,15 @@ const EXCEL_NOTES = {
 const EXCEL_CHALLENGE_NOTES = {
   w9c5: 'Excel writes <code>=TEXTSPLIT(A1,", ")</code> (Microsoft 365). That is also accepted here.',
   w11c3: 'Excel writes <code>=COUNTA(UNIQUE(A1:A6))</code>. That is also accepted here.',
-  w11c4: 'Excel takes one condition, so multiply them: <code>=FILTER(A1:C5,(B1:B5="North")*(C1:C5&gt;500))</code>. That is also accepted here.',
+  w11c4: 'Excel takes one condition, so multiply them: <code>=FILTER(A1:C5,(B1:B5="Madurai")*(C1:C5&gt;500))</code>. That is also accepted here.',
   w11c5: 'QUERY is only in Google Sheets. In Excel, FILTER gives the same rows.',
-  w11c6: 'QUERY is only in Google Sheets. In Excel, use a PivotTable or <code>=SUMIFS(C2:C4,B2:B4,"North")</code> for each region.',
+  w11c6: 'QUERY is only in Google Sheets. In Excel, use a PivotTable or <code>=SUMIFS(C2:C4,B2:B4,"Madurai")</code> for each city.',
   w11c6i: 'IMPORTRANGE is only in Google Sheets. In Excel: <b>Data → Get Data → From File</b>.',
   w12c1: 'Excel (Microsoft 365) writes <code>REGEXTEST</code> instead of REGEXMATCH. That is also accepted here.',
   w12c3: 'Excel (Microsoft 365) writes <code>REGEXTEST</code> instead of REGEXMATCH. That is also accepted here.',
   w12c5: 'Excel (Microsoft 365) writes <code>REGEXTEST</code> instead of REGEXMATCH. That is also accepted here.',
   w14c5: 'Excel uses -1 for descending: <code>=SORT(A1:B4,2,-1)</code>. That is also accepted here.',
-  w17c4: 'QUERY is only in Google Sheets. In Excel this table is a PivotTable, or <code>=SUMIFS(B2:B6,A2:A6,"North")</code> for each region.'
+  w17c4: 'QUERY is only in Google Sheets. In Excel this table is a PivotTable, or <code>=SUMIFS(B2:B6,A2:A6,"Paper")</code> for each kind.'
 };
 /* The Excel way to write a function that a challenge asks for. */
 const SAME_AS = { SPLIT:['TEXTSPLIT'], REGEXMATCH:['REGEXTEST'], COUNTUNIQUE:['COUNTA(UNIQUE('] };

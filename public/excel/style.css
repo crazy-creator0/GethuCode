@@ -256,7 +256,7 @@ to{opacity:1; transform:none;}}
 #gsm-root .mini-sheet th{background:var(--panel-2);}
 #gsm-root .mini-sheet td.formula{color:var(--accent-green); font-weight:700;}
 #gsm-root .section-title{display:flex; align-items:baseline; gap:10px; margin:36px 0 14px;}
-#gsm-root .section-title h2{margin:0; font-size:22px;}
+#gsm-root .section-title h1, #gsm-root .section-title h2{margin:0; font-size:22px;}
 #gsm-root .section-title .tag{font-size:12px; font-weight:800; color:var(--accent-green); background:color-mix(in srgb, var(--accent-green) 14%, transparent); padding:4px 10px; border-radius:999px;}
 /* ---------- World map ---------- */
 #gsm-root .world-grid{
@@ -273,7 +273,7 @@ to{opacity:1; transform:none;}}
   position:absolute; top:14px; right:16px; font-size:11px; font-weight:800; color:color-mix(in srgb, var(--ink) 74%, transparent);
 }
 #gsm-root .world-card .wicon{font-size:30px;}
-#gsm-root .world-card h3{margin:2px 0 0; font-size:17px;}
+#gsm-root .world-card h2, #gsm-root .world-card h3{margin:2px 0 0; font-size:17px;}
 #gsm-root .world-card p{margin:0; font-size:13px; color:color-mix(in srgb, var(--ink) 74%, transparent); flex:1;}
 #gsm-root .world-progress{height:8px; border-radius:999px; background:var(--panel-2); overflow:hidden;}
 #gsm-root .world-progress > i{display:block; height:100%; background:linear-gradient(90deg,var(--accent-green),var(--accent-blue));}
@@ -303,10 +303,11 @@ to{opacity:1; transform:none;}}
 }
 #gsm-root .prof .avatar{font-size:34px;}
 #gsm-root .prof .bubble{font-size:15px; line-height:1.55;}
-#gsm-root .lesson-card h2{margin-top:0;}
+#gsm-root .lesson-card h1, #gsm-root .lesson-card h2{margin-top:0; font-size:1.5em;}
+#gsm-root .lesson-card h2.part{margin:24px 0 10px; font-size:17px;}
 #gsm-root .lesson-card .example-box{
   background:linear-gradient(135deg, color-mix(in srgb, var(--accent-green) 10%, transparent), transparent);
-  border:1px dashed var(--accent-green); border-radius:14px; padding:14px 16px; margin:14px 0; font-family:var(--font-mono); font-size:13.5px;
+  border:1px dashed var(--accent-green); border-radius:14px; padding:14px 16px; margin:18px 0; font-size:14.5px; line-height:1.6;
 }
 #gsm-root .lesson-card table{width:100%; border-collapse:collapse; margin:14px 0; font-size:13.5px;}
 #gsm-root .lesson-card th, #gsm-root .lesson-card td{border:1px solid var(--grid-line-strong); padding:8px 10px; text-align:left;}
@@ -337,7 +338,7 @@ to{opacity:1; transform:none;}}
 #gsm-root .timer-pill.danger{ background:color-mix(in srgb, var(--accent-red) 20%, transparent); color:var(--accent-red); border-color:var(--accent-red); animation:timerPulse .6s ease-in-out infinite; }
 @keyframes timerPulse{0%,100%{transform:scale(1);}
 50%{transform:scale(1.08);}}
-#gsm-root .brief h3{margin:6px 0 10px;}
+#gsm-root .brief h1{margin:6px 0 10px; font-size:20px;}
 #gsm-root .brief p{font-size:13.5px; line-height:1.5;}
 #gsm-root .brief .goal{
   background:var(--panel-2); border-radius:12px; padding:10px 12px; font-size:13px; margin:12px 0; font-weight:700;
@@ -353,7 +354,7 @@ to{opacity:1; transform:none;}}
 #gsm-root .feedback.show{display:block; animation:fadeUp .25s ease;}
 #gsm-root .feedback.ok{background:color-mix(in srgb, var(--accent-green) 16%, transparent); border:1px solid var(--accent-green);}
 #gsm-root .feedback.bad{background:color-mix(in srgb, var(--accent-red) 14%, transparent); border:1px solid var(--accent-red);}
-#gsm-root .coach{display:flex; gap:8px; margin-top:8px; font-size:12.5px; line-height:1.5;}
+#gsm-root .coach{margin-top:8px; font-size:13.5px; line-height:1.5;}
 /* ---------- Spreadsheet engine ---------- */
 #gsm-root .sheet-wrap{background:var(--panel); border-radius:var(--radius-lg); box-shadow:var(--shadow-soft); overflow:hidden;}
 /* ============================================================
@@ -828,8 +829,8 @@ to{opacity:1; transform:none;}}
 #gsm-root .lesson-diagram svg{display:block; margin:0 auto; max-width:100%; height:auto;}
 #gsm-root .lesson-diagram .ld-caption{text-align:center; font-size:12px; margin-top:8px; color:color-mix(in srgb, var(--ink) 74%, transparent);}
 
-#gsm-root{ min-height:auto; height:auto; display:block; max-width:100%; margin:0 0 24px 0; border-radius:20px; overflow:hidden; }
-#gsm-root #app{ min-height:640px; }
+#gsm-root{ min-height:auto; height:auto; display:block; max-width:100%; margin:0; overflow:hidden; }
+#gsm-root #app{ min-height:100vh; }
 #gsm-root .view{ padding:18px; }
 
 /* ---------- Responsive ----------
@@ -1021,13 +1022,40 @@ body{margin:0;}
 #gsm-root.excel-skin .back-home{color:#fff;}
 #gsm-root .lesson-points{padding-left:20px; margin:16px 0;}
 #gsm-root .lesson-points li{margin-bottom:10px;}
+#gsm-root .lesson-words{display:grid; grid-template-columns:repeat(auto-fit, minmax(230px, 1fr)); gap:10px; margin:0;}
+#gsm-root .lesson-words div{border:1px solid var(--grid-line-strong); border-radius:12px; padding:10px 12px;}
+#gsm-root .lesson-words dt{font-weight:800; color:var(--accent-green);}
+#gsm-root .lesson-words dd{margin:3px 0 0; font-size:14px; line-height:1.5;}
+#gsm-root .lesson-tip{margin:0 0 8px; font-size:14px;}
+#gsm-root .lesson-formula{display:flex; gap:10px; align-items:baseline; border:1px solid var(--grid-line-strong); border-radius:10px 10px 0 0; border-bottom:0; padding:9px 12px; background:var(--panel-2); font-size:13.5px;}
+#gsm-root .lesson-table{overflow-x:auto;}
+#gsm-root .lesson-card .lesson-table table{margin:0; font-variant-numeric:tabular-nums;}
+#gsm-root .lesson-card .lesson-table thead :is(th, td), #gsm-root .lesson-card .lesson-table tbody th{background:var(--panel-2); text-align:center; font-size:12px; padding:5px 8px;}
+#gsm-root .lesson-card .lesson-table td.num{text-align:right;}
+#gsm-root .has-formula{font:inherit; color:var(--accent-green); font-weight:700; background:none; border:0; padding:6px 4px; margin:-6px -4px; width:calc(100% + 8px); text-align:inherit; cursor:pointer; border-radius:4px;}
+#gsm-root .has-formula[aria-pressed="true"]{outline:2px solid var(--accent-green);}
+#gsm-root .lesson-mistakes{list-style:none; padding:0; margin:0; display:grid; gap:10px;}
+#gsm-root .lesson-mistakes li{border-left:4px solid var(--accent-amber); padding:4px 0 4px 12px; line-height:1.55;}
+#gsm-root .lesson-mistakes b, #gsm-root .lesson-mistakes span{display:block;}
+#gsm-root .lesson-recap{border-radius:var(--radius-md); background:var(--panel-2); padding:14px 16px; margin:14px 0; line-height:1.6;}
+#gsm-root .stuck{white-space:nowrap;}
+#gsm-root .exam-review{text-align:left; margin-top:24px;}
+#gsm-root .exam-review details{border-top:1px solid var(--grid-line-strong); padding:10px 0;}
+#gsm-root .exam-review summary{cursor:pointer; font-weight:700; padding:6px 0;}
 #gsm-root .excel-note{
   background:color-mix(in srgb, #217346 10%, var(--panel)); border-left:4px solid #217346; border-radius:var(--radius-md);
   padding:12px 14px; margin:14px 0; font-size:14px; line-height:1.55;
 }
 #gsm-root .lesson-card code, #gsm-root .brief code{overflow-wrap:anywhere;}
 #gsm-root .btn-amber{color:#202124;}
-#gsm-root.dark{--accent-green:#5bb974; --accent-blue:#8ab4f8;}
+#gsm-root.dark{--accent-green:#5bb974; --accent-blue:#8ab4f8; --accent-red:#f28b82;}
+#gsm-root.dark .btn-red{color:#202124;}
+#gsm-root .formula-bar input, #gsm-root table.grid th, #gsm-root table.grid td.rowhead{color:var(--ink);}
+#gsm-root table.grid td.err .cellval{color:color-mix(in srgb, var(--accent-red) 82%, var(--ink));}
+#gsm-root .sr-only{position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap;}
+#gsm-root .brief .goal{font-weight:400;}
+#gsm-root .brief .crumbs{display:flex; justify-content:space-between; gap:10px;}
+#gsm-root .brief .crumbs button{padding:4px 0; text-align:left;}
 #gsm-root.dark .btn-primary, #gsm-root.dark .btn-blue{color:#202124;}
 #gsm-root.excel-skin.dark .btn-primary{background:var(--accent-green);}
 #gsm-root .section-title .tag{color:var(--ink);}

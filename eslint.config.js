@@ -49,7 +49,7 @@ export default [
         'WORLDS', 'ALL_CHALLENGES', 'ACHIEVEMENTS', 'EXCEL_NOTES', 'EXCEL_CHALLENGE_NOTES', 'SAME_AS', 'solutionOf', 'Workbook', 'recalc', 'parseRef', 'makeRef',
         'colToLetter', 'letterToCol', 'stripDollars', 'matchCriterion', 'toText', 'textToNumber', 'isoToDate', 'isNumeric', 'isBlank', 'DEMO_IMPORT_URL',
         'toast', 'computePivotSheet', 'Sheet', 'roundTo', 'translateFormulaRefs', 'dropSpills', 'resizeSheet', 'followMovedCells', 'renameSheetIn',
-        'compareForSort', 'fillValue', 'shownDecimals', 'showNumber'
+        'compareForSort', 'fillValue', 'shownDecimals', 'showNumber', 'single'
       ].map(name => [name, 'writable'])),
     },
     rules: { 'no-unused-vars': 'off', 'no-redeclare': 'off', 'prefer-template': 'off' },
