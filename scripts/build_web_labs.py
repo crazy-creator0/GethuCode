@@ -348,7 +348,11 @@ import hashlib
 import hmac
 
 def make_hash(password: str, salt: str) -> str:
-    return hashlib.pbkdf2_hmac("sha256", password.encode(), salt.encode(), 1000).hex()
+    # Hashing 1,000 times makes guessing slow. The browser's Python has no pbkdf2, argon2 or bcrypt.
+    result = salt + password
+    for _ in range(1000):
+        result = hashlib.sha256((salt + result).encode()).hexdigest()
+    return result
 
 def login(users: dict, name: str, ask) -> str:
     # your code here
@@ -359,7 +363,11 @@ import hashlib
 import hmac
 
 def make_hash(password: str, salt: str) -> str:
-    return hashlib.pbkdf2_hmac("sha256", password.encode(), salt.encode(), 1000).hex()
+    # Hashing 1,000 times makes guessing slow. The browser's Python has no pbkdf2, argon2 or bcrypt.
+    result = salt + password
+    for _ in range(1000):
+        result = hashlib.sha256((salt + result).encode()).hexdigest()
+    return result
 
 def login(users: dict, name: str, ask) -> str:
     password = ask("Password: ")
