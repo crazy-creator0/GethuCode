@@ -851,3 +851,23 @@ details.go-deeper[open] > summary { border-bottom: 1px solid var(--border); }
 .level-pill.level-alone, .level-pill.level-kept { border-color: var(--pass); color: var(--text); }
 .solved-level { flex-basis: 100%; margin: 0; font-size: 14.5px; color: var(--text-muted); }
 .lab-practise { margin: 18px 0 0; font-size: 15px; }
+
+/* ---------- Definitions: tap a word in a lesson ---------- */
+.term { all: unset; cursor: pointer; font: inherit; color: inherit; border-bottom: 2px dotted var(--accent); }
+.term:hover, .term[aria-expanded="true"] { background: var(--accent-dim); color: var(--text); border-radius: 4px 4px 0 0; }
+.term:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+.callout-ivlothaan .term { border-bottom-color: #fff; }
+.callout-ivlothaan .term:hover, .callout-ivlothaan .term[aria-expanded="true"] { background: none; color: #fff; border-bottom-style: solid; }
+.term-box { position: relative; margin: 12px 0 18px; padding: 16px 52px 16px 18px; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--shadow); font-family: var(--sans); font-size: 15.5px; line-height: 1.6; text-indent: 0; }
+.term-box .term-name { display: block; font-family: var(--display); font-size: 18px; color: var(--text); }
+.term-box .term-text strong { color: var(--text); }
+.term-example { margin: 12px 0; padding: 12px 14px; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; }
+.term-box .term-example code { display: block; padding: 0; background: none !important; border: 0; color: var(--text) !important; font-family: var(--mono, monospace); font-size: 14px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+.term-shows-label { display: block; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); font-size: 13px; font-weight: 600; color: var(--text-muted); }
+.term-close { position: absolute; top: 6px; right: 6px; width: 44px; height: 44px; padding: 0; background: none; border: 0; border-radius: 10px; color: var(--text-muted); font-size: 16px; cursor: pointer; }
+.term-close:hover { background: var(--accent-dim); color: var(--text); }
+.reader-callout.callout-deeper { background: var(--story-bg); border-color: var(--story); }
+.reader-callout.callout-deeper .callout-head, [data-theme="light"] .reader-callout.callout-deeper .callout-head { color: var(--story); }
+.reader-callout.callout-need { background: var(--accent-dim); border-color: transparent; }
+.reader-callout.callout-need .callout-head { color: var(--text); }
+.reader-callout .callout-head code { text-transform: none; letter-spacing: 0; }

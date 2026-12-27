@@ -21,6 +21,7 @@
 | Customer orders | `input()` | 1.7 |
 
 > [!tip] How to use this page
+> Words with a dotted line, such as variable, open a short definition with an example. Tap one when a word is new for you, and tap it again to close it.
 > Every Python box has a **▶ Run** button. Press it and watch your code run **one line at a time**: which line is running, what is in memory, and what got printed. Change the code and run it again. Breaking things is how you learn.
 
 ---
@@ -52,6 +53,19 @@ print("Ready!")
 
 > [!mistake]
 > `Print("hi")` fails. Python cares about capital letters: it is `print`, all small.
+
+> [!deeper]
+> `print` does three things, always in this order. It turns every value into text. It puts `sep` between the texts. It writes `end` after the last one.
+> When you do not say anything, `sep` is one space and `end` is `"\n"`, the sign for a new line. That is why every `print` starts on its own line.
+
+```python
+print(3 * 15)
+print("3 * 15")
+print()
+print("a", "b", sep="", end="!\n")
+```
+
+Look at the first two lines. Without quotes, Python **calculates** and prints the result. With quotes, it is text, and Python prints it exactly as you typed it. An empty `print()` writes only the `end` part, so you see an empty line.
 
 **Mini-Lab:** Print `# > # > #` using `print("#", "#", "#", sep=" > ")`.
 
@@ -85,6 +99,20 @@ Press ▶ Run and watch: Python first **remembers** the card (line 1), skips the
 
 > [!mistake]
 > `print` inside a function only shows text. The challenges check what you **`return`**. If you print instead of return, the checker gets nothing (`None`).
+
+> [!deeper]
+> A call is **replaced by its returned value**. Python meets `greet("Dhileep")`, goes into the function, comes back with a text, and puts that text where the call was. Then the line goes on as if you had typed the text yourself.
+
+```python
+def add_five(cups):
+    return cups + 5
+
+print(add_five(10))
+print(add_five(10) * 2)
+print(add_five(add_five(10)))
+```
+
+Read the last line from the inside: `add_five(10)` becomes 15, then `add_five(15)` becomes 20. Predict it first, then run it.
 
 **→ Challenge: First Light**
 
@@ -130,6 +158,24 @@ print(morning, evening)
 > [!mistake]
 > Using a jar before you fill it gives `NameError`. Python reads top to bottom, so set the variable first, use it after.
 
+> [!deeper]
+> `=` is not a question and not a balance, as it is in maths. It is an order with two steps. **First** Python works out the right side completely. **Then** it makes the name on the left point at the result.
+> So a name never remembers how its value was made. It only knows the last value it got.
+
+```python
+price = 15
+cups = 2
+bill = price * cups
+price = 20
+print(bill)
+bill = price * cups
+print(bill)
+```
+
+The first `print` shows 30, although the price is already 20. `bill` got the value 30 and does not look back at `price`. To get a new bill, you must calculate it again.
+
+**Rules for names.** Use letters, digits and `_`. A name cannot start with a digit, and `Price` and `price` are two different names. Python programmers write small letters with `_` between words: `tea_price`.
+
 **Mini-Lab:** Make 3 variables (a word, a whole number, a decimal) and print them in one f-string, like `Language: Python | Age: 30 | Version: 3.12`.
 
 **→ Challenge: Variable Canvas**
@@ -174,6 +220,19 @@ print(bool(0), bool(1))
 > [!ivlothaan]
 > Every value has a type. `type(x).__name__` tells you which. `int()`, `float()`, `str()`, `bool()` convert between them.
 
+> [!deeper]
+> The type decides what a symbol does. Python looks at both sides of `+`: two numbers are added, two texts are joined, and a text with a number is an error. Python does not guess, because `"3" + 4` could mean 7 or `"34"`.
+
+```python
+print(3 + 4)
+print("3" + "4")
+print(int("3") + 4)
+print("3" + str(4))
+print(3 + 4.0)
+```
+
+An `int` with a `float` is allowed, and the result is a `float`. The conversion functions never change the old value. They give you a **new** value, so save it: `cups = int(cups)`.
+
 **→ Challenge: Type Lab**
 
 ### Lab 1.3B — Change vs Replace
@@ -201,6 +260,21 @@ print(same_board)
 ```
 
 `same_board` is not a copy. It is a second label on the **same** whiteboard, so it sees "coffee" too. Run it and look at the memory panel.
+
+> [!deeper] Two questions about every name
+> 1. Which object does this name point at? `=` changes only this.
+> 2. Can the object itself change? A list can (**mutable**). A text or a number cannot (**immutable**).
+> A surprise happens only when both are true: two names point at one object, **and** that object can change.
+
+```python
+board = ["tea"]
+copy_board = board.copy()
+board.append("coffee")
+print(board, copy_board)
+print(board is copy_board)
+```
+
+`.copy()` makes a second whiteboard, so the change on the first one does not reach it. `is` tells you whether two names point at the very same object.
 
 > [!ivlothaan]
 > `int`, `float`, `str`, `bool`, `tuple` never change; you make a new one. `list`, `dict`, `set` can change in place, and every label on them sees the change.
@@ -286,6 +360,20 @@ print((3 + 4j) * 2, abs(3 + 4j))
 
 **→ Challenge: Exact GST**
 
+> [!need] cutting text into pieces
+> The next exercise cuts a text into parts. This is called a **slice**, and you will learn it fully later. For now you need only this: `text[start:stop]` takes the characters from position `start` up to `stop`, without `stop`. Counting starts at 0.
+
+```python
+code = "12ab56"
+print(code[0:2])
+print(code[2:4])
+print(code[4:6])
+print(int(code[2:4], 16))
+print("#12ab56".removeprefix("#"))
+```
+
+`int(text, 16)` reads a text in base 16. `removeprefix("#")` takes the `#` away, and does nothing when there is no `#`.
+
 **→ Challenge: Hex Colour**
 
 ---
@@ -329,6 +417,20 @@ print(result)
 
 > [!ivlothaan]
 > Seven symbols, and two you may not know: `//` (how many full times) and `%` (what is left over). That's the whole calculator.
+
+> [!deeper] Why `//` and `%` belong together
+> `//` says how many full groups fit. `%` says what is left. Together they always give back the number you started with: `(a // b) * b + a % b` is `a`.
+> This pair splits anything into bigger units: minutes into hours, paise into rupees, items into boxes.
+
+```python
+minutes = 135
+print(minutes // 60, "hours", minutes % 60, "minutes")
+print((minutes // 60) * 60 + minutes % 60)
+print(1234 % 10, 1234 // 10)
+print(8 / 2, 8 // 2)
+```
+
+Two things to remember. `n % 10` is the last digit of a whole number, and `n // 10` is the number without it. And `/` gives a decimal even when it divides evenly: `8 / 2` is `4.0`.
 
 **Mini-Lab:** Write an expression with at least 4 different operators that gives exactly `7`.
 
@@ -462,6 +564,25 @@ print(keyword.iskeyword("class"), keyword.iskeyword("total"))
 
 > [!try]
 > Without running it, predict `not 5 > 3 or 2 in [1, 2] and 4 < 1`. Then add brackets to show the order Python uses, and run both.
+
+> [!need] `if` and an early `return`
+> The next exercise has to choose between three answers. Chapter 2 teaches this properly. For now: `if` asks a question, and the lines with 4 more spaces run only when the answer is `True`.
+> Inside a function, `return` ends everything at once. So a line further down runs only when no `return` above it did.
+
+```python
+def parcel_fee(items, member):
+    if member and items >= 3:
+        return 0
+    if items >= 10:
+        return 5
+    return 15
+
+print(parcel_fee(4, True))
+print(parcel_fee(12, False))
+print(parcel_fee(2, True))
+```
+
+Follow the last call: the first question is `False`, the second is `False`, so Python reaches `return 15`.
 
 **→ Challenge: Discount Gate**
 
@@ -671,6 +792,20 @@ print(f"{item} costs ₹{price}")
 > [!ivlothaan]
 > Dot + method name: `.strip()`, `.upper()`, `.lower()`, `.title()`, `.replace(a, b)`, `.center(n, ch)`. Chain them left to right. Put values in text with `f"{name}"`.
 
+> [!deeper] What happens in a chain
+> A string never changes. Every method builds a **new** string and hands it back, and the next dot works on that new one. In a chain you can read the steps one by one:
+
+```python
+order = "  masala tea  "
+step1 = order.strip()
+step2 = step1.upper()
+step3 = step2.replace(" ", "_")
+print(step3)
+print(repr(order))
+```
+
+The last line proves it: `order` still has its spaces. `repr` shows a text with its quotes, so you can see spaces at the ends. The order of the steps matters too. With `replace` before `strip`, the outer spaces would turn into `_` and stay.
+
 **Mini-Lab:** Turn `"  python is fun  "` into `"PYTHON_IS_FUN"` with 3 chained methods.
 
 **→ Challenge: String Alchemist**
@@ -727,6 +862,21 @@ print(caesar_cipher("Hello", 3))
 
 > [!tip]
 > The cipher uses a loop and `if`, which come in Chapter 2. For now, press ▶ Run and step through it slowly. You will see `ch` change one letter at a time.
+
+> [!deeper] Why these four work
+> - **Palindrome:** clean first, compare after. Without `lower()` and `replace`, `"M"` and `"m"` would count as different.
+> - **Anagram:** you do not need to try every order. Sort both words, and the same letters always end up in the same order.
+> - **Reverse the words:** a text is hard to rearrange, a list is easy. So: text to list, change the list, list to text.
+> - **Caesar:** `% 26` makes the alphabet a circle. After Z comes A again.
+
+```python
+print(sorted("listen"))
+print(sorted("silent"))
+print("Python is fun".split())
+print((25 + 3) % 26)
+```
+
+This is a trick you will use again and again: **change the data into a form where the question is easy**, and then ask it.
 
 **Mini-Lab:** Write `email_domain(email)` that returns the part after `@` (hint: `.split("@")`).
 
@@ -814,6 +964,25 @@ print("٣".isdigit(), "٣".isascii())
 
 **→ Challenge: Bill Line**
 
+> [!need] a slice, `if` and `elif`
+> The next exercise cuts the start of a text only when it is there. `text[3:]` means "from position 3 to the end". `if` runs its lines when the answer is `True`. `elif` is asked only when the `if` above it was `False`, so at most one of the two runs.
+
+```python
+def without_title(name):
+    if name.startswith("Mr "):
+        name = name[3:]
+    elif name.startswith("Dr. "):
+        name = name[4:]
+    return name
+
+print(without_title("Mr Kavi"))
+print(without_title("Dr. Mala"))
+print(without_title("Ravi"))
+print(len("98765"), "98765".isdigit(), "98765"[0])
+```
+
+The last line shows three questions for the check at the end: how long is it, are all characters digits, and what is the first one?
+
 **→ Challenge: Clean the Phone Number**
 
 ---
@@ -852,7 +1021,26 @@ print(repeat(add_prefix("cat", "super-"), 3))
 ```
 
 > [!ivlothaan]
-> A function is a name for some steps. Slots in, `return` out. Use one function's output as another's input and you can build anything from small pieces.
+> A function is a name for some steps. Slots in, `return` out. Use one function's result as another's input and you can build anything from small pieces.
+
+> [!deeper] A function is a promise
+> The caller must know only two things: what goes in and what comes out. How it works inside is private. That is why you can improve the inside later without touching the rest of the program.
+> Give each function **one** job. If you need the word "and" to say what it does, it is often two functions.
+
+```python
+def total(price, cups):
+    return price * cups
+
+def with_tax(amount):
+    return amount + amount * 5 / 100
+
+def bill_line(price, cups):
+    return f"Pay {with_tax(total(price, cups)):.2f}"
+
+print(bill_line(15, 4))
+```
+
+Python works from the inside: `total` gives 60, `with_tax` gives 63.0, and the f-string writes `63.00`. Each function is so small that you can check it alone.
 
 **Mini-Lab:** Write one function that capitalises and adds `!`, and one that wraps text in `~~~`. Chain them.
 
@@ -1354,6 +1542,22 @@ print(refund("A1"))
 > [!try]
 > Write `make_counter()` that returns an inner function. Each call of the inner function returns 1, 2, 3 and so on. Make two counters and show they count separately.
 
+> [!need] a list and a loop
+> The next exercise gets several numbers in a **list** and must give back a new list. `[]` is an empty list, `append` adds one value at the end, and `for x in values:` runs its lines once for every value.
+
+```python
+def doubled(values):
+    out = []
+    for x in values:
+        out.append(x * 2)
+    return out
+
+print(doubled([5, 10, 20]))
+print(doubled([]))
+```
+
+In the exercise you call your inner function `add` where this example has `x * 2`. Chapters 2 and 3 teach loops and lists in full.
+
 **→ Challenge: Running Totals**
 
 ---
@@ -1372,7 +1576,7 @@ print(f"Vanakkam, {name}!")
 > [!tip]
 > On this page, the `# input: Ravi` line is a **fake customer**: when the code asks, Python gets "Ravi". Change it to your own name and run again.
 
-`input()` **always** gives text, even if the customer types a number. Convert it before doing maths:
+`input()` **always** gives text, even if the customer enters a number. Convert it before doing maths:
 
 ```python
 # input: 3
@@ -1385,6 +1589,20 @@ print(f"Bill: ₹{cups * 15}")
 
 > [!ivlothaan]
 > `input("question")` asks and gives back text. Wrap it in `int()` or `float()` when you need a number.
+
+> [!deeper] Why it is always text
+> The keyboard sends characters, not numbers. When someone presses 3 and then 0, Python gets the characters `"3"` and `"0"`. Only you know whether that is a quantity, a door number or a phone number, so Python leaves the decision to you.
+
+```python
+# input: 30
+answer = input("How many cups? ")
+print(repr(answer))
+cups = int(answer)
+print(cups + 1)
+print("30".isdigit(), "3o".isdigit(), "".isdigit())
+```
+
+`int` ignores spaces at the ends, but it stops with a `ValueError` for `"3o"` or an empty answer. `isdigit()` lets you check before you convert.
 
 **Mini-Lab:** Ask for a word and a number, then print the word that many times inside `*** ... ***`.
 
@@ -1439,6 +1657,19 @@ print(bottom)
 ```
 
 Your job in the challenge: put this inside `def ascii_canvas(word):`, use at least 2 helper functions, **return** the three lines joined with `"\n"` instead of printing them, and return `""` for an empty word.
+
+> [!need] stop early with `if not`
+> The challenge wants `""` for an empty word. An empty text counts as `False`, so `if not word:` means "if there is nothing in it". Put this check first and `return` at once:
+
+```python
+def label(word):
+    if not word:
+        return ""
+    return "[" + word.upper() + "]"
+
+print(label("tea"))
+print(repr(label("")))
+```
 
 > [!ivlothaan]
 > Look at what you used: variables, string methods, `len`, `*` on strings, f-strings and functions. That is all of Chapter 1, and you just drew a signboard with it.

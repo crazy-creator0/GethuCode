@@ -2,6 +2,7 @@ import { LESSON_QUIZZES } from '../data/lessonQuizzes.js';
 import { guardLoops, guardHtml } from '../engine/loopGuard.js';
 import { setupFor, mountPythonSetup, suggestPythonSetup } from './pythonSetup.js';
 import { mountRecall } from './recall.js';
+import { mountGlossary } from './glossary.js';
 import { loadingNote } from './pages.js';
 import { ANIMATION_EXPLORER, getChapterAnimations, getChapterDemo, getChapterMetaphors } from './chapterDemos.js';
 import { assistEditor } from './editorAssist.js';
@@ -1688,8 +1689,8 @@ function parseMarkdownBlock(md, lessonId, chapterNum) {
     let bqm = raw.match(/^>\s?(.*)/);
     if (bqm) {
       flush(); closeList();
-      // Story-style callouts: a quote whose first line is [!story], [!analogy], [!ivlothaan], [!mistake], [!tip] or [!try]
-      let cm = !inBQ && bqm[1].match(/^\[!(story|analogy|ivlothaan|mistake|tip|try)\]\s*(.*)$/i);
+      // Story-style callouts: a quote whose first line is [!story], [!analogy], [!ivlothaan], [!mistake], [!tip], [!try], [!deeper] or [!need]
+      let cm = !inBQ && bqm[1].match(/^\[!(story|analogy|ivlothaan|mistake|tip|try|deeper|need)\]\s*(.*)$/i);
       if (cm) {
         let kind = cm[1].toLowerCase();
         let label = CALLOUT_LABELS[kind];
@@ -1744,7 +1745,9 @@ const CALLOUT_LABELS = {
   ivlothaan: '✅ Ivlothaan! That\'s all it is',
   mistake: '⚠️ Common mistake',
   tip: '💡 Tip',
-  try: '🧪 Try it yourself'
+  try: '🧪 Try it yourself',
+  deeper: '🔬 What really happens',
+  need: '🧰 Before you start'
 };
 
 // ==================== INITIALIZE LIVE PREVIEWS IN A CONTAINER ====================
@@ -2003,6 +2006,7 @@ function renderChapterPage(chapter, chapters, lesson, nextLesson, goToChapter, l
   foldDeeper(contentDiv);
   buildLabStepper(contentDiv, chapter, labs, progress);
   mountRecall(contentDiv, lesson.id);
+  mountGlossary(contentDiv, lesson.id, chapter);
   wrap.appendChild(contentDiv);
 
   // ── Key Takeaways section from markdown convention ────────
