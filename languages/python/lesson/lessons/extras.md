@@ -2819,7 +2819,8 @@ box = rng.gamma(2, 32, size=5000).round()          # 5,000 invented bills
 print("True mean of the box:", round(box.mean(), 1))
 
 for size in (10, 100, 1000):
-    means = [rng.choice(box, size, replace=False).mean() for _ in range(1000)]
+    tries = rng.choice(box, (1000, size))          # a table: 1,000 tries, one try in each row
+    means = tries.mean(axis=1)                     # the mean of each row
     low, high = np.percentile(means, [2.5, 97.5])
     print(size, "bills: 95 of 100 tries land between", round(low, 1), "and", round(high, 1))
 ```
@@ -2838,7 +2839,8 @@ import numpy as np
 rng = np.random.default_rng(1)
 sample = np.array([20, 25, 30, 30, 35, 40, 45, 50, 60, 75, 80, 95])
 
-means = [rng.choice(sample, len(sample)).mean() for _ in range(5000)]
+tries = rng.choice(sample, (5000, len(sample)))    # 5,000 new samples, one in each row
+means = tries.mean(axis=1)
 low, high = np.percentile(means, [2.5, 97.5])
 print("Mean:", round(sample.mean(), 1))
 print("Between", round(low, 1), "and", round(high, 1))
@@ -2870,7 +2872,19 @@ Now the sign. Kavi does it properly. For every guest, a coin decides which sign 
 
 7 percentage points more. That looks great. But here is the important question: **if the sign did nothing at all, how often would chance alone give us a gap this big?**
 
-We can test it. If the sign does nothing, the label "old" or "new" means nothing. So we shuffle all 400 guests, deal them into two groups of 200, and measure the gap. Then we do it 5,000 times:
+We can test it. If the sign does nothing, the label "old" or "new" means nothing. So we shuffle all 400 guests, deal them into two groups of 200, and measure the gap. First do it **once**. Run this a few times and watch the gap jump:
+
+```python
+import numpy as np
+
+rng = np.random.default_rng()              # no seed: a different result each time
+guests = np.array([1] * 74 + [0] * 326)    # 30 + 44 = 74 guests bought a vada
+mixed = rng.permutation(guests)
+gap = mixed[200:].mean() - mixed[:200].mean()
+print("Gap by pure chance:", round(gap * 100, 1), "points")
+```
+
+Now do the same 5,000 times and compare with the real gap. We put all the tries into one table, one shuffle in each row, so no loop is needed (Lab 26.1, `axis=1`):
 
 ```python
 import numpy as np
@@ -2881,11 +2895,9 @@ new = np.array([1] * 44 + [0] * 156)
 real_gap = new.mean() - old.mean()
 
 guests = np.concatenate([old, new])
-gaps = []
-for _ in range(5000):
-    mixed = rng.permutation(guests)
-    gaps.append(mixed[200:].mean() - mixed[:200].mean())
-gaps = np.array(gaps)
+tries = np.tile(guests, (5000, 1))         # the same 400 guests in 5,000 rows
+mixed = rng.permuted(tries, axis=1)        # shuffle every row on its own
+gaps = mixed[:, 200:].mean(axis=1) - mixed[:, :200].mean(axis=1)
 
 as_big = (np.abs(gaps) >= real_gap - 1e-9).mean()
 print("Real gap:", round(real_gap * 100, 1), "points")
@@ -2907,12 +2919,10 @@ rng = np.random.default_rng(7)
 for guests, a, b in [(200, 30, 44), (800, 120, 176)]:
     everyone = np.array([1] * (a + b) + [0] * (2 * guests - a - b))
     gap = (b - a) / guests
-    count = 0
-    for _ in range(3000):
-        mixed = rng.permutation(everyone)
-        chance = mixed[guests:].mean() - mixed[:guests].mean()
-        count += abs(chance) >= gap - 1e-9
-    print(guests, "guests per sign, p-value about", round(count / 3000, 3))
+    mixed = rng.permuted(np.tile(everyone, (3000, 1)), axis=1)
+    chance = mixed[:, guests:].mean(axis=1) - mixed[:, :guests].mean(axis=1)
+    p_value = (np.abs(chance) >= gap - 1e-9).mean()
+    print(guests, "guests per sign, p-value about", round(p_value, 3))
 ```
 
 The same 7 points are now almost impossible by chance. The gap did not grow. Our **certainty** grew.
