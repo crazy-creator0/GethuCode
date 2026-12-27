@@ -7,12 +7,13 @@ for (const [id, entry] of Object.entries(GLOSSARY)) {
   (entry.words || []).forEach(w => byWord.set(w, id));
   (entry.code || []).forEach(c => byCode.set(c, id));
 }
+// "binary search" is a way to search and has nothing to do with binary numbers, so no word counts right before "search".
 // Longer words first, so "whole number" wins over a shorter word at the same place.
 const WORDS = [...byWord.keys()].sort((a, b) => b.length - a.length).join('|');
 
 /** The glossary words in a text: [{ id, at, text }]. */
 export function findTerms(text) {
-  return [...text.matchAll(new RegExp('(?<![\\w-])(?:' + WORDS + ')(?![\\w-])', 'gi'))]
+  return [...text.matchAll(new RegExp('(?<![\\w-])(?:' + WORDS + ')(?![\\w-]| search)', 'gi'))]
     .map(m => ({ id: byWord.get(m[0].toLowerCase()), at: m.index, text: m[0] }));
 }
 
