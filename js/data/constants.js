@@ -140,7 +140,7 @@ const ALL_TRACKS = [
     parent: 'python',
     context: {
       analogy: 'The Python workshop floor — every tool you touch here makes something you can see immediately.',
-      why: 'Before you write a single API or query a database, you need the language itself. These six chapters cover every construct you will use daily: types, control flow, the four collection types, comprehensions, recursion, and algorithmic thinking.',
+      why: 'A program is a list of small steps, like a recipe. You begin with one line that shows a text on the screen. Then you learn to keep values, make decisions, repeat steps and sort lists. Every new word is explained when it comes.',
       connects: 'No experience needed. If you already know JavaScript, Python has the same ideas (loops, conditions, functions) with cleaner syntax and no braces.',
       leadsTo: 'Choose Core for advanced functions and classes, Data Science for NumPy and pandas, or both.',
       realWorld: 'Ch 1-4C: the exact skills used in scripting, data cleaning, interview prep, and every Python tutorial on the internet.'

@@ -5,7 +5,7 @@
  */
 import { escHtml } from '../utils/dom.js';
 import { VIEW } from '../engine/view-state.js';
-import { GOALS, currentGoal, setGoal, itemStats, itemExercises, stageStates, goalCards as goalCardList, groupGoals } from '../data/roadmap.js';
+import { GOALS, GOAL_INTRO, startAt, currentGoal, setGoal, itemStats, itemExercises, stageStates, goalCards as goalCardList, groupGoals } from '../data/roadmap.js';
 import { TRACKS } from '../data/constants.js';
 import { trackChallenges, getChallengeById } from '../engine/core.js';
 import { reviewsToday, stuckOn, skillsOf, countLevel } from '../engine/learning.js';
@@ -70,6 +70,9 @@ function openDrill(goal, kind) {
 
 const agoText = days => (days ? days + (days === 1 ? ' day' : ' days') + ' ago' : 'a while ago');
 
+/** Nothing solved on this road yet: then the page shows only the first step, and the whole road on request. */
+const isNew = states => states.every(s => !s.passed && s.state !== 'known');
+
 /** One suggestion with its reason: a review that is due, then a task that is too hard right now, then the next step of the goal. */
 function nextUp(goal, states) {
   const { list, left, waiting, doneToday } = reviewsToday(STATE, goalLanguage(goal.id));
@@ -94,9 +97,9 @@ function nextUp(goal, states) {
   const items = goal.stages[at].items.filter(it => !it.optional);
   const item = items.find(it => { const s = itemStats(it); return !s.total || s.passed < s.total; }) || items[0];
   return item && {
-    text: '<b>' + escHtml(item.name) + '</b> is the next step for ' + escHtml(goal.name) + '.',
-    small: doneToday ? 'Your reviews for today are done.' : 'You can always choose something else. Nothing is locked.',
-    label: 'Continue', run: () => openItem(item)
+    text: '<b>' + escHtml(item.name) + '</b>',
+    small: (item.today || (item.days ? 'Do one day of the project.' : item.page ? 'One small part is enough for today.' : 'Read one lab and try its code. That is enough for today.')) + ' About 20 to 30 minutes.' + (doneToday ? ' Your reviews for today are done.' : ''),
+    label: isNew(states) ? 'Start' : 'Continue', run: () => openItem(item)
   };
 }
 
@@ -121,15 +124,17 @@ export function renderRoadmap() {
   const div = document.createElement('div');
   div.className = 'rm';
   const goalCards = goalCardList().map(function (g) {
+    const intro = GOAL_INTRO[g.group || g.id];
     const on = goal && (goal.id === g.id || (g.group && goal.group === g.group));
     return '<button type="button" class="rm-goal' + (on ? ' on' : '') + '" data-goal="' + g.id + '">' +
-      '<span class="rm-goal-icon">' + g.icon + '</span><span class="rm-goal-name">' + escHtml(g.name) + '</span>' +
-      '<span class="rm-goal-build">You will build ' + escHtml(g.build) + '</span></button>';
+      '<span class="rm-goal-icon">' + g.icon + '</span><span class="rm-goal-text"><span class="rm-goal-name">' + escHtml(g.name) + '</span>' +
+      '<span class="rm-goal-job">' + escHtml(intro.job) + '</span><span class="rm-goal-example">For example: ' + escHtml(intro.example) + '</span>' +
+      '<span class="rm-goal-start">' + escHtml(intro.start) + '</span></span></button>';
   }).join('');
 
   let body = '', next = null;
   if (!goal) {
-    body = '<p class="rm-pick">👆 Pick one to see your step-by-step path. You can switch any time.</p>';
+    body = '<p class="rm-pick">👆 Tap the one that sounds like fun. Not sure? Take any of them: you can switch at any time, and nothing is lost.</p>';
   } else {
     const states = stageStates(goal);
     next = nextUp(goal, states);
@@ -138,12 +143,13 @@ export function renderRoadmap() {
     const langs = groupGoals(goal);
     const langRow = langs.length ? '<div class="rm-langs" role="group" aria-label="Pick your backend language"><span class="rm-langs-label">Your language:</span>' +
       langs.map(g => '<button type="button" class="rm-lang' + (g.id === goal.id ? ' on' : '') + '" data-goal="' + g.id + '" aria-pressed="' + (g.id === goal.id) + '">' + g.langIcon + ' ' + escHtml(g.lang) + '</button>').join('') + '</div>' : '';
-    body = langRow + '<div class="rm-summary"><b>' + goal.icon + ' ' + escHtml(goal.name) + (goal.lang ? ' · ' + escHtml(goal.lang) : '') + '</b> · ' + goal.stages.length + ' stages · about ' + totalHours +
-      ' hours · ' + doneCount + ' done</div>' + (goal.note ? '<p class="rm-note">' + escHtml(goal.note) + '</p>' : '') +
+    body = langRow + '<div class="rm-summary"><b>' + goal.icon + ' ' + escHtml(goal.name) + (goal.lang ? ' · ' + escHtml(goal.lang) : '') + '</b> · ' + (isNew(states) ? 'one small step a day' : goal.stages.length + ' stages · ' + doneCount + ' done') + '</div>' + (goal.note ? '<p class="rm-note">' + escHtml(goal.note) + '</p>' : '') +
+      (next ? '<section class="rm-next" aria-label="Next for you"><h2>👉 Today</h2><p>' + next.text + '</p><p class="rm-next-why">' + next.small + '</p><button type="button" class="rm-btn" data-next>' + next.label + ' →</button></section>' : '') +
+      (startQuestions(goal).length && !doneCount && startAt(goal) === undefined ? '<section class="rm-check" aria-label="Find your start"><p>Do you know some of this already? Answer a few questions and see at which stage to start.</p><button type="button" class="rm-btn ghost" data-check>Find my start (3 minutes)</button></section>' : '') +
+      (isNew(states) ? '' : drillHtml(goal)) +
+      '<details class="rm-road"' + (isNew(states) ? '' : ' open') + '><summary>🗺 The whole road: ' + goal.stages.length + ' stages</summary>' +
+      '<p class="rm-note">⏱ About ' + totalHours + ' hours in all. With one hour a day that is about ' + Math.round(totalHours / 30) + ' months. Every stage is useful by itself.</p>' +
       (goal.id === 'data' ? '<p class="rm-note"><a class="gc-btn gc-btn-ghost" href="./backend/visual-sql.html" target="_blank" rel="noopener">Open SQL visualizer ↗</a> Trace joins, grouping and running totals before you write your own queries.</p>' : '') +
-      (next ? '<section class="rm-next" aria-label="Next for you"><h2>👉 Next for you</h2><p>' + next.text + '</p><p class="rm-next-why">' + next.small + '</p><button type="button" class="rm-btn" data-next>' + next.label + ' →</button></section>' : '') +
-      (startQuestions(goal).length && !doneCount && STATE._startAt?.[goal.id] === undefined ? '<section class="rm-check" aria-label="Find your start"><p>Do you know some of this already? Answer a few questions and see at which stage to start.</p><button type="button" class="rm-btn ghost" data-check>Find my start (3 minutes)</button></section>' : '') +
-      drillHtml(goal) +
       '<ol class="rm-stages">' +
       goal.stages.map(function (st, i) {
         const s = states[i];
@@ -169,19 +175,25 @@ export function renderRoadmap() {
             (items ? '<ul class="rm-items">' + items + '</ul>' : '') +
             (s.state === 'now' && firstOpen !== -1 ? '<button type="button" class="rm-continue" data-open="' + i + ':' + firstOpen + '">Continue: ' + escHtml(st.items[firstOpen].name) + ' →</button>' : '') +
           '</div></li>';
-      }).join('') + '</ol>';
+      }).join('') + '</ol></details>';
   }
 
   div.innerHTML =
     '<div class="rm-hero"><h1 class="rm-h1">Your roadmap</h1>' +
-    '<p class="rm-sub">What do you want to become? Every lesson is open, and the stages show the best order. Track graded exercises and mark independent lab work when you finish it.</p>' +
+    '<p class="rm-sub">What would you like to do? You need no experience. Every lesson is open, and your road shows the best order.</p>' +
     '<div class="rm-goals">' + goalCards + '</div>' +
-    '<button type="button" class="rm-btn ghost rm-summary" data-summary>📖 Lesson summary: every chapter on one page</button></div>' + body +
+    '</div>' + body +
+    '<button type="button" class="rm-btn ghost" data-summary>📖 Lesson summary: every chapter on one page</button>' +
     '<details class="rm-more"><summary>Other tracks to explore later</summary><p>Vue, Angular, animations, testing, DevOps, security and design are in the ☰ menu. They are shorter lessons with a few exercises each, and no roadmap needs them.</p></details>';
 
   setTimeout(function () {
     div.querySelectorAll('[data-goal]').forEach(function (b) {
-      b.onclick = function () { setGoal(b.dataset.goal); renderApp(); };
+      b.onclick = function () {
+        setGoal(b.dataset.goal);
+        renderApp();
+        // On a phone the first step is below the cards, so bring it into view.
+        document.querySelector('.rm-next')?.scrollIntoView({ block: 'center' });
+      };
     });
     const g = currentGoal();
     function find(ref) { const p = ref.split(':').map(Number); return g.stages[p[0]].items[p[1]]; }

@@ -1,5 +1,11 @@
 import assert from 'node:assert/strict';
 
+/** The road is folded until the first exercise is solved. */
+export async function openRoad(page) {
+  await page.locator('.rm-road').waitFor();
+  await page.locator('.rm-road').evaluate(el => { el.open = true; });
+}
+
 /** The 10-day shop: from the roadmap into a day, a hint, the kit, a lesson link, and a finished day. */
 export async function verifyShop(browser, origin, shots) {
   for (const width of [1366, 390, 320]) {
@@ -13,6 +19,7 @@ export async function verifyShop(browser, origin, shots) {
     await page.goto(`${origin}app.html`);
     const later = page.getByRole('button', { name: /skip|close|got it/i }).first();
     if (await later.isVisible().catch(() => false)) await later.click();
+    await openRoad(page);
     const stage = page.locator('.rm-stage').filter({ hasText: 'Build a shop in 10 days' });
     await stage.waitFor();
     assert.match(await stage.innerText(), /0 \/ 10 days/);

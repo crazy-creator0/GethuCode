@@ -3,7 +3,7 @@ import { Buffer } from 'node:buffer';
 import { readFileSync } from 'node:fs';
 import { preview } from 'vite';
 import { verifyWorkshop } from './backend-workshop.mjs';
-import { verifyShop } from './shop-project.mjs';
+import { openRoad, verifyShop } from './shop-project.mjs';
 
 // Opening a lab must not finish it; its exercises or the learner do. The header lines up with the page.
 async function verifyLabs(page, firstSolved) {
@@ -85,7 +85,7 @@ export async function verifyRelease(browser) {
         assert.deepEqual(overflow, [], `Horizontal overflow at ${width}px`);
       };
       await page.goto(origin);
-      await page.locator('a[href="app.html"]').first().click();
+      await page.locator('a[href="app.html"]:visible').first().click();
       await page.waitForSelector('#sidebarNav', { state: 'attached' });
       assert.equal(await page.locator('.bypass-bar, a[href*="tests/"]').count(), 0);
       await menu();
@@ -139,6 +139,7 @@ export async function verifyRelease(browser) {
       }
       await page.reload();
       if (width === 390) assert.match(await page.locator('.py-activity').innerText(), /1 of 2/);
+      await openRoad(page);
       await page.locator('.rm-stage [data-practice="0:0"]').click();
       await page.waitForSelector('.mastery-card');
       await checkWidth();
@@ -151,15 +152,16 @@ export async function verifyRelease(browser) {
         await page.reload();
         await page.locator('.rm-goal[data-goal="data"]').click();
         for (const [ref, title] of [
-          ['2:1', 'Your First Questions'], ['2:3', 'Validate a messy CSV'], ['4:0', 'Independent analytics capstone'],
+          ['0:1', 'Your First Questions'], ['3:1', 'Validate a messy CSV'], ['4:0', 'Independent analytics capstone'],
           ['4:1', 'Delivery Quality Report'], ['4:2', 'School Results Analyzer'],
           ['4:3', 'Independent report and defence']
         ]) {
+          await openRoad(page);
           await page.locator('.rm-item-btns [data-open="' + ref + '"]').click();
           const active = page.locator('.lab-panel:not([hidden])');
           await active.waitFor();
           assert.ok((await active.innerText()).includes(title), 'Wrong destination for ' + title);
-          if (ref === '2:3') {
+          if (ref === '3:1') {
             const setup = active.locator('.python-setup').first();
             await setup.locator('summary').click();
             await setup.locator('input').first().check();
