@@ -344,7 +344,7 @@ function downloadSave(){
     const blob = new Blob([JSON.stringify(STATE, null, 2)], {type:'application/json'});
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
-    a.href = url; a.download = 'google-sheets-mastery-save.json';
+    a.href = url; a.download = 'gethucode-excel-progress.json';
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(()=>URL.revokeObjectURL(url), 1000);
     toast('💾 Save file downloaded');
@@ -989,13 +989,20 @@ function clearOtherSheetStages(exceptHostId){
     if(host) host.innerHTML='';
   });
 }
+/** The pivot sidebar belongs to pivot sheets only. */
+function showPivotSidebar(){
+  const side=document.getElementById('pivotSidebarHost'), sheet=CTX.wb.activeSheet();
+  if(!side) return;
+  side.style.display=sheet.isPivot ? 'flex' : 'none';
+  if(sheet.isPivot) renderPivotSidebar(sheet);
+}
 /* ---- Spreadsheet stage ---- */
 function renderSheetStage(zone, wb){
   const wrap=document.createElement('div');
   wrap.className='sheet-wrap';
   wrap.innerHTML = `<div id="toolbarHost">` + buildActiveToolbarHTML() + `</div>
     <div class="formula-bar">
-      <input class="name-box" id="nameBox" readonly value="A1">
+      <input class="name-box" id="nameBox" aria-label="Selected cells" readonly value="A1">
       <span class="fx">fx</span>
       <div class="fx-wrap">
         <input id="formulaInput" placeholder="Type a value or =FORMULA and press Enter">
@@ -1005,7 +1012,7 @@ function renderSheetStage(zone, wb){
     <div class="sheet-body-row" style="display:flex; flex-direction:row; height:480px; align-items:stretch;">
       <div style="flex:1; display:flex; flex-direction:column; min-width:0; overflow:hidden;">
         <div id="filterChipHost" style="padding:0 14px;"></div>
-        <div class="grid-scroll" id="gridScrollWrap" style="flex:1; height:100%; max-height:none; overflow:auto;"><div id="gridHost"></div></div>
+        <div class="grid-scroll" id="gridScrollWrap" tabindex="0" role="region" aria-label="Sheet" style="flex:1; height:100%; max-height:none; overflow:auto;"><div id="gridHost"></div></div>
       </div>
       <div id="pivotSidebarHost" style="width:320px; max-width:44vw; display:none; flex-direction:column; background:var(--panel-2); border-left:1px solid var(--grid-line-strong); padding:14px; overflow-y:auto; height:100%; font-size:13px; flex-shrink:0;">
       </div>
@@ -1056,49 +1063,56 @@ function switchActiveSheet(name){
   if(!CTX || !CTX.wb.sheets[name] || name===CTX.wb.active){ if(CTX && CTX.wb.sheets[name]) renderSheetTabs(); return; }
   CTX.wb.active = name;
   CTX.activeCell = null; CTX.sel = null;
-  recalc(CTX.wb);
   renderGridTable(name);
   renderSheetTabs();
   selectCell('A1');
-  const sheet = CTX.wb.sheets[name];
-  const side = document.getElementById('pivotSidebarHost');
-  if(side){
-    if(sheet.isPivot){
-      side.style.display = 'flex';
-      renderPivotSidebar(sheet);
-    } else {
-      side.style.display = 'none';
-    }
-  }
+  showPivotSidebar();
 }
 function addSheetTab(){
   if(!CTX) return;
   let n = CTX.wb.order.length+1, name = 'Sheet'+n;
   while(CTX.wb.sheets[name]){ n++; name = 'Sheet'+n; }
+  pushUndo();
   CTX.wb.add(name, 10, 16);
-  recalc(CTX.wb);
   switchActiveSheet(name);
   toast('📄 Added '+name);
 }
 function renameSheet(oldName){
   if(!CTX) return;
-  const name = (prompt('Rename sheet', oldName)||'').trim();
-  if(!name || name===oldName) return;
-  if(CTX.wb.sheets[name]){ toast('⚠ A sheet named "'+name+'" already exists.'); return; }
-  const sheet = CTX.wb.sheets[oldName];
-  sheet.name = name;
-  CTX.wb.sheets[name] = sheet;
-  delete CTX.wb.sheets[oldName];
-  const idx = CTX.wb.order.indexOf(oldName);
-  if(idx>-1) CTX.wb.order[idx] = name;
-  if(CTX.wb.active===oldName) CTX.wb.active = name;
-  toast('✏ Note: formulas that referenced "'+oldName+'" won\'t auto-update.');
-  renderSheetTabs();
+  openModal('Sheet name', `
+    <input id="modalSheetName" aria-label="Sheet name" maxlength="31" value="${escapeHtml(oldName)}" style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--grid-line-strong);">
+    <button class="btn btn-ghost btn-sm" id="modalDeleteSheet" style="margin-top:12px;">🗑 Delete this sheet</button>
+  `, ()=>{
+    const name=document.getElementById('modalSheetName').value.trim();
+    if(!name || name===oldName) return true;
+    if(/['!:\\/?*[\]]/.test(name)){ toast("⚠ A sheet name can't have any of these: ' ! : \\ / ? * [ ]"); return false; }
+    if(CTX.wb.order.some(x=> x!==oldName && x.toLowerCase()===name.toLowerCase())){ toast('⚠ A sheet named "'+name+'" already exists.'); return false; }
+    pushUndo();
+    renameSheetIn(CTX.wb, oldName, name);
+    renderGridTable(CTX.wb.active); renderSheetTabs(); showPivotSidebar();
+    toast('✏ Renamed. Formulas that use this sheet now say '+name+'.');
+    return true;
+  }, 'Rename');
+  document.getElementById('modalDeleteSheet').onclick=()=>{
+    closeModal();
+    if(CTX.wb.order.length<2){ toast("⚠ A workbook needs at least one sheet."); return; }
+    pushUndo();
+    CTX.wb.remove(oldName);
+    CTX.activeCell=null; CTX.sel=null;
+    renderGridTable(CTX.wb.active); renderSheetTabs(); selectCell('A1'); showPivotSidebar();
+    toast('🗑 Deleted '+oldName+'. Undo brings it back.');
+  };
+}
+/** Gives every list and colour box a name for screen readers: its tooltip, or its first choice such as "+ Add filter". */
+function nameControls(host){
+  host.querySelectorAll('select, input:not([aria-label])').forEach(el=>{
+    if(el.getAttribute('aria-label') || (el.labels && el.labels.length)) return;
+    const colour=/Font|Fill|Border/.exec(el.type==='color' ? el.id : '');
+    el.setAttribute('aria-label', colour ? { Font:'Text', Fill:'Fill', Border:'Border' }[colour[0]]+' colour' : el.title || el.placeholder || (el.options && el.options[0] ? el.options[0].text : 'Setting'));
+  });
 }
 function wireToolbar(){
-  // Toolbar buttons already wire themselves via inline onclick attributes.
-  // This hook exists so future toolbar state syncing (e.g. highlighting
-  // "Bold" when the active cell is already bold) has a single place to live.
+  nameControls(document.getElementById('toolbarHost'));
   const sheet = CTX && CTX.wb ? CTX.wb.activeSheet() : null;
   const filterBtn = document.getElementById('tb-filter');
   if(filterBtn) filterBtn.classList.toggle('active', !!(sheet && sheet.filterActive));
@@ -1141,18 +1155,18 @@ function buildExcelToolbarHTML(){
   <div class="ribbon" id="ribbon">
 
     <!-- Tab row -->
-    <div class="ribbon-tabs" role="tablist">
-      <button class="ribbon-tab active" data-tab="tab-home"   role="tab" onclick="ribbonTab(this)">Home</button>
-      <button class="ribbon-tab"         data-tab="tab-insert" role="tab" onclick="ribbonTab(this)">Insert</button>
-      <button class="ribbon-tab"         data-tab="tab-data"   role="tab" onclick="ribbonTab(this)">Data</button>
-      <button class="ribbon-tab"         data-tab="tab-format" role="tab" onclick="ribbonTab(this)">Format</button>
+    <div class="ribbon-tabs">
+      <button class="ribbon-tab active" data-tab="tab-home" onclick="ribbonTab(this)">Home</button>
+      <button class="ribbon-tab"         data-tab="tab-insert" onclick="ribbonTab(this)">Insert</button>
+      <button class="ribbon-tab"         data-tab="tab-data" onclick="ribbonTab(this)">Data</button>
+      <button class="ribbon-tab"         data-tab="tab-format" onclick="ribbonTab(this)">Format</button>
       <div style="flex:1;"></div>
       <button class="ribbon-tab" title="Switch Sheets / Excel view" onclick="chooseUISkin()">🔀 UI</button>
     </div>
 
     <div class="ribbon-panel-wrap" id="ribbonPanelWrap">
     <!-- ===== TAB: HOME ===== -->
-    <div class="ribbon-panel active" id="tab-home" role="tabpanel">
+    <div class="ribbon-panel active" id="tab-home">
 
       <!-- Clipboard group -->
       <div class="rb-group">
@@ -1378,7 +1392,7 @@ function buildExcelToolbarHTML(){
     </div><!-- /tab-home -->
 
     <!-- ===== TAB: INSERT ===== -->
-    <div class="ribbon-panel" id="tab-insert" role="tabpanel">
+    <div class="ribbon-panel" id="tab-insert">
 
       <!-- Tables group -->
       <div class="rb-group">
@@ -1467,7 +1481,7 @@ function buildExcelToolbarHTML(){
     </div><!-- /tab-insert -->
 
     <!-- ===== TAB: DATA ===== -->
-    <div class="ribbon-panel" id="tab-data" role="tabpanel">
+    <div class="ribbon-panel" id="tab-data">
 
       <!-- Sort & Filter group -->
       <div class="rb-group">
@@ -1515,7 +1529,7 @@ function buildExcelToolbarHTML(){
     </div><!-- /tab-data -->
 
     <!-- ===== TAB: FORMAT ===== -->
-    <div class="ribbon-panel" id="tab-format" role="tabpanel">
+    <div class="ribbon-panel" id="tab-format">
 
       <!-- Number Format group -->
       <div class="rb-group">
@@ -1879,85 +1893,98 @@ function updateSheetsToolbarScrollCue(){
 }
 window.addEventListener('resize', ()=>{ if(document.getElementById('gsToolbarScrollWrap')) updateSheetsToolbarScrollCue(); });
 
-function doCtrlC(){
+/** Copies the cells as they are now, so later changes and other challenges don't change what is pasted. */
+function copySelection(type){
   const range = getSelectionRange();
-  if(range){ INTERNAL_CLIPBOARD = {type:'copy', range, sheet:CTX.wb.active}; toast('Copied'); }
+  if(!range) return;
+  const sheet=CTX.wb.activeSheet(), cells=[];
+  for(let r=range.r0;r<=range.r1;r++){
+    const row=[];
+    for(let c=range.c0;c<=range.c1;c++){
+      const cell=sheet.cells[makeRef(c,r)];
+      row.push(cell ? { ...copyCell(cell), shown:cellValue(cell) } : null);
+    }
+    cells.push(row);
+  }
+  const text=cells.map(row=>row.map(c=> c ? toText(c.shown) : '').join('\t')).join('\n');
+  INTERNAL_CLIPBOARD = {type, range, sheet:CTX.wb.active, wb:CTX.wb, cells, text, shared:false};
+  // The computer's own clipboard gets the values too, for pasting into Excel or Sheets.
+  const mine=INTERNAL_CLIPBOARD;
+  if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(()=>{ mine.shared=true; }, ()=>{});
+  toast(type==='cut' ? 'Cut. Now select a cell and paste.' : 'Copied');
 }
-function doCtrlX(){
-  const range = getSelectionRange();
-  if(range){ INTERNAL_CLIPBOARD = {type:'cut', range, sheet:CTX.wb.active}; toast('Cut'); }
-}
+function doCtrlC(){ copySelection('copy'); }
+function doCtrlX(){ copySelection('cut'); }
 function doCtrlV(){
-  if(INTERNAL_CLIPBOARD && CTX.activeCell) doPaste(false);
+  if(!INTERNAL_CLIPBOARD){ toast('Nothing copied here yet. To paste from another program, press Ctrl+V.'); return; }
+  if(CTX.activeCell) doPaste(false);
 }
-function toolbarComma(){
+function toolbarComma(){ toggleNumberFormat('comma'); }
+
+/** False, with a message, where typing and formatting are not possible. */
+function canEditSheet(){
+  if(!CTX.wb.activeSheet().isPivot) return true;
+  toast('🔁 This is a pivot table — edit it from the sidebar, not the grid.');
+  return false;
+}
+/* ---- Insert and delete rows and columns ----
+   As many as there are in the selection, like Excel and Sheets. */
+function changeSize(axis, insert){
+  const range=getSelectionRange(); if(!range || !canEditSheet()) return;
+  const sheet=CTX.wb.activeSheet();
+  const from=axis==='row' ? range.r0 : range.c0, count=(axis==='row' ? range.r1 : range.c1)-from+1;
+  const size=axis==='row' ? sheet.rows : sheet.cols;
+  if(!insert){
+    if(count>=size){ toast('⚠ A sheet needs at least one '+(axis==='row'?'row':'column')+'.'); return; }
+    if(Object.entries(sheet.cells).some(([ref,c])=>{ const i=parseRef(ref)[axis]; return c.locked && i>=from && i<from+count; })){ toast('🔒 This range is protected from editing.'); return; }
+  }
   pushUndo();
-  forEachSelected(cell=>{ cell.fmt.numFmt = cell.fmt.numFmt==='comma' ? null : 'comma'; });
-  renderGridTable(CTX.wb.active);
+  resizeSheet(CTX.wb, CTX.wb.active, axis, from, insert ? count : -count);
+  refreshSheet();
 }
 
-function toolbarInsertRow(){
-  const range = getSelectionRange(); if(!range) return;
-  const sheet = CTX.wb.activeSheet(); pushUndo();
-  for(let r=sheet.rows-1; r>=range.r0; r--){
-    for(let c=0; c<sheet.cols; c++){
-      const oldRef = makeRef(c,r); const newRef = makeRef(c,r+1);
-      if(sheet.cells[oldRef]){ sheet.cells[newRef] = sheet.cells[oldRef]; delete sheet.cells[oldRef]; }
-      else { delete sheet.cells[newRef]; }
-    }
-  }
-  sheet.rows++; recalc(CTX.wb); renderGridTable(CTX.wb.active);
-}
-function toolbarInsertCol(){
-  const range = getSelectionRange(); if(!range) return;
-  const sheet = CTX.wb.activeSheet(); pushUndo();
-  for(let c=sheet.cols-1; c>=range.c0; c--){
-    for(let r=0; r<sheet.rows; r++){
-      const oldRef = makeRef(c,r); const newRef = makeRef(c+1,r);
-      if(sheet.cells[oldRef]){ sheet.cells[newRef] = sheet.cells[oldRef]; delete sheet.cells[oldRef]; }
-      else { delete sheet.cells[newRef]; }
-    }
-  }
-  sheet.cols++; recalc(CTX.wb); renderGridTable(CTX.wb.active);
-}
-function toolbarDeleteRow(){
-  const range = getSelectionRange(); if(!range) return;
-  const sheet = CTX.wb.activeSheet(); pushUndo();
-  const count = range.r1 - range.r0 + 1;
-  for(let r=range.r1+1; r<sheet.rows; r++){
-    for(let c=0; c<sheet.cols; c++){
-      const oldRef = makeRef(c,r); const newRef = makeRef(c,r-count);
-      if(sheet.cells[oldRef]){ sheet.cells[newRef] = sheet.cells[oldRef]; delete sheet.cells[oldRef]; }
-      else { delete sheet.cells[newRef]; }
-    }
-  }
-  sheet.rows -= count; recalc(CTX.wb); renderGridTable(CTX.wb.active);
-}
-function toolbarDeleteCol(){
-  const range = getSelectionRange(); if(!range) return;
-  const sheet = CTX.wb.activeSheet(); pushUndo();
-  const count = range.c1 - range.c0 + 1;
-  for(let c=range.c1+1; c<sheet.cols; c++){
-    for(let r=0; r<sheet.rows; r++){
-      const oldRef = makeRef(c,r); const newRef = makeRef(c-count,r);
-      if(sheet.cells[oldRef]){ sheet.cells[newRef] = sheet.cells[oldRef]; delete sheet.cells[oldRef]; }
-      else { delete sheet.cells[newRef]; }
-    }
-  }
-  sheet.cols -= count; recalc(CTX.wb); renderGridTable(CTX.wb.active);
-}
+function toolbarInsertRow(){ changeSize('row', true); }
+function toolbarInsertCol(){ changeSize('col', true); }
+function toolbarDeleteRow(){ changeSize('row', false); }
+function toolbarDeleteCol(){ changeSize('col', false); }
 
 /* ---- Grid rendering ---- */
+/** Frozen rows and columns stick right behind each other, whatever their real sizes are. */
+function placeFrozen(table, rows, cols){
+  const heads=[...table.tHead.rows[0].cells], body=[...table.tBodies[0].rows];
+  let left=heads[0].offsetWidth;
+  const lefts=heads.slice(1, cols+1).map(th=>{ const at=left; left+=th.offsetWidth; return at; });
+  lefts.forEach((x,i)=>{ heads[i+1].style.left=x+'px'; });
+  let top=heads[0].offsetHeight;
+  body.forEach((tr,r)=>{
+    for(const td of tr.cells){
+      const at=td.dataset.ref ? parseRef(td.dataset.ref).col : -1;
+      if(at>=0 && at<cols) td.style.left=lefts[at]+'px';
+      if(r<rows) td.style.top=top+'px';
+    }
+    if(r<rows) top+=tr.offsetHeight;
+  });
+}
+/** Results that spill past the last row or column make the sheet bigger, so that you see all of them. */
+function growToFit(sheet){
+  Object.entries(sheet.cells).forEach(([ref,c])=>{
+    if(!c.f && isBlank(c.v)) return;
+    const p=parseRef(ref);
+    if(p.row>=sheet.rows) sheet.rows=p.row+1;
+    if(p.col>=sheet.cols) sheet.cols=p.col+1;
+  });
+}
 function renderGridTable(sheetName){
   const wb = CTX.wb;
   const sheet = wb.get(sheetName);
   wb.active = sheetName;
   recalc(wb);
+  growToFit(sheet);
   const host = document.getElementById('gridHost');
   const filterableCols = sheet.filterActive ? filterableColSet(sheet) : null;
   const freezeRows = sheet.freezeRows||0, freezeCols = sheet.freezeCols||0;
   const HEAD_H=26, ROW_H=24, ROWHEAD_W=34, COL_W=88;
-  let html = '<table class="grid"><thead><tr><th class="corner"></th>';
+  let html = '<table class="grid"><thead><tr><th class="corner" title="Select all" onmousedown="selectLine(\'all\',0,event)"></th>';
   for(let c=0;c<sheet.cols;c++){
     const colL = colToLetter(c);
     const frozenColStyle = c<freezeCols ? ` style="position:sticky; left:${ROWHEAD_W+c*COL_W}px; z-index:3;"` : '';
@@ -1965,9 +1992,9 @@ function renderGridTable(sheetName){
     const edgeCls = (c===freezeCols-1) ? ' freeze-edge-col' : '';
     if(filterableCols && filterableCols.has(colL)){
       const isNarrowed = !!(sheet.filters && sheet.filters[colL]);
-      html += `<th class="filterable${frozenColCls}${edgeCls}"${frozenColStyle}><div class="th-inner"><span class="th-label">${colL}</span><span class="filter-icon${isNarrowed?' active':''}" title="Filter ${colL}" onclick="event.stopPropagation(); openFilterDropdown('${colL}', this)">▾</span></div></th>`;
+      html += `<th class="filterable${frozenColCls}${edgeCls}"${frozenColStyle} onmousedown="selectLine('col',${c},event)"><div class="th-inner"><span class="th-label">${colL}</span><span class="filter-icon${isNarrowed?' active':''}" title="Filter ${colL}" onmousedown="event.stopPropagation()" onclick="event.stopPropagation(); openFilterDropdown('${colL}', this)">▾</span></div></th>`;
     } else {
-      html += `<th class="${frozenColCls}${edgeCls}"${frozenColStyle}>${colL}</th>`;
+      html += `<th class="${frozenColCls}${edgeCls}"${frozenColStyle} onmousedown="selectLine('col',${c},event)">${colL}</th>`;
     }
   }
   html += '</tr></thead><tbody>';
@@ -1976,15 +2003,19 @@ function renderGridTable(sheetName){
     const rowFrozen = r<freezeRows;
     const rowEdgeCls = (r===freezeRows-1) ? ' freeze-edge-row' : '';
     const rowHeadStyle = rowFrozen ? ` style="top:${HEAD_H+r*ROW_H}px; z-index:4;"` : '';
-    html += `<tr${rowHidden}><td class="rowhead${rowFrozen?' frozen-row':''}${rowEdgeCls}"${rowHeadStyle}>${r+1}</td>`;
+    html += `<tr${rowHidden}><td class="rowhead${rowFrozen?' frozen-row':''}${rowEdgeCls}"${rowHeadStyle} onmousedown="selectLine('row',${r},event)">${r+1}</td>`;
     for(let c=0;c<sheet.cols;c++){
       const ref = makeRef(c,r);
+      const merged = mergeAt(sheet, r, c);
+      if(merged && (merged.r0!==r || merged.c0!==c)) continue; // hidden behind the merged cell
       const cell = sheet.cells[ref];
       const value = cell ? (cell._cache!==undefined?cell._cache:cell.v) : '';
       const disp = value instanceof Date || typeof value==='boolean' ? toText(value) : value;
       const isErr = cell && cell._isErr;
       const fmt = cell?cell.fmt||{}:{};
-      const strikeCss = fmt.strike ? 'text-decoration:line-through;' : '';
+      const lines = [fmt.underline && 'underline', fmt.strike && 'line-through'].filter(Boolean).join(' ');
+      const strikeCss = lines ? `text-decoration:${lines};` : '';
+      const side = typeof disp==='number' && !(sheet.showFormulas && cell && cell.f) ? 'right' : typeof value==='boolean' ? 'center' : 'left';
       const wrapCss = fmt.wrap ? 'white-space:normal; word-break:break-word;' : '';
       const fontFamilyCss = fmt.fontFamily ? `font-family:${fmt.fontFamily};` : '';
       const fontSizeCss = fmt.fontSize ? `font-size:${fmt.fontSize}px;` : '';
@@ -2004,7 +2035,7 @@ function renderGridTable(sheetName){
       if(colFrozen && rowFrozen) freezeCss = `position:sticky; left:${ROWHEAD_W+c*COL_W}px; top:${HEAD_H+r*ROW_H}px; z-index:3;`;
       else if(colFrozen) freezeCss = `position:sticky; left:${ROWHEAD_W+c*COL_W}px; z-index:2;`;
       else if(rowFrozen) freezeCss = `position:sticky; top:${HEAD_H+r*ROW_H}px; z-index:1;`;
-      const style = `${freezeCss} font-weight:${fmt.bold?'800':'400'}; font-style:${fmt.italic?'italic':'normal'}; text-align:${fmt.align||'left'}; color:${fmt.color||'inherit'}; background:${(sheet.condRules.length && conditionalColor(sheet, r, c, value)) || fmt.bg || ''}; ${strikeCss} ${wrapCss} ${fontFamilyCss} ${fontSizeCss} ${borderCss}`;
+      const style = `${freezeCss} font-weight:${fmt.bold?'800':'400'}; font-style:${fmt.italic?'italic':'normal'}; text-align:${fmt.align||side}; color:${fmt.color||'inherit'}; background:${(sheet.condRules.length && conditionalColor(sheet, r, c, value)) || fmt.bg || ''}; ${strikeCss} ${fontFamilyCss} ${borderCss}`;
       const commentDot = cell && cell.comment ? '<span class="comment-dot" title="'+escapeHtml(cell.comment)+'"></span>' : '';
       const lockedCls = cell && cell.locked ? ' locked' : '';
       const freezeCls = (colFrozen?' frozen-col':'') + (rowFrozen?' frozen-row':'') + (c===freezeCols-1?' freeze-edge-col':'') + rowEdgeCls;
@@ -2014,23 +2045,7 @@ function renderGridTable(sheetName){
       if(sheet.showFormulas && cell && cell.f){
         showVal = cell.f;
       } else
-      if(typeof disp==='number'){
-        const decimals = fmt.decimals !== undefined ? fmt.decimals : null;
-        if(fmt.numFmt==='currency'){
-          const places = decimals!==null ? decimals : 2;
-          showVal = '₹' + disp.toLocaleString('en-IN', {minimumFractionDigits:places, maximumFractionDigits:places});
-        } else if(fmt.numFmt==='percent'){
-          showVal = (decimals!==null ? (disp*100).toFixed(decimals) : Math.round(disp*100)) + '%';
-        } else if(fmt.numFmt==='comma'){
-          showVal = (decimals!==null ? disp.toFixed(decimals) : Math.round(disp*1e6)/1e6).toLocaleString();
-        } else if(fmt.numFmt==='scientific'){
-          showVal = disp.toExponential(decimals!==null ? decimals : 2);
-        } else if(decimals!==null){
-          showVal = disp.toFixed(decimals);
-        } else {
-          showVal = Math.round(disp*1e6)/1e6;
-        }
-      }
+      if(typeof disp==='number') showVal = showNumber(disp, fmt);
       // Error cells get their full message as a title tooltip — the cell
       // itself still shows the short #CODE! (real Sheets/Excel behaviour),
       // but hovering reveals the longer teaching explanation (e.g. the
@@ -2057,9 +2072,10 @@ function renderGridTable(sheetName){
         ).join('');
         cellContentHtml = `<select class="cell-dropdown" onmousedown="event.stopPropagation();" ondblclick="event.stopPropagation();" onchange="commitDropdownCell('${ref}', this.value)">${optsHtml}</select>`;
       } else {
-        cellContentHtml = `<div class="cellval">${escapeHtml(String(shortErr===undefined?'':shortErr))}</div>`;
+        const place = {left:'flex-start', center:'center', right:'flex-end'}[fmt.align||side];
+        cellContentHtml = `<div class="cellval" style="justify-content:${place}; ${wrapCss} ${fontSizeCss}">${escapeHtml(String(shortErr===undefined?'':shortErr))}</div>`;
       }
-      html += `<td data-ref="${ref}" class="${isErr?'err':''}${lockedCls}${freezeCls}${formulaViewCls}" style="${style}"${errTip} onmousedown="if(!CTX||CTX.editingRef!=='${ref}') handleCellMouseDown('${ref}', event)" onmouseover="handleCellMouseOver('${ref}')" ondblclick="beginCellEdit('${ref}')">
+      html += `<td data-ref="${ref}"${merged ? ` rowspan="${merged.r1-merged.r0+1}" colspan="${merged.c1-merged.c0+1}"` : ''} class="${isErr?'err':''}${lockedCls}${freezeCls}${formulaViewCls}" style="${style}"${errTip} onmousedown="if(!CTX||CTX.editingRef!=='${ref}') handleCellMouseDown('${ref}', event)" onmouseover="handleCellMouseOver('${ref}')" ondblclick="beginCellEdit('${ref}')">
         ${cellContentHtml}${commentDot}
       </td>`;
     }
@@ -2067,11 +2083,11 @@ function renderGridTable(sheetName){
   }
   html += '</tbody></table>';
   host.innerHTML = html;
-  if(CTX.activeCell) highlightSelection();
+  if(freezeRows || freezeCols) placeFrozen(host.firstChild, freezeRows, freezeCols);
+  if(CTX.activeCell) highlightSelection(); // also puts the fill handle back
   renderFilterChips(sheet);
   const fBtn=document.getElementById('tb-filter'); if(fBtn) fBtn.classList.toggle('active', !!sheet.filterActive);
   const rBtn=document.getElementById('rb-filter'); if(rBtn) rBtn.classList.toggle('active', !!sheet.filterActive);
-  attachFillHandle();
   redrawChartIfAny(sheet); // keep the chart live as data changes (or hide the panel on sheets with none), like real Sheets/Excel
 }
 function escapeHtml(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
@@ -2083,17 +2099,11 @@ function escapeHtml(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt
 // quotes as &quot; here round-trips correctly back into a valid string literal.
 function jsAttrStr(v){ return escapeHtml(JSON.stringify(v)); }
 function isRowFilteredOut(sheet, r){
-  if(!sheet.filterActive || !sheet.filters) return false;
-  for(const col in sheet.filters){
-    const f = sheet.filters[col];
-    if(!f || !f.selected) continue;
-    const ci = letterToCol(col);
-    const cell = sheet.cells[makeRef(ci, r)];
-    const v = cell ? (cell._cache!==undefined?cell._cache:cell.v) : '';
-    const shown = f.selected.some(sv => String(sv).toLowerCase() === String(v).toLowerCase());
-    if(!shown) return true;
-  }
-  return false;
+  if(r===0 || !sheet.filterActive) return false; // row 1 has the headings
+  return Object.entries(sheet.filters).some(([col,f])=>{
+    const shown=toText(cellValue(sheet.cells[makeRef(letterToCol(col), r)])).toLowerCase();
+    return !f.selected.some(v=> v.toLowerCase()===shown);
+  });
 }
 
 function filterableColSet(sheet){
@@ -2136,10 +2146,17 @@ function refreshPickingCursor(){
   const root = document.getElementById('gsm-root');
   if(root) root.classList.toggle('picking-ref', !!getFormulaEditingInput());
 }
+/** Can the next cell you tap go into the formula? Yes after =, a bracket, a comma or an operator, and to replace the reference before the cursor. */
+function canPickRef(input, replaceTyped){
+  const before=input.value.slice(0, input.selectionStart===null ? undefined : input.selectionStart);
+  if((before.match(/"/g)||[]).length%2) return false; // inside a text
+  return /[=(,+\-*/^&<>:]\s*$/.test(before) || ((replaceTyped || !!CTX._pickRef) && TYPED_REF.test(before));
+}
+const TYPED_REF = /(?:^|[^A-Za-z0-9_$.!])(?:'[^']+'!|[A-Za-z_]\w*!)?\$?[A-Za-z]{1,3}\$?\d+(?::\$?[A-Za-z]{1,3}\$?\d+)?$/;
 function insertRefIntoFormula(ref, opts){
   opts = opts || {};
   const input = getFormulaEditingInput();
-  if(!input) return false;
+  if(!input || !canPickRef(input, true)) return false;
   const pos = input.selectionStart===null ? input.value.length : input.selectionStart;
   const val = input.value;
   const before = val.slice(0, pos);
@@ -2148,11 +2165,10 @@ function insertRefIntoFormula(ref, opts){
   // single ref (A1) or a range already picked this walk (A1:C3) — with the
   // new ref/range, so dragging or shift-arrowing further just keeps
   // updating the same token instead of appending duplicates.
-  const stripped = before.replace(/\$?[A-Za-z]{1,3}\$?[0-9]*(:\$?[A-Za-z]{1,3}\$?[0-9]*)?$/, '');
+  const stripped = TYPED_REF.test(before) ? before.replace(/\$?[A-Za-z]{1,3}\$?\d+(:\$?[A-Za-z]{1,3}\$?\d+)?$/, '') : before;
   const rangeStart = opts.rangeStart;
   const insertText = (rangeStart && rangeStart!==ref) ? (rangeStart+':'+ref) : ref;
-  const newVal = stripped + insertText + after;
-  input.value = newVal;
+  input.value = stripped + insertText + after;
   const newPos = stripped.length + insertText.length;
   input.setSelectionRange(newPos, newPos);
   // Keep the formula bar and the in-cell editor in sync with each other,
@@ -2162,16 +2178,10 @@ function insertRefIntoFormula(ref, opts){
   if(input===cellInp && fxInput) fxInput.value = cellInp.value;
   if(input===fxInput && cellInp) cellInp.value = fxInput.value;
   input.focus();
+  CTX._fxDirty = true;
   CTX._pickRef = ref;
-  if(rangeStart){
-    // Extending an existing anchor into a range — the anchor stays put.
-    CTX._pickAnchor = rangeStart;
-    highlightPickRange(rangeStart, ref);
-  } else {
-    // Fresh pick: this cell becomes the anchor for any later drag/shift-extend.
-    CTX._pickAnchor = ref;
-    highlightPickRange(ref, ref);
-  }
+  CTX._pickAnchor = rangeStart || ref;
+  highlightPickRange(CTX._pickAnchor, ref);
   refreshPickingCursor();
   return true;
 }
@@ -2195,23 +2205,21 @@ function highlightPickRange(refA, refB){
    (or the cell being edited / the active cell as a starting point). */
 function tryArrowRefPick(e){
   if(!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)) return false;
-  if(!getFormulaEditingInput()) return false;
+  const input = getFormulaEditingInput();
+  if(!input || !canPickRef(input, false)) return false; // the arrows move the cursor in the text
   const base = CTX._pickRef || CTX.editingRef || CTX.activeCell || 'A1';
   const pos = parseRef(stripDollars(base));
   if(!pos) return false;
   const map = {ArrowUp:[-1,0], ArrowDown:[1,0], ArrowLeft:[0,-1], ArrowRight:[0,1]};
   const [dr,dc] = map[e.key];
-  const nr = Math.max(0, pos.row+dr), nc = Math.max(0, pos.col+dc);
+  const sheet = CTX.wb.activeSheet();
+  const nr = Math.min(sheet.rows-1, Math.max(0, pos.row+dr)), nc = Math.min(sheet.cols-1, Math.max(0, pos.col+dc));
   e.preventDefault();
   const newRef = makeRef(nc, nr);
-  if(e.shiftKey){
-    // Shift+Arrow extends the current pick into a range (A1:C3), anchored
-    // at the cell where the pick started — exactly like Excel/Sheets.
-    const anchor = CTX._pickAnchor || base;
-    insertRefIntoFormula(newRef, {rangeStart: anchor});
-  } else {
-    insertRefIntoFormula(newRef);
-  }
+  // Shift+Arrow extends the current pick into a range (A1:C3), anchored
+  // at the cell where the pick started — exactly like Excel/Sheets.
+  insertRefIntoFormula(newRef, e.shiftKey ? {rangeStart: CTX._pickAnchor || base} : undefined);
+  scrollToCell(newRef);
   return true;
 }
 /* ---- Click-and-drag range selection, like real Sheets/Excel ----
@@ -2224,26 +2232,17 @@ function handleCellMouseDown(ref, ev){
   if(ev && ev.button !== undefined && ev.button !== 0) return; // left click only
   if(FORMAT_PAINTER){
     if(ev && ev.preventDefault) ev.preventDefault();
-    const sheet = CTX.wb.activeSheet();
-    if(sheet.isPivot || sheet.cell(ref).locked){ cancelFormatPainter(); toast('🔒 Can’t paint formatting there.'); return; }
-    pushUndo();
-    sheet.cell(ref).fmt = {...FORMAT_PAINTER};
+    const copied = FORMAT_PAINTER;
     cancelFormatPainter();
-    recalc(CTX.wb); renderGridTable(CTX.wb.active);
-    toast('✅ Formatting applied.');
+    selectCell(ref);
+    if(editFormat(cell=>{ cell.fmt = copyFormat(copied); })) toast('✅ Formatting applied.');
     return;
   }
-  // If we're mid-formula and about to pick a cell reference, stop the
-  // browser's default mousedown behavior (which would blur whichever input
-  // is being edited) so focus — and the in-progress formula — isn't lost.
-  if(getFormulaEditingInput() && ev && ev.preventDefault) ev.preventDefault();
-  // Clicking a different cell while another one is mid-edit (and we're not
-  // actively picking a formula ref) commits that edit first, same as real
-  // Sheets/Excel: clicking away finalizes whatever you were typing instead
-  // of leaving it stuck in edit mode.
-  if(CTX && CTX.editingRef && CTX.editingRef!==ref && !getFormulaEditingInput()){
-    finishCellEdit(true);
-  }
+  const input = getFormulaEditingInput();
+  if(input && canPickRef(input, true)){
+    // Keep the focus, and the formula in progress, while a cell is picked.
+    if(ev && ev.preventDefault) ev.preventDefault();
+  } else commitPendingEdit(); // clicking away finishes what you typed, like Sheets and Excel
   GRID_DRAGGING = true;
   selectCell(ref, ev);
 }
@@ -2264,20 +2263,47 @@ function handleCellMouseOver(ref){
 }
 document.addEventListener('mouseup', ()=>{ GRID_DRAGGING = false; });
 
+/** What the formula bar and the cell editor show: the formula, or the value the way you would type it. */
+function editText(cell){
+  if(cell.f) return cell.f;
+  if(typeof cell.v==='number' && cell.fmt.numFmt==='percent') return roundTo(cell.v*100, 10)+'%';
+  return toText(cell.v);
+}
+/** A cell inside a merged block stands for the whole block, which has its value at the top left. */
+function mergeAt(sheet, row, col){ return sheet.merges.find(m=> row>=m.r0 && row<=m.r1 && col>=m.c0 && col<=m.c1); }
 function selectCell(ref, ev){
-  /* ---- Cell-reference picking mode ----
-     If a formula is being typed (in the top bar OR directly in a cell) and
-     it starts with '=', clicking a cell inserts / replaces the cell
-     reference at the cursor position inside the formula (like Excel /
-     Google Sheets), instead of changing the actual selection. */
-  if(insertRefIntoFormula(ref)) return; // do NOT change activeCell or move focus away
-  const fxInput = document.getElementById('formulaInput');
-  CTX.activeCell = ref;
-  if(ev && ev.shiftKey && CTX.sel){ CTX.sel.end = ref; } else { CTX.sel = {start:ref, end:ref}; }
-  document.getElementById('nameBox').value = ref;
-  const sheet = CTX.wb.activeSheet();
-  const cell = sheet.cell(ref);
-  if(fxInput) fxInput.value = cell.f || (cell.v===undefined?'':cell.v);
+  /* While a formula is being typed, a tap puts the cell's reference in the
+     formula (like Excel and Google Sheets) and the selection stays. */
+  if(insertRefIntoFormula(ref)) return;
+  const sheet = CTX.wb.activeSheet(), p = parseRef(ref), merged = mergeAt(sheet, p.row, p.col);
+  if(merged) ref = makeRef(merged.c0, merged.r0);
+  if(ev && ev.shiftKey && CTX.sel) CTX.sel.end = ref;
+  else { CTX.activeCell = ref; CTX.sel = {start:ref, end:ref}; }
+  showActiveCell();
+  highlightSelection();
+}
+/** Fills the name box and the formula bar, and marks the buttons that are on for this cell. */
+function showActiveCell(){
+  if(!CTX.activeCell) return;
+  const {start,end} = CTX.sel, cell = CTX.wb.activeSheet().cell(CTX.activeCell);
+  document.getElementById('nameBox').value = start===end ? start : start+':'+end;
+  document.getElementById('formulaInput').value = editText(cell);
+  CTX._fxDirty = false;
+  for(const kind of ['bold','italic','underline','strike']) document.querySelectorAll(`#toolbarHost [onclick="toolbarFormat('${kind}')"]`).forEach(b=>{
+    if(b.closest('.gs-menu-dd')) return;
+    b.classList.toggle('active', !!cell.fmt[kind]);
+    b.setAttribute('aria-pressed', String(!!cell.fmt[kind]));
+  });
+}
+/** A tap on a column letter, a row number or the corner selects all of it. */
+function selectLine(axis, index, ev){
+  commitPendingEdit();
+  const sheet=CTX.wb.activeSheet(), old=parseRef(CTX.activeCell||'A1'), from=ev && ev.shiftKey ? old[axis] : index;
+  CTX.sel = axis==='col' ? {start:makeRef(from,0), end:makeRef(index,sheet.rows-1)}
+    : axis==='row' ? {start:makeRef(0,from), end:makeRef(sheet.cols-1,index)}
+    : {start:'A1', end:makeRef(sheet.cols-1,sheet.rows-1)};
+  CTX.activeCell = CTX.sel.start;
+  showActiveCell();
   highlightSelection();
 }
 function highlightSelection(){
@@ -2290,6 +2316,19 @@ function highlightSelection(){
   }
   const a = document.querySelector(`table.grid td[data-ref="${CTX.activeCell}"]`);
   if(a) a.classList.add('anchor');
+  attachFillHandle();
+}
+/** Keeps a cell on screen when the keyboard moves to it. */
+function scrollToCell(ref){
+  const td=document.querySelector(`table.grid td[data-ref="${ref}"]`), wrap=document.getElementById('gridScrollWrap');
+  if(!td || !wrap) return;
+  const box=wrap.getBoundingClientRect(), at=td.getBoundingClientRect(), sheet=CTX.wb.activeSheet();
+  const side=q=>{ const el=wrap.querySelector(q); return el ? el.getBoundingClientRect() : box; };
+  const frozen=sheet.freezeRows || sheet.freezeCols ? side(`td[data-ref="${makeRef(Math.max(0,sheet.freezeCols-1),Math.max(0,sheet.freezeRows-1))}"]`) : null, corner=side('th.corner');
+  const top=sheet.freezeRows ? frozen.bottom : corner.bottom, left=sheet.freezeCols ? frozen.right : corner.right;
+  const zoom=parseFloat(wrap.style.zoom)||1;
+  if(at.top<top) wrap.scrollTop-=(top-at.top)/zoom; else if(at.bottom>box.bottom) wrap.scrollTop+=(at.bottom-box.bottom)/zoom+4;
+  if(at.left<left) wrap.scrollLeft-=(left-at.left)/zoom; else if(at.right>box.right) wrap.scrollLeft+=(at.right-box.right)/zoom+4;
 }
 function getSelectionRange(){
   if(!CTX.sel) return null;
@@ -2301,44 +2340,52 @@ function getSelectionRange(){
    - Single-cell drag copies the value, or translates a formula's relative refs.
    - Dragging down from a numeric cell that follows a numeric step (e.g. 1, 2) extends the series. */
 function attachFillHandle(){
-  if(!CTX || !CTX.activeCell) return;
-  const sheet = CTX.wb.activeSheet();
-  if(sheet && sheet.isPivot) return; // pivot output isn't fillable — it's computed
-  const td = document.querySelector(`table.grid td[data-ref="${CTX.activeCell}"]`);
+  document.querySelectorAll('table.grid .fillhandle').forEach(h=>h.remove());
+  if(!CTX || !CTX.activeCell || CTX.editingRef) return;
+  const sheet = CTX.wb.activeSheet(), range = getSelectionRange();
+  if(!range || sheet.isPivot) return; // pivot output isn't fillable — it's computed
+  const td = document.querySelector(`table.grid td[data-ref="${makeRef(range.c1,range.r1)}"]`);
   if(!td || td.classList.contains('locked')) return;
-  let h = td.querySelector('.fillhandle');
-  if(!h){
-    h = document.createElement('div');
-    h.className='fillhandle';
-    h.title='Drag to autofill';
-    td.appendChild(h);
-  }
+  const h = document.createElement('div');
+  h.className='fillhandle';
+  h.title='Drag to autofill';
+  h.addEventListener('mousedown', e=>e.stopPropagation());
   h.addEventListener('pointerdown', startFillDrag);
+  td.appendChild(h);
 }
 function startFillDrag(e){
   e.preventDefault(); e.stopPropagation();
-  if(!CTX || !CTX.activeCell) return;
-  const origin = CTX.activeCell;
-  let endRef = origin;
+  const range = getSelectionRange();
+  if(!range) return;
+  let to = null;
   const move = (ev)=>{
     const el = document.elementFromPoint(ev.clientX, ev.clientY);
     const td = el && el.closest ? el.closest('table.grid td[data-ref]') : null;
-    if(td && td.getAttribute('data-ref')!==origin){ endRef = td.getAttribute('data-ref'); highlightFillRange(origin, endRef); }
+    if(!td) return;
+    to = fillTarget(range, parseRef(td.dataset.ref));
+    highlightFillRange(to || range);
   };
   const up = ()=>{
-    document.removeEventListener('pointermove', move);
-    document.removeEventListener('pointerup', up);
+    ['pointermove','pointerup','pointercancel'].forEach((name,i)=> document.removeEventListener(name, i ? up : move));
     clearFillHighlight();
-    if(endRef!==origin) doFill(origin, endRef);
+    if(to) doFill(range, to);
   };
   document.addEventListener('pointermove', move);
   document.addEventListener('pointerup', up);
+  document.addEventListener('pointercancel', up);
 }
-function highlightFillRange(origin, endRef){
+/** The cells to fill: only down, up, right or left of the selection, whichever is further. */
+function fillTarget(range, p){
+  const down=p.row-range.r1, up=range.r0-p.row, right=p.col-range.c1, left=range.c0-p.col;
+  const most=Math.max(down, up, right, left);
+  if(most<=0) return null;
+  if(most===down) return { ...range, r0:range.r1+1, r1:p.row };
+  if(most===up) return { ...range, r0:p.row, r1:range.r0-1 };
+  if(most===right) return { ...range, c0:range.c1+1, c1:p.col };
+  return { ...range, c0:p.col, c1:range.c0-1 };
+}
+function highlightFillRange({r0,r1,c0,c1}){
   clearFillHighlight();
-  const o=parseRef(origin), e=parseRef(endRef);
-  if(!o||!e) return;
-  const r0=Math.min(o.row,e.row), r1=Math.max(o.row,e.row), c0=Math.min(o.col,e.col), c1=Math.max(o.col,e.col);
   for(let r=r0;r<=r1;r++) for(let c=c0;c<=c1;c++){
     const td=document.querySelector(`table.grid td[data-ref="${makeRef(c,r)}"]`);
     if(td) td.classList.add('fillrange');
@@ -2347,43 +2394,28 @@ function highlightFillRange(origin, endRef){
 function clearFillHighlight(){
   document.querySelectorAll('table.grid td.fillrange').forEach(td=>td.classList.remove('fillrange'));
 }
-function translateFormulaRefs(f, dr, dc){
-  return f.replace(/\$?[A-Z]{1,3}\$?[0-9]+/g, (tok)=>{
-    const m=/^(\$?)([A-Z]{1,3})(\$?)([0-9]+)$/.exec(tok);
-    if(!m) return tok;
-    const [, cDollar, col, rDollar, rowNum] = m;
-    let newCol=col, newRow=parseInt(rowNum,10);
-    if(!cDollar){ const ci=letterToCol(col)+dc; if(ci<0) return tok; newCol=colToLetter(ci); }
-    if(!rDollar){ const ri=newRow-1+dr; if(ri<0) return tok; newRow=ri+1; }
-    return cDollar+newCol+rDollar+newRow;
-  });
-}
-function doFill(origin, endRef){
-  const o=parseRef(origin), e=parseRef(endRef);
-  if(!o||!e) return;
-  const r0=Math.min(o.row,e.row), r1=Math.max(o.row,e.row), c0=Math.min(o.col,e.col), c1=Math.max(o.col,e.col);
-  const sheet=CTX.wb.activeSheet();
-  const src=sheet.cells[origin];
-  if(!src) return;
+/** Continues the selected cells: formulas move along, 1 and 2 go on with 3, and a date, a month or "Week 1" counts on. */
+function doFill(from, to){
+  if(!canEditSheet()) return;
+  const sheet=CTX.wb.activeSheet(), down=to.r0>from.r1 || to.r1<from.r0;
   pushUndo();
-  // Series detection: dragging down from a numeric cell that continues a linear step above it.
-  let step=null;
-  if(c0===c1 && r1>o.row && typeof src.v==='number'){
-    const above=sheet.cells[makeRef(o.col,o.row-1)];
-    if(above && typeof above.v==='number') step = src.v - above.v;
+  dropSpills(sheet);
+  let filled=0, kept=0;
+  for(let r=to.r0;r<=to.r1;r++) for(let c=to.c0;c<=to.c1;c++){
+    const n = down ? r-from.r0 : c-from.c0, size = down ? from.r1-from.r0+1 : from.c1-from.c0+1;
+    const line=[...Array(size)].map((_,i)=> sheet.cells[down ? makeRef(c,from.r0+i) : makeRef(from.c0+i,r)] || copyCell());
+    const at=((n%size)+size)%size, src=line[at], ref=makeRef(c,r);
+    if(sheet.cells[ref] && sheet.cells[ref].locked){ kept++; continue; }
+    const cell=copyCell(src);
+    cell.locked=false; cell.comment=null;
+    if(src.f) cell.f=translateFormulaRefs(src.f, down ? n-at : 0, down ? 0 : n-at);
+    else if(!line.some(x=>x.f || isBlank(x.v))) cell.v=fillValue(line.map(x=>x.v), n);
+    sheet.cells[ref]=cell; filled++;
   }
-  for(let r=r0;r<=r1;r++) for(let c=c0;c<=c1;c++){
-    if(r===o.row && c===o.col) continue;
-    const dr=r-o.row, dc=c-o.col;
-    if(src.f){ sheet.setRaw(makeRef(c,r), translateFormulaRefs(src.f, dr, dc)); }
-    else if(step!==null){ sheet.setRaw(makeRef(c,r), src.v + step*dr); }
-    else { sheet.setRaw(makeRef(c,r), src.v); }
-  }
-  recalc(CTX.wb);
-  renderGridTable(CTX.wb.active);
-  selectCell(origin);
-  const filled = (Math.abs(r1-r0)+1)*(Math.abs(c1-c0)+1)-1;
-  toast('↘ Autofilled '+filled+' cell'+(filled>1?'s':''));
+  CTX.sel={ start:makeRef(Math.min(from.c0,to.c0),Math.min(from.r0,to.r0)), end:makeRef(Math.max(from.c1,to.c1),Math.max(from.r1,to.r1)) };
+  CTX.activeCell=CTX.sel.start;
+  refreshSheet();
+  toast('↘ Autofilled '+filled+' cell'+(filled===1?'':'s')+(kept ? ' (protected cells stayed the same)' : ''));
 }
 /* ---- F4: cycle a cell reference through relative/absolute forms (A1 → $A$1 → A$1 → $A1 → A1),
    same as real Excel/Sheets. This is different from "protecting" a cell (see the 🔒 toolbar button). ---- */
@@ -2437,13 +2469,15 @@ function beginCellEdit(ref, opts){
   if(cell.locked){ toast('🔒 This range is protected from editing.'); return; }
   CTX.activeCell = ref;
   CTX.sel = {start:ref, end:ref};
-  const existing = cell.f || (cell.v===undefined?'':cell.v);
+  highlightSelection();
+  const existing = editText(cell);
   CTX.editingRef = ref;
   CTX.editingOriginal = existing;
   CTX._pickRef = null; CTX._pickAnchor = null; // fresh ref-picking walk for this edit session
-  const startValue = opts.replace ? String(opts.char||'') : String(existing===undefined?'':existing);
+  const startValue = opts.replace ? String(opts.char||'') : existing;
   const td = document.querySelector(`table.grid td[data-ref="${ref}"]`);
   if(!td) return;
+  attachFillHandle(); // takes the handle away while you type
   td.classList.add('editing');
   td.innerHTML = `<input class="cell-input" type="text">`;
   const inp = td.querySelector('input.cell-input');
@@ -2455,6 +2489,7 @@ function beginCellEdit(ref, opts){
   // Sync cell-input → formula bar, and refresh autocomplete on every keystroke
   inp.oninput = ()=>{
     document.getElementById('formulaInput').value = inp.value;
+    CTX._pickRef = null; CTX._pickAnchor = null; // typing ends the picking of a cell
     refreshSuggest();
     refreshPickingCursor();
   };
@@ -2476,7 +2511,7 @@ function beginCellEdit(ref, opts){
     // never reached anything that could act on them.
     if(tryArrowRefPick(e)){ e.stopPropagation(); return; }
     e.stopPropagation();
-    if(e.key==='Enter'){ e.preventDefault(); finishCellEdit(true); hideFxSuggest(); moveActive(1,0); }
+    if(e.key==='Enter'){ e.preventDefault(); finishCellEdit(true); hideFxSuggest(); moveActive(e.shiftKey?-1:1,0); }
     else if(e.key==='Tab'){ e.preventDefault(); finishCellEdit(true); hideFxSuggest(); moveActive(0, e.shiftKey?-1:1); }
     else if(e.key==='Escape'){ e.preventDefault(); hideFxSuggest(); finishCellEdit(false); }
     else if(e.key==='F4'){ e.preventDefault(); if(toggleAbsoluteRefAtCursor(inp)) document.getElementById('formulaInput').value = inp.value; }
@@ -2664,24 +2699,21 @@ function filterFunctionsList(q){
    edited, nudges the person on how to start a formula first instead of
    silently doing nothing. */
 function pickFunctionFromList(fn){
-  const input = getFormulaEditingInput();
-  if(input){
-    const pos = input.selectionStart===null ? input.value.length : input.selectionStart;
-    const val = input.value;
-    const before = val.slice(0, pos), after = val.slice(pos);
-    input.value = before + fn + '(' + after;
-    const newPos = before.length + fn.length + 1;
-    input.setSelectionRange(newPos, newPos);
-    const fxInput = document.getElementById('formulaInput');
-    const cellInp = document.querySelector('input.cell-input');
-    if(input===cellInp && fxInput) fxInput.value = cellInp.value;
-    if(input===fxInput && cellInp) cellInp.value = fxInput.value;
-    input.focus();
-    refreshSuggest();
-  } else {
-    toast('ℹ\ufe0f Click a cell and type = to start a formula, then use Σ to insert a function.');
-  }
   closeModal();
+  const cellInp = document.querySelector('input.cell-input'), fxInput = document.getElementById('formulaInput');
+  const input = [cellInp, CTX._fxDirty ? fxInput : null].find(el=> el && el.value.startsWith('='));
+  if(!input){ // start a formula in the selected cell
+    commitPendingEdit();
+    beginCellEdit(CTX.activeCell||'A1', {replace:true, char:'='+fn+'('});
+    return;
+  }
+  const pos = input.selectionStart===null ? input.value.length : input.selectionStart;
+  input.value = input.value.slice(0, pos) + fn + '(' + input.value.slice(pos);
+  const newPos = pos + fn.length + 1;
+  if(cellInp && fxInput && input===cellInp) fxInput.value = cellInp.value;
+  input.focus();
+  input.setSelectionRange(newPos, newPos);
+  refreshSuggest();
 }
 let fxActiveIdx = -1;
 
@@ -2690,17 +2722,13 @@ function refreshSuggest(){
   // Read from whichever input is currently active
   const fxInput  = document.getElementById('formulaInput');
   const cellInp  = document.querySelector('input.cell-input');
-  const source   = (document.activeElement === fxInput) ? fxInput
-                 : (document.activeElement === cellInp)  ? cellInp
-                 : fxInput; // fallback
+  const source   = cellInp && document.activeElement === cellInp ? cellInp : fxInput;
   const val = source ? source.value : '';
-  if(!val.startsWith('=')){ hideFxSuggest(); return; }
-  const pos    = source.selectionStart===null ? val.length : source.selectionStart;
-  const before = val.slice(1, pos); // strip leading '='
-  // Find the last run of 1+ letters immediately before the cursor
-  // (but not preceded by another letter so we skip ref tokens like A1)
-  const m = /(?:^|[^A-Za-z$])([A-Za-z_][A-Za-z_]*)$/.exec(before)
-         || /^([A-Za-z_]+)$/.exec(before);
+  const pos = !source || source.selectionStart===null ? val.length : source.selectionStart;
+  const before = val.slice(1, pos);
+  // No list inside a text such as "and"
+  if(!val.startsWith('=') || (before.match(/"/g)||[]).length%2){ hideFxSuggest(); return; }
+  const m = /(?:^|[^A-Za-z0-9$_!.])([A-Za-z_]+)$/.exec(before);
   showFxSuggest(m ? m[1] : '');
 }
 
@@ -2773,7 +2801,7 @@ function fxSuggestOpen(){ const box=document.getElementById('fxSuggest'); return
 function wireFormulaBar(){
   const input = document.getElementById('formulaInput');
 
-  input.addEventListener('input', ()=>{ refreshSuggest(); refreshPickingCursor(); });
+  input.addEventListener('input', ()=>{ CTX._fxDirty = true; CTX._pickRef = null; CTX._pickAnchor = null; refreshSuggest(); refreshPickingCursor(); });
   input.addEventListener('keyup', (e)=>{
     if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)) refreshSuggest();
   });
@@ -2793,13 +2821,14 @@ function wireFormulaBar(){
     // While typing a formula, arrow keys pick/walk a cell reference (like
     // clicking a cell would) instead of just moving the text caret.
     if(tryArrowRefPick(e)) return;
-    if(e.key==='Enter'){
+    if(e.key==='Enter' || e.key==='Tab'){
       e.preventDefault();
+      const back = e.shiftKey ? -1 : 1, next = e.key==='Enter' ? [back,0] : [0,back];
       CTX._fxBarFocused = false;
       CTX._pickRef = null; CTX._pickAnchor = null;
       hideFxSuggest();
-      commitActiveCellValue(input.value);
-      moveActive(1,0);
+      if(CTX._fxDirty) commitActiveCellValue(input.value);
+      moveActive(...next);
       input.blur();
       refreshPickingCursor();
     } else if(e.key==='Escape'){
@@ -2807,9 +2836,8 @@ function wireFormulaBar(){
       CTX._pickRef = null; CTX._pickAnchor = null;
       hideFxSuggest();
       if(CTX && CTX.activeCell){
-        const sheet = CTX.wb.activeSheet();
-        const cell = sheet.cell(CTX.activeCell);
-        input.value = cell.f || (cell.v===undefined?'':cell.v);
+        showActiveCell();
+        highlightSelection();
       }
       input.blur();
       refreshPickingCursor();
@@ -2825,115 +2853,130 @@ function finishCellEdit(commit){
   // Enter/Tab commit, Escape reverts to the value the cell had before editing.
   if(!CTX || !CTX.editingRef) return;
   const ref = CTX.editingRef;
-  const td = document.querySelector(`table.grid td[data-ref="${ref}"]`);
-  const inp = td ? td.querySelector('input.cell-input') : null;
+  const inp = document.querySelector('input.cell-input');
   const raw = inp ? inp.value : CTX.editingOriginal;
+  const changed = commit && raw!==CTX.editingOriginal;
   CTX.activeCell = ref;
   CTX.editingRef = null;
   CTX._pickRef = null; CTX._pickAnchor = null;
+  if(changed) commitActiveCellValue(raw);
+  else { renderGridTable(CTX.wb.active); selectCell(ref); } // put the unchanged value back
   refreshPickingCursor();
-  if(commit){
-    commitActiveCellValue(raw);
-  } else {
-    // Cancel: nothing changed in the model, just drop out of edit mode and
-    // repaint so the <input> is replaced by the cell's real (unchanged) value.
-    renderGridTable(CTX.wb.active);
-    selectCell(ref);
-  }
-  const fxInput = document.getElementById('formulaInput');
-  if(fxInput) fxInput.blur();
+  hideFxSuggest();
+}
+/** Saves what is still being typed in a cell or in the formula bar, before a button or another cell is used. */
+function commitPendingEdit(){
+  if(!CTX) return;
+  if(CTX.editingRef) return finishCellEdit(true);
+  const input=document.getElementById('formulaInput');
+  if(!CTX._fxDirty || !input || !CTX.activeCell) return;
+  CTX._fxBarFocused=false; CTX._pickRef=null; CTX._pickAnchor=null;
+  commitActiveCellValue(input.value);
+  hideFxSuggest();
+}
+// A tap outside the grid finishes the typing first, so "Check My Work" sees what is on the screen.
+document.addEventListener('pointerdown', e=>{
+  if(!e.target.closest || !document.getElementById('formulaInput')) return;
+  if(e.target.closest('.formula-bar, .cell-input, table.grid, #modalBack, [onclick="toolbarFunctionsList()"]')) return;
+  commitPendingEdit();
+}, true);
+/** Numbers, percentages, TRUE and FALSE as you type them. A date such as 2026-01-31 stays readable text. */
+function typedValue(raw, cell){
+  const text=String(raw).trim();
+  if(typeof raw!=='string' || text.startsWith('=') || isoToDate(text)) return { v:typeof raw==='string' ? text : raw };
+  if(text.startsWith("'")) return { v:text.slice(1) }; // '007 stays text
+  if(/^(true|false)$/i.test(text)) return { v:/^true$/i.test(text) };
+  const n=textToNumber(text);
+  if(n===null) return { v:raw };
+  const decimals=(/\.(\d+)/.exec(text)||['',''])[1].length;
+  if(cell.fmt.numFmt==='percent' && !text.endsWith('%')) return { v:n/100 };
+  if(cell.fmt.numFmt) return { v:n };
+  if(text.endsWith('%')) return { v:n, fmt:{ numFmt:'percent', decimals } };
+  if(/^-?[₹]/.test(text)) return { v:n, fmt:{ numFmt:'currency', decimals } };
+  if(text.includes(',')) return { v:n, fmt:{ numFmt:'comma', decimals } };
+  return { v:n };
 }
 function commitActiveCellValue(raw){
   if(!CTX.activeCell) return;
+  CTX._fxDirty = false;
   const sheet = CTX.wb.activeSheet();
   const cell = sheet.cell(CTX.activeCell);
-  if(cell.locked){ toast('🔒 This range is protected from editing.'); return; }
+  const refuse = message=>{ toast(message); refreshSheet(); };
+  if(!canEditSheet()) return refreshSheet();
+  if(cell.locked) return refuse('🔒 This range is protected from editing.');
+  const typed = typedValue(raw, cell);
+  let value = typed.v;
   const val = sheet.validations[CTX.activeCell];
-  if(val && val.type==='range'){
-    const n=String(raw).startsWith('=') ? NaN : textToNumber(String(raw));
-    if(n===null || isNaN(n) || n<val.min || n>val.max){ toast('⛔ Validation rule: only numbers '+val.min+'–'+val.max+' allowed here.'); return; }
-  }
-  if(val && val.type==='list'){
-    if(raw!=='' && !val.options.map(o=>o.toLowerCase()).includes(String(raw).toLowerCase())){ toast('⛔ Please pick one of: '+val.options.join(', ')); return; }
+  if(val && value!==''){
+    if(val.type==='range' && !(typeof value==='number' && value>=val.min && value<=val.max)) return refuse('⛔ Validation rule: only numbers '+val.min+'–'+val.max+' allowed here.');
+    if(val.type==='list'){
+      const option=val.options.find(o=> o.toLowerCase()===toText(value).toLowerCase());
+      if(!option) return refuse('⛔ Please pick one of: '+val.options.join(', '));
+      if(typeof value==='string' && !value.startsWith('=')) value=option;
+    }
   }
   pushUndo();
-  // 15000, 15,000, ₹500 and 18% are numbers; a date such as 2026-01-31 stays readable text.
-  let coerced = raw;
-  if(typeof raw==='string' && !raw.startsWith('=') && !isoToDate(raw)){ const n=textToNumber(raw); if(n!==null) coerced=n; else if(/^(true|false)$/i.test(raw.trim())) coerced=/^true$/i.test(raw.trim()); }
-  sheet.setRaw(CTX.activeCell, coerced);
-  recalc(CTX.wb);
+  sheet.setRaw(CTX.activeCell, value);
+  if(typed.fmt) Object.assign(cell.fmt, typed.fmt);
+  refreshSheet();
+}
+/** Works out the formulas, paints the sheet, and shows the active cell again. */
+function refreshSheet(){
+  const sheet=CTX.wb.activeSheet();
+  if(CTX.sel){ // the sheet may be smaller now
+    const inside=ref=>{ const p=parseRef(ref); return makeRef(Math.min(p.col,sheet.cols-1), Math.min(p.row,sheet.rows-1)); };
+    CTX.sel={ start:inside(CTX.sel.start), end:inside(CTX.sel.end) };
+    CTX.activeCell=inside(CTX.activeCell||CTX.sel.start);
+  }
   renderGridTable(CTX.wb.active);
+  showActiveCell();
 }
 function moveActive(dr,dc,extend){
   if(!CTX.activeCell) return;
-  const p = parseRef(CTX.activeCell);
-  const nr = Math.min(CTX.wb.activeSheet().rows-1, Math.max(0,p.row+dr));
-  const nc = Math.min(CTX.wb.activeSheet().cols-1, Math.max(0,p.col+dc));
-  const target = makeRef(nc,nr);
-  if(extend && CTX.sel){
-    CTX.activeCell = target;
-    CTX.sel.end = target;
-    highlightSelection();
-  } else {
-    selectCell(target);
+  const sheet = CTX.wb.activeSheet();
+  const p = parseRef(extend && CTX.sel ? CTX.sel.end : CTX.activeCell);
+  const merged = mergeAt(sheet, p.row, p.col); // step over the whole merged block
+  if(merged){ if(dr>0) p.row=merged.r1; if(dc>0) p.col=merged.c1; }
+  // The free practice sheet grows when you walk past its edge.
+  if(CTX.ch.type==='sandbox' && !extend && !sheet.isPivot && (p.row+dr>=sheet.rows || p.col+dc>=sheet.cols) && sheet.rows<500 && sheet.cols<60){
+    if(p.row+dr>=sheet.rows) sheet.rows+=dr; else sheet.cols+=dc;
+    renderGridTable(CTX.wb.active);
   }
+  const target = makeRef(Math.min(sheet.cols-1, Math.max(0,p.col+dc)), Math.min(sheet.rows-1, Math.max(0,p.row+dr)));
+  selectCell(target, extend ? {shiftKey:true} : undefined);
+  scrollToCell(target);
 }
 let INTERNAL_CLIPBOARD = null;
+/** True when keys belong to the grid, not to a dialog, a search box, a list or the page around it. */
+function gridHasKeyboard(){
+  if(!CTX || !CTX.wb || !document.getElementById('gridHost')) return false;
+  if(document.getElementById('modalBack').classList.contains('show')) return false;
+  const el=document.activeElement;
+  if(el && el.closest('input:not(.cell-checkbox), select, textarea, #pivotSidebarHost')) return false;
+  return ['view-challenge','view-sandbox','view-exam'].some(id=>document.getElementById(id).classList.contains('active'));
+}
 document.addEventListener('keydown', (e)=>{
-  if(!CTX) return;
-  const activeEl = document.activeElement;
-  if(activeEl===document.getElementById('formulaInput')) return;
-  if(activeEl && activeEl.classList && activeEl.classList.contains('cell-input')) return; // handled by beginCellEdit's own listener
-  
-  const inChallenge = document.getElementById('view-challenge').classList.contains('active');
-  const inSandbox = document.getElementById('view-sandbox').classList.contains('active');
-  if(!inChallenge && !inSandbox) return;
-
-  // Escape with no cell/formula-bar focused (those cases already returned
-  // above) means the person wants OUT of the sheet entirely -- mirrors the
-  // breadcrumb "← World Map" button so Escape always has somewhere to go.
   if(e.key==='Escape'){
-    e.preventDefault();
-    if(inChallenge){ showView('view-worldmap'); renderWorldMap(); }
-    else { showView('view-home'); }
+    // Escape closes what is open, one thing at a time, and never leaves the sheet.
+    if(document.getElementById('modalBack').classList.contains('show')) closeModal();
+    else if(FX_FILTER_STATE) closeFilterDropdown();
+    else document.querySelectorAll('#gsm-root .gs-menu-dd.open, #gsm-root .gs-border-menu.open').forEach(m=>{ m.classList.remove('open'); if(m.closest('.gs-menu-item')) m.closest('.gs-menu-item').classList.remove('open'); });
     return;
   }
+  if(!gridHasKeyboard()) return;
+  // A button reached with the Tab key keeps its own keys.
+  const focused=document.activeElement, button=focused && focused.closest('button, a, [tabindex]');
+  if(button && button.matches(':focus-visible') && (e.key==='Tab' || (button.id!=='gridScrollWrap' && ['Enter',' '].includes(e.key)))) return;
 
-  if(e.ctrlKey && e.key==='z'){ e.preventDefault(); doUndo(); return; }
-  if(e.ctrlKey && e.key==='y'){ e.preventDefault(); doRedo(); return; }
-  if(e.ctrlKey && e.key.toLowerCase()==='b'){ e.preventDefault(); toolbarFormat('bold'); return; }
-  if(e.ctrlKey && e.key.toLowerCase()==='i'){ e.preventDefault(); toolbarFormat('italic'); return; }
-  if(e.ctrlKey && e.key.toLowerCase()==='d'){ e.preventDefault(); toolbarFillDown(); return; }
-  if(e.ctrlKey && e.key.toLowerCase()==='r'){ e.preventDefault(); toolbarFillRight(); return; }
-  if(e.ctrlKey && e.shiftKey && e.key.toLowerCase()==='l'){ e.preventDefault(); toolbarFilterToggle(); return; } // real Sheets shortcut: Create/remove a filter
-  
-  if(e.ctrlKey && e.key.toLowerCase()==='c'){
-    const range = getSelectionRange();
-    if(range) {
-      INTERNAL_CLIPBOARD = { type: 'copy', range, sheet: CTX.wb.active };
-      toast('Copied range to internal clipboard');
-    }
-    return;
-  }
-  if(e.ctrlKey && e.key.toLowerCase()==='x'){
-    const range = getSelectionRange();
-    if(range) {
-      INTERNAL_CLIPBOARD = { type: 'cut', range, sheet: CTX.wb.active };
-      toast('Cut range to internal clipboard');
-    }
-    return;
-  }
-  if(e.ctrlKey && e.key.toLowerCase()==='v'){
-    if(INTERNAL_CLIPBOARD && CTX.activeCell) doPaste(e.shiftKey);
-    return;
-  }
-  if(e.ctrlKey && e.key.toLowerCase()==='a'){
-    e.preventDefault();
-    window.getSelection().removeAllRanges();
-    CTX.sel = {start: makeRef(0,0), end: makeRef(CTX.wb.activeSheet().cols-1, CTX.wb.activeSheet().rows-1)};
-    highlightSelection();
-    return;
-  }
+  const ctrl=e.ctrlKey || e.metaKey, key=e.key.toLowerCase();
+  const shortcut = ctrl && !e.altKey && {
+    z: e.shiftKey ? doRedo : doUndo, y: doRedo, h: toolbarFindReplace, '`': toolbarToggleShowFormulas,
+    b: ()=>toolbarFormat('bold'), i: ()=>toolbarFormat('italic'), u: ()=>toolbarFormat('underline'),
+    d: toolbarFillDown, r: e.shiftKey ? null : toolbarFillRight, l: e.shiftKey ? toolbarFilterToggle : null, c: doCtrlC, x: doCtrlX
+  }[key];
+  if(shortcut){ e.preventDefault(); shortcut(); return; }
+  if(ctrl && key==='v'){ PASTE_VALUES = e.shiftKey; return; } // the paste event does the work
+  if(ctrl && key==='a'){ e.preventDefault(); selectLine('all',0); return; }
   if(e.shiftKey && e.code==='Space'){
     e.preventDefault();
     const range = getSelectionRange();
@@ -2961,66 +3004,36 @@ document.addEventListener('keydown', (e)=>{
     const isRight = e.key==='ArrowRight';
     const dr = isDown?1:isUp?-1:0;
     const dc = isRight?1:isLeft?-1:0;
-    if(e.ctrlKey){
+    if(ctrl){
       /* Ctrl+Arrow: jump to the edge of the current data block, like Excel.
          If the current cell has data, move until we find the last non-empty cell
          in that direction; if empty, move until we find the first non-empty cell. */
-      const sheet = CTX.wb.activeSheet();
-      const p = parseRef(CTX.activeCell);
-      let r = p.row, c = p.col;
-      const curEmpty = !sheet.cells[makeRef(c,r)] || (sheet.cells[makeRef(c,r)].v==='' && !sheet.cells[makeRef(c,r)].f);
-      let nr = r+dr, nc = c+dc;
-      if(curEmpty){
-        // Jump forward to first non-empty
-        while(nr>=0 && nr<sheet.rows && nc>=0 && nc<sheet.cols){
-          if(sheet.cells[makeRef(nc,nr)] && (sheet.cells[makeRef(nc,nr)].v!=='' || sheet.cells[makeRef(nc,nr)].f)) break;
-          nr+=dr; nc+=dc;
-        }
-      } else {
-        // Jump to last non-empty in run, then step back if we overshot into empty
-        while(nr>=0 && nr<sheet.rows && nc>=0 && nc<sheet.cols){
-          if(!sheet.cells[makeRef(nc,nr)] || (sheet.cells[makeRef(nc,nr)].v==='' && !sheet.cells[makeRef(nc,nr)].f)) break;
-          nr+=dr; nc+=dc;
-        }
-        // Step back one — we landed on the first empty after the block
-        nr-=dr; nc-=dc;
-      }
-      nr = Math.max(0, Math.min(sheet.rows-1, nr));
-      nc = Math.max(0, Math.min(sheet.cols-1, nc));
-      const target = makeRef(nc, nr);
-      if(e.shiftKey){
-        CTX.activeCell = target;
-        if(!CTX.sel) CTX.sel = {start:CTX.activeCell, end:CTX.activeCell};
-        CTX.sel.end = target;
-        highlightSelection();
-      } else {
-        selectCell(target);
-      }
+      const sheet = CTX.wb.activeSheet(), p = parseRef(e.shiftKey && CTX.sel ? CTX.sel.end : CTX.activeCell);
+      const inside = (r,c)=> r>=0 && r<sheet.rows && c>=0 && c<sheet.cols;
+      const filled = (r,c)=> inside(r,c) && !isBlank(cellValue(sheet.cells[makeRef(c,r)]));
+      let r = p.row+dr, c = p.col+dc;
+      if(filled(p.row,p.col) && filled(r,c)) while(filled(r+dr,c+dc)){ r+=dr; c+=dc; }
+      else while(inside(r+dr,c+dc) && !filled(r,c)){ r+=dr; c+=dc; }
+      if(!inside(r,c)) return;
+      const target = makeRef(c, r);
+      selectCell(target, {shiftKey:e.shiftKey});
+      scrollToCell(target);
     } else {
       moveActive(dr, dc, e.shiftKey);
     }
     return;
   }
   if(!CTX.activeCell) return;
+  if(e.key==='Tab' && (!button || button.id==='gridScrollWrap')){ e.preventDefault(); moveActive(0, e.shiftKey?-1:1); return; }
   if(e.key==='Enter' || e.key==='F2'){ e.preventDefault(); beginCellEdit(CTX.activeCell); return; }
   if(e.key==='Backspace' || e.key==='Delete'){
     e.preventDefault();
-    const sheet = CTX.wb.activeSheet();
-    if(sheet.isPivot){ toast('🔁 This is a pivot table — edit it from the sidebar, not the grid.'); return; }
-    const range = getSelectionRange();
-    if(range){
-      pushUndo();
-      for(let r=range.r0;r<=range.r1;r++) for(let c=range.c0;c<=range.c1;c++){
-         const cell = sheet.cell(makeRef(c,r));
-         if(!cell.locked){ cell.v=''; cell.f=null; }
-      }
-      recalc(CTX.wb); renderGridTable(CTX.wb.active);
-    }
+    editFormat(cell=>{ cell.v=''; cell.f=null; cell.fmt.checkbox=false; });
     return;
   }
   // Any other single printable character: start editing this cell and type
   // straight into it, replacing its current value — just like Google Sheets.
-  if(e.key.length===1 && !e.ctrlKey && !e.metaKey && !e.altKey){
+  if(e.key.length===1 && !ctrl && !e.altKey){
     e.preventDefault();
     beginCellEdit(CTX.activeCell, {replace:true, char:e.key});
   }
@@ -3028,88 +3041,151 @@ document.addEventListener('keydown', (e)=>{
 
 function doPaste(valuesOnly){
   const src = INTERNAL_CLIPBOARD;
-  if(!src || !src.range) return;
-  const sheet = CTX.wb.activeSheet();
-  if(sheet.isPivot){ toast('🔁 This is a pivot table — edit it from the sidebar, not the grid.'); return; }
-  const destPos = parseRef(CTX.activeCell);
-  pushUndo();
-  const srcSheet = CTX.wb.sheets[src.sheet];
-  for(let r=src.range.r0; r<=src.range.r1; r++){
-    for(let c=src.range.c0; c<=src.range.c1; c++){
-      const srcCell = srcSheet.cells[makeRef(c,r)];
-      const dr = r - src.range.r0;
-      const dc = c - src.range.c0;
-      const targetPos = {col:destPos.col+dc, row:destPos.row+dr};
-      const targetCell = sheet.cell(makeRef(targetPos.col, targetPos.row));
-      if(targetCell.locked) continue;
-      targetCell.spillFrom=null;
-      if(!srcCell) { targetCell.v=''; targetCell.f=null; continue; }
-      if(valuesOnly){
-         targetCell.v = srcCell._cache!==undefined ? srcCell._cache : srcCell.v; targetCell.f = null;
-      } else {
-         // A copied formula slides its relative references along; a cut formula keeps them.
-         targetCell.v = srcCell.v;
-         targetCell.f = srcCell.f && src.type!=='cut' ? translateFormulaRefs(srcCell.f, targetPos.row-r, targetPos.col-c) : srcCell.f;
-         targetCell.fmt = JSON.parse(JSON.stringify(srcCell.fmt||{}));
-      }
-    }
-  }
-  if(src.type==='cut'){
-    for(let r=src.range.r0; r<=src.range.r1; r++){
-      for(let c=src.range.c0; c<=src.range.c1; c++){
-        const cell = srcSheet.cell(makeRef(c,r));
-        if(!cell.locked){ cell.v=''; cell.f=null; }
-      }
-    }
-    INTERNAL_CLIPBOARD = null;
-  }
-  recalc(CTX.wb); renderGridTable(CTX.wb.active);
+  if(!src || !CTX.activeCell || !canEditSheet()) return;
+  const range = getSelectionRange(), high = src.cells.length, wide = src.cells[0].length;
+  const cut = src.type==='cut' && src.wb===CTX.wb && !!CTX.wb.sheets[src.sheet];
+  // A selection that is a multiple of what you copied is filled completely: copy C1, select C2:C9, paste.
+  const times = (size, one)=> !cut && size%one===0 ? size : one;
+  const rows = times(range.r1-range.r0+1, high), cols = times(range.c1-range.c0+1, wide);
+  pasteCells(range.r0, range.c0, rows, cols, cut ? src : null, (r,c)=>{
+    const from = src.cells[r%high][c%wide];
+    if(!from) return copyCell();
+    const cell = copyCell(from);
+    cell.locked=false;
+    // A copied formula slides its relative references along; a cut formula keeps them.
+    if(valuesOnly){ cell.v=from.shown; cell.f=null; cell.fmt=null; }
+    else if(from.spillFrom){ cell.v=from.shown; }
+    else if(from.f && !cut) cell.f=translateFormulaRefs(from.f, range.r0+r-src.range.r0-(r%high), range.c0+c-src.range.c0-(c%wide));
+    return cell;
+  });
+  if(cut) INTERNAL_CLIPBOARD = null;
 }
+/** Writes a block of cells. The sheet grows when the block goes past its edge. */
+function pasteCells(r0, c0, rows, cols, cut, make){
+  const sheet=CTX.wb.activeSheet();
+  pushUndo();
+  Object.values(CTX.wb.sheets).forEach(dropSpills);
+  sheet.rows=Math.max(sheet.rows, r0+rows); sheet.cols=Math.max(sheet.cols, c0+cols);
+  let kept=0;
+  if(cut){
+    const from=CTX.wb.sheets[cut.sheet];
+    for(let r=cut.range.r0;r<=cut.range.r1;r++) for(let c=cut.range.c0;c<=cut.range.c1;c++){
+      const cell=from.cells[makeRef(c,r)];
+      if(cell && !cell.locked) delete from.cells[makeRef(c,r)];
+    }
+  }
+  for(let r=0;r<rows;r++) for(let c=0;c<cols;c++){
+    const ref=makeRef(c0+c, r0+r), old=sheet.cells[ref];
+    if(old && old.locked){ kept++; continue; }
+    const cell=make(r,c);
+    cell.spillFrom=null;
+    if(!cell.fmt) cell.fmt=old ? old.fmt : {};
+    if(!cell.comment && old) cell.comment=old.comment;
+    sheet.cells[ref]=cell;
+  }
+  if(cut && cut.sheet===CTX.wb.active) followMovedCells(CTX.wb, cut.sheet, cut.range, r0-cut.range.r0, c0-cut.range.c0);
+  CTX.sel={ start:makeRef(c0,r0), end:makeRef(c0+cols-1,r0+rows-1) }; CTX.activeCell=CTX.sel.start;
+  refreshSheet();
+  if(kept) toast('🔒 Protected cells stayed the same.');
+}
+/** Rows and columns copied in Excel, Sheets or a web page arrive as text with tabs between the cells. */
+function pasteText(text){
+  if(!CTX.activeCell || !canEditSheet()) return;
+  const lines=text.replace(/\r\n?/g,'\n').replace(/\n$/,'').split('\n').map(l=>l.split('\t'));
+  const at=getSelectionRange(), cols=Math.max(...lines.map(l=>l.length));
+  if(lines.length>500 || cols>60){ toast('⚠ That is too big for this practice sheet. Copy at most 500 rows and 60 columns.'); return; }
+  pasteCells(at.r0, at.c0, lines.length, cols, null, (r,c)=>{
+    const cell=copyCell(), text=lines[r][c]||'', typed=typedValue(text, cell);
+    if(typeof typed.v==='string' && typed.v.startsWith('=')) cell.f=typed.v; else cell.v=typed.v;
+    if(typed.fmt) cell.fmt={ ...typed.fmt };
+    return cell;
+  });
+}
+document.addEventListener('paste', e=>{
+  if(!gridHasKeyboard()) return;
+  const text=e.clipboardData ? e.clipboardData.getData('text/plain') : '', mine=INTERNAL_CLIPBOARD;
+  e.preventDefault();
+  if(mine && (!mine.shared || !text || text.replace(/\r\n?/g,'\n')===mine.text)) doPaste(PASTE_VALUES);
+  else if(text) pasteText(text);
+});
+let PASTE_VALUES = false; // Ctrl+Shift+V
 
 /* ---- Undo / redo (snapshot based, fine for small grids) ---- */
+/** A cell without its worked-out result. Changing the copy never changes the original. */
+function copyCell(cell){
+  const {v='', f=null, locked=false, comment=null, spillFrom=null, fmt={}} = cell || {};
+  return { v, f, fmt:copyFormat(fmt), locked, comment, spillFrom };
+}
+function copyFormat(fmt){ return fmt.border ? { ...fmt, border:{ ...fmt.border } } : { ...fmt }; }
+function cellValue(cell){ return cell ? (cell._cache!==undefined ? cell._cache : cell.v) : ''; }
+/** The whole workbook, so that undo also brings back rows, sheets, rules, filters and merged cells. */
 function snapshotWB(){
-  const snap={};
-  Object.entries(CTX.wb.sheets).forEach(([name,sheet])=>{
-    snap[name] = JSON.parse(JSON.stringify(sheet.cells, (k,v)=> (k.startsWith('_')? undefined : v)));
-  });
-  return snap;
+  const plain=x=> x===undefined ? undefined : JSON.parse(JSON.stringify(x));
+  return { order:CTX.wb.order.slice(), active:CTX.wb.active, at:CTX.activeCell, sel:CTX.sel && { ...CTX.sel },
+    sheets:Object.fromEntries(Object.entries(CTX.wb.sheets).map(([name,{cells,pivotResult,...rest}])=> [name, { ...plain(rest), pivotResult, cells:Object.fromEntries(Object.entries(cells).map(([ref,c])=>[ref,copyCell(c)])) }])) };
+}
+function restoreWB(snap){
+  const {wb}=CTX, old=wb.active;
+  wb.sheets=Object.fromEntries(Object.entries(snap.sheets).map(([name,data])=>[name, Object.assign(new Sheet(name), data)]));
+  wb.order=snap.order.slice();
+  wb.active=wb.sheets[old] ? old : snap.active;
+  CTX.editingRef=null;
+  CTX.activeCell=snap.at||'A1'; CTX.sel=snap.sel ? { ...snap.sel } : {start:'A1',end:'A1'};
+  closeFilterDropdown();
+  refreshSheet(); renderSheetTabs(); showPivotSidebar();
 }
 function pushUndo(){ CTX.undoStack.push(snapshotWB()); if(CTX.undoStack.length>40) CTX.undoStack.shift(); CTX.redoStack=[]; }
 function doUndo(){
-  if(!CTX || !CTX.undoStack.length) return;
+  if(!CTX || !CTX.wb) return;
+  if(!CTX.undoStack.length){ toast('Nothing to undo.'); return; }
   CTX.redoStack.push(snapshotWB());
-  const snap = CTX.undoStack.pop();
-  Object.entries(snap).forEach(([name,cells])=>{ CTX.wb.sheets[name].cells = cells; });
-  recalc(CTX.wb); renderGridTable(CTX.wb.active);
+  restoreWB(CTX.undoStack.pop());
 }
 function doRedo(){
-  if(!CTX || !CTX.redoStack.length) return;
+  if(!CTX || !CTX.wb) return;
+  if(!CTX.redoStack.length){ toast('Nothing to redo.'); return; }
   CTX.undoStack.push(snapshotWB());
-  const snap = CTX.redoStack.pop();
-  Object.entries(snap).forEach(([name,cells])=>{ CTX.wb.sheets[name].cells = cells; });
-  recalc(CTX.wb); renderGridTable(CTX.wb.active);
+  restoreWB(CTX.redoStack.pop());
 }
 
 /* ---- Toolbar: formatting ---- */
-function forEachSelected(fn){
-  const range = getSelectionRange(); if(!range) return;
-  const sheet = CTX.wb.activeSheet();
-  for(let r=range.r0;r<=range.r1;r++) for(let c=range.c0;c<=range.c1;c++){ fn(sheet.cell(makeRef(c,r))); }
+function selectedCells(){
+  const range=getSelectionRange(), sheet=CTX.wb.activeSheet(), out=[];
+  if(range) for(let r=range.r0;r<=range.r1;r++) for(let c=range.c0;c<=range.c1;c++){
+    const merged=mergeAt(sheet,r,c);
+    if(!merged || (merged.r0===r && merged.c0===c)) out.push(sheet.cell(makeRef(c,r)));
+  }
+  return out;
 }
-function toolbarFormat(kind){
+/** Changes every selected cell that is not protected. Returns false when nothing could change. */
+function editFormat(change){
+  if(!canEditSheet()) return false;
+  const cells=selectedCells(), free=cells.filter(c=>!c.locked);
+  if(!free.length){ toast(cells.length ? '🔒 This range is protected from editing.' : 'Select a cell first.'); return false; }
   pushUndo();
-  forEachSelected(cell=>{ cell.fmt[kind] = !cell.fmt[kind]; });
-  renderGridTable(CTX.wb.active);
+  free.forEach(change);
+  refreshSheet();
+  return true;
 }
+/** On for all of them, or off when all of them have it already, like Sheets and Excel. */
+function toggleFormat(isOn, on, off){
+  const all=selectedCells().filter(c=>!c.locked).every(isOn);
+  return editFormat(all ? off : on);
+}
+function toggleNumberFormat(kind){
+  toggleFormat(c=>c.fmt.numFmt===kind, c=>{ c.fmt.numFmt=kind; delete c.fmt.decimals; }, c=>{ c.fmt.numFmt=null; delete c.fmt.decimals; });
+}
+function toolbarFormat(kind){ toggleFormat(c=>!!c.fmt[kind], c=>{ c.fmt[kind]=true; }, c=>{ c.fmt[kind]=false; }); }
 /* ---- Format Painter: real click-to-copy-formatting workflow, like
    Sheets/Excel — click the icon to “arm” it with the active cell's
    formatting, then click any cell to apply it (or press Escape to cancel). ---- */
 let FORMAT_PAINTER = null;
 function toolbarFormatPainter(){
   if(!CTX || !CTX.activeCell){ toast('Select a cell to copy formatting from first.'); return; }
-  const sheet = CTX.wb.activeSheet();
-  const cell = sheet.cells[CTX.activeCell];
-  FORMAT_PAINTER = cell ? {...cell.fmt} : {};
+  if(FORMAT_PAINTER){ cancelFormatPainter(); return; }
+  const fmt = copyFormat(CTX.wb.activeSheet().cell(CTX.activeCell).fmt);
+  delete fmt.checkbox;
+  FORMAT_PAINTER = fmt;
   document.getElementById('gsm-root').classList.add('paint-mode');
   ['rb-format-painter','gs-format-painter'].forEach(id=>{ const el=document.getElementById(id); if(el) el.classList.add('active'); });
   toast('🖌 Format Painter armed — click a cell to apply the copied formatting (Esc to cancel).');
@@ -3127,89 +3203,91 @@ document.addEventListener('keydown', (e)=>{ if(e.key==='Escape' && FORMAT_PAINTE
    deletes every repeat after the first occurrence, shifting rows up —
    the same outcome as Data > Remove duplicates in a real spreadsheet. ---- */
 function toolbarRemoveDuplicates(){
-  const range = getSelectionRange(); if(!range){ toast('♻ Select a range first.'); return; }
-  const sheet = CTX.wb.activeSheet();
-  if(sheet.isPivot){ toast('🔁 This is a pivot table — edit it from the sidebar, not the grid.'); return; }
-  const seen = new Set(); const dupeRows = [];
-  for(let r=range.r0; r<=range.r1; r++){
-    const key = [];
-    for(let c=range.c0; c<=range.c1; c++){
-      const cell = sheet.cells[makeRef(c,r)];
-      key.push(String(cell ? (cell._cache!==undefined?cell._cache:cell.v) : ''));
-    }
-    const k = key.join('\u0001');
-    if(seen.has(k)) dupeRows.push(r); else seen.add(k);
-  }
-  if(!dupeRows.length){ toast('✅ No duplicate rows found in that range.'); return; }
-  pushUndo();
-  dupeRows.sort((a,b)=>b-a); // delete bottom-up so earlier row indices stay valid
-  dupeRows.forEach(r=>{
-    for(let rr=r+1; rr<sheet.rows; rr++){
-      for(let c=0; c<sheet.cols; c++){
-        const oldRef=makeRef(c,rr), newRef=makeRef(c,rr-1);
-        if(sheet.cells[oldRef]){ sheet.cells[newRef]=sheet.cells[oldRef]; delete sheet.cells[oldRef]; }
-        else delete sheet.cells[newRef];
-      }
-    }
-    sheet.rows -= 1;
+  const range=regionToUse(); if(!range || !canEditSheet()) return;
+  const sheet=CTX.wb.activeSheet(), rows=takeRows(sheet, range);
+  if(!rows) return;
+  const seen=new Set();
+  // Capital letters do not matter, like in Sheets and Excel.
+  const left=rows.filter(row=>{
+    const key=row.map(c=>toText(c.shown).toLowerCase()).join('\u0001');
+    return !seen.has(key) && seen.add(key);
   });
-  recalc(CTX.wb); renderGridTable(CTX.wb.active);
-  toast('♻ Removed '+dupeRows.length+' duplicate row'+(dupeRows.length>1?'s':'')+'.');
-}
-function toolbarAlign(dir){ pushUndo(); forEachSelected(cell=>{ cell.fmt.align=dir; }); renderGridTable(CTX.wb.active); }
-function toolbarFontColor(hex){ pushUndo(); forEachSelected(cell=>{ cell.fmt.color=hex; }); renderGridTable(CTX.wb.active); }
-function toolbarFillColor(hex){ pushUndo(); forEachSelected(cell=>{ cell.fmt.bg=hex; }); renderGridTable(CTX.wb.active); }
-function toolbarCurrency(){
+  const gone=rows.length-left.length;
+  if(!gone){ toast('✅ No duplicate rows found in that range.'); return; }
   pushUndo();
-  forEachSelected(cell=>{ cell.fmt.numFmt = cell.fmt.numFmt==='currency' ? null : 'currency'; });
-  renderGridTable(CTX.wb.active);
+  putRows(sheet, range, left);
+  refreshSheet();
+  toast('♻ Removed '+gone+' duplicate row'+(gone>1?'s':'')+'.');
 }
-function toolbarPercent(){
-  pushUndo();
-  forEachSelected(cell=>{ cell.fmt.numFmt = cell.fmt.numFmt==='percent' ? null : 'percent'; });
-  renderGridTable(CTX.wb.active);
+/** The selection. With one cell selected: the block of data around it, like Sheets and Excel. */
+function regionToUse(){
+  const range=getSelectionRange(), sheet=CTX.wb.activeSheet();
+  if(!range){ toast('Select a range first.'); return null; }
+  if(range.r0!==range.r1 || range.c0!==range.c1) return range;
+  const filled=(r,c)=> !isBlank(cellValue(sheet.cells[makeRef(c,r)]));
+  const box={ ...range };
+  for(let grew=true; grew;){
+    grew=false;
+    const row=r=>{ for(let c=box.c0;c<=box.c1;c++) if(filled(r,c)) return true; return false; };
+    const col=c=>{ for(let r=box.r0;r<=box.r1;r++) if(filled(r,c)) return true; return false; };
+    if(box.r0>0 && row(box.r0-1)){ box.r0--; grew=true; }
+    if(box.r1<sheet.rows-1 && row(box.r1+1)){ box.r1++; grew=true; }
+    if(box.c0>0 && col(box.c0-1)){ box.c0--; grew=true; }
+    if(box.c1<sheet.cols-1 && col(box.c1+1)){ box.c1++; grew=true; }
+  }
+  return box;
 }
-function toolbarScientific(){
-  pushUndo();
-  forEachSelected(cell=>{ cell.fmt.numFmt = cell.fmt.numFmt==='scientific' ? null : 'scientific'; });
-  renderGridTable(CTX.wb.active);
+/** The cells of a range, row by row, ready to be put back in another order. Null when they can't move. */
+function takeRows(sheet, range){
+  const rows=[];
+  for(let r=range.r0;r<=range.r1;r++){
+    const row=[];
+    for(let c=range.c0;c<=range.c1;c++){
+      const cell=sheet.cells[makeRef(c,r)];
+      if(cell && cell.locked){ toast('🔒 This range is protected from editing.'); return null; }
+      if(mergeAt(sheet,r,c)){ toast('⚠ Unmerge the cells first. Rows with merged cells can\'t move.'); return null; }
+      row.push({ ...copyCell(cell), shown:cellValue(cell), row:r });
+    }
+    rows.push(row);
+  }
+  return rows;
 }
+function putRows(sheet, range, rows){
+  for(let r=range.r0;r<=range.r1;r++) for(let c=range.c0;c<=range.c1;c++){
+    const from=(rows[r-range.r0]||[])[c-range.c0], cell=copyCell(from);
+    if(from && from.f) cell.f=translateFormulaRefs(from.f, r-from.row, 0);
+    if(cell.spillFrom){ cell.v=''; cell.spillFrom=null; }
+    sheet.cells[makeRef(c,r)]=cell;
+  }
+}
+function toolbarAlign(dir){ editFormat(cell=>{ cell.fmt.align=dir; }); }
+function toolbarFontColor(hex){ editFormat(cell=>{ cell.fmt.color=hex; }); }
+function toolbarFillColor(hex){ editFormat(cell=>{ cell.fmt.bg=hex; }); }
+function toolbarCurrency(){ toggleNumberFormat('currency'); }
+function toolbarPercent(){ toggleNumberFormat('percent'); }
+function toolbarScientific(){ toggleNumberFormat('scientific'); }
 function toolbarClearNumberFormat(){
-  pushUndo();
-  forEachSelected(cell=>{ cell.fmt.numFmt = null; delete cell.fmt.decimals; });
-  renderGridTable(CTX.wb.active);
-  toast('Number format cleared — back to Automatic.');
+  if(editFormat(cell=>{ cell.fmt.numFmt = null; delete cell.fmt.decimals; })) toast('Number format cleared — back to Automatic.');
 }
 function toolbarInsertCheckbox(){
-  pushUndo();
-  forEachSelected(cell=>{
+  toggleFormat(c=>!!c.fmt.checkbox, cell=>{
     cell.fmt.checkbox = true;
-    if(cell.v!==true && cell.v!==false) cell.v = false;
+    if(typeof cell.v!=='boolean') cell.v = false;
     cell.f = null;
-  });
-  recalc(CTX.wb);
-  renderGridTable(CTX.wb.active);
+  }, cell=>{ cell.fmt.checkbox=false; });
 }
 function toggleCheckboxCell(ref, event){
   if(event) event.stopPropagation();
-  const sheet = CTX.wb.activeSheet();
-  const cell = sheet.cell(ref);
-  if(cell.locked){ toast('🔒 This range is protected from editing.'); return; }
-  pushUndo();
-  sheet.setRaw(ref, cell.v!==true);
-  recalc(CTX.wb);
-  renderGridTable(CTX.wb.active);
-  selectCell(ref);
+  commitPendingEdit();
+  const sheet = CTX.wb.activeSheet(), cell = sheet.cell(ref);
+  CTX.activeCell = ref; CTX.sel = {start:ref, end:ref};
+  if(cell.locked) toast('🔒 This range is protected from editing.');
+  else { pushUndo(); sheet.setRaw(ref, cell.v!==true); }
+  refreshSheet();
 }
 function commitDropdownCell(ref, value){
-  const sheet = CTX.wb.activeSheet();
-  const cell = sheet.cell(ref);
-  if(cell.locked){ toast('🔒 This range is protected from editing.'); return; }
-  pushUndo();
-  sheet.setRaw(ref, value);
-  recalc(CTX.wb);
-  renderGridTable(CTX.wb.active);
-  selectCell(ref);
+  CTX.activeCell = ref; CTX.sel = {start:ref, end:ref};
+  commitActiveCellValue(value);
 }
 /* ---- Borders: mirrors the real Sheets/Excel border-button behavior.
    'all'        -> every side of every cell in the selection.
@@ -3226,11 +3304,13 @@ function commitDropdownCell(ref, value){
 let BORDER_STYLE = {width:2, dash:'solid', color:'#000000'};
 function toolbarBorder(mode){
   const range = getSelectionRange(); if(!range){ toast('⊞ Select a range first.'); return; }
+  if(!canEditSheet()) return;
   pushUndo();
   const sheet = CTX.wb.activeSheet();
   for(let r=range.r0; r<=range.r1; r++){
     for(let c=range.c0; c<=range.c1; c++){
       const cell = sheet.cell(makeRef(c,r));
+      if(cell.locked) continue;
       if(mode==='none'){ delete cell.fmt.border; continue; }
       const b = Object.assign({top:false,right:false,bottom:false,left:false}, cell.fmt.border||{});
       if(mode==='all'){ b.top=b.right=b.bottom=b.left=true; }
@@ -3328,122 +3408,78 @@ function toolbarZoom(pct){
   if(wrap) wrap.style.zoom = (parseInt(pct,10)/100);
 }
 function toolbarDecimal(delta){
-  pushUndo();
-  forEachSelected(cell=>{
-    const cur = cell.fmt.decimals || 0;
-    cell.fmt.decimals = Math.max(0, Math.min(10, cur + delta));
+  editFormat(cell=>{
+    const value=cellValue(cell);
+    if(typeof value==='number') cell.fmt.decimals = Math.max(0, Math.min(10, shownDecimals(value, cell.fmt) + delta));
   });
-  renderGridTable(CTX.wb.active);
 }
-function toolbarWrap(){
-  pushUndo();
-  forEachSelected(cell=>{ cell.fmt.wrap = !cell.fmt.wrap; });
-  renderGridTable(CTX.wb.active);
-}
+function toolbarWrap(){ toggleFormat(c=>!!c.fmt.wrap, c=>{ c.fmt.wrap=true; }, c=>{ c.fmt.wrap=false; }); }
 
-function toolbarFontFamily(family){
-  pushUndo();
-  forEachSelected(cell=>{ cell.fmt.fontFamily=family; });
-  renderGridTable(CTX.wb.active);
-}
-function toolbarFontSize(size){
-  pushUndo();
-  forEachSelected(cell=>{ cell.fmt.fontSize=parseInt(size); });
-  renderGridTable(CTX.wb.active);
-}
+function toolbarFontFamily(family){ editFormat(cell=>{ cell.fmt.fontFamily=family; }); }
+function toolbarFontSize(size){ editFormat(cell=>{ cell.fmt.fontSize=parseInt(size,10); }); }
 function toolbarMerge(){
-  const range = getSelectionRange();
-  if(!range){ toast('Select a range to merge.'); return; }
+  const range = getSelectionRange(), sheet = CTX.wb.activeSheet();
+  if(!range || !canEditSheet()) return;
+  const touches = m=> m.r0<=range.r1 && m.r1>=range.r0 && m.c0<=range.c1 && m.c1>=range.c0;
+  if(sheet.merges.some(touches)){
+    pushUndo();
+    sheet.merges = sheet.merges.filter(m=>!touches(m));
+    refreshSheet();
+    toast('Cells unmerged.');
+    return;
+  }
   if(range.r0===range.r1 && range.c0===range.c1){ toast('Select more than one cell to merge.'); return; }
+  const cells = selectedCells();
+  if(cells.some(c=>c.locked)){ toast('🔒 This range is protected from editing.'); return; }
+  const lost = cells.slice(1).some(c=> c.f || !isBlank(c.v));
   pushUndo();
-  const sheet = CTX.wb.activeSheet();
-  const anchorRef = makeRef(range.c0, range.r0);
-  const anchorCell = sheet.cell(anchorRef);
-  anchorCell.fmt.mergeSpan = {rows: range.r1-range.r0+1, cols: range.c1-range.c0+1};
-  // Clear the other cells in the range
-  for(let r=range.r0; r<=range.r1; r++){
-    for(let c=range.c0; c<=range.c1; c++){
-      if(r===range.r0 && c===range.c0) continue;
-      delete sheet.cells[makeRef(c,r)];
-    }
-  }
-  renderGridTable(CTX.wb.active);
-  toast('Cells merged.');
+  cells.slice(1).forEach(c=>{ c.v=''; c.f=null; });
+  sheet.merges.push(range);
+  CTX.activeCell = makeRef(range.c0, range.r0); CTX.sel = {start:CTX.activeCell, end:CTX.activeCell};
+  refreshSheet();
+  toast(lost ? 'Cells merged. Only the top-left value is kept.' : 'Cells merged.');
 }
-function toolbarFillDown(){
-  const sheet = CTX.wb.activeSheet();
-  if(sheet.isPivot){ toast('🔁 This is a pivot table — edit it from the sidebar, not the grid.'); return; }
-  const range = getSelectionRange();
-  if(!range || range.r0===range.r1){ toast('Select multiple rows to fill down.'); return; }
+/** Copies the first row down, or the first column to the right (Ctrl+D and Ctrl+R). */
+function fillFromEdge(axis){
+  const range = getSelectionRange(), sheet = CTX.wb.activeSheet();
+  if(!range || !canEditSheet()) return;
+  const down = axis==='row', size = down ? range.r1-range.r0 : range.c1-range.c0;
+  if(!size){ toast('Select more than one '+(down ? 'row to fill down.' : 'column to fill right.')); return; }
   pushUndo();
-  for(let c=range.c0; c<=range.c1; c++){
-    const srcCell = sheet.cells[makeRef(c, range.r0)];
-    for(let r=range.r0+1; r<=range.r1; r++){
-      const dstRef = makeRef(c, r);
-      if(srcCell){
-        const dr = r - range.r0, dc = 0;
-        const newF = srcCell.f ? translateFormulaRefs(srcCell.f, dr, dc) : null;
-        sheet.cells[dstRef] = {v: srcCell.v, f: newF, fmt: Object.assign({}, srcCell.fmt||{})};
-      } else {
-        delete sheet.cells[dstRef];
-      }
-    }
+  dropSpills(sheet);
+  for(let r=range.r0+(down?1:0); r<=range.r1; r++) for(let c=range.c0+(down?0:1); c<=range.c1; c++){
+    const ref = makeRef(c,r), src = sheet.cells[down ? makeRef(c,range.r0) : makeRef(range.c0,r)];
+    if(sheet.cells[ref] && sheet.cells[ref].locked) continue;
+    const cell = copyCell(src);
+    cell.locked=false; cell.comment=null;
+    if(cell.f) cell.f = translateFormulaRefs(cell.f, down ? r-range.r0 : 0, down ? 0 : c-range.c0);
+    sheet.cells[ref] = cell;
   }
-  recalc(CTX.wb); renderGridTable(CTX.wb.active);
-  toast('Filled down.');
+  refreshSheet();
+  toast(down ? 'Filled down.' : 'Filled right.');
 }
-function toolbarFillRight(){
-  const sheet = CTX.wb.activeSheet();
-  if(sheet.isPivot){ toast('🔁 This is a pivot table — edit it from the sidebar, not the grid.'); return; }
-  const range = getSelectionRange();
-  if(!range || range.c0===range.c1){ toast('Select multiple columns to fill right.'); return; }
-  pushUndo();
-  for(let r=range.r0; r<=range.r1; r++){
-    const srcCell = sheet.cells[makeRef(range.c0, r)];
-    for(let c=range.c0+1; c<=range.c1; c++){
-      const dstRef = makeRef(c, r);
-      if(srcCell){
-        const dr = 0, dc = c - range.c0;
-        const newF = srcCell.f ? translateFormulaRefs(srcCell.f, dr, dc) : null;
-        sheet.cells[dstRef] = {v: srcCell.v, f: newF, fmt: Object.assign({}, srcCell.fmt||{})};
-      } else {
-        delete sheet.cells[dstRef];
-      }
-    }
-  }
-  recalc(CTX.wb); renderGridTable(CTX.wb.active);
-  toast('Filled right.');
-}
+function toolbarFillDown(){ fillFromEdge('row'); }
+function toolbarFillRight(){ fillFromEdge('col'); }
 function toolbarSort(dir){
   const sheet=CTX.wb.activeSheet();
   if(sheet.isPivot){ toast('🔁 This is a pivot table — sort it from the sidebar, not the grid.'); return; }
-  const range=getSelectionRange(); if(!range){ toast('Select the range to sort first.'); return; }
-  pushUndo();
-  const rows=[];
-  for(let r=range.r0;r<=range.r1;r++){
-    const row=[]; for(let c=range.c0;c<=range.c1;c++){ const cell=sheet.cells[makeRef(c,r)]; row.push(cell?{v:cell.v,f:cell.f}:{v:'',f:null}); }
-    rows.push(row);
-  }
-  const sortColRel = range.c1-range.c0; // sort by last column in selection by default
-  // A heading above numbers stays at the top.
-  const header = rows.length>2 && typeof rows[0][sortColRel].v==='string' && typeof rows[1][sortColRel].v==='number' ? rows.shift() : null;
-  rows.sort((a,b)=>{
-    const av=a[sortColRel].v, bv=b[sortColRel].v;
-    const an=parseFloat(av), bn=parseFloat(bv);
-    let cmp;
-    if(!isNaN(an) && !isNaN(bn)) cmp = an-bn; else cmp = String(av).localeCompare(String(bv));
-    return dir==='asc' ? cmp : -cmp;
-  });
-  if(header) rows.unshift(header);
-  rows.forEach((row,ri)=>{ row.forEach((val,ci)=>{ const ref=makeRef(range.c0+ci, range.r0+ri); sheet.setRaw(ref, val.f || val.v); }); });
-  recalc(CTX.wb); renderGridTable(CTX.wb.active);
-  CTX.actionLog = CTX.actionLog||[]; CTX.actionLog.push({type:'sort', col:colToLetter(range.c0+sortColRel), dir});
-  toast('Sorted '+ (dir==='asc'?'A→Z':'Z→A'));
+  const single=CTX.sel && CTX.sel.start===CTX.sel.end, range=regionToUse();
+  if(!range) return;
+  // One cell selected: sort by its column. A range: by its last column.
+  const col=single ? parseRef(CTX.activeCell).col : range.c1;
+  const at=r=>cellValue(sheet.cells[makeRef(col,r)]);
+  const isText=v=> typeof v==='string' && !isBlank(v) && !isoToDate(v);
+  // A heading above numbers or dates stays at the top, and so does a bold heading.
+  const headingOnly=isText(at(range.r0)) && range.r1>range.r0 && !isText(at(range.r0+1)) && !isBlank(at(range.r0+1));
+  const boldOnly=(sheet.cells[makeRef(col,range.r0)]||copyCell()).fmt.bold && !(sheet.cells[makeRef(col,range.r0+1)]||copyCell()).fmt.bold;
+  sortRangeByColumn(sheet, headingOnly || boldOnly ? { ...range, r0:range.r0+1 } : range, col, dir);
 }
 
 /* ---- Toolbar: filter (matches real Sheets "Create a filter" + per-column dropdown) ---- */
 function toolbarFilterToggle(){
   const sheet=CTX.wb.activeSheet();
+  if(!canEditSheet()) return;
+  pushUndo();
   if(sheet.filterActive){
     // Turning the filter view off removes all column filters too, same as
     // real Sheets removing a filter view.
@@ -3461,16 +3497,9 @@ function toolbarFilterToggle(){
 function distinctColumnValues(sheet, colLetter){
   // Row 0 is treated as the header everywhere in this app (pivot source
   // rows, etc.), so it's excluded from the list of filterable values.
-  const ci=letterToCol(colLetter);
-  const set={}; const order=[];
-  for(let r=1;r<sheet.rows;r++){
-    const c=sheet.cells[makeRef(ci,r)];
-    const v=c ? (c._cache!==undefined?c._cache:c.v) : '';
-    if(v===''||v==null) continue;
-    const s=String(v);
-    if(!(s in set)){ set[s]=1; order.push(s); }
-  }
-  return order;
+  const ci=letterToCol(colLetter), out=new Set();
+  for(let r=1;r<sheet.rows;r++){ const v=cellValue(sheet.cells[makeRef(ci,r)]); if(!isBlank(v)) out.add(toText(v)); }
+  return [...out];
 }
 
 /* -- Per-column filter dropdown: sort shortcuts + search + checkbox list -- */
@@ -3571,42 +3600,28 @@ window.clearAllFilterValues = function(){
 };
 window.sortFromFilterDropdown = function(dir){
   if(!FX_FILTER_STATE) return;
-  const sheet = CTX.wb.activeSheet();
-  const ci = letterToCol(FX_FILTER_STATE.col);
-  const maxCol = Math.max(0, filterableColSet(sheet).size - 1);
-  let lastDataRow = 0;
-  for(let r=1;r<sheet.rows;r++){
-    const hasAny = Array.from({length:maxCol+1}, (_,c)=>sheet.cells[makeRef(c,r)]).some(c=>c && c.v!=='' && c.v!=null);
-    if(hasAny) lastDataRow = r;
-  }
-  if(lastDataRow>=1){
-    sortRangeByColumn(sheet, {c0:0, c1:maxCol, r0:1, r1:lastDataRow}, ci, dir);
-    recalc(CTX.wb);
-  }
+  const sheet = CTX.wb.activeSheet(), ci = letterToCol(FX_FILTER_STATE.col), cols = filterableColSet(sheet).size;
   closeFilterDropdown();
-  renderGridTable(CTX.wb.active);
-  toast('Sorted '+(dir==='asc'?'A→Z':'Z→A')+' by column '+FX_FILTER_STATE.col+'.');
+  let last = 0;
+  for(let r=1;r<sheet.rows;r++) for(let c=0;c<cols;c++) if(!isBlank(cellValue(sheet.cells[makeRef(c,r)]))) last = r;
+  if(last) sortRangeByColumn(sheet, {c0:0, c1:cols-1, r0:1, r1:last}, ci, dir);
 };
-function sortRangeByColumn(sheet, range, sortCol, dir){
-  const rows=[];
-  for(let r=range.r0;r<=range.r1;r++){
-    const row=[]; for(let c=range.c0;c<=range.c1;c++){ const cell=sheet.cells[makeRef(c,r)]; row.push(cell?{v:cell.v,f:cell.f}:{v:'',f:null}); }
-    rows.push(row);
-  }
-  const sortColRel = sortCol-range.c0;
-  rows.sort((a,b)=>{
-    const av=a[sortColRel].v, bv=b[sortColRel].v;
-    const an=parseFloat(av), bn=parseFloat(bv);
-    let cmp;
-    if(!isNaN(an) && !isNaN(bn)) cmp = an-bn; else cmp = String(av).localeCompare(String(bv));
-    return dir==='asc' ? cmp : -cmp;
-  });
-  rows.forEach((row,ri)=>{ row.forEach((val,ci)=>{ const ref=makeRef(range.c0+ci, range.r0+ri); sheet.setRaw(ref, val.f || val.v); }); });
+/** Whole rows move together, with their formats; formulas keep reading their own row. */
+function sortRangeByColumn(sheet, range, col, dir){
+  const rows=takeRows(sheet, range);
+  if(!rows) return;
+  pushUndo();
+  rows.sort((a,b)=> compareForSort(a[col-range.c0].shown, b[col-range.c0].shown, dir));
+  putRows(sheet, range, rows);
+  CTX.actionLog = CTX.actionLog||[]; CTX.actionLog.push({type:'sort', col:colToLetter(col), dir});
+  refreshSheet();
+  toast('Sorted '+(dir==='asc'?'A→Z':'Z→A')+' by column '+colToLetter(col)+'.');
 }
 window.applyFilterDropdown = function(){
   if(!FX_FILTER_STATE) return;
   const sheet = CTX.wb.activeSheet();
   const { col, all, checked } = FX_FILTER_STATE;
+  pushUndo();
   if(checked.size >= all.length){
     delete sheet.filters[col]; // everything shown -> no restriction, same as real Sheets
   } else {
@@ -3662,78 +3677,106 @@ function conditionalColor(sheet, r, c, value){
 }
 function toolbarCondFormat(){
   const range=getSelectionRange(); if(!range){ toast('Select a range first.'); return; }
+  if(!canEditSheet()) return;
+  const touches=r=> r.r0<=range.r1 && r.r1>=range.r0 && r.c0<=range.c1 && r.c1>=range.c0;
+  const there=CTX.wb.activeSheet().condRules.filter(touches).length;
   openModal('Conditional formatting', `
-    <p style="font-size:13px;">If value <select id="modalOp"><option value=">">&gt;</option><option value="<">&lt;</option><option value=">=">&ge;</option><option value="<=">&le;</option><option value="=">=</option></select>
-    <input id="modalVal" type="number" style="width:90px;padding:6px;border-radius:8px;border:1px solid var(--grid-line-strong);"> then colour:
-    <input id="modalColor" type="color" value="#1c8a5c"></p>
+    <p style="font-size:13px;">If value <select id="modalOp" aria-label="Compare"><option value=">">&gt;</option><option value="<">&lt;</option><option value=">=">&ge;</option><option value="<=">&le;</option><option value="=">=</option></select>
+    <input id="modalVal" aria-label="Number" type="number" step="any" style="width:90px;padding:6px;border-radius:8px;border:1px solid var(--grid-line-strong);"> then colour:
+    <input id="modalColor" aria-label="Colour" type="color" value="#1c8a5c"></p>
+    ${there ? `<button class="btn btn-ghost btn-sm" id="modalClearRules">🗑 Remove ${there===1 ? 'the rule' : there+' rules'} on these cells</button>` : ''}
   `, ()=>{
     const op=document.getElementById('modalOp').value;
     const val=parseFloat(document.getElementById('modalVal').value);
     const color=document.getElementById('modalColor').value;
-    const sheet=CTX.wb.activeSheet();
-    if(isNaN(val)){ toast('Type a number for the rule.'); return; }
-    sheet.condRules.push({r0:range.r0,r1:range.r1,c0:range.c0,c1:range.c1, op, value:val, bg:color, color:approxColorName(color)});
-    renderGridTable(CTX.wb.active);
+    if(isNaN(val)){ toast('Type a number for the rule.'); return false; }
+    pushUndo();
+    CTX.wb.activeSheet().condRules.push({r0:range.r0,r1:range.r1,c0:range.c0,c1:range.c1, op, value:val, bg:color});
+    refreshSheet();
     toast('Conditional rule applied.');
+    return true;
   });
-}
-function approxColorName(hex){
-  const c=hex.toLowerCase();
-  if(c.includes('1c8a5c')|| c.startsWith('#0')||c.startsWith('#1')||c.startsWith('#2')) return 'green';
-  return 'custom';
+  if(there) document.getElementById('modalClearRules').onclick=()=>{
+    closeModal(); pushUndo();
+    const sheet=CTX.wb.activeSheet();
+    sheet.condRules=sheet.condRules.filter(r=>!touches(r));
+    refreshSheet();
+    toast('Conditional rule removed.');
+  };
 }
 
 /* ---- Toolbar: data validation ---- */
 function toolbarValidation(){
   const range=getSelectionRange(); if(!range){ toast('Select a range first.'); return; }
+  if(!canEditSheet()) return;
+  const now=CTX.wb.activeSheet().validations[makeRef(range.c0,range.r0)];
   openModal('Data validation', `
-    <p style="font-size:13px;">Rule type:</p>
+    <p style="font-size:13px;"><label for="modalType">Rule type:</label></p>
     <select id="modalType" style="width:100%;padding:8px;margin-bottom:10px;border-radius:8px;">
       <option value="list">Dropdown list of items</option>
       <option value="range">Number between…</option>
+      ${now ? '<option value="none">No rule (remove it)</option>' : ''}
     </select>
     <div id="modalDyn"></div>
   `, ()=>{
     const type=document.getElementById('modalType').value;
-    const sheet=CTX.wb.activeSheet();
+    let rule=null, message='Validation rule removed.';
     if(type==='list'){
-      const opts=(document.getElementById('modalOpts').value||'').split(',').map(s=>s.trim()).filter(Boolean);
-      for(let r=range.r0;r<=range.r1;r++) for(let c=range.c0;c<=range.c1;c++) sheet.validations[makeRef(c,r)]={type:'list', options:opts};
-      toast('Dropdown validation set: '+opts.join(', '));
-    } else {
+      const options=document.getElementById('modalOpts').value.split(',').map(s=>s.trim()).filter(Boolean);
+      if(!options.length){ toast('Type the items first, with a comma between them.'); return false; }
+      rule={type, options}; message='Dropdown validation set: '+options.join(', ');
+    } else if(type==='range'){
       const min=parseFloat(document.getElementById('modalMin').value), max=parseFloat(document.getElementById('modalMax').value);
-      for(let r=range.r0;r<=range.r1;r++) for(let c=range.c0;c<=range.c1;c++) sheet.validations[makeRef(c,r)]={type:'range', min, max};
-      toast('Number range validation set: '+min+'–'+max);
+      if(isNaN(min) || isNaN(max) || min>max){ toast('Type the smallest number first, then the largest one.'); return false; }
+      rule={type, min, max}; message='Number range validation set: '+min+'–'+max;
     }
-    CTX.validationRange = range;
-    renderGridTable(CTX.wb.active);
+    pushUndo();
+    const rules=CTX.wb.activeSheet().validations;
+    for(let r=range.r0;r<=range.r1;r++) for(let c=range.c0;c<=range.c1;c++){ if(rule) rules[makeRef(c,r)]={ ...rule }; else delete rules[makeRef(c,r)]; }
+    refreshSheet();
+    toast(message);
+    return true;
   });
-  const dyn=document.getElementById('modalDyn');
-  function renderDyn(){
-    dyn.innerHTML = document.getElementById('modalType').value==='list'
-      ? `<input id="modalOpts" placeholder="e.g. Sales, Marketing, Finance, HR" style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--grid-line-strong);">`
-      : `<input id="modalMin" type="number" placeholder="min" style="width:48%;padding:8px;margin-right:4%;border-radius:8px;border:1px solid var(--grid-line-strong);"><input id="modalMax" type="number" placeholder="max" style="width:48%;padding:8px;border-radius:8px;border:1px solid var(--grid-line-strong);">`;
-  }
-  document.getElementById('modalType').onchange = renderDyn;
-  renderDyn();
+  const dyn=document.getElementById('modalDyn'), type=document.getElementById('modalType');
+  const box='padding:8px;border-radius:8px;border:1px solid var(--grid-line-strong);';
+  type.onchange = ()=>{
+    dyn.innerHTML = type.value==='list' ? `<input id="modalOpts" aria-label="Items" placeholder="e.g. Sales, Marketing, Finance, HR" style="width:100%;${box}">`
+      : type.value==='range' ? `<input id="modalMin" aria-label="Smallest number" type="number" step="any" placeholder="min" style="width:48%;margin-right:4%;${box}"><input id="modalMax" aria-label="Largest number" type="number" step="any" placeholder="max" style="width:48%;${box}">` : '';
+    if(now && now.type===type.value){
+      if(now.type==='list') document.getElementById('modalOpts').value=now.options.join(', ');
+      else { document.getElementById('modalMin').value=now.min; document.getElementById('modalMax').value=now.max; }
+    }
+  };
+  if(now) type.value=now.type;
+  type.onchange();
 }
 
 /* ---- Toolbar: find & replace ---- */
 function toolbarFindReplace(){
+  if(!canEditSheet()) return;
   openModal('Find and replace', `
-    <input id="modalFind" placeholder="Find" style="width:100%;padding:8px;margin-bottom:8px;border-radius:8px;border:1px solid var(--grid-line-strong);">
-    <input id="modalReplace" placeholder="Replace with" style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--grid-line-strong);">
+    <input id="modalFind" aria-label="Find" placeholder="Find" style="width:100%;padding:8px;margin-bottom:8px;border-radius:8px;border:1px solid var(--grid-line-strong);">
+    <input id="modalReplace" aria-label="Replace with" placeholder="Replace with" style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--grid-line-strong);">
   `, ()=>{
     const find=document.getElementById('modalFind').value, repl=document.getElementById('modalReplace').value;
-    const sheet=CTX.wb.activeSheet();
+    if(!find){ toast('Type the text to find first.'); return false; }
+    // Capital letters do not matter, like in Sheets and Excel.
+    const pattern=new RegExp(find.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi');
+    let changed=0, kept=0;
     pushUndo();
-    Object.values(sheet.cells).forEach(cell=>{
-      if(cell.f && cell.f.includes(find)) cell.f = cell.f.split(find).join(repl);
-      else if(typeof cell.v==='string' && cell.v.includes(find)) cell.v = cell.v.split(find).join(repl);
+    Object.values(CTX.wb.activeSheet().cells).forEach(cell=>{
+      const old=cell.f || (typeof cell.v==='boolean' || isBlank(cell.v) ? '' : toText(cell.v));
+      const text=old.replace(pattern, ()=>repl);
+      if(text===old || cell.spillFrom) return;
+      if(cell.locked){ kept++; return; }
+      changed++;
+      if(cell.f) cell.f=text;
+      else { const n=typeof cell.v==='number' ? textToNumber(text) : null; cell.v = n===null ? text : n; }
     });
-    recalc(CTX.wb); renderGridTable(CTX.wb.active);
+    refreshSheet();
     CTX.actionLog = CTX.actionLog||[]; CTX.actionLog.push({type:'findreplace', find, repl});
-    toast('Replaced "'+find+'" with "'+repl+'"');
+    toast(changed ? 'Replaced "'+find+'" in '+changed+' cell'+(changed>1?'s':'')+'.' : 'No "'+find+'" found.'+(kept ? ' Protected cells stay the same.' : ''));
+    return true;
   });
 }
 
@@ -3761,6 +3804,7 @@ function toolbarFreeze(){
       <option value="3">3 columns</option>
     </select>
   `, ()=>{
+    pushUndo();
     sheet.freezeRows = parseInt(document.getElementById('modalFreezeRows').value,10)||0;
     sheet.freezeCols = parseInt(document.getElementById('modalFreezeCols').value,10)||0;
     renderGridTable(CTX.wb.active);
@@ -3781,24 +3825,31 @@ function toolbarToggleShowFormulas(){
 /* ---- Toolbar: comment ---- */
 function toolbarComment(){
   if(!CTX.activeCell){ toast('Select a cell first.'); return; }
-  openModal('Add comment to '+CTX.activeCell, `
-    <textarea id="modalComment" rows="3" style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--grid-line-strong);" placeholder="Leave a note for a teammate…"></textarea>
+  if(!canEditSheet()) return;
+  const ref=CTX.activeCell, now=CTX.wb.activeSheet().cell(ref).comment||'';
+  openModal('Comment on '+ref, `
+    <textarea id="modalComment" aria-label="Comment" rows="3" style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--grid-line-strong);" placeholder="Leave a note for a teammate…">${escapeHtml(now)}</textarea>
+    ${now ? '<p style="font-size:12px;">Empty the box to delete the comment.</p>' : ''}
   `, ()=>{
-    const sheet=CTX.wb.activeSheet();
-    sheet.cell(CTX.activeCell).comment = document.getElementById('modalComment').value;
-    renderGridTable(CTX.wb.active);
-    toast('💬 Comment added to '+CTX.activeCell);
+    const text=document.getElementById('modalComment').value.trim();
+    if(!text && !now){ toast('Type the comment first.'); return false; }
+    pushUndo();
+    CTX.wb.activeSheet().cell(ref).comment = text || null;
+    refreshSheet();
+    toast(text ? '💬 Comment added to '+ref : '💬 Comment deleted.');
+    return true;
   });
 }
 
 /* ---- Toolbar: protect range ---- */
 function toolbarProtect(){
   const range=getSelectionRange(); if(!range){ toast('Select a range first.'); return; }
-  const sheet=CTX.wb.activeSheet();
+  if(!canEditSheet()) return;
+  const cells=selectedCells(), lock=!cells.every(c=>c.locked);
   pushUndo();
-  for(let r=range.r0;r<=range.r1;r++) for(let c=range.c0;c<=range.c1;c++) sheet.cell(makeRef(c,r)).locked=true;
-  renderGridTable(CTX.wb.active);
-  toast('🔒 Range protected: '+makeRef(range.c0,range.r0)+':'+makeRef(range.c1,range.r1));
+  cells.forEach(c=>{ c.locked=lock; });
+  refreshSheet();
+  toast((lock ? '🔒 Range protected: ' : '🔓 Protection removed: ')+makeRef(range.c0,range.r0)+':'+makeRef(range.c1,range.r1));
 }
 
 /* ==========================================================
@@ -3817,10 +3868,8 @@ function toolbarProtect(){
      - Sort: by row label or by any value field, asc/desc.
    ========================================================== */
 function sourceColLabel(sheet, colLetter){
-  const ci = letterToCol(colLetter);
-  const cell = sheet.cells[makeRef(ci,0)];
-  const header = cell ? (cell._cache!==undefined?cell._cache:cell.v) : '';
-  return (header!==''&&header!=null) ? String(header) : colLetter;
+  const header = cellValue(sheet.cells[makeRef(letterToCol(colLetter),0)]);
+  return isBlank(header) ? 'Column '+colLetter : toText(header);
 }
 function suggestPivotCols(sheet){
   let groupCol='A', valCol='A', bestVal=null, bestValN=-1, bestGrp=null, bestGrpN=-1;
@@ -3845,6 +3894,8 @@ function toolbarPivot(){
   const sourceSheet = CTX.wb.sheets[sourceName];
   if(sourceSheet.isPivot) { toast('Already in a pivot table.'); return; }
 
+  if(!usedColumns(sourceSheet).length){ toast('Type some data first: headings in row 1, and the rows below them.'); return; }
+  pushUndo();
   let n = 1, name = 'Pivot Table ' + n;
   while(CTX.wb.sheets[name]){ n++; name = 'Pivot Table ' + n; }
 
@@ -3888,15 +3939,8 @@ function renderPivotSidebar(sheet) {
     return { rows: cfg.rowCols, cols: cfg.colCols, filters: cfg.filters.map(f=>f.col) };
   };
 
-  const allColOptions = (exclude) => {
-    let html='';
-    for(let c=0;c<sourceSheet.cols;c++){
-      const letter = colToLetter(c);
-      if(exclude && exclude.includes(letter)) continue;
-      html += `<option value="${letter}">${escapeHtml(sourceColLabel(sourceSheet, letter))}</option>`;
-    }
-    return html;
-  };
+  const allColOptions = (exclude) => usedColumns(sourceSheet).filter(col=> !(exclude||[]).includes(col))
+    .map(col=>`<option value="${col}">${escapeHtml(sourceColLabel(sourceSheet, col))}</option>`).join('');
 
   const chipRow = (label, onRemove) => `
     <div style="display:flex; justify-content:space-between; align-items:center; background:var(--paper); padding:6px 10px; border:1px solid var(--grid-line-strong); border-radius:4px; margin-bottom:4px; gap:6px;">
@@ -3918,8 +3962,8 @@ function renderPivotSidebar(sheet) {
   // ROWS
   html += `<div style="margin-bottom:14px;">
       <label style="font-weight:600; display:block; margin-bottom:8px;">Rows</label>
-      <div>${cfg.rowCols.map((c,i)=> orderableChip(escapeHtml(sourceColLabel(sourceSheet,c)), i, cfg.rowCols.length, `removePivotRow(${i})`, `movePivotRow(${i},-1)`, `movePivotRow(${i},1)`)).join('') || '<div style="font-size:12px; color:#888; margin-bottom:6px;">No row fields yet.</div>'}</div>
-      ${cfg.rowCols.length>1? '<p style="font-size:11px; color:#888; margin:2px 0 6px;">Order matters — the top field groups outermost.</p>' : ''}
+      <div>${cfg.rowCols.map((c,i)=> orderableChip(escapeHtml(sourceColLabel(sourceSheet,c)), i, cfg.rowCols.length, `removePivotRow(${i})`, `movePivotRow(${i},-1)`, `movePivotRow(${i},1)`)).join('') || '<div style="font-size:12px; color:color-mix(in srgb, var(--ink) 74%, transparent); margin-bottom:6px;">No row fields yet.</div>'}</div>
+      ${cfg.rowCols.length>1? '<p style="font-size:11px; color:color-mix(in srgb, var(--ink) 74%, transparent); margin:2px 0 6px;">Order matters — the top field groups outermost.</p>' : ''}
       <select style="width:100%; padding:6px; border-radius:4px; border:1px solid var(--grid-line-strong);" onchange="if(this.value){ addPivotRow(this.value); this.value=''; }">
         <option value="">+ Add row field</option>${allColOptions(cfg.rowCols)}
       </select>
@@ -3927,8 +3971,8 @@ function renderPivotSidebar(sheet) {
 
   // COLUMNS (optional cross-tab dimension)
   html += `<div style="margin-bottom:14px;">
-      <label style="font-weight:600; display:block; margin-bottom:8px;">Columns <span style="font-weight:400; color:#888;">(optional)</span></label>
-      <div>${cfg.colCols.map((c,i)=> orderableChip(escapeHtml(sourceColLabel(sourceSheet,c)), i, cfg.colCols.length, `removePivotCol(${i})`, `movePivotCol(${i},-1)`, `movePivotCol(${i},1)`)).join('') || '<div style="font-size:12px; color:#888; margin-bottom:6px;">None — table stays flat.</div>'}</div>
+      <label style="font-weight:600; display:block; margin-bottom:8px;">Columns <span style="font-weight:400; color:var(--ink);">(optional)</span></label>
+      <div>${cfg.colCols.map((c,i)=> orderableChip(escapeHtml(sourceColLabel(sourceSheet,c)), i, cfg.colCols.length, `removePivotCol(${i})`, `movePivotCol(${i},-1)`, `movePivotCol(${i},1)`)).join('') || '<div style="font-size:12px; color:color-mix(in srgb, var(--ink) 74%, transparent); margin-bottom:6px;">None — table stays flat.</div>'}</div>
       <select style="width:100%; padding:6px; border-radius:4px; border:1px solid var(--grid-line-strong);" onchange="if(this.value){ addPivotCol(this.value); this.value=''; }">
         <option value="">+ Add column field</option>${allColOptions(cfg.colCols)}
       </select>
@@ -3958,18 +4002,18 @@ function renderPivotSidebar(sheet) {
             <input type="text" placeholder="${escapeHtml(defaultLabel)}" value="${escapeHtml(vf.label||'')}" title="Custom column header (optional)"
               style="flex:1; min-width:0; padding:4px 6px; border-radius:4px; border:1px solid var(--grid-line-strong); font-size:12px;"
               onchange="updatePivotValLabel(${i}, this.value)">
-            <label style="font-size:11px; color:#888; display:flex; align-items:center; gap:4px; flex-shrink:0;" title="Decimal places (blank = auto)">Dec:
+            <label style="font-size:11px; color:color-mix(in srgb, var(--ink) 74%, transparent); display:flex; align-items:center; gap:4px; flex-shrink:0;" title="Decimal places (blank = auto)">Dec:
               <input type="number" min="0" max="4" value="${vf.decimals!=null?vf.decimals:''}" placeholder="auto"
                 style="width:44px; padding:3px; border-radius:4px; border:1px solid var(--grid-line-strong); font-size:11px;"
                 onchange="updatePivotValDecimals(${i}, this.value)">
             </label>
           </div>
         </div>`;
-      }).join('') || '<div style="font-size:12px; color:#888; margin-bottom:6px;">No value fields yet.</div>'}</div>
+      }).join('') || '<div style="font-size:12px; color:color-mix(in srgb, var(--ink) 74%, transparent); margin-bottom:6px;">No value fields yet.</div>'}</div>
       <select style="width:100%; padding:6px; border-radius:4px; border:1px solid var(--grid-line-strong);" onchange="if(this.value){ addPivotVal(this.value); this.value=''; }">
         <option value="">+ Add value field</option>${allColOptions(null)}
       </select>
-      <p style="font-size:11.5px; color:#888; margin:6px 0 0;">You can add the same column twice — e.g. SUM of Sales and AVERAGE of Sales together.</p>
+      <p style="font-size:11.5px; color:color-mix(in srgb, var(--ink) 74%, transparent); margin:6px 0 0;">You can add the same column twice — e.g. SUM of Sales and AVERAGE of Sales together.</p>
     </div>`;
 
   // FILTERS (multi-value checkbox filters, same mental model as sheet filters)
@@ -3998,7 +4042,7 @@ function renderPivotSidebar(sheet) {
           </div>`;
         }
         return block;
-      }).join('') || '<div style="font-size:12px; color:#888; margin-bottom:6px;">No filters — all rows included.</div>'}</div>
+      }).join('') || '<div style="font-size:12px; color:color-mix(in srgb, var(--ink) 74%, transparent); margin-bottom:6px;">No filters — all rows included.</div>'}</div>
       <select style="width:100%; padding:6px; border-radius:4px; border:1px solid var(--grid-line-strong);" onchange="if(this.value){ addPivotFilter(this.value); this.value=''; }">
         <option value="">+ Add filter</option>${allColOptions(cfg.filters.map(f=>f.col))}
       </select>
@@ -4027,6 +4071,7 @@ function renderPivotSidebar(sheet) {
     </div>`;
 
   side.innerHTML = html;
+  nameControls(document.getElementById('pivotSidebarHost'));
 }
 window.deletePivotSheet = function(){
   if(!CTX || !CTX.wb) return;
@@ -4034,6 +4079,7 @@ window.deletePivotSheet = function(){
   const sheet = CTX.wb.sheets[name];
   if(!sheet || !sheet.isPivot) return;
   const backTo = sheet.pivotSource && CTX.wb.sheets[sheet.pivotSource] ? sheet.pivotSource : null;
+  pushUndo();
   if(!CTX.wb.remove(name)){ toast("Can't delete the only sheet in this workbook."); return; }
   // Workbook.remove() already picked a fallback active sheet — land on the
   // pivot's original source sheet when we can, otherwise whatever it chose.
@@ -4041,11 +4087,11 @@ window.deletePivotSheet = function(){
   const side = document.getElementById('pivotSidebarHost');
   if(side) side.style.display = 'none';
   CTX.activeCell = null; CTX.sel = null;
-  recalc(CTX.wb);
   renderGridTable(CTX.wb.active);
   renderSheetTabs();
   selectCell('A1');
-  toast('Pivot table deleted.');
+  showPivotSidebar();
+  toast('Pivot table deleted. Undo brings it back.');
 };
 
 /* ---- Sidebar action handlers ---- */
@@ -4130,6 +4176,12 @@ window.setPivotSort = function(v){
   refreshPivot();
 };
 
+// Every change in the sidebar can be undone.
+for(const name of ['addPivotRow','removePivotRow','movePivotRow','addPivotCol','removePivotCol','movePivotCol','addPivotVal','removePivotVal','updatePivotValAgg','updatePivotValShowAs','updatePivotValLabel','updatePivotValDecimals','addPivotFilter','removePivotFilter','togglePivotFilterValue','setPivotFilterAll','togglePivotGrandTotal','setPivotSort']){
+  const change=window[name];
+  window[name]=(...args)=>{ pushUndo(); change(...args); };
+}
+
 /* ---- Core engine: rebuild the pivot output into sheet.cells ----
    Pure data computation, no DOM/recalc side effects, so it's safe to call
    from inside recalc() itself (see the pivot-refresh pass added there) —
@@ -4170,7 +4222,7 @@ function computePivotSheet(sheet){
     return true;
   };
   const aggregate = (arr, agg) => {
-    if(!arr.length) return 0;
+    if(!arr.length) return agg==='count' || agg==='sum' ? 0 : ''; // no average of nothing
     switch(agg){
       case 'count': return arr.length;
       case 'avg': return arr.reduce((a,b)=>a+b,0)/arr.length;
@@ -4206,8 +4258,7 @@ function computePivotSheet(sheet){
       if(cfg.valFields[i].agg==='count'){
         if(raw!==''&&raw!=null) data[rKey][cKey][i].push(1);
       } else {
-        const n = parseFloat(raw);
-        if(!isNaN(n)) data[rKey][cKey][i].push(n);
+        if(typeof raw==='number') data[rKey][cKey][i].push(raw);
       }
     });
   }
@@ -4243,15 +4294,16 @@ function computePivotSheet(sheet){
   const colTotals = {};
   colKeysForTotal.forEach(ck=>{ colTotals[ck] = cfg.valFields.map((vf,vi)=> aggregate(pool(rowOrder, [ck], vi), vf.agg)); });
   const pivotCellDisplay = (rawVal, vf, rowTotalVal, colTotalVal, grandTotalVal) => {
+    if(rawVal==='') return { v:'', fmt:{} };
     const showAs = vf.showAs || 'raw';
     let num = rawVal, isPct = false;
-    if(showAs==='pctTotal'){ num = grandTotalVal ? (rawVal/grandTotalVal*100) : 0; isPct=true; }
-    else if(showAs==='pctRow'){ num = rowTotalVal ? (rawVal/rowTotalVal*100) : 0; isPct=true; }
-    else if(showAs==='pctCol'){ num = colTotalVal ? (rawVal/colTotalVal*100) : 0; isPct=true; }
+    if(showAs==='pctTotal'){ num = grandTotalVal ? (rawVal/grandTotalVal) : 0; isPct=true; }
+    else if(showAs==='pctRow'){ num = rowTotalVal ? (rawVal/rowTotalVal) : 0; isPct=true; }
+    else if(showAs==='pctCol'){ num = colTotalVal ? (rawVal/colTotalVal) : 0; isPct=true; }
     const decimals = vf.decimals!=null ? vf.decimals : (isPct ? 1 : null);
-    const f = decimals!=null ? Math.pow(10,decimals) : 10000;
-    const out = Math.round(num*f)/f;
-    return isPct ? (out+'%') : out;
+    const fmt = isPct ? {numFmt:'percent'} : {};
+    if(decimals!=null) fmt.decimals = decimals;
+    return { v:num, fmt };
   };
 
   /* ---- Write header row ---- */
@@ -4293,7 +4345,7 @@ function computePivotSheet(sheet){
       const rowTotalVal = rowTotals[rk][oc.valIdx];
       const colTotalVal = oc.kind==='rowtotal' ? grandTotals[oc.valIdx] : colTotals[oc.colKey][oc.valIdx];
       const displayVal = pivotCellDisplay(rawVal, vf, rowTotalVal, colTotalVal, grandTotals[oc.valIdx]);
-      sheet.cells[makeRef(c++,row)] = {v: displayVal, f:null, fmt: oc.kind==='rowtotal' ? {bold:true} : {}, locked:false, comment:null};
+      sheet.cells[makeRef(c++,row)] = {v: displayVal.v, f:null, fmt: oc.kind==='rowtotal' ? {...displayVal.fmt, bold:true} : displayVal.fmt, locked:false, comment:null};
     });
     row++;
   });
@@ -4311,7 +4363,7 @@ function computePivotSheet(sheet){
       const grandTotalVal = grandTotals[oc.valIdx];
       const colTotalVal = oc.kind==='rowtotal' ? grandTotalVal : colTotals[oc.colKey][oc.valIdx];
       const displayVal = pivotCellDisplay(rawVal, vf, grandTotalVal, colTotalVal, grandTotalVal);
-      sheet.cells[makeRef(c++,row)] = {v: displayVal, f:null, fmt:{bold:true, bg:'#dadce0'}, locked:false, comment:null};
+      sheet.cells[makeRef(c++,row)] = {v: displayVal.v, f:null, fmt:{...displayVal.fmt, bold:true, bg:'#dadce0'}, locked:false, comment:null};
     });
     row++;
   }
@@ -4350,15 +4402,9 @@ function refreshPivot(){
 }
 
 function pivotAggLabel(agg){ return {sum:'SUM', count:'COUNT', avg:'AVERAGE', min:'MIN', max:'MAX'}[agg] || String(agg).toUpperCase(); }
-function colOptionsHTML(sheet){
-  let html='';
-  for(let c=0;c<sheet.cols;c++){
-    const ref=makeRef(c,0);
-    const cell=sheet.cells[ref];
-    const header=cell?(cell._cache!==undefined?cell._cache:cell.v):colToLetter(c);
-    html+=`<option value="${colToLetter(c)}">${escapeHtml(String(header))}</option>`;
-  }
-  return html;
+/** The letters of the columns that have something in them. */
+function usedColumns(sheet){
+  return [...filterableColSet(sheet)].filter(col=> !isBlank(cellValue(sheet.cells[col+'1'])) || distinctColumnValues(sheet,col).length);
 }
 
 /* ---- Toolbar: chart ----
@@ -4382,10 +4428,7 @@ function toolbarChart(){
   `, ()=>{
     const type=document.getElementById('modalChartType').value;
     const title=document.getElementById('modalChartTitle').value.trim();
-    const sheet=CTX.wb.activeSheet();
-    sheet.chart = {type, title, sheetName:CTX.wb.active, range:{r0:range.r0,r1:range.r1,c0:range.c0,c1:range.c1}};
-    redrawChartIfAny(sheet);
-    toast('Chart inserted — it will update automatically as your data changes.');
+    insertChart(type, title);
   });
 }
 /* Ribbon quick-insert buttons (Bar / Pie / Line) — same engine as the full
@@ -4395,45 +4438,33 @@ function toolbarChart(){
 function toolbarChartQuick(type){
   const range=getSelectionRange();
   if(!range){ toast('📊 Select the data range first, then click a chart type.'); return; }
-  const sheet=CTX.wb.activeSheet();
-  if(sheet.isPivot){ toast('🔁 This is a pivot table — charts read from regular sheet data.'); return; }
-  sheet.chart = {type, title:'', sheetName:CTX.wb.active, range:{r0:range.r0,r1:range.r1,c0:range.c0,c1:range.c1}};
+  insertChart(type, '');
+}
+/** With one cell selected, the chart takes the block of data around it. */
+function insertChart(type, title){
+  const range=regionToUse(), sheet=CTX.wb.activeSheet();
+  if(!range) return;
+  pushUndo();
+  sheet.chart = {type, title, range};
   redrawChartIfAny(sheet);
-  const label = type==='bar' ? 'Bar' : type==='pie' ? 'Pie' : 'Line';
-  toast('📊 '+label+' chart inserted — it will update automatically as your data changes.');
+  const chart=document.getElementById('extraResults');
+  if(chart) chart.scrollIntoView({block:'nearest'});
+  toast('📊 Chart inserted. It changes with your data.');
 }
 /* Pull labels + one-or-more series out of a chart's live range, straight
    from current cell values (never a stale snapshot). */
 function computeChartData(sheet, range){
-  // A chart's source range conventionally includes its own header row
-  // (row range.r0) the same way the pivot and table tools treat it: as a
-  // label to read column names from, never as a plottable data point. If
-  // the range is a single row (no header row of its own to exclude) we
-  // fall back to using every row so a one-row selection still charts.
-  const hasHeaderRow = range.r1 > range.r0;
-  const dataR0 = hasHeaderRow ? range.r0 + 1 : range.r0;
-
-  const labels=[];
-  for(let r=dataR0;r<=range.r1;r++){
-    const lc=sheet.cells[makeRef(range.c0,r)];
-    labels.push(lc ? (lc._cache!==undefined?lc._cache:lc.v) : '');
-  }
-  const series=[];
-  const seriesCols = range.c1>range.c0 ? range.c1-range.c0 : 1;
-  for(let i=0;i<seriesCols;i++){
-    const vCol = range.c0 + 1 + i;
-    // 1-column selection (rare) falls back to reading the same column as both label & value.
-    const readCol = range.c1>range.c0 ? vCol : range.c0;
-    const name = range.c1>range.c0 ? sourceColLabel(sheet, colToLetter(vCol)) : 'Value';
-    const values = [];
-    for(let r=dataR0;r<=range.r1;r++){
-      const vc=sheet.cells[makeRef(readCol,r)];
-      const raw = vc ? (vc._cache!==undefined?vc._cache:vc.v) : undefined;
-      const n = parseFloat(raw);
-      values.push(isNaN(n) ? NaN : n);
-    }
-    series.push({name, values});
-  }
+  const value=(r,c)=>cellValue(sheet.cells[makeRef(c,r)]);
+  const one=range.c1===range.c0, first=one ? range.c0 : range.c0+1;
+  const cols=[]; for(let c=first;c<=range.c1;c++) cols.push(c);
+  // The first row holds the names when it has a text where the numbers would be.
+  const header=range.r1>range.r0 && cols.some(c=> typeof value(range.r0,c)==='string' && !isBlank(value(range.r0,c)));
+  const labels=[], from=range.r0+(header?1:0);
+  for(let r=from;r<=range.r1;r++) labels.push(one ? String(r-from+1) : toText(value(r,range.c0)));
+  const series=cols.map(c=>({
+    name: header ? toText(value(range.r0,c)) : 'Column '+colToLetter(c),
+    values: labels.map((_,i)=>{ const v=value(from+i,c); return typeof v==='number' ? v : NaN; })
+  }));
   return {labels, series};
 }
 /* Called after every grid repaint (edits, paste, fill, undo, sort…) so a
@@ -4459,6 +4490,7 @@ function redrawChartIfAny(sheet){
 window.removeChart = function(){
   if(!CTX) return;
   const sheet = CTX.wb.activeSheet();
+  pushUndo();
   sheet.chart = null;
   redrawChartIfAny(sheet);
   toast('Chart removed.');
@@ -4466,7 +4498,7 @@ window.removeChart = function(){
 function renderChartSVG(type, labels, series){
   const colors=['#1c8a5c','#2266d3','#e2a832','#d6483f','#7a4fd6','#0f5c3c'];
   const esc = s => String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-  const fmtVal = v => Number.isFinite(v) ? (Math.round(v*100)/100).toLocaleString() : '';
+  const fmtVal = v => Number.isFinite(v) ? (Math.round(v*100)/100).toLocaleString('en-IN') : '';
   const w=420,h=230;
 
   const anyData = series.some(s=> s.values.some(Number.isFinite));
@@ -4500,16 +4532,17 @@ function renderChartSVG(type, labels, series){
   }
 
   const allVals = series.flatMap(s=>s.values).filter(Number.isFinite);
-  const max=Math.max(...allVals, 0) || 1;
-  const min=Math.min(Math.min(...allVals,0), 0); // include 0 baseline like real charts
-  const padL=42, padB=26, padT=16, padR=10;
+  // Round steps such as 0, 500, 1,000 that cover all values, with 0 in the chart
+  const high=Math.max(...allVals, 0), low=Math.min(...allVals, 0);
+  const rough=(high-low || 1)/4, power=Math.pow(10, Math.floor(Math.log10(rough)));
+  const tick=[1,2,2.5,5,10].map(x=>x*power).find(x=> x>=rough*0.999);
+  const max=Math.ceil(high/tick-1e-9)*tick || (low ? 0 : tick), min=Math.floor(low/tick+1e-9)*tick;
+  const padL=52, padB=26, padT=16, padR=10;
   const plotW=w-padL-padR, plotH=h-padB-padT;
   const yFor = v => padT + plotH - ((v-min)/(max-min||1))*plotH;
 
-  // Y-axis gridlines + tick labels (0, 25/50/75%, max) — real charts always
-  // show a scale; the old version had none, which made values impossible
-  // to compare visually.
-  const ticks=[0,0.25,0.5,0.75,1].map(f=> min + f*(max-min));
+  // Grid lines with their numbers
+  const ticks=Array.from({length:Math.round((max-min)/tick)+1}, (_,i)=> min+i*tick);
   const gridlines = ticks.map(t=>{
     const y=yFor(t);
     return `<line x1="${padL}" y1="${y}" x2="${w-padR}" y2="${y}" stroke="var(--grid-line)" stroke-width="1"/>
@@ -4532,7 +4565,7 @@ function renderChartSVG(type, labels, series){
       return `<polyline points="${pts}" fill="none" stroke="${colors[si%colors.length]}" stroke-width="2.5"/>${dots}`;
     }).join('');
     const axisLabels = labels.map((lb,i)=>`<text x="${padL+i*step}" y="${h-8}" font-size="10" text-anchor="middle" fill="var(--ink)">${esc(lb!=null?String(lb).slice(0,10):'')}</text>`).join('');
-    return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">
+    return `<svg viewBox="0 0 ${w} ${h}" width="${w}" style="max-width:100%; height:auto; display:block;">
       ${gridlines}
       <line x1="${padL}" y1="${padT+plotH}" x2="${w-padR}" y2="${padT+plotH}" stroke="var(--grid-line-strong)" stroke-width="1.5"/>
       ${lines}${axisLabels}
@@ -4554,7 +4587,7 @@ function renderChartSVG(type, labels, series){
         ${bh>14 ? `<text x="${x+barW/2}" y="${y-5}" font-size="10" text-anchor="middle" fill="var(--ink)">${fmtVal(val)}</text>` : ''}`;
     }).join('') + `<text x="${groupX+groupW/2}" y="${h-8}" font-size="10" text-anchor="middle" fill="var(--ink)">${esc(lb!=null?String(lb).slice(0,10):'')}</text>`;
   }).join('');
-  return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">
+  return `<svg viewBox="0 0 ${w} ${h}" width="${w}" style="max-width:100%; height:auto; display:block;">
     ${gridlines}
     <line x1="${padL}" y1="${yFor(0)}" x2="${w-padR}" y2="${yFor(0)}" stroke="var(--grid-line-strong)" stroke-width="1.5"/>
     ${bars}
@@ -4562,11 +4595,13 @@ function renderChartSVG(type, labels, series){
 }
 
 /* ---- Generic modal ---- */
+let MODAL_BACK_TO = null; // the button that opened the dialog gets the focus back
 function openModal(title, bodyHtml, onApply, applyLabel){
   const back=document.getElementById('modalBack');
   const label = applyLabel || 'Apply';
-  const cls = applyLabel ? 'btn-red' : 'btn-primary';
-  back.innerHTML = `<div class="modal">
+  const cls = /delete|everything/i.test(label) ? 'btn-red' : 'btn-primary';
+  MODAL_BACK_TO = document.activeElement;
+  back.innerHTML = `<div class="modal" role="dialog" aria-modal="true" aria-label="${escapeHtml(title.replace(/&amp;/g,'&'))}">
     <h3>${title}</h3>
     <div style="text-align:left; margin:14px 0;">${bodyHtml}</div>
     <div style="display:flex; gap:10px; justify-content:center;">
@@ -4575,9 +4610,18 @@ function openModal(title, bodyHtml, onApply, applyLabel){
     </div>
   </div>`;
   back.classList.add('show');
-  document.getElementById('modalApplyBtn').onclick = ()=>{ onApply(); closeModal(); };
+  // onApply returns false when something is missing: the dialog stays open.
+  const apply = ()=>{ if(onApply()!==false) closeModal(); };
+  document.getElementById('modalApplyBtn').onclick = apply;
+  back.querySelector('.modal').onkeydown = e=>{ if(e.key==='Enter' && e.target.tagName==='INPUT'){ e.preventDefault(); e.stopPropagation(); apply(); } };
+  const field = back.querySelector('input, select, textarea');
+  (field || back.querySelector('.btn-ghost')).focus();
 }
-function closeModal(){ document.getElementById('modalBack').classList.remove('show'); }
+function closeModal(){
+  document.getElementById('modalBack').classList.remove('show');
+  if(MODAL_BACK_TO && MODAL_BACK_TO.isConnected && MODAL_BACK_TO!==document.body) MODAL_BACK_TO.focus({preventScroll:true});
+  MODAL_BACK_TO = null;
+}
 
 /* ---- Feature-info popup: for toolbar/menu actions that are real Google
    Sheets features but aren't wired up in this practice sandbox. Shows a
@@ -4605,6 +4649,7 @@ function showVAlignInfo(which){
 
 /* ---------------- Checking answers ---------------- */
 function checkCurrentChallenge(){
+  commitPendingEdit();
   const ch=CTX.ch;
   CTX.onlyHere=false;
   let ok=false, explain=ch.explain;
@@ -4922,6 +4967,7 @@ function startExam(){
 }
 function showExamQuestion(){
   const box=document.getElementById('exam-box');
+  EXAM.waiting=false;
   if(EXAM.i>=EXAM.qs.length){
     box.innerHTML = `<div class="lesson-card" style="text-align:center;">
       <div class="big-icon">🎓</div>
@@ -4952,6 +4998,9 @@ function showExamQuestion(){
   if(q.type==='mcq') renderMCQStage(stage, q); else renderSheetStage(stage, CTX.wb);
 }
 function examSubmit(){
+  if(EXAM.waiting) return; // a second tap on the button must not answer the next question
+  EXAM.waiting=true;
+  commitPendingEdit();
   const q=EXAM.qs[EXAM.i];
   let ok=false;
   if(q.type==='mcq') ok = CTX.mcqSelected===q.answer;
@@ -4962,7 +5011,7 @@ function examSubmit(){
   if(ok) EXAM.score++;
   toast(ok?'✅ Correct':'❌ Incorrect', ok?'':'bad');
   EXAM.i++;
-  setTimeout(showExamQuestion, 700);
+  setTimeout(()=>{ if(document.getElementById('view-exam').classList.contains('active')) showExamQuestion(); }, 700);
 }
 
 /* ---------------- Boot ---------------- */

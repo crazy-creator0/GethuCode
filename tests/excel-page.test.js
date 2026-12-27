@@ -7,8 +7,8 @@ import { GOALS } from '../js/data/roadmap.js';
 const read = name => fs.readFileSync(`public/excel/${name}`, 'utf8');
 const page = vm.createContext({ window: {} });
 vm.runInContext(`${read('worlds.js')}\n${read('engine.js')}
-;this.api = { WORLDS, EXCEL_NOTES, EXCEL_CHALLENGE_NOTES, solutionOf, Workbook, recalc, toText };`, page);
-const { WORLDS, EXCEL_NOTES, EXCEL_CHALLENGE_NOTES, solutionOf, Workbook, recalc, toText } = page.api;
+;this.api = { WORLDS, EXCEL_NOTES, EXCEL_CHALLENGE_NOTES, solutionOf, Workbook, recalc, toText, translateFormulaRefs, resizeSheet, renameSheetIn, fillValue, compareForSort, showNumber };`, page);
+const { WORLDS, EXCEL_NOTES, EXCEL_CHALLENGE_NOTES, solutionOf, Workbook, recalc, toText, translateFormulaRefs, resizeSheet, renameSheetIn, fillValue, compareForSort, showNumber } = page.api;
 const challenges = WORLDS.flatMap(w => w.challenges);
 
 /** The sheet after a formula in Z1 (or another cell), as shown text. */
@@ -111,5 +111,68 @@ describe('Excel page: formulas give what Excel and Sheets give', () => {
     expect([top('D2'), top('E2'), top('D3')]).toEqual(['North', '600', '']);
     expect(result('=QUERY(A1:B4,"SELECT A, SUM(B)",1)', data)).toBe('#VALUE!');
     expect(result('=QUERY(A1:B4,"SELECT K",1)', data)).toBe('#VALUE!');
+  });
+});
+
+describe('Excel page: formulas follow their cells', () => {
+  it.each([
+    ['=a1*$B$1', 1, 0, '=A2*$B$1'],
+    ['=$A1+A$1', 2, 3, '=$A3+D$1'],
+    ['=SUM(A1:B2,C:C)', 1, 1, '=SUM(B2:C3,D:D)'],
+    ['=IF(A1="B2 A1",LOG10(A1),"")', 1, 0, '=IF(A2="B2 A1",LOG10(A2),"")'],
+    ["='My data'!A1+Sheet2!B2", 0, 1, "='My data'!B1+Sheet2!C2"],
+    ['=A1', -1, 0, '=#REF!'],
+  ])('%s copied %i down and %i right', (formula, down, right, expected) => {
+    expect(translateFormulaRefs(formula, down, right)).toBe(expected);
+  });
+
+  /** Formulas of Sheet1 after a change to its rows or columns. */
+  function resized(formula, axis, at, count) {
+    const wb = new Workbook();
+    const sheet = wb.add('Sheet1', 12, 20), other = wb.add('Other', 6, 8);
+    sheet.setRaw('J1', formula);
+    other.setRaw('A1', formula.replace(/([A-Z]+\d*)(:[A-Z]+\d*)?/g, (m, a) => (/\d/.test(a) || m.includes(':') ? `Sheet1!${m}` : m)));
+    resizeSheet(wb, 'Sheet1', axis, at, count);
+    recalc(wb);
+    return Object.values(sheet.cells).find(c => c.f).f;
+  }
+  it.each([
+    ['=SUM(B2:B5)', 'row', 2, 1, '=SUM(B2:B6)'],
+    ['=SUM(B2:B5)', 'row', 5, 1, '=SUM(B2:B5)'],
+    ['=SUM(B2:B5)', 'row', 1, 2, '=SUM(B4:B7)'],
+    ['=SUM(B2:B5)', 'row', 4, -1, '=SUM(B2:B4)'],
+    ['=SUM(B2:B5)', 'row', 1, -4, '=SUM(#REF!)'],
+    ['=B3+B9', 'row', 2, -1, '=#REF!+B8'],
+    ['=SUM(B:B)', 'row', 2, 1, '=SUM(B:B)'],
+    ['=SUM(B:C)', 'col', 1, 1, '=SUM(C:D)'],
+    ['=$C$3', 'col', 0, -1, '=$B$3'],
+  ])('%s after a change of %s %i by %i', (formula, axis, at, count, expected) => {
+    expect(resized(formula, axis, at, count)).toBe(expected);
+  });
+
+  it('moves rules, merged cells and charts with the rows, also for other sheets', () => {
+    const wb = new Workbook(), sheet = wb.add('Data', 6, 10), other = wb.add('Other', 6, 8);
+    sheet.setRaw('A5', 7); other.setRaw('A1', '=Data!A5'); sheet.validations.A5 = { type: 'range', min: 1, max: 9 };
+    sheet.merges.push({ r0: 6, r1: 7, c0: 0, c1: 1 }); sheet.condRules.push({ r0: 0, r1: 4, c0: 0, c1: 0 });
+    sheet.chart = { type: 'bar', range: { r0: 4, r1: 6, c0: 0, c1: 1 } };
+    resizeSheet(wb, 'Data', 'row', 1, 2);
+    renameSheetIn(wb, 'Data', 'My data');
+    recalc(wb);
+    expect([other.cells.A1.f, other.cells.A1._cache, Object.keys(sheet.validations)[0], sheet.rows]).toEqual(["='My data'!A7", 7, 'A7', 12]);
+    expect([sheet.merges[0].r0, sheet.condRules[0].r1, sheet.chart.range.r0]).toEqual([8, 6, 6]);
+  });
+
+  it('continues series, sorts and shows numbers like Sheets and Excel', () => {
+    const fill = (list, ...at) => at.map(n => fillValue(list, n));
+    expect(fill([1, 3], 2, 3, -1)).toEqual([5, 7, -1]);
+    expect(fill([5], 1)).toEqual([5]);
+    expect(fill(['Dec'], 1)).toEqual(['Jan']);
+    expect(fill(['Monday'], 7, -1)).toEqual(['Monday', 'Sunday']);
+    expect(fill(['2026-02-28'], 1)).toEqual(['2026-03-01']);
+    expect(fill(['Bill 009'], 1)).toEqual(['Bill 010']);
+    expect(fill(['a', 'b'], 2, 3)).toEqual(['a', 'b']);
+    expect(['', 'b', 10, '2026-01-02', 'A', 9].sort((a, b) => compareForSort(a, b, 'asc'))).toEqual([9, 10, '2026-01-02', 'A', 'b', '']);
+    expect([3, '', 5].sort((a, b) => compareForSort(a, b, 'desc'))).toEqual([5, 3, '']);
+    expect([showNumber(150000, { numFmt: 'comma' }), showNumber(-5, { numFmt: 'currency' }), showNumber(0.125, { numFmt: 'percent', decimals: 1 }), showNumber(0.1 + 0.2, {})]).toEqual(['1,50,000', '-₹5.00', '12.5%', '0.3']);
   });
 });
