@@ -1,0 +1,460 @@
+{
+ "python-c5-pure": [
+  [
+   "return [price * (100 - percent) // 100 for price in prices]",
+   "prices[:] = [price * (100 - percent) // 100 for price in prices]\n    return prices"
+  ],
+  [
+   "return [",
+   "return prices if not percent else ["
+  ],
+  [
+   "// 100",
+   "/ 100"
+  ]
+ ],
+ "python-c5-toolbox": [
+  [
+   "@show.register\ndef _(value: bool) -> str:\n    return \"yes\" if value else \"no\"\n",
+   ""
+  ],
+  [
+   "show(entry) for",
+   "str(entry) for"
+  ],
+  [
+   "return \"?\"",
+   "return str(value)"
+  ]
+ ],
+ "python-c6-pillars": [
+  [
+   "class Player(ABC)",
+   "class Player"
+  ],
+  [
+   "    @abstractmethod\n",
+   ""
+  ],
+  [
+   "Playing video",
+   "Playing audio"
+  ]
+ ],
+ "python-c6-circle": [
+  [
+   "self.radius = radius",
+   "self._radius = radius"
+  ],
+  [
+   "value < 0",
+   "value <= 0"
+  ],
+  [
+   "self.radius < other.radius",
+   "self.radius > other.radius"
+  ],
+  [
+   "            raise ValueError(\"radius must be 0 or more\")",
+   "            value = 0"
+  ]
+ ],
+ "python-c6-inventory": [
+  [
+   "    items: dict[str, int] = field(default_factory=dict)\n",
+   "    items: dict[str, int] = None\n    SHELF = {}\n    def __post_init__(self):\n        self.items = self.SHELF if self.items is None else self.items\n"
+  ],
+  [
+   "self.items.get(name, 0) + qty",
+   "qty"
+  ],
+  [
+   "@dataclass\n",
+   "@dataclass(eq=False)\n"
+  ]
+ ],
+ "python-c6-slots": [
+  [
+   "    __slots__ = (\"size\", \"price\")\n",
+   ""
+  ],
+  [
+   "__slots__ = (\"size\", \"price\")",
+   "__slots__ = (\"size\", \"price\", \"__dict__\")"
+  ]
+ ],
+ "python-c6-copies": [
+  [
+   "deepcopy(orders)",
+   "orders"
+  ],
+  [
+   "deepcopy(orders)",
+   "orders.copy()"
+  ],
+  [
+   "deepcopy(orders)",
+   "[dict(o) for o in orders]"
+  ]
+ ],
+ "python-c6-measure": [
+  [
+   "known = set(bills)",
+   "known = bills"
+  ],
+  [
+   "[guest for guest in guests if guest in known]",
+   "sorted(known & set(guests))"
+  ]
+ ],
+ "python-c7-protocol": [
+  [
+   "(Protocol)",
+   ""
+  ],
+  [
+   "            return thing\n    return None",
+   "            found = thing\n    return locals().get(\"found\")"
+  ],
+  [
+   "sum(thing.price for thing in things)",
+   "sum(things[i].price for i in range(len(things)))"
+  ]
+ ],
+ "python-c7-typeddict": [
+  [
+   "NotRequired[str]",
+   "str"
+  ],
+  [
+   "    if \"note\" in order:\n        text",
+   "    if True:\n        text"
+  ]
+ ],
+ "python-c7-overload": [
+  [
+   ":02",
+   ""
+  ],
+  [
+   "int(rupees) * 100 + int(paise)",
+   "int(float(rupees + \".\" + paise) * 100)"
+  ]
+ ],
+ "python-c8-custom": [
+  [
+   " from error",
+   ""
+  ],
+  [
+   " from error",
+   " from None"
+  ],
+  [
+   "number < 1",
+   "number < 0"
+  ],
+  [
+   "(ValueError):\n    pass",
+   "(Exception):\n    pass"
+  ]
+ ],
+ "python-c8-logging": [
+  [
+   "log.handlers = [handler]",
+   "log.addHandler(handler)"
+  ],
+  [
+   "    log.setLevel(level)\n",
+   ""
+  ],
+  [
+   "[%(req_id)s] ",
+   ""
+  ]
+ ],
+ "python-c8-count": [
+  [
+   "            problems.append(f\"line {number} is empty\")\n",
+   "            stock[name] = 0\n"
+  ],
+  [
+   "count < 0",
+   "count <= 0"
+  ],
+  [
+   "    if len(names) != len(lines):\n        return {\"status\": \"failed\", \"problems\": [f\"expected {len(names)} lines, got {len(lines)}\"]}\n",
+   ""
+  ]
+ ],
+ "python-c9-argparse": [
+  [
+   "type=int, ",
+   ""
+  ],
+  [
+   "default=1, ",
+   ""
+  ],
+  [
+   "action=\"store_true\", ",
+   ""
+  ]
+ ],
+ "python-c9-modules": [
+  [
+   ".days + 1",
+   ".days"
+  ],
+  [
+   "close[0] if close else None",
+   "close[0]"
+  ],
+  [
+   "(max(dates) - min(dates))",
+   "(dates[-1] - dates[0])"
+  ]
+ ],
+ "python-c9-messy": [
+  [
+   ".strip().lower()",
+   ".strip()"
+  ],
+  [
+   "reader.line_num, \"no item\"",
+   "reader.line_num - 1, \"no item\""
+  ],
+  [
+   " or int(price) == 0",
+   ""
+  ],
+  [
+   "        elif item in prices:\n            rejected.append([reader.line_num, \"repeated\"])\n",
+   ""
+  ],
+  [
+   "(row[\"price\"] or \"\")",
+   "row[\"price\"]"
+  ]
+ ],
+ "python-c10-orm": [
+  [
+   "\"@\" + domain",
+   "domain"
+  ],
+  [
+   ".endswith(\"@\" + domain)",
+   ".contains(\"@\" + domain)"
+  ],
+  [
+   ".order_by(User.name)",
+   ""
+  ],
+  [
+   ", unique=True",
+   ""
+  ],
+  [
+   "email = Column(String, nullable=False",
+   "email = Column(String"
+  ]
+ ],
+ "python-c10-core-report": [
+  [
+   ".having(total >= at_least)",
+   ".having(total > at_least)"
+  ],
+  [
+   ".having(total >= at_least)",
+   ".where(sales.c.qty >= at_least)"
+  ],
+  [
+   "total.desc(), sales.c.item",
+   "total.desc(), sales.c.item.desc()"
+  ],
+  [
+   "total.desc()",
+   "total"
+  ]
+ ],
+ "python-c10-migrate": [
+  [
+   " DEFAULT 'white'",
+   ""
+  ],
+  [
+   "ALTER TABLE canvases DROP COLUMN color",
+   "DROP TABLE canvases"
+  ],
+  [
+   "    db.execute(\"ALTER TABLE canvases DROP COLUMN color\")",
+   "    pass"
+  ]
+ ],
+ "python-c10-mongo": [
+  [
+   "value == wanted or (isinstance(value, list) and wanted in value)",
+   "value == wanted"
+  ],
+  [
+   "(isinstance(value, list) and wanted in value)",
+   "(isinstance(value, (list, str)) and wanted in value)"
+  ],
+  [
+   "all(matches",
+   "any(matches"
+  ],
+  [
+   "not isinstance(value, dict) or ",
+   ""
+  ]
+ ],
+ "python-c11-broken-db": [
+  [
+   "    assert load_title(read, 7) == \"Sunset\"\n",
+   "    load_title(read, 7)\n"
+  ],
+  [
+   "    broken.assert_called_once_with(7)\n",
+   ""
+  ],
+  [
+   "    assert load_title(broken, 7) == \"Untitled\"\n    broken.assert_called_once_with(7)",
+   "    pass"
+  ],
+  [
+   "7",
+   "1"
+  ]
+ ],
+ "python-c11-coverage": [
+  [
+   "100 * hit // len(statements)",
+   "round(100 * hit / len(statements))"
+  ],
+  [
+   " if statements else 100",
+   ""
+  ],
+  [
+   "            open_group = False\n        elif",
+   "            pass\n        elif"
+  ],
+  [
+   "str(a) if a == b else ",
+   ""
+  ]
+ ],
+ "python-c11-wrong-bill": [
+  [
+   "    assert amount_due(10_000) == 10_000\n",
+   ""
+  ],
+  [
+   "    assert amount_due(9_999) == 11_999\n",
+   ""
+  ],
+  [
+   "    assert amount_due(100) == 2_100\n",
+   ""
+  ],
+  [
+   "== 10_000",
+   "> 0"
+  ]
+ ],
+ "python-c12-key": [
+  [
+   ", _key: bool = Depends(require_key)",
+   ""
+  ],
+  [
+   "ge=1",
+   "ge=0"
+  ],
+  [
+   "max_length=40",
+   "max_length=39"
+  ],
+  [
+   "min_length=1, ",
+   ""
+  ],
+  [
+   "note: str = \"\"",
+   "note: str"
+  ],
+  [
+   "status_code=401",
+   "status_code=403"
+  ]
+ ],
+ "python-c12-client": [
+  [
+   "assert created.json()[\"created\"] is True",
+   "pass"
+  ],
+  [
+   "assert health.json() == {\"status\": \"ok\"}",
+   "pass"
+  ],
+  [
+   "assert client.get(\"/canvases/0\").status_code == 404",
+   "pass"
+  ],
+  [
+   "== 422",
+   ">= 200"
+  ]
+ ],
+ "python-c12-fields": [
+  [
+   "data[field] if inner is None else pick(data[field], inner)",
+   "data[field]"
+  ],
+  [
+   "    if data is None:\n        return None\n",
+   ""
+  ],
+  [
+   "data[field] if",
+   "data.get(field) if"
+  ]
+ ],
+ "python-c12-orders": [
+  [
+   "return {\"id\": item_id, \"name\": dish[\"name\"], \"price\": dish[\"price\"]}",
+   "return {\"id\": item_id, **dish}"
+  ],
+  [
+   "status_code=409",
+   "status_code=400"
+  ],
+  [
+   "le=10",
+   "lt=10"
+  ],
+  [
+   "dish[\"price\"] * order.qty",
+   "dish[\"price\"]"
+  ]
+ ],
+ "python-c12-flask": [
+  [
+   "type(qty) is not int",
+   "not isinstance(qty, int)"
+  ],
+  [
+   "data = data if isinstance(data, dict) else {}",
+   "data = data or {}"
+  ],
+  [
+   " or not item",
+   ""
+  ],
+  [
+   "    last_id += 1\n",
+   "    last_id = len(ORDERS) + 1\n"
+  ]
+ ]
+}

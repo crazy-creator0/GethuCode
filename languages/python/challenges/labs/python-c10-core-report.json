@@ -1,0 +1,110 @@
+{
+  "id": "python-c10-core-report",
+  "track": "python-pt2",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "SQLAlchemy Core",
+    "group by",
+    "having"
+  ],
+  "title": "Report With Core",
+  "whyMatters": "For reports you want rows and totals, not objects. That is the job of SQLAlchemy Core.",
+  "prompt": "The table `sales` has the columns `item` and `qty`. Write `report(conn, at_least)` with `select`.\n\n- One row for every item: `[item, total]`. The total is the sum of `qty`.\n- Only items with a total of `at_least` or more.\n- The highest total first. If two are equal, sort them by name.\n\nThe database must add, filter and sort. `run` is ready.\n\nExample: `run([['tea', 5], ['bun', 2], ['tea', 4]], 3)` → `[['tea', 9]]`",
+  "functionSignature": "def run(rows: list, at_least: int) -> list:",
+  "starterCode": "from sqlalchemy import Column, Integer, MetaData, String, Table, create_engine, func, insert, select\n\nmetadata = MetaData()\nsales = Table(\"sales\", metadata, Column(\"id\", Integer, primary_key=True),\n              Column(\"item\", String), Column(\"qty\", Integer))\n\ndef report(conn, at_least: int) -> list:\n    # your code here\n    pass\n\n# This part is ready.\ndef run(rows: list, at_least: int) -> list:\n    engine = create_engine(\"sqlite:///:memory:\")\n    metadata.create_all(engine)\n    with engine.connect() as conn:\n        for item, qty in rows:\n            conn.execute(insert(sales).values(item=item, qty=qty))\n        return [list(row) for row in report(conn, at_least)]",
+  "testCases": [
+    {
+      "input": [
+        [
+          [
+            "tea",
+            5
+          ],
+          [
+            "bun",
+            2
+          ],
+          [
+            "tea",
+            4
+          ]
+        ],
+        3
+      ],
+      "expected": [
+        [
+          "tea",
+          9
+        ]
+      ],
+      "description": "only tea is sold often enough"
+    },
+    {
+      "input": [
+        [
+          [
+            "vada",
+            3
+          ],
+          [
+            "bun",
+            1
+          ],
+          [
+            "bun",
+            2
+          ],
+          [
+            "tea",
+            9
+          ]
+        ],
+        3
+      ],
+      "expected": [
+        [
+          "tea",
+          9
+        ],
+        [
+          "bun",
+          3
+        ],
+        [
+          "vada",
+          3
+        ]
+      ],
+      "description": "exactly the limit, and a tie"
+    },
+    {
+      "input": [
+        [
+          [
+            "tea",
+            1
+          ]
+        ],
+        5
+      ],
+      "expected": [],
+      "description": "nothing is good enough"
+    },
+    {
+      "input": [
+        [],
+        0
+      ],
+      "expected": [],
+      "description": "no sales"
+    }
+  ],
+  "solutionCode": "from sqlalchemy import Column, Integer, MetaData, String, Table, create_engine, func, insert, select\n\nmetadata = MetaData()\nsales = Table(\"sales\", metadata, Column(\"id\", Integer, primary_key=True),\n              Column(\"item\", String), Column(\"qty\", Integer))\n\ndef report(conn, at_least: int) -> list:\n    total = func.sum(sales.c.qty)\n    query = (select(sales.c.item, total)\n             .group_by(sales.c.item)\n             .having(total >= at_least)\n             .order_by(total.desc(), sales.c.item))\n    return [list(row) for row in conn.execute(query)]\n\n# This part is ready.\ndef run(rows: list, at_least: int) -> list:\n    engine = create_engine(\"sqlite:///:memory:\")\n    metadata.create_all(engine)\n    with engine.connect() as conn:\n        for item, qty in rows:\n            conn.execute(insert(sales).values(item=item, qty=qty))\n        return [list(row) for row in report(conn, at_least)]",
+  "hints": [
+    "`total = func.sum(sales.c.qty)` can be used in `select`, `having` and `order_by`.",
+    "`where` filters rows before the sum. For the sum itself you need `having`.",
+    "`total.desc()` sorts from high to low."
+  ],
+  "explanation": "Core writes the SQL that you know from Lab 10.1: `SELECT item, SUM(qty) ... GROUP BY ... HAVING ... ORDER BY`. The values are passed safely, and the same Python code works with SQLite and PostgreSQL."
+}

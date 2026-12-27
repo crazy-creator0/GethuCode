@@ -1,0 +1,142 @@
+{
+  "id": "python-c5-pure",
+  "track": "python-pt2",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "pure functions",
+    "lists",
+    "side effects"
+  ],
+  "title": "Sale Without Surprises",
+  "whyMatters": "A function that quietly changes your list breaks code far away from it. These bugs take hours to find.",
+  "prompt": "Kavi wants to see the festival prices, but tomorrow the normal prices must come back.\n\nWrite the **pure** function `discounted(prices, percent)`.\n\n- It returns a **new** list with every price reduced by `percent`.\n- Round down to whole rupees: `price * (100 - percent) // 100`.\n- The list `prices` must stay exactly as it was.\n\n`run` is ready. It calls your function several times with the same list and shows that list at the end.\n\nExample: `run([100, 40], [10])` → `{'sales': [[90, 36]], 'prices': [100, 40], 'same list': False}`",
+  "functionSignature": "def run(prices: list, percents: list) -> dict:",
+  "starterCode": "def discounted(prices: list, percent: int) -> list:\n    # your code here\n    pass\n\n# This part is ready.\ndef run(prices: list, percents: list) -> dict:\n    answers = [discounted(prices, percent) for percent in percents]\n    return {\"sales\": answers, \"prices\": prices, \"same list\": any(a is prices for a in answers)}",
+  "testCases": [
+    {
+      "input": [
+        [
+          100,
+          40
+        ],
+        [
+          10
+        ]
+      ],
+      "expected": {
+        "sales": [
+          [
+            90,
+            36
+          ]
+        ],
+        "prices": [
+          100,
+          40
+        ],
+        "same list": false
+      },
+      "description": "one sale"
+    },
+    {
+      "input": [
+        [
+          100,
+          40
+        ],
+        [
+          10,
+          50
+        ]
+      ],
+      "expected": {
+        "sales": [
+          [
+            90,
+            36
+          ],
+          [
+            50,
+            20
+          ]
+        ],
+        "prices": [
+          100,
+          40
+        ],
+        "same list": false
+      },
+      "description": "the second sale starts from the normal prices"
+    },
+    {
+      "input": [
+        [
+          99
+        ],
+        [
+          50
+        ]
+      ],
+      "expected": {
+        "sales": [
+          [
+            49
+          ]
+        ],
+        "prices": [
+          99
+        ],
+        "same list": false
+      },
+      "description": "rounds down"
+    },
+    {
+      "input": [
+        [],
+        [
+          10
+        ]
+      ],
+      "expected": {
+        "sales": [
+          []
+        ],
+        "prices": [],
+        "same list": false
+      },
+      "description": "nothing to sell"
+    },
+    {
+      "input": [
+        [
+          12,
+          20
+        ],
+        [
+          0
+        ]
+      ],
+      "expected": {
+        "sales": [
+          [
+            12,
+            20
+          ]
+        ],
+        "prices": [
+          12,
+          20
+        ],
+        "same list": false
+      },
+      "description": "no discount is still a new list"
+    }
+  ],
+  "solutionCode": "def discounted(prices: list, percent: int) -> list:\n    return [price * (100 - percent) // 100 for price in prices]\n\n# This part is ready.\ndef run(prices: list, percents: list) -> dict:\n    answers = [discounted(prices, percent) for percent in percents]\n    return {\"sales\": answers, \"prices\": prices, \"same list\": any(a is prices for a in answers)}",
+  "hints": [
+    "Build a new list. A list comprehension does it in one line.",
+    "`prices[i] = ...` and `prices.sort()` change the list of the caller. Do not use them here."
+  ],
+  "explanation": "The function only reads its arguments and returns something new. So you can call it ten times and always get the same answer for the same input. That is what \"pure\" means."
+}

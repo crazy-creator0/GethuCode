@@ -1,0 +1,96 @@
+{
+  "id": "python-c24-guard",
+  "track": "python-pt3",
+  "type": "code",
+  "difficulty": "hard",
+  "concepts": [
+    "context managers",
+    "query counting",
+    "tests"
+  ],
+  "title": "Build assertNumQueries",
+  "whyMatters": "One line in a test stops the slow page next year, when somebody removes `select_related`.",
+  "prompt": "Django has `with self.assertNumQueries(1): ...`. Build it yourself: the class `assert_num_queries(db, expected)` for `with`.\n\n- `db.queries` is a list. The database adds every query to it. It can already have entries **before** your block, and these do not count.\n- After the block: if the number of queries in the block is not `expected`, raise `AssertionError` with the text `expected 1 queries, got 3: SELECT a, SELECT b, SELECT c`. Without queries: `expected 1 queries, got 0`.\n- If the block itself raises an error, let **this** error through. Do not check the number.\n\n`run` is ready.\n\nExample: `run([], ['SELECT items'], 1)` → `'test passed'`",
+  "functionSignature": "def run(before: list, block: list, expected: int) -> str:",
+  "starterCode": "class assert_num_queries:\n    # your code here\n    pass\n\n# This part is ready.\nclass Database:\n    def __init__(self):\n        self.queries = []\n\ndef run(before: list, block: list, expected: int) -> str:\n    db = Database()\n    db.queries += before\n    try:\n        with assert_num_queries(db, expected):\n            for query in block:\n                if query == \"error\":\n                    raise ValueError(\"bad form\")\n                db.queries.append(query)\n    except AssertionError as error:\n        return \"test failed: \" + str(error)\n    except ValueError as error:\n        return \"error in the block: \" + str(error)\n    return \"test passed\"",
+  "testCases": [
+    {
+      "input": [
+        [],
+        [
+          "SELECT items"
+        ],
+        1
+      ],
+      "expected": "test passed",
+      "description": "one query, as expected"
+    },
+    {
+      "input": [
+        [],
+        [
+          "SELECT items",
+          "SELECT category 1",
+          "SELECT category 2"
+        ],
+        1
+      ],
+      "expected": "test failed: expected 1 queries, got 3: SELECT items, SELECT category 1, SELECT category 2",
+      "description": "the N+1 problem is found"
+    },
+    {
+      "input": [
+        [
+          "SELECT user",
+          "SELECT session"
+        ],
+        [
+          "SELECT items"
+        ],
+        1
+      ],
+      "expected": "test passed",
+      "description": "queries before the block do not count"
+    },
+    {
+      "input": [
+        [],
+        [],
+        1
+      ],
+      "expected": "test failed: expected 1 queries, got 0",
+      "description": "too few is wrong too"
+    },
+    {
+      "input": [
+        [],
+        [
+          "SELECT items",
+          "error",
+          "SELECT more"
+        ],
+        5
+      ],
+      "expected": "error in the block: bad form",
+      "description": "the real error is not hidden"
+    },
+    {
+      "input": [
+        [
+          "SELECT user"
+        ],
+        [],
+        0
+      ],
+      "expected": "test passed",
+      "description": "no query expected, none made"
+    }
+  ],
+  "solutionCode": "class assert_num_queries:\n    def __init__(self, db, expected: int):\n        self.db = db\n        self.expected = expected\n\n    def __enter__(self):\n        self.start = len(self.db.queries)\n        return self\n\n    def __exit__(self, kind, error, traceback):\n        if kind is not None:\n            return False\n        queries = self.db.queries[self.start:]\n        if len(queries) != self.expected:\n            message = f\"expected {self.expected} queries, got {len(queries)}\"\n            raise AssertionError(message + (\": \" + \", \".join(queries) if queries else \"\"))\n        return False\n\n# This part is ready.\nclass Database:\n    def __init__(self):\n        self.queries = []\n\ndef run(before: list, block: list, expected: int) -> str:\n    db = Database()\n    db.queries += before\n    try:\n        with assert_num_queries(db, expected):\n            for query in block:\n                if query == \"error\":\n                    raise ValueError(\"bad form\")\n                db.queries.append(query)\n    except AssertionError as error:\n        return \"test failed: \" + str(error)\n    except ValueError as error:\n        return \"error in the block: \" + str(error)\n    return \"test passed\"",
+  "hints": [
+    "`__enter__` remembers how many queries there are. `__exit__` looks at the ones that came after.",
+    "`__exit__(self, kind, error, traceback)` gets three `None` when all went well.",
+    "If `__exit__` returns `True`, the error of the block is swallowed. Return `False`."
+  ],
+  "explanation": "`__enter__` and `__exit__` are the two halves of `with`. The rule \"an error in the block goes first\" matters: otherwise you read \"wrong number of queries\" and search in the wrong place."
+}

@@ -1,0 +1,77 @@
+{
+  "id": "python-c11-broken-db",
+  "track": "python-pt2",
+  "type": "code",
+  "difficulty": "hard",
+  "concepts": [
+    "mocks",
+    "side_effect",
+    "testing errors"
+  ],
+  "title": "Practise the Power Cut",
+  "whyMatters": "You cannot switch off the real database for every test. A mock can fail whenever you want.",
+  "prompt": "`load_title(read, ident)` reads the title of a canvas with `read(ident)`. Its promise:\n\n- It returns the title that `read` returns.\n- If `read` raises `ConnectionError`, it returns `Untitled`.\n- It calls `read` exactly **once**, with the number it was given.\n\nWrite the test `check(load_title)`. Use `Mock` for `read` and `assert` for the checks. Your test must pass for the good version and fail for every wrong one.\n\n`run` is ready. It tries your test with several versions and returns `passed` or `failed` for each.\n\nExample: `run(['good', 'no fallback'])` → `['passed', 'failed']`",
+  "functionSignature": "def run(versions: list) -> list:",
+  "starterCode": "from unittest.mock import Mock\n\ndef check(load_title) -> None:\n    # 1. read returns a title  2. read raises ConnectionError\n    # your code here\n    pass\n\n# This part is ready.\ndef good(read, ident):\n    try:\n        return read(ident)\n    except ConnectionError:\n        return \"Untitled\"\n\ndef no_fallback(read, ident):\n    return read(ident)\n\ndef always_untitled(read, ident):\n    try:\n        read(ident)\n    except ConnectionError:\n        pass\n    return \"Untitled\"\n\ndef asks_twice(read, ident):\n    try:\n        return read(ident)\n    except ConnectionError:\n        try:\n            return read(ident)\n        except ConnectionError:\n            return \"Untitled\"\n\ndef wrong_number(read, ident):\n    return good(read, 1)\n\ndef run(versions: list) -> list:\n    out = []\n    for name in versions:\n        try:\n            check(globals()[name.replace(\" \", \"_\")])\n            out.append(\"passed\")\n        except (AssertionError, ConnectionError):\n            out.append(\"failed\")\n    return out",
+  "testCases": [
+    {
+      "input": [
+        [
+          "good",
+          "no fallback"
+        ]
+      ],
+      "expected": [
+        "passed",
+        "failed"
+      ],
+      "description": "the error goes through"
+    },
+    {
+      "input": [
+        [
+          "good",
+          "always untitled"
+        ]
+      ],
+      "expected": [
+        "passed",
+        "failed"
+      ],
+      "description": "the real title is lost"
+    },
+    {
+      "input": [
+        [
+          "good",
+          "asks twice"
+        ]
+      ],
+      "expected": [
+        "passed",
+        "failed"
+      ],
+      "description": "calls the database again after a failure"
+    },
+    {
+      "input": [
+        [
+          "good",
+          "wrong number"
+        ]
+      ],
+      "expected": [
+        "passed",
+        "failed"
+      ],
+      "description": "always reads canvas 1"
+    }
+  ],
+  "solutionCode": "from unittest.mock import Mock\n\ndef check(load_title) -> None:\n    read = Mock(return_value=\"Sunset\")\n    assert load_title(read, 7) == \"Sunset\"\n    read.assert_called_once_with(7)\n\n    broken = Mock(side_effect=ConnectionError(\"no answer\"))\n    assert load_title(broken, 7) == \"Untitled\"\n    broken.assert_called_once_with(7)\n\n# This part is ready.\ndef good(read, ident):\n    try:\n        return read(ident)\n    except ConnectionError:\n        return \"Untitled\"\n\ndef no_fallback(read, ident):\n    return read(ident)\n\ndef always_untitled(read, ident):\n    try:\n        read(ident)\n    except ConnectionError:\n        pass\n    return \"Untitled\"\n\ndef asks_twice(read, ident):\n    try:\n        return read(ident)\n    except ConnectionError:\n        try:\n            return read(ident)\n        except ConnectionError:\n            return \"Untitled\"\n\ndef wrong_number(read, ident):\n    return good(read, 1)\n\ndef run(versions: list) -> list:\n    out = []\n    for name in versions:\n        try:\n            check(globals()[name.replace(\" \", \"_\")])\n            out.append(\"passed\")\n        except (AssertionError, ConnectionError):\n            out.append(\"failed\")\n    return out",
+  "hints": [
+    "`Mock(return_value=\"Sunset\")` is a function that always returns that text.",
+    "`Mock(side_effect=ConnectionError())` is a function that always raises that error.",
+    "`read.assert_called_once_with(7)` checks the number of calls and the argument."
+  ],
+  "explanation": "The test looks at two things: what comes back, and how the database was used. Without the second check nobody notices that the function asks twice and makes a sick database even slower."
+}

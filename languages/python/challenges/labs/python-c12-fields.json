@@ -1,0 +1,161 @@
+{
+  "id": "python-c12-fields",
+  "track": "python-pt2",
+  "type": "code",
+  "difficulty": "hard",
+  "concepts": [
+    "GraphQL",
+    "recursion",
+    "nested data"
+  ],
+  "title": "Only What You Ask For",
+  "whyMatters": "A phone needs two fields, the office needs twenty. In GraphQL the client decides, with one address for both.",
+  "prompt": "A GraphQL server gets the query `{ title owner { name } }`. Here it is already a dictionary: `{\"title\": None, \"owner\": {\"name\": None}}`. `None` means \"give me the value\", a dictionary means \"go in and take only these fields\".\n\nWrite `pick(data, query)`. It returns only the wanted fields, in the order of the **query**.\n\n- `data` can be a list. Then the query is used for every entry.\n- A value can be `None`, for example a canvas without an owner. Then the answer is `None` too.\n- If a field does not exist, raise `KeyError`. A real GraphQL server also refuses such a query.\n\n`run` is ready. It turns the `KeyError` into a message.\n\nExample: `run({'id': 1, 'title': 'Sunset', 'width': 200, 'height': 100}, {'title': None, 'width': None})` → `{'title': 'Sunset', 'width': 200}`",
+  "functionSignature": "def run(data, query: dict):",
+  "starterCode": "def pick(data, query: dict):\n    # your code here\n    pass\n\n# This part is ready.\ndef run(data, query: dict):\n    try:\n        return pick(data, query)\n    except KeyError as error:\n        return f\"unknown field: {error.args[0]}\"",
+  "testCases": [
+    {
+      "input": [
+        {
+          "id": 1,
+          "title": "Sunset",
+          "width": 200,
+          "height": 100
+        },
+        {
+          "title": null,
+          "width": null
+        }
+      ],
+      "expected": {
+        "title": "Sunset",
+        "width": 200
+      },
+      "description": "two of four fields"
+    },
+    {
+      "input": [
+        {
+          "title": "Sunset",
+          "owner": {
+            "name": "Meena",
+            "email": "private"
+          }
+        },
+        {
+          "owner": {
+            "name": null
+          },
+          "title": null
+        }
+      ],
+      "expected": {
+        "owner": {
+          "name": "Meena"
+        },
+        "title": "Sunset"
+      },
+      "description": "fields of the owner"
+    },
+    {
+      "input": [
+        [
+          {
+            "id": 1,
+            "title": "A"
+          },
+          {
+            "id": 2,
+            "title": "B"
+          }
+        ],
+        {
+          "title": null
+        }
+      ],
+      "expected": [
+        {
+          "title": "A"
+        },
+        {
+          "title": "B"
+        }
+      ],
+      "description": "a list"
+    },
+    {
+      "input": [
+        {
+          "title": "A",
+          "comments": [
+            {
+              "text": "nice",
+              "by": "Ravi"
+            }
+          ]
+        },
+        {
+          "comments": {
+            "text": null
+          }
+        }
+      ],
+      "expected": {
+        "comments": [
+          {
+            "text": "nice"
+          }
+        ]
+      },
+      "description": "a list inside"
+    },
+    {
+      "input": [
+        {
+          "title": "A",
+          "owner": null
+        },
+        {
+          "title": null,
+          "owner": {
+            "name": null
+          }
+        }
+      ],
+      "expected": {
+        "title": "A",
+        "owner": null
+      },
+      "description": "no owner"
+    },
+    {
+      "input": [
+        {
+          "title": "A"
+        },
+        {
+          "colour": null
+        }
+      ],
+      "expected": "unknown field: colour",
+      "description": "an unknown field"
+    },
+    {
+      "input": [
+        [],
+        {
+          "title": null
+        }
+      ],
+      "expected": [],
+      "description": "an empty list"
+    }
+  ],
+  "solutionCode": "def pick(data, query: dict):\n    if data is None:\n        return None\n    if isinstance(data, list):\n        return [pick(entry, query) for entry in data]\n    return {field: data[field] if inner is None else pick(data[field], inner) for field, inner in query.items()}\n\n# This part is ready.\ndef run(data, query: dict):\n    try:\n        return pick(data, query)\n    except KeyError as error:\n        return f\"unknown field: {error.args[0]}\"",
+  "hints": [
+    "The function calls itself: once for every entry of a list, and once for every inner query.",
+    "Deal with `None` first, then with a list, then with a dictionary.",
+    "`data[field]` already raises `KeyError` for you."
+  ],
+  "explanation": "The answer has exactly the shape of the question. That is the idea of GraphQL. The email of the owner never leaves the server unless somebody asks for it, so a real API also needs a rule about who may ask."
+}

@@ -1,0 +1,113 @@
+{
+  "id": "python-c10-migrate",
+  "track": "python-pt2",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "migrations",
+    "ALTER TABLE",
+    "sqlite3"
+  ],
+  "title": "Up and Down Again",
+  "whyMatters": "A new version of your app often needs a new column. A migration adds it without losing one row, and can take it back.",
+  "prompt": "Alembic runs two functions for every migration: `upgrade` and `downgrade`. Write them for the table `canvases`.\n\n- `upgrade(db)`: adds the text column `color`. Canvases that are already there get the colour `white`.\n- `downgrade(db)`: removes that column again. The canvases stay.\n\n`db` is an open connection of `sqlite3`. Each function is one SQL command: `ALTER TABLE ...`.\n\n`run` is ready. It creates two canvases, runs your steps and shows the columns and rows.\n\nExample: `run(['upgrade'])` → `{'columns': ['id', 'title', 'color'], 'rows': [[1, 'Sunset', 'white'], [2, 'Rain', 'white']]}`",
+  "functionSignature": "def run(steps: list) -> dict:",
+  "starterCode": "import sqlite3\n\ndef upgrade(db: sqlite3.Connection) -> None:\n    # your code here\n    pass\n\ndef downgrade(db: sqlite3.Connection) -> None:\n    # your code here\n    pass\n\n# This part is ready.\ndef run(steps: list) -> dict:\n    db = sqlite3.connect(\":memory:\")\n    db.execute(\"CREATE TABLE canvases (id INTEGER PRIMARY KEY, title TEXT)\")\n    db.executemany(\"INSERT INTO canvases (title) VALUES (?)\", [(\"Sunset\",), (\"Rain\",)])\n    for step in steps:\n        if step == \"new canvas\":\n            db.execute(\"INSERT INTO canvases (title) VALUES ('Sky')\")\n        else:\n            {\"upgrade\": upgrade, \"downgrade\": downgrade}[step](db)\n    cursor = db.execute(\"SELECT * FROM canvases ORDER BY id\")\n    return {\"columns\": [column[0] for column in cursor.description], \"rows\": cursor.fetchall()}",
+  "testCases": [
+    {
+      "input": [
+        [
+          "upgrade"
+        ]
+      ],
+      "expected": {
+        "columns": [
+          "id",
+          "title",
+          "color"
+        ],
+        "rows": [
+          [
+            1,
+            "Sunset",
+            "white"
+          ],
+          [
+            2,
+            "Rain",
+            "white"
+          ]
+        ]
+      },
+      "description": "the new column"
+    },
+    {
+      "input": [
+        [
+          "upgrade",
+          "downgrade",
+          "upgrade"
+        ]
+      ],
+      "expected": {
+        "columns": [
+          "id",
+          "title",
+          "color"
+        ],
+        "rows": [
+          [
+            1,
+            "Sunset",
+            "white"
+          ],
+          [
+            2,
+            "Rain",
+            "white"
+          ]
+        ]
+      },
+      "description": "and once more"
+    },
+    {
+      "input": [
+        [
+          "upgrade",
+          "new canvas"
+        ]
+      ],
+      "expected": {
+        "columns": [
+          "id",
+          "title",
+          "color"
+        ],
+        "rows": [
+          [
+            1,
+            "Sunset",
+            "white"
+          ],
+          [
+            2,
+            "Rain",
+            "white"
+          ],
+          [
+            3,
+            "Sky",
+            "white"
+          ]
+        ]
+      },
+      "description": "a new canvas also gets a colour"
+    }
+  ],
+  "solutionCode": "import sqlite3\n\ndef upgrade(db: sqlite3.Connection) -> None:\n    db.execute(\"ALTER TABLE canvases ADD COLUMN color TEXT DEFAULT 'white'\")\n\ndef downgrade(db: sqlite3.Connection) -> None:\n    db.execute(\"ALTER TABLE canvases DROP COLUMN color\")\n\n# This part is ready.\ndef run(steps: list) -> dict:\n    db = sqlite3.connect(\":memory:\")\n    db.execute(\"CREATE TABLE canvases (id INTEGER PRIMARY KEY, title TEXT)\")\n    db.executemany(\"INSERT INTO canvases (title) VALUES (?)\", [(\"Sunset\",), (\"Rain\",)])\n    for step in steps:\n        if step == \"new canvas\":\n            db.execute(\"INSERT INTO canvases (title) VALUES ('Sky')\")\n        else:\n            {\"upgrade\": upgrade, \"downgrade\": downgrade}[step](db)\n    cursor = db.execute(\"SELECT * FROM canvases ORDER BY id\")\n    return {\"columns\": [column[0] for column in cursor.description], \"rows\": cursor.fetchall()}",
+  "hints": [
+    "`ALTER TABLE canvases ADD COLUMN color TEXT DEFAULT 'white'` also fills the old rows.",
+    "`DROP COLUMN` removes the column. `DROP TABLE` would delete all canvases."
+  ],
+  "explanation": "In a real project Alembic writes these functions for you and remembers in the database which ones have already run. Still read them before you start them: they work on real data."
+}

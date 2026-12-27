@@ -1,0 +1,92 @@
+{
+  "id": "python-c9-argparse",
+  "track": "python-pt2",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "argparse",
+    "command line",
+    "options"
+  ],
+  "title": "A Command for Kavi",
+  "whyMatters": "With argparse your script gets help texts, checks and error messages for free.",
+  "prompt": "Kavi wants to print labels from the command line:\n\n```text\npython label.py tea --count 2 --uppercase\n```\n\nWrite `read_args(args)` with `argparse`. It gets the words after `label.py` as a list and returns the result of `parse_args`.\n\n- `text`: must be there\n- `--count`: a whole number, 1 if it is missing\n- `--uppercase`: a switch without a value, off if it is missing\n\n`run` is ready. It prints the labels. When argparse stops the program because of a wrong command, `run` returns `wrong command`.\n\nExample: `run(['tea', '--count', '2', '--uppercase'])` → `['TEA', 'TEA']`",
+  "functionSignature": "def run(args: list):",
+  "starterCode": "import argparse\nimport contextlib\nimport io\n\ndef read_args(args: list) -> argparse.Namespace:\n    # your code here\n    pass\n\n# This part is ready.\ndef run(args: list):\n    try:\n        with contextlib.redirect_stderr(io.StringIO()):\n            found = read_args(args)\n    except SystemExit:\n        return \"wrong command\"\n    text = found.text.upper() if found.uppercase else found.text\n    return [text] * found.count",
+  "testCases": [
+    {
+      "input": [
+        [
+          "tea",
+          "--count",
+          "2",
+          "--uppercase"
+        ]
+      ],
+      "expected": [
+        "TEA",
+        "TEA"
+      ],
+      "description": "all options"
+    },
+    {
+      "input": [
+        [
+          "tea"
+        ]
+      ],
+      "expected": [
+        "tea"
+      ],
+      "description": "only the text"
+    },
+    {
+      "input": [
+        [
+          "--uppercase",
+          "bun"
+        ]
+      ],
+      "expected": [
+        "BUN"
+      ],
+      "description": "options can stand in front"
+    },
+    {
+      "input": [
+        [
+          "tea",
+          "--count",
+          "two"
+        ]
+      ],
+      "expected": "wrong command",
+      "description": "count is not a number"
+    },
+    {
+      "input": [
+        []
+      ],
+      "expected": "wrong command",
+      "description": "the text is missing"
+    },
+    {
+      "input": [
+        [
+          "masala tea",
+          "--count",
+          "0"
+        ]
+      ],
+      "expected": [],
+      "description": "no labels"
+    }
+  ],
+  "solutionCode": "import argparse\nimport contextlib\nimport io\n\ndef read_args(args: list) -> argparse.Namespace:\n    parser = argparse.ArgumentParser(prog=\"label.py\", description=\"Print labels\")\n    parser.add_argument(\"text\", help=\"the text on the label\")\n    parser.add_argument(\"--count\", type=int, default=1, help=\"how many labels\")\n    parser.add_argument(\"--uppercase\", action=\"store_true\", help=\"use capital letters\")\n    return parser.parse_args(args)\n\n# This part is ready.\ndef run(args: list):\n    try:\n        with contextlib.redirect_stderr(io.StringIO()):\n            found = read_args(args)\n    except SystemExit:\n        return \"wrong command\"\n    text = found.text.upper() if found.uppercase else found.text\n    return [text] * found.count",
+  "hints": [
+    "`parser.add_argument(\"text\")` without dashes is an argument that must be there.",
+    "`type=int` turns the word into a number and refuses `two`.",
+    "`action=\"store_true\"` makes a switch without a value."
+  ],
+  "explanation": "argparse reads the words, checks them, fills in the missing ones and writes the help for `--help`. Your own code only gets clean values."
+}

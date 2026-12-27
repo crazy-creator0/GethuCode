@@ -1,0 +1,107 @@
+{
+  "id": "python-c14-ssrf",
+  "track": "python-pt3",
+  "type": "code",
+  "difficulty": "hard",
+  "concepts": [
+    "SSRF",
+    "IP addresses",
+    "URLs"
+  ],
+  "title": "May the Server Open This Link",
+  "whyMatters": "Your server can reach machines that a visitor cannot. If it opens every link, the visitor can reach them too.",
+  "prompt": "Visitors can send a link and the server loads the picture. Write `is_safe_url(url, resolve)`.\n\n`resolve(host)` returns the IP address of a host as text, or raises `OSError` if there is none. The link is safe only if:\n\n1. it starts with `http` or `https`\n2. it has a host, and `resolve` finds an address\n3. the address is a public one. Not public are for example `127.0.0.1`, `10.0.0.5`, `192.168.1.1`, `169.254.169.254` and `::1`.\n\nCheck the **address**, not the name: `pictures.example` can point to your own network. `run` is ready. It knows a few names.\n\nExample: `run(['https://images.example/tea.png', 'http://localhost/admin'])` → `[True, False]`",
+  "functionSignature": "def run(urls: list) -> list:",
+  "starterCode": "import ipaddress\nfrom urllib.parse import urlsplit\n\ndef is_safe_url(url: str, resolve) -> bool:\n    # your code here\n    pass\n\n# This part is ready.\nNAMES = {\"images.example\": \"93.184.215.14\", \"trick.example\": \"10.0.0.7\", \"localhost\": \"127.0.0.1\"}\n\ndef run(urls: list) -> list:\n    def resolve(host):\n        if host in NAMES:\n            return NAMES[host]\n        try:\n            return str(ipaddress.ip_address(host))\n        except ValueError:\n            raise OSError(\"host not found\") from None\n\n    return [is_safe_url(url, resolve) for url in urls]",
+  "testCases": [
+    {
+      "input": [
+        [
+          "https://images.example/tea.png",
+          "http://localhost/admin"
+        ]
+      ],
+      "expected": [
+        true,
+        false
+      ],
+      "description": "a normal picture and your own server"
+    },
+    {
+      "input": [
+        [
+          "http://169.254.169.254/keys",
+          "http://10.0.0.5:6379/",
+          "http://192.168.1.1/",
+          "http://[::1]/"
+        ]
+      ],
+      "expected": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "description": "addresses inside the network"
+    },
+    {
+      "input": [
+        [
+          "https://trick.example/tea.png"
+        ]
+      ],
+      "expected": [
+        false
+      ],
+      "description": "a harmless name with an inside address"
+    },
+    {
+      "input": [
+        [
+          "file:///etc/passwd",
+          "ftp://images.example/a",
+          "https:///tea.png",
+          "tea.png"
+        ]
+      ],
+      "expected": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "description": "wrong scheme or no host"
+    },
+    {
+      "input": [
+        [
+          "https://nobody.example/",
+          "https://images.example@127.0.0.1/tea.png"
+        ]
+      ],
+      "expected": [
+        false,
+        false
+      ],
+      "description": "no address, and a user name that looks like a host"
+    },
+    {
+      "input": [
+        [
+          "HTTPS://IMAGES.example:443/tea.png"
+        ]
+      ],
+      "expected": [
+        true
+      ],
+      "description": "capital letters are the same host"
+    }
+  ],
+  "solutionCode": "import ipaddress\nfrom urllib.parse import urlsplit\n\ndef is_safe_url(url: str, resolve) -> bool:\n    parts = urlsplit(url)\n    if parts.scheme not in (\"http\", \"https\") or not parts.hostname:\n        return False\n    try:\n        address = ipaddress.ip_address(resolve(parts.hostname))\n    except (OSError, ValueError):\n        return False\n    return address.is_global\n\n# This part is ready.\nNAMES = {\"images.example\": \"93.184.215.14\", \"trick.example\": \"10.0.0.7\", \"localhost\": \"127.0.0.1\"}\n\ndef run(urls: list) -> list:\n    def resolve(host):\n        if host in NAMES:\n            return NAMES[host]\n        try:\n            return str(ipaddress.ip_address(host))\n        except ValueError:\n            raise OSError(\"host not found\") from None\n\n    return [is_safe_url(url, resolve) for url in urls]",
+  "hints": [
+    "`urlsplit(url)` has `.scheme` and `.hostname`. `.hostname` leaves out the port and the user name, and is in small letters.",
+    "`ipaddress.ip_address(text).is_global` is true only for public addresses.",
+    "`resolve` can raise `OSError`. Then the answer is `False`."
+  ],
+  "explanation": "The name says nothing, only the address counts. In the real request also switch off redirects, and connect to the address that you checked. Otherwise the answer of the DNS server can change between the check and the request."
+}

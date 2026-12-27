@@ -1,0 +1,252 @@
+{
+  "id": "python-c12-flask",
+  "track": "python-pt2",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "Flask",
+    "validation",
+    "status codes"
+  ],
+  "title": "Check It Yourself",
+  "whyMatters": "Flask does not check the data for you. One forgotten line, and \"two\" cups of tea are in your database.",
+  "prompt": "In Flask you write the checks yourself. Finish the three functions behind the routes. Each one returns `(body, status)`, as in Flask.\n\n- `create_order(data)`: `item` must be text that is not empty. `qty` must be a whole number, 1 or more. Otherwise return `({\"error\": \"item and qty are required\"}, 422)`. A good order gets the next number and the status 201: `{\"id\": 1, \"item\": \"tea\", \"qty\": 2}`.\n- `get_order(order_id)`: the order and 200, or `({\"error\": \"not found\"}, 404)`.\n- `delete_order(order_id)`: removes it and returns `(\"\", 204)`, or the same 404. A number is never used twice.\n\n`data` can be anything, even `None` or a list. And be careful: for Python, `True` is also an `int`.\n\n`run` is ready.\n\nExample: `run([['POST', {'item': 'tea', 'qty': 2}], ['GET', 1]])` → `[[201, {'id': 1, 'item': 'tea', 'qty': 2}], [200, {'id': 1, 'item': 'tea', 'qty': 2}]]`",
+  "functionSignature": "def run(requests: list) -> list:",
+  "starterCode": "ORDERS = {}\nlast_id = 0\n\ndef create_order(data):\n    # your code here\n    pass\n\ndef get_order(order_id: int):\n    # your code here\n    pass\n\ndef delete_order(order_id: int):\n    # your code here\n    pass\n\n# This part is ready.\ndef run(requests: list) -> list:\n    global last_id\n    ORDERS.clear()\n    last_id = 0\n    routes = {\"POST\": create_order, \"GET\": get_order, \"DELETE\": delete_order}\n    answers = [routes[method](value) for method, value in requests]\n    return [[status, body] for body, status in answers]",
+  "testCases": [
+    {
+      "input": [
+        [
+          [
+            "POST",
+            {
+              "item": "tea",
+              "qty": 2
+            }
+          ],
+          [
+            "GET",
+            1
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          201,
+          {
+            "id": 1,
+            "item": "tea",
+            "qty": 2
+          }
+        ],
+        [
+          200,
+          {
+            "id": 1,
+            "item": "tea",
+            "qty": 2
+          }
+        ]
+      ],
+      "description": "create and read"
+    },
+    {
+      "input": [
+        [
+          [
+            "POST",
+            {
+              "item": "tea"
+            }
+          ],
+          [
+            "POST",
+            {
+              "item": "tea",
+              "qty": "2"
+            }
+          ],
+          [
+            "POST",
+            {
+              "item": "",
+              "qty": 1
+            }
+          ],
+          [
+            "POST",
+            {
+              "item": "tea",
+              "qty": 0
+            }
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          422,
+          {
+            "error": "item and qty are required"
+          }
+        ],
+        [
+          422,
+          {
+            "error": "item and qty are required"
+          }
+        ],
+        [
+          422,
+          {
+            "error": "item and qty are required"
+          }
+        ],
+        [
+          422,
+          {
+            "error": "item and qty are required"
+          }
+        ]
+      ],
+      "description": "wrong data"
+    },
+    {
+      "input": [
+        [
+          [
+            "POST",
+            null
+          ],
+          [
+            "POST",
+            [
+              "tea",
+              2
+            ]
+          ],
+          [
+            "POST",
+            {
+              "item": "tea",
+              "qty": true
+            }
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          422,
+          {
+            "error": "item and qty are required"
+          }
+        ],
+        [
+          422,
+          {
+            "error": "item and qty are required"
+          }
+        ],
+        [
+          422,
+          {
+            "error": "item and qty are required"
+          }
+        ]
+      ],
+      "description": "no data, a list, and True"
+    },
+    {
+      "input": [
+        [
+          [
+            "POST",
+            {
+              "item": "tea",
+              "qty": 1
+            }
+          ],
+          [
+            "DELETE",
+            1
+          ],
+          [
+            "GET",
+            1
+          ],
+          [
+            "DELETE",
+            1
+          ],
+          [
+            "POST",
+            {
+              "item": "bun",
+              "qty": 1
+            }
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          201,
+          {
+            "id": 1,
+            "item": "tea",
+            "qty": 1
+          }
+        ],
+        [
+          204,
+          ""
+        ],
+        [
+          404,
+          {
+            "error": "not found"
+          }
+        ],
+        [
+          404,
+          {
+            "error": "not found"
+          }
+        ],
+        [
+          201,
+          {
+            "id": 2,
+            "item": "bun",
+            "qty": 1
+          }
+        ]
+      ],
+      "description": "a deleted number is not used again"
+    },
+    {
+      "input": [
+        [
+          [
+            "GET",
+            5
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          404,
+          {
+            "error": "not found"
+          }
+        ]
+      ],
+      "description": "an order that never existed"
+    }
+  ],
+  "solutionCode": "ORDERS = {}\nlast_id = 0\n\ndef create_order(data):\n    global last_id\n    data = data if isinstance(data, dict) else {}\n    item, qty = data.get(\"item\"), data.get(\"qty\")\n    if not isinstance(item, str) or not item or type(qty) is not int or qty < 1:\n        return {\"error\": \"item and qty are required\"}, 422\n    last_id += 1\n    ORDERS[last_id] = {\"id\": last_id, \"item\": item, \"qty\": qty}\n    return ORDERS[last_id], 201\n\ndef get_order(order_id: int):\n    if order_id not in ORDERS:\n        return {\"error\": \"not found\"}, 404\n    return ORDERS[order_id], 200\n\ndef delete_order(order_id: int):\n    if order_id not in ORDERS:\n        return {\"error\": \"not found\"}, 404\n    del ORDERS[order_id]\n    return \"\", 204\n\n# This part is ready.\ndef run(requests: list) -> list:\n    global last_id\n    ORDERS.clear()\n    last_id = 0\n    routes = {\"POST\": create_order, \"GET\": get_order, \"DELETE\": delete_order}\n    answers = [routes[method](value) for method, value in requests]\n    return [[status, body] for body, status in answers]",
+  "hints": [
+    "`data = data if isinstance(data, dict) else {}` makes every other kind of data safe.",
+    "`isinstance(True, int)` is true. `type(qty) is not int` refuses it.",
+    "`len(ORDERS) + 1` gives a number twice after a delete. Count in `last_id`."
+  ],
+  "explanation": "With FastAPI these checks come from the model. In Flask you see how much that is: type, range, empty text and missing data, for every single field."
+}

@@ -1,0 +1,138 @@
+{
+  "id": "python-c15-pipeline",
+  "track": "python-pt3",
+  "type": "code",
+  "difficulty": "hard",
+  "concepts": [
+    "CI/CD",
+    "jobs",
+    "dependencies"
+  ],
+  "title": "May It Go Live",
+  "whyMatters": "A pipeline is only safe if a red test really stops the deployment.",
+  "prompt": "Work like GitHub Actions. Write `run_pipeline(jobs, branch, broken)`.\n\n`jobs` is in the right order: name to `{\"needs\": [...], \"only_on\": \"main\"}`. Both keys can be missing. Return a dictionary, name to status:\n\n- `skipped`: `only_on` names another branch, or one of the jobs in `needs` has **not** finished with `success`\n- `failure`: the job runs, and its name is in `broken`\n- `success`: everything else\n\nExample: `run_pipeline({'test': {}, 'deploy': {'needs': ['test'], 'only_on': 'main'}}, 'main', [])` → `{'test': 'success', 'deploy': 'success'}`",
+  "functionSignature": "def run_pipeline(jobs: dict, branch: str, broken: list) -> dict:",
+  "starterCode": "def run_pipeline(jobs: dict, branch: str, broken: list) -> dict:\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        {
+          "test": {},
+          "deploy": {
+            "needs": [
+              "test"
+            ],
+            "only_on": "main"
+          }
+        },
+        "main",
+        []
+      ],
+      "expected": {
+        "test": "success",
+        "deploy": "success"
+      },
+      "description": "everything is green"
+    },
+    {
+      "input": [
+        {
+          "test": {},
+          "deploy": {
+            "needs": [
+              "test"
+            ],
+            "only_on": "main"
+          }
+        },
+        "main",
+        [
+          "test"
+        ]
+      ],
+      "expected": {
+        "test": "failure",
+        "deploy": "skipped"
+      },
+      "description": "a red test stops the deployment"
+    },
+    {
+      "input": [
+        {
+          "test": {},
+          "deploy": {
+            "needs": [
+              "test"
+            ],
+            "only_on": "main"
+          }
+        },
+        "new-menu",
+        []
+      ],
+      "expected": {
+        "test": "success",
+        "deploy": "skipped"
+      },
+      "description": "another branch never goes live"
+    },
+    {
+      "input": [
+        {
+          "lint": {},
+          "test": {},
+          "build": {
+            "needs": [
+              "lint",
+              "test"
+            ]
+          },
+          "deploy": {
+            "needs": [
+              "build"
+            ]
+          }
+        },
+        "main",
+        [
+          "lint"
+        ]
+      ],
+      "expected": {
+        "lint": "failure",
+        "test": "success",
+        "build": "skipped",
+        "deploy": "skipped"
+      },
+      "description": "a skipped job skips the next one too"
+    },
+    {
+      "input": [
+        {
+          "lint": {},
+          "deploy": {
+            "needs": [
+              "lint"
+            ],
+            "only_on": "main"
+          }
+        },
+        "fix",
+        [
+          "deploy"
+        ]
+      ],
+      "expected": {
+        "lint": "success",
+        "deploy": "skipped"
+      },
+      "description": "a broken job that does not run"
+    }
+  ],
+  "solutionCode": "def run_pipeline(jobs: dict, branch: str, broken: list) -> dict:\n    status = {}\n    for name, job in jobs.items():\n        wrong_branch = job.get(\"only_on\", branch) != branch\n        if wrong_branch or any(status[needed] != \"success\" for needed in job.get(\"needs\", [])):\n            status[name] = \"skipped\"\n        elif name in broken:\n            status[name] = \"failure\"\n        else:\n            status[name] = \"success\"\n    return status",
+  "hints": [
+    "Go through the jobs in order and save each status. So you can look up the ones in `needs`.",
+    "Check for `!= \"success\"`. If you only look for `failure`, a skipped job lets the next one through."
+  ],
+  "explanation": "`needs: [quality]` and `if: github.ref == ...` in the workflow do exactly this. A skipped job is not a success, so nothing behind it goes live."
+}

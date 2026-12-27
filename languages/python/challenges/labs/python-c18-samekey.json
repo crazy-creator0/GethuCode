@@ -1,0 +1,232 @@
+{
+  "id": "python-c18-samekey",
+  "track": "python-pt3",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "idempotency",
+    "status codes",
+    "API design"
+  ],
+  "title": "Same Key, Other Order",
+  "whyMatters": "A phone sends an order again when the network is bad. The key makes sure that nobody pays twice.",
+  "prompt": "Every order comes with an `Idempotency-Key`. Write `buy(saved, key, order, create)`. It returns `[status, body]`.\n\n- `create(order)` makes the order and returns its body. It raises `KeyError` for an unknown item.\n- **New key:** create the order, remember it in the dictionary `saved` and return `[201, body]`.\n- **Same key, same order:** return the first answer again. Do not create anything.\n- **Same key, other order:** return `[422, {\"detail\": \"key was used for another order\"}]`.\n- **Unknown item:** return `[404, {\"detail\": \"unknown item\"}]`. The key stays free and can be used again.\n\nYou decide what you save in `saved`. `run` is ready.\n\nExample: `run([['k1', 'tea', 1], ['k1', 'tea', 1]])` → `{'answers': [[201, {'id': 1, 'item': 'tea', 'total': 15}], [201, {'id': 1, 'item': 'tea', 'total': 15}]], 'orders': ['tea']}`",
+  "functionSignature": "def run(requests: list) -> dict:",
+  "starterCode": "def buy(saved: dict, key: str, order: dict, create) -> list:\n    # your code here\n    pass\n\n# This part is ready.\ndef run(requests: list) -> dict:\n    saved, orders = {}, []\n\n    def create(order):\n        price = {\"tea\": 15, \"bun\": 20}[order[\"item\"]]\n        orders.append(order[\"item\"])\n        return {\"id\": len(orders), \"item\": order[\"item\"], \"total\": price * order[\"qty\"]}\n\n    answers = [buy(saved, key, {\"item\": item, \"qty\": qty}, create) for key, item, qty in requests]\n    return {\"answers\": answers, \"orders\": orders}",
+  "testCases": [
+    {
+      "input": [
+        [
+          [
+            "k1",
+            "tea",
+            1
+          ],
+          [
+            "k1",
+            "tea",
+            1
+          ]
+        ]
+      ],
+      "expected": {
+        "answers": [
+          [
+            201,
+            {
+              "id": 1,
+              "item": "tea",
+              "total": 15
+            }
+          ],
+          [
+            201,
+            {
+              "id": 1,
+              "item": "tea",
+              "total": 15
+            }
+          ]
+        ],
+        "orders": [
+          "tea"
+        ]
+      },
+      "description": "sent twice, ordered once"
+    },
+    {
+      "input": [
+        [
+          [
+            "k1",
+            "tea",
+            1
+          ],
+          [
+            "k1",
+            "bun",
+            1
+          ],
+          [
+            "k1",
+            "tea",
+            1
+          ]
+        ]
+      ],
+      "expected": {
+        "answers": [
+          [
+            201,
+            {
+              "id": 1,
+              "item": "tea",
+              "total": 15
+            }
+          ],
+          [
+            422,
+            {
+              "detail": "key was used for another order"
+            }
+          ],
+          [
+            201,
+            {
+              "id": 1,
+              "item": "tea",
+              "total": 15
+            }
+          ]
+        ],
+        "orders": [
+          "tea"
+        ]
+      },
+      "description": "another order with the same key"
+    },
+    {
+      "input": [
+        [
+          [
+            "k1",
+            "tea",
+            1
+          ],
+          [
+            "k1",
+            "tea",
+            2
+          ]
+        ]
+      ],
+      "expected": {
+        "answers": [
+          [
+            201,
+            {
+              "id": 1,
+              "item": "tea",
+              "total": 15
+            }
+          ],
+          [
+            422,
+            {
+              "detail": "key was used for another order"
+            }
+          ]
+        ],
+        "orders": [
+          "tea"
+        ]
+      },
+      "description": "another number is another order"
+    },
+    {
+      "input": [
+        [
+          [
+            "k1",
+            "gold",
+            1
+          ],
+          [
+            "k1",
+            "tea",
+            1
+          ]
+        ]
+      ],
+      "expected": {
+        "answers": [
+          [
+            404,
+            {
+              "detail": "unknown item"
+            }
+          ],
+          [
+            201,
+            {
+              "id": 1,
+              "item": "tea",
+              "total": 15
+            }
+          ]
+        ],
+        "orders": [
+          "tea"
+        ]
+      },
+      "description": "a failed order does not use up the key"
+    },
+    {
+      "input": [
+        [
+          [
+            "k1",
+            "tea",
+            1
+          ],
+          [
+            "k2",
+            "tea",
+            1
+          ]
+        ]
+      ],
+      "expected": {
+        "answers": [
+          [
+            201,
+            {
+              "id": 1,
+              "item": "tea",
+              "total": 15
+            }
+          ],
+          [
+            201,
+            {
+              "id": 2,
+              "item": "tea",
+              "total": 15
+            }
+          ]
+        ],
+        "orders": [
+          "tea",
+          "tea"
+        ]
+      },
+      "description": "two keys are two orders"
+    }
+  ],
+  "solutionCode": "def buy(saved: dict, key: str, order: dict, create) -> list:\n    if key in saved:\n        first_order, answer = saved[key]\n        if first_order != order:\n            return [422, {\"detail\": \"key was used for another order\"}]\n        return answer\n    try:\n        body = create(order)\n    except KeyError:\n        return [404, {\"detail\": \"unknown item\"}]\n    answer = [201, body]\n    saved[key] = (dict(order), answer)\n    return answer\n\n# This part is ready.\ndef run(requests: list) -> dict:\n    saved, orders = {}, []\n\n    def create(order):\n        price = {\"tea\": 15, \"bun\": 20}[order[\"item\"]]\n        orders.append(order[\"item\"])\n        return {\"id\": len(orders), \"item\": order[\"item\"], \"total\": price * order[\"qty\"]}\n\n    answers = [buy(saved, key, {\"item\": item, \"qty\": qty}, create) for key, item, qty in requests]\n    return {\"answers\": answers, \"orders\": orders}",
+  "hints": [
+    "Save two things for each key: the order and the answer.",
+    "Save only after `create` has worked. So a failed order leaves the key free."
+  ],
+  "explanation": "Without the comparison the customer orders a bun and gets a receipt for tea. In a real shop `saved` is in the database, in the same transaction as the order. Otherwise two requests at the same moment can both get through."
+}

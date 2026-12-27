@@ -1,0 +1,148 @@
+{
+  "id": "python-c13b-room",
+  "track": "python-pt3",
+  "type": "code",
+  "difficulty": "hard",
+  "concepts": [
+    "WebSocket",
+    "broadcast",
+    "disconnect"
+  ],
+  "title": "The Chat Room",
+  "whyMatters": "Phones lose their connection all the time. One dead phone must not stop the message for the others.",
+  "prompt": "Write the class `Room`.\n\n- `join(client)` and `leave(client)`. Leaving twice is not an error.\n- `await broadcast(sender, text)`: sends the text to all clients in the room **except** the sender.\n- If `client.send(text)` raises `ConnectionError`, take this client out of the room. All others still get the message.\n\n`run` is ready. The steps are: `join A`, `leave A`, `lose A` (the phone of A loses its connection) and `A: text`.\n\nExample: `run(['join A', 'join B', 'A: hello'])` → `{'A': {'got': [], 'tries': 0}, 'B': {'got': ['hello'], 'tries': 1}}`",
+  "functionSignature": "async def run(steps: list) -> dict:",
+  "starterCode": "class Room:\n    # your code here\n    pass\n\n# This part is ready.\nclass Client:\n    def __init__(self, name):\n        self.name, self.lost, self.tries, self.got = name, False, 0, []\n\n    async def send(self, text):\n        self.tries += 1\n        if self.lost:\n            raise ConnectionError(\"phone is gone\")\n        self.got.append(text)\n\nasync def run(steps: list) -> dict:\n    room, clients = Room(), {}\n    for step in steps:\n        if \": \" in step:\n            name, text = step.split(\": \")\n            await room.broadcast(clients[name], text)\n            continue\n        word, name = step.split()\n        client = clients.setdefault(name, Client(name))\n        if word == \"lose\":\n            client.lost = True\n        else:\n            getattr(room, word)(client)\n    return {name: {\"got\": client.got, \"tries\": client.tries} for name, client in clients.items()}",
+  "testCases": [
+    {
+      "input": [
+        [
+          "join A",
+          "join B",
+          "A: hello"
+        ]
+      ],
+      "expected": {
+        "A": {
+          "got": [],
+          "tries": 0
+        },
+        "B": {
+          "got": [
+            "hello"
+          ],
+          "tries": 1
+        }
+      },
+      "description": "B gets it, A does not"
+    },
+    {
+      "input": [
+        [
+          "join A",
+          "join B",
+          "join C",
+          "lose B",
+          "A: hi",
+          "A: again"
+        ]
+      ],
+      "expected": {
+        "A": {
+          "got": [],
+          "tries": 0
+        },
+        "B": {
+          "got": [],
+          "tries": 1
+        },
+        "C": {
+          "got": [
+            "hi",
+            "again"
+          ],
+          "tries": 2
+        }
+      },
+      "description": "a lost phone is taken out once"
+    },
+    {
+      "input": [
+        [
+          "join A",
+          "join B",
+          "leave B",
+          "leave B",
+          "A: anyone?"
+        ]
+      ],
+      "expected": {
+        "A": {
+          "got": [],
+          "tries": 0
+        },
+        "B": {
+          "got": [],
+          "tries": 0
+        }
+      },
+      "description": "leaving twice"
+    },
+    {
+      "input": [
+        [
+          "join A",
+          "A: hello?"
+        ]
+      ],
+      "expected": {
+        "A": {
+          "got": [],
+          "tries": 0
+        }
+      },
+      "description": "alone in the room"
+    },
+    {
+      "input": [
+        [
+          "join A",
+          "join B",
+          "join C",
+          "join D",
+          "lose B",
+          "lose C",
+          "A: hi"
+        ]
+      ],
+      "expected": {
+        "A": {
+          "got": [],
+          "tries": 0
+        },
+        "B": {
+          "got": [],
+          "tries": 1
+        },
+        "C": {
+          "got": [],
+          "tries": 1
+        },
+        "D": {
+          "got": [
+            "hi"
+          ],
+          "tries": 1
+        }
+      },
+      "description": "two lost phones, one after the other"
+    }
+  ],
+  "solutionCode": "class Room:\n    def __init__(self):\n        self.clients = []\n\n    def join(self, client):\n        self.clients.append(client)\n\n    def leave(self, client):\n        if client in self.clients:\n            self.clients.remove(client)\n\n    async def broadcast(self, sender, text):\n        for client in list(self.clients):\n            if client is sender:\n                continue\n            try:\n                await client.send(text)\n            except ConnectionError:\n                self.leave(client)\n\n# This part is ready.\nclass Client:\n    def __init__(self, name):\n        self.name, self.lost, self.tries, self.got = name, False, 0, []\n\n    async def send(self, text):\n        self.tries += 1\n        if self.lost:\n            raise ConnectionError(\"phone is gone\")\n        self.got.append(text)\n\nasync def run(steps: list) -> dict:\n    room, clients = Room(), {}\n    for step in steps:\n        if \": \" in step:\n            name, text = step.split(\": \")\n            await room.broadcast(clients[name], text)\n            continue\n        word, name = step.split()\n        client = clients.setdefault(name, Client(name))\n        if word == \"lose\":\n            client.lost = True\n        else:\n            getattr(room, word)(client)\n    return {name: {\"got\": client.got, \"tries\": client.tries} for name, client in clients.items()}",
+  "hints": [
+    "Go through a **copy** of the clients: `for client in list(self.clients)`. The loop would skip one if you remove a client while it runs.",
+    "Put the `try` inside the loop, around one `send`.",
+    "`list.remove` raises an error when the client is not there. Check it first, or use a set with `discard`."
+  ],
+  "explanation": "The try block belongs around one single client. So one lost phone costs nobody else the message, and it is not tried again next time."
+}

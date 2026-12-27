@@ -1,0 +1,137 @@
+{
+  "id": "python-c6-copies",
+  "track": "python-pt2",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "shallow copy",
+    "deep copy",
+    "nested lists"
+  ],
+  "title": "Tomorrow Is a Copy",
+  "whyMatters": "A shallow copy looks fine until somebody changes a list inside it. Then yesterday changes too.",
+  "prompt": "Every evening Kavi copies the standing orders and changes the copy for the next day.\n\nWrite `copy_orders(orders)`. It returns a copy that shares **nothing** with the original: not the list, not the orders in it, and not the list of items in each order.\n\n`run` is ready. It changes the copy and shows both.\n\nExample: `run([{'name': 'Meena', 'items': ['tea']}], 'bun')` → `{'today': [{'name': 'Meena', 'items': ['tea']}], 'tomorrow': [{'name': 'Meena (tomorrow)', 'items': ['tea', 'bun']}, {'name': 'New guest', 'items': ['bun']}]}`",
+  "functionSignature": "def run(orders: list, extra: str) -> dict:",
+  "starterCode": "def copy_orders(orders: list) -> list:\n    # your code here\n    pass\n\n# This part is ready.\ndef run(orders: list, extra: str) -> dict:\n    tomorrow = copy_orders(orders)\n    for order in tomorrow:\n        order[\"name\"] += \" (tomorrow)\"\n        order[\"items\"].append(extra)\n    tomorrow.append({\"name\": \"New guest\", \"items\": [extra]})\n    return {\"today\": orders, \"tomorrow\": tomorrow}",
+  "testCases": [
+    {
+      "input": [
+        [
+          {
+            "name": "Meena",
+            "items": [
+              "tea"
+            ]
+          }
+        ],
+        "bun"
+      ],
+      "expected": {
+        "today": [
+          {
+            "name": "Meena",
+            "items": [
+              "tea"
+            ]
+          }
+        ],
+        "tomorrow": [
+          {
+            "name": "Meena (tomorrow)",
+            "items": [
+              "tea",
+              "bun"
+            ]
+          },
+          {
+            "name": "New guest",
+            "items": [
+              "bun"
+            ]
+          }
+        ]
+      },
+      "description": "the list inside must not be shared"
+    },
+    {
+      "input": [
+        [
+          {
+            "name": "Ravi",
+            "items": []
+          },
+          {
+            "name": "Anu",
+            "items": [
+              "vada",
+              "tea"
+            ]
+          }
+        ],
+        "coffee"
+      ],
+      "expected": {
+        "today": [
+          {
+            "name": "Ravi",
+            "items": []
+          },
+          {
+            "name": "Anu",
+            "items": [
+              "vada",
+              "tea"
+            ]
+          }
+        ],
+        "tomorrow": [
+          {
+            "name": "Ravi (tomorrow)",
+            "items": [
+              "coffee"
+            ]
+          },
+          {
+            "name": "Anu (tomorrow)",
+            "items": [
+              "vada",
+              "tea",
+              "coffee"
+            ]
+          },
+          {
+            "name": "New guest",
+            "items": [
+              "coffee"
+            ]
+          }
+        ]
+      },
+      "description": "two orders"
+    },
+    {
+      "input": [
+        [],
+        "tea"
+      ],
+      "expected": {
+        "today": [],
+        "tomorrow": [
+          {
+            "name": "New guest",
+            "items": [
+              "tea"
+            ]
+          }
+        ]
+      },
+      "description": "no orders"
+    }
+  ],
+  "solutionCode": "from copy import deepcopy\n\ndef copy_orders(orders: list) -> list:\n    return deepcopy(orders)\n\n# This part is ready.\ndef run(orders: list, extra: str) -> dict:\n    tomorrow = copy_orders(orders)\n    for order in tomorrow:\n        order[\"name\"] += \" (tomorrow)\"\n        order[\"items\"].append(extra)\n    tomorrow.append({\"name\": \"New guest\", \"items\": [extra]})\n    return {\"today\": orders, \"tomorrow\": tomorrow}",
+  "hints": [
+    "`orders.copy()` and `orders[:]` make a new outer list, but the orders in it are the same objects.",
+    "Look at the module `copy`."
+  ],
+  "explanation": "`deepcopy` copies the list, every dictionary in it and every list in those. A shallow copy only makes a new outer list."
+}

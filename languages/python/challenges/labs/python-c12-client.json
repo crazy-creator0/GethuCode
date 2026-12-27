@@ -1,0 +1,89 @@
+{
+  "id": "python-c12-client",
+  "track": "python-pt2",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "TestClient",
+    "status codes",
+    "API tests"
+  ],
+  "title": "Test the Whole API",
+  "whyMatters": "Before a colleague changes the API, your tests must be able to say: this used to work.",
+  "prompt": "Kavi's API promises:\n\n| Request | Answer |\n|---|---|\n| `GET /health` | 200 and `{\"status\": \"ok\"}` |\n| `GET /canvases/0` | 404 |\n| `POST /canvases` with a title, without a key | 401 |\n| `POST /canvases?api_key=canvas-secret` with an empty title | 422 |\n| `POST /canvases?api_key=canvas-secret` with the title `Sunset` | 200, and `created` is `True` |\n\nWrite the test `check(client)`. The `client` works like `TestClient`: `client.get(path)` and `client.post(path, json={...})` give an answer with `status_code` and `json()`.\n\nYour test must pass for the good API and fail for every wrong one. `run` is ready.\n\nExample: `run(['good', 'no key check'])` → `['passed', 'failed']`",
+  "functionSignature": "def run(versions: list) -> list:",
+  "starterCode": "def check(client) -> None:\n    # your code here\n    pass\n\n# This part is ready.\nclass Answer:\n    def __init__(self, status_code, body):\n        self.status_code, self.body = status_code, body\n\n    def json(self):\n        return self.body\n\nclass FakeClient:\n    def __init__(self, fault):\n        self.fault = fault\n\n    def get(self, path):\n        if path == \"/health\":\n            return Answer(200, {\"status\": \"down\" if self.fault == \"sick\" else \"ok\"})\n        if path == \"/canvases/0\" and self.fault != \"finds everything\":\n            return Answer(404, {\"detail\": \"Not found\"})\n        return Answer(200, {\"id\": 0})\n\n    def post(self, path, json=None):\n        if not path.endswith(\"?api_key=canvas-secret\") and self.fault != \"no key check\":\n            return Answer(401, {\"detail\": \"Wrong API key\"})\n        if not (json or {}).get(\"title\") and self.fault != \"no title check\":\n            return Answer(422, {\"detail\": \"title is too short\"})\n        return Answer(200, {\"created\": self.fault != \"does not save\"})\n\ndef run(versions: list) -> list:\n    out = []\n    for name in versions:\n        try:\n            check(FakeClient(name))\n            out.append(\"passed\")\n        except AssertionError:\n            out.append(\"failed\")\n    return out",
+  "testCases": [
+    {
+      "input": [
+        [
+          "good",
+          "no key check"
+        ]
+      ],
+      "expected": [
+        "passed",
+        "failed"
+      ],
+      "description": "everybody can write"
+    },
+    {
+      "input": [
+        [
+          "good",
+          "no title check"
+        ]
+      ],
+      "expected": [
+        "passed",
+        "failed"
+      ],
+      "description": "an empty title is saved"
+    },
+    {
+      "input": [
+        [
+          "good",
+          "finds everything"
+        ]
+      ],
+      "expected": [
+        "passed",
+        "failed"
+      ],
+      "description": "canvas 0 exists"
+    },
+    {
+      "input": [
+        [
+          "good",
+          "sick"
+        ]
+      ],
+      "expected": [
+        "passed",
+        "failed"
+      ],
+      "description": "health answers with another text"
+    },
+    {
+      "input": [
+        [
+          "good",
+          "does not save"
+        ]
+      ],
+      "expected": [
+        "passed",
+        "failed"
+      ],
+      "description": "the answer is 200, but nothing was created"
+    }
+  ],
+  "solutionCode": "def check(client) -> None:\n    health = client.get(\"/health\")\n    assert health.status_code == 200\n    assert health.json() == {\"status\": \"ok\"}\n    assert client.get(\"/canvases/0\").status_code == 404\n    assert client.post(\"/canvases\", json={\"title\": \"Sunset\"}).status_code == 401\n    assert client.post(\"/canvases?api_key=canvas-secret\", json={\"title\": \"\"}).status_code == 422\n    created = client.post(\"/canvases?api_key=canvas-secret\", json={\"title\": \"Sunset\"})\n    assert created.status_code == 200\n    assert created.json()[\"created\"] is True\n\n# This part is ready.\nclass Answer:\n    def __init__(self, status_code, body):\n        self.status_code, self.body = status_code, body\n\n    def json(self):\n        return self.body\n\nclass FakeClient:\n    def __init__(self, fault):\n        self.fault = fault\n\n    def get(self, path):\n        if path == \"/health\":\n            return Answer(200, {\"status\": \"down\" if self.fault == \"sick\" else \"ok\"})\n        if path == \"/canvases/0\" and self.fault != \"finds everything\":\n            return Answer(404, {\"detail\": \"Not found\"})\n        return Answer(200, {\"id\": 0})\n\n    def post(self, path, json=None):\n        if not path.endswith(\"?api_key=canvas-secret\") and self.fault != \"no key check\":\n            return Answer(401, {\"detail\": \"Wrong API key\"})\n        if not (json or {}).get(\"title\") and self.fault != \"no title check\":\n            return Answer(422, {\"detail\": \"title is too short\"})\n        return Answer(200, {\"created\": self.fault != \"does not save\"})\n\ndef run(versions: list) -> list:\n    out = []\n    for name in versions:\n        try:\n            check(FakeClient(name))\n            out.append(\"passed\")\n        except AssertionError:\n            out.append(\"failed\")\n    return out",
+  "hints": [
+    "Write one `assert` for each line of the table.",
+    "Look at the content too, not only at the status: `answer.json() == {...}`."
+  ],
+  "explanation": "Each wrong API breaks exactly one promise. Only a test for that promise finds it. The tests for 401, 404 and 422 matter as much as the one for the good case."
+}

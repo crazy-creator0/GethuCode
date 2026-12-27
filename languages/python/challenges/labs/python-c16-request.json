@@ -1,0 +1,112 @@
+{
+  "id": "python-c16-request",
+  "track": "python-pt3",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "HTTP headers",
+    "JSON",
+    "bearer token"
+  ],
+  "title": "Build the Request",
+  "whyMatters": "curl, requests and fetch all send the same few lines. If you can build them, you can debug any API.",
+  "prompt": "Write `build_request(method, path, token=None, body=None)`. It returns the request as a dictionary with `method`, `url`, `headers` and `body`.\n\n- `url`: `http://localhost:8000/api` and then the path\n- The method in capital letters\n- With a token: the header `Authorization` with `Bearer <token>`. Without a token this header is **missing**.\n- With a body: the header `Content-Type` with `application/json`, and the body as JSON text. Without a body the header is missing, and `body` is `None`.\n\nAn empty dictionary is also a body.\n\nExample: `build_request('get', '/canvases', 'demo')` → `{'method': 'GET', 'url': 'http://localhost:8000/api/canvases', 'headers': {'Authorization': 'Bearer demo'}, 'body': None}`",
+  "functionSignature": "def build_request(method: str, path: str, token: str | None = None, body: dict | None = None) -> dict:",
+  "starterCode": "import json\n\ndef build_request(method: str, path: str, token: str | None = None, body: dict | None = None) -> dict:\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        "get",
+        "/canvases",
+        "demo"
+      ],
+      "expected": {
+        "method": "GET",
+        "url": "http://localhost:8000/api/canvases",
+        "headers": {
+          "Authorization": "Bearer demo"
+        },
+        "body": null
+      },
+      "description": "read with a token"
+    },
+    {
+      "input": [
+        "POST",
+        "/auth/login",
+        null,
+        {
+          "email": "ana@example.com"
+        }
+      ],
+      "expected": {
+        "method": "POST",
+        "url": "http://localhost:8000/api/auth/login",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": "{\"email\": \"ana@example.com\"}"
+      },
+      "description": "log in without a token"
+    },
+    {
+      "input": [
+        "post",
+        "/canvases",
+        "demo",
+        {
+          "word": "Python",
+          "tags": []
+        }
+      ],
+      "expected": {
+        "method": "POST",
+        "url": "http://localhost:8000/api/canvases",
+        "headers": {
+          "Authorization": "Bearer demo",
+          "Content-Type": "application/json"
+        },
+        "body": "{\"word\": \"Python\", \"tags\": []}"
+      },
+      "description": "token and body"
+    },
+    {
+      "input": [
+        "GET",
+        "/health"
+      ],
+      "expected": {
+        "method": "GET",
+        "url": "http://localhost:8000/api/health",
+        "headers": {},
+        "body": null
+      },
+      "description": "neither"
+    },
+    {
+      "input": [
+        "POST",
+        "/canvases/1/copy",
+        "demo",
+        {}
+      ],
+      "expected": {
+        "method": "POST",
+        "url": "http://localhost:8000/api/canvases/1/copy",
+        "headers": {
+          "Authorization": "Bearer demo",
+          "Content-Type": "application/json"
+        },
+        "body": "{}"
+      },
+      "description": "an empty body is a body"
+    }
+  ],
+  "solutionCode": "import json\n\ndef build_request(method: str, path: str, token: str | None = None, body: dict | None = None) -> dict:\n    headers = {}\n    if token:\n        headers[\"Authorization\"] = f\"Bearer {token}\"\n    if body is not None:\n        headers[\"Content-Type\"] = \"application/json\"\n    return {\"method\": method.upper(), \"url\": \"http://localhost:8000/api\" + path, \"headers\": headers,\n            \"body\": None if body is None else json.dumps(body)}",
+  "hints": [
+    "Start with `headers = {}` and add only what you need.",
+    "`json.dumps(body)` gives JSON text. `str(body)` gives Python text with single quotes, which no server can read.",
+    "`if body:` is false for `{}`. Use `if body is not None:`."
+  ],
+  "explanation": "With `requests.post(url, json=body, headers=headers)` the library builds the body and the `Content-Type` for you. The token is always your job."
+}

@@ -1,0 +1,34 @@
+{
+  "id": "python-c16-parts",
+  "track": "python-pt3",
+  "type": "mcq",
+  "difficulty": "easy",
+  "concepts": [
+    "fullstack",
+    "frontend",
+    "backend",
+    "secrets"
+  ],
+  "title": "Who Knows the Password",
+  "whyMatters": "Everything in the frontend can be read by every visitor. This decides where each piece of code belongs.",
+  "prompt": "A Vue page shows the canvases of a user. The data is in PostgreSQL. A new colleague wants to put the database password into the Vue code, \"so that we save one request\".\n\nWhat is right?",
+  "options": [
+    {
+      "text": "The page asks the backend for JSON. Only the backend knows the database password",
+      "correct": true
+    },
+    {
+      "text": "It is fine if the password is in an environment variable while the Vue page is built",
+      "correct": false
+    },
+    {
+      "text": "It is fine as long as the page is loaded over HTTPS, because then nobody can read the code",
+      "correct": false
+    },
+    {
+      "text": "The page may connect directly if CORS in the backend allows only its own address",
+      "correct": false
+    }
+  ],
+  "explanation": "The code of the page runs on the computer of the visitor, who can read all of it in the browser. A variable that is used during the build ends up in this code too. HTTPS protects the way, not the content, and CORS has nothing to do with the database."
+}

@@ -1,0 +1,115 @@
+{
+  "id": "python-c10-orm",
+  "track": "python-pt2",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "SQLAlchemy ORM",
+    "models",
+    "queries"
+  ],
+  "title": "Find Users by Domain",
+  "whyMatters": "With an ORM your tables are classes. Many companies with Python backends work like this.",
+  "prompt": "1. Write the model `User` for the table `users`: `id` is the primary key, `name` and `email` are text. None of them may be empty in the database (`nullable=False`), and every email exists only once (`unique=True`).\n2. Write `by_domain(session, domain)`. It returns the **names** of the users whose email ends with `@` and the domain, sorted by name. The database must do the search.\n\n`run` is ready. It saves the users in a new database in memory.\n\nExample: `run([['Jo', 'jo@example.org'], ['Ana', 'ana@example.org'], ['Dev', 'dev@other.test']], 'example.org')` → `['Ana', 'Jo']`",
+  "functionSignature": "def run(users: list, domain: str):",
+  "starterCode": "from sqlalchemy import Column, Integer, String, create_engine, select\nfrom sqlalchemy.exc import IntegrityError\nfrom sqlalchemy.orm import DeclarativeBase, Session\n\nclass Base(DeclarativeBase):\n    pass\n\nclass User:\n    # your code here\n    pass\n\ndef by_domain(session: Session, domain: str) -> list:\n    # your code here\n    pass\n\n# This part is ready.\ndef run(users: list, domain: str):\n    engine = create_engine(\"sqlite:///:memory:\")\n    Base.metadata.create_all(engine)\n    with Session(engine) as session:\n        session.add_all(User(name=name, email=email) for name, email in users)\n        try:\n            session.commit()\n        except IntegrityError:\n            return \"refused by the database\"\n        return by_domain(session, domain)",
+  "testCases": [
+    {
+      "input": [
+        [
+          [
+            "Jo",
+            "jo@example.org"
+          ],
+          [
+            "Ana",
+            "ana@example.org"
+          ],
+          [
+            "Dev",
+            "dev@other.test"
+          ]
+        ],
+        "example.org"
+      ],
+      "expected": [
+        "Ana",
+        "Jo"
+      ],
+      "description": "two of three"
+    },
+    {
+      "input": [
+        [
+          [
+            "Ana",
+            "ana@example.org"
+          ]
+        ],
+        "missing.test"
+      ],
+      "expected": [],
+      "description": "nobody"
+    },
+    {
+      "input": [
+        [
+          [
+            "Eve",
+            "eve@notexample.org"
+          ],
+          [
+            "Ana",
+            "ana@example.org.fake"
+          ],
+          [
+            "Jo",
+            "jo@example.org"
+          ]
+        ],
+        "example.org"
+      ],
+      "expected": [
+        "Jo"
+      ],
+      "description": "similar domains do not count"
+    },
+    {
+      "input": [
+        [
+          [
+            "Ana",
+            "a@example.org"
+          ],
+          [
+            "Anu",
+            "a@example.org"
+          ]
+        ],
+        "example.org"
+      ],
+      "expected": "refused by the database",
+      "description": "the same email twice is refused"
+    },
+    {
+      "input": [
+        [
+          [
+            "Ana",
+            null
+          ]
+        ],
+        "example.org"
+      ],
+      "expected": "refused by the database",
+      "description": "an email must be there"
+    }
+  ],
+  "solutionCode": "from sqlalchemy import Column, Integer, String, create_engine, select\nfrom sqlalchemy.exc import IntegrityError\nfrom sqlalchemy.orm import DeclarativeBase, Session\n\nclass Base(DeclarativeBase):\n    pass\n\nclass User(Base):\n    __tablename__ = \"users\"\n    id = Column(Integer, primary_key=True)\n    name = Column(String, nullable=False)\n    email = Column(String, nullable=False, unique=True)\n\ndef by_domain(session: Session, domain: str) -> list:\n    query = select(User.name).where(User.email.endswith(\"@\" + domain)).order_by(User.name)\n    return list(session.scalars(query))\n\n# This part is ready.\ndef run(users: list, domain: str):\n    engine = create_engine(\"sqlite:///:memory:\")\n    Base.metadata.create_all(engine)\n    with Session(engine) as session:\n        session.add_all(User(name=name, email=email) for name, email in users)\n        try:\n            session.commit()\n        except IntegrityError:\n            return \"refused by the database\"\n        return by_domain(session, domain)",
+  "hints": [
+    "`class User(Base):` with `__tablename__ = \"users\"` and one `Column` for each field.",
+    "`User.email.endswith(\"@\" + domain)` becomes `LIKE '%@example.org'` in SQL.",
+    "`session.scalars(query)` gives the values of a query with one column."
+  ],
+  "explanation": "The class describes the table, and `select(...)` builds the SQL. The rules `nullable=False` and `unique=True` are in the database, so no other program can get around them."
+}

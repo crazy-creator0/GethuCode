@@ -1,0 +1,115 @@
+{
+  "id": "python-c16-cors",
+  "track": "python-pt3",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "CORS",
+    "headers",
+    "origins"
+  ],
+  "title": "Which Site May Ask",
+  "whyMatters": "CORS errors cost every beginner a whole evening. After this exercise you know what the browser is looking for.",
+  "prompt": "The browser sends the header `Origin` with the address of the page that asks. Your server answers which page may read the reply. Write `cors_headers(origin, allowed)`. It returns a dictionary of headers.\n\nIf the origin is in the list `allowed`, exactly:\n\n- `Access-Control-Allow-Origin`: this origin\n- `Access-Control-Allow-Credentials`: `true`\n- `Vary`: `Origin`\n\nFor any other origin, or no origin (`None`), return only `Vary`. The browser then blocks the reply.\n\n`https` and `http`, another port, or another ending are all **different** origins. If somebody puts `*` into the list, raise `ValueError`: together with a login this is forbidden.\n\nExample: `run(['http://localhost:5173', 'http://localhost:8000'], ['http://localhost:5173'])` → `[{'Vary': 'Origin', 'Access-Control-Allow-Origin': 'http://localhost:5173', 'Access-Control-Allow-Credentials': 'true'}, {'Vary': 'Origin'}]`",
+  "functionSignature": "def run(origins: list, allowed: list) -> list:",
+  "starterCode": "def cors_headers(origin: str | None, allowed: list) -> dict:\n    # your code here\n    pass\n\n# This part is ready.\ndef run(origins: list, allowed: list) -> list:\n    try:\n        return [cors_headers(origin, allowed) for origin in origins]\n    except ValueError:\n        return [\"refused: *\"]",
+  "testCases": [
+    {
+      "input": [
+        [
+          "http://localhost:5173",
+          "http://localhost:8000"
+        ],
+        [
+          "http://localhost:5173"
+        ]
+      ],
+      "expected": [
+        {
+          "Vary": "Origin",
+          "Access-Control-Allow-Origin": "http://localhost:5173",
+          "Access-Control-Allow-Credentials": "true"
+        },
+        {
+          "Vary": "Origin"
+        }
+      ],
+      "description": "another port is another origin"
+    },
+    {
+      "input": [
+        [
+          "https://kavi.example.evil.test",
+          "http://kavi.example"
+        ],
+        [
+          "https://kavi.example"
+        ]
+      ],
+      "expected": [
+        {
+          "Vary": "Origin"
+        },
+        {
+          "Vary": "Origin"
+        }
+      ],
+      "description": "similar addresses are refused"
+    },
+    {
+      "input": [
+        [
+          null
+        ],
+        [
+          "https://kavi.example"
+        ]
+      ],
+      "expected": [
+        {
+          "Vary": "Origin"
+        }
+      ],
+      "description": "a request without an origin"
+    },
+    {
+      "input": [
+        [
+          "https://kavi.example"
+        ],
+        [
+          "*"
+        ]
+      ],
+      "expected": [
+        "refused: *"
+      ],
+      "description": "the star is refused"
+    },
+    {
+      "input": [
+        [
+          "https://b.example"
+        ],
+        [
+          "https://a.example",
+          "https://b.example"
+        ]
+      ],
+      "expected": [
+        {
+          "Vary": "Origin",
+          "Access-Control-Allow-Origin": "https://b.example",
+          "Access-Control-Allow-Credentials": "true"
+        }
+      ],
+      "description": "the answer names only the one that asked"
+    }
+  ],
+  "solutionCode": "def cors_headers(origin: str | None, allowed: list) -> dict:\n    if \"*\" in allowed:\n        raise ValueError(\"list the origins one by one\")\n    headers = {\"Vary\": \"Origin\"}\n    if origin in allowed:\n        headers[\"Access-Control-Allow-Origin\"] = origin\n        headers[\"Access-Control-Allow-Credentials\"] = \"true\"\n    return headers\n\n# This part is ready.\ndef run(origins: list, allowed: list) -> list:\n    try:\n        return [cors_headers(origin, allowed) for origin in origins]\n    except ValueError:\n        return [\"refused: *\"]",
+  "hints": [
+    "`origin in allowed` compares whole entries. `startswith` would let `https://kavi.example.evil.test` in.",
+    "Send back one origin, never the whole list. The browser accepts only one."
+  ],
+  "explanation": "`CORSMiddleware` does this for you. CORS protects the visitor: another site cannot read answers with their login. It does not protect the server, because curl does not care about CORS."
+}

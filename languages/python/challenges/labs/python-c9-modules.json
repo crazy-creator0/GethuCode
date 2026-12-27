@@ -1,0 +1,146 @@
+{
+  "id": "python-c9-modules",
+  "track": "python-pt2",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "standard library",
+    "collections",
+    "datetime",
+    "statistics",
+    "difflib"
+  ],
+  "title": "Take It From the Shelf",
+  "whyMatters": "Good programmers write less code. They know what Python already brings along.",
+  "prompt": "Kavi wrote the sales down by hand. Write `summary(menu, sales)`. Each sale is `[date, item]`, such as `[\"2026-12-24\", \"tea\"]`.\n\nReturn a dictionary:\n\n- `\"top\"`: the item that was sold most often. If two are equal, the one that was sold first.\n- `\"days\"`: the number of days from the first to the last date, with both.\n- `\"unknown\"`: for every item that is not on the menu `[written, closest name on the menu]`. Use `None` when nothing is close.\n\nWithout sales return `None`.\n\nLook at the table in the lab first. There is a module for each of the three.\n\nExample: `summary(['tea', 'coffee'], [['2026-12-24', 'tea'], ['2026-12-26', 'cofee'], ['2026-12-25', 'tea']])` → `{'top': 'tea', 'days': 3, 'unknown': [['cofee', 'coffee']]}`",
+  "functionSignature": "def summary(menu: list, sales: list) -> dict | None:",
+  "starterCode": "def summary(menu: list, sales: list) -> dict | None:\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          "tea",
+          "coffee"
+        ],
+        [
+          [
+            "2026-12-24",
+            "tea"
+          ],
+          [
+            "2026-12-26",
+            "cofee"
+          ],
+          [
+            "2026-12-25",
+            "tea"
+          ]
+        ]
+      ],
+      "expected": {
+        "top": "tea",
+        "days": 3,
+        "unknown": [
+          [
+            "cofee",
+            "coffee"
+          ]
+        ]
+      },
+      "description": "a typing mistake"
+    },
+    {
+      "input": [
+        [
+          "tea",
+          "coffee"
+        ],
+        [
+          [
+            "2026-02-28",
+            "coffee"
+          ],
+          [
+            "2026-03-01",
+            "tea"
+          ]
+        ]
+      ],
+      "expected": {
+        "top": "coffee",
+        "days": 2,
+        "unknown": []
+      },
+      "description": "over the end of February, and a tie"
+    },
+    {
+      "input": [
+        [
+          "tea"
+        ],
+        [
+          [
+            "2026-12-31",
+            "xyz"
+          ]
+        ]
+      ],
+      "expected": {
+        "top": "xyz",
+        "days": 1,
+        "unknown": [
+          [
+            "xyz",
+            null
+          ]
+        ]
+      },
+      "description": "nothing is close, and only one day"
+    },
+    {
+      "input": [
+        [
+          "tea"
+        ],
+        []
+      ],
+      "expected": null,
+      "description": "no sales"
+    },
+    {
+      "input": [
+        [
+          "tea",
+          "bun"
+        ],
+        [
+          [
+            "2027-01-02",
+            "bun"
+          ],
+          [
+            "2026-12-30",
+            "tea"
+          ],
+          [
+            "2026-12-30",
+            "tea"
+          ]
+        ]
+      ],
+      "expected": {
+        "top": "tea",
+        "days": 4,
+        "unknown": []
+      },
+      "description": "the dates are not sorted"
+    }
+  ],
+  "solutionCode": "from collections import Counter\nfrom datetime import date\nfrom difflib import get_close_matches\n\ndef summary(menu: list, sales: list) -> dict | None:\n    if not sales:\n        return None\n    dates = [date.fromisoformat(day) for day, _ in sales]\n    items = [item for _, item in sales]\n    unknown = []\n    for item in items:\n        if item not in menu:\n            close = get_close_matches(item, menu, n=1)\n            unknown.append([item, close[0] if close else None])\n    return {\"top\": Counter(items).most_common(1)[0][0], \"days\": (max(dates) - min(dates)).days + 1, \"unknown\": unknown}",
+  "hints": [
+    "`Counter(items).most_common(1)` gives the item and its number. With a tie the first one wins.",
+    "`date.fromisoformat(\"2026-12-24\")` gives a date. The difference of two dates has `.days`.",
+    "`difflib.get_close_matches(word, menu, n=1)` returns a list with at most one name."
+  ],
+  "explanation": "Three modules, three lines of real work. Months with 28 days, leap years and similar words are already solved in the standard library."
+}

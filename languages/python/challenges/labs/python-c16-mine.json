@@ -1,0 +1,146 @@
+{
+  "id": "python-c16-mine",
+  "track": "python-pt3",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "authentication",
+    "authorization",
+    "JSON"
+  ],
+  "title": "Only My Canvases",
+  "whyMatters": "Forgetting one filter shows every customer the data of all others. This is the most common hole in APIs.",
+  "prompt": "Write `list_canvases(token, tokens, canvases)`, the function behind `GET /api/canvases`. It returns `[status, body]`.\n\n- `tokens`: token to user number. An unknown or missing token (`None`): `[401, {\"detail\": \"Please log in\"}]`.\n- `canvases`: a list of dictionaries with `id`, `user_id`, `title` and `content`. Return **only** those of this user, in the same order.\n- Every canvas in the answer has `id`, `title` and `preview`: the first 10 characters of the content. Nothing else.\n\nA user without canvases gets `[200, []]`. That is not an error.\n\nExample: `list_canvases('t-ana', {'t-ana': 1, 't-jo': 2}, [{'id': 5, 'user_id': 1, 'title': 'Sky', 'content': '*** blue ***'}, {'id': 6, 'user_id': 2, 'title': 'Secret', 'content': 'x'}])` → `[200, [{'id': 5, 'title': 'Sky', 'preview': '*** blue *'}]]`",
+  "functionSignature": "def list_canvases(token: str | None, tokens: dict, canvases: list) -> list:",
+  "starterCode": "def list_canvases(token: str | None, tokens: dict, canvases: list) -> list:\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        "t-ana",
+        {
+          "t-ana": 1,
+          "t-jo": 2
+        },
+        [
+          {
+            "id": 5,
+            "user_id": 1,
+            "title": "Sky",
+            "content": "*** blue ***"
+          },
+          {
+            "id": 6,
+            "user_id": 2,
+            "title": "Secret",
+            "content": "x"
+          }
+        ]
+      ],
+      "expected": [
+        200,
+        [
+          {
+            "id": 5,
+            "title": "Sky",
+            "preview": "*** blue *"
+          }
+        ]
+      ],
+      "description": "only the canvas of Ana"
+    },
+    {
+      "input": [
+        "wrong",
+        {
+          "t-ana": 1
+        },
+        [
+          {
+            "id": 5,
+            "user_id": 1,
+            "title": "Sky",
+            "content": "blue"
+          }
+        ]
+      ],
+      "expected": [
+        401,
+        {
+          "detail": "Please log in"
+        }
+      ],
+      "description": "an unknown token"
+    },
+    {
+      "input": [
+        null,
+        {
+          "t-ana": 1
+        },
+        []
+      ],
+      "expected": [
+        401,
+        {
+          "detail": "Please log in"
+        }
+      ],
+      "description": "no token"
+    },
+    {
+      "input": [
+        "t-jo",
+        {
+          "t-ana": 1,
+          "t-jo": 2
+        },
+        [
+          {
+            "id": 5,
+            "user_id": 1,
+            "title": "Sky",
+            "content": "blue"
+          }
+        ]
+      ],
+      "expected": [
+        200,
+        []
+      ],
+      "description": "nothing yet"
+    },
+    {
+      "input": [
+        "t-zero",
+        {
+          "t-zero": 0
+        },
+        [
+          {
+            "id": 1,
+            "user_id": 0,
+            "title": "First",
+            "content": ""
+          }
+        ]
+      ],
+      "expected": [
+        200,
+        [
+          {
+            "id": 1,
+            "title": "First",
+            "preview": ""
+          }
+        ]
+      ],
+      "description": "user number 0 is a user too"
+    }
+  ],
+  "solutionCode": "def list_canvases(token: str | None, tokens: dict, canvases: list) -> list:\n    if token not in tokens:\n        return [401, {\"detail\": \"Please log in\"}]\n    user_id = tokens[token]\n    return [200, [{\"id\": c[\"id\"], \"title\": c[\"title\"], \"preview\": c[\"content\"][:10]}\n                  for c in canvases if c[\"user_id\"] == user_id]]",
+  "hints": [
+    "Check `token not in tokens`. `if not tokens.get(token)` would send user number 0 away.",
+    "Build each answer by hand with three keys. If you return the whole dictionary, `user_id` and the full content go out."
+  ],
+  "explanation": "Who are you (401) and what is yours (the filter) are two different questions. The filter always uses the user of the token, never a number that the client sends."
+}

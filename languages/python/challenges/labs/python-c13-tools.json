@@ -1,0 +1,33 @@
+{
+  "id": "python-c13-tools",
+  "track": "python-pt3",
+  "type": "mcq",
+  "difficulty": "medium",
+  "concepts": [
+    "threads",
+    "processes",
+    "GIL"
+  ],
+  "title": "Fifty Photos to Resize",
+  "whyMatters": "The wrong tool makes the program more complicated and not one second faster.",
+  "prompt": "Kavi's program downloads 50 photos and then makes each one smaller. The download waits for the network. Making a photo smaller is pure calculation in Python and takes 2 seconds for each photo. The computer has 8 cores.\n\nWhich plan is the fastest?",
+  "options": [
+    {
+      "text": "Threads for the downloads, a ProcessPoolExecutor for the resizing",
+      "correct": true
+    },
+    {
+      "text": "Threads for both, because 50 threads share the 8 cores and calculate at the same time",
+      "correct": false
+    },
+    {
+      "text": "asyncio for both, because one event loop can run thousands of calculations at once",
+      "correct": false
+    },
+    {
+      "text": "Processes for the downloads, and threads with a Lock for the resizing",
+      "correct": false
+    }
+  ],
+  "explanation": "While a thread waits for the network, the others can run, so threads (or asyncio) help with downloads. For calculations in Python the GIL lets only one thread run at a time. Processes have their own Python each, so 8 of them really use 8 cores."
+}

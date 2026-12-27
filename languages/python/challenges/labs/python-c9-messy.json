@@ -1,0 +1,112 @@
+{
+  "id": "python-c9-messy",
+  "track": "python-pt2",
+  "type": "code",
+  "difficulty": "hard",
+  "concepts": [
+    "csv",
+    "validation",
+    "duplicates"
+  ],
+  "title": "The Messy Price File",
+  "whyMatters": "Real files have empty rows, commas inside names and the same item twice. A good import says exactly what it did not take.",
+  "prompt": "Kavi's supplier sends a price list as CSV text. The first line is always `item,price`. Write `read_prices(text)`.\n\nReturn `{\"prices\": {...}, \"rejected\": [...]}`. Every rejected row is `[line, reason]`. Line 1 is the headline. No name goes over two lines.\n\nCheck in this order:\n\n1. No item: `no item`\n2. The price is not a whole number above 0: `bad price`\n3. The item was already taken: `repeated`. The first price stays.\n\nRemove spaces around names and prices. `Tea` and `tea` are the same item: save the names in small letters. Skip empty lines, but **count** them. A name can contain a comma: `\"rice, 1 kg\",60`.\n\nExample: `read_prices('item,price\\ntea,12\\n\"rice, 1 kg\",60\\nbun,ten\\n')` → `{'prices': {'tea': 12, 'rice, 1 kg': 60}, 'rejected': [[4, 'bad price']]}`",
+  "functionSignature": "def read_prices(text: str) -> dict:",
+  "starterCode": "def read_prices(text: str) -> dict:\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        "item,price\ntea,12\n\"rice, 1 kg\",60\nbun,ten\n"
+      ],
+      "expected": {
+        "prices": {
+          "tea": 12,
+          "rice, 1 kg": 60
+        },
+        "rejected": [
+          [
+            4,
+            "bad price"
+          ]
+        ]
+      },
+      "description": "a comma in a name, and a word as a price"
+    },
+    {
+      "input": [
+        "item,price\n Tea , 12 \ntea,15\n"
+      ],
+      "expected": {
+        "prices": {
+          "tea": 12
+        },
+        "rejected": [
+          [
+            3,
+            "repeated"
+          ]
+        ]
+      },
+      "description": "the same item twice"
+    },
+    {
+      "input": [
+        "item,price\ntea,12\n\n,5\nvada,0\nbun\n"
+      ],
+      "expected": {
+        "prices": {
+          "tea": 12
+        },
+        "rejected": [
+          [
+            4,
+            "no item"
+          ],
+          [
+            5,
+            "bad price"
+          ],
+          [
+            6,
+            "bad price"
+          ]
+        ]
+      },
+      "description": "an empty line counts, and a price is missing"
+    },
+    {
+      "input": [
+        "item,price\n"
+      ],
+      "expected": {
+        "prices": {},
+        "rejected": []
+      },
+      "description": "only the headline"
+    },
+    {
+      "input": [
+        "item,price\ntea,\ntea,12\n"
+      ],
+      "expected": {
+        "prices": {
+          "tea": 12
+        },
+        "rejected": [
+          [
+            2,
+            "bad price"
+          ]
+        ]
+      },
+      "description": "a rejected row does not block the next one"
+    }
+  ],
+  "solutionCode": "import csv\nimport io\n\ndef read_prices(text: str) -> dict:\n    prices, rejected = {}, []\n    reader = csv.DictReader(io.StringIO(text))\n    for row in reader:\n        item = (row[\"item\"] or \"\").strip().lower()\n        price = (row[\"price\"] or \"\").strip()\n        if not item:\n            rejected.append([reader.line_num, \"no item\"])\n        elif not price.isdecimal() or int(price) == 0:\n            rejected.append([reader.line_num, \"bad price\"])\n        elif item in prices:\n            rejected.append([reader.line_num, \"repeated\"])\n        else:\n            prices[item] = int(price)\n    return {\"prices\": prices, \"rejected\": rejected}",
+  "hints": [
+    "Use `csv.DictReader(io.StringIO(text))`. `split(\",\")` breaks on `\"rice, 1 kg\"`.",
+    "`reader.line_num` is the number of the line that was read last. Empty lines are in it.",
+    "If a column is missing, the value is `None`. `(row[\"price\"] or \"\")` makes it safe."
+  ],
+  "explanation": "The csv module knows the rules for quotes. The function takes the good rows, keeps the first price and gives back a list that Kavi can send to the supplier."
+}

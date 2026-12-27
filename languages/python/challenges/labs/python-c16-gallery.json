@@ -1,0 +1,128 @@
+{
+  "id": "python-c16-gallery",
+  "track": "python-pt3",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "server-side rendering",
+    "HTML escaping",
+    "forms"
+  ],
+  "title": "A Gallery Without JavaScript",
+  "whyMatters": "Many internal tools need no JavaScript framework. Python sends finished HTML, and forms do the rest.",
+  "prompt": "Write the two functions behind a small gallery.\n\n`create(titles, form)`: the title is `form[\"title\"]` without spaces around it. If the key is missing, or the title is empty or longer than 20 characters, change nothing and return 422. Otherwise add it and return 303. That tells the browser to load the page again.\n\n`page(titles)` returns the HTML:\n\n- Without titles: `<p>No canvases yet</p>`\n- Otherwise: `<ul><li>Sky</li><li>Sea</li></ul>`, without spaces or line breaks between the tags.\n- Titles come from visitors. Use `html.escape`, so that a title such as `<script>` is shown and not run.\n\n`run` is ready. It sends the forms and then loads the page.\n\nExample: `run([{'title': 'Sky'}, {'title': ' Sea '}])` → `{'status': [303, 303], 'page': '<ul><li>Sky</li><li>Sea</li></ul>'}`",
+  "functionSignature": "def run(forms: list) -> dict:",
+  "starterCode": "from html import escape\n\ndef create(titles: list, form: dict) -> int:\n    # your code here\n    pass\n\ndef page(titles: list) -> str:\n    # your code here\n    pass\n\n# This part is ready.\ndef run(forms: list) -> dict:\n    titles = []\n    statuses = [create(titles, form) for form in forms]\n    return {\"status\": statuses, \"page\": page(titles)}",
+  "testCases": [
+    {
+      "input": [
+        [
+          {
+            "title": "Sky"
+          },
+          {
+            "title": " Sea "
+          }
+        ]
+      ],
+      "expected": {
+        "status": [
+          303,
+          303
+        ],
+        "page": "<ul><li>Sky</li><li>Sea</li></ul>"
+      },
+      "description": "two canvases"
+    },
+    {
+      "input": [
+        []
+      ],
+      "expected": {
+        "status": [],
+        "page": "<p>No canvases yet</p>"
+      },
+      "description": "an empty gallery"
+    },
+    {
+      "input": [
+        [
+          {
+            "title": "   "
+          },
+          {},
+          {
+            "title": "xxxxxxxxxxxxxxxxxxxxx"
+          }
+        ]
+      ],
+      "expected": {
+        "status": [
+          422,
+          422,
+          422
+        ],
+        "page": "<p>No canvases yet</p>"
+      },
+      "description": "nothing is added"
+    },
+    {
+      "input": [
+        [
+          {
+            "title": "<script>x</script>"
+          }
+        ]
+      ],
+      "expected": {
+        "status": [
+          303
+        ],
+        "page": "<ul><li>&lt;script&gt;x&lt;/script&gt;</li></ul>"
+      },
+      "description": "a dangerous title is only text"
+    },
+    {
+      "input": [
+        [
+          {
+            "title": "<b>&</b>"
+          },
+          {
+            "title": "<b>&</b>"
+          }
+        ]
+      ],
+      "expected": {
+        "status": [
+          303,
+          303
+        ],
+        "page": "<ul><li>&lt;b&gt;&amp;&lt;/b&gt;</li><li>&lt;b&gt;&amp;&lt;/b&gt;</li></ul>"
+      },
+      "description": "special characters"
+    },
+    {
+      "input": [
+        [
+          {
+            "title": " xxxxxxxxxxxxxxxxxxxx "
+          }
+        ]
+      ],
+      "expected": {
+        "status": [
+          303
+        ],
+        "page": "<ul><li>xxxxxxxxxxxxxxxxxxxx</li></ul>"
+      },
+      "description": "exactly 20 characters"
+    }
+  ],
+  "solutionCode": "from html import escape\n\ndef create(titles: list, form: dict) -> int:\n    title = form.get(\"title\", \"\").strip()\n    if not title or len(title) > 20:\n        return 422\n    titles.append(title)\n    return 303\n\ndef page(titles: list) -> str:\n    if not titles:\n        return \"<p>No canvases yet</p>\"\n    return \"<ul>\" + \"\".join(f\"<li>{escape(title)}</li>\" for title in titles) + \"</ul>\"\n\n# This part is ready.\ndef run(forms: list) -> dict:\n    titles = []\n    statuses = [create(titles, form) for form in forms]\n    return {\"status\": statuses, \"page\": page(titles)}",
+  "hints": [
+    "Save the title as the visitor wrote it. Escape it only when you write HTML.",
+    "`\"\".join(...)` puts the list entries together without a space."
+  ],
+  "explanation": "Jinja2 escapes by itself in `.html` templates. Here you saw what it saves you from. The status 303 after a form means that pressing F5 does not send the form a second time."
+}

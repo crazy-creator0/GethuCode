@@ -1,0 +1,33 @@
+{
+  "id": "python-c24-choice",
+  "track": "python-pt3",
+  "type": "mcq",
+  "difficulty": "easy",
+  "concepts": [
+    "framework choice",
+    "Django",
+    "FastAPI"
+  ],
+  "title": "Django or FastAPI",
+  "whyMatters": "In interviews and in the first week at work somebody will ask you this. The answer depends on the job.",
+  "prompt": "A school needs a website in four weeks: teachers log in, enter marks in forms, and the office corrects data in an admin area. Everything is saved in PostgreSQL. No other service is involved.\n\nWhich choice fits best, and why?",
+  "options": [
+    {
+      "text": "Django, because login, forms, admin and the database layer are already there",
+      "correct": true
+    },
+    {
+      "text": "FastAPI, because async makes the forms and the admin area much faster",
+      "correct": false
+    },
+    {
+      "text": "FastAPI, because Django cannot use PostgreSQL without extra services",
+      "correct": false
+    },
+    {
+      "text": "Django, because FastAPI cannot check the data that visitors send to it",
+      "correct": false
+    }
+  ],
+  "explanation": "Users, forms, an admin area and a database on day one: that is exactly what Django brings along. FastAPI also checks data (with Pydantic) and is a good choice for a lean API with many slow calls to other services. Django works with PostgreSQL out of the box."
+}

@@ -758,6 +758,17 @@ export async function verifyProjects(grade) {
     'ties not sorted': code.replace('total DESC, item)', 'total DESC, item DESC)'),
     'limit is strict': code.replace('total >= 50', 'total > 50')
   }));
+  // One exercise per lab of Core and Web (scripts/build_core_labs.py and build_web_labs.py), with typical mistakes.
+  for (const track of ['python-pt2', 'python-pt3']) {
+    for (const [id, changes] of Object.entries(JSON.parse(readFileSync(`tests/python-mistakes-${track}.json`, 'utf8')))) {
+      const challenge = JSON.parse(readFileSync(`languages/python/challenges/labs/${id}.json`, 'utf8'));
+      for (const [from, to] of changes) {
+        assert(challenge.solutionCode.includes(from), `${id}: ${from}`);
+        const result = await grade(challenge.solutionCode.replaceAll(from, () => to), challenge);
+        assert.equal(result.ok, false, `${id} accepts ${JSON.stringify(to)} instead of ${JSON.stringify(from)}`);
+      }
+    }
+  }
   await verifyCoreExamples(grade);
 }
 

@@ -1,0 +1,125 @@
+{
+  "id": "python-c16-session",
+  "track": "python-pt3",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "login flow",
+    "tokens",
+    "error handling"
+  ],
+  "title": "Log In, Then Work",
+  "whyMatters": "Almost every script for a real API starts like this: log in, keep the token, send it with every request.",
+  "prompt": "`api(method, path, token, body)` sends a request and returns `(status, data)`. Write `upload(api, email, password, titles)`.\n\n1. `POST /auth/login` with the token `None` and the body `{\"email\": ..., \"password\": ...}`. With the status 200 the answer has the key `access_token`.\n2. If the login fails, return `[\"login failed\"]` and send nothing else.\n3. Send `POST /canvases` with the token and `{\"title\": ...}` for every title. Collect for each one `created 1` with the `id` from the answer (status 201), or `Sky: failed with 422` with the title and the status.\n4. With the status 401 the token is no longer valid. Add `please log in again` to the list and stop.\n\n`run` is ready. The server accepts each token only for a few uploads.\n\nExample: `run('secret123', ['Sky', 'Sea'], 9)` → `{'answer': ['created 1', 'created 2'], 'calls': 3, 'saved': ['Sky', 'Sea']}`",
+  "functionSignature": "def run(password: str, titles: list, token_lasts: int) -> dict:",
+  "starterCode": "def upload(api, email: str, password: str, titles: list) -> list:\n    # your code here\n    pass\n\n# This part is ready.\ndef run(password: str, titles: list, token_lasts: int) -> dict:\n    calls, created = [], []\n\n    def api(method, path, token, body):\n        calls.append(f\"{method} {path}\")\n        if path == \"/auth/login\":\n            if token is None and body == {\"email\": \"ana@example.com\", \"password\": \"secret123\"}:\n                return 200, {\"access_token\": \"demo\", \"token_type\": \"bearer\"}\n            return 401, {\"detail\": \"Invalid credentials\"}\n        if token != \"demo\" or calls.count(\"POST /canvases\") > token_lasts:\n            return 401, {\"detail\": \"Token expired\"}\n        if not body[\"title\"] or len(body[\"title\"]) > 20:\n            return 422, {\"detail\": \"title is too long\"}\n        created.append(body[\"title\"])\n        return 201, {\"id\": len(created), \"title\": body[\"title\"]}\n\n    return {\"answer\": upload(api, \"ana@example.com\", password, titles), \"calls\": len(calls), \"saved\": created}",
+  "testCases": [
+    {
+      "input": [
+        "secret123",
+        [
+          "Sky",
+          "Sea"
+        ],
+        9
+      ],
+      "expected": {
+        "answer": [
+          "created 1",
+          "created 2"
+        ],
+        "calls": 3,
+        "saved": [
+          "Sky",
+          "Sea"
+        ]
+      },
+      "description": "two uploads"
+    },
+    {
+      "input": [
+        "wrong",
+        [
+          "Sky"
+        ],
+        9
+      ],
+      "expected": {
+        "answer": [
+          "login failed"
+        ],
+        "calls": 1,
+        "saved": []
+      },
+      "description": "a wrong password sends nothing else"
+    },
+    {
+      "input": [
+        "secret123",
+        [
+          "Sky",
+          "xxxxxxxxxxxxxxxxxxxxx",
+          "Sea"
+        ],
+        9
+      ],
+      "expected": {
+        "answer": [
+          "created 1",
+          "xxxxxxxxxxxxxxxxxxxxx: failed with 422",
+          "created 2"
+        ],
+        "calls": 4,
+        "saved": [
+          "Sky",
+          "Sea"
+        ]
+      },
+      "description": "one bad title does not stop the others"
+    },
+    {
+      "input": [
+        "secret123",
+        [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        2
+      ],
+      "expected": {
+        "answer": [
+          "created 1",
+          "created 2",
+          "please log in again"
+        ],
+        "calls": 4,
+        "saved": [
+          "A",
+          "B"
+        ]
+      },
+      "description": "the token runs out"
+    },
+    {
+      "input": [
+        "secret123",
+        [],
+        9
+      ],
+      "expected": {
+        "answer": [],
+        "calls": 1,
+        "saved": []
+      },
+      "description": "nothing to upload"
+    }
+  ],
+  "solutionCode": "def upload(api, email: str, password: str, titles: list) -> list:\n    status, data = api(\"POST\", \"/auth/login\", None, {\"email\": email, \"password\": password})\n    if status != 200:\n        return [\"login failed\"]\n    token, out = data[\"access_token\"], []\n    for title in titles:\n        status, data = api(\"POST\", \"/canvases\", token, {\"title\": title})\n        if status == 201:\n            out.append(f\"created {data['id']}\")\n        elif status == 401:\n            out.append(\"please log in again\")\n            break\n        else:\n            out.append(f\"{title}: failed with {status}\")\n    return out\n\n# This part is ready.\ndef run(password: str, titles: list, token_lasts: int) -> dict:\n    calls, created = [], []\n\n    def api(method, path, token, body):\n        calls.append(f\"{method} {path}\")\n        if path == \"/auth/login\":\n            if token is None and body == {\"email\": \"ana@example.com\", \"password\": \"secret123\"}:\n                return 200, {\"access_token\": \"demo\", \"token_type\": \"bearer\"}\n            return 401, {\"detail\": \"Invalid credentials\"}\n        if token != \"demo\" or calls.count(\"POST /canvases\") > token_lasts:\n            return 401, {\"detail\": \"Token expired\"}\n        if not body[\"title\"] or len(body[\"title\"]) > 20:\n            return 422, {\"detail\": \"title is too long\"}\n        created.append(body[\"title\"])\n        return 201, {\"id\": len(created), \"title\": body[\"title\"]}\n\n    return {\"answer\": upload(api, \"ana@example.com\", password, titles), \"calls\": len(calls), \"saved\": created}",
+  "hints": [
+    "Log in once, before the loop. Keep `data[\"access_token\"]` in a variable.",
+    "Three cases after each upload: 201, 401 and everything else. Only 401 ends the loop."
+  ],
+  "explanation": "A 422 is about one title, so the others go on. A 401 is about you, so every further request would fail too. Different errors need different reactions."
+}

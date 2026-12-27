@@ -188,6 +188,8 @@ def save_and_display(canvas: str, path: str) -> None:
 
 Write a function that returns a discounted copy of a price list. Call it twice with [100, 40] and 10 percent. Both calls should return [90, 36]. Check that the original list is unchanged and that the function prints nothing.
 
+**→ Challenge: Sale Without Surprises**
+
 ### Lab 5.2C — Functions as Values: `map`, `filter`, `reduce`
 
 In Python a function is a value, like a number or a string. You can store it in a variable, put it in a list, pass it to another function and return it. This is what "functions are **first-class**" means.
@@ -395,6 +397,8 @@ print(show([1.5, "tea", [2.0]]))
 > [!ivlothaan]
 > `partial` prepares a function. `cached_property` remembers. `singledispatch` chooses by type.
 
+**→ Challenge: One Name, Three Types**
+
 ---
 
 ### Animlab: Decorator Studio
@@ -551,6 +555,8 @@ Favor composition over inheritance: a `Car` has an `Engine`, not `Car(Engine)`.
 
 Put one AudioPlayer and one VideoPlayer in a list. Call play and stop on each without checking its class. Verify the audio and video actions differ and that constructing the abstract parent raises TypeError.
 
+**→ Challenge: Two Players, One Button**
+
 ### Lab 6.2 — Properties & Dunders
 
 `@property` makes methods look like attributes:
@@ -576,6 +582,8 @@ class Circle:
 **Local practice — Dunder Builder**
 
 For circles of radius 2 and 3, assert that the smaller circle sorts first. Define addition to combine radii. The new radius should be 5 and both originals should remain unchanged. Use `math.isclose` to check that the new circumference is 10π.
+
+**→ Challenge: Circles That Compare**
 
 ### Lab 6.2B — Class Methods, Static Methods and Iterators
 
@@ -848,6 +856,8 @@ class Config:
 
 Make two inventories with capacity 2. Add two items to the first. It should report full while the second stays empty. If both change, check the list field’s default factory.
 
+**→ Challenge: A Shelf for Each Shop**
+
 ### Lab 6.3B — `super()`, Mixins and Abstract Classes
 
 With more than one parent, whom does `super()` call? Python makes one line of classes, the **MRO** (method resolution order), and `super()` means "the next one in that line".
@@ -1033,6 +1043,8 @@ print("after clearing:", watch() is not None)
 > [!ivlothaan]
 > `vars` shows the data, `dir` shows the names, `getattr` reads by name. An object lives as long as somebody points to it.
 
+**→ Challenge: No New Pockets**
+
 ---
 
 ### Lab 6.4 — References, shallow copies and deep copies
@@ -1068,6 +1080,8 @@ def check_copy(copy_orders):
 
 Call `check_copy(copy_orders)` to test your function. As a comparison, try `check_copy(list.copy)` and `check_copy(deepcopy)` after importing `deepcopy` from `copy`.
 
+**→ Challenge: Tomorrow Is a Copy**
+
 ### Lab 6.5 — Measure before optimizing
 
 Use timeit to repeat a small operation and cProfile to identify expensive calls in a larger local program.
@@ -1081,6 +1095,8 @@ print("set: ", timeit(lambda: 999 in lookup, number=200))   # one hash lookup ea
 ```
 
 These measurements exclude construction of the set. For a one-off search, time `lambda: 999 in set(values)` instead. Repeat with 0 and with an absent value. Explain why the list position matters and when you can reuse the set. Timings vary by machine. Chapter 15.4 applies profiling to a full rendering function.
+
+**→ Challenge: Count the Steps**
 
 ### Lab 6.5B — Design Patterns That Python Makes Easy
 
@@ -1607,6 +1623,8 @@ def display(art: Drawable) -> None:
 
 Test max_item on [4, 9, 2] and on objects that compare by score. The results should be 9 and the original highest-scoring object. Add a type check using mypy with a class that lacks the comparison method and confirm mypy flags it.
 
+**→ Challenge: Anything With a Price**
+
 ### Lab 7.3 — TypedDict & Advanced Patterns
 
 `TypedDict` for dict schemas. `Literal` for exact values. `Self` for return type:
@@ -1636,6 +1654,8 @@ print(config["style"], Canvas().with_border("#"))
 **Local practice — Typed Config**
 
 Save a valid player profile and a second one with a string instead of an integer level in profiles.py. Run `python -m mypy profiles.py`. Only the second definition should produce an error. Fix the type and repeat.
+
+**→ Challenge: The Shape of an Order**
 
 ### Lab 7.4 — Aliases, `Final`, `Annotated` and `overload`
 
@@ -1697,6 +1717,8 @@ print(shout("tea"), shout(None))
 
 > [!ivlothaan]
 > Take wide types as arguments, give narrow types back, and always answer the `None` question.
+
+**→ Challenge: Paise and Rupees**
 
 ---
 
@@ -1777,6 +1799,8 @@ except CanvasError as e:          # catches every CanvasError subclass
 **Local practice — Exception Hierarchy**
 
 Parse a quantity from text. For "abc", raise FormatError from the original ValueError. For "-1", raise RangeError. Verify that a single handler for ValidationError catches both and that the format error retains its cause.
+
+**→ Challenge: Say What Went Wrong**
 
 ### Lab 8.2B — `with`: Always Clean Up
 
@@ -1887,6 +1911,8 @@ logger.info("Processing canvas", extra={"req_id": request_id.get()})
 **Local practice — Log Builder**
 
 Send INFO, WARNING and ERROR messages to an in-memory stream. Check that each line includes the timestamp, level and message. Raise the handler threshold to WARNING and verify only the final two messages appear.
+
+**→ Challenge: Log Lines You Can Follow**
 
 ### Animlab: Robust Pipeline
 
@@ -2228,6 +2254,8 @@ Close the example. Write down the permitted inputs and state transitions, then b
 - [Python context managers](https://docs.python.org/3.12/library/contextlib.html) and [logging guide](https://docs.python.org/3.12/howto/logging.html)
 - [OWASP logging guidance](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html)
 
+**→ Challenge: Zero or Unknown**
+
 ---
 
 ### Lab 8.5 — Debugging Like a Professional
@@ -2492,6 +2520,8 @@ print(args.input, args.format)
 
 Save a file containing "Tea" and run your script with and without `--uppercase`. Expect "TEA" and "Tea" respectively. A missing path should give a helpful error and a nonzero exit code.
 
+**→ Challenge: A Command for Kavi**
+
 ### Lab 9.4 — Modules, Packages and the Standard Library
 
 A **module** is one `.py` file. A **package** is a folder of modules. `import` loads it once and keeps it ready.
@@ -2646,6 +2676,8 @@ print((noon + timedelta(days=30)).strftime("%d %b %Y"))
 
 > [!ivlothaan]
 > First the standard library, then a well-known package, then your own code.
+
+**→ Challenge: Take It From the Shelf**
 
 ---
 
@@ -2921,6 +2953,8 @@ print(accepted, rejected)
 
 **Try a changed file.** Add a duplicate ID and a missing field. Decide whether to reject all duplicates or only later copies. Write the reason alongside each rejected record. For a real export open the file with encoding="utf-8-sig" and newline="". Reconcile the input row count again.
 
+**→ Challenge: The Messy Price File**
+
 ---
 
 ## Chapter 10 — SQL & Databases
@@ -3059,6 +3093,8 @@ with Session(engine) as session:
 **Local practice — ORM Designer**
 
 Use SQLAlchemy with in-memory SQLite. Insert users with addresses ana@example.org, jo@example.org and dev@other.test. Search for the domain example.org. Expect exactly Ana and Jo, then an empty result for missing.test.
+
+**→ Challenge: Find Users by Domain**
 
 ### Lab 10.2B — SQL Beyond the Basics
 
@@ -3238,6 +3274,8 @@ with engine.connect() as conn:
 
 Run the ORM and Core versions against a temporary SQLite gallery containing "Sunset", "Sunrise" and "Rain". Search for "Sun". Both queries should return the same two IDs. Compare the actual IDs, not only the counts.
 
+**→ Challenge: Report With Core**
+
 ### Animlab: Canvas Gallery DB
 
 Create an in-memory SQLite gallery with SQLAlchemy. Define an `Artwork` model and seed three rows once. Search the title for a literal substring, ignoring case, then return the matching records in year order.
@@ -3283,6 +3321,8 @@ The generated migration script lives in `alembic/versions/` and can be committed
 **Local practice — Migration Manager**
 
 In a disposable SQLite database, insert a canvas before applying the color migration. Upgrade, inspect the columns, then downgrade and inspect again. The column should appear and disappear while the original canvas remains.
+
+**→ Challenge: Up and Down Again**
 
 ### Lab 10.5 — NoSQL with MongoDB
 
@@ -3332,6 +3372,8 @@ collection.create_index([("tags", 1)])
 **Local practice — NoSQL Gallery**
 
 In a local MongoDB test collection, insert two documents tagged "sky" and a third tagged "sea". Query the sky tag and compare the two returned IDs with the inserted IDs. Query a missing tag and expect no matches.
+
+**→ Challenge: Find Like MongoDB**
 
 ### Lab 10.6 — Workshop: SQL and databases
 
@@ -3790,6 +3832,8 @@ def test_canvas_always_has_border(word):
 
 Replace the database read with a mock that raises a connection error. Assert that the caller returns the documented fallback and that the mock was called once. Restore a successful mock and check that real data is returned.
 
+**→ Challenge: Practise the Power Cut**
+
 ### Lab 11.3B — Measuring Test Coverage
 
 Coverage tells you which lines your tests actually exercise — a low number means real code paths (often error branches) are untested:
@@ -3823,6 +3867,8 @@ Coverage percentage is a floor, not a goal — 100% coverage with weak assertion
 **Local practice — Coverage Report**
 
 In the local test project, run `python -m pytest --cov=app --cov-report=term-missing`. Choose one uncovered branch, write a failing regression test, fix it and rerun. Record which lines changed and confirm the module clears the 90 percent target.
+
+**→ Challenge: Which Lines Were Never Run**
 
 ### Animlab: Test the Canvas
 
@@ -4158,6 +4204,8 @@ Close the example files. Start with a decision table and a test file. Choose how
 - [pytest parametrization](https://docs.pytest.org/en/stable/how-to/parametrize.html), [fixtures](https://docs.pytest.org/en/stable/how-to/fixtures.html) and [monkeypatch](https://docs.pytest.org/en/stable/how-to/monkeypatch.html)
 - [Python mock objects](https://docs.python.org/3.12/library/unittest.mock.html) and [trace](https://docs.python.org/3.12/library/trace.html)
 
+**→ Challenge: Catch the Wrong Bill**
+
 ---
 ### Lab 11.5 — Code Other People Can Read: PEP 8, Names and Docstrings
 
@@ -4437,6 +4485,8 @@ def create_canvas(canvas: CanvasCreate, _auth: bool = Depends(require_api_key)):
 ```
 </details>
 
+**→ Challenge: Orders Behind a Key**
+
 ---
 
 ### Animlab: Canvas API Service
@@ -4558,6 +4608,8 @@ def test_create_with_override():
 ```
 </details>
 
+**→ Challenge: Test the Whole API**
+
 ---
 
 ### 12.4 GraphQL
@@ -4667,6 +4719,8 @@ def test_graphql_canvas_query():
     assert "height" not in data
 ```
 </details>
+
+**→ Challenge: Only What You Ask For**
 
 ---
 
@@ -4924,6 +4978,8 @@ Before writing Python, draw one successful request and one failed request. Write
 - [Pydantic strict mode](https://docs.pydantic.dev/latest/concepts/strict_mode/)
 - [FastAPI testing](https://fastapi.tiangolo.com/tutorial/testing/)
 
+**→ Challenge: The Server Sets the Price**
+
 ### 12.6 The Same API in Flask
 
 **Flask** is older and smaller than FastAPI, and many companies still run it. It has no built-in validation or async-first design, but the ideas are the same: a route, a function, JSON in and out. Being able to read both makes you useful in more teams.
@@ -4984,6 +5040,8 @@ def test_create_and_read():
 
 > [!try]
 > Add `DELETE /orders/<id>` that returns 204, or 404 when the order does not exist.
+
+**→ Challenge: Check It Yourself**
 
 ---
 

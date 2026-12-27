@@ -1,0 +1,105 @@
+{
+  "id": "python-c6-slots",
+  "track": "python-pt2",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "slots",
+    "attributes",
+    "memory"
+  ],
+  "title": "No New Pockets",
+  "whyMatters": "With a million objects, slots save a lot of memory. They also stop typing mistakes such as `cup.pirce = 12`.",
+  "prompt": "Write the class `Cup(size, price)` with `__slots__`.\n\n- A cup can only have the attributes `size` and `price`.\n- `shop` belongs to the **class**, not to each cup. Its value is `Kavi`.\n- Do not write your own check. Python raises `AttributeError` for any other name.\n\n`run` is ready. It tries to set the attributes you give it.\n\nExample: `run([['price', 15], ['pirce', 20]])` → `{'size': 'small', 'price': 15, 'shop': 'Kavi', 'refused': ['pirce'], 'has a dictionary': False}`",
+  "functionSignature": "def run(changes: list) -> dict:",
+  "starterCode": "class Cup:\n    # your code here\n    pass\n\n# This part is ready.\ndef run(changes: list) -> dict:\n    cup, refused = Cup(\"small\", 12), []\n    for name, value in changes:\n        try:\n            setattr(cup, name, value)\n        except AttributeError:\n            refused.append(name)\n    return {\"size\": cup.size, \"price\": cup.price, \"shop\": Cup.shop, \"refused\": refused,\n            \"has a dictionary\": hasattr(cup, \"__dict__\")}",
+  "testCases": [
+    {
+      "input": [
+        [
+          [
+            "price",
+            15
+          ],
+          [
+            "pirce",
+            20
+          ]
+        ]
+      ],
+      "expected": {
+        "size": "small",
+        "price": 15,
+        "shop": "Kavi",
+        "refused": [
+          "pirce"
+        ],
+        "has a dictionary": false
+      },
+      "description": "a typing mistake is refused"
+    },
+    {
+      "input": [
+        []
+      ],
+      "expected": {
+        "size": "small",
+        "price": 12,
+        "shop": "Kavi",
+        "refused": [],
+        "has a dictionary": false
+      },
+      "description": "no change"
+    },
+    {
+      "input": [
+        [
+          [
+            "size",
+            "big"
+          ],
+          [
+            "colour",
+            "red"
+          ]
+        ]
+      ],
+      "expected": {
+        "size": "big",
+        "price": 12,
+        "shop": "Kavi",
+        "refused": [
+          "colour"
+        ],
+        "has a dictionary": false
+      },
+      "description": "a new attribute is refused"
+    },
+    {
+      "input": [
+        [
+          [
+            "shop",
+            "Ravi"
+          ]
+        ]
+      ],
+      "expected": {
+        "size": "small",
+        "price": 12,
+        "shop": "Kavi",
+        "refused": [
+          "shop"
+        ],
+        "has a dictionary": false
+      },
+      "description": "one cup cannot change the shop"
+    }
+  ],
+  "solutionCode": "class Cup:\n    __slots__ = (\"size\", \"price\")\n    shop = \"Kavi\"\n\n    def __init__(self, size: str, price: int):\n        self.size = size\n        self.price = price\n\n# This part is ready.\ndef run(changes: list) -> dict:\n    cup, refused = Cup(\"small\", 12), []\n    for name, value in changes:\n        try:\n            setattr(cup, name, value)\n        except AttributeError:\n            refused.append(name)\n    return {\"size\": cup.size, \"price\": cup.price, \"shop\": Cup.shop, \"refused\": refused,\n            \"has a dictionary\": hasattr(cup, \"__dict__\")}",
+  "hints": [
+    "`__slots__ = (\"size\", \"price\")` stands directly in the class, above `__init__`.",
+    "`shop = \"Kavi\"` also stands directly in the class. Do not put `shop` into `__slots__`."
+  ],
+  "explanation": "A normal object keeps its attributes in a dictionary. With `__slots__` there is no dictionary, only fixed places. So the object is smaller, and a wrong name is an error at once."
+}

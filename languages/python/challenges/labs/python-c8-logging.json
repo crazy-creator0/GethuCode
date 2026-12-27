@@ -1,0 +1,136 @@
+{
+  "id": "python-c8-logging",
+  "track": "python-pt2",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "logging",
+    "handlers",
+    "formatters",
+    "levels"
+  ],
+  "title": "Log Lines You Can Follow",
+  "whyMatters": "On a busy evening 50 requests write into the same log. The request number shows which lines belong together.",
+  "prompt": "Write `make_log(stream, level)`. It returns a logger that writes into `stream`.\n\n- Every line looks like this: `WARNING [req-1] milk is low`. The part in brackets comes with `extra={\"req_id\": ...}`.\n- Messages below `level` are not written. `level` is text such as `\"WARNING\"`.\n- `run` calls your function **several times** in one program. Each line must still be written only once, and only into the newest stream.\n\n`run` is ready.\n\nExample: `run('INFO', {'req-1': [['INFO', 'tea sold'], ['ERROR', 'no milk']]})` → `[['INFO [req-1] tea sold', 'ERROR [req-1] no milk']]`",
+  "functionSignature": "def run(level: str, requests: dict) -> list:",
+  "starterCode": "import io\nimport logging\n\ndef make_log(stream, level: str) -> logging.Logger:\n    # your code here\n    pass\n\n# This part is ready.\ndef run(level: str, requests: dict) -> list:\n    streams = []\n    for req_id, messages in requests.items():\n        streams.append(io.StringIO())\n        log = make_log(streams[-1], level)\n        for name, text in messages:\n            log.log(getattr(logging, name), text, extra={\"req_id\": req_id})\n    return [stream.getvalue().splitlines() for stream in streams]",
+  "testCases": [
+    {
+      "input": [
+        "INFO",
+        {
+          "req-1": [
+            [
+              "INFO",
+              "tea sold"
+            ],
+            [
+              "ERROR",
+              "no milk"
+            ]
+          ]
+        }
+      ],
+      "expected": [
+        [
+          "INFO [req-1] tea sold",
+          "ERROR [req-1] no milk"
+        ]
+      ],
+      "description": "one request"
+    },
+    {
+      "input": [
+        "WARNING",
+        {
+          "req-1": [
+            [
+              "INFO",
+              "tea sold"
+            ],
+            [
+              "WARNING",
+              "milk is low"
+            ]
+          ],
+          "req-2": [
+            [
+              "ERROR",
+              "no milk"
+            ]
+          ]
+        }
+      ],
+      "expected": [
+        [
+          "WARNING [req-1] milk is low"
+        ],
+        [
+          "ERROR [req-2] no milk"
+        ]
+      ],
+      "description": "only warnings and errors"
+    },
+    {
+      "input": [
+        "DEBUG",
+        {
+          "a": [
+            [
+              "DEBUG",
+              "one"
+            ]
+          ],
+          "b": [
+            [
+              "DEBUG",
+              "two"
+            ]
+          ],
+          "c": [
+            [
+              "DEBUG",
+              "three"
+            ]
+          ]
+        }
+      ],
+      "expected": [
+        [
+          "DEBUG [a] one"
+        ],
+        [
+          "DEBUG [b] two"
+        ],
+        [
+          "DEBUG [c] three"
+        ]
+      ],
+      "description": "no line twice"
+    },
+    {
+      "input": [
+        "ERROR",
+        {
+          "req-9": [
+            [
+              "WARNING",
+              "milk is low"
+            ]
+          ]
+        }
+      ],
+      "expected": [
+        []
+      ],
+      "description": "nothing to write"
+    }
+  ],
+  "solutionCode": "import io\nimport logging\n\ndef make_log(stream, level: str) -> logging.Logger:\n    log = logging.getLogger(\"kavi\")\n    handler = logging.StreamHandler(stream)\n    handler.setFormatter(logging.Formatter(\"%(levelname)s [%(req_id)s] %(message)s\"))\n    log.handlers = [handler]\n    log.setLevel(level)\n    log.propagate = False\n    return log\n\n# This part is ready.\ndef run(level: str, requests: dict) -> list:\n    streams = []\n    for req_id, messages in requests.items():\n        streams.append(io.StringIO())\n        log = make_log(streams[-1], level)\n        for name, text in messages:\n            log.log(getattr(logging, name), text, extra={\"req_id\": req_id})\n    return [stream.getvalue().splitlines() for stream in streams]",
+  "hints": [
+    "A `StreamHandler(stream)` writes, a `Formatter` gives the line its form: `%(levelname)s [%(req_id)s] %(message)s`.",
+    "`logging.getLogger(\"kavi\")` returns the **same** logger every time. If you only add handlers, the old ones stay and write as well.",
+    "Set `log.handlers = [handler]`, or call `log.handlers.clear()` first."
+  ],
+  "explanation": "Loggers live as long as the program. Whoever adds a handler in a function that runs often gets every line twice, then three times. Setting up the log once, or replacing the handlers, prevents that."
+}

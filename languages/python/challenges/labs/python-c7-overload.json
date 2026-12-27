@@ -1,0 +1,74 @@
+{
+  "id": "python-c7-overload",
+  "track": "python-pt2",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "overload",
+    "type hints",
+    "exact money"
+  ],
+  "title": "Paise and Rupees",
+  "whyMatters": "Money bugs come from floats. Real shops count in paise and only show rupees.",
+  "prompt": "Kavi saves prices as whole paise and shows them as text. Write `convert(value)`. It works in both directions:\n\n- an `int` (paise) becomes text: `1250` becomes `₹12.50`\n- a `str` becomes paise: `₹12.50` becomes `1250`\n\nThe two `@overload` lines are ready. They tell mypy that an `int` gives a `str`, and a `str` gives an `int`.\n\nDo not use `float`: `int(0.29 * 100)` is 28, so Kavi would lose one paisa.\n\nExample: `convert(1250)` → `'₹12.50'`",
+  "functionSignature": "def convert(value: int | str) -> int | str:",
+  "starterCode": "from typing import overload\n\n@overload\ndef convert(value: int) -> str: ...\n@overload\ndef convert(value: str) -> int: ...\ndef convert(value: int | str) -> int | str:\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        1250
+      ],
+      "expected": "₹12.50",
+      "description": "paise to text"
+    },
+    {
+      "input": [
+        "₹12.50"
+      ],
+      "expected": 1250,
+      "description": "text to paise"
+    },
+    {
+      "input": [
+        5
+      ],
+      "expected": "₹0.05",
+      "description": "the zero after the point must stay"
+    },
+    {
+      "input": [
+        "₹0.29"
+      ],
+      "expected": 29,
+      "description": "the famous float trap"
+    },
+    {
+      "input": [
+        0
+      ],
+      "expected": "₹0.00",
+      "description": "zero"
+    },
+    {
+      "input": [
+        "₹1000.07"
+      ],
+      "expected": 100007,
+      "description": "a big price"
+    },
+    {
+      "input": [
+        100000
+      ],
+      "expected": "₹1000.00",
+      "description": "no paise"
+    }
+  ],
+  "solutionCode": "from typing import overload\n\n@overload\ndef convert(value: int) -> str: ...\n@overload\ndef convert(value: str) -> int: ...\ndef convert(value: int | str) -> int | str:\n    if isinstance(value, int):\n        return f\"₹{value // 100}.{value % 100:02}\"\n    rupees, paise = value.removeprefix(\"₹\").split(\".\")\n    return int(rupees) * 100 + int(paise)",
+  "hints": [
+    "`value // 100` gives the rupees and `value % 100` gives the paise.",
+    "`:02` in an f-string fills up with a zero: `f\"{5:02}\"` is `05`.",
+    "Cut the text at the point and use `int` for both parts."
+  ],
+  "explanation": "`isinstance` picks the direction, and after it mypy knows the type in each branch (narrowing). The overloads tell every caller which type comes back."
+}

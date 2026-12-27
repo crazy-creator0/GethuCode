@@ -1,0 +1,119 @@
+{
+  "id": "python-c13-limit",
+  "track": "python-pt3",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "asyncio",
+    "semaphore",
+    "limits"
+  ],
+  "title": "Two Stoves Only",
+  "whyMatters": "If you send 1,000 requests at once, the other server blocks you. A semaphore keeps you polite.",
+  "prompt": "`cook(name)` is an async function. Kavi has only a few stoves. Write `cook_all(cook, names, stoves)`.\n\n- Never more than `stoves` dishes cook at the same time, but use **all** stoves while there is work.\n- Return the results in the order of `names`.\n- `cook` can raise `ValueError` when a dish burns. Its result is then `burnt`, the stove is free again and the others go on.\n\n`run` is ready. It counts how many dishes were cooking at the same time.\n\nExample: `run(['dosa', 'idli', 'vada', 'puri'], 2)` → `{'results': ['dosa ready', 'idli ready', 'vada ready', 'puri ready'], 'at the same time': 2, 'still cooking': 0}`",
+  "functionSignature": "async def run(dishes: list, stoves: int) -> dict:",
+  "starterCode": "import asyncio\n\nasync def cook_all(cook, names: list, stoves: int) -> list:\n    # your code here\n    pass\n\n# This part is ready.\nasync def run(dishes: list, stoves: int) -> dict:\n    busy = most = 0\n\n    async def cook(name):\n        nonlocal busy, most\n        busy += 1\n        most = max(most, busy)\n        try:\n            for _ in range(len(name)):\n                await asyncio.sleep(0)\n            if \"burnt\" in name:\n                raise ValueError(\"too hot\")\n            return f\"{name} ready\"\n        finally:\n            busy -= 1\n\n    results = await cook_all(cook, dishes, stoves)\n    return {\"results\": list(results), \"at the same time\": most, \"still cooking\": busy}",
+  "testCases": [
+    {
+      "input": [
+        [
+          "dosa",
+          "idli",
+          "vada",
+          "puri"
+        ],
+        2
+      ],
+      "expected": {
+        "results": [
+          "dosa ready",
+          "idli ready",
+          "vada ready",
+          "puri ready"
+        ],
+        "at the same time": 2,
+        "still cooking": 0
+      },
+      "description": "four dishes, two stoves"
+    },
+    {
+      "input": [
+        [
+          "dosa",
+          "idli",
+          "vada"
+        ],
+        1
+      ],
+      "expected": {
+        "results": [
+          "dosa ready",
+          "idli ready",
+          "vada ready"
+        ],
+        "at the same time": 1,
+        "still cooking": 0
+      },
+      "description": "one stove"
+    },
+    {
+      "input": [
+        [
+          "dosa",
+          "burnt toast",
+          "idli",
+          "burnt rice",
+          "vada"
+        ],
+        2
+      ],
+      "expected": {
+        "results": [
+          "dosa ready",
+          "burnt",
+          "idli ready",
+          "burnt",
+          "vada ready"
+        ],
+        "at the same time": 2,
+        "still cooking": 0
+      },
+      "description": "a burnt dish frees its stove"
+    },
+    {
+      "input": [
+        [
+          "dosa"
+        ],
+        5
+      ],
+      "expected": {
+        "results": [
+          "dosa ready"
+        ],
+        "at the same time": 1,
+        "still cooking": 0
+      },
+      "description": "more stoves than dishes"
+    },
+    {
+      "input": [
+        [],
+        2
+      ],
+      "expected": {
+        "results": [],
+        "at the same time": 0,
+        "still cooking": 0
+      },
+      "description": "nothing to cook"
+    }
+  ],
+  "solutionCode": "import asyncio\n\nasync def cook_all(cook, names: list, stoves: int) -> list:\n    free = asyncio.Semaphore(stoves)\n\n    async def one(name):\n        async with free:\n            try:\n                return await cook(name)\n            except ValueError:\n                return \"burnt\"\n\n    return await asyncio.gather(*(one(name) for name in names))\n\n# This part is ready.\nasync def run(dishes: list, stoves: int) -> dict:\n    busy = most = 0\n\n    async def cook(name):\n        nonlocal busy, most\n        busy += 1\n        most = max(most, busy)\n        try:\n            for _ in range(len(name)):\n                await asyncio.sleep(0)\n            if \"burnt\" in name:\n                raise ValueError(\"too hot\")\n            return f\"{name} ready\"\n        finally:\n            busy -= 1\n\n    results = await cook_all(cook, dishes, stoves)\n    return {\"results\": list(results), \"at the same time\": most, \"still cooking\": busy}",
+  "hints": [
+    "Create **one** `asyncio.Semaphore(stoves)` for all dishes, not one for each dish.",
+    "`async with free:` waits for a stove and gives it back at the end, even after an error.",
+    "Cook inside a small async function and start all of them with `gather`."
+  ],
+  "explanation": "All tasks start, but only as many as there are stoves get past `async with`. Because `async with` always gives the permit back, a burnt dish never blocks a stove."
+}
