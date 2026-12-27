@@ -1,0 +1,32 @@
+{
+  "id": "python-kc-c29b",
+  "track": "python-pt4",
+  "type": "mcq",
+  "difficulty": "medium",
+  "concepts": [
+    "p-value",
+    "A/B test"
+  ],
+  "title": "Chapter 29B Knowledge Check — Statistics",
+  "whyMatters": "A p-value is easy to calculate and easy to misread.",
+  "prompt": "An A/B test of two signs gives a p-value of 0.3. What is the honest sentence for the report?",
+  "options": [
+    {
+      "text": "The new sign works with a probability of 70 percent.",
+      "correct": false
+    },
+    {
+      "text": "Chance alone often gives a gap like this, so we cannot tell yet.",
+      "correct": true
+    },
+    {
+      "text": "The test proves that both signs work equally well for our guests.",
+      "correct": false
+    },
+    {
+      "text": "The new sign is 30 percent better than the old sign.",
+      "correct": false
+    }
+  ],
+  "explanation": "The p-value says how often chance alone gives a gap at least this big, if the signs are equal. 3 of 10 is often. It does not give the probability that the sign works, it does not measure how big the effect is, and it does not prove that there is no difference."
+}

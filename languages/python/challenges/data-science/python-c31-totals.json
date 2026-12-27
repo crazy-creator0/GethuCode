@@ -1,0 +1,151 @@
+{
+  "id": "python-c31-totals",
+  "track": "python-pt4",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "pandas",
+    "merge",
+    "nunique"
+  ],
+  "title": "Dashboard Numbers",
+  "whyMatters": "These are the cards at the top of almost every sales dashboard.",
+  "prompt": "Write `cards(sales, items)` that calculates the three cards at the top of a dashboard. `sales` has rows with `bill`, `item`, `qty`. `items` has `item`, `category`, `price`. Return a dict:\n- `\"revenue\"`: the sum of qty × price (a whole number)\n- `\"bills\"`: how many different bills there are\n- `\"average_bill\"`: revenue ÷ bills, rounded to 2 decimals\n\nSome items have a space in front or behind (`\" Tea\"`). Trim them first. Every item is on the menu after that.\n\nExample: bill B1 with 2 Tea and 1 Vada (15 and 20 rupees) → `{\"revenue\": 50, \"bills\": 1, \"average_bill\": 50.0}`",
+  "functionSignature": "def cards(sales: list, items: list) -> dict:",
+  "starterCode": "import pandas as pd\n\ndef cards(sales: list, items: list) -> dict:\n    df = pd.DataFrame(sales)\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          {
+            "bill": "B1",
+            "item": "Tea",
+            "qty": 2
+          },
+          {
+            "bill": "B1",
+            "item": "Vada",
+            "qty": 1
+          }
+        ],
+        [
+          {
+            "item": "Tea",
+            "category": "Drinks",
+            "price": 15
+          },
+          {
+            "item": "Vada",
+            "category": "Snacks",
+            "price": 20
+          },
+          {
+            "item": "Juice",
+            "category": "Drinks",
+            "price": 40
+          }
+        ]
+      ],
+      "expected": {
+        "revenue": 50,
+        "bills": 1,
+        "average_bill": 50.0
+      },
+      "description": "one bill with two rows"
+    },
+    {
+      "input": [
+        [
+          {
+            "bill": "B1",
+            "item": " Tea",
+            "qty": 1
+          },
+          {
+            "bill": "B2",
+            "item": "Juice ",
+            "qty": 2
+          },
+          {
+            "bill": "B3",
+            "item": "Vada",
+            "qty": 1
+          }
+        ],
+        [
+          {
+            "item": "Tea",
+            "category": "Drinks",
+            "price": 15
+          },
+          {
+            "item": "Vada",
+            "category": "Snacks",
+            "price": 20
+          },
+          {
+            "item": "Juice",
+            "category": "Drinks",
+            "price": 40
+          }
+        ]
+      ],
+      "expected": {
+        "revenue": 115,
+        "bills": 3,
+        "average_bill": 38.33
+      },
+      "description": "spaces in the item names"
+    },
+    {
+      "input": [
+        [
+          {
+            "bill": "B1",
+            "item": "Tea",
+            "qty": 1
+          },
+          {
+            "bill": "B2",
+            "item": "Tea",
+            "qty": 1
+          },
+          {
+            "bill": "B1",
+            "item": "Juice",
+            "qty": 1
+          }
+        ],
+        [
+          {
+            "item": "Tea",
+            "category": "Drinks",
+            "price": 15
+          },
+          {
+            "item": "Vada",
+            "category": "Snacks",
+            "price": 20
+          },
+          {
+            "item": "Juice",
+            "category": "Drinks",
+            "price": 40
+          }
+        ]
+      ],
+      "expected": {
+        "revenue": 70,
+        "bills": 2,
+        "average_bill": 35.0
+      },
+      "description": "a bill whose rows are not together"
+    }
+  ],
+  "solutionCode": "import pandas as pd\n\ndef cards(sales: list, items: list) -> dict:\n    df = pd.DataFrame(sales)\n    df[\"item\"] = df[\"item\"].str.strip()\n    df = df.merge(pd.DataFrame(items), on=\"item\", how=\"left\", validate=\"many_to_one\")\n    revenue = (df[\"qty\"] * df[\"price\"]).sum()\n    bills = df[\"bill\"].nunique()\n    return {\"revenue\": int(revenue), \"bills\": int(bills), \"average_bill\": round(float(revenue / bills), 2)}",
+  "hints": [
+    "`.str.strip()` is the Trim step of Power Query.",
+    "One bill can have several rows. `nunique()` counts each bill once, like DISTINCTCOUNT."
+  ],
+  "explanation": "The average bill is total money ÷ number of bills. The mean of the rows would be wrong, because a bill with three items has three rows."
+}

@@ -1,0 +1,100 @@
+{
+  "id": "python-c29b-rates",
+  "track": "python-pt4",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "numpy",
+    "A/B test",
+    "percent"
+  ],
+  "title": "Which Sign Won",
+  "whyMatters": "\"7 points\" and \"47 percent\" can describe the same result. A good report says which one it means.",
+  "prompt": "Write `compare(old, new)` that compares two versions of an A/B test. Both are lists `[guests, buyers]`. Return a dict:\n- `\"old\"` and `\"new\"`: the share of guests who bought, in percent\n- `\"points\"`: the gap in percentage points (new − old)\n- `\"percent\"`: how much bigger the new share is, compared with the old share, in percent. `None` if the old share is 0\n\nRound every number to 1 decimal at the very end, and not in between.\n\nExample: `compare([200, 30], [200, 44])` → `{\"old\": 15.0, \"new\": 22.0, \"points\": 7.0, \"percent\": 46.7}`",
+  "functionSignature": "def compare(old: list, new: list) -> dict:",
+  "starterCode": "import numpy as np\n\ndef compare(old: list, new: list) -> dict:\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          200,
+          30
+        ],
+        [
+          200,
+          44
+        ]
+      ],
+      "expected": {
+        "old": 15.0,
+        "new": 22.0,
+        "points": 7.0,
+        "percent": 46.7
+      },
+      "description": "the vada sign"
+    },
+    {
+      "input": [
+        [
+          50,
+          10
+        ],
+        [
+          400,
+          60
+        ]
+      ],
+      "expected": {
+        "old": 20.0,
+        "new": 15.0,
+        "points": -5.0,
+        "percent": -25.0
+      },
+      "description": "groups of different size, and the new one loses"
+    },
+    {
+      "input": [
+        [
+          100,
+          0
+        ],
+        [
+          100,
+          3
+        ]
+      ],
+      "expected": {
+        "old": 0.0,
+        "new": 3.0,
+        "points": 3.0,
+        "percent": null
+      },
+      "description": "nobody bought before"
+    },
+    {
+      "input": [
+        [
+          300,
+          1
+        ],
+        [
+          300,
+          2
+        ]
+      ],
+      "expected": {
+        "old": 0.3,
+        "new": 0.7,
+        "points": 0.3,
+        "percent": 100.0
+      },
+      "description": "rounding too early gives a wrong answer"
+    }
+  ],
+  "solutionCode": "import numpy as np\n\ndef compare(old: list, new: list) -> dict:\n    a, b = np.array([old[1] / old[0], new[1] / new[0]]) * 100\n    return {\n        \"old\": round(float(a), 1),\n        \"new\": round(float(b), 1),\n        \"points\": round(float(b - a), 1),\n        \"percent\": round(float((b - a) / a * 100), 1) if a else None,\n    }",
+  "hints": [
+    "The share is buyers ÷ guests × 100. Keep it unrounded for the next steps.",
+    "Points: subtract the two shares. Percent: divide that gap by the old share."
+  ],
+  "explanation": "Percentage points subtract the two shares. Percent compares the gap with the old share. From 15% to 22% is 7 points or 46.7 percent more."
+}

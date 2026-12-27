@@ -1171,7 +1171,7 @@ export const SUMMARY_PARTS = [
     intro: "Data work uses the same Python as the backend, but the goal is different: correct numbers you can explain, not a running service. Python Foundations is the shared base.",
     tracks: [
       {
-        slug: "py-data", lesson: "python-extras", track: "python-extras", title: "Data Science: NumPy, Pandas, Charts & ML",
+        slug: "py-data", lesson: "python-extras", track: "python-extras", title: "Data Science: Pandas, Statistics, Charts, ML & Power BI",
         why: "Load, clean, group and summarise real data, chart it and make first predictions. Opens right after Python Foundations.",
         chapters: [
           { key: "25", idx: 0, title: "NumPy Basics: Arrays & Vectorization",
@@ -1194,10 +1194,18 @@ export const SUMMARY_PARTS = [
             covers: ["Your First Chart: Figure and Axes", "Pick the Right Chart", "Dashboards, pandas Plots and Saving", "Seaborn and Honest Charts", "Sampling and uncertainty"],
             note: "Charts with matplotlib: figure and axes, line, bar, histogram and scatter, picking the chart from the question, dashboards with subplots, pandas plotting, seaborn and honest charts.",
             watch: "Bar charts must start at zero and every axis needs a label with units. A cut y-axis makes a 4% change look huge." },
-          { key: "30", idx: 5, title: "Machine Learning with scikit-learn",
+          { key: "29B", idx: 5, title: "Statistics: Can I Trust This Number?",
+            covers: ["What Is a Normal Bill?", "A Few Bills Speak for Many", "Does the New Sign Work?", "Right Numbers, Wrong Story"],
+            note: "Statistics for decisions: mean, median and spread, samples and confidence intervals, A/B tests with a shuffle test, the p-value, and hidden groups that turn a result around.",
+            watch: "A p-value is not the probability that your idea works. Report how big the effect is and how sure you are." },
+          { key: "30", idx: 6, title: "Machine Learning with scikit-learn",
             covers: ["Features, Target, fit and predict", "Testing a Model Fairly: Train/Test Split", "Classification: Yes or No Answers", "Preparing Data: Scaling, Text Columns and Pipelines", "Clustering, Saving Models and What Comes Next", "Independent report and defence"],
             note: "Machine learning with scikit-learn: features and target, fit and predict, honest scores with a train/test split, classification metrics, scaling and pipelines, clustering, and saving a model.",
             watch: "Never score a model on the rows it trained on, and never scale before splitting. Both make a weak model look good." },
+          { key: "31", idx: 7, title: "Power BI: A Dashboard That Answers Questions",
+            covers: ["Install It and Load Three Files", "Clean with Power Query", "Connect the Tables", "Measures: Teach It to Calculate", "Better Than Last Month?", "Build the Page", "On Your Own: From Dashboard to Decision"],
+            note: "Power BI from three CSV files to a finished page: Power Query, a star schema, measures in DAX, month against month, and a dashboard with numbers you can check.",
+            watch: "Show numbers with measures, not with saved columns. A measure is calculated again for every filter." },
         ]
       },
     ]

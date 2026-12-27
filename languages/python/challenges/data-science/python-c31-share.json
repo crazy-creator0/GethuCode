@@ -1,0 +1,138 @@
+{
+  "id": "python-c31-share",
+  "track": "python-pt4",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "pandas",
+    "filter context",
+    "groupby"
+  ],
+  "title": "Share of the Total",
+  "whyMatters": "A slicer changes the number above the line. The total below the line must stay.",
+  "prompt": "Write `share(sales, items, area)` that does what a slicer on `area` and the measure \"Share of total\" do together. `sales` has rows with `area`, `item`, `qty`. `items` has `item`, `category`, `price`. Return a dict from each category to its share of the revenue **in this area**, in percent, rounded to 1 decimal, from A to Z.\n\n`area=None` means that no area is chosen, so all rows count. If the area has no sales, return `{}`.\n\nExample: in Adyar 2 Tea (30 rupees) and 1 Vada (20) → `{\"Drinks\": 60.0, \"Snacks\": 40.0}`",
+  "functionSignature": "def share(sales: list, items: list, area) -> dict:",
+  "starterCode": "import pandas as pd\n\ndef share(sales: list, items: list, area) -> dict:\n    df = pd.DataFrame(sales)\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          {
+            "area": "Adyar",
+            "item": "Tea",
+            "qty": 2
+          },
+          {
+            "area": "Adyar",
+            "item": "Vada",
+            "qty": 1
+          },
+          {
+            "area": "Guindy",
+            "item": "Juice",
+            "qty": 5
+          }
+        ],
+        [
+          {
+            "item": "Tea",
+            "category": "Drinks",
+            "price": 15
+          },
+          {
+            "item": "Vada",
+            "category": "Snacks",
+            "price": 20
+          },
+          {
+            "item": "Juice",
+            "category": "Drinks",
+            "price": 40
+          }
+        ],
+        "Adyar"
+      ],
+      "expected": {
+        "Drinks": 60.0,
+        "Snacks": 40.0
+      },
+      "description": "only one area counts, above and below the line"
+    },
+    {
+      "input": [
+        [
+          {
+            "area": "Adyar",
+            "item": "Vada",
+            "qty": 1
+          },
+          {
+            "area": "Guindy",
+            "item": "Tea",
+            "qty": 4
+          }
+        ],
+        [
+          {
+            "item": "Tea",
+            "category": "Drinks",
+            "price": 15
+          },
+          {
+            "item": "Vada",
+            "category": "Snacks",
+            "price": 20
+          },
+          {
+            "item": "Juice",
+            "category": "Drinks",
+            "price": 40
+          }
+        ],
+        null
+      ],
+      "expected": {
+        "Drinks": 75.0,
+        "Snacks": 25.0
+      },
+      "description": "no area chosen"
+    },
+    {
+      "input": [
+        [
+          {
+            "area": "Adyar",
+            "item": "Tea",
+            "qty": 1
+          }
+        ],
+        [
+          {
+            "item": "Tea",
+            "category": "Drinks",
+            "price": 15
+          },
+          {
+            "item": "Vada",
+            "category": "Snacks",
+            "price": 20
+          },
+          {
+            "item": "Juice",
+            "category": "Drinks",
+            "price": 40
+          }
+        ],
+        "Guindy"
+      ],
+      "expected": {},
+      "description": "an area without sales"
+    }
+  ],
+  "solutionCode": "import pandas as pd\n\ndef share(sales: list, items: list, area) -> dict:\n    df = pd.DataFrame(sales).merge(pd.DataFrame(items), on=\"item\", how=\"left\", validate=\"many_to_one\")\n    if area is not None:\n        df = df[df[\"area\"] == area]\n    amount = df[\"qty\"] * df[\"price\"]\n    parts = amount.groupby(df[\"category\"]).sum()\n    return {name: round(float(value / amount.sum() * 100), 1) for name, value in parts.items()}",
+  "hints": [
+    "Filter the area first. After that, both numbers of the division come from the same rows.",
+    "Add up the money per category, then divide by the money of all categories."
+  ],
+  "explanation": "The slicer filters the area for both numbers. REMOVEFILTERS(items) takes away only the category filter, so the lower number is the revenue of the whole area."
+}

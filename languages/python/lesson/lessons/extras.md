@@ -2738,6 +2738,264 @@ plt.show()
 
 Write the printed summary as the chart’s text alternative. This small-sample interval describes uncertainty in a mean under the sampling assumptions. It cannot predict an individual wait. If branches with long queues report less often, explain the likely bias. A correlation between extra staff and longer waits could reflect managers assigning staff to busier branches. A causal claim needs a justified design.
 
+## Chapter 29B — Statistics: Can I Trust This Number?
+
+Concepts in this chapter: mean and median, spread, samples, confidence interval, A/B test, p-value, cause and coincidence, hidden groups
+
+> [!story] The new sign
+> Kavi paints a new sign: "Fresh vada every hour!" In the week with the new sign, more guests buy a vada. "It works!" says Kavi. "I will order ten more signs." The partner is careful: "Maybe it was just a good week. How do we know?"
+> This chapter gives you the tools to answer that question honestly.
+
+**What you will learn in this chapter:**
+
+| The question at Kavi's kadai | Statistics word | Lab |
+|---|---|---|
+| What does a normal bill look like? | mean, median, spread | 29B.1 |
+| Can 100 bills speak for the whole year? | sample, confidence interval | 29B.2 |
+| Does the new sign really work? | A/B test, p-value | 29B.3 |
+| How can correct numbers still mislead me? | cause, hidden groups | 29B.4 |
+
+> [!need]
+> You need arrays (Chapter 25) and `groupby` (Lab 28.1). There are no formulas to learn by heart. We let the computer repeat an experiment thousands of times and look at the result.
+
+### Lab 29B.1 — What Is a Normal Bill?
+
+Ten bills from one evening. The last one is a birthday party.
+
+```python
+import numpy as np
+
+bills = np.array([20, 25, 30, 30, 35, 40, 45, 50, 60, 900])
+
+print("Mean:  ", bills.mean())
+print("Median:", np.median(bills))
+```
+
+The **mean** adds everything up and shares it equally: ₹123.50. But nobody paid anything near ₹123. The **median** is the value in the middle when you sort the bills: ₹37.50. For the question "What does a normal guest pay?", the median is the better answer here.
+
+| Question | Use | Why |
+|---|---|---|
+| What does a normal guest pay? | median | one party does not move it |
+| How much money do 100 guests bring? | mean × 100 | the parties count too |
+| What is a normal salary in the team? | median | one manager with a big salary pulls the mean up |
+
+**Spread: how different are the values?** Two shops can have the same mean and still be completely different:
+
+```python
+import numpy as np
+
+steady = np.array([48, 50, 52, 49, 51])
+wild = np.array([5, 95, 10, 120, 20])
+for name, cups in [("steady", steady), ("wild", wild)]:
+    print(name, "mean", cups.mean(), "standard deviation", round(cups.std(ddof=1), 1))
+```
+
+The **standard deviation** says how far the values usually are from the mean. With the steady shop, you know how much milk to buy. With the wild shop, the mean of 50 helps you very little.
+
+> [!deeper] Why ddof=1?
+> We almost never have all the values. We have a few of them, a sample. The mean of a sample always sits in the middle of its own values, so the distances look a little too small. Dividing by n − 1 and not by n corrects this. NumPy divides by n unless you write `ddof=1`. pandas uses n − 1 from the start. That is why the two sometimes give different answers for the same column.
+
+> [!mistake]
+> - Reporting only the mean. Look at the median too. If they are far apart, a few extreme values are pulling, and you should find out which ones.
+> - Deleting the ₹900 bill because it "disturbs". It is real money. Report the median, or show the party separately.
+
+> [!ivlothaan]
+> Median for "what is normal", mean for "how much in total", standard deviation for "how different are they".
+
+> [!try]
+> Change 900 to 9000. Which of the two numbers moves, and which one stays?
+
+**→ Challenge: Typical Bill**
+
+### Lab 29B.2 — A Few Bills Speak for Many
+
+Kavi has 5,000 bills in a box and no time to type them all. Is it enough to type 100? Let us make a box where we know the true answer, and then try it.
+
+```python
+import numpy as np
+
+rng = np.random.default_rng(7)
+box = rng.gamma(2, 32, size=5000).round()          # 5,000 invented bills
+print("True mean of the box:", round(box.mean(), 1))
+
+for size in (10, 100, 1000):
+    means = [rng.choice(box, size, replace=False).mean() for _ in range(1000)]
+    low, high = np.percentile(means, [2.5, 97.5])
+    print(size, "bills: 95 of 100 tries land between", round(low, 1), "and", round(high, 1))
+```
+
+Read the three lines slowly:
+
+- With 10 bills you can be very wrong.
+- With 100 bills you are close.
+- With 1,000 bills you are very close, but you did ten times the work. To cut the error in half, you need about **four times** as many bills.
+
+**In real life you have only one sample.** You cannot look into the box. But you can use the sample itself: draw from it again and again, with putting back. This is called the **bootstrap**.
+
+```python
+import numpy as np
+
+rng = np.random.default_rng(1)
+sample = np.array([20, 25, 30, 30, 35, 40, 45, 50, 60, 75, 80, 95])
+
+means = [rng.choice(sample, len(sample)).mean() for _ in range(5000)]
+low, high = np.percentile(means, [2.5, 97.5])
+print("Mean:", round(sample.mean(), 1))
+print("Between", round(low, 1), "and", round(high, 1))
+```
+
+The range from low to high is a **confidence interval**. In a report you write: "The average bill is about ₹49, and with these 12 bills the true value is probably between ₹36 and ₹62." That is much more honest than "₹48.75".
+
+> [!deeper] What does "95%" really promise?
+> It is a promise about the **method**. If you take many samples and build an interval from each one, about 95 of 100 intervals contain the true value. Your own interval is one of them, and you cannot see if it is a lucky one. With very small samples, the bootstrap promises a little too much.
+
+> [!mistake]
+> - A big sample from the wrong people. If you ask 10,000 guests at 7 in the morning, you know a lot about the morning and nothing about the evening. More rows do not repair this.
+> - Asking only the guests who come back. The ones who were unhappy are not there to answer.
+
+> [!ivlothaan]
+> A sample gives a range, not one exact number. More rows make the range smaller. Choosing the rows fairly matters even more.
+
+> [!try]
+> Use only the first six values of `sample`. How much wider does the range get?
+
+### Lab 29B.3 — Does the New Sign Work?
+
+Now the sign. Kavi does it properly. For every guest, a coin decides which sign they see. This is an **A/B test**: two versions, and chance decides who gets which.
+
+| Sign | Guests | Bought a vada | Share |
+|---|---|---|---|
+| A, old | 200 | 30 | 15% |
+| B, new | 200 | 44 | 22% |
+
+7 percentage points more. That looks great. But here is the important question: **if the sign did nothing at all, how often would chance alone give us a gap this big?**
+
+We can test it. If the sign does nothing, the label "old" or "new" means nothing. So we shuffle all 400 guests, deal them into two groups of 200, and measure the gap. Then we do it 5,000 times:
+
+```python
+import numpy as np
+
+rng = np.random.default_rng(7)
+old = np.array([1] * 30 + [0] * 170)       # 1 = bought, 0 = did not buy
+new = np.array([1] * 44 + [0] * 156)
+real_gap = new.mean() - old.mean()
+
+guests = np.concatenate([old, new])
+gaps = []
+for _ in range(5000):
+    mixed = rng.permutation(guests)
+    gaps.append(mixed[200:].mean() - mixed[:200].mean())
+gaps = np.array(gaps)
+
+as_big = (np.abs(gaps) >= real_gap - 1e-9).mean()
+print("Real gap:", round(real_gap * 100, 1), "points")
+print("Chance alone gives a gap this big in", round(as_big * 100, 1), "% of the tries")
+```
+
+Chance alone does it in about 1 of 10 tries. That share has a name: the **p-value**. Here it is about 0.1.
+
+**Is 0.1 small enough?** Many teams say: below 0.05 we believe it. Kavi's test does not reach that line. So the honest answer is:
+
+> The new sign looks better, but we cannot be sure yet. Let us keep testing before we order ten signs.
+
+See what happens when Kavi waits, and the shares stay exactly the same with four times as many guests:
+
+```python
+import numpy as np
+
+rng = np.random.default_rng(7)
+for guests, a, b in [(200, 30, 44), (800, 120, 176)]:
+    everyone = np.array([1] * (a + b) + [0] * (2 * guests - a - b))
+    gap = (b - a) / guests
+    count = 0
+    for _ in range(3000):
+        mixed = rng.permutation(everyone)
+        chance = mixed[guests:].mean() - mixed[:guests].mean()
+        count += abs(chance) >= gap - 1e-9
+    print(guests, "guests per sign, p-value about", round(count / 3000, 3))
+```
+
+The same 7 points are now almost impossible by chance. The gap did not grow. Our **certainty** grew.
+
+> [!deeper] What the p-value does not say
+> It does **not** say "the sign works with 90% probability". It answers only one question: how surprising is this gap, if the sign does nothing? A big p-value also does not prove that the sign is useless. Often it only means that you had too few guests.
+> And a tiny p-value does not mean that the effect is big. With a million guests, even a useless gap of 0.1 points becomes "significant". So always report both: how big, and how sure.
+
+**Before you start an A/B test, write down four things:**
+
+1. What do we measure? One number, for example the share of guests who buy a vada.
+2. How big must the gap be to be worth the money?
+3. How many guests do we need, or on which day do we stop?
+4. Who sees which version? Chance decides, not Kavi.
+
+> [!mistake]
+> - Looking every evening and stopping on the first good day. If you look often enough, chance will give you a good day. Decide the end before you start.
+> - Testing 20 signs and celebrating the best one. With a limit of 0.05, one of 20 useless signs looks like a winner on average.
+> - Old sign in January, new sign in February. Then you compare two months, not two signs. Both must run at the same time.
+
+> [!ivlothaan]
+> Shuffle the labels and see how often chance alone gives your gap. Rarely: the gap is probably real. Often: keep testing.
+
+> [!try]
+> Change 44 to 50 in the first example. What happens to the share of tries?
+
+**→ Challenge: Which Sign Won**
+
+**→ Challenge: Shuffle Test**
+
+### Lab 29B.4 — Right Numbers, Wrong Story
+
+Sometimes every number is correct and the conclusion is still wrong. These are the three traps that you will meet most often at work.
+
+**Trap 1: Together is not because.** On days with many ice creams sold, more people get a sunburn. Ice cream does not burn anybody. The sun does both. When two numbers move together, there are always several possible stories:
+
+| Story | At Kavi's kadai |
+|---|---|
+| A causes B | the new sign brings more guests |
+| B causes A | more guests bring money, so Kavi buys a sign |
+| something else causes both | there is a festival, so Kavi puts up signs and more guests come |
+| pure chance | it was a lucky week |
+
+An A/B test is strong because chance decides who sees which version. A festival then helps both groups equally.
+
+**Trap 2: The hidden group.** Look at this result. In which group does the new sign win?
+
+```python
+import pandas as pd
+
+df = pd.DataFrame({
+    "sign":   ["old", "old", "new", "new"],
+    "time":   ["morning", "evening", "morning", "evening"],
+    "guests": [300, 50, 50, 300],
+    "buyers": [90, 5, 18, 42],
+})
+df["share"] = (df["buyers"] / df["guests"] * 100).round(1)
+print(df)
+
+total = df.groupby("sign")[["guests", "buyers"]].sum()
+total["share"] = (total["buyers"] / total["guests"] * 100).round(1)
+print(total)
+```
+
+In the morning the new sign is better. In the evening it is better too. And in the total it is **worse**! Nothing is wrong with the numbers. The new sign was mostly up in the evening, and in the evening few guests buy vada, whatever the sign says. This is called **Simpson's paradox**. Before you compare two totals, ask if the groups inside them are the same.
+
+**Trap 3: You only see the ones who are left.** Kavi asks the regular guests: "Is our tea too sweet?" Everybody says no. The guests who found it too sweet don't come anymore.
+
+> [!mistake]
+> Writing "because" in a report when you only know "at the same time". Write: "Sales rose in the same week as the new sign." Then say what you would need to know more, for example a proper test.
+
+> [!ivlothaan]
+> Three questions before you believe a number: What else changed? Are the groups alike? Who is missing?
+
+> [!try]
+> Change the four guest numbers to 175 each and the buyers to 52, 18, 63 and 24. Does the paradox disappear?
+
+**→ Challenge: Hidden Groups**
+
+**→ Challenge: Chapter 29B Knowledge Check — Statistics**
+
+---
+
 ## Chapter 30 — Machine Learning with scikit-learn
 
 Concepts in this chapter: features and target, fit and predict, train/test split, regression, classification, metrics, scaling, pipelines, cross-validation, clustering, data leakage
@@ -3126,3 +3384,331 @@ Audit the original six months separately. Ten input rows give seven accepted and
 ---
 
 **Reviewer rubric (20 points).** Award up to four each for data contracts and rejections, reconciled totals, leakage-free comparison with the baseline, chart and limitations, and reproducible failure recovery. Ask the author to change the refund timing rule and explain which forecasts it affects. Mark this lab after the discussion. This is a self-recorded milestone separate from the automated exercise score.
+
+---
+
+## Chapter 31 — Power BI: A Dashboard That Answers Questions
+
+Concepts in this chapter: Power BI Desktop, Power Query, star schema, relationships, measures, DAX, CALCULATE, time comparison, dashboard design
+
+> [!story] The phone rings every Monday
+> Every Monday the partner calls Kavi: "How much last month? And only the drinks? And only Adyar?" Kavi runs the Python program again and again. "If only you could click on it yourself," Kavi says.
+> That is what a dashboard is for. The analyst builds it once, and the partner finds the answers with a click.
+
+**What you will build:** one page for Kavi's kadai with real answers for the year 2025. You download three files, clean them, connect them and calculate. After each step the lesson tells you **which number you must see**. If your number is different, the lesson tells you where to look.
+
+| Step | Power BI word | Lab |
+|---|---|---|
+| Install and load the files | Get data | 31.1 |
+| Clean the columns | Power Query | 31.2 |
+| Connect the tables | relationships, star schema | 31.3 |
+| Calculate | measures, DAX | 31.4 |
+| Compare with last month | date table, time functions | 31.5 |
+| Build the page | visuals, slicers | 31.6 |
+| Show your work | portfolio | 31.7 |
+
+> [!need]
+> You need the ideas from Lab 28.2 (joins), Lab 28.2B (keys that are there twice) and Lab 28.3C (growth). You already know them from pandas. Power BI uses the same ideas with other names.
+
+**What you need on your computer.** Power BI Desktop is a free program from Microsoft. It runs on Windows 10 or newer. There is no version for Mac, phone or Chromebook. If you have no Windows computer, read the chapter anyway and do the exercises on this page. They calculate the same numbers with pandas, so you learn the thinking behind the dashboard.
+
+### Lab 31.1 — Install It and Load Three Files
+
+1. Open the Microsoft Store on Windows, search for **Power BI Desktop** and install it. You can also get it from [Microsoft's download page](https://www.microsoft.com/en-us/download/details.aspx?id=58494).
+2. Start it. If it asks you to sign in, you can close that window. You do not need an account to build a report on your own computer.
+3. Download the three files of the kadai into one folder: [sales.csv](./analyst/sales.csv), [items.csv](./analyst/items.csv) and [customers.csv](./analyst/customers.csv). If the browser shows the text, use "Save as".
+4. In Power BI choose **Get data**, then **Text/CSV**, and open `sales.csv`. Do **not** click Load. Click **Transform data**. Repeat this for the other two files.
+
+| File | One row is | Columns |
+|---|---|---|
+| `sales.csv` | one item on one bill | bill, date, item, customer, qty |
+| `items.csv` | one item on the menu | item, category, price, cost |
+| `customers.csv` | one customer | customer, area |
+
+> [!deeper] Why three files and not one big table?
+> The price of tea is in one place only. If it changes, you change one row and not 1,000. The same idea is behind database tables (SQL lesson, Lab 8.2). Power BI is made for exactly this shape: one long table of events, and small tables that describe them.
+
+> [!mistake]
+> Clicking **Load** at once, because it is the yellow button. The data then goes into the report without a check. Always look first with **Transform data**, as in Lab 27.1B.
+
+> [!ivlothaan]
+> Free program, three small files, and always "Transform data" before "Load".
+
+### Lab 31.2 — Clean with Power Query
+
+The window that opened is **Power Query**. It does the same as your pandas cleaning in Lab 27.3B. Every click becomes a line under **Applied steps** on the right. Next month you load the new file, and all the steps run again by themselves.
+
+**Problem 1: the dates.** Our file says `05/01/2025` for 5 January. If your Windows is set to American English, Power BI reads May 1, or it shows an error for days above 12.
+
+1. Click the `sales` query. If there is an automatic step called **Changed Type**, delete it with the ✕.
+2. Right-click the head of the column `date`, then **Change type**, then **Using locale**.
+3. Choose the type **Date** and the locale **English (India)**.
+4. Set `qty` to **Whole number** the normal way.
+
+**Problem 2: spaces.** Some items are written with a space in front: " Tea" and not "Tea". You can hardly see it, and Power BI will not find a price for them.
+
+1. Click the column `item`.
+2. In the tab **Transform** choose **Format**, then **Trim**.
+
+Then click **Close & Apply**.
+
+| pandas | Power Query |
+|---|---|
+| `df["item"].str.strip()` | Format, Trim |
+| `pd.to_datetime(..., format="%d/%m/%Y")` | Change type, Using locale |
+| `df.drop_duplicates()` | Remove rows, Remove duplicates |
+| `df.dropna(subset=["qty"])` | the filter arrow of the column, Remove empty |
+| `df.merge(...)` | Merge queries |
+
+> [!deeper] Why are the steps better than repairing the file by hand?
+> If you repair the file in a text editor, nobody knows what you changed, and next month you do it all again. The steps are a recipe. Another person can read them, and they work on the next file too. Click on any step, and you see the table exactly as it was at that moment.
+
+**Check:** the table `sales` must have 1,982 rows. You see the number at the bottom of the table view.
+
+> [!mistake]
+> Removing duplicates in `sales` by the column `bill`. One bill has several rows, one for each item. You would throw away real sales.
+
+> [!ivlothaan]
+> Dates with the right locale, texts trimmed, numbers as numbers. The steps repeat themselves next month.
+
+### Lab 31.3 — Connect the Tables
+
+Open the **Model view** (the icon with three boxes on the left). Now draw two lines with the mouse:
+
+- from `items[item]` to `sales[item]`
+- from `customers[customer]` to `sales[customer]`
+
+At each line you should see **1** at the small table and `*` at `sales`. One tea on the menu, many teas in the sales. If you see a `*` on both sides, a key is in the small table twice. You know this problem from Lab 28.2B.
+
+```text
+   items                    customers
+  (1 per item)             (1 per customer)
+        \                      /
+         1                    1
+          \                  /
+           *                *
+               sales
+        (many rows of events)
+```
+
+This shape is called a **star schema**. The table with the events is in the middle, it is the **fact table**. The small tables around it describe the events, they are the **dimension tables**. A filter flows along the line, from the 1 to the `*`. If you click on "Drinks", the filter goes from `items` to `sales`, and only drinks are left.
+
+> [!mistake]
+> - Connecting everything with everything. Two paths between the same tables confuse Power BI and you. Small tables go to the middle, and not to each other.
+> - Setting the filter direction to **Both** to make a visual work. It often gives surprising totals. Keep **Single** until you have a clear reason.
+
+> [!ivlothaan]
+> Events in the middle, descriptions around them, 1 on the outside and `*` in the middle.
+
+### Lab 31.4 — Measures: Teach It to Calculate
+
+A **measure** is a calculation with a name. You write it once, and it gives the right number for every filter: for the year, for drinks, for Adyar. The language is called **DAX**.
+
+Right-click the table `sales`, choose **New measure** and type:
+
+```dax
+Revenue = SUMX(sales, sales[qty] * RELATED(items[price]))
+```
+
+Read it from the inside to the outside: go through every row of `sales`, take the quantity times the price from the menu, and add it all up. `RELATED` walks along the line to `items`, like a join.
+
+To see the number, click the **Card** visual and tick `Revenue`.
+
+**Check:** the card must show **₹75,907**. If it shows ₹75,254, the items with a space in front have no price. Go back to Lab 31.2 and add the Trim step.
+
+Now add these. Each line is one measure of its own:
+
+```dax
+Bills = DISTINCTCOUNT(sales[bill])
+
+Average bill = DIVIDE([Revenue], [Bills])
+
+Profit = SUMX(sales, sales[qty] * (RELATED(items[price]) - RELATED(items[cost])))
+
+Profit margin = DIVIDE([Profit], [Revenue])
+```
+
+| Measure | You must see |
+|---|---|
+| Bills | 1,167 |
+| Average bill | ₹65.04 |
+| Profit | ₹40,800 |
+| Profit margin | 53.7% (choose the format Percentage) |
+
+**CALCULATE changes the filter.** "How much of it came from drinks?"
+
+```dax
+Drinks revenue = CALCULATE([Revenue], items[category] = "Drinks")
+
+Share of total = DIVIDE([Revenue], CALCULATE([Revenue], REMOVEFILTERS(items)))
+```
+
+`CALCULATE` means: calculate this, but with another filter. The first measure looks only at drinks: ₹47,415. In the second one, `REMOVEFILTERS` takes the item filter away, so below the line stands the total of all items. Put `category` and `Share of total` into a table visual, and you see 62.5% for drinks.
+
+**Check the same numbers with Python.** This is a good habit at work too. When two ways give the same number, you can trust it.
+
+```python
+import pandas as pd
+
+sales = pd.DataFrame({"bill": ["B1", "B1", "B2", "B3"], "item": ["Tea", "Vada", "Tea", "Juice"], "qty": [2, 1, 1, 1]})
+items = pd.DataFrame({"item": ["Tea", "Vada", "Juice"], "category": ["Drinks", "Snacks", "Drinks"], "price": [15, 20, 40]})
+
+df = sales.merge(items, on="item", how="left", validate="many_to_one")
+df["amount"] = df["qty"] * df["price"]                       # SUMX with RELATED
+revenue = df["amount"].sum()
+bills = df["bill"].nunique()                                 # DISTINCTCOUNT
+drinks = df.loc[df["category"] == "Drinks", "amount"].sum()  # CALCULATE with a filter
+print("Revenue", revenue, "| Bills", bills, "| Average bill", round(revenue / bills, 2))
+print("Share of drinks", round(drinks / revenue * 100, 1), "%")
+```
+
+> [!deeper] Measure or calculated column?
+> A **calculated column** is worked out once for each row and saved in the table, like `df["amount"]`. A **measure** is worked out in the moment when somebody looks at it, with the filters that are active then.
+> Test it with the average bill. If you save an average for each row and then add them up, you get nonsense. A measure calculates total money ÷ total bills again for each filter. Rule: something to **filter or group by**, such as "big bill yes/no", is a column. Something to **show as a number** is a measure.
+
+> [!mistake]
+> - Dragging `qty` into a visual and trusting the automatic "Sum of qty". Power BI also adds up things that make no sense, such as prices. Write your own measures.
+> - Using `/` to divide. If the lower number is empty, you see "Infinity" or "NaN" in the report. `DIVIDE` leaves the field empty.
+> - Counting rows as bills. `COUNTROWS(sales)` gives 1,982, but there are only 1,167 bills.
+
+> [!ivlothaan]
+> A measure is one calculation that listens to every filter. `CALCULATE` lets you change the filter.
+
+**→ Challenge: Dashboard Numbers**
+
+**→ Challenge: Share of the Total**
+
+### Lab 31.5 — Better Than Last Month?
+
+To compare months, Power BI needs a table with **every** day of the year, also the days without sales. In the tab **Modeling** choose **New table**:
+
+```dax
+Dates = ADDCOLUMNS(
+    CALENDAR(DATE(2025, 1, 1), DATE(2025, 12, 31)),
+    "Month", FORMAT([Date], "MMM"),
+    "Month number", MONTH([Date]),
+    "Weekday", FORMAT([Date], "dddd")
+)
+```
+
+Then do three small things:
+
+1. In the Model view, connect `Dates[Date]` with `sales[date]`.
+2. Right-click the table `Dates` and choose **Mark as date table**, with the column `Date`.
+3. Click the column `Month`, then **Sort by column**, then `Month number`. Without this step, April comes first, because Power BI sorts by the alphabet.
+
+Now the measures:
+
+```dax
+Revenue last month = CALCULATE([Revenue], DATEADD(Dates[Date], -1, MONTH))
+
+Growth = DIVIDE([Revenue] - [Revenue last month], [Revenue last month])
+```
+
+Put `Month`, `Revenue`, `Revenue last month` and `Growth` into a table visual.
+
+**Check:**
+
+| Month | Revenue | Growth |
+|---|---|---|
+| Sep | ₹6,305 | |
+| Oct | ₹8,466 | 34.3% |
+| Nov | ₹6,733 | −20.5% |
+
+The growth of January is empty. That is correct, because the file has no December 2024.
+
+> [!mistake]
+> - Using the month from `sales` in the visual and not the one from `Dates`. `DATEADD` then finds no month before, and the column stays empty.
+> - Reading "November −20.5%" as a disaster. First ask: how many days did the month have, how many weekends, and was October a special month? You know these questions from Lab 28.3C.
+
+> [!ivlothaan]
+> One table with every day, marked as the date table. Then `DATEADD` moves the calendar, and `DIVIDE` gives the growth.
+
+### Lab 31.6 — Build the Page
+
+A dashboard is not a wall of charts. It answers the questions of **one** person. Write these questions on paper first:
+
+| The partner asks | Visual |
+|---|---|
+| How are we doing? | 4 cards on top: Revenue, Growth, Bills, Average bill |
+| Is it getting better? | line chart: `Dates[Month]` and Revenue |
+| What sells? | bar chart: `item` and Revenue, biggest on top |
+| Where do our guests live? | bar chart: `area` and Revenue |
+| And only for ...? | slicers: `category` and `Month` |
+
+```text
++-----------+-----------+-----------+-----------+
+|  Revenue  |  Growth   |   Bills   | Avg. bill |
++-----------+-----------+-----------+-----------+
+|  Revenue per month (line)         | Slicers:  |
+|                                   | category  |
+|                                   | month     |
++-----------------------+-----------+-----------+
+|  Revenue per item     |  Revenue per area     |
++-----------------------+-----------------------+
+```
+
+**Check:** Coffee is the best item with ₹20,925, before Tea with ₹16,650. Adyar is the best area with ₹28,546.
+
+**There is a bar called (Blank), with ₹1,590.** What is that? Some sales belong to customer `C99`, and C99 is not in the list of customers. Power BI does not throw these sales away. It shows them under (Blank). This is the same as `how="left"` in pandas. Do not hide the bar. Tell Kavi: "₹1,590 comes from a customer who is not in our list. Who is C99?"
+
+**Make it easy to read:**
+
+- Give every chart a title that says the answer: "Coffee and tea bring half of the money", and not "Revenue by item".
+- One colour for everything, and a second colour only for the one thing that matters.
+- Numbers without decimals: ₹75,907, not ₹75,907.00.
+- Test it: give the page to a friend and ask "Which month was the best?" If it takes longer than five seconds, make it simpler.
+
+> [!mistake]
+> - Ten visuals on one page. Nobody knows where to look. Five to seven are enough.
+> - A pie chart with six items. Use bars (Lab 29.2).
+> - A card with "₹8,466" and nothing next to it. Is it good or bad? Put the growth beside it.
+
+> [!ivlothaan]
+> First the questions, then the visuals. The most important number stands at the top left.
+
+> [!try]
+> Click on "Juice" in the bar chart. All the other visuals change with it. In which months does juice sell best, and what could Kavi do with that?
+
+### Lab 31.7 — On Your Own: From Dashboard to Decision
+
+Now without steps. The partner writes you this message:
+
+> "I want to close the kadai on one day of the week, so we can rest. Which day costs us the least? And should we take one item off the menu? Send me one page. I have two minutes."
+
+Work like an analyst:
+
+1. Cut the message into questions. Which measures do you need?
+2. Build a **second page** in your report for this message only.
+3. Write the answer in three sentences on top of the page: what, so what, now what (Lab 28.5C).
+4. Say one thing that the data **cannot** tell. For example, would the guests of the closed day come on another day?
+5. Check your two most important numbers with pandas and the CSV files.
+
+<details>
+<summary>Check your numbers after you finish</summary>
+
+The weekday with the lowest revenue is Monday with ₹9,398, and the next one is only ₹240 higher. So the gap is small, and you should say so. The item with the lowest revenue is Bun with ₹4,212. It also brings the lowest profit, ₹1,755. But look at the bills too: how many guests buy it together with something else? If they come because of it, you lose more than one item.
+
+</details>
+
+**Put it into your portfolio.** A company wants to see your work, not a certificate.
+
+- Save the file as `kavi-kadai.pbix` and export the page as a PDF (**File**, **Export**, **Export to PDF**). Everybody can open a PDF.
+- Put both on GitHub with a short README: the question, the data, what you cleaned, the answer, and what you are not sure about.
+- Write there that the data is practice data. Never present it as the numbers of a real company.
+- Publishing online with **Publish** needs a work or school account. A Gmail address does not work. For learning, the file and the PDF are enough.
+
+**Questions they may ask you in an interview about this page:**
+
+| Question | Where you learned it |
+|---|---|
+| What is the difference between a measure and a calculated column? | 31.4 |
+| Why did you use a star schema? | 31.3 |
+| Your total is different from the finance team's. What do you check first? | 27.1B, 28.2B |
+| What does CALCULATE do? | 31.4 |
+| How do you know that your numbers are right? | 31.4, the check with Python |
+| What would you do with more time? | your own answer |
+
+Say the answers out loud, in your own words, with Kavi's kadai as the example. If you get stuck, go back to that lab.
+
+**→ Challenge: Chapter 31 Knowledge Check — Power BI**

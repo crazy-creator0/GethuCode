@@ -1,0 +1,200 @@
+{
+  "id": "python-c29b-shuffle",
+  "track": "python-pt4",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "numpy",
+    "permutation test",
+    "p-value"
+  ],
+  "title": "Shuffle Test",
+  "whyMatters": "This is the idea behind every A/B test: how often does pure chance do the same?",
+  "prompt": "Write `by_chance(real, gaps)` that says how surprising a result is. `real` is the gap you measured. `gaps` are the gaps from many shuffles. Return a dict:\n- `\"share\"`: the share of shuffles whose gap is at least as big as the real one, in **either** direction, rounded to 3 decimals\n- `\"answer\"`: `\"looks real\"` if that share is below 0.05, else `\"keep testing\"`\n\nUse the rounded share only for the output, not for the decision.\n\nExample: `by_chance(7, [1, -7, 3, 0])` → `{\"share\": 0.25, \"answer\": \"keep testing\"}`",
+  "functionSignature": "def by_chance(real: float, gaps: list) -> dict:",
+  "starterCode": "import numpy as np\n\ndef by_chance(real: float, gaps: list) -> dict:\n    pass",
+  "testCases": [
+    {
+      "input": [
+        7,
+        [
+          1,
+          -7,
+          3,
+          0
+        ]
+      ],
+      "expected": {
+        "share": 0.25,
+        "answer": "keep testing"
+      },
+      "description": "a gap of −7 is just as big as 7"
+    },
+    {
+      "input": [
+        -5,
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          6
+        ]
+      ],
+      "expected": {
+        "share": 0.01,
+        "answer": "looks real"
+      },
+      "description": "the new version is worse, and chance rarely does that"
+    },
+    {
+      "input": [
+        4,
+        [
+          4,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      ],
+      "expected": {
+        "share": 0.05,
+        "answer": "keep testing"
+      },
+      "description": "exactly 0.05 is not below 0.05"
+    },
+    {
+      "input": [
+        9,
+        [
+          1,
+          2,
+          3,
+          -4
+        ]
+      ],
+      "expected": {
+        "share": 0.0,
+        "answer": "looks real"
+      },
+      "description": "chance never did it"
+    }
+  ],
+  "solutionCode": "import numpy as np\n\ndef by_chance(real: float, gaps: list) -> dict:\n    share = (np.abs(np.array(gaps)) >= abs(real)).mean()\n    return {\n        \"share\": round(float(share), 3),\n        \"answer\": \"looks real\" if share < 0.05 else \"keep testing\",\n    }",
+  "hints": [
+    "`np.abs(...)` removes the direction. Do it on both sides.",
+    "The mean of a True/False array is the share of True."
+  ],
+  "explanation": "The share is the p-value of a shuffle test. We count both directions, because before the test we did not know whether the new version would be better or worse."
+}

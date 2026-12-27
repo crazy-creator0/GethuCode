@@ -1,0 +1,102 @@
+{
+  "id": "python-c29b-typical",
+  "track": "python-pt4",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "numpy",
+    "median",
+    "outliers"
+  ],
+  "title": "Typical Bill",
+  "whyMatters": "One birthday party can double the average. The median shows what a normal guest pays.",
+  "prompt": "Write `typical(bills)` that describes a list of bills. Return a dict:\n- `\"mean\"`: the average, rounded to 1 decimal\n- `\"median\"`: the middle value, rounded to 1 decimal\n- `\"far\"`: the bills that are far above the rest, in the order of the list. A bill is far above if it is bigger than Q3 + 1.5 × (Q3 − Q1). Get Q1 and Q3 with `np.quantile(arr, [0.25, 0.75])`\n\nExample: `typical([10, 20, 30, 400])` → `{\"mean\": 115.0, \"median\": 25.0, \"far\": [400]}`",
+  "functionSignature": "def typical(bills: list) -> dict:",
+  "starterCode": "import numpy as np\n\ndef typical(bills: list) -> dict:\n    arr = np.array(bills)\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          10,
+          20,
+          30,
+          400
+        ]
+      ],
+      "expected": {
+        "mean": 115.0,
+        "median": 25.0,
+        "far": [
+          400
+        ]
+      },
+      "description": "one party"
+    },
+    {
+      "input": [
+        [
+          20,
+          25,
+          30,
+          30,
+          35,
+          40,
+          45,
+          50,
+          60,
+          900
+        ]
+      ],
+      "expected": {
+        "mean": 123.5,
+        "median": 37.5,
+        "far": [
+          900
+        ]
+      },
+      "description": "an evening at the kadai"
+    },
+    {
+      "input": [
+        [
+          50,
+          50,
+          50
+        ]
+      ],
+      "expected": {
+        "mean": 50.0,
+        "median": 50.0,
+        "far": []
+      },
+      "description": "all the same"
+    },
+    {
+      "input": [
+        [
+          500,
+          10,
+          12,
+          11,
+          13,
+          300,
+          12
+        ]
+      ],
+      "expected": {
+        "mean": 122.6,
+        "median": 12.0,
+        "far": [
+          500
+        ]
+      },
+      "description": "the order stays, and only values above the line"
+    }
+  ],
+  "solutionCode": "import numpy as np\n\ndef typical(bills: list) -> dict:\n    arr = np.array(bills)\n    q1, q3 = np.quantile(arr, [0.25, 0.75])\n    line = q3 + 1.5 * (q3 - q1)\n    return {\n        \"mean\": round(float(arr.mean()), 1),\n        \"median\": round(float(np.median(arr)), 1),\n        \"far\": arr[arr > line].tolist(),\n    }",
+  "hints": [
+    "Calculate the line first: `q3 + 1.5 * (q3 - q1)`.",
+    "A mask gives you the bills above the line: `arr[arr > line]`."
+  ],
+  "explanation": "The mean moves with every extreme value and the median does not. The line of 1.5 × IQR is only a signal to look closer. It is no reason to delete a bill."
+}

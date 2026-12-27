@@ -92,6 +92,7 @@ public/*
 !public/backend/
 !public/shop/
 !public/java/
+!public/analyst/
 
 # vuepress build output
 .vuepress/dist

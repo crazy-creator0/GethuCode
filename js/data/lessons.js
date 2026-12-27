@@ -29,7 +29,7 @@ export const LESSONS = [
   // Python sub-tracks — each points to a focused split file
   { id: 'python-foundation', name: 'Python: Foundations', desc: 'First Light through Sorting & Algorithms (Ch 1–4C)', path: 'languages/python/lesson/lessons/foundation.md' },
   { id: 'python-core', name: 'Python: Core', desc: 'Advanced Functions, OOP, Types, I/O, SQL, Testing & FastAPI (Ch 5–12)', path: 'languages/python/lesson/lessons/core.md' },
-  { id: 'python-extras', name: 'Python: Data Science', desc: 'NumPy, Pandas, charts and machine learning (Ch 25–30)', path: 'languages/python/lesson/lessons/extras.md' },
+  { id: 'python-extras', name: 'Python: Data Science', desc: 'NumPy, Pandas, charts, statistics, machine learning and Power BI (Ch 25–31)', path: 'languages/python/lesson/lessons/extras.md' },
   { id: 'python-web', name: 'Python: Web & APIs', desc: 'Async, Security, DevOps, Fullstack & Django (Ch 13–24)', path: 'languages/python/lesson/lessons/web-apis.md' },
   // `unit`: this lesson counts in days, not chapters. Each day is one page, done when the checker on the learner's PC says so.
   { id: 'python-reasoning', name: 'Python: Explain the Result', desc: 'Explain the Result · 18 chapters of Python experiments', path: 'languages/python/lesson/lessons/reasoning.md' },
