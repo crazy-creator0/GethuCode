@@ -1,0 +1,54 @@
+{
+  "id": "java-c17-slip",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "cache-aside",
+    "invalidation"
+  ],
+  "title": "Look at the Slip First",
+  "whyMatters": "Everybody can write into a cache. The art is to throw the slip away at the right moment.",
+  "prompt": "Asking the price book is slow. Write the class `PriceDesk`. It gets the `Book` in the constructor and keeps slips in memory.\n\n- `price(city)`: look for a slip first. Only without a slip ask `book.read(city)`, and write a slip. The price can also be 0.\n- `change(city, price)`: write the new price with `book.write(city, price)`, and throw the old slip away. Do **not** ask the book now.\n\n`Book` is ready and counts how often somebody reads.",
+  "functionSignature": "static class PriceDesk",
+  "starterCode": "import java.util.*;\n\npublic class Main {\n    // Ready to use\n    static class Book {\n        private final Map<String, Integer> prices = new HashMap<>(Map.of(\"Salem\", 40, \"Chennai\", 90, \"Gift\", 0));\n        int reads = 0;\n\n        int read(String city) {\n            reads++;\n            return prices.getOrDefault(city, 100);\n        }\n\n        void write(String city, int price) {\n            prices.put(city, price);\n        }\n    }\n\n    static class PriceDesk {\n        PriceDesk(Book book) {\n            // Write your code here\n        }\n\n        int price(String city) {\n            return -1;\n        }\n\n        void change(String city, int price) {\n        }\n    }\n}",
+  "testCases": [
+    {
+      "setup": "Book b = new Book(); PriceDesk d = new PriceDesk(b);",
+      "call": "d.price(\"Salem\") + \" \" + d.price(\"Salem\") + \" \" + d.price(\"Chennai\") + \" | reads \" + b.reads",
+      "description": "the second time there is a slip",
+      "expected": "\"40 40 90 | reads 2\""
+    },
+    {
+      "setup": "Book b = new Book(); PriceDesk d = new PriceDesk(b); d.price(\"Salem\"); d.change(\"Salem\", 55);",
+      "call": "d.price(\"Salem\") + \" | reads \" + b.reads",
+      "description": "a new price is seen at once",
+      "expected": "\"55 | reads 2\""
+    },
+    {
+      "setup": "Book b = new Book(); PriceDesk d = new PriceDesk(b); d.price(\"Gift\");",
+      "call": "d.price(\"Gift\") + \" | reads \" + b.reads",
+      "description": "a price of 0 is a price",
+      "expected": "\"0 | reads 1\""
+    },
+    {
+      "setup": "Book b = new Book(); PriceDesk d = new PriceDesk(b); d.price(\"Salem\"); d.price(\"Chennai\"); d.change(\"Salem\", 1); d.price(\"Chennai\");",
+      "call": "\"reads \" + b.reads",
+      "description": "the other slips stay",
+      "expected": "\"reads 2\""
+    },
+    {
+      "setup": "Book b = new Book(); PriceDesk d = new PriceDesk(b); d.change(\"Ooty\", 7);",
+      "call": "\"reads \" + b.reads + \", price \" + d.price(\"Ooty\")",
+      "description": "a change alone reads nothing",
+      "expected": "\"reads 0, price 7\""
+    }
+  ],
+  "solutionCode": "import java.util.*;\n\npublic class Main {\n    // Ready to use\n    static class Book {\n        private final Map<String, Integer> prices = new HashMap<>(Map.of(\"Salem\", 40, \"Chennai\", 90, \"Gift\", 0));\n        int reads = 0;\n\n        int read(String city) {\n            reads++;\n            return prices.getOrDefault(city, 100);\n        }\n\n        void write(String city, int price) {\n            prices.put(city, price);\n        }\n    }\n\n    static class PriceDesk {\n        private final Book book;\n        private final Map<String, Integer> slips = new HashMap<>();\n\n        PriceDesk(Book book) {\n            this.book = book;\n        }\n\n        int price(String city) {\n            Integer slip = slips.get(city);\n            if (slip == null) {\n                slip = book.read(city);\n                slips.put(city, slip);\n            }\n            return slip;\n        }\n\n        void change(String city, int price) {\n            book.write(city, price);\n            slips.remove(city);\n        }\n    }\n}",
+  "hints": [
+    "A `Map<String, Integer>` for the slips and the book both belong into fields.",
+    "Keep the slip in an `Integer`, not in an `int`. Then `null` means \"no slip\", and 0 stays a price.",
+    "In `change`, first the book, then `slips.remove(city)`."
+  ],
+  "explanation": "This is cache-aside: look, read, write a slip. After a change the slip is removed, not updated. The next reader gets the truth from the book."
+}

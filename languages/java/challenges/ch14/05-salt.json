@@ -1,0 +1,60 @@
+{
+  "id": "java-c14-salt",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "password hashing",
+    "salt",
+    "comparing"
+  ],
+  "title": "A Grain of Salt for Everyone",
+  "whyMatters": "When a database is stolen, only good hashes protect the customers. The shape `salt:hash` is used by nearly all systems.",
+  "prompt": "Selvi stores no passwords, only `salt:hash`. `hash(text)` is ready. It is a toy, but it shows how it works.\n\n- `store(salt, password)` returns the salt, a `:`, and the hash of salt and password joined together.\n- `check(saved, password)` returns whether the password is right. It takes the salt out of `saved` and calculates the hash again.\n\nThe salt never contains a `:`. The password can. If `saved` has no `:` at all, it is broken: return `false`.",
+  "functionSignature": "static boolean check(String saved, String password)",
+  "starterCode": "public class Main {\n    // Ready to use\n    static String hash(String text) {\n        long h = 7;\n        for (int round = 0; round < 1000; round++) {\n            for (char c : text.toCharArray()) h = h * 31 + c + round;\n        }\n        return Long.toHexString(h);\n    }\n\n    static String store(String salt, String password) {\n        // Write your code here\n        return \"\";\n    }\n\n    static boolean check(String saved, String password) {\n        return false;\n    }\n}",
+  "testCases": [
+    {
+      "call": "check(store(\"s7\", \"tea\"), \"tea\")",
+      "description": "the right password",
+      "expected": "true"
+    },
+    {
+      "call": "check(store(\"s7\", \"tea\"), \"Tea\")",
+      "description": "a wrong password",
+      "expected": "false"
+    },
+    {
+      "call": "store(\"s7\", \"tea\").equals(store(\"s9\", \"tea\"))",
+      "description": "the same password looks different for two people",
+      "expected": "false"
+    },
+    {
+      "call": "store(\"s7\", \"tea\").startsWith(\"s7:\") + \" \" + store(\"s7\", \"tea\").contains(\"tea\")",
+      "description": "the salt is there, the password is not",
+      "expected": "\"true false\""
+    },
+    {
+      "call": "check(store(\"s7\", \"a:b\"), \"a:b\")",
+      "description": "a password with a colon",
+      "expected": "true"
+    },
+    {
+      "call": "check(\"broken\", \"tea\")",
+      "description": "no colon",
+      "expected": "false"
+    },
+    {
+      "call": "store(\"s7\", \"tea\")",
+      "description": "the exact text",
+      "expected": "\"s7:23e38ba738c6cbfb\""
+    }
+  ],
+  "solutionCode": "public class Main {\n    // Ready to use\n    static String hash(String text) {\n        long h = 7;\n        for (int round = 0; round < 1000; round++) {\n            for (char c : text.toCharArray()) h = h * 31 + c + round;\n        }\n        return Long.toHexString(h);\n    }\n\n    static String store(String salt, String password) {\n        return salt + \":\" + hash(salt + password);\n    }\n\n    static boolean check(String saved, String password) {\n        int colon = saved.indexOf(':');\n        if (colon < 0) return false;\n        return store(saved.substring(0, colon), password).equals(saved);\n    }\n}",
+  "hints": [
+    "`store` is one line: `salt + \":\" + hash(salt + password)`.",
+    "`check` takes the text in front of the first `:` as the salt, calls `store` with it and compares.",
+    "Compare texts with `equals`, not with `==`."
+  ],
+  "explanation": "The salt is not a secret. It only makes sure that two people with the same password have different hashes, so ready-made lists are useless. In real projects use BCrypt: it is slow on purpose and keeps the salt in its result."
+}

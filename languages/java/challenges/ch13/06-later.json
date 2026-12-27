@@ -1,0 +1,61 @@
+{
+  "id": "java-c13-later",
+  "track": "java",
+  "type": "code",
+  "difficulty": "hard",
+  "concepts": [
+    "CompletableFuture",
+    "generics",
+    "error handling"
+  ],
+  "title": "Build a Tiny Future",
+  "whyMatters": "`thenApply` and `exceptionally` look like magic until you have written them once.",
+  "prompt": "`Later<T>` is a small `CompletableFuture` without threads. It holds either a value or an error. Write the three methods.\n\n- `thenApply(f)`: with a value, returns a new `Later` with `f` of the value. If `f` throws a `RuntimeException`, the new `Later` holds this error. With an error, `f` is **not** called and the error goes on.\n- `exceptionally(f)`: with an error, returns a `Later` with the value `f` of the error. With a value, nothing changes.\n- `join()`: returns the value, or throws the error.\n\nA value can also be `null`.",
+  "functionSignature": "static class Later<T>",
+  "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static class Later<T> {\n        private final T value;\n        private final RuntimeException error;\n\n        private Later(T value, RuntimeException error) {\n            this.value = value;\n            this.error = error;\n        }\n\n        static <T> Later<T> of(T value) {\n            return new Later<>(value, null);\n        }\n\n        static <T> Later<T> failed(String message) {\n            return new Later<>(null, new IllegalStateException(message));\n        }\n\n        // Write your code here\n        <R> Later<R> thenApply(Function<T, R> f) {\n            return null;\n        }\n\n        Later<T> exceptionally(Function<RuntimeException, T> f) {\n            return null;\n        }\n\n        T join() {\n            return null;\n        }\n    }\n}",
+  "testCases": [
+    {
+      "call": "Later.of(40).thenApply(p -> p * 2).join()",
+      "description": "change the value",
+      "expected": "80"
+    },
+    {
+      "call": "Later.<Integer>failed(\"closed\").exceptionally(e -> 0).join()",
+      "description": "a value instead of the error",
+      "expected": "0"
+    },
+    {
+      "call": "Later.<Integer>failed(\"closed\").thenApply(p -> p * 2).exceptionally(e -> -1).join()",
+      "description": "the error passes thenApply",
+      "expected": "-1"
+    },
+    {
+      "call": "Later.of(\"12a\").thenApply(Integer::parseInt).exceptionally(e -> -7).join()",
+      "description": "the function itself fails",
+      "expected": "-7"
+    },
+    {
+      "call": "Later.of(5).exceptionally(e -> 0).thenApply(p -> \"Rs \" + p).join()",
+      "description": "no error: nothing to repair",
+      "expected": "\"Rs 5\""
+    },
+    {
+      "call": "Later.failed(\"closed\").join()",
+      "throws": true,
+      "description": "nobody repaired it",
+      "expected": "throws IllegalStateException"
+    },
+    {
+      "call": "Later.of((String) null).thenApply(x -> x == null ? \"empty\" : x).join()",
+      "description": "null is a value too",
+      "expected": "\"empty\""
+    }
+  ],
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static class Later<T> {\n        private final T value;\n        private final RuntimeException error;\n\n        private Later(T value, RuntimeException error) {\n            this.value = value;\n            this.error = error;\n        }\n\n        static <T> Later<T> of(T value) {\n            return new Later<>(value, null);\n        }\n\n        static <T> Later<T> failed(String message) {\n            return new Later<>(null, new IllegalStateException(message));\n        }\n\n        <R> Later<R> thenApply(Function<T, R> f) {\n            if (error != null) return new Later<>(null, error);\n            try {\n                return new Later<>(f.apply(value), null);\n            } catch (RuntimeException e) {\n                return new Later<>(null, e);\n            }\n        }\n\n        Later<T> exceptionally(Function<RuntimeException, T> f) {\n            return error == null ? this : new Later<>(f.apply(error), null);\n        }\n\n        T join() {\n            if (error != null) throw error;\n            return value;\n        }\n    }\n}",
+  "hints": [
+    "Decide with `error != null`. Do not use the value, because it can be `null`.",
+    "In `thenApply` the call `f.apply(value)` belongs into a `try`.",
+    "For an error that goes on: `new Later<>(null, error)`."
+  ],
+  "explanation": "Every step gives back a new `Later`, so the calls form a chain. An error runs along the chain until somebody catches it with `exceptionally`. If nobody does, only `join` shows it."
+}

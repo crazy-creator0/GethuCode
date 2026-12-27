@@ -1,0 +1,50 @@
+{
+  "id": "java-c10-rows",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "JDBC",
+    "ResultSet",
+    "try-with-resources"
+  ],
+  "title": "Walk Through the Rows",
+  "whyMatters": "Every Java program with a database has this loop somewhere, even if a library hides it.",
+  "prompt": "`Rows` behaves like a `ResultSet` of JDBC: at the start you stand **in front of** the first row. `next()` goes one row further and says whether there is one. Then `getString(\"city\")` and `getInt(\"kg\")` read the row.\n\nWrite `report(Rows rows)`. It returns the cities and the total weight: `Salem, Ooty: 7 kg`. Without rows it returns `no parcels`.\n\nThe rows must be **closed** at the end, in every case. `check` is ready. It says so if you forget it.",
+  "functionSignature": "static String report(Rows rows)",
+  "starterCode": "import java.util.*;\n\npublic class Main {\n    // Ready to use\n    static class Rows implements AutoCloseable {\n        private final Object[][] data;\n        private int at = -1;\n        boolean closed = false;\n\n        Rows(Object[]... data) {\n            this.data = data;\n        }\n\n        boolean next() {\n            return ++at < data.length;\n        }\n\n        String getString(String column) {\n            return (String) row()[0];\n        }\n\n        int getInt(String column) {\n            return (Integer) row()[1];\n        }\n\n        private Object[] row() {\n            if (at < 0) throw new IllegalStateException(\"call next() first\");\n            return data[at];\n        }\n\n        public void close() {\n            closed = true;\n        }\n    }\n\n    static Object[] row(String city, int kg) {\n        return new Object[]{city, kg};\n    }\n\n    static String check(Rows rows) {\n        String answer = report(rows);\n        return answer + (rows.closed ? \"\" : \" (rows are still open!)\");\n    }\n\n    static String report(Rows rows) {\n        // Write your code here\n        return \"\";\n    }\n}",
+  "testCases": [
+    {
+      "call": "check(new Rows(row(\"Salem\", 2), row(\"Ooty\", 5)))",
+      "description": "the example",
+      "expected": "\"Salem, Ooty: 7 kg\""
+    },
+    {
+      "call": "check(new Rows())",
+      "description": "no rows",
+      "expected": "\"no parcels\""
+    },
+    {
+      "call": "check(new Rows(row(\"Erode\", 1)))",
+      "description": "one row",
+      "expected": "\"Erode: 1 kg\""
+    },
+    {
+      "call": "check(new Rows(row(\"Salem\", 1), row(\"Salem\", 1)))",
+      "description": "the same city twice",
+      "expected": "\"Salem, Salem: 2 kg\""
+    },
+    {
+      "call": "check(new Rows(row(\"Goa\", 0)))",
+      "description": "a parcel without weight",
+      "expected": "\"Goa: 0 kg\""
+    }
+  ],
+  "solutionCode": "import java.util.*;\n\npublic class Main {\n    // Ready to use\n    static class Rows implements AutoCloseable {\n        private final Object[][] data;\n        private int at = -1;\n        boolean closed = false;\n\n        Rows(Object[]... data) {\n            this.data = data;\n        }\n\n        boolean next() {\n            return ++at < data.length;\n        }\n\n        String getString(String column) {\n            return (String) row()[0];\n        }\n\n        int getInt(String column) {\n            return (Integer) row()[1];\n        }\n\n        private Object[] row() {\n            if (at < 0) throw new IllegalStateException(\"call next() first\");\n            return data[at];\n        }\n\n        public void close() {\n            closed = true;\n        }\n    }\n\n    static Object[] row(String city, int kg) {\n        return new Object[]{city, kg};\n    }\n\n    static String check(Rows rows) {\n        String answer = report(rows);\n        return answer + (rows.closed ? \"\" : \" (rows are still open!)\");\n    }\n\n    static String report(Rows rows) {\n        try (rows) {\n            List<String> cities = new ArrayList<>();\n            int kg = 0;\n            while (rows.next()) {\n                cities.add(rows.getString(\"city\"));\n                kg += rows.getInt(\"kg\");\n            }\n            return cities.isEmpty() ? \"no parcels\" : String.join(\", \", cities) + \": \" + kg + \" kg\";\n        }\n    }\n}",
+  "hints": [
+    "`while (rows.next()) { ... }` is right for zero, one and many rows.",
+    "`try (rows) { ... }` closes something that is already open.",
+    "Decide with the list whether there were rows. The weight can be 0."
+  ],
+  "explanation": "`next()` does two jobs: it moves and it asks. So the loop needs no counter. In real JDBC the connection and the statement go into `try ( ... )` as well."
+}

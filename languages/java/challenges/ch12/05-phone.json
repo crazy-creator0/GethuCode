@@ -1,0 +1,60 @@
+{
+  "id": "java-c12-phone",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "HTTP",
+    "status codes",
+    "routing"
+  ],
+  "title": "Who Answers the Phone?",
+  "whyMatters": "Behind `@GetMapping` is a simple table. If you know it, you know at once whether a 404 or a 405 is your mistake.",
+  "prompt": "Spring looks for the right method for every request. Do the same by hand. `routes` holds the known addresses, such as `GET /health` with the answer `ok`.\n\nWrite `answer(routes, method, path)`:\n\n- The method and the path are known: `200 ` and then the answer\n- The path is known, but only with another method: `405`\n- The path is unknown: `404`\n\nEverything behind a `?` does not belong to the path: `/health?full=1` is `/health`.",
+  "functionSignature": "static String answer(Map<String, String> routes, String method, String path)",
+  "starterCode": "import java.util.*;\n\npublic class Main {\n    // Ready to use\n    static final Map<String, String> OFFICE = Map.of(\"GET /health\", \"ok\", \"GET /parcels\", \"all parcels\", \"POST /parcels\", \"booked\");\n\n    static String answer(Map<String, String> routes, String method, String path) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "answer(OFFICE, \"GET\", \"/health\")",
+      "description": "known",
+      "expected": "\"200 ok\""
+    },
+    {
+      "call": "answer(OFFICE, \"POST\", \"/parcels\")",
+      "description": "the same path with another method",
+      "expected": "\"200 booked\""
+    },
+    {
+      "call": "answer(OFFICE, \"DELETE\", \"/parcels\")",
+      "description": "the path exists, the method does not",
+      "expected": "\"405\""
+    },
+    {
+      "call": "answer(OFFICE, \"GET\", \"/parcel\")",
+      "description": "almost the right path",
+      "expected": "\"404\""
+    },
+    {
+      "call": "answer(OFFICE, \"GET\", \"/health?full=1\")",
+      "description": "with a question behind it",
+      "expected": "\"200 ok\""
+    },
+    {
+      "call": "answer(OFFICE, \"GET\", \"/\")",
+      "description": "the start page is unknown",
+      "expected": "\"404\""
+    },
+    {
+      "call": "answer(Map.of(), \"GET\", \"/health\")",
+      "description": "no routes at all",
+      "expected": "\"404\""
+    }
+  ],
+  "solutionCode": "import java.util.*;\n\npublic class Main {\n    // Ready to use\n    static final Map<String, String> OFFICE = Map.of(\"GET /health\", \"ok\", \"GET /parcels\", \"all parcels\", \"POST /parcels\", \"booked\");\n\n    static String answer(Map<String, String> routes, String method, String path) {\n        String clean = path.split(\"\\\\?\", 2)[0];\n        String found = routes.get(method + \" \" + clean);\n        if (found != null) return \"200 \" + found;\n        for (String route : routes.keySet()) {\n            if (route.substring(route.indexOf(' ') + 1).equals(clean)) return \"405\";\n        }\n        return \"404\";\n    }\n}",
+  "hints": [
+    "Cut the path first: `path.split(\"\\\\?\", 2)[0]`. The question mark has a special meaning in a pattern.",
+    "Look up `method + \" \" + path` in the map.",
+    "If it is not there, check whether some route ends with a space and exactly this path."
+  ],
+  "explanation": "404 means \"I do not know this address\". 405 means \"the address is right, but not like this\", for example when you open a `@PostMapping` in the browser."
+}

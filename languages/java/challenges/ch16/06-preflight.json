@@ -1,0 +1,60 @@
+{
+  "id": "java-c16-preflight",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "CORS",
+    "preflight",
+    "headers"
+  ],
+  "title": "The Browser Asks First",
+  "whyMatters": "When the console says \"blocked by CORS policy\", you will know which of three questions got a \"no\".",
+  "prompt": "Before a request with a token, the browser asks the server: may this page do that? Answer like the server in the lab:\n\n- Allowed page: `http://localhost:5173`\n- Allowed methods: `GET`, `POST`, `PUT`, `DELETE`\n- Allowed headers: `Authorization`, `Content-Type`\n\nWrite `preflight(origin, method, headers)`. `headers` is a text such as `authorization, content-type`, and it can be empty. Return the **first** problem, in this order: `origin blocked`, `method blocked`, `header blocked: <name>`. If there is none, return `ok`.\n\nThe origin must be exactly the same. For the names of headers, capital letters do not matter.",
+  "functionSignature": "static String preflight(String origin, String method, String headers)",
+  "starterCode": "import java.util.*;\n\npublic class Main {\n    static String preflight(String origin, String method, String headers) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "preflight(\"http://localhost:5173\", \"DELETE\", \"authorization, content-type\")",
+      "description": "everything is allowed",
+      "expected": "\"ok\""
+    },
+    {
+      "call": "preflight(\"http://localhost:8080\", \"GET\", \"\")",
+      "description": "another port is another origin",
+      "expected": "\"origin blocked\""
+    },
+    {
+      "call": "preflight(\"https://localhost:5173\", \"GET\", \"\")",
+      "description": "https is another origin",
+      "expected": "\"origin blocked\""
+    },
+    {
+      "call": "preflight(\"http://localhost:5173\", \"PATCH\", \"x-debug\")",
+      "description": "only the first problem",
+      "expected": "\"method blocked\""
+    },
+    {
+      "call": "preflight(\"http://localhost:5173\", \"GET\", \"Authorization,X-Debug\")",
+      "description": "an unknown header",
+      "expected": "\"header blocked: X-Debug\""
+    },
+    {
+      "call": "preflight(\"http://localhost:5173\", \"GET\", \"\")",
+      "description": "no headers",
+      "expected": "\"ok\""
+    },
+    {
+      "call": "preflight(\"http://localhost:5173.evil.test\", \"GET\", \"\")",
+      "description": "a similar address",
+      "expected": "\"origin blocked\""
+    }
+  ],
+  "solutionCode": "import java.util.*;\n\npublic class Main {\n    static String preflight(String origin, String method, String headers) {\n        if (!origin.equals(\"http://localhost:5173\")) return \"origin blocked\";\n        if (!List.of(\"GET\", \"POST\", \"PUT\", \"DELETE\").contains(method)) return \"method blocked\";\n        for (String header : headers.split(\",\")) {\n            String name = header.strip();\n            if (!name.isEmpty() && !List.of(\"authorization\", \"content-type\").contains(name.toLowerCase())) return \"header blocked: \" + name;\n        }\n        return \"ok\";\n    }\n}",
+  "hints": [
+    "Three checks, one after the other, each with its own `return`.",
+    "Cut the headers at the comma, then `strip()` each one.",
+    "Compare `name.toLowerCase()` with names in small letters, but return the name as it came."
+  ],
+  "explanation": "If the answer is no, the browser does not even send the real request. That is why you find nothing in the log of your controller, only an `OPTIONS` request."
+}

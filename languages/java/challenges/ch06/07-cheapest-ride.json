@@ -1,0 +1,59 @@
+{
+  "id": "java-c6-cheapest-ride",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "interfaces",
+    "polymorphism"
+  ],
+  "title": "Every Vehicle Has Its Price",
+  "whyMatters": "When the next vehicle comes, you add one class and change nothing else. That is why companies like interfaces.",
+  "prompt": "`Transport` and `Bike` are ready. Write\n\n1. the class `Van`: Rs 100 for the start, then Rs 3 for each km\n2. the class `Drone`: Rs 20 for each km, but it flies 10 km at most. For a longer way it returns `-1`, which means \"cannot do it\"\n3. `cheapest(List<Transport> fleet, int km)`: returns the **name** of the cheapest vehicle that can do it. If two are equal, the first one wins. If nobody can, return `nobody`\n\n`cheapest` must not ask which class it has. It only uses `cost` and `name`.",
+  "functionSignature": "static String cheapest(List<Transport> fleet, int km)",
+  "starterCode": "import java.util.*;\n\npublic class Main {\n    // Ready to use\n    interface Transport {\n        int cost(int km);\n\n        default String name() {\n            return getClass().getSimpleName();\n        }\n    }\n\n    static class Bike implements Transport {\n        public int cost(int km) {\n            return km * 4;\n        }\n    }\n\n    static class Rocket implements Transport {\n        public int cost(int km) {\n            return km < 500 ? -1 : 1;\n        }\n    }\n\n    static class Van implements Transport {\n        // Write your code here\n        public int cost(int km) {\n            return 0;\n        }\n    }\n\n    // Write the class Drone here\n\n    static String cheapest(List<Transport> fleet, int km) {\n        return \"nobody\";\n    }\n}",
+  "testCases": [
+    {
+      "call": "cheapest(List.of(new Van(), new Bike()), 10)",
+      "description": "a short way",
+      "expected": "\"Bike\""
+    },
+    {
+      "call": "cheapest(List.of(new Bike(), new Van(), new Drone()), 200)",
+      "description": "a long way",
+      "expected": "\"Van\""
+    },
+    {
+      "call": "new Drone().cost(10) + \" \" + new Drone().cost(11) + \" \" + new Van().cost(0)",
+      "description": "the prices of the new classes",
+      "expected": "\"200 -1 100\""
+    },
+    {
+      "call": "cheapest(List.of(new Drone()), 11)",
+      "description": "too far for the drone",
+      "expected": "\"nobody\""
+    },
+    {
+      "call": "cheapest(List.of(new Van(), new Bike()), 100)",
+      "description": "equal prices: the first one",
+      "expected": "\"Van\""
+    },
+    {
+      "call": "cheapest(List.of(new Bike(), new Rocket()), 600)",
+      "description": "a vehicle you do not know",
+      "expected": "\"Rocket\""
+    },
+    {
+      "call": "cheapest(List.of(), 5)",
+      "description": "no vehicles",
+      "expected": "\"nobody\""
+    }
+  ],
+  "solutionCode": "import java.util.*;\n\npublic class Main {\n    // Ready to use\n    interface Transport {\n        int cost(int km);\n\n        default String name() {\n            return getClass().getSimpleName();\n        }\n    }\n\n    static class Bike implements Transport {\n        public int cost(int km) {\n            return km * 4;\n        }\n    }\n\n    static class Rocket implements Transport {\n        public int cost(int km) {\n            return km < 500 ? -1 : 1;\n        }\n    }\n\n    static class Van implements Transport {\n        public int cost(int km) {\n            return 100 + km * 3;\n        }\n    }\n\n    static class Drone implements Transport {\n        public int cost(int km) {\n            return km > 10 ? -1 : km * 20;\n        }\n    }\n\n    static String cheapest(List<Transport> fleet, int km) {\n        Transport best = null;\n        for (Transport t : fleet) {\n            int cost = t.cost(km);\n            if (cost >= 0 && (best == null || cost < best.cost(km))) best = t;\n        }\n        return best == null ? \"nobody\" : best.name();\n    }\n}",
+  "hints": [
+    "Copy the form of `Bike`: `static class Drone implements Transport`, with a `public` method.",
+    "Keep the best vehicle so far in a variable. It starts with `null`.",
+    "Skip every cost below 0 before you compare."
+  ],
+  "explanation": "The `Rocket` in the tests is a class you never thought of, and `cheapest` handles it. The method depends on the promise of the interface, not on the classes."
+}

@@ -1,0 +1,50 @@
+{
+  "id": "java-c11-complains",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "testing",
+    "exceptions",
+    "functional interfaces"
+  ],
+  "title": "Build Your Own assertThrows",
+  "whyMatters": "A test that stays green when nothing is thrown protects nobody. Building the tool shows you why.",
+  "prompt": "Write `expect(Class<?> kind, Runnable code)`. It runs the code and returns\n\n- `ok: <message>` if the code throws an exception of this kind. A subclass counts too\n- `nothing was thrown` if the code simply ends\n- `wrong kind: <name>` if it throws something else, for example `wrong kind: ArithmeticException`\n\n`kind.isInstance(e)` tells you whether `e` is of this kind. `e.getClass().getSimpleName()` is the short name.",
+  "functionSignature": "static String expect(Class<?> kind, Runnable code)",
+  "starterCode": "import java.util.*;\n\npublic class Main {\n    // Ready to use\n    static void fee(int kg) {\n        if (kg <= 0) throw new IllegalArgumentException(\"kg must be above 0\");\n    }\n\n    static String expect(Class<?> kind, Runnable code) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "expect(IllegalArgumentException.class, () -> fee(0))",
+      "description": "it says no",
+      "expected": "\"ok: kg must be above 0\""
+    },
+    {
+      "call": "expect(IllegalArgumentException.class, () -> fee(3))",
+      "description": "it does not complain",
+      "expected": "\"nothing was thrown\""
+    },
+    {
+      "call": "expect(IllegalStateException.class, () -> fee(-1))",
+      "description": "another kind",
+      "expected": "\"wrong kind: IllegalArgumentException\""
+    },
+    {
+      "call": "expect(RuntimeException.class, () -> fee(-1))",
+      "description": "a subclass counts",
+      "expected": "\"ok: kg must be above 0\""
+    },
+    {
+      "call": "expect(IllegalArgumentException.class, () -> { throw new UnsupportedOperationException(\"later\"); })",
+      "description": "something else is thrown",
+      "expected": "\"wrong kind: UnsupportedOperationException\""
+    }
+  ],
+  "solutionCode": "import java.util.*;\n\npublic class Main {\n    // Ready to use\n    static void fee(int kg) {\n        if (kg <= 0) throw new IllegalArgumentException(\"kg must be above 0\");\n    }\n\n    static String expect(Class<?> kind, Runnable code) {\n        try {\n            code.run();\n        } catch (Exception e) {\n            if (kind.isInstance(e)) return \"ok: \" + e.getMessage();\n            return \"wrong kind: \" + e.getClass().getSimpleName();\n        }\n        return \"nothing was thrown\";\n    }\n}",
+  "hints": [
+    "Only `code.run()` belongs into the `try`.",
+    "The line after the `try` is only reached if nothing was thrown.",
+    "Catch `Exception`, then ask `kind.isInstance(e)`."
+  ],
+  "explanation": "The code comes as a lambda, so your method decides when it runs and can catch the exception. JUnit's `assertThrows` works the same way."
+}

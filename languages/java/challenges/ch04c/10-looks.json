@@ -1,0 +1,54 @@
+{
+  "id": "java-c4c-looks",
+  "track": "java",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "Big-O",
+    "logarithms",
+    "loops"
+  ],
+  "title": "Count the Looks",
+  "whyMatters": "\"It was fast with ten rows\" is how slow software is born. Count the steps before you have a million.",
+  "prompt": "In a sorted list you can search in two ways. Return how many looks each way needs **in the worst case**, as `<one by one> or <halving>`.\n\n- One by one: one look for every entry.\n- Halving: each look throws away half of the rest. Count how often you can halve `n` (without decimals) until 0 is left.\n\n`looks(8)` returns `8 or 4`, because 8, 4, 2, 1 are four looks.",
+  "functionSignature": "static String looks(int n)",
+  "starterCode": "public class Main {\n    static String looks(int n) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "looks(8)",
+      "description": "the example",
+      "expected": "\"8 or 4\""
+    },
+    {
+      "call": "looks(0)",
+      "description": "an empty list",
+      "expected": "\"0 or 0\""
+    },
+    {
+      "call": "looks(1)",
+      "description": "one entry",
+      "expected": "\"1 or 1\""
+    },
+    {
+      "call": "looks(1000)",
+      "description": "a thousand",
+      "expected": "\"1000 or 10\""
+    },
+    {
+      "call": "looks(1000000000)",
+      "description": "a billion",
+      "expected": "\"1000000000 or 30\""
+    },
+    {
+      "call": "looks(7)",
+      "description": "not a power of two",
+      "expected": "\"7 or 3\""
+    }
+  ],
+  "solutionCode": "public class Main {\n    static String looks(int n) {\n        int halving = 0;\n        for (int rest = n; rest > 0; rest /= 2) halving++;\n        return n + \" or \" + halving;\n    }\n}",
+  "hints": [
+    "Start with `rest = n` and divide by 2 on every lap.",
+    "The loop goes on while `rest` is bigger than 0, and counts its laps."
+  ],
+  "explanation": "One by one is O(n), halving is O(log n). For a billion entries that is a billion looks or 30."
+}

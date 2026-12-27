@@ -1,0 +1,55 @@
+{
+  "id": "java-c2-bug-run",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "debugging",
+    "loops",
+    "edge cases"
+  ],
+  "title": "Spot the Bug: The Longest Row of Lamps",
+  "whyMatters": "Most real bugs come in pairs: you fix the crash, and behind it waits a wrong answer.",
+  "prompt": "`longest(text)` returns how often the same letter stands in a row, at most. For `\"aabbbc\"` that is 3.\n\nThe code has **two** bugs: it crashes, and after you repair that, one kind of input still gives a wrong answer. Use the five steps from the lab. An empty text gives 0.",
+  "functionSignature": "static int longest(String text)",
+  "starterCode": "public class Main {\n    static int longest(String text) {\n        int best = 0;\n        int run = 1;\n        for (int i = 0; i < text.length(); i++) {\n            if (text.charAt(i) == text.charAt(i + 1)) {\n                run++;\n            } else {\n                run = 1;\n            }\n            best = Math.max(best, run);\n        }\n        return best;\n    }\n}",
+  "testCases": [
+    {
+      "call": "longest(\"aabbbc\")",
+      "description": "the example",
+      "expected": "3"
+    },
+    {
+      "call": "longest(\"abc\")",
+      "description": "all different",
+      "expected": "1"
+    },
+    {
+      "call": "longest(\"a\")",
+      "description": "one letter",
+      "expected": "1"
+    },
+    {
+      "call": "longest(\"\")",
+      "description": "an empty text",
+      "expected": "0"
+    },
+    {
+      "call": "longest(\"abbb\")",
+      "description": "the longest row is at the end",
+      "expected": "3"
+    },
+    {
+      "call": "longest(\"aaab\")",
+      "description": "and at the start",
+      "expected": "3"
+    }
+  ],
+  "solutionCode": "public class Main {\n    static int longest(String text) {\n        int best = text.isEmpty() ? 0 : 1;\n        int run = 1;\n        for (int i = 0; i < text.length() - 1; i++) {\n            if (text.charAt(i) == text.charAt(i + 1)) {\n                run++;\n            } else {\n                run = 1;\n            }\n            best = Math.max(best, run);\n        }\n        return best;\n    }\n}",
+  "hints": [
+    "The crash: which `i` looks at a letter that does not exist?",
+    "After the first repair, try the smallest inputs: an empty text and a text with one letter.",
+    "With one letter the loop never runs. What is in `best` then?"
+  ],
+  "explanation": "`charAt(i + 1)` needs one letter behind `i`, so the loop ends one step earlier. With one letter there is no lap at all, so `best` must already be right before the loop."
+}

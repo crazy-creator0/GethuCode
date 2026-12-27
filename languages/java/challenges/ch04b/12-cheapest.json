@@ -1,0 +1,55 @@
+{
+  "id": "java-c4b-cheapest",
+  "track": "java",
+  "type": "code",
+  "difficulty": "hard",
+  "concepts": [
+    "dynamic programming",
+    "tabulation"
+  ],
+  "title": "The Cheapest Way Along the Road",
+  "whyMatters": "Navigation, text comparison and pricing all save small answers and build the big one from them.",
+  "prompt": "On the road there is a toll booth at every kilometre. You pay `toll[i]` when you stop at booth `i`. From each booth you drive 1 or 2 booths further. You may start at booth 0 or at booth 1. The trip ends **behind** the last booth.\n\nReturn the lowest price for the whole trip.\n\n`cheapest(new int[]{10, 15, 20})` returns `15`: start at booth 1 and jump behind the last one. With less than two booths the trip is free.",
+  "functionSignature": "static int cheapest(int[] toll)",
+  "starterCode": "import java.util.*;\n\npublic class Main {\n    static int cheapest(int[] toll) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "cheapest(new int[]{10, 15, 20})",
+      "description": "the example",
+      "expected": "15"
+    },
+    {
+      "call": "cheapest(new int[]{1, 100, 1, 1, 1, 100, 1, 1, 100, 1})",
+      "description": "jump over every expensive booth",
+      "expected": "6"
+    },
+    {
+      "call": "cheapest(new int[]{})",
+      "description": "no booths",
+      "expected": "0"
+    },
+    {
+      "call": "cheapest(new int[]{7})",
+      "description": "one booth: start behind it",
+      "expected": "0"
+    },
+    {
+      "call": "cheapest(new int[]{3, 2})",
+      "description": "two booths",
+      "expected": "2"
+    },
+    {
+      "setup": "int[] t = new int[60]; Arrays.fill(t, 1);",
+      "call": "cheapest(t)",
+      "description": "60 booths: too many for plain recursion",
+      "expected": "30"
+    }
+  ],
+  "solutionCode": "import java.util.*;\n\npublic class Main {\n    static int cheapest(int[] toll) {\n        int[] cost = new int[toll.length + 1];\n        for (int i = 2; i <= toll.length; i++) {\n            cost[i] = Math.min(cost[i - 1] + toll[i - 1], cost[i - 2] + toll[i - 2]);\n        }\n        return cost[toll.length];\n    }\n}",
+  "hints": [
+    "Let `cost[i]` be the lowest price to **arrive** at place `i`. Places 0 and 1 are free, because you may start there.",
+    "You reach place `i` from `i - 1` or from `i - 2`, and you pay at the booth you come from.",
+    "The answer is `cost[toll.length]`, the place behind the last booth."
+  ],
+  "explanation": "Every place needs only the two answers before it. The table turns billions of repeated calls into one walk from left to right."
+}

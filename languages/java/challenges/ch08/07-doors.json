@@ -1,0 +1,50 @@
+{
+  "id": "java-c8-doors",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "try-with-resources",
+    "exceptions",
+    "closing"
+  ],
+  "title": "Every Door Gets Locked",
+  "whyMatters": "Forgotten connections are why servers stop after three days. `try ( ... )` makes forgetting impossible.",
+  "prompt": "`Door` is ready. It writes `open` and `close` into the list `log`.\n\nWrite `shift(boolean powerCut)`:\n\n1. Open the doors `front` and `back`, in this order, with `try ( ... )`.\n2. If there is a power cut, throw an `IllegalStateException` with the text `power cut`. Otherwise add `work` to the log.\n3. Catch this exception and add `stopped: power cut` to the log.\n4. In **every** case the last entry is `go home`.\n\nNever call `close()` yourself. The method returns nothing. The tests look at the log.",
+  "functionSignature": "static void shift(boolean powerCut)",
+  "starterCode": "import java.util.*;\n\npublic class Main {\n    // Ready to use\n    static final List<String> log = new ArrayList<>();\n\n    static class Door implements AutoCloseable {\n        private final String name;\n\n        Door(String name) {\n            this.name = name;\n            log.add(\"open \" + name);\n        }\n\n        public void close() {\n            log.add(\"close \" + name);\n        }\n    }\n\n    static String day(boolean... shifts) {\n        log.clear();\n        for (boolean powerCut : shifts) shift(powerCut);\n        return String.join(\", \", log);\n    }\n\n    static void shift(boolean powerCut) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "day(false)",
+      "description": "a normal day",
+      "expected": "\"open front, open back, work, close back, close front, go home\""
+    },
+    {
+      "call": "day(true)",
+      "description": "a power cut",
+      "expected": "\"open front, open back, close back, close front, stopped: power cut, go home\""
+    },
+    {
+      "call": "day(true, false)",
+      "description": "the next day is normal again",
+      "expected": "\"open front, open back, close back, close front, stopped: power cut, go home, open front, open back, work, close back, close front, go home\""
+    },
+    {
+      "call": "day(false, false)",
+      "description": "two normal days",
+      "expected": "\"open front, open back, work, close back, close front, go home, open front, open back, work, close back, close front, go home\""
+    },
+    {
+      "call": "day()",
+      "description": "a holiday",
+      "expected": "\"\""
+    }
+  ],
+  "solutionCode": "import java.util.*;\n\npublic class Main {\n    // Ready to use\n    static final List<String> log = new ArrayList<>();\n\n    static class Door implements AutoCloseable {\n        private final String name;\n\n        Door(String name) {\n            this.name = name;\n            log.add(\"open \" + name);\n        }\n\n        public void close() {\n            log.add(\"close \" + name);\n        }\n    }\n\n    static String day(boolean... shifts) {\n        log.clear();\n        for (boolean powerCut : shifts) shift(powerCut);\n        return String.join(\", \", log);\n    }\n\n    static void shift(boolean powerCut) {\n        try (Door front = new Door(\"front\"); Door back = new Door(\"back\")) {\n            if (powerCut) throw new IllegalStateException(\"power cut\");\n            log.add(\"work\");\n        } catch (IllegalStateException e) {\n            log.add(\"stopped: \" + e.getMessage());\n        } finally {\n            log.add(\"go home\");\n        }\n    }\n}",
+  "hints": [
+    "Both doors stand in the same round brackets, with a `;` between them.",
+    "`catch` and `finally` can follow directly after `try ( ... ) { ... }`.",
+    "Look at the order: the doors are closed **before** `catch` begins."
+  ],
+  "explanation": "Java closes in reverse order, last opened, first closed. It does so before `catch` and `finally` run, so the doors are already locked when you write the message."
+}

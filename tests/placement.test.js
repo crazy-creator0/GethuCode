@@ -24,8 +24,8 @@ describe('Placement of exercises', () => {
       expect(labs.length, id).toBeGreaterThan(40);
       expect(labs.filter(x => !x.includes('**→ Challenge: ')).map(x => x.split('\n')[0]), id).toEqual([]);
     }
-    // In the Python lessons a long lab can have its links in a smaller part of the lab.
-    for (const id of ['python-core', 'python-web']) {
+    // In these lessons a long lab can have its links in a smaller part of the lab.
+    for (const id of ['python-core', 'python-web', 'java']) {
       const labs = fs.readFileSync(LESSONS.find(l => l.id === id).path, 'utf8').split(/^(?=##{1,2} )/m).filter(x => /^### (?:Lab |Animlab|\d+\.\d+ )/.test(x));
       expect(labs.length, id).toBeGreaterThan(40);
       expect(labs.filter(x => !x.includes('**→ Challenge: ')).map(x => x.split('\n')[0]), id).toEqual([]);

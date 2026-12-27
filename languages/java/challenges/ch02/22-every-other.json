@@ -1,0 +1,54 @@
+{
+  "id": "java-c2-every-other",
+  "track": "java",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "for loop",
+    "charAt",
+    "step"
+  ],
+  "title": "Every Second Letter",
+  "whyMatters": "Start, question, step: if you control these three, you can walk through any data in any way.",
+  "prompt": "Selvi hides a word in a label: only every second letter counts, beginning with the **first**.\n\nReturn these letters with a `-` between them. `secret(\"teas\")` returns `t-a`. An empty text gives an empty text.",
+  "functionSignature": "static String secret(String text)",
+  "starterCode": "public class Main {\n    static String secret(String text) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "secret(\"teas\")",
+      "description": "the example",
+      "expected": "\"t-a\""
+    },
+    {
+      "call": "secret(\"Salem\")",
+      "description": "an odd number of letters",
+      "expected": "\"S-l-m\""
+    },
+    {
+      "call": "secret(\"a\")",
+      "description": "one letter",
+      "expected": "\"a\""
+    },
+    {
+      "call": "secret(\"\")",
+      "description": "an empty text",
+      "expected": "\"\""
+    },
+    {
+      "call": "secret(\"ab\")",
+      "description": "two letters",
+      "expected": "\"a\""
+    },
+    {
+      "call": "secret(\"a b c\")",
+      "description": "only the letters at 0, 2 and 4",
+      "expected": "\"a-b-c\""
+    }
+  ],
+  "solutionCode": "public class Main {\n    static String secret(String text) {\n        String out = \"\";\n        for (int i = 0; i < text.length(); i += 2) {\n            if (i > 0) out += \"-\";\n            out += text.charAt(i);\n        }\n        return out;\n    }\n}",
+  "hints": [
+    "Positions 0, 2, 4: start at 0 and use `i += 2` as the step.",
+    "The `-` stands in front of every letter except the first one."
+  ],
+  "explanation": "The question `i < text.length()` stops in time for even and odd lengths. The step does not have to be `i++`."
+}

@@ -1,0 +1,67 @@
+{
+  "id": "java-c20-retry",
+  "track": "java",
+  "type": "code",
+  "difficulty": "hard",
+  "concepts": [
+    "idempotency",
+    "retries",
+    "state"
+  ],
+  "title": "The Reply That Got Lost",
+  "whyMatters": "Phones lose the connection all the time. Without this rule the customer pays twice.",
+  "prompt": "A customer sends an order again because the reply got lost. The **key** shows that it is the same order. Write the class `Shop` with a stock of 5.\n\n`checkout(key, n)` returns `<status> stock=<left>`:\n\n- `400`: no key (`null` or blank), or `n` below 1\n- `200`: the key already has a **successful** order with the same `n`. Nothing is taken again\n- `409`: the key already has a successful order with another `n`, or there is too little stock\n- `201`: a new order. Take `n` from the stock\n\nA refused order does not use up its key.",
+  "functionSignature": "static class Shop",
+  "starterCode": "import java.util.*;\n\npublic class Main {\n    static class Shop {\n        private int stock = 5;\n\n        synchronized String checkout(String key, int n) {\n            // Write your code here\n            return \"\";\n        }\n    }\n}",
+  "testCases": [
+    {
+      "setup": "Shop s = new Shop();",
+      "call": "s.checkout(\"a\", 2) + \", \" + s.checkout(\"a\", 2)",
+      "description": "sent twice, taken once",
+      "expected": "\"201 stock=3, 200 stock=3\""
+    },
+    {
+      "setup": "Shop s = new Shop();",
+      "call": "s.checkout(\"a\", 5) + \", \" + s.checkout(\"a\", 5)",
+      "description": "the shelf is empty, the retry still works",
+      "expected": "\"201 stock=0, 200 stock=0\""
+    },
+    {
+      "setup": "Shop s = new Shop();",
+      "call": "s.checkout(\"a\", 2) + \", \" + s.checkout(\"a\", 3)",
+      "description": "the same key for another number",
+      "expected": "\"201 stock=3, 409 stock=3\""
+    },
+    {
+      "setup": "Shop s = new Shop();",
+      "call": "s.checkout(\"a\", 9) + \", \" + s.checkout(\"a\", 1)",
+      "description": "a refused order leaves the key free",
+      "expected": "\"409 stock=5, 201 stock=4\""
+    },
+    {
+      "setup": "Shop s = new Shop();",
+      "call": "s.checkout(null, 1) + \", \" + s.checkout(\" \", 1) + \", \" + s.checkout(\"a\", 0)",
+      "description": "wrong orders",
+      "expected": "\"400 stock=5, 400 stock=5, 400 stock=5\""
+    },
+    {
+      "setup": "Shop s = new Shop();",
+      "call": "s.checkout(\"a\", 2) + \", \" + s.checkout(\"b\", 2) + \", \" + s.checkout(\"c\", 2)",
+      "description": "three customers",
+      "expected": "\"201 stock=3, 201 stock=1, 409 stock=1\""
+    },
+    {
+      "setup": "Shop s = new Shop(), t = new Shop(); s.checkout(\"a\", 5);",
+      "call": "t.checkout(\"a\", 5)",
+      "description": "two shops do not share anything",
+      "expected": "\"201 stock=0\""
+    }
+  ],
+  "solutionCode": "import java.util.*;\n\npublic class Main {\n    static class Shop {\n        private int stock = 5;\n        private final Map<String, Integer> orders = new HashMap<>();\n\n        synchronized String checkout(String key, int n) {\n            return status(key, n) + \" stock=\" + stock;\n        }\n\n        private int status(String key, int n) {\n            if (key == null || key.isBlank() || n < 1) return 400;\n            Integer before = orders.get(key);\n            if (before != null) return before == n ? 200 : 409;\n            if (n > stock) return 409;\n            stock -= n;\n            orders.put(key, n);\n            return 201;\n        }\n    }\n}",
+  "hints": [
+    "A `Map<String, Integer>` remembers the number for every successful key.",
+    "Ask the map **before** you look at the stock. Otherwise a retry fails when the shelf is empty.",
+    "Write the key into the map only after the stock was changed."
+  ],
+  "explanation": "The order of the checks is the whole secret: valid, seen before, enough stock. In a real shop the stock and the key are saved in one database transaction, so that a crash cannot come between them."
+}

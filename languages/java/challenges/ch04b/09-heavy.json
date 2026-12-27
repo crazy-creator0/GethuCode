@@ -1,0 +1,48 @@
+{
+  "id": "java-c4b-heavy",
+  "track": "java",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "recursion",
+    "base case"
+  ],
+  "title": "Count the Heavy Ones",
+  "whyMatters": "Before you use recursion for trees and folders, practise it on something you can check by hand.",
+  "prompt": "Return how many boxes from position `i` to the end weigh **more** than `limit`.\n\nDo it with recursion and without a loop: answer for the box at `i`, and let the next call answer for the rest.\n\n`heavy(new int[]{2, 5, 9}, 0, 4)` returns `2`.",
+  "functionSignature": "static int heavy(int[] kg, int i, int limit)",
+  "starterCode": "import java.util.*;\n\npublic class Main {\n    static int heavy(int[] kg, int i, int limit) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "heavy(new int[]{2, 5, 9}, 0, 4)",
+      "description": "the example",
+      "expected": "2"
+    },
+    {
+      "call": "heavy(new int[]{}, 0, 4)",
+      "description": "no boxes",
+      "expected": "0"
+    },
+    {
+      "call": "heavy(new int[]{4, 4}, 0, 4)",
+      "description": "exactly the limit is not more",
+      "expected": "0"
+    },
+    {
+      "call": "heavy(new int[]{9, 9, 9}, 1, 4)",
+      "description": "start in the middle",
+      "expected": "2"
+    },
+    {
+      "call": "heavy(new int[]{9}, 1, 4)",
+      "description": "start behind the last box",
+      "expected": "0"
+    }
+  ],
+  "solutionCode": "import java.util.*;\n\npublic class Main {\n    static int heavy(int[] kg, int i, int limit) {\n        if (i == kg.length) return 0;\n        int rest = heavy(kg, i + 1, limit);\n        return kg[i] > limit ? rest + 1 : rest;\n    }\n}",
+  "hints": [
+    "The stop: when `i` is `kg.length`, there is nothing left. Which number is right then?",
+    "Otherwise ask `heavy(kg, i + 1, limit)` for the rest and add 1 if this box is heavy."
+  ],
+  "explanation": "Each call looks at one box and trusts the next call with the rest. The empty rest has 0 heavy boxes, and that is where the calls stop."
+}
