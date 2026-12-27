@@ -1,0 +1,50 @@
+{
+  "id": "java-c1-cut",
+  "track": "java",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "parseDouble",
+    "casting",
+    "Math.round"
+  ],
+  "title": "Cut or Rounded?",
+  "whyMatters": "Prices, weights and percentages all get turned into whole numbers. Cutting and rounding give different money.",
+  "prompt": "The weight of one box comes as **text**, for example `\"2.6\"`. All boxes weigh the same.\n\nCalculate the total weight and return `<cut> or <rounded>`: first the total without its decimals, then the total rounded to the nearest whole number.\n\nExample: `weight(\"2.6\", 3)` is 7.8 kg together and returns `7 or 8`.",
+  "functionSignature": "static String weight(String kgText, int boxes)",
+  "starterCode": "public class Main {\n    static String weight(String kgText, int boxes) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "weight(\"2.6\", 3)",
+      "description": "the example",
+      "expected": "\"7 or 8\""
+    },
+    {
+      "call": "weight(\"2.25\", 1)",
+      "description": "both the same",
+      "expected": "\"2 or 2\""
+    },
+    {
+      "call": "weight(\"0.5\", 1)",
+      "description": "half goes up",
+      "expected": "\"0 or 1\""
+    },
+    {
+      "call": "weight(\"4\", 0)",
+      "description": "no boxes",
+      "expected": "\"0 or 0\""
+    },
+    {
+      "call": "weight(\"1.75\", 2)",
+      "description": "3.5 kg",
+      "expected": "\"3 or 4\""
+    }
+  ],
+  "solutionCode": "public class Main {\n    static String weight(String kgText, int boxes) {\n        double total = Double.parseDouble(kgText) * boxes;\n        int cut = (int) total;\n        return cut + \" or \" + Math.round(total);\n    }\n}",
+  "hints": [
+    "`Double.parseDouble(kgText)` turns the text into a number.",
+    "Multiply first. Cut and round only the total, not each box.",
+    "`(int) total` cuts, `Math.round(total)` rounds."
+  ],
+  "explanation": "A cast with `(int)` throws the decimals away. `Math.round` goes to the nearest whole number. Do it as late as possible, otherwise small losses add up for every box."
+}

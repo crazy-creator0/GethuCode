@@ -1,0 +1,60 @@
+{
+  "id": "java-c4c-busiest",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "sliding window",
+    "arrays"
+  ],
+  "title": "The Busiest Hours",
+  "whyMatters": "Shops plan their staff with this question: which three hours in a row are the busiest?",
+  "prompt": "`visitors[i]` is the number of visitors in hour `i`. Return the hour in which the busiest stretch of `hours` hours **begins**. If two are equal, take the earlier one.\n\n`busiest(new int[]{4, 1, 2, 8, 3}, 2)` returns `3`, because 8 + 3 is the most.\n\nIf the day is shorter than `hours`, or `hours` is below 1, return `-1`. Slide the window: do not add up every stretch from the start.",
+  "functionSignature": "static int busiest(int[] visitors, int hours)",
+  "starterCode": "import java.util.*;\n\npublic class Main {\n    static int busiest(int[] visitors, int hours) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "busiest(new int[]{4, 1, 2, 8, 3}, 2)",
+      "description": "the example",
+      "expected": "3"
+    },
+    {
+      "call": "busiest(new int[]{5, 5, 5}, 1)",
+      "description": "all equal: the first",
+      "expected": "0"
+    },
+    {
+      "call": "busiest(new int[]{1, 2}, 3)",
+      "description": "the day is too short",
+      "expected": "-1"
+    },
+    {
+      "call": "busiest(new int[]{1, 2, 3}, 3)",
+      "description": "the whole day",
+      "expected": "0"
+    },
+    {
+      "call": "busiest(new int[]{0, 0, 0}, 2)",
+      "description": "no visitors",
+      "expected": "0"
+    },
+    {
+      "call": "busiest(new int[]{1, 2}, 0)",
+      "description": "zero hours",
+      "expected": "-1"
+    },
+    {
+      "setup": "int[] v = new int[100000]; v[70000] = 1; v[90000] = 5;",
+      "call": "busiest(v, 40000)",
+      "description": "a very long window",
+      "expected": "50001"
+    }
+  ],
+  "solutionCode": "import java.util.*;\n\npublic class Main {\n    static int busiest(int[] visitors, int hours) {\n        if (hours < 1 || visitors.length < hours) return -1;\n        long sum = 0;\n        for (int i = 0; i < hours; i++) sum += visitors[i];\n        long best = sum;\n        int start = 0;\n        for (int i = hours; i < visitors.length; i++) {\n            sum += visitors[i] - visitors[i - hours];\n            if (sum > best) {\n                best = sum;\n                start = i - hours + 1;\n            }\n        }\n        return start;\n    }\n}",
+  "hints": [
+    "Add up the first window once.",
+    "One hour further: add `visitors[i]` and subtract `visitors[i - hours]`.",
+    "The window that ends at `i` begins at `i - hours + 1`."
+  ],
+  "explanation": "Each step costs one plus and one minus, no matter how long the window is. `>` and not `>=` keeps the earlier one."
+}

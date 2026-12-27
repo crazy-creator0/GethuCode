@@ -1,0 +1,59 @@
+{
+  "id": "java-c20-quantity",
+  "track": "java",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "validation",
+    "regular expressions"
+  ],
+  "title": "One to Twenty",
+  "whyMatters": "Everything that comes over the network is text, and some of it is nonsense. Strict checks at the door keep the rest simple.",
+  "prompt": "In the lab an order could have one digit. Now the shop allows **1 to 20** pieces. Write `quantity(text)`. It returns the number, or `0` if the text is not allowed.\n\nAllowed are only the texts `1`, `2` and so on up to `20`. Not allowed: spaces, signs such as `+5`, zeros at the front such as `05`, letters, an empty text and `null`. The method never throws an exception, also not for very long texts.",
+  "functionSignature": "static int quantity(String text)",
+  "starterCode": "public class Main {\n    static int quantity(String text) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "quantity(\"7\") + \" \" + quantity(\"20\") + \" \" + quantity(\"1\") + \" \" + quantity(\"10\")",
+      "description": "allowed",
+      "expected": "\"7 20 1 10\""
+    },
+    {
+      "call": "quantity(\"21\") + \" \" + quantity(\"0\")",
+      "description": "just outside",
+      "expected": "\"0 0\""
+    },
+    {
+      "call": "quantity(\"05\") + \" \" + quantity(\"+5\") + \" \" + quantity(\"-5\")",
+      "description": "zeros and signs",
+      "expected": "\"0 0 0\""
+    },
+    {
+      "call": "quantity(\" 5\") + \" \" + quantity(\"5 \") + \" \" + quantity(\"\")",
+      "description": "spaces and nothing",
+      "expected": "\"0 0 0\""
+    },
+    {
+      "call": "quantity(null)",
+      "description": "null",
+      "expected": "0"
+    },
+    {
+      "call": "quantity(\"99999999999999999999\")",
+      "description": "far too long",
+      "expected": "0"
+    },
+    {
+      "call": "quantity(\"5a\") + \" \" + quantity(\"2.0\")",
+      "description": "letters and decimals",
+      "expected": "\"0 0\""
+    }
+  ],
+  "solutionCode": "public class Main {\n    static int quantity(String text) {\n        if (text == null || !text.matches(\"[1-9]|1[0-9]|20\")) return 0;\n        return Integer.parseInt(text);\n    }\n}",
+  "hints": [
+    "`matches` checks the whole text. Think of three groups: 1 to 9, 10 to 19, and 20.",
+    "`|` means \"or\": `[1-9]|1[0-9]|20`.",
+    "Ask for `null` first."
+  ],
+  "explanation": "The pattern lists what is allowed. Everything else is refused, also things you did not think of. That is safer than a list of forbidden things."
+}

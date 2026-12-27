@@ -1,0 +1,54 @@
+{
+  "id": "java-c4b-combos",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "recursion",
+    "choose or skip"
+  ],
+  "title": "How Many Ways to Fill It?",
+  "whyMatters": "Discounts, menus and team plans: \"in how many ways does it fit?\" is always the same small tree.",
+  "prompt": "A van must carry **exactly** `left` kilograms. Return in how many ways you can choose boxes from position `i` on. Every box can be used once, and every weight is at least 1. Two boxes with the same weight are different boxes.\n\n`ways(new int[]{6, 4, 3, 1}, 0, 7)` returns `2`: 6 + 1, and 4 + 3.\n\nLoading nothing is one way to reach 0.",
+  "functionSignature": "static int ways(int[] kg, int i, int left)",
+  "starterCode": "import java.util.*;\n\npublic class Main {\n    static int ways(int[] kg, int i, int left) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "ways(new int[]{6, 4, 3, 1}, 0, 7)",
+      "description": "the example",
+      "expected": "2"
+    },
+    {
+      "call": "ways(new int[]{2, 2}, 0, 2)",
+      "description": "two boxes with the same weight",
+      "expected": "2"
+    },
+    {
+      "call": "ways(new int[]{5}, 0, 0)",
+      "description": "loading nothing",
+      "expected": "1"
+    },
+    {
+      "call": "ways(new int[]{}, 0, 3)",
+      "description": "no boxes",
+      "expected": "0"
+    },
+    {
+      "call": "ways(new int[]{4}, 0, 8)",
+      "description": "a box cannot be used twice",
+      "expected": "0"
+    },
+    {
+      "call": "ways(new int[]{1, 2, 3, 4, 5}, 0, 5)",
+      "description": "5, 1+4 and 2+3",
+      "expected": "3"
+    }
+  ],
+  "solutionCode": "import java.util.*;\n\npublic class Main {\n    static int ways(int[] kg, int i, int left) {\n        if (left == 0) return 1;\n        if (left < 0 || i == kg.length) return 0;\n        return ways(kg, i + 1, left - kg[i]) + ways(kg, i + 1, left);\n    }\n}",
+  "hints": [
+    "Two stops: the weight fits exactly (one way found), or it can no longer work (no way).",
+    "Otherwise add the ways **with** this box and the ways **without** it.",
+    "Both branches go on at `i + 1`."
+  ],
+  "explanation": "The lab asked \"is it possible?\" with `||`. Counting asks both branches and adds them with `+`. The tree of choices is the same."
+}

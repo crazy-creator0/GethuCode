@@ -1,0 +1,60 @@
+{
+  "id": "java-c20-reserve",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "transactions",
+    "maps",
+    "validation"
+  ],
+  "title": "The Whole Order or Nothing",
+  "whyMatters": "Half an order is worse than none. Databases have transactions for this, and you can build the idea with a map.",
+  "prompt": "An order has several items. Write `reserve(stock, order)`. Both are maps from name to number.\n\n- `400`: the order is empty, or a number in it is below 1\n- `409`: an item has too little stock or does not exist\n- `201`: everything is there. Subtract all numbers from `stock`\n\nIf the answer is not 201, `stock` must be **exactly as before**. If both problems occur, answer `400`. An item with nothing left stays in the map with 0.",
+  "functionSignature": "static int reserve(Map<String, Integer> stock, Map<String, Integer> order)",
+  "starterCode": "import java.util.*;\n\npublic class Main {\n    // Ready to use\n    static Map<String, Integer> shelf() {\n        return new TreeMap<>(Map.of(\"box\", 3, \"tape\", 5));\n    }\n\n    static Map<String, Integer> order(Object... pairs) {\n        Map<String, Integer> order = new LinkedHashMap<>();\n        for (int i = 0; i < pairs.length; i += 2) order.put((String) pairs[i], (Integer) pairs[i + 1]);\n        return order;\n    }\n\n    static String check(Map<String, Integer> order) {\n        Map<String, Integer> stock = shelf();\n        return reserve(stock, order) + \" \" + stock;\n    }\n\n    static int reserve(Map<String, Integer> stock, Map<String, Integer> order) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "check(order(\"box\", 1, \"tape\", 2))",
+      "description": "everything is there",
+      "expected": "\"201 {box=2, tape=3}\""
+    },
+    {
+      "call": "check(order(\"box\", 3))",
+      "description": "exactly the last ones",
+      "expected": "\"201 {box=0, tape=5}\""
+    },
+    {
+      "call": "check(order(\"tape\", 1, \"box\", 4))",
+      "description": "the second item is missing: nothing changes",
+      "expected": "\"409 {box=3, tape=5}\""
+    },
+    {
+      "call": "check(order(\"pen\", 1))",
+      "description": "an unknown item",
+      "expected": "\"409 {box=3, tape=5}\""
+    },
+    {
+      "call": "check(order())",
+      "description": "an empty order",
+      "expected": "\"400 {box=3, tape=5}\""
+    },
+    {
+      "call": "check(order(\"box\", 9, \"tape\", 0))",
+      "description": "both problems: 400",
+      "expected": "\"400 {box=3, tape=5}\""
+    },
+    {
+      "call": "check(order(\"tape\", 1, \"box\", -1))",
+      "description": "a negative number",
+      "expected": "\"400 {box=3, tape=5}\""
+    }
+  ],
+  "solutionCode": "import java.util.*;\n\npublic class Main {\n    // Ready to use\n    static Map<String, Integer> shelf() {\n        return new TreeMap<>(Map.of(\"box\", 3, \"tape\", 5));\n    }\n\n    static Map<String, Integer> order(Object... pairs) {\n        Map<String, Integer> order = new LinkedHashMap<>();\n        for (int i = 0; i < pairs.length; i += 2) order.put((String) pairs[i], (Integer) pairs[i + 1]);\n        return order;\n    }\n\n    static String check(Map<String, Integer> order) {\n        Map<String, Integer> stock = shelf();\n        return reserve(stock, order) + \" \" + stock;\n    }\n\n    static int reserve(Map<String, Integer> stock, Map<String, Integer> order) {\n        if (order.isEmpty()) return 400;\n        for (int n : order.values()) {\n            if (n < 1) return 400;\n        }\n        for (String item : order.keySet()) {\n            if (stock.getOrDefault(item, 0) < order.get(item)) return 409;\n        }\n        for (String item : order.keySet()) stock.merge(item, -order.get(item), Integer::sum);\n        return 201;\n    }\n}",
+  "hints": [
+    "Three loops: check the numbers, check the stock, subtract.",
+    "Subtract only when **all** checks are done.",
+    "`stock.getOrDefault(item, 0)` also works for unknown items."
+  ],
+  "explanation": "First check everything, then change everything. If two orders can come at the same moment, the whole method must also be `synchronized`, or run in a database transaction."
+}

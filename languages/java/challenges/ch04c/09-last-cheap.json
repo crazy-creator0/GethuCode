@@ -1,0 +1,59 @@
+{
+  "id": "java-c4c-last-cheap",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "binary search",
+    "boundaries"
+  ],
+  "title": "The Last One You Can Pay",
+  "whyMatters": "Lists of prices, dates and versions are sorted. The border between \"yes\" and \"no\" is found in a few steps.",
+  "prompt": "The prices are sorted. Return the **position** of the last price that is not higher than `money`, or `-1` if everything is too expensive.\n\n`last(new Prices(10, 30, 30, 60), 30)` returns `2`.\n\nUse binary search. `Prices` is ready and counts how often you look: `prices.get(i)` reads one price, `prices.size()` gives the number. You may read at most 12 prices for 1,000.",
+  "functionSignature": "static int last(Prices prices, int money)",
+  "starterCode": "import java.util.*;\n\npublic class Main {\n    // Ready to use\n    static class Prices {\n        private final int[] all;\n        int reads = 0;\n\n        Prices(int... all) {\n            this.all = all;\n        }\n\n        int size() {\n            return all.length;\n        }\n\n        int get(int i) {\n            reads++;\n            return all[i];\n        }\n    }\n\n    static String many(int n, int money) {\n        int[] all = new int[n];\n        for (int i = 0; i < n; i++) all[i] = i;\n        Prices p = new Prices(all);\n        return last(p, money) + (p.reads <= 12 ? \" quickly\" : \" but \" + p.reads + \" reads\");\n    }\n\n    static int last(Prices prices, int money) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "last(new Prices(10, 30, 30, 60), 30)",
+      "description": "the example",
+      "expected": "2"
+    },
+    {
+      "call": "last(new Prices(10, 30), 5)",
+      "description": "everything is too expensive",
+      "expected": "-1"
+    },
+    {
+      "call": "last(new Prices(10, 30), 99)",
+      "description": "everything is possible",
+      "expected": "1"
+    },
+    {
+      "call": "last(new Prices(), 5)",
+      "description": "no prices",
+      "expected": "-1"
+    },
+    {
+      "call": "last(new Prices(10, 30, 60), 45)",
+      "description": "the price itself is not in the list",
+      "expected": "1"
+    },
+    {
+      "call": "many(1000, 700)",
+      "description": "1,000 prices with few reads",
+      "expected": "\"700 quickly\""
+    },
+    {
+      "call": "many(1000, 0)",
+      "description": "the border is at the start",
+      "expected": "\"0 quickly\""
+    }
+  ],
+  "solutionCode": "import java.util.*;\n\npublic class Main {\n    // Ready to use\n    static class Prices {\n        private final int[] all;\n        int reads = 0;\n\n        Prices(int... all) {\n            this.all = all;\n        }\n\n        int size() {\n            return all.length;\n        }\n\n        int get(int i) {\n            reads++;\n            return all[i];\n        }\n    }\n\n    static String many(int n, int money) {\n        int[] all = new int[n];\n        for (int i = 0; i < n; i++) all[i] = i;\n        Prices p = new Prices(all);\n        return last(p, money) + (p.reads <= 12 ? \" quickly\" : \" but \" + p.reads + \" reads\");\n    }\n\n    static int last(Prices prices, int money) {\n        int lo = 0;\n        int hi = prices.size();\n        while (lo < hi) {\n            int mid = lo + (hi - lo) / 2;\n            if (prices.get(mid) <= money) lo = mid + 1;\n            else hi = mid;\n        }\n        return lo - 1;\n    }\n}",
+  "hints": [
+    "Search for the first price that is **too high**. The answer stands directly in front of it.",
+    "If the middle price is all right, everything before it is too: `lo = mid + 1`.",
+    "At the end `lo` is the first price that is too high, so return `lo - 1`."
+  ],
+  "explanation": "The loop looks for the border, not for a value. With \"nothing fits\" the border is 0, and `lo - 1` gives -1 without a special case."
+}

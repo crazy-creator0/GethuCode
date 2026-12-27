@@ -1,0 +1,49 @@
+{
+  "id": "java-c5-fees",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "overloading",
+    "default values"
+  ],
+  "title": "One Name, Three Fees",
+  "whyMatters": "Good libraries feel simple because the short call and the exact call have the same name.",
+  "prompt": "Write the method `fee` **three times**. Java picks the right one by the inputs.\n\n- `fee(int kg, int km)`: Rs 10 for each kg, plus Rs 2 for each km\n- `fee(int kg)`: inside the town. That is a trip of 5 km\n- `fee(String kg)`: the weight as text, such as `\" 3 \"`, with spaces around it. Also inside the town\n\nWrite the rule only once. The short versions call the long one. All three return an `int`.",
+  "functionSignature": "static int fee(...)",
+  "starterCode": "public class Main {\n    // Write your code here\n}",
+  "testCases": [
+    {
+      "call": "fee(3, 20)",
+      "description": "weight and distance",
+      "expected": "70"
+    },
+    {
+      "call": "fee(3)",
+      "description": "inside the town",
+      "expected": "40"
+    },
+    {
+      "call": "fee(\" 3 \")",
+      "description": "the weight as text",
+      "expected": "40"
+    },
+    {
+      "call": "fee(0, 0)",
+      "description": "nothing",
+      "expected": "0"
+    },
+    {
+      "call": "fee(\"12\") + \" \" + fee(12) + \" \" + fee(12, 5)",
+      "description": "all three agree",
+      "expected": "\"130 130 130\""
+    }
+  ],
+  "solutionCode": "public class Main {\n    static int fee(int kg, int km) {\n        return kg * 10 + km * 2;\n    }\n\n    static int fee(int kg) {\n        return fee(kg, 5);\n    }\n\n    static int fee(String kg) {\n        return fee(Integer.parseInt(kg.strip()));\n    }\n}",
+  "hints": [
+    "Start with `static int fee(int kg, int km)`. It holds the whole rule.",
+    "`fee(int kg)` only needs `return fee(kg, 5);`",
+    "`Integer.parseInt(kg.strip())` gives the number, and then `fee(...)` picks the version for one `int`."
+  ],
+  "explanation": "If the price per kilometre changes, you change one line. Three copies of the rule would soon give three different prices."
+}

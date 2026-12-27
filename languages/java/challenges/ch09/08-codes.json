@@ -1,0 +1,55 @@
+{
+  "id": "java-c9-codes",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "regular expressions",
+    "Matcher",
+    "groups"
+  ],
+  "title": "Find the Tracking Codes",
+  "whyMatters": "Pulling codes, dates and amounts out of messy text is one of the most wanted small jobs in any office.",
+  "prompt": "Customers write mails such as `Where is TN-123? And KL-9 came broken.`\n\nA tracking code is **two capital letters**, a `-`, and **1 to 4 digits**. Find all codes in the text and return them as `<digits> from <letters>`, with a comma and a space between them:\n\n`123 from TN, 9 from KL`\n\nWithout a code return `no codes`. A code does not stand inside a longer word: `XTN-123` and `TN-12345` are not codes.",
+  "functionSignature": "static String codes(String mail)",
+  "starterCode": "import java.util.*;\nimport java.util.regex.*;\n\npublic class Main {\n    static String codes(String mail) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "codes(\"Where is TN-123? And KL-9 came broken.\")",
+      "description": "the example",
+      "expected": "\"123 from TN, 9 from KL\""
+    },
+    {
+      "call": "codes(\"Good morning\")",
+      "description": "no code",
+      "expected": "\"no codes\""
+    },
+    {
+      "call": "codes(\"XTN-123 and TN-12345\")",
+      "description": "too many letters, too many digits",
+      "expected": "\"no codes\""
+    },
+    {
+      "call": "codes(\"tn-12, T-12, TN 12\")",
+      "description": "almost codes",
+      "expected": "\"no codes\""
+    },
+    {
+      "call": "codes(\"TN-1234\")",
+      "description": "the longest code, and nothing else",
+      "expected": "\"1234 from TN\""
+    },
+    {
+      "call": "codes(\"\")",
+      "description": "an empty mail",
+      "expected": "\"no codes\""
+    }
+  ],
+  "solutionCode": "import java.util.*;\nimport java.util.regex.*;\n\npublic class Main {\n    static String codes(String mail) {\n        Matcher m = Pattern.compile(\"\\\\b([A-Z]{2})-(\\\\d{1,4})\\\\b\").matcher(mail);\n        List<String> found = new ArrayList<>();\n        while (m.find()) found.add(m.group(2) + \" from \" + m.group(1));\n        return found.isEmpty() ? \"no codes\" : String.join(\", \", found);\n    }\n}",
+  "hints": [
+    "Letters: `[A-Z]{2}`. Digits: `\\d{1,4}`. Put each into round brackets to get it later with `group`.",
+    "`\\b` means \"here a word begins or ends\". Put it in front and behind.",
+    "In Java text every backslash is written twice: `\"\\\\b\"`."
+  ],
+  "explanation": "`find` goes from one place to the next, and the groups give you the parts. `\\b` at both ends keeps pieces of longer words out."
+}

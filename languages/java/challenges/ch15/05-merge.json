@@ -1,0 +1,54 @@
+{
+  "id": "java-c15-merge",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "continuous integration",
+    "required checks"
+  ],
+  "title": "Red Means Nobody Merges",
+  "whyMatters": "The rule is simple, the exceptions are not: a check that never ran is not green.",
+  "prompt": "Before a change goes in, all **required** checks must be green. `results` holds what the machine reported, such as `build` → `green`. Other values are `red` and `running`.\n\nWrite `verdict(required, results)`:\n\n- Every required check is green: `merge`\n- Otherwise: `wait for ` and all required checks that are not green, in the order of `required`, with their state: `wait for test (red), scan (missing)`\n\nA required check without a result is `missing`. Checks that are not required do not matter.",
+  "functionSignature": "static String verdict(List<String> required, Map<String, String> results)",
+  "starterCode": "import java.util.*;\n\npublic class Main {\n    static String verdict(List<String> required, Map<String, String> results) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "verdict(List.of(\"build\", \"test\"), Map.of(\"build\", \"green\", \"test\", \"green\"))",
+      "description": "all green",
+      "expected": "\"merge\""
+    },
+    {
+      "call": "verdict(List.of(\"build\", \"test\", \"scan\"), Map.of(\"build\", \"green\", \"test\", \"red\"))",
+      "description": "one red, one never ran",
+      "expected": "\"wait for test (red), scan (missing)\""
+    },
+    {
+      "call": "verdict(List.of(\"build\"), Map.of(\"build\", \"green\", \"style\", \"red\"))",
+      "description": "a red check that is not required",
+      "expected": "\"merge\""
+    },
+    {
+      "call": "verdict(List.of(\"test\"), Map.of(\"test\", \"running\"))",
+      "description": "still running is not green",
+      "expected": "\"wait for test (running)\""
+    },
+    {
+      "call": "verdict(List.of(), Map.of())",
+      "description": "nothing is required",
+      "expected": "\"merge\""
+    },
+    {
+      "call": "verdict(List.of(\"b\", \"a\"), Map.of())",
+      "description": "the order of the list",
+      "expected": "\"wait for b (missing), a (missing)\""
+    }
+  ],
+  "solutionCode": "import java.util.*;\n\npublic class Main {\n    static String verdict(List<String> required, Map<String, String> results) {\n        List<String> open = new ArrayList<>();\n        for (String check : required) {\n            String state = results.getOrDefault(check, \"missing\");\n            if (!state.equals(\"green\")) open.add(check + \" (\" + state + \")\");\n        }\n        return open.isEmpty() ? \"merge\" : \"wait for \" + String.join(\", \", open);\n    }\n}",
+  "hints": [
+    "Go through `required`, not through `results`. Otherwise you never notice a missing one.",
+    "`results.getOrDefault(check, \"missing\")`",
+    "Ask for \"not green\", not for \"red\"."
+  ],
+  "explanation": "Asking \"is anything red?\" lets checks through that are running or never started. Asking \"is everything green?\" is the safe question. GitHub calls this branch protection."
+}

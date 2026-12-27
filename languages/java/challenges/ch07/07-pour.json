@@ -1,0 +1,55 @@
+{
+  "id": "java-c7-pour",
+  "track": "java",
+  "type": "code",
+  "difficulty": "hard",
+  "concepts": [
+    "generics",
+    "wildcards",
+    "PECS"
+  ],
+  "title": "From Any Box Into Any Box",
+  "whyMatters": "The Java library is full of `? super` and `? extends`. After this you can read those signatures.",
+  "prompt": "Write the method `pour(from, to)`. It takes every number out of the list `from`, turns it into a `Double` with `doubleValue()` and adds it to the list `to`. It returns how many it moved. The list `from` stays as it is.\n\nIt must work for\n\n- `from`: a `List<Integer>`, a `List<Double>` or any other list of numbers\n- `to`: a `List<Double>`, a `List<Number>` or even a `List<Object>`\n\nChoose the types of the two inputs yourself. With `List<Number>` for both, the tests do not compile.",
+  "functionSignature": "static int pour(... from, ... to)",
+  "starterCode": "import java.util.*;\n\npublic class Main {\n    // Write your code here\n}",
+  "testCases": [
+    {
+      "setup": "List<Object> to = new ArrayList<>(List.of(\"start\")); int n = pour(List.of(1, 2), to);",
+      "call": "n + \" \" + to",
+      "description": "whole numbers into a list of anything",
+      "expected": "\"2 [start, 1.0, 2.0]\""
+    },
+    {
+      "setup": "List<Double> to = new ArrayList<>(); int n = pour(List.of(0.5), to);",
+      "call": "n + \" \" + to",
+      "description": "decimals into a list of decimals",
+      "expected": "\"1 [0.5]\""
+    },
+    {
+      "setup": "List<Number> to = new ArrayList<>(List.of(7)); int n = pour(List.of(3), to);",
+      "call": "n + \" \" + to",
+      "description": "into a list of numbers",
+      "expected": "\"1 [7, 3.0]\""
+    },
+    {
+      "setup": "List<Double> to = new ArrayList<>(); int n = pour(new ArrayList<Integer>(), to);",
+      "call": "n + \" \" + to",
+      "description": "an empty list",
+      "expected": "\"0 []\""
+    },
+    {
+      "setup": "List<Integer> from = new ArrayList<>(List.of(4, 5)); List<Object> to = new ArrayList<>(); pour(from, to);",
+      "call": "from + \" \" + to",
+      "description": "the first list stays as it is",
+      "expected": "\"[4, 5] [4.0, 5.0]\""
+    }
+  ],
+  "solutionCode": "import java.util.*;\n\npublic class Main {\n    static int pour(List<? extends Number> from, List<? super Double> to) {\n        for (Number n : from) to.add(n.doubleValue());\n        return from.size();\n    }\n}",
+  "hints": [
+    "You only **take out** of `from`: it is a producer, so `? extends Number`.",
+    "You only **put into** `to`: it is a consumer of `Double`, so `? super Double`.",
+    "`static int pour(List<? extends Number> from, List<? super Double> to)`"
+  ],
+  "explanation": "Producer extends, consumer super. `? extends Number` says \"some kind of number comes out\". `? super Double` says \"a Double fits in here\". Both together make the method useful for many more lists."
+}

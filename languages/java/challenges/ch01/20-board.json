@@ -1,0 +1,39 @@
+{
+  "id": "java-c1-board",
+  "track": "java",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "println",
+    "print",
+    "printf"
+  ],
+  "title": "Three Lines on the Board",
+  "whyMatters": "Every program talks to somebody. Clean output is the first thing people see of your work.",
+  "prompt": "Every morning Selvi writes three lines on the notice board. Print them:\n\n1. `Good morning!`\n2. `Anbu carries 3 parcels`\n3. `Total: 7.50 kg, 25% done`\n\nThe name, the number of parcels, the weight and the percent are the inputs. The weight always has two decimals.",
+  "functionSignature": "static void board(String name, int parcels, double kg, int percent)",
+  "starterCode": "public class Main {\n    static void board(String name, int parcels, double kg, int percent) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "run": "board(\"Anbu\", 3, 7.5, 25);",
+      "description": "the example",
+      "stdout": "Good morning!\nAnbu carries 3 parcels\nTotal: 7.50 kg, 25% done"
+    },
+    {
+      "run": "board(\"Meena\", 0, 0, 0);",
+      "description": "nothing to carry",
+      "stdout": "Good morning!\nMeena carries 0 parcels\nTotal: 0.00 kg, 0% done"
+    },
+    {
+      "run": "board(\"Raj\", 12, 3.14159, 100);",
+      "description": "two decimals",
+      "stdout": "Good morning!\nRaj carries 12 parcels\nTotal: 3.14 kg, 100% done"
+    }
+  ],
+  "solutionCode": "public class Main {\n    static void board(String name, int parcels, double kg, int percent) {\n        System.out.println(\"Good morning!\");\n        System.out.println(name + \" carries \" + parcels + \" parcels\");\n        System.out.printf(\"Total: %.2f kg, %d%% done%n\", kg, percent);\n    }\n}",
+  "hints": [
+    "`println` for the first two lines, `printf` for the third.",
+    "In a pattern, `%.2f` takes the weight, `%d` takes a whole number, and `%%` prints one percent sign."
+  ],
+  "explanation": "`println` joins text and values with `+`. `printf` keeps the text and the format in one pattern, which is easier when decimals matter."
+}

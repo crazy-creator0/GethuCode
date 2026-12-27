@@ -1,0 +1,56 @@
+{
+  "id": "java-c13b-line",
+  "track": "java",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "polling",
+    "SSE",
+    "WebSocket",
+    "estimating"
+  ],
+  "title": "Ask Again or Stay on the Line",
+  "whyMatters": "Before you build something live, one small calculation tells you whether you need it at all.",
+  "prompt": "`customers` people wait for news for `minutes` minutes. During this time there are `news` messages, and **each** message goes to every customer.\n\n- Polling: every customer asks once per minute.\n- Open line: every customer connects once, and gets every message.\n\nReturn the way with fewer transfers, and their number: `polling 100` or `open line 60`. If both are equal, take `polling`, because it is simpler. The numbers can be large, so calculate with `long`.",
+  "functionSignature": "static String lighter(int customers, int minutes, int news)",
+  "starterCode": "public class Main {\n    static String lighter(int customers, int minutes, int news) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "lighter(10, 60, 5)",
+      "description": "little news in an hour",
+      "expected": "\"open line 60\""
+    },
+    {
+      "call": "lighter(10, 10, 50)",
+      "description": "much news in ten minutes",
+      "expected": "\"polling 100\""
+    },
+    {
+      "call": "lighter(10, 6, 5)",
+      "description": "equal: the simpler one",
+      "expected": "\"polling 60\""
+    },
+    {
+      "call": "lighter(0, 60, 5)",
+      "description": "nobody waits",
+      "expected": "\"polling 0\""
+    },
+    {
+      "call": "lighter(100000, 100000, 3)",
+      "description": "very many customers",
+      "expected": "\"open line 400000\""
+    },
+    {
+      "call": "lighter(100000, 50000, 60000)",
+      "description": "more than an int can hold",
+      "expected": "\"polling 5000000000\""
+    }
+  ],
+  "solutionCode": "public class Main {\n    static String lighter(int customers, int minutes, int news) {\n        long polling = (long) customers * minutes;\n        long open = (long) customers * (1 + (long) news);\n        return open < polling ? \"open line \" + open : \"polling \" + polling;\n    }\n}",
+  "hints": [
+    "Polling: customers times minutes.",
+    "Open line: one connection and all messages, for every customer.",
+    "`(long) customers * minutes` calculates with `long`. `(long) (customers * minutes)` is too late."
+  ],
+  "explanation": "The open line wins when there are many minutes with little news. In real life you also count how long the news may take: polling once a minute is up to a minute late."
+}

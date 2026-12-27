@@ -1,0 +1,54 @@
+{
+  "id": "java-c16-list",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "HTML",
+    "escaping",
+    "XSS"
+  ],
+  "title": "Text, Not Tags",
+  "whyMatters": "One city called `<script>` is enough to steal logins. A small method stops it.",
+  "prompt": "In the browser `textContent` protects you. When Java builds the page, you have to do it yourself. Write `list(cities)`:\n\n- Without cities: `<p>No parcels yet</p>`\n- Otherwise: `<ul><li>Salem</li><li>Ooty</li></ul>`, without spaces between the tags\n\nIn every city replace `&` with `&amp;`, `<` with `&lt;`, `>` with `&gt;` and `\"` with `&quot;`.\n\nExample: `A&B` becomes `A&amp;B`, and not `A&amp;amp;B`.",
+  "functionSignature": "static String list(List<String> cities)",
+  "starterCode": "import java.util.*;\n\npublic class Main {\n    static String list(List<String> cities) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "list(List.of(\"Salem\", \"Ooty\"))",
+      "description": "two cities",
+      "expected": "\"<ul><li>Salem</li><li>Ooty</li></ul>\""
+    },
+    {
+      "call": "list(List.of())",
+      "description": "no parcels",
+      "expected": "\"<p>No parcels yet</p>\""
+    },
+    {
+      "call": "list(List.of(\"<script>steal()</script>\"))",
+      "description": "an attack is only text",
+      "expected": "\"<ul><li>&lt;script&gt;steal()&lt;/script&gt;</li></ul>\""
+    },
+    {
+      "call": "list(List.of(\"A&B\"))",
+      "description": "the & sign",
+      "expected": "\"<ul><li>A&amp;B</li></ul>\""
+    },
+    {
+      "call": "list(List.of(\"Say \\\"hi\\\" & <go>\"))",
+      "description": "all four signs",
+      "expected": "\"<ul><li>Say &quot;hi&quot; &amp; &lt;go&gt;</li></ul>\""
+    },
+    {
+      "call": "list(List.of(\"\"))",
+      "description": "an empty name is still an entry",
+      "expected": "\"<ul><li></li></ul>\""
+    }
+  ],
+  "solutionCode": "import java.util.*;\n\npublic class Main {\n    static String list(List<String> cities) {\n        if (cities.isEmpty()) return \"<p>No parcels yet</p>\";\n        StringBuilder html = new StringBuilder(\"<ul>\");\n        for (String city : cities) {\n            String safe = city.replace(\"&\", \"&amp;\").replace(\"<\", \"&lt;\").replace(\">\", \"&gt;\").replace(\"\\\"\", \"&quot;\");\n            html.append(\"<li>\").append(safe).append(\"</li>\");\n        }\n        return html.append(\"</ul>\").toString();\n    }\n}",
+  "hints": [
+    "`replace(old, new)` replaces every place, without patterns.",
+    "Which sign must be replaced **first**? The other replacements all contain a `&`."
+  ],
+  "explanation": "If `<` becomes `&lt;` first and then `&` is replaced, you get `&amp;lt;`. So `&` goes first. Template tools such as Thymeleaf do all this for you with `th:text`."
+}

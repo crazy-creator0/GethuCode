@@ -1,0 +1,55 @@
+{
+  "id": "java-c4c-pairs",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "two pointers",
+    "sorted arrays"
+  ],
+  "title": "Two on One Scooter",
+  "whyMatters": "Two pointers replace a loop in a loop. With 100,000 entries that is the difference between a blink and a coffee break.",
+  "prompt": "A scooter carries two parcels with `limit` kilograms together at most. The weights are sorted from light to heavy.\n\nReturn how many different **pairs of positions** fit. `pairs(new int[]{1, 3, 5, 9}, 8)` returns `3`: 1+3, 1+5 and 3+5.\n\nUse two pointers. A loop in a loop is too slow for the last test.",
+  "functionSignature": "static long pairs(int[] kg, int limit)",
+  "starterCode": "import java.util.*;\n\npublic class Main {\n    static long pairs(int[] kg, int limit) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "pairs(new int[]{1, 3, 5, 9}, 8)",
+      "description": "the example",
+      "expected": "3"
+    },
+    {
+      "call": "pairs(new int[]{4, 4, 4}, 8)",
+      "description": "equal weights are different parcels",
+      "expected": "3"
+    },
+    {
+      "call": "pairs(new int[]{4}, 8)",
+      "description": "one parcel has no partner",
+      "expected": "0"
+    },
+    {
+      "call": "pairs(new int[]{}, 8)",
+      "description": "nothing",
+      "expected": "0"
+    },
+    {
+      "call": "pairs(new int[]{5, 6}, 10)",
+      "description": "too heavy together",
+      "expected": "0"
+    },
+    {
+      "setup": "int[] all = new int[100000]; Arrays.fill(all, 1);",
+      "call": "pairs(all, 2)",
+      "description": "100,000 parcels: nearly five billion pairs",
+      "expected": "4999950000"
+    }
+  ],
+  "solutionCode": "import java.util.*;\n\npublic class Main {\n    static long pairs(int[] kg, int limit) {\n        int left = 0;\n        int right = kg.length - 1;\n        long count = 0;\n        while (left < right) {\n            if (kg[left] + kg[right] <= limit) {\n                count += right - left;\n                left++;\n            } else {\n                right--;\n            }\n        }\n        return count;\n    }\n}",
+  "hints": [
+    "Start with the lightest and the heaviest. Too heavy together? Then the heaviest fits with nobody: `right--`.",
+    "If they fit, the light one also fits with **everything between** the two pointers. How many are that?",
+    "That is `right - left` pairs at once. Then go on with `left++`."
+  ],
+  "explanation": "Every step finishes one parcel, so there are at most n steps. Counting `right - left` pairs at once is what makes it fast. The result needs a `long`."
+}

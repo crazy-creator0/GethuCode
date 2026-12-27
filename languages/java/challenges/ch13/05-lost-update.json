@@ -1,0 +1,50 @@
+{
+  "id": "java-c13-lost-update",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "race conditions",
+    "threads",
+    "locks"
+  ],
+  "title": "Replay the Lost Update",
+  "whyMatters": "Races happen once in a thousand runs. Replaying one slowly is the best way to understand it.",
+  "prompt": "Two workers count in the same book. `+1` is really two steps: **read** the number, then **write** the number you read plus 1.\n\n`steps` shows what happened: `\"A reads, B reads, A writes, B writes\"`. Replay it and return the number in the book at the end. It starts with `start`.\n\n`replay(0, \"A reads, B reads, A writes, B writes\")` returns `1`, not 2: one count is lost. There can be more than two workers. Everybody reads before they write. An empty text means that nothing happens.",
+  "functionSignature": "static int replay(int start, String steps)",
+  "starterCode": "import java.util.*;\n\npublic class Main {\n    static int replay(int start, String steps) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "replay(0, \"A reads, B reads, A writes, B writes\")",
+      "description": "the example: one count is lost",
+      "expected": "1"
+    },
+    {
+      "call": "replay(0, \"A reads, A writes, B reads, B writes\")",
+      "description": "one after the other",
+      "expected": "2"
+    },
+    {
+      "call": "replay(5, \"\")",
+      "description": "nothing happens",
+      "expected": "5"
+    },
+    {
+      "call": "replay(10, \"A reads, B reads, B writes, B reads, B writes, A writes\")",
+      "description": "A destroys two counts of B",
+      "expected": "11"
+    },
+    {
+      "call": "replay(0, \"A reads, B reads, C reads, C writes, A writes, B writes\")",
+      "description": "three workers",
+      "expected": "1"
+    }
+  ],
+  "solutionCode": "import java.util.*;\n\npublic class Main {\n    static int replay(int start, String steps) {\n        int book = start;\n        Map<String, Integer> seen = new HashMap<>();\n        for (String step : steps.split(\", \")) {\n            if (step.isEmpty()) continue;\n            String[] words = step.split(\" \");\n            if (words[1].equals(\"reads\")) seen.put(words[0], book);\n            else book = seen.get(words[0]) + 1;\n        }\n        return book;\n    }\n}",
+  "hints": [
+    "Every worker keeps their own number in the head: a `Map<String, Integer>` by name.",
+    "`reads` copies the book into the map. `writes` puts that number plus 1 into the book.",
+    "`\"\".split(\", \")` gives one empty text. Skip it."
+  ],
+  "explanation": "The writer does not add 1 to the book, but to an old number. That is the race. `AtomicInteger` and `synchronized` make reading and writing one step that nobody can get in between."
+}

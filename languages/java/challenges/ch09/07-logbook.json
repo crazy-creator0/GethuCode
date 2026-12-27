@@ -1,0 +1,52 @@
+{
+  "id": "java-c9-logbook",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "Files",
+    "append",
+    "missing file"
+  ],
+  "title": "The Log Book Keeps Growing",
+  "whyMatters": "Log files, notes and exports: adding to the end without losing the old lines is daily work.",
+  "prompt": "Write `note(String name, String line)`.\n\n- It adds the line at the **end** of the file `name`. The file is created if it is not there. Old lines stay.\n- It returns how many lines are in the file now.\n\nThen write `lastNote(String name)`. It returns the last line. If the file does not exist, it returns `no book`.",
+  "functionSignature": "static int note(String name, String line) throws IOException",
+  "starterCode": "import java.io.*;\nimport java.nio.file.*;\nimport java.util.*;\n\npublic class Main {\n    // Ready to use\n    static String firstNote(String name) throws IOException {\n        return Files.readAllLines(Path.of(name)).get(0);\n    }\n\n    static int note(String name, String line) throws IOException {\n        // Write your code here\n        return 0;\n    }\n\n    static String lastNote(String name) throws IOException {\n        return \"\";\n    }\n}",
+  "testCases": [
+    {
+      "call": "note(\"a.txt\", \"open\") + \" \" + note(\"a.txt\", \"close\") + \" \" + lastNote(\"a.txt\")",
+      "description": "two lines",
+      "expected": "\"1 2 close\""
+    },
+    {
+      "call": "lastNote(\"nothing.txt\")",
+      "description": "the file does not exist",
+      "expected": "\"no book\""
+    },
+    {
+      "call": "note(\"b.txt\", \"only one\") + \" \" + lastNote(\"b.txt\")",
+      "description": "a new file",
+      "expected": "\"1 only one\""
+    },
+    {
+      "setup": "note(\"c.txt\", \"one\"); note(\"d.txt\", \"two\");",
+      "call": "lastNote(\"c.txt\") + \" \" + lastNote(\"d.txt\")",
+      "description": "two books",
+      "expected": "\"one two\""
+    },
+    {
+      "setup": "for (int i = 1; i <= 20; i++) note(\"e.txt\", \"line \" + i);",
+      "call": "firstNote(\"e.txt\") + \" \" + lastNote(\"e.txt\")",
+      "description": "the first line is still there",
+      "expected": "\"line 1 line 20\""
+    }
+  ],
+  "solutionCode": "import java.io.*;\nimport java.nio.file.*;\nimport java.util.*;\n\npublic class Main {\n    // Ready to use\n    static String firstNote(String name) throws IOException {\n        return Files.readAllLines(Path.of(name)).get(0);\n    }\n\n    static int note(String name, String line) throws IOException {\n        Path book = Path.of(name);\n        Files.writeString(book, line + \"\\n\", StandardOpenOption.CREATE, StandardOpenOption.APPEND);\n        return Files.readAllLines(book).size();\n    }\n\n    static String lastNote(String name) throws IOException {\n        try {\n            List<String> lines = Files.readAllLines(Path.of(name));\n            return lines.get(lines.size() - 1);\n        } catch (NoSuchFileException e) {\n            return \"no book\";\n        }\n    }\n}",
+  "hints": [
+    "`Files.writeString(path, line + \"\\n\", StandardOpenOption.CREATE, StandardOpenOption.APPEND)`",
+    "Without `APPEND` the old text is gone.",
+    "Catch `NoSuchFileException` in `lastNote`. Do not ask `exists` first."
+  ],
+  "explanation": "`CREATE` makes the file if it is missing, `APPEND` writes behind the old text. Catching the exception is safer than asking first, because the file can disappear between the two steps."
+}

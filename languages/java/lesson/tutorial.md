@@ -98,6 +98,8 @@ System.out.println("Java reads this"); // and skips this part
 > [!try]
 > Print your name, your city and your favourite number on one line with a single `printf`.
 
+**→ Challenge: Three Lines on the Board**
+
 ---
 
 ### Lab 1.2 — Variables: Boxes with Labels
@@ -247,6 +249,8 @@ System.out.println(asText + 1);
 
 > [!try]
 > Guess first, then run: what does `(int) 9.99` give? And `(int) -9.99`?
+
+**→ Challenge: Cut or Rounded?**
 
 ---
 
@@ -1002,6 +1006,8 @@ System.out.println();
 > - `i <= text.length()` goes one step too far and crashes with `StringIndexOutOfBoundsException`. Positions go from 0 to `length() - 1`, so use `<`.
 > - A `;` directly after the `for (...)`. The loop then repeats *nothing*, and your block runs once.
 
+**→ Challenge: Every Second Letter**
+
 ---
 
 ### Lab 2.3B — Four Loop Patterns You Will Use Forever
@@ -1462,6 +1468,8 @@ The broken version gave the right answer for 5. Whoever tests only 5 thinks that
 
 > [!try]
 > Break the correct version on purpose: write `i % 2 == 1`, or start with `sum = 1`. Which inputs notice it, and which do not?
+
+**→ Challenge: Spot the Bug: The Longest Row of Lamps**
 
 ---
 
@@ -2135,6 +2143,8 @@ System.out.println(Collections.frequency(List.of("a", "b", "a"), "a"));
 
 > [!try]
 > You get ten thousand names and need to answer "is this name on the list?" all day. Would you keep a `List` or a `Set`? The next box shows you why it matters.
+
+**→ Challenge: The Visitor Board**
 
 ---
 
@@ -2832,6 +2842,8 @@ System.out.println(weigh(kg, 0));
 
 **Check your prediction.** The program prints `8`. Start at index 1 instead. Which addition disappears?
 
+**→ Challenge: Count the Heavy Ones**
+
 ### Lab 4B.1 — Draw the call stack
 
 Write one row on paper every time a method begins. A return hands a value to the row immediately above. For the weights in the demo, the deepest call sees index 3. It returns zero without touching the array.
@@ -2844,6 +2856,8 @@ Write one row on paper every time a method begins. A return hands a value to the
 | 0 | 2 + 6 | 8 |
 
 A call must get closer to a stopping condition. Otherwise each unfinished call holds another stack frame until the JVM runs out of stack space. A loop is a safer choice for a million items.
+
+**→ Challenge: In and Out Again**
 
 ### Lab 4B.2 — Choose or skip
 
@@ -2860,6 +2874,8 @@ System.out.println(possible(new int[]{6, 4, 3}, 0, 7));
 ```
 
 Trace the branch that skips 6. The answer is true because 4 and 3 fit exactly. The negative check assumes nonnegative weights. Change the target to 8 and explain why one parcel cannot be used twice.
+
+**→ Challenge: How Many Ways to Fill It?**
 
 ### Lab 4B.3 — Save a result for later
 
@@ -2878,6 +2894,8 @@ System.out.println(ways[6]);
 ```
 
 The empty schedule is one valid choice. With that starting value the result is 6. Replace it with zero and trace how the error spreads.
+
+**→ Challenge: The Cheapest Way Along the Road**
 
 ### Lab 4B.9 — Independent practice
 
@@ -2930,6 +2948,8 @@ System.out.println(lo);
 
 **Check your prediction.** The program prints `1`. Change 30 in the comparison to 61. The result should be the length. Explain why no array access uses that index.
 
+**→ Challenge: The Last One You Can Pay**
+
 ### Lab 4C.1 — Count the work
 
 Big-O describes how work grows with input size. A linear scan of 1,024 prices might compare all 1,024 values. A binary search cuts the remaining range roughly in half each time. Sorting first costs work too. Sort once when many searches will reuse the order.
@@ -2951,11 +2971,15 @@ System.out.println(Arrays.toString(arrival));
 
 The original starts with 8. Remove the clone and predict the first value on both lines. Assigning an array variable copies a reference.
 
+**→ Challenge: Count the Looks**
+
 ### Lab 4C.2 — Narrow a pair search
 
 For sorted weights 1, 3, 5, 9 and a target of 8, the largest and smallest add to 10. No partner for 9 can make 8. Move the right pointer. Next, 1 and 5 are too small, so move the left pointer. Now 3 and 5 fit.
 
 **Try it.** Trace target 6. Stop when the indices meet, because a parcel cannot be its own partner.
+
+**→ Challenge: Two on One Scooter**
 
 ### Lab 4C.3 — Slide a window
 
@@ -2972,6 +2996,8 @@ for (int i = 2; i < readings.length; i++) {
 ```
 
 The totals are 5, 3 and 10. Adapt this to a three-hour window. Decide what to return if the data is shorter than the requested window.
+
+**→ Challenge: The Busiest Hours**
 
 ### Lab 4C.4 — Visit each depot once
 
@@ -2993,6 +3019,8 @@ while (!queue.isEmpty()) {
 ```
 
 Expect 0, 1, 2, 3. Marking on discovery prevents duplicate entries. Draw the edge from 2 back to 0 and explain why it cannot start an infinite loop. With adjacency lists, each reachable vertex and outgoing edge is processed once.
+
+**→ Challenge: Cut Off by the Flood**
 
 ### Lab 4C.9 — Independent practice
 
@@ -3110,6 +3138,8 @@ The short version calls the long one. That is how Java gives you default values:
 
 > [!try]
 > Add a `label(String name, String city)` that gives `Anbu / Salem`.
+
+**→ Challenge: One Name, Three Fees**
 
 ---
 
@@ -3666,6 +3696,8 @@ A class can implement many interfaces, and that is why most Java code prefers th
 > [!mistake]
 > Forgetting `public` on the method in the class. All interface methods are public, and Java complains about *weaker access*.
 
+**→ Challenge: Every Vehicle Has Its Price**
+
 ---
 
 ### Lab 6.6 — Inheritance: A Special Kind of Ticket
@@ -4057,6 +4089,8 @@ System.out.println(things);
 > [!ivlothaan]
 > Producer extends, consumer super. People call it **PECS**. You mostly need it when you write methods for others.
 
+**→ Challenge: From Any Box Into Any Box**
+
 ---
 
 ### Lab 7.4 — "What Is in This Box?"
@@ -4337,6 +4371,8 @@ try (Door front = new Door("front"); Door back = new Door("back")) {
 
 > [!mistake]
 > `return` inside `finally`. It replaces the real answer and swallows the error. Only clean up there.
+
+**→ Challenge: Every Door Gets Locked**
 
 ---
 
@@ -4701,6 +4737,8 @@ System.out.println(load(Path.of("nothing-here.txt")));
 > [!mistake]
 > Asking `Files.exists(p)` first and then reading without a `try`. Someone can delete the file between the two lines. Catch the error anyway.
 
+**→ Challenge: The Log Book Keeps Growing**
+
 ---
 
 ### Lab 9.2 — Which Book on Which Shelf?
@@ -4892,6 +4930,8 @@ while (m.find()) {
 > - `matches` wants the **whole** text to fit, `find` looks for a piece.
 > - `"a.b".split(".")` gives nothing at all, because the dot means "any character". Write `"\\."`.
 > - A regular expression for everything. For "starts with" there is `startsWith`.
+
+**→ Challenge: Find the Tracking Codes**
 
 ---
 
@@ -5165,6 +5205,8 @@ Start it with `mvn -q compile exec:java -Dexec.mainClass=Office`. It prints:
 > - Counting the blanks from 0. The first `?` is number **1**.
 > - A new connection for every query. That is slow, so real programs keep a pool of open ones. Spring Boot does it for you with HikariCP.
 
+**→ Challenge: Walk Through the Rows**
+
 ---
 
 ### Lab 10.3 — Never Glue a Slip Together
@@ -5360,6 +5402,8 @@ There is **no class** behind the interface. Spring reads the method name `findBy
 
 > [!try]
 > What would the method `findByKgGreaterThan(int kg)` do? And `countByCity(String city)`?
+
+**→ Challenge: Two Queries, Not a Hundred**
 
 ---
 
@@ -5661,6 +5705,8 @@ System.out.println(refuses(() -> System.out.println("no complaint")));
 
 > [!mistake]
 > `try { fee(0); } catch (...) { assertTrue(true); }`. If nothing is thrown, the test is green anyway.
+
+**→ Challenge: Build Your Own assertThrows**
 
 ---
 
@@ -6003,6 +6049,8 @@ You returned a map, and Spring turned it into JSON. The web server, Tomcat, is a
 > - **404 for everything?** Your class lies outside the package of `OfficeApp`. Spring searches only there and below.
 > - **"Port 8080 was already in use"?** The old one is still running. Stop it with Ctrl+C.
 
+**→ Challenge: Who Answers the Phone?**
+
 ---
 
 ### Lab 12.3 — Book, Look Up, List
@@ -6162,6 +6210,8 @@ System.out.println(test.answer());
 
 > [!mistake]
 > Keeping something about **one** visitor in a field of a service. There is one object for everybody, and many requests run in it at the same time. That is why the map above is a concurrent one.
+
+**→ Challenge: Give the Desk Its Store**
 
 ---
 
@@ -6521,6 +6571,8 @@ public class Main {
 > [!mistake]
 > `if (!map.containsKey(k)) map.put(k, v)` on a shared map. Between the two calls someone else can be faster, even with `ConcurrentHashMap`. Use one call: `putIfAbsent`, `merge` or `computeIfAbsent`.
 
+**→ Challenge: Replay the Lost Update**
+
 ---
 
 ### Lab 13.4 — "When You Are Done, Then..."
@@ -6567,6 +6619,8 @@ It prints `80`, `65`, `0` and `3`.
 
 > [!mistake]
 > Starting a future and never looking at it again. If it fails, the error disappears without a sound.
+
+**→ Challenge: Build a Tiny Future**
 
 ---
 
@@ -6679,6 +6733,8 @@ System.out.println("open line:           " + arrivals + " messages");
 > Only the server has news? Take SSE. Both sides talk all the time? Take a WebSocket. An answer in a minute is fine? Polling is enough.
 
 A WebSocket starts as a normal HTTP request. The server answers `101 Switching Protocols`, and from then on the line stays open.
+
+**→ Challenge: Ask Again or Stay on the Line**
 
 ---
 
@@ -6965,6 +7021,8 @@ This one is only a toy to show the idea. The same password gives the same hash, 
 > [!mistake]
 > Encrypting passwords "so that we can send them back". Whoever has the key has all passwords. If somebody forgot theirs, they get a link to set a **new** one.
 
+**→ Challenge: A Grain of Salt for Everyone**
+
 ---
 
 ### Lab 14.3 — A Day Ticket with a Stamp
@@ -7127,6 +7185,8 @@ curl -i localhost:8080/parcels -H "Authorization: Bearer PASTE_THE_TOKEN"
 > - Saying "this user does not exist". An attacker then learns which names do exist. Give **one** message for both cases.
 > - Tokens that are valid for a year. You cannot call a token back, so keep the time short.
 > - Switching off `csrf` when you log in with **cookies**. It is only fine here because the token is sent in a header.
+
+**→ Challenge: Check the Day Ticket**
 
 ---
 
@@ -7425,6 +7485,8 @@ jobs:
 > [!ivlothaan]
 > Red? Then nobody merges. This single rule saves a team more time than any tool.
 
+**→ Challenge: Red Means Nobody Merges**
+
 ---
 
 ### Lab 15.5 — One Machine After the Other
@@ -7574,6 +7636,8 @@ The page has to load before anybody is logged in. So add `"/office.js"` to the `
 | `textContent` | a city called `<script>` stays plain text (XSS, Lab 14.4) |
 | one `call` function | token, JSON and errors in one place |
 
+**→ Challenge: Text, Not Tags**
+
 ---
 
 ### Lab 16.2 — Who May Knock? CORS
@@ -7629,6 +7693,8 @@ Before a request with a token, the browser sends a question first, with the meth
 
 > [!mistake]
 > Looking for a CORS error in the frontend code. The cure is always on the server. And often the server simply crashed: a 500 without the CORS header also shows up as a "CORS error".
+
+**→ Challenge: The Browser Asks First**
 
 ---
 
@@ -7789,6 +7855,8 @@ Look at the slip first. If it is there, that is a **hit**. If not, it is a **mis
 
 > [!ivlothaan]
 > A cache is a copy. The database stays the truth. If the cache is lost, everything is slower, but nothing is wrong.
+
+**→ Challenge: Look at the Slip First**
 
 ---
 
@@ -7955,6 +8023,8 @@ For Redis, change the dependency to `spring-boot-starter-data-redis` and set the
 
 > [!mistake] `@Cacheable` does nothing
 > The guard stands in front of the **object**. If you call `price(...)` from inside the same class, you walk past it. The same is true for `@Async` and `@Transactional`. And read values through methods, not fields: the guard has empty fields of its own, so `prices.walks` would be `null`.
+
+**→ Challenge: Build Your Own @Cacheable**
 
 ---
 
@@ -8829,6 +8899,8 @@ Download the [Java shop starter (ZIP)](./java/shop.zip), unzip it and open a ter
 
 Run `java Shop.java 1`. The first assertion should fail because the starter returns zero for two units. Replace TODO 1 in `quantity` with a rule accepting exactly one digit from 1 through 9. Reject spaces, signs and leading zeros with 0. Run the same command again. Expect `PASS step 1`.
 
+**→ Challenge: One to Twenty**
+
 #### Go deeper: Check your code
 
 ```java local
@@ -8843,6 +8915,8 @@ return Integer.parseInt(text);
 Replace TODO 2 in `reserve`. Return 400 for a nonpositive amount and 409 if there is too little stock. Otherwise subtract the amount once and return 201. Start with five. After requests for two, four and three, predict the remaining stock after each request.
 
 Run `java Shop.java 2`. Expect `PASS step 2`. If the exact-fit check fails, inspect whether the rejected request changed stock.
+
+**→ Challenge: The Whole Order or Nothing**
 
 #### Go deeper: Check your code
 
@@ -8864,6 +8938,8 @@ A reply gets lost after the order succeeds. A retry with the same key and quanti
 Replace TODO 3 in `checkout`. Run `java Shop.java 3`. Expect `PASS step 3`. The test starts a temporary local server and sends real requests, checking both status and stock.
 
 Run `java Shop.java serve` to keep it running. In another terminal run `curl -i -H "Order-Key: a" -d "2" http://127.0.0.1:8080/orders` twice (use `curl.exe` in Windows PowerShell). Expect 201 then 200, both with `stock=3`. Stop with Ctrl+C. This single-process demo forgets its orders on restart. For a durable service, describe how to commit stock and the order key in one database transaction.
+
+**→ Challenge: The Reply That Got Lost**
 
 #### Go deeper: Check your code
 

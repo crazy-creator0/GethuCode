@@ -1,0 +1,50 @@
+{
+  "id": "java-c3-visitors",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "HashSet",
+    "TreeSet",
+    "choosing a collection"
+  ],
+  "title": "The Visitor Board",
+  "whyMatters": "Choosing the right collection often makes ten lines of code disappear.",
+  "prompt": "All day Selvi writes down who comes in. Some people come twice. Return the board for the evening:\n\n`3 names [Anbu, Meena, Raj], first Raj, last Anbu`\n\n- The number of **different** names\n- Every name once, sorted\n- Who came first and who came last that day\n\nWithout visitors return `nobody`. Take the collection that does the work for you.",
+  "functionSignature": "static String board(List<String> visits)",
+  "starterCode": "import java.util.*;\n\npublic class Main {\n    static String board(List<String> visits) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "board(List.of(\"Raj\", \"Meena\", \"Raj\", \"Anbu\"))",
+      "description": "the example",
+      "expected": "\"3 names [Anbu, Meena, Raj], first Raj, last Anbu\""
+    },
+    {
+      "call": "board(List.of())",
+      "description": "no visitors",
+      "expected": "\"nobody\""
+    },
+    {
+      "call": "board(List.of(\"Anbu\"))",
+      "description": "one visitor",
+      "expected": "\"1 names [Anbu], first Anbu, last Anbu\""
+    },
+    {
+      "call": "board(List.of(\"Raj\", \"Raj\"))",
+      "description": "the same person twice",
+      "expected": "\"1 names [Raj], first Raj, last Raj\""
+    },
+    {
+      "call": "board(List.of(\"b\", \"c\", \"a\"))",
+      "description": "first and last are not the sorted ones",
+      "expected": "\"3 names [a, b, c], first b, last a\""
+    }
+  ],
+  "solutionCode": "import java.util.*;\n\npublic class Main {\n    static String board(List<String> visits) {\n        if (visits.isEmpty()) return \"nobody\";\n        Set<String> people = new TreeSet<>(visits);\n        return people.size() + \" names \" + people + \", first \" + visits.get(0) + \", last \" + visits.get(visits.size() - 1);\n    }\n}",
+  "hints": [
+    "Two needs: each name once, and sorted. One collection does both.",
+    "`new TreeSet<>(visits)` takes all names from the list.",
+    "First and last come from the list, because only the list knows the order of the day."
+  ],
+  "explanation": "A `TreeSet` keeps each name once and always sorted. The list keeps the order of the day. Two questions, two collections."
+}

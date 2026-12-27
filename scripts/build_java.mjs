@@ -6,6 +6,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { nodeJava, gradeJava } from './java_engine.mjs';
+import { LABS } from './java/labs.mjs';
 
 const only = process.argv.slice(2);
 const root = 'languages/java/challenges';
@@ -24,7 +25,7 @@ let made = 0;
 for (const file of fs.readdirSync('scripts/java').filter(f => /^ch\d+[bc]?\.mjs$/.test(f)).sort((a, b) => parseInt(a.slice(2), 10) - parseInt(b.slice(2), 10))) {
   const ch = file.slice(2, -4);
   if (only.length && !only.includes(`ch${ch}`)) continue;
-  const specs = (await import(`./java/${file}`)).default;
+  const specs = (await import(`./java/${file}`)).default.concat(LABS[ch] || []);
   const dir = path.join(root, `ch${ch.replace(/^\d+/, n => n.padStart(2, '0'))}`);
   fs.rmSync(dir, { recursive: true, force: true });
   fs.mkdirSync(dir, { recursive: true });
@@ -47,6 +48,12 @@ for (const file of fs.readdirSync('scripts/java').filter(f => /^ch\d+[bc]?\.mjs$
     const start = await gradeJava(java, starterCode, testCases);
     if (s.bug && start.errors.length) throw new Error(s.id + JSON.stringify(start.errors));
     if (!start.errors.length && start.results.every(r => r.pass)) throw new Error(`${file} ${s.id}: the starter passes`);
+    // The typical mistakes of labs.mjs must all fail.
+    for (const { from, to, code } of s.mistakes || []) {
+      const bad = await gradeJava(java, code, testCases);
+      if (bad.errors.length) console.log(`${s.id}: ${JSON.stringify(to)} does not compile: ${bad.errors[0].message}`);
+      else if (bad.results.every(r => r.pass)) throw new Error(`${file} ${s.id}: the tests accept ${JSON.stringify(to)} instead of ${from}`);
+    }
     const json = {
       id: `java-c${ch}-${s.id}`, track: 'java', type: 'code', difficulty: s.diff, concepts: s.concepts, title: s.title,
       whyMatters: s.why, prompt: s.prompt, functionSignature: s.m || 'public static void main(String[] args)',

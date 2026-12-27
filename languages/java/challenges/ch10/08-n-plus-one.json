@@ -1,0 +1,50 @@
+{
+  "id": "java-c10-n-plus-one",
+  "track": "java",
+  "type": "code",
+  "difficulty": "hard",
+  "concepts": [
+    "N+1 problem",
+    "grouping",
+    "queries"
+  ],
+  "title": "Two Queries, Not a Hundred",
+  "whyMatters": "This is the most common reason why a Java backend gets slow. In interviews they ask for it by name.",
+  "prompt": "`Db` counts its queries. It can do three things:\n\n- `customers()`: all customers, one query\n- `parcelsOf(int customer)`: the parcels of one customer, one query\n- `parcelsOf(List<Integer> customers)`: the parcels of many customers, also **one** query\n\nWrite `totals(Db db)`. It returns one entry for every customer, in the order of `customers()`: `Anbu 3 kg, Raj 0 kg`. Without customers return an empty text.\n\nYou may send **2 queries** at most, no matter how many customers there are. Without customers one is enough. `check` is ready and shows the number.",
+  "functionSignature": "static String totals(Db db)",
+  "starterCode": "import java.util.*;\n\npublic class Main {\n    // Ready to use\n    record Customer(int id, String name) { }\n\n    record Parcel(int customer, int kg) { }\n\n    static class Db {\n        private final List<Customer> customers = new ArrayList<>();\n        private final List<Parcel> parcels = new ArrayList<>();\n        int queries = 0;\n\n        Db customer(String name, int... kgs) {\n            int id = 10 + customers.size();\n            customers.add(new Customer(id, name));\n            for (int kg : kgs) parcels.add(0, new Parcel(id, kg));\n            return this;\n        }\n\n        List<Customer> customers() {\n            queries++;\n            return customers;\n        }\n\n        List<Parcel> parcelsOf(int customer) {\n            return parcelsOf(List.of(customer));\n        }\n\n        List<Parcel> parcelsOf(List<Integer> ids) {\n            queries++;\n            return parcels.stream().filter(p -> ids.contains(p.customer())).toList();\n        }\n    }\n\n    static String check(Db db) {\n        String answer = totals(db);\n        return answer + \" | queries: \" + db.queries;\n    }\n\n    static String totals(Db db) {\n        // Write your code here\n        return \"\";\n    }\n}",
+  "testCases": [
+    {
+      "call": "check(new Db().customer(\"Anbu\", 1, 2).customer(\"Raj\"))",
+      "description": "the example",
+      "expected": "\"Anbu 3 kg, Raj 0 kg | queries: 2\""
+    },
+    {
+      "call": "check(new Db())",
+      "description": "no customers, one query",
+      "expected": "\" | queries: 1\""
+    },
+    {
+      "call": "check(new Db().customer(\"Meena\", 5))",
+      "description": "one customer",
+      "expected": "\"Meena 5 kg | queries: 2\""
+    },
+    {
+      "call": "check(new Db().customer(\"Anbu\", 1).customer(\"Raj\", 2).customer(\"Selvi\", 3, 4).customer(\"Devi\", 9))",
+      "description": "four customers, still two queries",
+      "expected": "\"Anbu 1 kg, Raj 2 kg, Selvi 7 kg, Devi 9 kg | queries: 2\""
+    },
+    {
+      "call": "check(new Db().customer(\"Anbu\", 1).customer(\"Anbu\", 7))",
+      "description": "two customers with the same name",
+      "expected": "\"Anbu 1 kg, Anbu 7 kg | queries: 2\""
+    }
+  ],
+  "solutionCode": "import java.util.*;\n\npublic class Main {\n    // Ready to use\n    record Customer(int id, String name) { }\n\n    record Parcel(int customer, int kg) { }\n\n    static class Db {\n        private final List<Customer> customers = new ArrayList<>();\n        private final List<Parcel> parcels = new ArrayList<>();\n        int queries = 0;\n\n        Db customer(String name, int... kgs) {\n            int id = 10 + customers.size();\n            customers.add(new Customer(id, name));\n            for (int kg : kgs) parcels.add(0, new Parcel(id, kg));\n            return this;\n        }\n\n        List<Customer> customers() {\n            queries++;\n            return customers;\n        }\n\n        List<Parcel> parcelsOf(int customer) {\n            return parcelsOf(List.of(customer));\n        }\n\n        List<Parcel> parcelsOf(List<Integer> ids) {\n            queries++;\n            return parcels.stream().filter(p -> ids.contains(p.customer())).toList();\n        }\n    }\n\n    static String check(Db db) {\n        String answer = totals(db);\n        return answer + \" | queries: \" + db.queries;\n    }\n\n    static String totals(Db db) {\n        List<Customer> customers = db.customers();\n        if (customers.isEmpty()) return \"\";\n        Map<Integer, Integer> kg = new HashMap<>();\n        for (Parcel p : db.parcelsOf(customers.stream().map(Customer::id).toList())) {\n            kg.merge(p.customer(), p.kg(), Integer::sum);\n        }\n        List<String> out = new ArrayList<>();\n        for (Customer c : customers) out.add(c.name() + \" \" + kg.getOrDefault(c.id(), 0) + \" kg\");\n        return String.join(\", \", out);\n    }\n}",
+  "hints": [
+    "First ask for all customers and collect their ids in a list.",
+    "Then ask **once** for all parcels, and add up the weights in a `Map<Integer, Integer>` by customer id.",
+    "Walk through the customers at the end. `getOrDefault(id, 0)` helps the ones without parcels."
+  ],
+  "explanation": "One query per customer means 1 + N queries, and each one travels over the network. With a map the work happens in memory. In JPA `join fetch` does the same for you."
+}

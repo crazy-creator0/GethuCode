@@ -1,0 +1,55 @@
+{
+  "id": "java-c17-cacheable",
+  "track": "java",
+  "type": "code",
+  "difficulty": "hard",
+  "concepts": [
+    "higher-order functions",
+    "caching",
+    "proxies"
+  ],
+  "title": "Build Your Own @Cacheable",
+  "whyMatters": "Annotations are not magic. `@Cacheable` is a small guard in front of your method, and you can write it.",
+  "prompt": "Write `cached(real)`. It gets a function and returns a **new** function that gives the same answers, but asks `real` only once for every input.\n\n- The answer can be `null`, for example \"this city does not exist\". Remember this too.\n- If `real` throws an exception, let it through and remember nothing. The next call tries again.\n- Every function that `cached` returns has its **own** memory.\n\n`Shop` is ready. It counts the calls, and its first call for `Goa` fails.",
+  "functionSignature": "static <K, V> Function<K, V> cached(Function<K, V> real)",
+  "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    // Ready to use\n    static class Shop {\n        int calls = 0;\n\n        Integer price(String city) {\n            calls++;\n            if (city.equals(\"Goa\") && calls == 1) throw new IllegalStateException(\"no line to Goa\");\n            return city.equals(\"Atlantis\") ? null : city.length() * 10;\n        }\n    }\n\n    static <K, V> Function<K, V> cached(Function<K, V> real) {\n        // Write your code here\n        return null;\n    }\n}",
+  "testCases": [
+    {
+      "setup": "Shop s = new Shop(); Function<String, Integer> f = cached(s::price);",
+      "call": "f.apply(\"Salem\") + \" \" + f.apply(\"Salem\") + \" \" + f.apply(\"Ooty\") + \" | calls \" + s.calls",
+      "description": "one call for each city",
+      "expected": "\"50 50 40 | calls 2\""
+    },
+    {
+      "setup": "Shop s = new Shop(); Function<String, Integer> f = cached(s::price); f.apply(\"Atlantis\");",
+      "call": "f.apply(\"Atlantis\") + \" | calls \" + s.calls",
+      "description": "null is remembered too",
+      "expected": "\"null | calls 1\""
+    },
+    {
+      "setup": "Shop s = new Shop(); Function<String, Integer> f = cached(s::price); String first; try { first = \"\" + f.apply(\"Goa\"); } catch (IllegalStateException e) { first = e.getMessage(); }",
+      "call": "first + \", then \" + f.apply(\"Goa\") + \" | calls \" + s.calls",
+      "description": "an error is not remembered",
+      "expected": "\"no line to Goa, then 30 | calls 2\""
+    },
+    {
+      "setup": "Shop s = new Shop(); Function<String, Integer> f = cached(s::price), g = cached(s::price); f.apply(\"Salem\"); g.apply(\"Salem\");",
+      "call": "\"calls \" + s.calls",
+      "description": "two guards, two memories",
+      "expected": "\"calls 2\""
+    },
+    {
+      "setup": "Shop s = new Shop(); cached(s::price);",
+      "call": "\"calls \" + s.calls",
+      "description": "nobody asked yet",
+      "expected": "\"calls 0\""
+    }
+  ],
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    // Ready to use\n    static class Shop {\n        int calls = 0;\n\n        Integer price(String city) {\n            calls++;\n            if (city.equals(\"Goa\") && calls == 1) throw new IllegalStateException(\"no line to Goa\");\n            return city.equals(\"Atlantis\") ? null : city.length() * 10;\n        }\n    }\n\n    static <K, V> Function<K, V> cached(Function<K, V> real) {\n        Map<K, V> slips = new HashMap<>();\n        return key -> {\n            if (!slips.containsKey(key)) slips.put(key, real.apply(key));\n            return slips.get(key);\n        };\n    }\n}",
+  "hints": [
+    "Create the map inside `cached`, but **outside** the lambda. The lambda keeps it.",
+    "Ask `containsKey`. With `get(key) == null` a remembered `null` looks like \"not there\".",
+    "If `real.apply(key)` throws, the line ends there and `put` does not happen."
+  ],
+  "explanation": "Spring puts such a guard around your object. That is also why a call from inside the same class is not cached: it goes to the real method and never meets the guard."
+}

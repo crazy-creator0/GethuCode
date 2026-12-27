@@ -1,0 +1,48 @@
+{
+  "id": "java-c4b-stack",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "recursion",
+    "call stack"
+  ],
+  "title": "In and Out Again",
+  "whyMatters": "If you can say what happens before and after the call, you can read every recursive method.",
+  "prompt": "Show the call stack as text. Each call writes `in` with its number, calls the next smaller number, and writes `out` after that call has come back. The smallest number is 1.\n\n`trace(3)` returns `in 3, in 2, in 1, out 1, out 2, out 3`. For 0 or less return an empty text.\n\nUse recursion, no loop.",
+  "functionSignature": "static String trace(int n)",
+  "starterCode": "import java.util.*;\n\npublic class Main {\n    static String trace(int n) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "trace(3)",
+      "description": "the example",
+      "expected": "\"in 3, in 2, in 1, out 1, out 2, out 3\""
+    },
+    {
+      "call": "trace(1)",
+      "description": "one call",
+      "expected": "\"in 1, out 1\""
+    },
+    {
+      "call": "trace(0)",
+      "description": "nothing",
+      "expected": "\"\""
+    },
+    {
+      "call": "trace(-2)",
+      "description": "below zero must stop too",
+      "expected": "\"\""
+    },
+    {
+      "call": "trace(5)",
+      "description": "five calls",
+      "expected": "\"in 5, in 4, in 3, in 2, in 1, out 1, out 2, out 3, out 4, out 5\""
+    }
+  ],
+  "solutionCode": "import java.util.*;\n\npublic class Main {\n    static String trace(int n) {\n        if (n <= 0) return \"\";\n        String inside = trace(n - 1);\n        return \"in \" + n + \", \" + (inside.isEmpty() ? \"\" : inside + \", \") + \"out \" + n;\n    }\n}",
+  "hints": [
+    "The text of the smaller call stands in the middle, between your `in` and your `out`.",
+    "For `n = 1` the middle is empty. Then there must not be an extra comma."
+  ],
+  "explanation": "The last one in is the first one out. Everything in front of the inner call happens on the way down, everything behind it on the way back."
+}

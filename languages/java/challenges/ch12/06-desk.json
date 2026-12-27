@@ -1,0 +1,61 @@
+{
+  "id": "java-c12-desk",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "dependency injection",
+    "service",
+    "layers"
+  ],
+  "title": "Give the Desk Its Store",
+  "whyMatters": "A class that builds its own database cannot be tested. A class that gets it can be tested in milliseconds.",
+  "prompt": "`Store` is ready, with one version for tests. Write the class `ParcelDesk`. It holds the rules, the store holds the data.\n\n- The constructor **gets** the `Store`. The desk never builds one itself.\n- `book(String city)`: removes spaces at both ends, saves the city and returns the number from `store.save(city)`. For an empty city or `null` throw `IllegalArgumentException` and save nothing.\n- `find(int id)`: returns the city. If `store.load(id)` gives `null`, throw `NoSuchElementException`.",
+  "functionSignature": "static class ParcelDesk",
+  "starterCode": "import java.util.*;\n\npublic class Main {\n    // Ready to use\n    interface Store {\n        int save(String city);\n\n        String load(int id);\n    }\n\n    static class ListStore implements Store {\n        final List<String> all = new ArrayList<>();\n\n        public int save(String city) {\n            all.add(city);\n            return all.size();\n        }\n\n        public String load(int id) {\n            return id >= 1 && id <= all.size() ? all.get(id - 1) : null;\n        }\n    }\n\n    static class ParcelDesk {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "setup": "ParcelDesk desk = new ParcelDesk(new ListStore());",
+      "call": "desk.book(\" Salem \") + \" \" + desk.book(\"Ooty\") + \" \" + desk.find(1)",
+      "description": "book and find",
+      "expected": "\"1 2 Salem\""
+    },
+    {
+      "setup": "ListStore s = new ListStore(); ParcelDesk desk = new ParcelDesk(s); desk.book(\"Erode\");",
+      "call": "s.all",
+      "description": "the data is in the store you gave",
+      "expected": "[\"Erode\"]"
+    },
+    {
+      "call": "new ParcelDesk(new ListStore()).find(7)",
+      "throws": true,
+      "description": "an unknown number",
+      "expected": "throws NoSuchElementException"
+    },
+    {
+      "call": "new ParcelDesk(new ListStore()).book(null)",
+      "throws": true,
+      "description": "no city",
+      "expected": "throws IllegalArgumentException"
+    },
+    {
+      "setup": "ListStore s = new ListStore(); ParcelDesk desk = new ParcelDesk(s); try { desk.book(\"  \"); } catch (IllegalArgumentException e) { }",
+      "call": "s.all.size()",
+      "description": "a blank city is not saved",
+      "expected": "0"
+    },
+    {
+      "setup": "ParcelDesk a = new ParcelDesk(new ListStore()), b = new ParcelDesk(new ListStore()); a.book(\"Salem\");",
+      "call": "b.book(\"Goa\")",
+      "description": "two desks with two stores",
+      "expected": "1"
+    }
+  ],
+  "solutionCode": "import java.util.*;\n\npublic class Main {\n    // Ready to use\n    interface Store {\n        int save(String city);\n\n        String load(int id);\n    }\n\n    static class ListStore implements Store {\n        final List<String> all = new ArrayList<>();\n\n        public int save(String city) {\n            all.add(city);\n            return all.size();\n        }\n\n        public String load(int id) {\n            return id >= 1 && id <= all.size() ? all.get(id - 1) : null;\n        }\n    }\n\n    static class ParcelDesk {\n        private final Store store;\n\n        ParcelDesk(Store store) {\n            this.store = store;\n        }\n\n        int book(String city) {\n            if (city == null || city.isBlank()) throw new IllegalArgumentException(\"city is missing\");\n            return store.save(city.strip());\n        }\n\n        String find(int id) {\n            String city = store.load(id);\n            if (city == null) throw new NoSuchElementException(\"no parcel \" + id);\n            return city;\n        }\n    }\n}",
+  "hints": [
+    "A `private final Store store;` and a constructor that fills it.",
+    "Check first, save afterwards.",
+    "`isBlank()` is true for an empty text and for spaces. Ask for `null` before that."
+  ],
+  "explanation": "Spring does exactly this: it builds the store, sees the constructor of your `@Service` and passes the store in. In a test you pass in a list instead of a database."
+}

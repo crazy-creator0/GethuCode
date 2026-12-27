@@ -1,0 +1,55 @@
+{
+  "id": "java-c4c-regions",
+  "track": "java",
+  "type": "code",
+  "difficulty": "hard",
+  "concepts": [
+    "graphs",
+    "breadth-first search",
+    "connected components"
+  ],
+  "title": "Cut Off by the Flood",
+  "whyMatters": "Friend groups, broken networks and islands on a map: they are all the same question.",
+  "prompt": "After a flood some roads are gone. `roads` holds pairs of depots, and every road works in **both** directions. The depots have the numbers 0 to `depots - 1`.\n\nReturn how many groups of depots there are. Inside a group you can reach everybody. A depot without a road is a group of its own.\n\n`groups(5, new int[][]{{0, 1}, {1, 2}, {3, 4}})` returns `2`.",
+  "functionSignature": "static int groups(int depots, int[][] roads)",
+  "starterCode": "import java.util.*;\n\npublic class Main {\n    static int groups(int depots, int[][] roads) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "groups(5, new int[][]{{0, 1}, {1, 2}, {3, 4}})",
+      "description": "the example",
+      "expected": "2"
+    },
+    {
+      "call": "groups(3, new int[][]{})",
+      "description": "no roads at all",
+      "expected": "3"
+    },
+    {
+      "call": "groups(0, new int[][]{})",
+      "description": "no depots",
+      "expected": "0"
+    },
+    {
+      "call": "groups(3, new int[][]{{2, 1}, {1, 0}})",
+      "description": "the roads are written backwards",
+      "expected": "1"
+    },
+    {
+      "call": "groups(4, new int[][]{{0, 1}, {1, 2}, {2, 0}})",
+      "description": "a circle, and one depot alone",
+      "expected": "2"
+    },
+    {
+      "call": "groups(2, new int[][]{{0, 1}, {0, 1}, {1, 1}})",
+      "description": "a road twice, and a road to itself",
+      "expected": "1"
+    }
+  ],
+  "solutionCode": "import java.util.*;\n\npublic class Main {\n    static int groups(int depots, int[][] roads) {\n        List<List<Integer>> next = new ArrayList<>();\n        for (int i = 0; i < depots; i++) next.add(new ArrayList<>());\n        for (int[] road : roads) {\n            next.get(road[0]).add(road[1]);\n            next.get(road[1]).add(road[0]);\n        }\n        boolean[] seen = new boolean[depots];\n        int groups = 0;\n        for (int start = 0; start < depots; start++) {\n            if (seen[start]) continue;\n            groups++;\n            seen[start] = true;\n            Queue<Integer> queue = new ArrayDeque<>(List.of(start));\n            while (!queue.isEmpty()) {\n                for (int other : next.get(queue.remove())) {\n                    if (!seen[other]) {\n                        seen[other] = true;\n                        queue.add(other);\n                    }\n                }\n            }\n        }\n        return groups;\n    }\n}",
+  "hints": [
+    "First make a list of neighbours for every depot. Enter each road at **both** ends.",
+    "Go through all depots. If one has not been seen, a new group begins: count it and visit everybody you can reach from there.",
+    "Mark a depot when you put it into the queue, not when you take it out."
+  ],
+  "explanation": "One search finds one group completely. So the number of searches you have to start is the number of groups. Every depot and every road is looked at only a few times."
+}

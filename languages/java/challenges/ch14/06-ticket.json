@@ -1,0 +1,66 @@
+{
+  "id": "java-c14-ticket",
+  "track": "java",
+  "type": "code",
+  "difficulty": "hard",
+  "concepts": [
+    "JWT",
+    "signature",
+    "expiry",
+    "Base64"
+  ],
+  "title": "Check the Day Ticket",
+  "whyMatters": "With one forgotten check anybody can write themselves an admin ticket. This has happened to big companies.",
+  "prompt": "A ticket is `<payload>.<stamp>`. The payload is `name|exp` in Base64, for example `anbu|500`: valid **before** second 500. `stamp(payload, secret)` is ready and calculates the stamp of the Base64 text.\n\nWrite `open(ticket, secret, now)`:\n\n1. The ticket has two parts, and the stamp is right. Otherwise return `401 bad ticket`.\n2. `now` is before `exp`. Otherwise return `401 expired`.\n3. Return the name.\n\nCheck the stamp **before** you read the payload. Never trust a text that has not been checked. `Base64.getUrlDecoder()` decodes it.",
+  "functionSignature": "static String open(String ticket, String secret, long now)",
+  "starterCode": "import java.util.*;\n\npublic class Main {\n    // Ready to use\n    static String stamp(String payload, String secret) {\n        long h = 7;\n        for (char c : (secret + payload + secret).toCharArray()) h = h * 31 + c;\n        return Long.toHexString(h);\n    }\n\n    static String write(String text) {\n        return Base64.getUrlEncoder().withoutPadding().encodeToString(text.getBytes());\n    }\n\n    static String ticket(String name, long exp, String secret) {\n        String payload = write(name + \"|\" + exp);\n        return payload + \".\" + stamp(payload, secret);\n    }\n\n    static String open(String ticket, String secret, long now) {\n        // Write your code here\n        return \"\";\n    }\n}",
+  "testCases": [
+    {
+      "call": "open(ticket(\"anbu\", 500, \"key\"), \"key\", 100)",
+      "description": "a good ticket",
+      "expected": "\"anbu\""
+    },
+    {
+      "call": "open(ticket(\"anbu\", 500, \"key\"), \"key\", 500)",
+      "description": "exactly at the end it is over",
+      "expected": "\"401 expired\""
+    },
+    {
+      "call": "open(ticket(\"selvi\", 500, \"other\"), \"key\", 100)",
+      "description": "stamped with another secret",
+      "expected": "\"401 bad ticket\""
+    },
+    {
+      "call": "open(write(\"selvi|9999\") + \".\" + ticket(\"anbu\", 500, \"key\").split(\"\\\\.\")[1], \"key\", 100)",
+      "description": "the payload was changed",
+      "expected": "\"401 bad ticket\""
+    },
+    {
+      "call": "open(write(\"selvi|9999\"), \"key\", 100)",
+      "description": "no stamp at all",
+      "expected": "\"401 bad ticket\""
+    },
+    {
+      "call": "open(\"\", \"key\", 100)",
+      "description": "an empty ticket",
+      "expected": "\"401 bad ticket\""
+    },
+    {
+      "call": "open(\"%%%.abc\", \"key\", 100)",
+      "description": "nonsense",
+      "expected": "\"401 bad ticket\""
+    },
+    {
+      "call": "open(ticket(\"anbu\", 5, \"old\"), \"key\", 100)",
+      "description": "wrong stamp and expired: say only bad ticket",
+      "expected": "\"401 bad ticket\""
+    }
+  ],
+  "solutionCode": "import java.util.*;\n\npublic class Main {\n    // Ready to use\n    static String stamp(String payload, String secret) {\n        long h = 7;\n        for (char c : (secret + payload + secret).toCharArray()) h = h * 31 + c;\n        return Long.toHexString(h);\n    }\n\n    static String write(String text) {\n        return Base64.getUrlEncoder().withoutPadding().encodeToString(text.getBytes());\n    }\n\n    static String ticket(String name, long exp, String secret) {\n        String payload = write(name + \"|\" + exp);\n        return payload + \".\" + stamp(payload, secret);\n    }\n\n    static String open(String ticket, String secret, long now) {\n        String[] parts = ticket.split(\"\\\\.\", -1);\n        if (parts.length != 2 || !stamp(parts[0], secret).equals(parts[1])) return \"401 bad ticket\";\n        String[] claims = new String(Base64.getUrlDecoder().decode(parts[0])).split(\"\\\\|\");\n        return now < Long.parseLong(claims[1]) ? claims[0] : \"401 expired\";\n    }\n}",
+  "hints": [
+    "`ticket.split(\"\\\\.\", -1)`: the dot has a special meaning in a pattern, so it needs the backslashes.",
+    "Calculate `stamp(parts[0], secret)` yourself and compare it with `parts[1]`.",
+    "Only then decode: `new String(Base64.getUrlDecoder().decode(parts[0]))`, and cut it at `\"\\\\|\"`."
+  ],
+  "explanation": "Everybody can read and change the payload. Only somebody with the secret can make the right stamp. In Spring the `JwtDecoder` does all three checks. Never build it yourself for real users."
+}
