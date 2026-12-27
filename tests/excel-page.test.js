@@ -50,6 +50,52 @@ describe('Excel page: challenges', () => {
     expect(challenges.filter(c => c.type === 'formula' && !solutionOf(c)).map(c => c.id)).toEqual(['w4c1', 'w4c3']);
   });
 
+  it('teaches every world in full: words, a worked table, mistakes and a recap', () => {
+    for (const w of WORLDS) {
+      const { words, points, sheet, example, mistakes, recap } = w.lesson;
+      expect(words.length, w.id).toBeGreaterThanOrEqual(3);
+      expect(points.length, w.id).toBeGreaterThanOrEqual(5);
+      expect(mistakes.length, w.id).toBeGreaterThanOrEqual(2);
+      expect([...words, ...mistakes].every(pair => pair.length === 2 && pair.every(Boolean)), w.id).toBe(true);
+      expect(Boolean(example && recap && sheet.notes.length), w.id).toBe(true);
+    }
+  });
+
+  it('works out the tables of the lessons as their notes say', () => {
+    const at = (id, ref) => {
+      const { rows } = WORLDS.find(w => w.id === id).lesson.sheet, wb = new Workbook(), s = wb.add('Example', 6, rows.length);
+      rows.forEach((row, r) => row.forEach((v, c) => { if (v !== '') s.setRaw(step('A1', r, c), v); }));
+      recalc(wb);
+      return toText(s.cells[ref]._cache);
+    };
+    expect(['B5', 'B6', 'B7', 'B8'].map(ref => at('w2', ref))).toEqual(['2010', '670', '910', 'Yes']);
+    expect(['C2', 'C3', 'C4', 'C5'].map(ref => at('w4', ref))).toEqual(['300', '#DIV/0!', '#VALUE!', '#NAME?']);
+    expect([at('w3', 'C5'), at('w5', 'B6'), at('w6', 'B5'), at('w6', 'C5')]).toEqual(['180', '3', '12', '4']);
+    expect(['D2', 'D3', 'D4'].map(ref => at('w7', ref))).toEqual(['Order', 'Wait', 'Wait']);
+    expect(['B5', 'B6', 'B7'].map(ref => at('w8', ref))).toEqual(['2000', '2', '800']);
+    expect(['E2', 'E3', 'E4'].map(ref => at('w9', ref))).toEqual(['650', '10', 'Not in the list']);
+    expect(['C2', 'C3', 'C4', 'D4'].map(ref => at('w10', ref))).toEqual(['300', 'No bills yet', 'No bills yet', 'FALSE']);
+    expect(['D3', 'D4', 'D5'].map(ref => at('w11', ref))).toEqual(['500', '1000', '250']);
+    expect(['B2', 'B3', 'B4', 'C3'].map(ref => at('w12', ref))).toEqual(['TRUE', 'FALSE', 'FALSE', '9812345670']);
+    expect(['D2', 'D3', 'B4', 'C4'].map(ref => at('w13', ref))).toEqual(['118', '6-9', '12', '10']);
+    expect(['D2', 'D3', 'D4'].map(ref => at('w14', ref))).toEqual(['2', '650', '650']);
+    expect(['B5', 'B6'].map(ref => at('w15', ref))).toEqual(['2', '15']);
+    expect(at('w16', 'D4')).toBe('10000');
+    expect(['E2', 'E4', 'E5'].map(ref => at('w17', ref))).toEqual(['4700', '0.94', 'Below goal']);
+    expect(['E2', 'E3', 'E4', 'E5'].map(ref => at('w18', ref))).toEqual(['1000', '550', '500', '2050']);
+  });
+
+  it('says for every wrong option why it is wrong', () => {
+    for (const c of challenges.filter(x => x.type === 'mcq')) {
+      expect(c.why.length, c.id).toBe(c.options.length);
+      c.why.forEach((line, i) => expect(Boolean(line), `${c.id} option ${i}`).toBe(i !== c.answer));
+    }
+  });
+
+  it('shows hints as plain text, so they have no HTML', () => {
+    for (const c of challenges) for (const hint of c.hints) expect(hint, c.id).not.toMatch(/<\/?(b|code|i)>|&\w+;/);
+  });
+
   it('says for every world what is different in Excel', () => {
     expect(Object.keys(EXCEL_NOTES).sort()).toEqual(Array.from(WORLDS, w => w.id).sort());
     for (const id of Object.keys(EXCEL_CHALLENGE_NOTES)) expect(challenges.some(c => c.id === id), id).toBe(true);

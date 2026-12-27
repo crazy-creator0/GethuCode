@@ -260,7 +260,7 @@ function renderDashboard(){
         </div>
       </div>
       <div class="dash-card">
-        <h3>📈 Statistics</h3>
+        <h3 role="heading" aria-level="2">📈 Statistics</h3>
         <div class="dash-stats">
           ${statBox(doneCount+' / '+total,'Challenges','cleared')}
           ${statBox(accPct+'%','Accuracy','of checks correct')}
@@ -291,7 +291,7 @@ function renderDashboard(){
     : `<p class="muted">No exam attempts yet — take the certification exam to record your best score.</p>`;
 
   const settingsHtml = `
-    ${settingToggle('Player name', 'Shown on your certificate', `<input id="set-name" value="${escapeHtml(STATE.stats.playerName)}" maxlength="40" style="width:200px; padding:7px 10px; border-radius:10px; border:1px solid var(--grid-line-strong); background:var(--panel); color:var(--ink); font-size:13px;">`)}
+    ${settingToggle('Player name', 'Shown on your certificate', `<input id="set-name" aria-label="Player name" value="${escapeHtml(STATE.stats.playerName)}" maxlength="40" style="width:200px; padding:7px 10px; border-radius:10px; border:1px solid var(--grid-line-strong); background:var(--panel); color:var(--ink); font-size:13px;">`)}
     ${settingToggle('Dark mode', 'Easy on the eyes at night', toggleHTML('dark', STATE.settings.dark))}
     ${settingToggle('Sound', 'Play correct / wrong chimes', toggleHTML('sound', STATE.settings.sound))}
     ${settingToggle('Timed mode', 'Countdown timers in worlds 10+', toggleHTML('timedMode', STATE.settings.timedMode))}
@@ -302,18 +302,18 @@ function renderDashboard(){
   root.innerHTML = hero + `
     <div class="dash-hero" style="margin-bottom:0;">
       <div class="dash-card">
-        <h3>🗺 World Progress</h3>
+        <h3 role="heading" aria-level="2">🗺 World Progress</h3>
         ${worldHtml}
       </div>
       <div class="dash-card">
-        <h3>🔥 Activity · last ${heat.days} days</h3>
+        <h3 role="heading" aria-level="2">🔥 Activity · last ${heat.days} days</h3>
         <div class="heat-wrap">${heat.html}</div>
         <div class="heat-legend"><span>Less</span><span class="cell"></span><span class="cell l1"></span><span class="cell l2"></span><span class="cell l3"></span><span>More</span></div>
       </div>
     </div>
     <div class="dash-hero" style="margin-bottom:0;">
       <div class="dash-card">
-        <h3>🎓 Exam Hall of Fame</h3>
+        <h3 role="heading" aria-level="2">🎓 Exam Hall of Fame</h3>
         ${hallHtml}
         <div class="btn-row">
           <button class="btn btn-amber btn-sm" onclick="startExam()">🎓 Take the Exam</button>
@@ -321,7 +321,7 @@ function renderDashboard(){
         </div>
       </div>
       <div class="dash-card">
-        <h3>⚙ Settings & Data</h3>
+        <h3 role="heading" aria-level="2">⚙ Settings & Data</h3>
         ${settingsHtml}
         <div class="btn-row" style="margin-top:12px;">
           <button class="btn btn-ghost btn-sm" onclick="downloadSave()">💾 Export save</button>
@@ -712,7 +712,7 @@ function renderWorldMap(){
       <div class="wcard-inner">
         <div class="wnum">WORLD ${idx+1}</div>
         <div class="wicon">${w.icon}</div>
-        <h3>${w.name}</h3>
+        <h2>${w.name}</h2>
         <p>${w.tagline}</p>
         <div class="world-progress"><i style="width:${pct}%"></i></div>
         <div class="world-meta"><span>${done}/${w.challenges.length} cleared</span><span>${pct}%</span></div>
@@ -757,23 +757,85 @@ function openWorld(idx){
 function iconForType(t){ return {formula:'🧮', value:'✍', format:'🎨', action:'🖱', mcq:'❓'}[t] || '🎲'; }
 
 /* ---------------- Lesson screen ---------------- */
+/** The small table of a lesson with its formulas worked out. */
+function lessonWorkbook(w){
+  const rows=w.lesson.sheet.rows, wb=new Workbook();
+  const sheet=wb.add('Example', Math.max(...rows.map(r=>r.length)), rows.length);
+  rows.forEach((row,r)=> row.forEach((v,c)=>{ if(v!=='') sheet.setRaw(makeRef(c,r), v); }));
+  recalc(wb);
+  return wb;
+}
+function lessonSheetHtml(w){
+  const sheet=lessonWorkbook(w).activeSheet(), cols=[...Array(sheet.cols).keys()];
+  const cellHtml=(r,c)=>{
+    const ref=makeRef(c,r), cell=sheet.cells[ref], value=cellValue(cell);
+    const shown=escapeHtml(typeof value==='number' ? showNumber(value, {}) : toText(value));
+    const side=typeof value==='number' ? ' class="num"' : '';
+    return cell && cell.f ? `<td${side}><button type="button" class="has-formula" data-ref="${ref}" data-formula="${escapeHtml(cell.f)}" onclick="showLessonFormula(this)" aria-label="${ref}, ${shown}, show the formula">${shown}</button></td>` : `<td${side}>${shown}</td>`;
+  };
+  const hasFormulas=Object.values(sheet.cells).some(c=>c.f);
+  return `<h2 class="part">🔎 Look at a real table</h2>
+    ${hasFormulas ? `<p class="lesson-tip">The green cells are calculated. Tap one to see its formula.</p>
+    <div class="lesson-formula" aria-live="polite"><b></b><code></code></div>` : ''}
+    <div class="lesson-table"><table>
+      <thead><tr><td></td>${cols.map(c=>`<th scope="col">${colToLetter(c)}</th>`).join('')}</tr></thead>
+      <tbody>${[...Array(sheet.rows).keys()].map(r=>`<tr><th scope="row">${r+1}</th>${cols.map(c=>cellHtml(r,c)).join('')}</tr>`).join('')}</tbody>
+    </table></div>
+    <ul class="lesson-points">${w.lesson.sheet.notes.map(n=>`<li>${n}</li>`).join('')}</ul>
+    <button class="btn btn-ghost btn-sm" onclick="tryLessonSheet('${w.id}')">🧪 Open this table and change the numbers</button>`;
+}
+/** Text that can be read on a filled cell, also in dark mode. */
+function inkOn(fill){
+  const hex=/^#([0-9a-f]{6})$/i.exec(fill);
+  if(!hex) return 'inherit';
+  const [r,g,b]=[0,2,4].map(i=>parseInt(hex[1].slice(i,i+2),16));
+  return r*0.299+g*0.587+b*0.114 > 140 ? '#202124' : '#ffffff';
+}
+function showLessonFormula(button){
+  const bar=document.querySelector('.lesson-formula');
+  document.querySelectorAll('.has-formula').forEach(b=> b.setAttribute('aria-pressed', b===button));
+  bar.querySelector('b').textContent=button.dataset.ref;
+  bar.querySelector('code').textContent=button.dataset.formula;
+}
+/** Puts the table of a lesson into its own tab of the practice sheet. */
+function tryLessonSheet(worldId){
+  const w=WORLDS.find(x=>x.id===worldId), name='Lesson '+(WORLDS.indexOf(w)+1);
+  openSandbox();
+  if(!SANDBOX_WB.get(name)){
+    const from=lessonWorkbook(w).activeSheet(), sheet=SANDBOX_WB.add(name, Math.max(10, from.cols), Math.max(16, from.rows));
+    w.lesson.sheet.rows.forEach((row,r)=> row.forEach((v,c)=>{ if(v!=='') sheet.setRaw(makeRef(c,r), v); }));
+  }
+  SANDBOX_WB.active=name;
+  recalc(SANDBOX_WB);
+  openSandbox();
+  toast('🧪 Change a number and watch the formulas.');
+}
 function openLesson(idx){
   const w=WORLDS[idx];
   const l=w.lesson;
   const card = document.getElementById('lesson-content');
   card.innerHTML = `
     <div class="crumbs"><button onclick="openWorld(${idx})">&larr; ${w.name}</button></div>
-    <h2>${w.icon} ${l.title}</h2>
-    <div class="prof"><div class="avatar">🎓</div><div class="bubble">${l.prof}</div></div>
+    <h1>${w.icon} ${l.title}</h1>
+    <div class="prof"><div class="avatar" aria-hidden="true">🎓</div><div class="bubble">${l.prof}</div></div>
+    <h2 class="part">📖 New words</h2>
+    <dl class="lesson-words">${l.words.map(([word,means])=>`<div><dt>${word}</dt><dd>${escapeHtml(means)}</dd></div>`).join('')}</dl>
     ${l.diagram? `<div class="lesson-diagram">${l.diagram}</div>` : ''}
+    <h2 class="part">🛠 How it works</h2>
     <ul class="lesson-points">${l.points.map(p=>`<li>${p}</li>`).join('')}</ul>
-    ${l.example? `<div class="example-box">💡 <b>Example:</b> ${l.example}</div>` : ''}
+    ${lessonSheetHtml(w)}
+    <div class="example-box">💡 <b>Out in the world:</b> ${l.example}</div>
+    <h2 class="part">⚠️ Mistakes that everybody makes once</h2>
+    <ul class="lesson-mistakes">${l.mistakes.map(([wrong,right])=>`<li><b>${escapeHtml(wrong)}</b><span>✅ ${escapeHtml(right)}</span></li>`).join('')}</ul>
     ${EXCEL_NOTES[w.id]? `<div class="excel-note"><b>📗 In Excel:</b> ${EXCEL_NOTES[w.id]}</div>` : ''}
+    <div class="lesson-recap"><b>🧠 Remember:</b> ${escapeHtml(l.recap)}</div>
     <div class="lesson-nav">
       <button class="btn btn-ghost" onclick="openWorld(${idx})">Back to map</button>
       <button class="btn btn-primary" onclick="completeLessonAndStart(${idx})">Start Practicing →</button>
     </div>
   `;
+  const first=card.querySelector('.has-formula');
+  if(first) showLessonFormula(first);
   showView('view-lesson');
 }
 function completeLessonAndStart(idx){
@@ -792,7 +854,7 @@ function renderAchievements(){
     const on = !!STATE.unlocked[a.id];
     const el=document.createElement('div');
     el.className='ach'+(on?' unlocked':'');
-    el.innerHTML = `<div class="aicon">${a.icon}</div><h4>${a.name}</h4><p>${a.desc}</p>`;
+    el.innerHTML = `<div class="aicon">${a.icon}</div><h4 role="heading" aria-level="2">${a.name}</h4><p>${a.desc}</p>`;
     grid.appendChild(el);
   });
 }
@@ -811,6 +873,7 @@ function openChallenge(worldId, indexInWorld){
     sel:null, activeCell:null, clipboard:null, undoStack:[], redoStack:[],
     mcqSelected:null, mcqOrder:null
   };
+  document.getElementById('brief-crumbs').innerHTML = `<button onclick="openWorld(${CTX.worldIdx})">&larr; ${w.name}</button><button onclick="openLesson(${CTX.worldIdx})">📖 Lesson</button>`;
   document.getElementById('brief-kicker').textContent = (ch.boss?'⚔ BOSS BATTLE — ':'')+ch.kicker;
   document.getElementById('brief-title').textContent = ch.title;
   document.getElementById('brief-story').innerHTML = ch.story;
@@ -908,7 +971,7 @@ function describeChallengeTarget(ch){
   if(t.value!==undefined && t.cell){ return `${t.cell} should equal ${JSON.stringify(t.value)}`; }
   if(t.spill){ return `${t.cell} spills: ${t.spill.join(' → ')}`; }
   if(t.spillRows){ return `${t.cell} spills a table starting there — see the hints for the exact rows.`; }
-  if(t.action){ return `Action needed: ${t.action}` + (t.range?` on range ${t.range}`:'') + (t.col?` (column ${t.col})`:''); }
+  if(t.action) return ch.hints[ch.hints.length-1];
   if(t.mustUse){ return `Formula must use: ${t.mustUse.join(', ')}`; }
   return '';
 }
@@ -939,7 +1002,7 @@ function renderMCQStage(zone, ch){
   const wrap=document.createElement('div');
   wrap.className='lesson-card';
   wrap.style.margin='0';
-  wrap.innerHTML = `<h3 style="margin-top:0;">🤔 ${ch.task||'Choose the best answer:'}</h3>`;
+  wrap.innerHTML = `<h2 class="part" style="margin-top:0;">🤔 ${ch.task||'Choose the best answer:'}</h2>`;
   const opts=document.createElement('div');
   opts.style.display='grid'; opts.style.gap='10px'; opts.style.marginTop='14px';
   CTX.mcqSelected = null;
@@ -1984,7 +2047,7 @@ function renderGridTable(sheetName){
   const filterableCols = sheet.filterActive ? filterableColSet(sheet) : null;
   const freezeRows = sheet.freezeRows||0, freezeCols = sheet.freezeCols||0;
   const HEAD_H=26, ROW_H=24, ROWHEAD_W=34, COL_W=88;
-  let html = '<table class="grid"><thead><tr><th class="corner" title="Select all" onmousedown="selectLine(\'all\',0,event)"></th>';
+  let html = '<table class="grid"><thead><tr><th class="corner" title="Select all" onmousedown="selectLine(\'all\',0,event)"><span class="sr-only">Select all</span></th>';
   for(let c=0;c<sheet.cols;c++){
     const colL = colToLetter(c);
     const frozenColStyle = c<freezeCols ? ` style="position:sticky; left:${ROWHEAD_W+c*COL_W}px; z-index:3;"` : '';
@@ -2035,7 +2098,8 @@ function renderGridTable(sheetName){
       if(colFrozen && rowFrozen) freezeCss = `position:sticky; left:${ROWHEAD_W+c*COL_W}px; top:${HEAD_H+r*ROW_H}px; z-index:3;`;
       else if(colFrozen) freezeCss = `position:sticky; left:${ROWHEAD_W+c*COL_W}px; z-index:2;`;
       else if(rowFrozen) freezeCss = `position:sticky; top:${HEAD_H+r*ROW_H}px; z-index:1;`;
-      const style = `${freezeCss} font-weight:${fmt.bold?'800':'400'}; font-style:${fmt.italic?'italic':'normal'}; text-align:${fmt.align||side}; color:${fmt.color||'inherit'}; background:${(sheet.condRules.length && conditionalColor(sheet, r, c, value)) || fmt.bg || ''}; ${strikeCss} ${fontFamilyCss} ${borderCss}`;
+      const fill = (sheet.condRules.length && conditionalColor(sheet, r, c, value)) || fmt.bg || '';
+      const style = `${freezeCss} font-weight:${fmt.bold?'800':'400'}; font-style:${fmt.italic?'italic':'normal'}; text-align:${fmt.align||side}; color:${fmt.color||inkOn(fill)}; background:${fill}; ${strikeCss} ${fontFamilyCss} ${borderCss}`;
       const commentDot = cell && cell.comment ? '<span class="comment-dot" title="'+escapeHtml(cell.comment)+'"></span>' : '';
       const lockedCls = cell && cell.locked ? ' locked' : '';
       const freezeCls = (colFrozen?' frozen-col':'') + (rowFrozen?' frozen-row':'') + (c===freezeCols-1?' freeze-edge-col':'') + rowEdgeCls;
@@ -3675,6 +3739,7 @@ function conditionalColor(sheet, r, c, value){
   const rule=sheet.condRules.filter(x=> r>=x.r0 && r<=x.r1 && c>=x.c0 && c<=x.c1 && matchCriterion(value, x.op+x.value)).pop();
   return rule ? rule.bg : '';
 }
+const RULE_COLORS = { green:'#b7e1cd', red:'#f4c7c3', yellow:'#fce8b2', blue:'#c9daf8' };
 function toolbarCondFormat(){
   const range=getSelectionRange(); if(!range){ toast('Select a range first.'); return; }
   if(!canEditSheet()) return;
@@ -3683,7 +3748,7 @@ function toolbarCondFormat(){
   openModal('Conditional formatting', `
     <p style="font-size:13px;">If value <select id="modalOp" aria-label="Compare"><option value=">">&gt;</option><option value="<">&lt;</option><option value=">=">&ge;</option><option value="<=">&le;</option><option value="=">=</option></select>
     <input id="modalVal" aria-label="Number" type="number" step="any" style="width:90px;padding:6px;border-radius:8px;border:1px solid var(--grid-line-strong);"> then colour:
-    <input id="modalColor" aria-label="Colour" type="color" value="#1c8a5c"></p>
+    <select id="modalColor" aria-label="Colour">${Object.entries(RULE_COLORS).map(([name,hex])=>`<option value="${hex}" style="background:${hex}; color:#202124;">${name[0].toUpperCase()+name.slice(1)}</option>`).join('')}</select></p>
     ${there ? `<button class="btn btn-ghost btn-sm" id="modalClearRules">🗑 Remove ${there===1 ? 'the rule' : there+' rules'} on these cells</button>` : ''}
   `, ()=>{
     const op=document.getElementById('modalOp').value;
@@ -3957,7 +4022,7 @@ function renderPivotSidebar(sheet) {
       </div>
     </div>`;
 
-  let html = `<h3 style="margin:0 0 14px 0; font-size:16px; font-weight:500;">🔁 Pivot table editor</h3>`;
+  let html = `<h2 style="margin:0 0 14px 0; font-size:16px; font-weight:500;">🔁 Pivot table editor</h2>`;
 
   // ROWS
   html += `<div style="margin-bottom:14px;">
@@ -4482,7 +4547,7 @@ function redrawChartIfAny(sheet){
   resultsEl.style.display = 'block';
   resultsEl.innerHTML = `
     <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
-      <h4 style="margin:0; font-size:14px;">📊 ${escapeHtml(title || (type.toUpperCase()+' CHART'))}</h4>
+      <h2 style="margin:0; font-size:14px;">📊 ${escapeHtml(title || (type.toUpperCase()+' CHART'))}</h2>
       <button class="btn btn-ghost btn-sm" onclick="removeChart()">🗑 Remove chart</button>
     </div>
     ${renderChartSVG(type, labels, series)}`;
@@ -4652,7 +4717,9 @@ function checkCurrentChallenge(){
   commitPendingEdit();
   const ch=CTX.ch;
   CTX.onlyHere=false;
-  let ok=false, explain=ch.explain;
+  if(ch.type==='mcq' && CTX.mcqSelected==null){ toast('Choose an answer first.'); return; }
+  const explain=ch.explain;
+  let ok=false;
   if(ch.type==='mcq'){
     ok = CTX.mcqSelected === ch.answer;
   } else if(ch.type==='value'){
@@ -4681,6 +4748,7 @@ function checkCurrentChallenge(){
   } else {
     CTX.wrongAttempts++;
     ensureStats(); STATE.stats.wrongEver++;
+    const why = wrongAnswerMessage(ch);
     if(ch.type==='mcq'){
       // Mark the wrong pick, then clear selection state entirely — leaving
       // the old outline in place (previous behavior) made it look like
@@ -4693,79 +4761,120 @@ function checkCurrentChallenge(){
       CTX.mcqSelected = null;
     }
     fb.className='feedback show bad';
-    fb.innerHTML = '<b>❌ Not quite yet.</b><div class="coach">🎓 '+wrongAnswerMessage(ch)+'</div>';
+    fb.innerHTML = '<b>❌ Not quite yet.</b><div class="coach">🎓 '+why+'</div>';
     playSound('wrong');
     if(CTX.wrongAttempts>=2 && CTX.hintsUsed < (ch.hints||[]).length){
       const nextHintIdx = CTX.hintsUsed;
       const hintEls = document.querySelectorAll('#hint-list .hint-item');
       if(hintEls[nextHintIdx]){ revealHint(hintEls[nextHintIdx], ch.hints[nextHintIdx], nextHintIdx); showHintStep(nextHintIdx); }
-      fb.innerHTML += '<div class="coach">💡 Auto-revealed a hint for you — take a look on the left.</div>';
+      fb.innerHTML += '<div class="coach">💡 A hint is open for you now.</div>';
     }
   }
 }
-/* One coaching line per challenge type — formula slip-ups don't apply to a
-   multiple-choice miss or a formatting task, so each bucket gets its own
-   message instead of a single hardcoded "check your formula" sentence. */
+const ERROR_MEANING = {
+  '#DIV/0!':'It divides by zero or by an empty cell.',
+  '#REF!':'It points to a cell that does not exist, or something is in the way of the results.',
+  '#VALUE!':'A part has the wrong kind of content, such as a text where a number is needed. Or a part is missing, or two ranges have different lengths.',
+  '#NAME?':'There is a word that the sheet does not know. Check the spelling, and put text in double quotes.',
+  '#N/A':'The search found nothing. Check the word and the range.',
+  '#ERROR!':'The formula can\'t be read. Check that every bracket is closed and that commas stand between the parts.'
+};
+/** What is wrong with this answer, as exactly as it can be said without giving the answer away. */
 function wrongAnswerMessage(ch){
-  const hasHints = !!(ch && ch.hints && ch.hints.length);
-  const nudge = hasHints ? ' Stuck? Reveal a hint on the left.' : ' Take another look and try again.';
-  switch(ch && ch.type){
-    case 'mcq':
-      return 'Not the right pick — re-read the question and the sheet above it, then try another option.'+nudge;
-    case 'format':
-      return 'The cell values look right, but the formatting doesn\'t match yet — double-check which style (bold, color, number format, etc.) the task is asking for.'+nudge;
-    case 'action':
-      return 'That action hasn\'t been completed the way the task expects — check you used the exact menu/tool named in the task, on the exact range.'+nudge;
-    case 'value':
-      return 'The value in the target cell(s) isn\'t quite right yet — check you\'re editing the correct cell and that the value matches what\'s asked for.'+nudge;
-    case 'formula':
-    default:
-      if(CTX.onlyHere) return 'The result is right for these values, but not when the data changes. Point to the cells instead of typing values, and check every condition.'+nudge;
-      return 'Take another look at your formula — common slip-ups are a wrong cell reference, missing quotes around text, or a typo in the function name.'+nudge;
+  const nudge = ' <span class="stuck">Stuck? Open a hint.</span>';
+  switch(ch.type){
+    case 'mcq': return ch.why && ch.why[CTX.mcqSelected] || 'Read the question again and try another answer.'+nudge;
+    case 'value': return wrongValues(ch.target.cells)+nudge;
+    case 'format': return `${ch.target.cell} is not ${Object.keys(ch.target.format).join(' and ')} yet. Select this cell first, then press the button.`+nudge;
+    case 'action': return wrongAction(ch.target)+nudge;
+    default: return wrongFormula(ch)+nudge;
   }
+}
+function wrongValues(cells){
+  const [ref,want]=Object.entries(cells).find(([r,v])=>!valuesMatch(readCell(r), v));
+  const have=readCell(ref);
+  return isBlank(have) ? `${ref} is still empty.` : `${ref} contains "${escapeHtml(toText(have))}", but it should be "${escapeHtml(toText(want))}".`;
+}
+/** The cells and ranges that a formula reads, without dollar signs. */
+function rangesIn(formula){
+  return formula.replace(/"[^"]*"/g,'""').toUpperCase().replace(/\$/g,'').match(/\b[A-Z]{1,2}\d+(?::[A-Z]{1,2}\d+)?\b/g) || [];
+}
+function wrongFormula(ch){
+  const t=ch.target, sheet=CTX.wb.activeSheet(), cell=sheet.cells[t.cell], solution=solutionOf(ch);
+  if(!solution) return wrongValues({[t.cell]:t.value});
+  const given=(ch.grid.data||{})[t.cell];
+  if(!cell || (!cell.f && isBlank(cell.v)) || (cell.f && cell.f===given)){
+    const other=Object.keys(sheet.cells).find(ref=> sheet.cells[ref].f && ref!==t.cell && !(ch.grid.data||{})[ref]);
+    return other ? `Your formula is in ${other}, but the task asks for ${t.cell}.` : `${t.cell} still waits for your formula.`;
+  }
+  if(!cell.f) return /\w\s*\(/.test(String(cell.v)) ? `The formula in ${t.cell} needs an <b>=</b> at the start.` : `You typed the result. Write a formula in ${t.cell}, so that it changes with the data.`;
+  if(cell._isErr){
+    const code=String(cell._cache).split(' — ')[0];
+    return `${t.cell} shows <b>${escapeHtml(code)}</b>. ${ERROR_MEANING[code]||''}`;
+  }
+  const missing=missingWords(ch, cell.f);
+  if(missing.length) return `The result has to come from <b>${missing.map(escapeHtml).join('</b> and <b>')}</b>. Your formula doesn't use ${missing.length>1?'them':'it'} yet.`;
+  const mine=rangesIn(cell.f), unread=rangesIn(solution).filter(r=>!mine.includes(r));
+  if(unread.length) return `Your formula reads ${mine.length ? [...new Set(mine)].join(', ') : 'no cells'}. The task also needs <b>${[...new Set(unread)].join(', ')}</b>.`;
+  if(CTX.onlyHere) return 'The result is right for these values, but not when the data changes. Point to the cells instead of typing values, and check every condition.';
+  return `${t.cell} shows "${escapeHtml(toText(cell._cache))}", and that is not the answer yet. The cells are right, so check the signs (> or >=), the words in quotes and the order of the parts.`;
+}
+function wrongAction(t){
+  const sheet=CTX.wb.activeSheet();
+  switch(t.action){
+    case 'sort': {
+      if(!rowsAreWhole(sheet)) return 'The numbers moved, but the names stayed. Undo with Ctrl+Z, select <b>all</b> columns of the table, and sort again.';
+      const name=toText(readCell(t.col+'1'));
+      return `The rows are not in the right order yet. Look at ${escapeHtml(name)}: the ${t.dir==='desc'?'largest':'smallest'} number must come first.`;
+    }
+    case 'filter': return sheet.filterActive ? `The filter is on. Now open the arrow of column ${t.col} and leave only "${escapeHtml(t.value)}" ticked.` : 'The filter is not on yet. Press the funnel button.';
+    case 'condformat': return sheet.condRules.length ? `There is a rule, but it is not the one from the task. It needs: ${t.range}, ${escapeHtml(t.op)} ${t.value}, ${t.color}.` : `There is no rule yet. Select ${t.range} and open Conditional formatting.`;
+    case 'validation-list': return Object.keys(sheet.validations).length ? `Check the rule: all cells of ${t.range} need a list with ${t.options.map(escapeHtml).join(', ')}.` : `There is no rule yet. Select ${t.range} and open Data validation.`;
+    case 'validation-range': return Object.keys(sheet.validations).length ? `Check the rule: all cells of ${t.range} need a number between ${t.min} and ${t.max}.` : `There is no rule yet. Select ${t.range} and open Data validation.`;
+    case 'findreplace': return (CTX.actionLog||[]).some(a=>a.type==='findreplace') ? `You replaced something else. Find "${escapeHtml(t.find)}" and replace it with "${escapeHtml(t.replace)}".` : 'Nothing is replaced yet. Open Find and replace with Ctrl+H, and press Apply at the end.';
+    case 'comment': return `There is no comment on ${t.cell} yet. Select the cell, then press the button with the speech bubble.`;
+    case 'protect': return `Not all cells of ${t.range} have a lock yet. Select all of them, then press Protect.`;
+    case 'pivot': return wrongPivot(t, sheet.pivotResult);
+    case 'chart': {
+      if(!sheet.chart) return 'There is no chart yet. Select the table and press the chart button.';
+      return sheet.chart.type!==t.type ? `This is a ${sheet.chart.type} chart. The task asks for a ${t.type} chart.` : 'The chart needs the names and the numbers. Select both columns with the headings, then insert it again.';
+    }
+    default: return 'This is not what the task asks for yet.';
+  }
+}
+function wrongPivot(t, p){
+  if(!p || !p.rows) return 'There is no pivot table on this sheet yet. Open Insert → Pivot table. If you made one already, open its tab at the bottom.';
+  const names=ref=> `<b>${escapeHtml(toText((CTX.ch.grid.data||{})[ref+'1']))}</b>`, words={sum:'SUM', count:'COUNT', avg:'AVERAGE', max:'MAX', min:'MIN'};
+  const rows=t.groupCols||[t.groupCol];
+  if(rows.join()!==p.groupCols.join()) return `Look at Rows. It needs ${rows.map(names).join(', then ')}${rows.length<p.groupCols.length?' and nothing else':''}.`;
+  if(t.colCols && t.colCols.join()!==(p.colCols||[]).join()) return `Look at Columns. It needs ${t.colCols.map(names).join(', ')}.`;
+  const fields=p.valueFields && p.valueFields.length ? p.valueFields : [{col:p.valueCol, agg:p.agg}];
+  if(!fields.some(f=>f.col===t.valueCol && f.agg===t.agg)) return `Look at Values. It needs ${names(t.valueCol)} with <b>${words[t.agg]}</b>.`;
+  if(t.filter) return `Look at Filters. In ${names(t.filter.col)}, leave only <b>${escapeHtml(t.filter.val)}</b> ticked.`;
+  return 'Compare the four boxes with the task.';
 }
 function readCell(ref){
   const cell = CTX.wb.activeSheet().cells[ref];
   return cell ? (cell._cache!==undefined?cell._cache:cell.v) : '';
 }
 function valuesMatch(actual, expected){
-  if(typeof expected==='number'){ const a=parseFloat(actual); return !isNaN(a) && Math.abs(a-expected)<0.01; }
+  if(typeof expected==='number') return typeof actual==='number' && Math.abs(actual-expected)<1e-6;
   if(typeof expected==='boolean'){ return actual===expected || String(actual).toUpperCase()===String(expected).toUpperCase(); }
   return String(actual).trim().toLowerCase() === String(expected).trim().toLowerCase();
 }
+/** The functions and signs that the task asks for and the formula doesn't have. Spaces don't matter. */
+function missingWords(ch, formula){
+  const text=formula.toUpperCase().replace(/\s+/g,'');
+  return (ch.target.mustUse||[]).filter(name=> ![name, ...(SAME_AS[name]||[])].some(word=> text.includes(word.toUpperCase().replace(/\s+/g,''))));
+}
 function checkFormulaChallenge(ch){
-  const t=ch.target;
-  const cell = CTX.wb.activeSheet().cells[t.cell];
-  if(!cell) return false;
-  const formulaText = (cell.f||'').toUpperCase();
-  const formulaNorm = formulaText.replace(/\s+/g,'');
-  if(t.mustUse && t.mustUse.length){
-    const missing = t.mustUse.some(name=> [name, ...(SAME_AS[name]||[])].every(tok=>{
-      const tokUp = tok.toUpperCase();
-      const tokNorm = tokUp.replace(/\s+/g,'');
-      // Try exact match first (handles multi-word tokens like "GROUP BY"
-      // where spacing matters), then fall back to a whitespace-insensitive
-      // match so stray/extra spaces around operators don't fail a correct formula.
-      return !formulaText.includes(tokUp) && !formulaNorm.includes(tokNorm);
-    }));
-    if(missing) return false;
-  }
-  if(cell._isErr) return false;
-  if(t.value!==undefined) return valuesMatch(readCell(t.cell), t.value) && worksWithOtherData(ch);
-  if(t.patternType==='date-ddmmmyyyy'){
-    const v=String(readCell(t.cell));
-    return /^\d{2}-[A-Za-z]{3}-\d{4}$/.test(v);
-  }
-  if(t.spill){
-    return t.spill.every((val,i)=>{
-      const ref = offsetRef(t.cell, 0, i);
-      return valuesMatch(readCell(ref), val);
-    });
-  }
-  if(t.spillRows){
-    return t.spillRows.every((row,ri)=> row.every((val,ci)=> valuesMatch(readCell(offsetRef(t.cell, ri, ci)), val)));
-  }
-  return true;
+  const t=ch.target, cell=CTX.wb.activeSheet().cells[t.cell];
+  if(!cell || cell._isErr || missingWords(ch, cell.f||'').length) return false;
+  if(t.patternType==='date-ddmmmyyyy') return /^\d{2}-[A-Za-z]{3}-\d{4}$/.test(String(readCell(t.cell)));
+  const want=t.spillRows || (t.spill ? [t.spill] : [[t.value]]), have=cell._spillMatrix || [[readCell(t.cell)]];
+  // The same number of rows and columns: one row too many is a wrong answer too.
+  if(have.length!==want.length || have[0].length!==want[0].length) return false;
+  return want.every((row,r)=> row.every((v,c)=> valuesMatch(single(have[r][c]), v))) && worksWithOtherData(ch);
 }
 /** Tries the learner's formula and the solution on changed data. A typed-in answer, =IF(TRUE,"High"), or a wrong cell shows up here. */
 function worksWithOtherData(ch){
@@ -4788,7 +4897,8 @@ function worksWithOtherData(ch){
     const s=wb.sheets[CTX.wb.active]; wb.active=CTX.wb.active;
     data.forEach(([ref,v],i)=> s.setRaw(ref, change(v,i)));
     s.setRaw(at, formula); recalc(wb);
-    return toText(s.cells[at]._cache);
+    const c=s.cells[at];
+    return c._spillMatrix ? JSON.stringify(c._spillMatrix.map(row=>row.map(v=>toText(single(v))))) : toText(c._cache);
   };
   CTX.onlyHere = changes.some(change=>run(mine,change)!==run(solution,change));
   return !CTX.onlyHere;
@@ -4800,6 +4910,12 @@ function refsIn(range){
   for(let row=a.row;row<=b.row;row++) for(let col=a.col;col<=b.col;col++) out.push({row,col});
   return out;
 }
+/** Sorting must move whole rows: every row of the task is still there, with the same neighbours. */
+function rowsAreWhole(sheet){
+  const data=CTX.ch.grid.data, refs=Object.keys(data).map(parseRef);
+  const cols=[...new Set(refs.map(p=>p.col))], lines=read=>[...new Set(refs.map(p=>p.row))].map(row=>JSON.stringify(cols.map(col=>toText(read(makeRef(col,row)))))).sort().join();
+  return lines(ref=>data[ref]==null?'':data[ref])===lines(ref=>cellValue(sheet.cells[ref]));
+}
 function checkAction(t){
   const sheet=CTX.wb.activeSheet();
   switch(t.action){
@@ -4809,7 +4925,7 @@ function checkAction(t){
       const colIdx = letterToCol(t.col);
       const vals=[]; for(let r=r0;r<=r1;r++){ const cell=sheet.cells[makeRef(colIdx,r)]; vals.push(cell?parseFloat(cell.v):NaN); }
       for(let i=0;i<vals.length-1;i++){ if(t.dir==='desc' ? vals[i]<vals[i+1] : vals[i]>vals[i+1]) return false; }
-      return true;
+      return rowsAreWhole(sheet);
     }
     case 'filter': {
       if(!sheet.filterActive) return false;
@@ -4817,7 +4933,7 @@ function checkAction(t){
       if(!f || !f.selected || f.selected.length!==1) return false;
       return String(f.selected[0]).toLowerCase() === String(t.value).toLowerCase();
     }
-    case 'condformat': return sheet.condRules.some(r=> r.op===t.op && r.value===t.value && refsIn(t.range).every(p=> p.row>=r.r0 && p.row<=r.r1 && p.col>=r.c0 && p.col<=r.c1));
+    case 'condformat': return sheet.condRules.some(r=> r.op===t.op && r.value===t.value && r.bg===RULE_COLORS[t.color] && refsIn(t.range).every(p=> p.row>=r.r0 && p.row<=r.r1 && p.col>=r.c0 && p.col<=r.c1));
     case 'validation-list': {
       return refsIn(t.range).every(p=>{ const v=sheet.validations[makeRef(p.col,p.row)]; return !!v && v.type==='list' && t.options.every(o=> v.options.map(x=>x.toLowerCase()).includes(o.toLowerCase())); });
     }
@@ -4857,7 +4973,8 @@ function checkAction(t){
       const c=sheet.chart;
       if(!c || !c.values || !c.values.length) return false;
       if(t.type && c.type!==t.type) return false;
-      return true;
+      const used=Object.keys(CTX.ch.grid.data).map(parseRef);
+      return used.every(p=> p.row>=c.range.r0 && p.row<=c.range.r1 && p.col>=c.range.c0 && p.col<=c.range.c1);
     }
     default: return false;
   }
@@ -4961,9 +5078,18 @@ function startExam(){
     used.add(pick);
     qs.push(pick);
   }
-  EXAM = { qs, i:0, score:0 };
+  EXAM = { qs, i:0, score:0, missed:[] };
   showExamQuestion();
   showView('view-exam');
+}
+/** Every question that went wrong: the right answer, why, and the lesson that teaches it. */
+function examReviewHtml(missed){
+  if(!missed.length) return '';
+  return `<div class="exam-review"><h3>📝 Learn from the ones you missed</h3>${missed.map(q=>{
+    const answer=q.type==='mcq' ? q.options[q.answer] : describeChallengeTarget(q), at=WORLDS.findIndex(w=>w.challenges.some(c=>c.id===q.id));
+    return `<details><summary>${q.title}</summary><p>${q.task||q.story}</p><p><b>✅ Answer:</b> <code>${escapeHtml(answer)}</code></p><p>${q.explain}</p>
+      <button class="btn btn-ghost btn-sm" onclick="openLesson(${at})">📖 Read the lesson: ${WORLDS[at].name}</button></details>`;
+  }).join('')}</div>`;
 }
 function showExamQuestion(){
   const box=document.getElementById('exam-box');
@@ -4971,13 +5097,14 @@ function showExamQuestion(){
   if(EXAM.i>=EXAM.qs.length){
     box.innerHTML = `<div class="lesson-card" style="text-align:center;">
       <div class="big-icon">🎓</div>
-      <h2>${EXAM.score>=7?'Certified!':'Almost there!'}</h2>
+      <h2>${EXAM.score>=7?'Certified!':EXAM.score>=5?'Almost there!':'Good practice!'}</h2>
       <p>You scored ${EXAM.score} / ${EXAM.qs.length}.</p>
-      ${EXAM.score>=7? '<p>You\'ve earned the Excel and Google Sheets certificate.</p>' : '<p>Review a few more worlds and try again — you\'re close!</p>'}
+      ${EXAM.score>=7? '<p>You\'ve earned the Excel and Google Sheets certificate.</p>' : '<p>You need 7. Read the answers below, practise those worlds, and try again.</p>'}
       <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
         <button class="btn btn-amber" onclick="startExam()">🔁 Retake Exam</button>
         <button class="btn btn-primary" onclick="showView('view-home')">Back to Home</button>
       </div>
+      ${examReviewHtml(EXAM.missed||[])}
     </div>`;
     recordExamResult(EXAM.score, EXAM.qs.length);
     if(EXAM.score>=7){ unlockAchievement('exam_pass'); confetti(); playSound('victory'); setTimeout(showCertificate, 900); }
@@ -4999,6 +5126,7 @@ function showExamQuestion(){
 }
 function examSubmit(){
   if(EXAM.waiting) return; // a second tap on the button must not answer the next question
+  if(EXAM.qs[EXAM.i].type==='mcq' && CTX.mcqSelected==null){ toast('Choose an answer first.'); return; }
   EXAM.waiting=true;
   commitPendingEdit();
   const q=EXAM.qs[EXAM.i];
@@ -5008,7 +5136,7 @@ function examSubmit(){
   else if(q.type==='format'){ const cell=CTX.wb.activeSheet().cell(q.target.cell); ok = Object.entries(q.target.format).every(([k,v])=> !!cell.fmt[k]===!!v); }
   else if(q.type==='action') ok = checkAction(q.target);
   else ok = checkFormulaChallenge(q);
-  if(ok) EXAM.score++;
+  if(ok) EXAM.score++; else (EXAM.missed=EXAM.missed||[]).push(q);
   toast(ok?'✅ Correct':'❌ Incorrect', ok?'':'bad');
   EXAM.i++;
   setTimeout(()=>{ if(document.getElementById('view-exam').classList.contains('active')) showExamQuestion(); }, 700);

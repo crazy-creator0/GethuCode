@@ -61,7 +61,7 @@
       </div>
       <div class="hero-card">
         <table class="mini-sheet">
-          <tr><th></th><th>A</th><th>B</th><th>C</th></tr>
+          <tr><td></td><th>A</th><th>B</th><th>C</th></tr>
           <tr><th>1</th><td>Region</td><td>Sales</td><td class="formula">=SUMIF(A:A,"North",B:B)</td></tr>
           <tr><th>2</th><td>North</td><td>4200</td><td>9800</td></tr>
           <tr><th>3</th><td>South</td><td>3100</td><td></td></tr>
@@ -77,7 +77,7 @@
 
   <!-- ============ WORLD MAP ============ -->
   <section class="view" id="view-worldmap">
-    <div class="section-title"><h2>🗺 World Map</h2><span class="tag">Pick a world</span></div>
+    <div class="section-title"><h1>🗺 World Map</h1><span class="tag">Pick a world</span></div>
     <div class="world-grid" id="world-grid"></div>
   </section>
 
@@ -87,7 +87,7 @@
     <div style="display:flex; align-items:center; gap:14px; margin-top:8px;">
       <div style="font-size:44px;" id="world-detail-icon"></div>
       <div>
-        <h2 id="world-detail-title" style="margin:0;"></h2>
+        <h1 id="world-detail-title" style="margin:0;"></h1>
         <p id="world-detail-tag" style="margin:2px 0 0; color:color-mix(in srgb, var(--ink) 74%, transparent);"></p>
       </div>
     </div>
@@ -103,11 +103,12 @@
   <section class="view" id="view-challenge">
     <div class="challenge-wrap">
       <div class="brief">
+        <nav class="crumbs" id="brief-crumbs" aria-label="Breadcrumb"></nav>
         <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
           <div class="kicker" id="brief-kicker"></div>
           <div class="timer-pill" id="challenge-timer" style="display:none;"></div>
         </div>
-        <h3 id="brief-title"></h3>
+        <h1 id="brief-title"></h1>
         <p id="brief-story"></p>
         <div class="goal" id="brief-goal"></div>
         <div class="excel-note" id="brief-excel" hidden></div>
@@ -127,26 +128,26 @@
 
   <!-- ============ ACHIEVEMENTS ============ -->
   <section class="view" id="view-achievements">
-    <div class="section-title"><h2>🏅 Achievements</h2><span class="tag" id="ach-count">0 / 0</span></div>
+    <div class="section-title"><h1>🏅 Achievements</h1><span class="tag" id="ach-count">0 / 0</span></div>
     <div class="ach-grid" id="ach-grid"></div>
   </section>
 
   <!-- ============ DASHBOARD ============ -->
   <section class="view" id="view-dashboard">
-    <div class="section-title"><h2>📊 Player Dashboard</h2><span class="tag">Your journey at a glance</span></div>
+    <div class="section-title"><h1>📊 Player Dashboard</h1><span class="tag">Your journey at a glance</span></div>
     <div id="dash-root"></div>
   </section>
 
   <!-- ============ SANDBOX ============ -->
   <section class="view" id="view-sandbox">
-    <div class="section-title"><h2>🧪 Sandbox Mode</h2><span class="tag">No rules, just practice</span></div>
+    <div class="section-title"><h1>🧪 Sandbox Mode</h1><span class="tag">No rules, just practice</span></div>
     <p style="color:color-mix(in srgb, var(--ink) 74%, transparent); max-width:60ch;">A full blank workbook — two sheet tabs, every function from the game, every toolbar action. Practice freely; nothing here is graded.</p>
     <div id="sandbox-host"></div>
   </section>
 
   <!-- ============ EXAM ============ -->
   <section class="view" id="view-exam">
-    <div class="section-title"><h2>🎓 Certification Exam</h2><span class="tag">10 random questions</span></div>
+    <div class="section-title"><h1>🎓 Certification Exam</h1><span class="tag">10 random questions</span></div>
     <div id="exam-box"></div>
   </section>
 

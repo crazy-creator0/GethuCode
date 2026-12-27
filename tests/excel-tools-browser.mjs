@@ -229,9 +229,9 @@ for (const [skin, width, height] of [['excel', 1280, 900], ['sheets', 1280, 900]
     await sheet([[5], [50]]);
     await drag('A1', 'A2'); await run('toolbarCondFormat');
     await page.locator('#modalVal').fill('10'); await page.locator('#modalApplyBtn').click();
-    assert.match(await td('A2').getAttribute('style'), /#1c8a5c/);
+    assert.match(await td('A2').getAttribute('style'), /#b7e1cd/);
     await run('toolbarCondFormat'); await page.locator('#modalClearRules').click();
-    assert.doesNotMatch(await td('A2').getAttribute('style'), /#1c8a5c/);
+    assert.doesNotMatch(await td('A2').getAttribute('style'), /#b7e1cd/);
     await td('B1').click(); await run('toolbarValidation');
     await page.locator('#modalOpts').fill('Yes, No'); await keys('Enter');
     await td('B1').locator('select').selectOption('No');
@@ -337,6 +337,57 @@ for (const [skin, width, height] of [['excel', 1280, 900], ['sheets', 1280, 900]
     await td(at.cell).dblclick(); await page.keyboard.type(at.formula);
     await page.getByRole('button', { name: /Check My Work/ }).click();
     assert.equal(await page.evaluate(() => !!CTX.solved), true);
+  });
+  await check('a wrong answer says what is wrong', async () => {
+    const says = async (id, work, message) => {
+      await page.evaluate(ch => { const w = WORLDS.find(x => x.challenges.some(c => c.id === ch)); openChallenge(w.id, w.challenges.findIndex(c => c.id === ch)); }, id);
+      await page.evaluate(work);
+      await page.getByRole('button', { name: /Check My Work/ }).click();
+      assert.match(await page.locator('#feedback-box').innerText(), message, id);
+      assert.equal(await page.evaluate(() => !!CTX.solved), false, id);
+    };
+    const put = (ref, v) => `selectCell('${ref}'); commitActiveCellValue(${JSON.stringify(v)});`;
+    await says('w2c1', put('C3', '=SUM(A1:A5)'), /Your formula is in C3, but the task asks for B1/);
+    await says('w2c1', put('B1', 'SUM(A1:A5)'), /needs an = at the start/);
+    await says('w2c1', put('B1', '3100'), /You typed the result/);
+    await says('w2c1', put('B1', '=A1+A2+A3+A4+A5'), /has to come from SUM/);
+    await says('w2c1', put('B1', '=SUM(A1:A4)'), /reads A1:A4.*needs A1:A5/s);
+    await says('w2c4', put('B1', '=IF(A1>500,Free,Pay)'), /#NAME\?.*double quotes/s);
+    await says('w2c4', put('B1', '=IF(A1>500,"Pay","Free")'), /B1 shows "Pay"/);
+    await says('w4c3', put('A1', '15 pcs'), /A1 contains "15 pcs"/);
+    await says('w11c4', put('E1', '=FILTER(A1:C5,B1:B5="Madurai")'), /.+/);
+    await says('w1c2', put('A1', 'Cash box'), /B1 is still empty/);
+    await says('w18c1', '', /no pivot table/);
+    await says('w1c1', 'document.querySelector(\'.mcq-option[data-idx="1"]\').click()', /the letter comes first/);
+    // Sorting only the numbers tears the rows apart.
+    await says('w2b1', () => { const { cells } = CTX.wb.activeSheet(); [87, 66, 52, 41].forEach((v, i) => { cells[`B${i + 2}`].v = v; cells[`B${i + 2}`]._cache = v; }); }, /names stayed/);
+  });
+  await check('a question without a choice is not counted as wrong', async () => {
+    await page.evaluate(() => openChallenge('w1', 0));
+    const before = await page.evaluate(() => STATE.accuracy.attempts);
+    await page.getByRole('button', { name: /Check My Work/ }).click();
+    assert.equal(await page.evaluate(() => STATE.accuracy.attempts), before);
+  });
+  await check('the table of a lesson shows its formulas and opens for practice', async () => {
+    await page.evaluate(() => window.openLesson(1));
+    assert.equal(await page.locator('.lesson-formula').innerText().then(t => t.replace(/\s+/g, ' ')), 'B5 =SUM(B2:B4)');
+    await page.locator('.has-formula[data-ref="B7"]').click();
+    assert.match(await page.locator('.lesson-formula').innerText(), /=MAX\(B2:B4\)/);
+    await page.getByRole('button', { name: /Open this table/ }).click();
+    assert.equal(await shown('B5'), '2010');
+    await td('B2').dblclick(); await keys('Control+a'); await page.keyboard.type('1000'); await keys('Enter');
+    assert.equal(await shown('B5'), '2390');
+  });
+  await check('the exam shows the answers of missed questions', async () => {
+    await page.evaluate(() => { startExam(); EXAM.qs = [WORLDS[0].challenges[0], WORLDS[1].challenges[0]]; showExamQuestion(); });
+    await page.locator('#exam-stage .mcq-option[data-idx="1"]').click();
+    await page.getByRole('button', { name: /Submit Answer/ }).click();
+    await page.waitForFunction(() => EXAM.i === 1 && CTX.ch === EXAM.qs[1]);
+    await page.getByRole('button', { name: /Submit Answer/ }).click();
+    await page.locator('.exam-review summary').nth(1).click();
+    assert.match(await page.locator('.exam-review').innerText(), /=SUM\(A1:A5\)/);
+    await page.locator('.exam-review details').nth(1).getByRole('button', { name: /Read the lesson/ }).click();
+    assert.match(await page.locator('#lesson-content h1').innerText(), /first formulas/);
   });
   await check('the exam counts every question once', async () => {
     await page.evaluate(() => {

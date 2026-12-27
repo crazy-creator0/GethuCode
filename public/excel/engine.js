@@ -754,15 +754,15 @@ function showNumber(n, fmt){
    real function: paste the link, name the range, get the external data
    spilled into your sheet — the actual muscle memory, on a source that
    can't ever go offline or need re-authorizing mid-lesson. */
-const DEMO_IMPORT_URL = 'https://docs.google.com/spreadsheets/d/1LAZYLEARNER-DEMO-EXTERNAL-SHEET/edit';
+const DEMO_IMPORT_URL = 'https://docs.google.com/spreadsheets/d/GETHUCODE-PRACTICE-FILE/edit';
 const DEMO_IMPORT_SHEET_NAME = 'DemoSales';
 const DEMO_IMPORT_DATA = [
-  ['Region','Product','Sales'],
-  ['North','Widget',420],
-  ['South','Gadget',260],
-  ['East','Widget',610],
-  ['West','Gadget',180],
-  ['North','Gadget',300]
+  ['City','Item','Sales'],
+  ['Karur','Pen',420],
+  ['Salem','Bag',260],
+  ['Karur','Bag',610],
+  ['Erode','Pen',180],
+  ['Salem','Pen',300]
 ];
 function normalizeImportUrl(u){
   return String(u==null?'':u).trim().replace(/['"]/g,'').replace(/\/edit.*$/,'').replace(/\/+$/,'').toLowerCase();
