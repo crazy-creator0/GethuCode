@@ -48,6 +48,7 @@ import { goalLanguage } from '../engine/drill.js';
 import { bestVersion, versionsOf } from '../engine/versions.js';
 import { currentGoal } from '../data/roadmap.js';
 import { languageRow } from './taskLanguages.js';
+import { openInLesson, opensInLesson } from './inlineExercise.js';
 
 let READER_STATE = {
   lessonId: null,  // current lesson id string
@@ -1001,6 +1002,7 @@ window.updateTutorialPreview = function (id, lang, opts) {
       let frame = document.createElement('iframe');
       frame.id = previewEl.id;
       frame.className = 'code-preview-iframe';
+      frame.title = 'Result of this example';
       frame.setAttribute('sandbox', 'allow-scripts');
       previewEl.replaceWith(frame);
       previewEl = frame;
@@ -1615,7 +1617,7 @@ function parseMarkdownBlock(md, lessonId, chapterNum) {
             // Python and Java get a light placeholder; the iframe is only made on the first ▶ Run.
             (lc === 'python' || lc === 'java'
               ? '<div id="preview_' + id + '" class="code-preview-iframe py-ph"></div>'
-              : '<iframe id="preview_' + id + '" class="code-preview-iframe"' +
+              : '<iframe id="preview_' + id + '" class="code-preview-iframe" title="Result of this example"' +
                 ' sandbox="allow-scripts"></iframe>') +
             '</div>';
         }
@@ -1962,17 +1964,30 @@ function renderChapterPage(chapter, chapters, lesson, nextLesson, goToChapter, l
       }
     });
   }
-  // Challenge links become exercise cards: the question in one line, click to open it.
+  // Challenge links become exercise cards: the question in one line, click to open it below, in the same lab.
+  let drawLabs = function () {};
+  function drawCard(a, c) {
+    const passed = isChallengePassed(STATE, c.id);
+    a.classList.toggle('ex-card-done', passed);
+    a.innerHTML = exerciseCardHtml(c, 'Exercise', passed);
+  }
+  function openCard(a, id, again) {
+    openInLesson(a, id, { lessonId: lesson.id, again, refresh: function () {
+      contentDiv.querySelectorAll('.ex-inline[data-ex]').forEach(function (card) { drawCard(card, findLessonChallenge(getAllChallenges(), card.getAttribute('data-title'), lesson.id)); });
+      drawLabs();
+      progress.changed();
+    } });
+  }
   if (lesson) {
     contentDiv.querySelectorAll('.challenge-link:not(.animlab-link)').forEach(function (a) {
       var c = findLessonChallenge(getAllChallenges(), a.getAttribute('data-title') || '', lesson.id);
       if (!c) return;
       a.classList.add('ex-card', 'ex-inline');
-      if (isChallengePassed(STATE, c.id)) a.classList.add('ex-card-done');
-      a.innerHTML = exerciseCardHtml(c, 'Exercise', isChallengePassed(STATE, c.id));
+      a.dataset.ex = c.id;
+      drawCard(a, c);
       var versions = versionsOf(trackChallenges(lesson.id), c);
       // A link without a language stands for every version of the task.
-      if (versions.length > 1 && a.getAttribute('data-title') !== c.title) a.after(languageRow(versions, null, function (id) { VIEW.trackId = lesson.id; VIEW.challengeId = id; VIEW.lessonId = null; }));
+      if (versions.length > 1 && a.getAttribute('data-title') !== c.title) a.after(languageRow(versions, null, function (id) { openCard(a, id); }, function () { }));
     });
   }
   // Bind challenge link clicks — navigate to matching challenge
@@ -1990,7 +2005,9 @@ function renderChapterPage(chapter, chapters, lesson, nextLesson, goToChapter, l
         var match = findLessonChallenge(all, title, lessonTrack);
         if (match) challengeId = match.id;
       }
-      if (challengeId) {
+      if (challengeId && match && opensInLesson(match)) {
+        openCard(a, challengeId);
+      } else if (challengeId) {
         VIEW.trackId = lessonTrack;
         VIEW.challengeId = challengeId;
         VIEW.lessonId = null;
@@ -2004,7 +2021,12 @@ function renderChapterPage(chapter, chapters, lesson, nextLesson, goToChapter, l
   mountPlaygrounds(contentDiv);
   bindLabLinks(contentDiv);
   foldDeeper(contentDiv);
-  buildLabStepper(contentDiv, chapter, labs, progress);
+  drawLabs = buildLabStepper(contentDiv, chapter, labs, progress);
+  // The app was drawn again while an exercise was open: open it again.
+  if (VIEW.openExercise) {
+    const card = contentDiv.querySelector('.lab-panel:not([hidden]) .ex-inline[data-ex="' + VIEW.openExercise + '"]');
+    if (card) openCard(card, VIEW.openExercise, true); else VIEW.openExercise = null;
+  }
   mountRecall(contentDiv, lesson.id);
   mountGlossary(contentDiv, lesson.id, chapter);
   wrap.appendChild(contentDiv);
@@ -2417,6 +2439,7 @@ export function renderLesson(lessonId) {
       unit: lesson && lesson.unit,
       status: function (lab) { return labStatus(STATE, lessonId, lab); },
       mark: function (lab, done) { markLab(STATE, lessonId, lab.id, done); saveProgress(STATE); drawLessonProgress(); },
+      changed: drawLessonProgress,
       open: function (labId) {
         STATE.lastLab = STATE.lastLab || {};
         if (STATE.lastLab[lessonId] === labId) return;
@@ -2431,6 +2454,7 @@ export function renderLesson(lessonId) {
     function goToChapter(idx) {
       // Clamp to valid range
       idx = Math.max(0, Math.min(idx, chapters.length - 1));
+      if (READER_STATE.chapterIdx !== idx) VIEW.openExercise = null;
       READER_STATE.chapterIdx = idx;
 
       // Highlight active ToC link

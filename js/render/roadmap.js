@@ -18,6 +18,7 @@ import { CHALLENGES } from '../data/catalog.js';
 import { getAllChallenges, trackIdOf } from '../data/challengeLoader.js';
 import { LESSONS } from '../data/lessons.js';
 import { beginRedo } from '../engine/results.js';
+import { askingPath, pathSuggestion, pathQuizHtml, bindPathQuiz } from './pathQuiz.js';
 import { renderApp } from './layout.js';
 
 export { GOALS, currentGoal, stageStates };
@@ -123,18 +124,21 @@ export function renderRoadmap() {
   const goal = currentGoal();
   const div = document.createElement('div');
   div.className = 'rm';
+  const asking = askingPath(goal), tip = !goal && pathSuggestion();
   const goalCards = goalCardList().map(function (g) {
     const intro = GOAL_INTRO[g.group || g.id];
+    const best = tip && tip.road === (g.group || g.id);
     const on = goal && (goal.id === g.id || (g.group && goal.group === g.group));
-    return '<button type="button" class="rm-goal' + (on ? ' on' : '') + '" data-goal="' + g.id + '">' +
-      '<span class="rm-goal-icon">' + g.icon + '</span><span class="rm-goal-text"><span class="rm-goal-name">' + escHtml(g.name) + '</span>' +
+    return '<button type="button" class="rm-goal' + (on ? ' on' : '') + (best ? ' best' : '') + '" data-goal="' + g.id + '">' +
+      '<span class="rm-goal-icon">' + g.icon + '</span><span class="rm-goal-text">' + (best ? '<span class="rm-goal-best">⭐ Suggested for you</span>' : '') + '<span class="rm-goal-name">' + escHtml(g.name) + '</span>' +
       '<span class="rm-goal-job">' + escHtml(intro.job) + '</span><span class="rm-goal-example">For example: ' + escHtml(intro.example) + '</span>' +
       '<span class="rm-goal-start">' + escHtml(intro.start) + '</span></span></button>';
   }).join('');
 
   let body = '', next = null;
   if (!goal) {
-    body = '<p class="rm-pick">👆 Tap the one that sounds like fun. Not sure? Take any of them: you can switch at any time, and nothing is lost.</p>';
+    body = asking ? '' : '<p class="rm-pick">👆 Tap the road that you want. You can switch at any time, and nothing is lost.</p>' +
+      '<p class="rm-pick"><button type="button" class="rm-btn ghost" data-path-again>' + (tip ? '↺ Answer the questions again' : 'Not sure? Answer 3 questions') + '</button></p>';
   } else {
     const states = stageStates(goal);
     next = nextUp(goal, states);
@@ -180,8 +184,11 @@ export function renderRoadmap() {
 
   div.innerHTML =
     '<div class="rm-hero"><h1 class="rm-h1">Your roadmap</h1>' +
-    '<p class="rm-sub">What would you like to do? You need no experience. Every lesson is open, and your road shows the best order.</p>' +
-    '<div class="rm-goals">' + goalCards + '</div>' +
+    (tip ? '<div class="rm-suggest" tabindex="-1"><p><b>We suggest: ' + escHtml(goalCardList().find(g => (g.group || g.id) === tip.road).name) + '.</b> ' + escHtml(tip.why) +
+      (tip.also ? ' You also liked the work of a ' + escHtml(goalCardList().find(g => (g.group || g.id) === tip.also).name.toLowerCase()) + '.' : '') + ' You decide.</p>' +
+      (tip.check ? '<p>You know some code already. After you pick, "Find my start" shows at which stage to begin.</p>' : '') + '</div>'
+      : '<p class="rm-sub">' + (asking ? 'You need no experience. Three easy questions help you to pick your road.' : 'What would you like to do? You need no experience. Every lesson is open, and your road shows the best order.') + '</p>') +
+    (asking ? pathQuizHtml() : '<div class="rm-goals">' + goalCards + '</div>') +
     '</div>' + body +
     '<button type="button" class="rm-btn ghost" data-summary>📖 Lesson summary: every chapter on one page</button>' +
     '<details class="rm-more"><summary>Other tracks to explore later</summary><p>Vue, Angular, animations, testing, DevOps, security and design are in the ☰ menu. They are shorter lessons with a few exercises each, and no roadmap needs them.</p></details>';
@@ -195,6 +202,7 @@ export function renderRoadmap() {
         document.querySelector('.rm-next')?.scrollIntoView({ block: 'center' });
       };
     });
+    bindPathQuiz(div, renderApp);
     const g = currentGoal();
     function find(ref) { const p = ref.split(':').map(Number); return g.stages[p[0]].items[p[1]]; }
     div.querySelectorAll('[data-summary]').forEach(function (b) {

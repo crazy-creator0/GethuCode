@@ -16,10 +16,17 @@ const menuRow = (page, selector, name) => page.evaluate(([css, text]) => [...doc
 const PAGES = {
   async 'welcome page'(page, url) { await page.goto(url.replace('app.html', 'index.html')); },
   async roadmap(page, url) { await page.goto(url); await page.waitForSelector('.rm-h1'); },
+  async 'road questions'(page, url) { await page.addInitScript(() => localStorage.removeItem('gethucode.goal')); await page.goto(url); await page.waitForSelector('.pq'); },
   async menu(page, url) { await PAGES.roadmap(page, url); await page.click('#mobileNavBtn'); },
   async track(page, url) { await PAGES.menu(page, url); await menuRow(page, '.tree-track:not(.lesson-row)', 'JavaScript Core'); await page.waitForSelector('.ex-card, .track-challenge-item'); },
   async exercise(page, url) { await PAGES.track(page, url); await page.click('.ex-card, .track-challenge-item'); await page.waitForSelector('.challenge-title'); },
   async lesson(page, url) { await PAGES.menu(page, url); await menuRow(page, '.lesson-row', 'HTML Fund'); await page.waitForSelector('.chapter-page'); },
+  async 'exercise in a lesson'(page, url) {
+    await PAGES.lesson(page, url);
+    for (let i = 0; i < 6 && !await page.locator('.lab-panel:not([hidden]) .ex-inline').count(); i++) await page.locator('.lab-pill').nth(i).click();
+    await page.locator('.lab-panel:not([hidden]) .ex-inline').first().click();
+    await page.waitForSelector('.ex-here .challenge-wrap');
+  },
   async 'code lab'(page, url) { await PAGES.roadmap(page, url); await page.click('#playgroundBtn'); await page.waitForSelector('.playground-title'); }
 };
 

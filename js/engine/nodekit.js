@@ -100,9 +100,11 @@ export function nodeKit(options) {
   }
 
   // ---------- node:events ----------
+  // No #private fields in this function: the build turns them into helpers outside of it, and only its text goes into the page.
+  const listeners = new WeakMap();
+  const heard = em => { if (!listeners.has(em)) listeners.set(em, new Map()); return listeners.get(em); };
   class EventEmitter {
-    #on = new Map();
-    on(name, fn) { this.#on.set(name, [...(this.#on.get(name) || []), fn]); return this; }
+    on(name, fn) { heard(this).set(name, [...(heard(this).get(name) || []), fn]); return this; }
     addListener(name, fn) { return this.on(name, fn); }
     once(name, fn) {
       const one = (...a) => { this.off(name, one); fn.apply(this, a); };
@@ -110,14 +112,14 @@ export function nodeKit(options) {
       return this.on(name, one);
     }
     off(name, fn) {
-      const list = this.#on.get(name) || [], i = list.findLastIndex(f => f === fn || f.fn === fn);
-      if (i >= 0) this.#on.set(name, list.filter((_, k) => k !== i));
+      const list = heard(this).get(name) || [], i = list.findLastIndex(f => f === fn || f.fn === fn);
+      if (i >= 0) heard(this).set(name, list.filter((_, k) => k !== i));
       return this;
     }
     removeListener(name, fn) { return this.off(name, fn); }
-    listenerCount(name) { return (this.#on.get(name) || []).length; }
+    listenerCount(name) { return (heard(this).get(name) || []).length; }
     emit(name, ...args) {
-      const list = this.#on.get(name) || [];
+      const list = heard(this).get(name) || [];
       if (!list.length && name === 'error') throw args[0] instanceof Error ? args[0] : new Error('Unhandled error. (' + inspect(args[0]) + ')');
       list.forEach(fn => fn.apply(this, args));
       return list.length > 0;

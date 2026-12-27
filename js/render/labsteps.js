@@ -150,11 +150,12 @@ function labStatusBox(box, lab, st, onMark, unit) {
  * Splits contentDiv into steps, one per lab in `labs` (from chapterLabs). A chapter with fewer
  * than two labs stays one page and only gets the status box.
  * `progress`: { start: labId to open, status(lab), mark(lab, done), open(labId), unit }
+ * Returns a function that draws the progress again, for an exercise that was solved inside the lab.
  */
 export function buildLabStepper(contentDiv, chapter, labs, progress) {
   const kids = Array.prototype.slice.call(contentDiv.children);
   const heads = kids.filter(function (n) { return n.classList && n.classList.contains('section-heading'); });
-  if (!labs.length) return;
+  if (!labs.length) return function () {};
   if (heads.length < 2) {
     const box = document.createElement('div');
     const draw = function () {
@@ -163,7 +164,7 @@ export function buildLabStepper(contentDiv, chapter, labs, progress) {
     draw();
     contentDiv.appendChild(box);
     progress.open(labs[0].id);
-    return;
+    return draw;
   }
 
   const steps = [{ label: { pill: '👋 Start', title: 'Start here' }, nodes: [] }];
@@ -190,6 +191,8 @@ export function buildLabStepper(contentDiv, chapter, labs, progress) {
     const panel = document.createElement('section');
     panel.className = 'lab-panel' + (i === 0 && steps[0].label.pill === '👋 Start' ? ' lab-intro' : '');
     st.nodes.forEach(function (n) { panel.appendChild(n); });
+    // The chapter title is on another step, so here the lab title is the next level after the lesson's name.
+    if (labAt(i) && st.nodes[0].tagName === 'H3') st.nodes[0].setAttribute('aria-level', '2');
     boxes.push(labAt(i) ? panel.appendChild(document.createElement('div')) : null);
     const foot = document.createElement('div');
     foot.className = 'lab-foot';
@@ -293,4 +296,5 @@ export function buildLabStepper(contentDiv, chapter, labs, progress) {
   panels.forEach(function (p) { contentDiv.appendChild(p); });
   drawProgress();
   show(cur, false);
+  return drawProgress;
 }

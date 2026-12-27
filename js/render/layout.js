@@ -111,7 +111,7 @@ if (typeof window !== 'undefined' && typeof window.addEventListener === 'functio
 }
 
 /** The same control in the freshly drawn page: by id, else by its tag, its data attributes and its name. */
-function findAgain(app, old) {
+export function findAgain(app, old) {
   if (old.id) return document.getElementById(old.id);
   const name = el => el.tagName + [...el.attributes].filter(a => a.name.startsWith('data-')).map(a => a.name + a.value).join() + (el.getAttribute('aria-label') || el.textContent.trim());
   const wanted = name(old);
