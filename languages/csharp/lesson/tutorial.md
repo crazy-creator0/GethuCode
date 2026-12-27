@@ -1685,13 +1685,13 @@ Between reading and writing, somebody else may come in. Each `await` is such a g
 
 ```csharp
 int seats = 1;
-bool[] sold = await Task.WhenAll(Buy(), Buy());
+bool[] sold = await Task.WhenAll(Buy(10), Buy(60));
 Console.WriteLine($"sold {sold.Count(s => s)} tickets, seats left: {seats}");
 
-async Task<bool> Buy()
+async Task<bool> Buy(int payment)
 {
     if (seats < 1) return false;
-    await Task.Delay(10); // payment
+    await Task.Delay(payment); // milliseconds
     seats--;
     return true;
 }
