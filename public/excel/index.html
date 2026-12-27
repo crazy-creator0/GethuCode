@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Excel and Google Sheets · GethuCode</title>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<div id="gsm-root">
+
+<main id="app">
+
+  <!-- ============ TOP BAR ============ -->
+  <header class="topbar">
+    <a class="back-home" href="../app.html" title="Back to your roadmap" aria-label="Back to GethuCode">← GethuCode</a>
+    <button type="button" class="brand" onclick="showView('view-home')">
+      <div class="logo-grid"></div> <span class="brand-text">Excel &amp; Google Sheets</span>
+    </button>
+    <div class="spacer"></div>
+    <div class="topbar-controls" id="topbarControls">
+      <div class="hud-stats">
+        <div class="stat-pill"><span class="ic">⭐</span><span id="hud-level">Lv 1</span></div>
+        <div class="stat-pill"><span class="ic">💰</span><span id="hud-coins">0</span></div>
+        <div class="stat-pill"><span class="ic">🔥</span><span id="hud-streak">0</span></div>
+        <div class="stat-pill" style="gap:8px;">
+          <div class="xpbar-wrap"><i id="hud-xpbar" style="width:0%"></i></div>
+          <span id="hud-xp-text" style="font-weight:600; font-size:11px;">0 / 100 XP</span>
+        </div>
+      </div>
+      <div class="hud-actions">
+        <button class="icon-btn" id="open-dashboard" title="Dashboard &amp; progress" aria-label="Dashboard &amp; progress"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="20" x2="5" y2="11"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="19" y1="20" x2="19" y2="14"/></svg></button>
+        <button class="icon-btn" id="toggle-timer" title="Toggle timed mode (worlds 10+)" aria-label="Toggle timed mode (worlds 10+)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.8"/><path d="M9.5 2.5h5"/></svg></button>
+        <button class="icon-btn" id="toggle-sound" title="Toggle sound" aria-label="Toggle sound"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.6l5 4v-13l-5 4H4z"/><path d="M16.8 8.2a5.5 5.5 0 010 7.6"/><path d="M19.3 5.7a9 9 0 010 12.6"/></svg></button>
+        <button class="icon-btn" id="open-sound-settings" title="Customize sounds" aria-label="Customize sounds"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 13.5c.05.5.05 1 0 1.5l1.6 1.25a1 1 0 01.24 1.28l-1.5 2.6a1 1 0 01-1.2.44l-1.9-.76a7.4 7.4 0 01-1.3.75l-.29 2a1 1 0 01-1 .84h-3a1 1 0 01-1-.84l-.29-2a7.4 7.4 0 01-1.3-.75l-1.9.76a1 1 0 01-1.2-.44l-1.5-2.6a1 1 0 01.24-1.28L6.6 15c-.05-.5-.05-1 0-1.5L5 12.25a1 1 0 01-.24-1.28l1.5-2.6a1 1 0 011.2-.44l1.9.76c.4-.31.84-.56 1.3-.75l.29-2a1 1 0 011-.84h3a1 1 0 011 .84l.29 2c.46.19.9.44 1.3.75l1.9-.76a1 1 0 011.2.44l1.5 2.6a1 1 0 01-.24 1.28L19.4 13.5z"/></svg></button>
+        <button class="icon-btn" id="toggle-dark" title="Toggle dark mode" aria-label="Toggle dark mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.3A8.5 8.5 0 119.7 3.5a7 7 0 0010.8 10.8z"/></svg></button>
+        <button class="icon-btn" id="toggle-contrast" title="High contrast" aria-label="High contrast"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 000 18z" fill="currentColor" stroke="none"/></svg></button>
+        <button class="icon-btn" id="toggle-textsize" title="Large text" aria-label="Large text"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19L8 6l5 13"/><path d="M4.2 15h7.6"/><path d="M15 19l3-8 3 8"/><path d="M15.7 16.6h4.6"/></svg></button>
+        <button class="icon-btn" id="toggle-ui-skin" title="Switch Sheets / Excel view" aria-label="Switch Sheets / Excel view"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h13l-3.5-3.5"/><path d="M18 16H5l3.5 3.5"/></svg></button>
+        <button class="icon-btn" id="topbar-reset-progress" title="Reset progress" aria-label="Reset progress"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9 7V4.8A1.2 1.2 0 0110.2 3.6h3.6A1.2 1.2 0 0115 4.8V7"/><path d="M18.5 7l-.8 12.2a2 2 0 01-2 1.8H8.3a2 2 0 01-2-1.8L5.5 7"/><path d="M10 11v6M14 11v6"/></svg></button>
+      </div>
+    </div>
+    <button class="icon-btn menu-toggle" id="menu-toggle" title="Menu" aria-label="Menu"><span class="menu-toggle-icon" id="menuToggleIcon">☰</span></button>
+  </header>
+
+  <!-- ============ HOME ============ -->
+  <section class="view active" id="view-home">
+    <div class="hero">
+      <div>
+        <h1 class="display">Learn Excel and Google Sheets<br>by actually <span style="color:var(--accent-green);">playing</span>.</h1>
+        <p id="hero-copy">Nineteen worlds with a real spreadsheet to type in: formulas, lookups, dates, pivot tables, charts and dashboards. Read a short lesson, then solve it yourself. The lessons use Google Sheets menus because Sheets is free, and every world says what is different in Excel.</p>
+        <div class="hero-actions">
+          <button class="btn btn-primary" id="btn-continue" style="display:none;" onclick="ensureUISkin(continueLearning)">▶ Continue where you left off</button>
+          <button class="btn btn-primary" onclick="ensureUISkin(()=>{ showView('view-worldmap'); renderWorldMap(); })">🗺 Enter the World Map</button>
+          <button class="btn btn-blue" onclick="ensureUISkin(openSandbox)">🧪 Free Sandbox</button>
+          <button class="btn btn-blue" onclick="showView('view-dashboard'); renderDashboard();">📊 My Dashboard</button>
+          <button class="btn btn-amber" onclick="ensureUISkin(startExam)">🎓 Certification Exam</button>
+          <button class="btn btn-ghost" onclick="showView('view-achievements'); renderAchievements();">🏅 Achievements</button>
+        </div>
+        <p id="continue-note" style="display:none; margin-top:10px; font-size:12.5px; font-weight:700; color:color-mix(in srgb, var(--ink) 74%, transparent);"></p>
+      </div>
+      <div class="hero-card">
+        <table class="mini-sheet">
+          <tr><th></th><th>A</th><th>B</th><th>C</th></tr>
+          <tr><th>1</th><td>Region</td><td>Sales</td><td class="formula">=SUMIF(A:A,"North",B:B)</td></tr>
+          <tr><th>2</th><td>North</td><td>4200</td><td>9800</td></tr>
+          <tr><th>3</th><td>South</td><td>3100</td><td></td></tr>
+          <tr><th>4</th><td>North</td><td>5600</td><td></td></tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="section-title"><h2>Your Journey</h2><span class="tag" id="journey-tag">Worlds</span></div>
+    <div class="world-grid" id="world-grid-preview"></div>
+    <footer class="footer-note">No account needed. Your progress is saved in this browser.</footer>
+  </section>
+
+  <!-- ============ WORLD MAP ============ -->
+  <section class="view" id="view-worldmap">
+    <div class="section-title"><h2>🗺 World Map</h2><span class="tag">Pick a world</span></div>
+    <div class="world-grid" id="world-grid"></div>
+  </section>
+
+  <!-- ============ WORLD DETAIL (node path) ============ -->
+  <section class="view" id="view-world">
+    <nav class="crumbs" aria-label="Breadcrumb"><button onclick="showView('view-worldmap'); renderWorldMap();">&larr; World Map</button> / <span id="world-crumb"></span></nav>
+    <div style="display:flex; align-items:center; gap:14px; margin-top:8px;">
+      <div style="font-size:44px;" id="world-detail-icon"></div>
+      <div>
+        <h2 id="world-detail-title" style="margin:0;"></h2>
+        <p id="world-detail-tag" style="margin:2px 0 0; color:color-mix(in srgb, var(--ink) 74%, transparent);"></p>
+      </div>
+    </div>
+    <div class="node-path" id="node-path"></div>
+  </section>
+
+  <!-- ============ LESSON ============ -->
+  <section class="view" id="view-lesson">
+    <div class="lesson-card" id="lesson-content"></div>
+  </section>
+
+  <!-- ============ CHALLENGE ============ -->
+  <section class="view" id="view-challenge">
+    <div class="challenge-wrap">
+      <div class="brief">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+          <div class="kicker" id="brief-kicker"></div>
+          <div class="timer-pill" id="challenge-timer" style="display:none;"></div>
+        </div>
+        <h3 id="brief-title"></h3>
+        <p id="brief-story"></p>
+        <div class="goal" id="brief-goal"></div>
+        <div class="excel-note" id="brief-excel" hidden></div>
+        <div class="hint-list" id="hint-list"></div>
+        <div class="hint-nav" id="hint-nav" style="display:none;">
+          <button class="btn btn-ghost btn-sm" id="hint-prev" onclick="hintStepPrev()" style="display:none;">&larr; Back</button>
+          <span class="tag" id="hint-counter"></span>
+          <button class="btn btn-ghost btn-sm" id="hint-next" onclick="hintStepNext()" style="display:none;">Next &rarr;</button>
+        </div>
+        <div class="feedback" id="feedback-box"></div>
+        <div id="submit-zone" style="margin-top:14px;"></div>
+
+      </div>
+      <div id="stage-zone"></div>
+    </div>
+  </section>
+
+  <!-- ============ ACHIEVEMENTS ============ -->
+  <section class="view" id="view-achievements">
+    <div class="section-title"><h2>🏅 Achievements</h2><span class="tag" id="ach-count">0 / 0</span></div>
+    <div class="ach-grid" id="ach-grid"></div>
+  </section>
+
+  <!-- ============ DASHBOARD ============ -->
+  <section class="view" id="view-dashboard">
+    <div class="section-title"><h2>📊 Player Dashboard</h2><span class="tag">Your journey at a glance</span></div>
+    <div id="dash-root"></div>
+  </section>
+
+  <!-- ============ SANDBOX ============ -->
+  <section class="view" id="view-sandbox">
+    <div class="section-title"><h2>🧪 Sandbox Mode</h2><span class="tag">No rules, just practice</span></div>
+    <p style="color:color-mix(in srgb, var(--ink) 74%, transparent); max-width:60ch;">A full blank workbook — two sheet tabs, every function from the game, every toolbar action. Practice freely; nothing here is graded.</p>
+    <div id="sandbox-host"></div>
+  </section>
+
+  <!-- ============ EXAM ============ -->
+  <section class="view" id="view-exam">
+    <div class="section-title"><h2>🎓 Certification Exam</h2><span class="tag">10 random questions</span></div>
+    <div id="exam-box"></div>
+  </section>
+
+</main>
+
+<div id="toast-zone" role="status" aria-live="polite"></div>
+<div class="modal-back" id="modalBack"></div>
+
+</div>
+<script src="./worlds.js"></script>
+<script src="./engine.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>

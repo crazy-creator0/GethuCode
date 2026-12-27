@@ -41,6 +41,19 @@ export default [
     languageOptions: { sourceType: 'commonjs' },
   },
   {
+    // The Excel page: plain scripts that share their names, called from onclick attributes in the page.
+    files: ['public/excel/*.js'],
+    languageOptions: {
+      sourceType: 'script',
+      globals: Object.fromEntries([
+        'WORLDS', 'ALL_CHALLENGES', 'ACHIEVEMENTS', 'EXCEL_NOTES', 'EXCEL_CHALLENGE_NOTES', 'SAME_AS', 'solutionOf', 'Workbook', 'recalc', 'parseRef', 'makeRef',
+        'colToLetter', 'letterToCol', 'stripDollars', 'matchCriterion', 'toText', 'textToNumber', 'isoToDate', 'isNumeric', 'isBlank', 'DEMO_IMPORT_URL',
+        'toast', 'computePivotSheet'
+      ].map(name => [name, 'writable'])),
+    },
+    rules: { 'no-unused-vars': 'off', 'no-redeclare': 'off', 'prefer-template': 'off' },
+  },
+  {
     files: ['tests/**/*.js'],
     languageOptions: { globals: { ...globals.vitest } },
   },

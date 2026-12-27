@@ -331,10 +331,11 @@ export const GOALS = [
           { name: 'Recursion (Chapter 4B)', lesson: 'python-foundation', chapterIdx: 4, chapterMatch: '4B', track: 'python-foundation', chapters: ['4B'] },
           { name: 'Algorithms & patterns (Chapter 4C)', lesson: 'python-foundation', chapterIdx: 5, chapterMatch: '4C', track: 'python-foundation', chapters: ['4C'] }
         ] },
-      { title: 'SQL, files and clean input', hours: 70,
-        why: 'Company data lives in databases, so SQL comes first. Then read files, reject bad input and test your results.',
-        skills: ['SELECT & JOIN', 'GROUP BY', 'window functions', 'CSV', 'exceptions', 'pytest'],
-        items: [{ name: 'SQL & Databases', lesson: 'sql', track: 'sql' },
+      { title: 'Excel, SQL, files and clean input', hours: 90,
+        why: 'Almost every office works in Excel, and company data lives in databases. Then read files, reject bad input and test your results.',
+        skills: ['Excel formulas', 'pivot tables', 'SELECT & JOIN', 'GROUP BY', 'window functions', 'CSV', 'exceptions', 'pytest'],
+        items: [{ name: 'Excel and Google Sheets', page: './excel/index.html', tasks: 113 },
+          { name: 'SQL & Databases', lesson: 'sql', track: 'sql' },
           { name: 'Core Python, Chapters 8–11', lesson: 'python-core', chapterIdx: 3, chapterMatch: '8', track: 'python-core', chapters: ['8', '9', '10', '11'] },
           { name: 'Validate a messy CSV', lesson: 'python-core', lab: '9/9.9' }] },
       { title: 'Data Science: pandas, statistics, charts and Power BI', hours: 65,
@@ -388,7 +389,16 @@ export function itemExercises(item) {
   return chs;
 }
 
+/** Finished challenges of the Excel page. It keeps its own progress in this browser (SAVE_KEY in public/excel/app.js). */
+function excelDone() {
+  try {
+    const { completed } = JSON.parse(localStorage.getItem('gethucode_excel_v1')) || {};
+    return Object.keys(completed || {}).filter(id => !id.startsWith('lesson_')).length;
+  } catch (e) { return 0; }
+}
+
 export function itemStats(item) {
+  if (item.page) return { passed: Math.min(excelDone(), item.tasks), total: item.tasks };
   if (item.days) return { passed: (labCounts(STATE, item.lesson) || { done: 0 }).done, total: item.days };
   if (item.lab) return { passed: STATE.labs?.[item.lesson]?.[item.lab] ? 1 : 0, total: 1 };
   if (!item.track) return { passed: 0, total: 0 };

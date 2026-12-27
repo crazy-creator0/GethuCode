@@ -77,6 +77,8 @@ describe('Progress numbers', () => {
         if (it.challenge) STATE.progress[it.challenge] = { pass: true };
         if (it.assessments) all.filter(c => c.track === it.track && c.assessment).forEach(c => { STATE.progress[c.id] = { pass: true }; });
         if (it.lab) (STATE.labs[it.lesson] = STATE.labs[it.lesson] || {})[it.lab] = true;
+        // The Excel page saves its own progress.
+        if (it.page) localStorage.setItem('gethucode_excel_v1', JSON.stringify({ completed: Object.fromEntries(Array.from({ length: it.tasks }, (_, i) => [`c${i}`, true])) }));
         if (it.days) {
           const labs = Array.from({ length: it.days }, (_, i) => ({ id: `${i + 1}/build`, chapter: String(i + 1), idx: i, title: '', ids: [], optional: false }));
           saveLabIndex(it.lesson, labs);
