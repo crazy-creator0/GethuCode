@@ -1,0 +1,195 @@
+{
+  "id": "python-c12-key",
+  "track": "python-pt2",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "FastAPI",
+    "Pydantic",
+    "dependencies",
+    "validation"
+  ],
+  "title": "Orders Behind a Key",
+  "whyMatters": "Checks belong in front of your code. Pydantic checks the data and a dependency checks the visitor.",
+  "prompt": "Finish the API.\n\n1. `OrderCreate`: `item` is text with 1 to 40 characters. `qty` is a whole number from 1 to 20. `note` is text, and empty if it is missing.\n2. `require_key`: raises `HTTPException` with status 401, unless the query parameter `api_key` is `kadai-secret`.\n3. `POST /orders` needs the key. It answers with status 201 and `{\"created\": true, \"order\": {...}}`.\n\n`GET /health` works without a key.\n\nKeep `async def` everywhere. Python in the browser has only one thread, and plain `def` routes need a second one.\n\nExample: `POST /orders?api_key=kadai-secret` with `{\"item\": \"tea\", \"qty\": 2}` → `201` and `{\"created\": true, \"order\": {\"item\": \"tea\", \"qty\": 2, \"note\": \"\"}}`",
+  "functionSignature": "from fastapi import Depends, FastAPI, HTTPException\nfrom pydantic import BaseModel, Field\n\nclass OrderCreate(BaseModel): ...\n\nasync def require_key(api_key: str = \"\") -> bool: ...\n\n@app.post(\"/orders\", status_code=201)\nasync def create_order(order: OrderCreate) -> dict: ...",
+  "starterCode": "from fastapi import Depends, FastAPI, HTTPException\nfrom pydantic import BaseModel, Field\n\napp = FastAPI()\n\nclass OrderCreate(BaseModel):\n    # your code here\n    pass\n\nasync def require_key(api_key: str = \"\") -> bool:\n    # your code here\n    pass\n\n@app.get(\"/health\")\nasync def health() -> dict:\n    return {\"status\": \"ok\"}\n\n# The key is not checked yet.\n@app.post(\"/orders\", status_code=201)\nasync def create_order(order: OrderCreate) -> dict:\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          "GET",
+          "/health"
+        ],
+        [
+          "POST",
+          "/orders?api_key=kadai-secret",
+          {
+            "item": "tea",
+            "qty": 2
+          }
+        ]
+      ],
+      "expected": [
+        [
+          200,
+          {
+            "status": "ok"
+          }
+        ],
+        [
+          201,
+          {
+            "created": true,
+            "order": {
+              "item": "tea",
+              "qty": 2,
+              "note": ""
+            }
+          }
+        ]
+      ],
+      "description": "A good order",
+      "apiScenario": true,
+      "models": [
+        "OrderCreate"
+      ]
+    },
+    {
+      "input": [
+        [
+          "POST",
+          "/orders",
+          {
+            "item": "tea",
+            "qty": 2
+          }
+        ],
+        [
+          "POST",
+          "/orders?api_key=wrong",
+          {
+            "item": "tea",
+            "qty": 2
+          }
+        ]
+      ],
+      "expected": [
+        [
+          401
+        ],
+        [
+          401
+        ]
+      ],
+      "description": "No key, and a wrong key",
+      "apiScenario": true,
+      "models": [
+        "OrderCreate"
+      ]
+    },
+    {
+      "input": [
+        [
+          "POST",
+          "/orders?api_key=kadai-secret",
+          {
+            "item": "",
+            "qty": 2
+          }
+        ],
+        [
+          "POST",
+          "/orders?api_key=kadai-secret",
+          {
+            "item": "tea",
+            "qty": 0
+          }
+        ],
+        [
+          "POST",
+          "/orders?api_key=kadai-secret",
+          {
+            "item": "tea",
+            "qty": 21
+          }
+        ],
+        [
+          "POST",
+          "/orders?api_key=kadai-secret",
+          {
+            "qty": 1
+          }
+        ]
+      ],
+      "expected": [
+        [
+          422
+        ],
+        [
+          422
+        ],
+        [
+          422
+        ],
+        [
+          422
+        ]
+      ],
+      "description": "Wrong data",
+      "apiScenario": true,
+      "models": [
+        "OrderCreate"
+      ]
+    },
+    {
+      "input": [
+        [
+          "POST",
+          "/orders?api_key=kadai-secret",
+          {
+            "item": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "qty": 20,
+            "note": "hot"
+          }
+        ],
+        [
+          "POST",
+          "/orders?api_key=kadai-secret",
+          {
+            "item": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "qty": 1
+          }
+        ]
+      ],
+      "expected": [
+        [
+          201,
+          {
+            "created": true,
+            "order": {
+              "item": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "qty": 20,
+              "note": "hot"
+            }
+          }
+        ],
+        [
+          422
+        ]
+      ],
+      "description": "Exactly the longest name",
+      "apiScenario": true,
+      "models": [
+        "OrderCreate"
+      ]
+    }
+  ],
+  "solutionCode": "from fastapi import Depends, FastAPI, HTTPException\nfrom pydantic import BaseModel, Field\n\napp = FastAPI()\n\nclass OrderCreate(BaseModel):\n    item: str = Field(min_length=1, max_length=40)\n    qty: int = Field(ge=1, le=20)\n    note: str = \"\"\n\nasync def require_key(api_key: str = \"\") -> bool:\n    if api_key != \"kadai-secret\":\n        raise HTTPException(status_code=401, detail=\"Wrong API key\")\n    return True\n\n@app.get(\"/health\")\nasync def health() -> dict:\n    return {\"status\": \"ok\"}\n\n@app.post(\"/orders\", status_code=201)\nasync def create_order(order: OrderCreate, _key: bool = Depends(require_key)) -> dict:\n    return {\"created\": True, \"order\": order.model_dump()}",
+  "hints": [
+    "`qty: int = Field(ge=1, le=20)`: `ge` means \"greater or equal\", `le` means \"less or equal\".",
+    "`Depends(require_key)` as the default value of an argument runs the check before the route.",
+    "`order.model_dump()` turns the checked order into a dictionary."
+  ],
+  "explanation": "When your function starts, the visitor and the data are already checked. FastAPI answers 422 for wrong data by itself, and the same `Depends(require_key)` can protect fifty other routes."
+}

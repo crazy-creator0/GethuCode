@@ -1,0 +1,172 @@
+{
+  "id": "python-c14-audit",
+  "track": "python-pt3",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "dependency audit",
+    "versions",
+    "security"
+  ],
+  "title": "Which Packages Have Holes",
+  "whyMatters": "Most break-ins use old holes in old packages. The update was often there for months.",
+  "prompt": "`pip-audit` compares your packages with a list of known holes. Write a small one: `audit(installed, holes)`.\n\n- `installed`: name to version, for example `{\"jinja2\": \"3.1.2\"}`\n- `holes`: a list of `[name, fixed_in, id]`. A version **lower** than `fixed_in` has the hole.\n\nReturn one entry `[name, version, update_to, ids]` for each package with holes, sorted by name. `update_to` is the version that fixes **all** holes of this package. `ids` are sorted.\n\nCompare versions as numbers: `1.10.0` is newer than `1.9.0`. A shorter version is filled up with zeros: `2.1` is the same as `2.1.0`. There are no letters in the versions.\n\nExample: `audit({'jinja2': '3.1.2', 'flask': '3.0.0'}, [['jinja2', '3.1.4', 'H-1']])` → `[['jinja2', '3.1.2', '3.1.4', ['H-1']]]`",
+  "functionSignature": "def audit(installed: dict, holes: list) -> list:",
+  "starterCode": "def audit(installed: dict, holes: list) -> list:\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        {
+          "jinja2": "3.1.2",
+          "flask": "3.0.0"
+        },
+        [
+          [
+            "jinja2",
+            "3.1.4",
+            "H-1"
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          "jinja2",
+          "3.1.2",
+          "3.1.4",
+          [
+            "H-1"
+          ]
+        ]
+      ],
+      "description": "one package with a hole"
+    },
+    {
+      "input": [
+        {
+          "jinja2": "1.9.0"
+        },
+        [
+          [
+            "jinja2",
+            "1.10.0",
+            "H-1"
+          ],
+          [
+            "jinja2",
+            "1.9.5",
+            "H-2"
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          "jinja2",
+          "1.9.0",
+          "1.10.0",
+          [
+            "H-1",
+            "H-2"
+          ]
+        ]
+      ],
+      "description": "two holes, one update for both"
+    },
+    {
+      "input": [
+        {
+          "jinja2": "1.10.0"
+        },
+        [
+          [
+            "jinja2",
+            "1.9.0",
+            "H-1"
+          ]
+        ]
+      ],
+      "expected": [],
+      "description": "1.10 is newer than 1.9"
+    },
+    {
+      "input": [
+        {
+          "django": "2.1"
+        },
+        [
+          [
+            "django",
+            "2.1.0",
+            "H-1"
+          ]
+        ]
+      ],
+      "expected": [],
+      "description": "2.1 is the same as 2.1.0"
+    },
+    {
+      "input": [
+        {
+          "b": "1.0",
+          "a": "1.0"
+        },
+        [
+          [
+            "b",
+            "2.0",
+            "H-2"
+          ],
+          [
+            "a",
+            "1.0.1",
+            "H-9"
+          ],
+          [
+            "c",
+            "9.0",
+            "H-3"
+          ]
+        ]
+      ],
+      "expected": [
+        [
+          "a",
+          "1.0",
+          "1.0.1",
+          [
+            "H-9"
+          ]
+        ],
+        [
+          "b",
+          "1.0",
+          "2.0",
+          [
+            "H-2"
+          ]
+        ]
+      ],
+      "description": "sorted, and a package you do not have"
+    },
+    {
+      "input": [
+        {},
+        [
+          [
+            "a",
+            "1.0",
+            "H-1"
+          ]
+        ]
+      ],
+      "expected": [],
+      "description": "nothing installed"
+    }
+  ],
+  "solutionCode": "def number(version: str) -> list:\n    parts = [int(part) for part in version.split(\".\")]\n    while parts and parts[-1] == 0:\n        parts.pop()\n    return parts\n\ndef audit(installed: dict, holes: list) -> list:\n    found = []\n    for name, version in sorted(installed.items()):\n        open_holes = [(fixed, ident) for package, fixed, ident in holes\n                      if package == name and number(version) < number(fixed)]\n        if open_holes:\n            update = max((fixed for fixed, _ in open_holes), key=number)\n            found.append([name, version, update, sorted(ident for _, ident in open_holes)])\n    return found",
+  "hints": [
+    "`\"1.10.0\" < \"1.9.0\"` is true for text. Turn `\"1.10.0\"` into `[1, 10, 0]`.",
+    "Python compares lists number by number. Remove zeros at the end, so that `[2, 1]` and `[2, 1, 0]` are equal.",
+    "`max(versions, key=number)` finds the update that fixes everything."
+  ],
+  "explanation": "A real audit does the same with a public list of holes. Run it in CI, so you hear about a new hole even in a week in which you change nothing."
+}

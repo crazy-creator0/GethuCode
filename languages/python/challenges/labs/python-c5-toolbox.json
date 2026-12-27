@@ -1,0 +1,87 @@
+{
+  "id": "python-c5-toolbox",
+  "track": "python-pt2",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "functools",
+    "singledispatch",
+    "type dispatch"
+  ],
+  "title": "One Name, Three Types",
+  "whyMatters": "Long chains of `if isinstance(...)` grow every month. `singledispatch` lets you add a new type without touching the old code.",
+  "prompt": "Kavi's bill printer gets all kinds of values. Write `show(value)` with `functools.singledispatch`.\n\n| Type | Result |\n|---|---|\n| `int` | a price: `12` becomes `₹12` |\n| `str` | the text in capital letters: `tea` becomes `TEA` |\n| `list` | every entry with `show`, joined with a comma and a space |\n| everything else | `?` |\n\nA list can contain another list. `True` and `False` are also of type `int` for Python, but here they must become `yes` and `no`.\n\n`run` is ready. It also checks that `show` was made with `singledispatch`.\n\nExample: `run(['tea', 12])` → `'TEA, ₹12'`",
+  "functionSignature": "def run(value) -> str:",
+  "starterCode": "from functools import singledispatch\n\ndef show(value) -> str:\n    # your code here\n    pass\n\n# This part is ready.\ndef run(value) -> str:\n    if not hasattr(show, \"registry\"):\n        raise TypeError(\"Put @singledispatch above show\")\n    return show(value)",
+  "testCases": [
+    {
+      "input": [
+        [
+          "tea",
+          12
+        ]
+      ],
+      "expected": "TEA, ₹12",
+      "description": "text and a price"
+    },
+    {
+      "input": [
+        "bun"
+      ],
+      "expected": "BUN",
+      "description": "only text"
+    },
+    {
+      "input": [
+        0
+      ],
+      "expected": "₹0",
+      "description": "zero is a price too"
+    },
+    {
+      "input": [
+        [
+          [
+            "vada",
+            8
+          ],
+          "tea",
+          true
+        ]
+      ],
+      "expected": "VADA, ₹8, TEA, yes",
+      "description": "a list in a list, and yes"
+    },
+    {
+      "input": [
+        null
+      ],
+      "expected": "?",
+      "description": "an unknown type"
+    },
+    {
+      "input": [
+        [
+          1.5,
+          false
+        ]
+      ],
+      "expected": "?, no",
+      "description": "a float is not in the table"
+    },
+    {
+      "input": [
+        []
+      ],
+      "expected": "",
+      "description": "an empty list"
+    }
+  ],
+  "solutionCode": "from functools import singledispatch\n\n@singledispatch\ndef show(value) -> str:\n    return \"?\"\n\n@show.register\ndef _(value: int) -> str:\n    return f\"₹{value}\"\n\n@show.register\ndef _(value: bool) -> str:\n    return \"yes\" if value else \"no\"\n\n@show.register\ndef _(value: str) -> str:\n    return value.upper()\n\n@show.register\ndef _(value: list) -> str:\n    return \", \".join(show(entry) for entry in value)\n\n# This part is ready.\ndef run(value) -> str:\n    if not hasattr(show, \"registry\"):\n        raise TypeError(\"Put @singledispatch above show\")\n    return show(value)",
+  "hints": [
+    "`@singledispatch` stands above the function for \"everything else\". Each other type gets `@show.register`.",
+    "The type hint of the argument picks the function: `def _(value: int)`.",
+    "Register `bool` as well. `singledispatch` takes the closest type, so `bool` wins over `int`."
+  ],
+  "explanation": "`singledispatch` looks at the type of the first argument and picks the function with the closest type. Every new type is a new small function, and nobody has to change the old ones."
+}

@@ -1,0 +1,121 @@
+{
+  "id": "python-c13b-echo",
+  "track": "python-pt3",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "WebSocket",
+    "async for",
+    "connections"
+  ],
+  "title": "The Echo Counter",
+  "whyMatters": "A WebSocket stays open. Your code does not answer one request, it holds a conversation.",
+  "prompt": "Write `handler(websocket)` for a WebSocket server.\n\n- Read the messages with `async for message in websocket`.\n- Answer every message with `await websocket.send(...)`: `1: hello`, `2: tea`, and so on. **Every connection** counts from 1.\n- After the message `bye`, send `Goodbye` and stop. Do not read any further.\n\n`run` is ready. It connects several visitors at the same time and shows what each one received.\n\nExample: `run([['hello', 'tea']])` → `[{'received': ['1: hello', '2: tea'], 'not read': 0}]`",
+  "functionSignature": "async def run(visitors: list) -> list:",
+  "starterCode": "import asyncio\n\nasync def handler(websocket) -> None:\n    # your code here\n    pass\n\n# This part is ready.\nclass FakeSocket:\n    \"\"\"Behaves like a connection of the websockets package.\"\"\"\n    def __init__(self, messages):\n        self.messages, self.sent = list(messages), []\n\n    def __aiter__(self):\n        return self\n\n    async def __anext__(self):\n        await asyncio.sleep(0)\n        if not self.messages:\n            raise StopAsyncIteration\n        return self.messages.pop(0)\n\n    async def send(self, text):\n        await asyncio.sleep(0)\n        self.sent.append(text)\n\nasync def run(visitors: list) -> list:\n    sockets = [FakeSocket(messages) for messages in visitors]\n    await asyncio.gather(*(handler(socket) for socket in sockets))\n    return [{\"received\": socket.sent, \"not read\": len(socket.messages)} for socket in sockets]",
+  "testCases": [
+    {
+      "input": [
+        [
+          [
+            "hello",
+            "tea"
+          ]
+        ]
+      ],
+      "expected": [
+        {
+          "received": [
+            "1: hello",
+            "2: tea"
+          ],
+          "not read": 0
+        }
+      ],
+      "description": "one visitor"
+    },
+    {
+      "input": [
+        [
+          [
+            "a",
+            "b",
+            "c"
+          ],
+          [
+            "x",
+            "y"
+          ]
+        ]
+      ],
+      "expected": [
+        {
+          "received": [
+            "1: a",
+            "2: b",
+            "3: c"
+          ],
+          "not read": 0
+        },
+        {
+          "received": [
+            "1: x",
+            "2: y"
+          ],
+          "not read": 0
+        }
+      ],
+      "description": "every connection counts for itself"
+    },
+    {
+      "input": [
+        [
+          [
+            "hello",
+            "bye",
+            "still there?"
+          ]
+        ]
+      ],
+      "expected": [
+        {
+          "received": [
+            "1: hello",
+            "Goodbye"
+          ],
+          "not read": 1
+        }
+      ],
+      "description": "nothing after bye"
+    },
+    {
+      "input": [
+        [
+          [],
+          [
+            "bye"
+          ]
+        ]
+      ],
+      "expected": [
+        {
+          "received": [],
+          "not read": 0
+        },
+        {
+          "received": [
+            "Goodbye"
+          ],
+          "not read": 0
+        }
+      ],
+      "description": "a visitor who says nothing"
+    }
+  ],
+  "solutionCode": "import asyncio\n\nasync def handler(websocket) -> None:\n    number = 0\n    async for message in websocket:\n        if message == \"bye\":\n            await websocket.send(\"Goodbye\")\n            return\n        number += 1\n        await websocket.send(f\"{number}: {message}\")\n\n# This part is ready.\nclass FakeSocket:\n    \"\"\"Behaves like a connection of the websockets package.\"\"\"\n    def __init__(self, messages):\n        self.messages, self.sent = list(messages), []\n\n    def __aiter__(self):\n        return self\n\n    async def __anext__(self):\n        await asyncio.sleep(0)\n        if not self.messages:\n            raise StopAsyncIteration\n        return self.messages.pop(0)\n\n    async def send(self, text):\n        await asyncio.sleep(0)\n        self.sent.append(text)\n\nasync def run(visitors: list) -> list:\n    sockets = [FakeSocket(messages) for messages in visitors]\n    await asyncio.gather(*(handler(socket) for socket in sockets))\n    return [{\"received\": socket.sent, \"not read\": len(socket.messages)} for socket in sockets]",
+  "hints": [
+    "A local variable in `handler` belongs to one connection. A global one would be shared by all.",
+    "`return` ends the handler, and the server closes the connection."
+  ],
+  "explanation": "The server calls `handler` once for each connection, so every call has its own variables. While one visitor is quiet, `async for` waits and the others are served."
+}

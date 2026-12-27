@@ -1,0 +1,90 @@
+{
+  "id": "python-c11-wrong-bill",
+  "track": "python-pt2",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "boundary tests",
+    "mutation testing",
+    "assertions"
+  ],
+  "title": "Catch the Wrong Bill",
+  "whyMatters": "A test that passes for wrong code protects nobody. The best tests sit exactly on the border.",
+  "prompt": "Kavi's rule: delivery costs ₹20. From ₹100 on, **including exactly ₹100**, it is free. All amounts are whole paise, so ₹100 is `10000`.\n\nWrite the test `check(amount_due)` with `assert`. `amount_due(subtotal)` returns the subtotal with delivery. Your test must pass for the good version and fail for every wrong one.\n\n`run` is ready. It tries your test with several versions and returns `passed` or `failed` for each. You can see all versions in the code.\n\nExample: `run(['good', 'border'])` → `['passed', 'failed']`",
+  "functionSignature": "def run(versions: list) -> list:",
+  "starterCode": "def check(amount_due) -> None:\n    # your code here\n    pass\n\n# This part is ready.\ndef good(subtotal):\n    return subtotal if subtotal >= 10_000 else subtotal + 2_000\n\ndef border(subtotal):\n    return subtotal if subtotal > 10_000 else subtotal + 2_000\n\ndef too_early(subtotal):\n    return subtotal if subtotal >= 9_999 else subtotal + 2_000\n\ndef wrong_fee(subtotal):\n    return subtotal if subtotal >= 10_000 else subtotal + 200\n\ndef always_free(subtotal):\n    return subtotal\n\ndef percent(subtotal):\n    return subtotal if subtotal >= 10_000 else subtotal + (subtotal + 1) // 5\n\ndef run(versions: list) -> list:\n    out = []\n    for name in versions:\n        try:\n            check(globals()[name.replace(\" \", \"_\")])\n            out.append(\"passed\")\n        except AssertionError:\n            out.append(\"failed\")\n    return out",
+  "testCases": [
+    {
+      "input": [
+        [
+          "good",
+          "border"
+        ]
+      ],
+      "expected": [
+        "passed",
+        "failed"
+      ],
+      "description": "exactly 100 rupees costs delivery"
+    },
+    {
+      "input": [
+        [
+          "good",
+          "too early"
+        ]
+      ],
+      "expected": [
+        "passed",
+        "failed"
+      ],
+      "description": "one paisa too early"
+    },
+    {
+      "input": [
+        [
+          "good",
+          "wrong fee"
+        ]
+      ],
+      "expected": [
+        "passed",
+        "failed"
+      ],
+      "description": "the fee is too small"
+    },
+    {
+      "input": [
+        [
+          "good",
+          "always free"
+        ]
+      ],
+      "expected": [
+        "passed",
+        "failed"
+      ],
+      "description": "delivery is always free"
+    },
+    {
+      "input": [
+        [
+          "good",
+          "percent"
+        ]
+      ],
+      "expected": [
+        "passed",
+        "failed"
+      ],
+      "description": "the fee is a part of the bill"
+    }
+  ],
+  "solutionCode": "def check(amount_due) -> None:\n    assert amount_due(9_999) == 11_999\n    assert amount_due(10_000) == 10_000\n    assert amount_due(10_001) == 10_001\n    assert amount_due(100) == 2_100\n\n# This part is ready.\ndef good(subtotal):\n    return subtotal if subtotal >= 10_000 else subtotal + 2_000\n\ndef border(subtotal):\n    return subtotal if subtotal > 10_000 else subtotal + 2_000\n\ndef too_early(subtotal):\n    return subtotal if subtotal >= 9_999 else subtotal + 2_000\n\ndef wrong_fee(subtotal):\n    return subtotal if subtotal >= 10_000 else subtotal + 200\n\ndef always_free(subtotal):\n    return subtotal\n\ndef percent(subtotal):\n    return subtotal if subtotal >= 10_000 else subtotal + (subtotal + 1) // 5\n\ndef run(versions: list) -> list:\n    out = []\n    for name in versions:\n        try:\n            check(globals()[name.replace(\" \", \"_\")])\n            out.append(\"passed\")\n        except AssertionError:\n            out.append(\"failed\")\n    return out",
+  "hints": [
+    "One test for each side of the border: 9,999 and 10,000 and 10,001.",
+    "Write the exact amount, not `> 0`. Work it out by hand, not with the code you are testing.",
+    "For the last version you also need a small bill, far away from the border."
+  ],
+  "explanation": "Every wrong version differs from the good one for only some amounts. A test finds the fault only if it uses one of these amounts and compares the exact result."
+}

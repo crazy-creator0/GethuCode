@@ -73,6 +73,47 @@ def add_problem(SPECS, chapter, levels, title, why, signature, skills, story, ru
                       hints=[direction, detail.split('. ')[0] + '.'], expl=detail))
 
 
+def add_lab(SPECS, id, title, difficulty, skills, why, prompt, sig, todo, sol, tests, hints, expl, *, ready='', wrong=(), api=None, models=()):
+    """One exercise for one lab of a lesson.
+
+    `ready` is code below the learner's part that is already written: it uses the learner's class or function.
+    `wrong` holds (old, new) changes of the solution: typical mistakes that the tests must notice.
+    `api` holds (requests, expected, description) for a FastAPI app. Those run through the page's own grader.
+    """
+    if ready:
+        ready = '\n\n# This part is ready.\n' + ready.strip('\n')
+    todo, sol = todo.strip('\n'), sol.strip('\n')
+    prompt = prompt.strip('\n')
+    if not api:
+        name = re.findall(r'def\s+(\w+)', sig)[-1]
+        prompt += '\n\nExample: `' + name + '(' + ', '.join(repr(x) for x in tests[0][0]) + ')` → '
+    SPECS.append(dict(id=id, title=title, difficulty=difficulty, concepts=skills.split(', '), why=why, prompt=prompt,
+                      sig=sig, example=not api, starter=todo + ready, sol=sol + ready, tests=tests, hints=hints,
+                      expl=expl, wrong=wrong, api=api, models=list(models)))
+
+
+def add_question(SPECS, id, title, difficulty, skills, why, prompt, options, expl):
+    """A question with one right answer. The right one stands first here; the page mixes them."""
+    SPECS.append(dict(id=id, question=True, title=title, difficulty=difficulty, concepts=skills.split(', '), why=why,
+                      prompt=prompt.strip('\n'), options=options, expl=expl))
+
+
+async def outcome(source, name, tests):
+    """What this code answers for every test. An error is an answer too."""
+    out = []
+    try:
+        ns = {}
+        exec(source, ns)
+    except Exception as error:
+        return repr(error)
+    for inp, _ in tests:
+        try:
+            out.append(await evaluate(ns[name], inp))
+        except Exception as error:
+            out.append('error ' + type(error).__name__)
+    return out
+
+
 async def evaluate(fn, inp):
     value = fn(*json.loads(json.dumps(inp)))
     return norm(await value if inspect.isawaitable(value) else value)
@@ -82,6 +123,16 @@ async def main(root, specs, track, folder):
     out_dir = os.path.join(root, 'languages/python/challenges/' + folder)
     os.makedirs(out_dir, exist_ok=True)
     for s in specs:
+        if s.get('question'):
+            c = {'id': s['id'], 'track': track, 'type': 'mcq', 'difficulty': s['difficulty'], 'concepts': s['concepts'],
+                 'title': s['title'], 'whyMatters': s['why'], 'prompt': s['prompt'],
+                 'options': [{'text': text, 'correct': i == 0} for i, text in enumerate(s['options'])],
+                 'explanation': s['expl']}
+            with open(os.path.join(out_dir, s['id'] + '.json'), 'w', encoding='utf-8') as file:
+                file.write(json.dumps(c, ensure_ascii=False, indent=2) + '\n')
+            continue
+        if s.get('api'):
+            s['tests'] = []
         ns = {}
         exec(s['sol'], ns)
         name = re.findall(r'def\s+(\w+)', s['sig'])[-1]
@@ -99,10 +150,16 @@ async def main(root, specs, track, folder):
                 elif exp is not None: given += 1
             except Exception:
                 starter_ok = False
-        assert not starter_ok, s['id'] + ': starter passes'
+        for requests, expected, desc in s.get('api') or ():
+            tests.append({'input': requests, 'expected': expected, 'description': desc, 'apiScenario': True, 'models': s['models']})
+        assert s.get('api') or not starter_ok, s['id'] + ': starter passes'
         # Only a "fix the bug" starter may pass some tests. Everyone else starts from zero.
         assert not given or 'The starter code has a bug' in s['prompt'] or s.get('assessment'), \
             f"{s['id']}: starter already passes {given} tests"
+        for old, new in s.get('wrong', ()) if not s.get('api') else ():
+            assert old in s['sol'], f"{s['id']}: not in the solution: {old}"
+            assert await outcome(s['sol'].replace(old, new), name, s['tests']) != [t['expected'] for t in tests], \
+                f"{s['id']}: the tests do not notice {old!r} -> {new!r}"
         if s.get('typed'):
             typed = typed_signature(s['sig'], tests)
             for key in ('starter', 'sol'):
@@ -127,3 +184,8 @@ async def main(root, specs, track, folder):
         open(os.path.join(out_dir, s['id'] + '.json'), 'w', encoding='utf-8').write(text + '\n')
         print(s['id'], json.dumps(tests[0]['expected'])[:110])
 
+    # The browser test sends the same typical mistakes through the page's own grader.
+    mistakes = {s['id']: [list(change) for change in s['wrong']] for s in specs if s.get('wrong')}
+    if mistakes:
+        with open(os.path.join(root, f'tests/python-mistakes-{track}.json'), 'w', encoding='utf-8') as file:
+            file.write(json.dumps(mistakes, ensure_ascii=False, indent=1) + '\n')

@@ -1,0 +1,97 @@
+{
+  "id": "python-c14-csp",
+  "track": "python-pt3",
+  "type": "code",
+  "difficulty": "hard",
+  "concepts": [
+    "content security policy",
+    "headers",
+    "XSS"
+  ],
+  "title": "What the Browser Will Load",
+  "whyMatters": "If somebody smuggles a script into your page, the policy is the last lock on the door.",
+  "prompt": "Work like the browser. Write `allowed(policy, kind, source)`.\n\n`policy` is the text of the header: directives with `;` between them, such as `default-src 'self'; img-src 'self' data:`. `kind` is for example `script-src`. `source` is one of:\n\n- `self`: a file from your own site\n- `inline`: a script or style that stands in the HTML\n- `data:`: a picture as text\n- an address such as `https://cdn.example`\n\nThe rules:\n\n1. Use the directive for `kind`. If it is missing, use `default-src`. If that is missing too, everything is allowed.\n2. `'self'` allows `self`, `'unsafe-inline'` allows `inline`, `data:` and addresses must be there word for word.\n3. `'none'` allows nothing.\n\nExample: `allowed(\"default-src 'self'; img-src 'self' data:\", 'img-src', 'data:')` → `True`",
+  "functionSignature": "def allowed(policy: str, kind: str, source: str) -> bool:",
+  "starterCode": "def allowed(policy: str, kind: str, source: str) -> bool:\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        "default-src 'self'; img-src 'self' data:",
+        "img-src",
+        "data:"
+      ],
+      "expected": true,
+      "description": "a picture as text is allowed"
+    },
+    {
+      "input": [
+        "default-src 'self'; img-src 'self' data:",
+        "script-src",
+        "inline"
+      ],
+      "expected": false,
+      "description": "the smuggled script is blocked"
+    },
+    {
+      "input": [
+        "default-src 'self'; script-src https://cdn.example",
+        "script-src",
+        "self"
+      ],
+      "expected": false,
+      "description": "default-src does not add anything"
+    },
+    {
+      "input": [
+        "default-src 'self'; script-src https://cdn.example;",
+        "script-src",
+        "https://cdn.example"
+      ],
+      "expected": true,
+      "description": "the address is on the list"
+    },
+    {
+      "input": [
+        "script-src 'self'",
+        "img-src",
+        "https://evil.example"
+      ],
+      "expected": true,
+      "description": "no rule for pictures at all"
+    },
+    {
+      "input": [
+        "default-src 'none'",
+        "style-src",
+        "self"
+      ],
+      "expected": false,
+      "description": "nothing is allowed"
+    },
+    {
+      "input": [
+        "default-src 'self'; style-src 'self' 'unsafe-inline'",
+        "style-src",
+        "inline"
+      ],
+      "expected": true,
+      "description": "inline styles are allowed"
+    },
+    {
+      "input": [
+        "script-src https://cdn.example.org",
+        "script-src",
+        "https://cdn.example"
+      ],
+      "expected": false,
+      "description": "a similar address does not count"
+    }
+  ],
+  "solutionCode": "def allowed(policy: str, kind: str, source: str) -> bool:\n    rules = {}\n    for part in policy.split(\";\"):\n        words = part.split()\n        if words:\n            rules[words[0]] = words[1:]\n    wanted = {\"self\": \"'self'\", \"inline\": \"'unsafe-inline'\"}.get(source, source)\n    if kind in rules:\n        return wanted in rules[kind]\n    if \"default-src\" in rules:\n        return wanted in rules[\"default-src\"]\n    return True",
+  "hints": [
+    "Turn the text into a dictionary first: cut at `;`, then `split()` the words.",
+    "If a directive for `kind` exists, only that one counts. Do not look into `default-src` as well.",
+    "Compare whole words: `wanted in list_of_words`, not `wanted in text`."
+  ],
+  "explanation": "The most common surprise: `script-src` replaces `default-src`, it does not add to it. And as long as `script-src` has no `unsafe-inline`, a smuggled script stays plain text."
+}

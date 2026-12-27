@@ -36,7 +36,7 @@ export const pythonRubrics = {
     ['dashboards', 'Power BI', 10, /^python-(?:kc-)?c31(?:-|$)/]
   ]),
   'python-web': rubric('Web & APIs', '24', [
-    ['async', 'Async programming', 20, /^python-c13-/],
+    ['async', 'Async programming', 20, /^python-c13b?-/],
     ['security', 'Security', 15, /^python-(?:c14|univ-sec)-/],
     ['deployment', 'Running in production', 10, /^python-(?:c(?:15|19|20)|univ-devops)-/],
     ['integration', 'Connecting services', 10, /^python-c1[678]-/],

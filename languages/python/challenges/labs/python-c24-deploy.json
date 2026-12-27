@@ -1,0 +1,131 @@
+{
+  "id": "python-c24-deploy",
+  "track": "python-pt3",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "Django settings",
+    "security",
+    "deployment"
+  ],
+  "title": "Before the Doors Open",
+  "whyMatters": "The five most expensive Django mistakes are all lines in `settings.py`.",
+  "prompt": "Work like `python manage.py check --deploy`. Write `check_deploy(settings)`. `settings` is a dictionary. Return the names of the settings that have a problem, in **this** order:\n\n1. `DEBUG`: must be `False`. If it is missing, it is fine: `False` is Django's normal value.\n2. `SECRET_KEY`: must have at least 50 characters and must not start with `django-insecure-`\n3. `ALLOWED_HOSTS`: must not be empty, and must not contain `*`\n4. `DATABASES`: the `ENGINE` of `default` must not end with `sqlite3`\n5. `SECURE_SSL_REDIRECT`, `SESSION_COOKIE_SECURE`, `CSRF_COOKIE_SECURE`: each must be `True`\n\nA setting that is missing is a problem, except `DEBUG`.\n\nExample: `check_deploy({'DEBUG': True, 'SECRET_KEY': 'django-insecure-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx', 'ALLOWED_HOSTS': [], 'DATABASES': {'default': {'ENGINE': 'django.db.backends.sqlite3'}}})` → `['DEBUG', 'SECRET_KEY', 'ALLOWED_HOSTS', 'DATABASES', 'SECURE_SSL_REDIRECT', 'SESSION_COOKIE_SECURE', 'CSRF_COOKIE_SECURE']`",
+  "functionSignature": "def check_deploy(settings: dict) -> list:",
+  "starterCode": "def check_deploy(settings: dict) -> list:\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        {
+          "DEBUG": true,
+          "SECRET_KEY": "django-insecure-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "ALLOWED_HOSTS": [],
+          "DATABASES": {
+            "default": {
+              "ENGINE": "django.db.backends.sqlite3"
+            }
+          }
+        }
+      ],
+      "expected": [
+        "DEBUG",
+        "SECRET_KEY",
+        "ALLOWED_HOSTS",
+        "DATABASES",
+        "SECURE_SSL_REDIRECT",
+        "SESSION_COOKIE_SECURE",
+        "CSRF_COOKIE_SECURE"
+      ],
+      "description": "a fresh project"
+    },
+    {
+      "input": [
+        {
+          "DEBUG": false,
+          "SECRET_KEY": "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk",
+          "ALLOWED_HOSTS": [
+            "kavi.example"
+          ],
+          "DATABASES": {
+            "default": {
+              "ENGINE": "django.db.backends.postgresql"
+            }
+          },
+          "SECURE_SSL_REDIRECT": true,
+          "SESSION_COOKIE_SECURE": true,
+          "CSRF_COOKIE_SECURE": true
+        }
+      ],
+      "expected": [],
+      "description": "ready for visitors"
+    },
+    {
+      "input": [
+        {
+          "SECRET_KEY": "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk",
+          "ALLOWED_HOSTS": [
+            "kavi.example",
+            "*"
+          ],
+          "DATABASES": {
+            "default": {
+              "ENGINE": "django.db.backends.postgresql"
+            }
+          },
+          "SECURE_SSL_REDIRECT": true,
+          "SESSION_COOKIE_SECURE": true,
+          "CSRF_COOKIE_SECURE": false
+        }
+      ],
+      "expected": [
+        "SECRET_KEY",
+        "ALLOWED_HOSTS",
+        "CSRF_COOKIE_SECURE"
+      ],
+      "description": "a short key, a star, and one cookie"
+    },
+    {
+      "input": [
+        {}
+      ],
+      "expected": [
+        "SECRET_KEY",
+        "ALLOWED_HOSTS",
+        "DATABASES",
+        "SECURE_SSL_REDIRECT",
+        "SESSION_COOKIE_SECURE",
+        "CSRF_COOKIE_SECURE"
+      ],
+      "description": "nothing is set"
+    },
+    {
+      "input": [
+        {
+          "DEBUG": "False",
+          "SECRET_KEY": "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk",
+          "ALLOWED_HOSTS": [
+            "a.example"
+          ],
+          "DATABASES": {
+            "default": {
+              "ENGINE": "django.db.backends.postgresql"
+            }
+          },
+          "SECURE_SSL_REDIRECT": true,
+          "SESSION_COOKIE_SECURE": true,
+          "CSRF_COOKIE_SECURE": true
+        }
+      ],
+      "expected": [
+        "DEBUG"
+      ],
+      "description": "the text \"False\" is true for Python"
+    }
+  ],
+  "solutionCode": "def check_deploy(settings: dict) -> list:\n    key = settings.get(\"SECRET_KEY\", \"\")\n    hosts = settings.get(\"ALLOWED_HOSTS\", [])\n    engine = settings.get(\"DATABASES\", {}).get(\"default\", {}).get(\"ENGINE\", \"sqlite3\")\n    problems = {\n        \"DEBUG\": settings.get(\"DEBUG\", False) is not False,\n        \"SECRET_KEY\": len(key) < 50 or key.startswith(\"django-insecure-\"),\n        \"ALLOWED_HOSTS\": not hosts or \"*\" in hosts,\n        \"DATABASES\": engine.endswith(\"sqlite3\"),\n    }\n    for name in (\"SECURE_SSL_REDIRECT\", \"SESSION_COOKIE_SECURE\", \"CSRF_COOKIE_SECURE\"):\n        problems[name] = settings.get(name) is not True\n    return [name for name, bad in problems.items() if bad]",
+  "hints": [
+    "Use `settings.get(name, ...)` with a value that fits, so that a missing setting raises no error.",
+    "From the environment everything comes as text, and `\"False\"` is true. Check `is not False`."
+  ],
+  "explanation": "The last test is a real classic: `DEBUG = os.environ[\"DEBUG\"]` gives the text `\"False\"`, and the error page is open for everybody. Compare it instead: `os.environ.get(\"DEBUG\") == \"1\"`."
+}

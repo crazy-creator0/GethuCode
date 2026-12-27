@@ -1,0 +1,96 @@
+{
+  "id": "python-c8-custom",
+  "track": "python-pt2",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "custom exceptions",
+    "raise from",
+    "exception chaining"
+  ],
+  "title": "Say What Went Wrong",
+  "whyMatters": "\"invalid literal for int()\" does not help a cashier. \"seven is not a number\" does.",
+  "prompt": "Write the exception `QuantityError`. It inherits from `ValueError`.\n\nThen write `read_quantity(text)`:\n\n- A good quantity: return the number.\n- Not a whole number: raise `QuantityError(\"<text> is not a number\")` **from** the original error.\n- Less than 1: raise `QuantityError(\"the quantity must be 1 or more\")`.\n\nSpaces around the number are fine, `int()` already allows them.\n\n`run` is ready. It shows the number, or the error and its cause.\n\nExample: `run(['2', 'seven'])` → `[2, ['QuantityError', 'seven is not a number', 'ValueError']]`",
+  "functionSignature": "def run(texts: list) -> list:",
+  "starterCode": "class QuantityError(Exception):\n    pass\n\ndef read_quantity(text: str) -> int:\n    # your code here\n    pass\n\n# This part is ready.\ndef run(texts: list) -> list:\n    out = []\n    for text in texts:\n        try:\n            out.append(read_quantity(text))\n        except ValueError as error:\n            cause = type(error.__cause__).__name__ if error.__cause__ else None\n            out.append([type(error).__name__, str(error), cause])\n    return out",
+  "testCases": [
+    {
+      "input": [
+        [
+          "2",
+          "seven"
+        ]
+      ],
+      "expected": [
+        2,
+        [
+          "QuantityError",
+          "seven is not a number",
+          "ValueError"
+        ]
+      ],
+      "description": "a number and a word"
+    },
+    {
+      "input": [
+        [
+          "0",
+          "-1"
+        ]
+      ],
+      "expected": [
+        [
+          "QuantityError",
+          "the quantity must be 1 or more",
+          null
+        ],
+        [
+          "QuantityError",
+          "the quantity must be 1 or more",
+          null
+        ]
+      ],
+      "description": "too small, and no other error behind it"
+    },
+    {
+      "input": [
+        [
+          " 3 ",
+          "1"
+        ]
+      ],
+      "expected": [
+        3,
+        1
+      ],
+      "description": "spaces are fine"
+    },
+    {
+      "input": [
+        [
+          "",
+          "2.5"
+        ]
+      ],
+      "expected": [
+        [
+          "QuantityError",
+          " is not a number",
+          "ValueError"
+        ],
+        [
+          "QuantityError",
+          "2.5 is not a number",
+          "ValueError"
+        ]
+      ],
+      "description": "empty text and a decimal number"
+    }
+  ],
+  "solutionCode": "class QuantityError(ValueError):\n    pass\n\ndef read_quantity(text: str) -> int:\n    try:\n        number = int(text)\n    except ValueError as error:\n        raise QuantityError(f\"{text} is not a number\") from error\n    if number < 1:\n        raise QuantityError(\"the quantity must be 1 or more\")\n    return number\n\n# This part is ready.\ndef run(texts: list) -> list:\n    out = []\n    for text in texts:\n        try:\n            out.append(read_quantity(text))\n        except ValueError as error:\n            cause = type(error.__cause__).__name__ if error.__cause__ else None\n            out.append([type(error).__name__, str(error), cause])\n    return out",
+  "hints": [
+    "Put only `int(text)` into the `try`. The check for `number < 1` comes after it.",
+    "`raise QuantityError(...) from error` keeps the original error. Python shows both in the traceback."
+  ],
+  "explanation": "The caller gets one clear error with a sentence that a person understands, and the developer still finds the real cause in `__cause__`. Because it is a `ValueError`, old code that catches `ValueError` keeps working."
+}

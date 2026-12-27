@@ -1,0 +1,162 @@
+{
+  "id": "python-c22-admin",
+  "track": "python-pt3",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "Django admin",
+    "list_display",
+    "search",
+    "filters"
+  ],
+  "title": "The Free Admin Page",
+  "whyMatters": "The admin saves weeks of work. If you know what its settings do, you set it up in five minutes.",
+  "prompt": "Work like the list page of the Django admin. Write `change_list(rows, options, search=\"\", filters=None)`.\n\n`options` has the same names as a `ModelAdmin`, and each one can be missing:\n\n- `list_display`: the columns. Return for every row a list with these values. If it is missing, show only `name`.\n- `search_fields`: `search` must be a part of at least one of these fields. Capital letters do not matter. Without `search_fields` there is no search box, so `search` changes nothing.\n- `list_filter`: the fields that can be filtered. `filters` is for example `{\"category\": \"Drinks\"}`, and every filter must fit. A filter for a field that is not in `list_filter` raises `ValueError`.\n\n`run` is ready. It returns `not allowed` for the `ValueError`.\n\nExample: `run({'list_display': ['name', 'price'], 'search_fields': ['name']}, 'TEA', {})` → `[['Masala tea', 15]]`",
+  "functionSignature": "def run(options: dict, search: str, filters: dict) -> list:",
+  "starterCode": "def change_list(rows: list, options: dict, search: str = \"\", filters: dict | None = None) -> list:\n    # your code here\n    pass\n\n# This part is ready.\nROWS = [\n    {\"name\": \"Masala tea\", \"price\": 15, \"category\": \"Drinks\", \"available\": True},\n    {\"name\": \"Coffee\", \"price\": 18, \"category\": \"Drinks\", \"available\": False},\n    {\"name\": \"Vada\", \"price\": 10, \"category\": \"Snacks\", \"available\": True},\n    {\"name\": \"Bun\", \"price\": 20, \"category\": \"Snacks\", \"available\": True},\n]\n\ndef run(options: dict, search: str, filters: dict) -> list:\n    try:\n        return change_list(ROWS, options, search, filters)\n    except ValueError:\n        return [\"not allowed\"]",
+  "testCases": [
+    {
+      "input": [
+        {
+          "list_display": [
+            "name",
+            "price"
+          ],
+          "search_fields": [
+            "name"
+          ]
+        },
+        "TEA",
+        {}
+      ],
+      "expected": [
+        [
+          "Masala tea",
+          15
+        ]
+      ],
+      "description": "search without capital letters"
+    },
+    {
+      "input": [
+        {
+          "list_display": [
+            "name"
+          ],
+          "list_filter": [
+            "category",
+            "available"
+          ]
+        },
+        "",
+        {
+          "category": "Drinks",
+          "available": true
+        }
+      ],
+      "expected": [
+        [
+          "Masala tea"
+        ]
+      ],
+      "description": "two filters"
+    },
+    {
+      "input": [
+        {},
+        "tea",
+        {}
+      ],
+      "expected": [
+        [
+          "Masala tea"
+        ],
+        [
+          "Coffee"
+        ],
+        [
+          "Vada"
+        ],
+        [
+          "Bun"
+        ]
+      ],
+      "description": "no settings: only names, no search"
+    },
+    {
+      "input": [
+        {
+          "list_filter": [
+            "category"
+          ]
+        },
+        "",
+        {
+          "price": 12
+        }
+      ],
+      "expected": [
+        "not allowed"
+      ],
+      "description": "a filter that is not allowed"
+    },
+    {
+      "input": [
+        {
+          "search_fields": [
+            "name",
+            "category"
+          ],
+          "list_display": [
+            "name"
+          ]
+        },
+        "snack",
+        {}
+      ],
+      "expected": [
+        [
+          "Vada"
+        ],
+        [
+          "Bun"
+        ]
+      ],
+      "description": "the text is in another field"
+    },
+    {
+      "input": [
+        {
+          "search_fields": [
+            "name"
+          ],
+          "list_filter": [
+            "category"
+          ],
+          "list_display": [
+            "price",
+            "name"
+          ]
+        },
+        "a",
+        {
+          "category": "Snacks"
+        }
+      ],
+      "expected": [
+        [
+          10,
+          "Vada"
+        ]
+      ],
+      "description": "search and filter together"
+    }
+  ],
+  "solutionCode": "def change_list(rows: list, options: dict, search: str = \"\", filters: dict | None = None) -> list:\n    filters = filters or {}\n    if set(filters) - set(options.get(\"list_filter\", [])):\n        raise ValueError(\"this field cannot be filtered\")\n    fields = options.get(\"search_fields\", [])\n    out = []\n    for row in rows:\n        if fields and not any(search.lower() in str(row[field]).lower() for field in fields):\n            continue\n        if any(row[field] != value for field, value in filters.items()):\n            continue\n        out.append([row[column] for column in options.get(\"list_display\", [\"name\"])])\n    return out\n\n# This part is ready.\nROWS = [\n    {\"name\": \"Masala tea\", \"price\": 15, \"category\": \"Drinks\", \"available\": True},\n    {\"name\": \"Coffee\", \"price\": 18, \"category\": \"Drinks\", \"available\": False},\n    {\"name\": \"Vada\", \"price\": 10, \"category\": \"Snacks\", \"available\": True},\n    {\"name\": \"Bun\", \"price\": 20, \"category\": \"Snacks\", \"available\": True},\n]\n\ndef run(options: dict, search: str, filters: dict) -> list:\n    try:\n        return change_list(ROWS, options, search, filters)\n    except ValueError:\n        return [\"not allowed\"]",
+  "hints": [
+    "`options.get(\"list_display\", [\"name\"])` gives a value even if the setting is missing.",
+    "For the search one field is enough (`any`). For the filters all must fit.",
+    "Compare `search.lower()` with `str(row[field]).lower()`."
+  ],
+  "explanation": "This is what the admin does with your settings, but in SQL. That is also why `search_fields` on a big table without an index is slow."
+}

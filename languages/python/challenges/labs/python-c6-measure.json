@@ -1,0 +1,103 @@
+{
+  "id": "python-c6-measure",
+  "track": "python-pt2",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "performance",
+    "sets",
+    "measuring"
+  ],
+  "title": "Count the Steps",
+  "whyMatters": "Clocks differ from one computer to the next. The number of steps does not, so it shows whether an idea is really faster.",
+  "prompt": "Kavi has a long list of paid bill numbers and a list of guests at the door. Who has paid?\n\nWrite `paid(bills, guests)`. It returns the numbers from `guests` that are also in `bills`, in the order of `guests`.\n\n`run` is ready. It counts how often two numbers are compared. Looking through the whole list for every guest is too slow: you may use at most **3 comparisons per guest**.\n\nExample: `run(100, [99, 500, 3])` → `{'paid': [99, 3], 'fast enough': True}`",
+  "functionSignature": "def run(how_many: int, guests: list) -> dict:",
+  "starterCode": "def paid(bills: list, guests: list) -> list:\n    # your code here\n    pass\n\n# This part is ready.\nclass Number(int):\n    compared = 0\n\n    def __eq__(self, other):\n        Number.compared += 1\n        return int(self) == int(other)\n\n    __hash__ = int.__hash__\n\ndef run(how_many: int, guests: list) -> dict:\n    bills = [Number(n) for n in range(how_many)]\n    Number.compared = 0\n    answer = [int(n) for n in paid(bills, [Number(g) for g in guests])]\n    return {\"paid\": answer, \"fast enough\": Number.compared <= 3 * len(guests)}",
+  "testCases": [
+    {
+      "input": [
+        100,
+        [
+          99,
+          500,
+          3
+        ]
+      ],
+      "expected": {
+        "paid": [
+          99,
+          3
+        ],
+        "fast enough": true
+      },
+      "description": "two of three have paid"
+    },
+    {
+      "input": [
+        2000,
+        [
+          1999,
+          1998,
+          1997
+        ]
+      ],
+      "expected": {
+        "paid": [
+          1999,
+          1998,
+          1997
+        ],
+        "fast enough": true
+      },
+      "description": "the last bills of a long list"
+    },
+    {
+      "input": [
+        10,
+        []
+      ],
+      "expected": {
+        "paid": [],
+        "fast enough": true
+      },
+      "description": "nobody at the door"
+    },
+    {
+      "input": [
+        50,
+        [
+          7,
+          7,
+          60
+        ]
+      ],
+      "expected": {
+        "paid": [
+          7,
+          7
+        ],
+        "fast enough": true
+      },
+      "description": "the same guest twice"
+    },
+    {
+      "input": [
+        0,
+        [
+          1
+        ]
+      ],
+      "expected": {
+        "paid": [],
+        "fast enough": true
+      },
+      "description": "no bills"
+    }
+  ],
+  "solutionCode": "def paid(bills: list, guests: list) -> list:\n    known = set(bills)\n    return [guest for guest in guests if guest in known]\n\n# This part is ready.\nclass Number(int):\n    compared = 0\n\n    def __eq__(self, other):\n        Number.compared += 1\n        return int(self) == int(other)\n\n    __hash__ = int.__hash__\n\ndef run(how_many: int, guests: list) -> dict:\n    bills = [Number(n) for n in range(how_many)]\n    Number.compared = 0\n    answer = [int(n) for n in paid(bills, [Number(g) for g in guests])]\n    return {\"paid\": answer, \"fast enough\": Number.compared <= 3 * len(guests)}",
+  "hints": [
+    "`guest in bills` compares with one bill after the other when `bills` is a list.",
+    "Build a `set` from the bills **once**, before the loop."
+  ],
+  "explanation": "A set jumps to the right place with the hash of the number, so 100 bills and 2,000 bills need the same few steps. Building the set costs time once, which pays off when you look things up often."
+}

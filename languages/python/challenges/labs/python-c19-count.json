@@ -1,0 +1,137 @@
+{
+  "id": "python-c19-count",
+  "track": "python-pt3",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "metrics",
+    "counters",
+    "labels"
+  ],
+  "title": "Count the Cups",
+  "whyMatters": "A wrong number on the dashboard is worse than no number: people believe it.",
+  "prompt": "Prometheus counts with counters. Write the class `Counter`.\n\n- `inc(amount=1, **labels)` adds. Every set of labels has its own number. The order of the labels does not matter. A counter never goes down: raise `ValueError` for an amount below 0.\n- `text(name)` returns the lines for `/metrics`, **sorted**: `sold_total{item=\"tea\",size=\"big\"} 3`. The labels are sorted by name. Without labels: `sold_total 3`.\n\nThen write `sell(counter, done, order)`. It counts `order[\"qty\"]` with the label `item`, but the same order (`order[\"id\"]`) only **once**, even if it is sent twice. `done` is a set that you can use.\n\n`run` is ready.\n\nExample: `run([[1, 'tea', 2], [2, 'bun', 1], [3, 'tea', 1]], [])` → `['sold_total{item=\"bun\"} 1', 'sold_total{item=\"tea\"} 3']`",
+  "functionSignature": "def run(orders: list, extra: list) -> list:",
+  "starterCode": "class Counter:\n    # your code here\n    pass\n\ndef sell(counter: Counter, done: set, order: dict) -> None:\n    # your code here\n    pass\n\n# This part is ready.\ndef run(orders: list, extra: list) -> list:\n    counter, done = Counter(), set()\n    for ident, item, qty in orders:\n        sell(counter, done, {\"id\": ident, \"item\": item, \"qty\": qty})\n    for amount, labels in extra:\n        try:\n            counter.inc(amount, **labels)\n        except ValueError:\n            counter.inc(refused=\"yes\")\n    return counter.text(\"sold_total\")",
+  "testCases": [
+    {
+      "input": [
+        [
+          [
+            1,
+            "tea",
+            2
+          ],
+          [
+            2,
+            "bun",
+            1
+          ],
+          [
+            3,
+            "tea",
+            1
+          ]
+        ],
+        []
+      ],
+      "expected": [
+        "sold_total{item=\"bun\"} 1",
+        "sold_total{item=\"tea\"} 3"
+      ],
+      "description": "one number for each item"
+    },
+    {
+      "input": [
+        [
+          [
+            1,
+            "tea",
+            2
+          ],
+          [
+            1,
+            "tea",
+            2
+          ]
+        ],
+        []
+      ],
+      "expected": [
+        "sold_total{item=\"tea\"} 2"
+      ],
+      "description": "sent twice, counted once"
+    },
+    {
+      "input": [
+        [],
+        [
+          [
+            1,
+            {
+              "size": "big",
+              "item": "tea"
+            }
+          ],
+          [
+            2,
+            {
+              "item": "tea",
+              "size": "big"
+            }
+          ]
+        ]
+      ],
+      "expected": [
+        "sold_total{item=\"tea\",size=\"big\"} 3"
+      ],
+      "description": "the order of the labels does not matter"
+    },
+    {
+      "input": [
+        [],
+        [
+          [
+            1,
+            {}
+          ],
+          [
+            1,
+            {}
+          ]
+        ]
+      ],
+      "expected": [
+        "sold_total 2"
+      ],
+      "description": "no labels"
+    },
+    {
+      "input": [
+        [],
+        [
+          [
+            2,
+            {}
+          ],
+          [
+            -1,
+            {}
+          ]
+        ]
+      ],
+      "expected": [
+        "sold_total 2",
+        "sold_total{refused=\"yes\"} 1"
+      ],
+      "description": "never down"
+    }
+  ],
+  "solutionCode": "class Counter:\n    def __init__(self):\n        self.values = {}\n\n    def inc(self, amount=1, **labels):\n        if amount < 0:\n            raise ValueError(\"a counter only goes up\")\n        key = tuple(sorted(labels.items()))\n        self.values[key] = self.values.get(key, 0) + amount\n\n    def text(self, name):\n        lines = []\n        for labels, value in self.values.items():\n            inside = \",\".join(f'{key}=\"{label}\"' for key, label in labels)\n            lines.append(f\"{name}{{{inside}}} {value}\" if inside else f\"{name} {value}\")\n        return sorted(lines)\n\ndef sell(counter: Counter, done: set, order: dict) -> None:\n    if order[\"id\"] in done:\n        return\n    done.add(order[\"id\"])\n    counter.inc(order[\"qty\"], item=order[\"item\"])\n\n# This part is ready.\ndef run(orders: list, extra: list) -> list:\n    counter, done = Counter(), set()\n    for ident, item, qty in orders:\n        sell(counter, done, {\"id\": ident, \"item\": item, \"qty\": qty})\n    for amount, labels in extra:\n        try:\n            counter.inc(amount, **labels)\n        except ValueError:\n            counter.inc(refused=\"yes\")\n    return counter.text(\"sold_total\")",
+  "hints": [
+    "`tuple(sorted(labels.items()))` can be the key of a dictionary and is the same for every order.",
+    "In an f-string two braces `{{` give one brace in the text.",
+    "Look into `done` first, then add the id, then count."
+  ],
+  "explanation": "Labels should have few values: the item, the route, the status. Never use the order number or the user as a label. Each new value makes a new line, and Prometheus gets slow."
+}

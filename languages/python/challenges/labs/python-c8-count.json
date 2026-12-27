@@ -1,0 +1,153 @@
+{
+  "id": "python-c8-count",
+  "track": "python-pt2",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "exceptions",
+    "reporting errors",
+    "data quality"
+  ],
+  "title": "Zero or Unknown",
+  "whyMatters": "Zero lunches left and \"we could not read the file\" are two different things. Mixing them up sends guests away.",
+  "prompt": "Kavi uploads a file with one stock count per line. Write `import_counts(names, lines)`.\n\n- Line 1 belongs to the first name, line 2 to the second, and so on.\n- A good count is a whole number, 0 or more.\n- **All lines are good:** return `{\"status\": \"ok\", \"stock\": {...}, \"sold_out\": [...]}`. `sold_out` holds the names with 0, in order.\n- **At least one line is wrong, or the number of lines does not fit:** return `{\"status\": \"failed\", \"problems\": [...]}` and no stock at all.\n\nThe problems, in the order of the lines:\n\n- an empty line: `line 2 is empty`\n- not a number, or below 0: `line 2 is not a count: seven`\n- lines and names do not fit: only `expected 3 lines, got 2`\n\nExample: `import_counts(['rice', 'dosa', 'vada'], ['4', '0', '2'])` → `{'status': 'ok', 'stock': {'rice': 4, 'dosa': 0, 'vada': 2}, 'sold_out': ['dosa']}`",
+  "functionSignature": "def import_counts(names: list, lines: list) -> dict:",
+  "starterCode": "def import_counts(names: list, lines: list) -> dict:\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          "rice",
+          "dosa",
+          "vada"
+        ],
+        [
+          "4",
+          "0",
+          "2"
+        ]
+      ],
+      "expected": {
+        "status": "ok",
+        "stock": {
+          "rice": 4,
+          "dosa": 0,
+          "vada": 2
+        },
+        "sold_out": [
+          "dosa"
+        ]
+      },
+      "description": "dosa is sold out"
+    },
+    {
+      "input": [
+        [
+          "rice",
+          "dosa",
+          "vada"
+        ],
+        [
+          "4",
+          "",
+          "2"
+        ]
+      ],
+      "expected": {
+        "status": "failed",
+        "problems": [
+          "line 2 is empty"
+        ]
+      },
+      "description": "one count is unknown"
+    },
+    {
+      "input": [
+        [
+          "rice",
+          "dosa",
+          "vada"
+        ],
+        [
+          "0",
+          "0",
+          "0"
+        ]
+      ],
+      "expected": {
+        "status": "ok",
+        "stock": {
+          "rice": 0,
+          "dosa": 0,
+          "vada": 0
+        },
+        "sold_out": [
+          "rice",
+          "dosa",
+          "vada"
+        ]
+      },
+      "description": "everything is sold out, but the import worked"
+    },
+    {
+      "input": [
+        [
+          "rice",
+          "dosa",
+          "vada"
+        ],
+        [
+          "",
+          "seven",
+          "-1"
+        ]
+      ],
+      "expected": {
+        "status": "failed",
+        "problems": [
+          "line 1 is empty",
+          "line 2 is not a count: seven",
+          "line 3 is not a count: -1"
+        ]
+      },
+      "description": "report every problem"
+    },
+    {
+      "input": [
+        [
+          "rice",
+          "dosa"
+        ],
+        [
+          "4"
+        ]
+      ],
+      "expected": {
+        "status": "failed",
+        "problems": [
+          "expected 2 lines, got 1"
+        ]
+      },
+      "description": "a line is missing"
+    },
+    {
+      "input": [
+        [],
+        []
+      ],
+      "expected": {
+        "status": "ok",
+        "stock": {},
+        "sold_out": []
+      },
+      "description": "an empty menu"
+    }
+  ],
+  "solutionCode": "def import_counts(names: list, lines: list) -> dict:\n    if len(names) != len(lines):\n        return {\"status\": \"failed\", \"problems\": [f\"expected {len(names)} lines, got {len(lines)}\"]}\n    stock, problems = {}, []\n    for number, (name, text) in enumerate(zip(names, lines), start=1):\n        if not text.strip():\n            problems.append(f\"line {number} is empty\")\n            continue\n        try:\n            count = int(text)\n            if count < 0:\n                raise ValueError(\"below zero\")\n        except ValueError:\n            problems.append(f\"line {number} is not a count: {text}\")\n        else:\n            stock[name] = count\n    if problems:\n        return {\"status\": \"failed\", \"problems\": problems}\n    return {\"status\": \"ok\", \"stock\": stock, \"sold_out\": [name for name, count in stock.items() if count == 0]}",
+  "hints": [
+    "Collect the problems in a list. Decide only after the loop what to return.",
+    "Do not put 0 into the stock when a line cannot be read. Unknown is not zero.",
+    "Check the length first. `zip` would silently drop the lines that are too many."
+  ],
+  "explanation": "The answer keeps \"sold out\" and \"failed\" apart, and it names every wrong line at once. So Kavi corrects the file in one go and never sees a half-finished stock."
+}

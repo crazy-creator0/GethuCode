@@ -1,0 +1,95 @@
+{
+  "id": "python-c6-pillars",
+  "track": "python-pt2",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "abstract classes",
+    "inheritance",
+    "polymorphism"
+  ],
+  "title": "Two Players, One Button",
+  "whyMatters": "The play button of an app does not ask what it plays. It trusts that every player has `play()`.",
+  "prompt": "Write three classes.\n\n- `Player` is **abstract**: it takes a `title`, saves it, and has the abstract method `play()`.\n- `AudioPlayer(title)`: `play()` returns `Playing audio: <title>`.\n- `VideoPlayer(title)`: `play()` returns `Playing video: <title>`.\n\nNobody may create a plain `Player`. Python then raises `TypeError` for you.\n\n`run` is ready. It creates the players and presses play.\n\nExample: `run([['audio', 'Rain song'], ['video', 'Tea film']])` → `['Playing audio: Rain song', 'Playing video: Tea film']`",
+  "functionSignature": "def run(items: list) -> list:",
+  "starterCode": "from abc import ABC, abstractmethod\n\nclass Player:\n    # your code here\n    pass\n\nclass AudioPlayer:\n    # your code here\n    pass\n\nclass VideoPlayer:\n    # your code here\n    pass\n\n# This part is ready.\ndef run(items: list) -> list:\n    kinds = {\"audio\": AudioPlayer, \"video\": VideoPlayer, \"player\": Player}\n    if not (issubclass(AudioPlayer, Player) and issubclass(VideoPlayer, Player)):\n        raise TypeError(\"AudioPlayer and VideoPlayer must inherit from Player\")\n    out = []\n    for kind, title in items:\n        try:\n            out.append(kinds[kind](title).play())\n        except TypeError:\n            out.append(\"cannot create \" + kind)\n    return out",
+  "testCases": [
+    {
+      "input": [
+        [
+          [
+            "audio",
+            "Rain song"
+          ],
+          [
+            "video",
+            "Tea film"
+          ]
+        ]
+      ],
+      "expected": [
+        "Playing audio: Rain song",
+        "Playing video: Tea film"
+      ],
+      "description": "one of each"
+    },
+    {
+      "input": [
+        [
+          [
+            "player",
+            "Anything"
+          ],
+          [
+            "audio",
+            "Bell"
+          ]
+        ]
+      ],
+      "expected": [
+        "cannot create player",
+        "Playing audio: Bell"
+      ],
+      "description": "a plain Player is refused"
+    },
+    {
+      "input": [
+        [
+          [
+            "video",
+            "A"
+          ],
+          [
+            "video",
+            "B"
+          ]
+        ]
+      ],
+      "expected": [
+        "Playing video: A",
+        "Playing video: B"
+      ],
+      "description": "every player has its own title"
+    },
+    {
+      "input": [
+        [
+          [
+            "audio",
+            ""
+          ]
+        ]
+      ],
+      "expected": [
+        "Playing audio: "
+      ],
+      "description": "an empty title"
+    }
+  ],
+  "solutionCode": "from abc import ABC, abstractmethod\n\nclass Player(ABC):\n    def __init__(self, title: str):\n        self.title = title\n\n    @abstractmethod\n    def play(self) -> str: ...\n\nclass AudioPlayer(Player):\n    def play(self) -> str:\n        return f\"Playing audio: {self.title}\"\n\nclass VideoPlayer(Player):\n    def play(self) -> str:\n        return f\"Playing video: {self.title}\"\n\n# This part is ready.\ndef run(items: list) -> list:\n    kinds = {\"audio\": AudioPlayer, \"video\": VideoPlayer, \"player\": Player}\n    if not (issubclass(AudioPlayer, Player) and issubclass(VideoPlayer, Player)):\n        raise TypeError(\"AudioPlayer and VideoPlayer must inherit from Player\")\n    out = []\n    for kind, title in items:\n        try:\n            out.append(kinds[kind](title).play())\n        except TypeError:\n            out.append(\"cannot create \" + kind)\n    return out",
+  "hints": [
+    "`class Player(ABC):` and `@abstractmethod` above `play` make it impossible to create a plain Player.",
+    "Put `__init__` only into `Player`. The two others inherit it with `class AudioPlayer(Player):`."
+  ],
+  "explanation": "`Player` is a promise: whoever inherits from it has `play()`. The loop calls `play()` and each class does it in its own way. That is polymorphism."
+}

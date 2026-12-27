@@ -1,0 +1,132 @@
+{
+  "id": "python-c13-together",
+  "track": "python-pt3",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "asyncio",
+    "gather",
+    "TaskGroup"
+  ],
+  "title": "All Cups at the Same Time",
+  "whyMatters": "Five requests of one second each take five seconds one after the other, and one second together.",
+  "prompt": "`brew(name)` is an async function and needs some time. Write `brew_all(brew, names)`.\n\n- Start **all** cups at the same time and wait for them.\n- Return the results in the order of `names`, no matter which cup is ready first.\n\n`run` is ready. It shows the results, the order in which the cups were ready, and how many were brewing at the same time.\n\nExample: `run([['tea', 3], ['coffee', 1], ['milk', 2]])` → `{'results': ['tea is ready', 'coffee is ready', 'milk is ready'], 'ready first': ['coffee', 'milk', 'tea'], 'at the same time': 3}`",
+  "functionSignature": "async def run(cups: list) -> dict:",
+  "starterCode": "import asyncio\n\nasync def brew_all(brew, names: list) -> list:\n    # your code here\n    pass\n\n# This part is ready.\nasync def run(cups: list) -> dict:\n    steps, ready, busy, most = dict(cups), [], 0, 0\n\n    async def brew(name):\n        nonlocal busy, most\n        busy += 1\n        most = max(most, busy)\n        for _ in range(steps[name]):\n            await asyncio.sleep(0)\n        busy -= 1\n        ready.append(name)\n        return f\"{name} is ready\"\n\n    results = await brew_all(brew, [name for name, _ in cups])\n    return {\"results\": list(results), \"ready first\": ready, \"at the same time\": most}",
+  "testCases": [
+    {
+      "input": [
+        [
+          [
+            "tea",
+            3
+          ],
+          [
+            "coffee",
+            1
+          ],
+          [
+            "milk",
+            2
+          ]
+        ]
+      ],
+      "expected": {
+        "results": [
+          "tea is ready",
+          "coffee is ready",
+          "milk is ready"
+        ],
+        "ready first": [
+          "coffee",
+          "milk",
+          "tea"
+        ],
+        "at the same time": 3
+      },
+      "description": "the first cup is ready last"
+    },
+    {
+      "input": [
+        [
+          [
+            "tea",
+            1
+          ]
+        ]
+      ],
+      "expected": {
+        "results": [
+          "tea is ready"
+        ],
+        "ready first": [
+          "tea"
+        ],
+        "at the same time": 1
+      },
+      "description": "one cup"
+    },
+    {
+      "input": [
+        []
+      ],
+      "expected": {
+        "results": [],
+        "ready first": [],
+        "at the same time": 0
+      },
+      "description": "no cups"
+    },
+    {
+      "input": [
+        [
+          [
+            "a",
+            5
+          ],
+          [
+            "b",
+            4
+          ],
+          [
+            "c",
+            3
+          ],
+          [
+            "d",
+            2
+          ],
+          [
+            "e",
+            1
+          ]
+        ]
+      ],
+      "expected": {
+        "results": [
+          "a is ready",
+          "b is ready",
+          "c is ready",
+          "d is ready",
+          "e is ready"
+        ],
+        "ready first": [
+          "e",
+          "d",
+          "c",
+          "b",
+          "a"
+        ],
+        "at the same time": 5
+      },
+      "description": "five cups, ready in the opposite order"
+    }
+  ],
+  "solutionCode": "import asyncio\n\nasync def brew_all(brew, names: list) -> list:\n    return await asyncio.gather(*(brew(name) for name in names))\n\n# This part is ready.\nasync def run(cups: list) -> dict:\n    steps, ready, busy, most = dict(cups), [], 0, 0\n\n    async def brew(name):\n        nonlocal busy, most\n        busy += 1\n        most = max(most, busy)\n        for _ in range(steps[name]):\n            await asyncio.sleep(0)\n        busy -= 1\n        ready.append(name)\n        return f\"{name} is ready\"\n\n    results = await brew_all(brew, [name for name, _ in cups])\n    return {\"results\": list(results), \"ready first\": ready, \"at the same time\": most}",
+  "hints": [
+    "`await brew(name)` inside a loop waits for each cup before the next one starts.",
+    "`asyncio.gather(*(...))` starts all of them. The star turns the generator into single arguments.",
+    "With `asyncio.TaskGroup()` it also works: keep the tasks in a list and read `task.result()` afterwards."
+  ],
+  "explanation": "`gather` keeps the order of its arguments. The order in which the work is finished does not matter for the result."
+}

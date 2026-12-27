@@ -1,0 +1,156 @@
+{
+  "id": "python-c17-outage",
+  "track": "python-pt3",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "cache",
+    "fallback",
+    "error handling"
+  ],
+  "title": "The Cache Is Down",
+  "whyMatters": "A cache makes a shop faster. It must never be the reason why the shop is closed.",
+  "prompt": "Write `get_menu(cache, read)`. `cache` has `cache.get(key)` and `cache.set(key, value)`. `read()` asks the database.\n\n1. Look into the cache under the key `menu`. If something is there, return it. `None` means: not there. An empty menu `[]` **is** something.\n2. Otherwise ask the database, save the answer in the cache and return it.\n3. Every call of the cache can raise `ConnectionError`. Then go on without the cache. The visitor must not notice.\n4. An error of the database must go through. Do not hide it. And never ask the database twice for one visitor.\n\n`run` is ready. For each visitor it says whether the cache works: `up`, `down`, or `full` (reading works, saving does not).\n\nExample: `run(['up', 'up', 'up'], ['tea', 'bun'])` → `{'answers': [['tea', 'bun'], ['tea', 'bun'], ['tea', 'bun']], 'database asked': 1}`",
+  "functionSignature": "def run(states: list, menu) -> dict:",
+  "starterCode": "def get_menu(cache, read) -> list:\n    # your code here\n    pass\n\n# This part is ready.\ndef run(states: list, menu) -> dict:\n    saved, reads, state = {}, 0, \"up\"\n\n    class Cache:\n        def get(self, key):\n            if state == \"down\":\n                raise ConnectionError(\"cache is down\")\n            return saved.get(key)\n\n        def set(self, key, value):\n            if state != \"up\":\n                raise ConnectionError(\"cannot save\")\n            saved[key] = value\n\n    def read():\n        nonlocal reads\n        reads += 1\n        if menu is None:\n            raise ConnectionError(\"database is down\")\n        return menu\n\n    answers = []\n    for state in states:\n        try:\n            answers.append(get_menu(Cache(), read))\n        except ConnectionError as error:\n            answers.append(str(error))\n    return {\"answers\": answers, \"database asked\": reads}",
+  "testCases": [
+    {
+      "input": [
+        [
+          "up",
+          "up",
+          "up"
+        ],
+        [
+          "tea",
+          "bun"
+        ]
+      ],
+      "expected": {
+        "answers": [
+          [
+            "tea",
+            "bun"
+          ],
+          [
+            "tea",
+            "bun"
+          ],
+          [
+            "tea",
+            "bun"
+          ]
+        ],
+        "database asked": 1
+      },
+      "description": "the database is asked only once"
+    },
+    {
+      "input": [
+        [
+          "down",
+          "down"
+        ],
+        [
+          "tea"
+        ]
+      ],
+      "expected": {
+        "answers": [
+          [
+            "tea"
+          ],
+          [
+            "tea"
+          ]
+        ],
+        "database asked": 2
+      },
+      "description": "without a cache it still works"
+    },
+    {
+      "input": [
+        [
+          "full",
+          "full",
+          "up",
+          "up"
+        ],
+        [
+          "tea"
+        ]
+      ],
+      "expected": {
+        "answers": [
+          [
+            "tea"
+          ],
+          [
+            "tea"
+          ],
+          [
+            "tea"
+          ],
+          [
+            "tea"
+          ]
+        ],
+        "database asked": 3
+      },
+      "description": "saving fails twice"
+    },
+    {
+      "input": [
+        [
+          "up",
+          "up"
+        ],
+        []
+      ],
+      "expected": {
+        "answers": [
+          [],
+          []
+        ],
+        "database asked": 1
+      },
+      "description": "an empty menu is remembered too"
+    },
+    {
+      "input": [
+        [
+          "up"
+        ],
+        null
+      ],
+      "expected": {
+        "answers": [
+          "database is down"
+        ],
+        "database asked": 1
+      },
+      "description": "the database is down"
+    },
+    {
+      "input": [
+        [
+          "down"
+        ],
+        null
+      ],
+      "expected": {
+        "answers": [
+          "database is down"
+        ],
+        "database asked": 1
+      },
+      "description": "both are down"
+    }
+  ],
+  "solutionCode": "def get_menu(cache, read) -> list:\n    try:\n        saved = cache.get(\"menu\")\n    except ConnectionError:\n        saved = None\n    if saved is not None:\n        return saved\n    menu = read()\n    try:\n        cache.set(\"menu\", menu)\n    except ConnectionError:\n        pass\n    return menu\n\n# This part is ready.\ndef run(states: list, menu) -> dict:\n    saved, reads, state = {}, 0, \"up\"\n\n    class Cache:\n        def get(self, key):\n            if state == \"down\":\n                raise ConnectionError(\"cache is down\")\n            return saved.get(key)\n\n        def set(self, key, value):\n            if state != \"up\":\n                raise ConnectionError(\"cannot save\")\n            saved[key] = value\n\n    def read():\n        nonlocal reads\n        reads += 1\n        if menu is None:\n            raise ConnectionError(\"database is down\")\n        return menu\n\n    answers = []\n    for state in states:\n        try:\n            answers.append(get_menu(Cache(), read))\n        except ConnectionError as error:\n            answers.append(str(error))\n    return {\"answers\": answers, \"database asked\": reads}",
+  "hints": [
+    "Two small `try` blocks: one around `get`, one around `set`. `read()` stands between them, in neither.",
+    "Check `saved is not None`. `if saved:` would ask the database again for an empty menu."
+  ],
+  "explanation": "Only the calls of the cache are in a `try`, so an error of the database stays visible. A real client also needs a short time limit, otherwise every visitor waits for a cache that does not answer."
+}

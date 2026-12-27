@@ -1,0 +1,33 @@
+{
+  "id": "python-c21-app",
+  "track": "python-pt3",
+  "type": "mcq",
+  "difficulty": "easy",
+  "concepts": [
+    "Django apps",
+    "INSTALLED_APPS",
+    "migrations"
+  ],
+  "title": "No Changes Detected",
+  "whyMatters": "Every Django beginner meets this message in the first week. Now you will know it at once.",
+  "prompt": "You ran `python manage.py startapp menu` and wrote the model `Item` in `menu/models.py`. Then:\n\n```text\n$ python manage.py makemigrations\nNo changes detected\n```\n\nThe model has no mistake. What is missing?",
+  "options": [
+    {
+      "text": "menu is not in INSTALLED_APPS, so Django does not look into the folder",
+      "correct": true
+    },
+    {
+      "text": "You have to run python manage.py migrate first, because it creates the migration files",
+      "correct": false
+    },
+    {
+      "text": "The server is not running. makemigrations asks the running server for the models",
+      "correct": false
+    },
+    {
+      "text": "The app needs its own manage.py, because every app is a separate project",
+      "correct": false
+    }
+  ],
+  "explanation": "Django reads only the apps in `INSTALLED_APPS`. After you add `\"menu\"`, `makemigrations` finds the model and writes a file into `menu/migrations/`. Then `migrate` changes the database. No server is needed for either of them."
+}

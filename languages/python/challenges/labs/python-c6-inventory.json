@@ -1,0 +1,103 @@
+{
+  "id": "python-c6-inventory",
+  "track": "python-pt2",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "dataclasses",
+    "default_factory",
+    "mutable defaults"
+  ],
+  "title": "A Shelf for Each Shop",
+  "whyMatters": "One shared list between two objects is a classic bug. `default_factory` is the cure.",
+  "prompt": "Write the **dataclass** `Inventory`.\n\n- `owner` is text.\n- `items` is a dictionary, name to number. It is empty at the start, and **every** inventory has its own.\n- `add(name, qty=1)` adds to the number of that item.\n- `total` is a property: the number of all items together.\n\n`run` is ready. It fills one shop and then looks at both.\n\nExample: `run([['tea', 2], ['bun']])` → `{'kavi': {'tea': 2, 'bun': 1}, 'total': 3, 'ravi': {}, 'equal by value': True}`",
+  "functionSignature": "def run(deliveries: list) -> dict:",
+  "starterCode": "from dataclasses import dataclass, field\n\nclass Inventory:\n    # your code here\n    pass\n\n# This part is ready.\ndef run(deliveries: list) -> dict:\n    kavi, ravi = Inventory(\"Kavi\"), Inventory(\"Ravi\")\n    for delivery in deliveries:\n        kavi.add(*delivery)\n    return {\"kavi\": kavi.items, \"total\": kavi.total, \"ravi\": ravi.items,\n            \"equal by value\": Inventory(\"Kavi\", dict(kavi.items)) == kavi}",
+  "testCases": [
+    {
+      "input": [
+        [
+          [
+            "tea",
+            2
+          ],
+          [
+            "bun"
+          ]
+        ]
+      ],
+      "expected": {
+        "kavi": {
+          "tea": 2,
+          "bun": 1
+        },
+        "total": 3,
+        "ravi": {},
+        "equal by value": true
+      },
+      "description": "two deliveries"
+    },
+    {
+      "input": [
+        [
+          [
+            "tea",
+            2
+          ],
+          [
+            "tea",
+            3
+          ]
+        ]
+      ],
+      "expected": {
+        "kavi": {
+          "tea": 5
+        },
+        "total": 5,
+        "ravi": {},
+        "equal by value": true
+      },
+      "description": "the same item twice"
+    },
+    {
+      "input": [
+        []
+      ],
+      "expected": {
+        "kavi": {},
+        "total": 0,
+        "ravi": {},
+        "equal by value": true
+      },
+      "description": "nothing delivered"
+    },
+    {
+      "input": [
+        [
+          [
+            "tea"
+          ],
+          [
+            "tea"
+          ]
+        ]
+      ],
+      "expected": {
+        "kavi": {
+          "tea": 2
+        },
+        "total": 2,
+        "ravi": {},
+        "equal by value": true
+      },
+      "description": "one piece each time"
+    }
+  ],
+  "solutionCode": "from dataclasses import dataclass, field\n\n@dataclass\nclass Inventory:\n    owner: str\n    items: dict[str, int] = field(default_factory=dict)\n\n    def add(self, name: str, qty: int = 1) -> None:\n        self.items[name] = self.items.get(name, 0) + qty\n\n    @property\n    def total(self) -> int:\n        return sum(self.items.values())\n\n# This part is ready.\ndef run(deliveries: list) -> dict:\n    kavi, ravi = Inventory(\"Kavi\"), Inventory(\"Ravi\")\n    for delivery in deliveries:\n        kavi.add(*delivery)\n    return {\"kavi\": kavi.items, \"total\": kavi.total, \"ravi\": ravi.items,\n            \"equal by value\": Inventory(\"Kavi\", dict(kavi.items)) == kavi}",
+  "hints": [
+    "`items: dict[str, int] = {}` is refused by dataclasses. Use `field(default_factory=dict)`.",
+    "`self.items.get(name, 0) + qty` works for a new item and for a known one."
+  ],
+  "explanation": "`default_factory=dict` calls `dict()` for every new object. So the second shop starts with its own empty shelf. `@dataclass` also writes `__init__`, `__repr__` and `==` for you."
+}

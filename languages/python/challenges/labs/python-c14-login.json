@@ -1,0 +1,90 @@
+{
+  "id": "python-c14-login",
+  "track": "python-pt3",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "password hashing",
+    "getpass",
+    "safe messages"
+  ],
+  "title": "A Login That Gives Nothing Away",
+  "whyMatters": "\"User not found\" tells an attacker which names exist. Good logins say the same thing every time.",
+  "prompt": "Write `login(users, name, ask)`.\n\n- Ask for the password with `ask(\"Password: \")`, exactly **once**. In a real program `ask` is `getpass`.\n- `users[name]` is `(salt, saved_hash)`. The ready function `make_hash(password, salt)` calculates the hash. Compare with `hmac.compare_digest`.\n- Correct: return `Welcome, <name>`.\n- Wrong password **or** unknown name: return the same text, `Wrong name or password`. Ask for the password in both cases.\n\n`run` is ready. The only user is `meena` with the password `chai-42`.\n\nExample: `run('meena', 'chai-42')` → `{'answer': 'Welcome, meena', 'asked': ['Password: ']}`",
+  "functionSignature": "def run(name: str, typed: str) -> dict:",
+  "starterCode": "import hashlib\nimport hmac\n\ndef make_hash(password: str, salt: str) -> str:\n    return hashlib.pbkdf2_hmac(\"sha256\", password.encode(), salt.encode(), 1000).hex()\n\ndef login(users: dict, name: str, ask) -> str:\n    # your code here\n    pass\n\n# This part is ready.\ndef run(name: str, typed: str) -> dict:\n    asked = []\n\n    def ask(question):\n        asked.append(question)\n        return typed\n\n    users = {\"meena\": (\"s4lt\", make_hash(\"chai-42\", \"s4lt\"))}\n    answer = login(users, name, ask)\n    return {\"answer\": answer, \"asked\": asked}",
+  "testCases": [
+    {
+      "input": [
+        "meena",
+        "chai-42"
+      ],
+      "expected": {
+        "answer": "Welcome, meena",
+        "asked": [
+          "Password: "
+        ]
+      },
+      "description": "the right password"
+    },
+    {
+      "input": [
+        "meena",
+        "chai-43"
+      ],
+      "expected": {
+        "answer": "Wrong name or password",
+        "asked": [
+          "Password: "
+        ]
+      },
+      "description": "a wrong password"
+    },
+    {
+      "input": [
+        "ravi",
+        "chai-42"
+      ],
+      "expected": {
+        "answer": "Wrong name or password",
+        "asked": [
+          "Password: "
+        ]
+      },
+      "description": "an unknown name"
+    },
+    {
+      "input": [
+        "meena",
+        ""
+      ],
+      "expected": {
+        "answer": "Wrong name or password",
+        "asked": [
+          "Password: "
+        ]
+      },
+      "description": "an empty password"
+    },
+    {
+      "input": [
+        "",
+        ""
+      ],
+      "expected": {
+        "answer": "Wrong name or password",
+        "asked": [
+          "Password: "
+        ]
+      },
+      "description": "nothing at all"
+    }
+  ],
+  "solutionCode": "import hashlib\nimport hmac\n\ndef make_hash(password: str, salt: str) -> str:\n    return hashlib.pbkdf2_hmac(\"sha256\", password.encode(), salt.encode(), 1000).hex()\n\ndef login(users: dict, name: str, ask) -> str:\n    password = ask(\"Password: \")\n    salt, saved = users.get(name, (\"no-such-user\", \"\"))\n    if hmac.compare_digest(make_hash(password, salt), saved):\n        return f\"Welcome, {name}\"\n    return \"Wrong name or password\"\n\n# This part is ready.\ndef run(name: str, typed: str) -> dict:\n    asked = []\n\n    def ask(question):\n        asked.append(question)\n        return typed\n\n    users = {\"meena\": (\"s4lt\", make_hash(\"chai-42\", \"s4lt\"))}\n    answer = login(users, name, ask)\n    return {\"answer\": answer, \"asked\": asked}",
+  "hints": [
+    "Ask first, then look for the user. So both cases look the same from outside.",
+    "`users.get(name, (\"no-such-user\", \"\"))` gives an unknown name a pair that never fits.",
+    "Never print or return the password, not even in an error text."
+  ],
+  "explanation": "Both failures ask the same question, calculate one hash and give the same answer. An attacker learns nothing about the names. In production use argon2 or bcrypt with a slow setting, as in Lab 14.4."
+}

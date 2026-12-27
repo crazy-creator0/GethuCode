@@ -1,0 +1,172 @@
+{
+  "id": "python-c13b-stream",
+  "track": "python-pt3",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "gRPC streaming",
+    "generators",
+    "yield"
+  ],
+  "title": "Send One at a Time",
+  "whyMatters": "With 100,000 canvases a list fills the memory. A stream sends the first one at once.",
+  "prompt": "In gRPC a method such as `rpc ListCanvases (ListRequest) returns (stream CanvasResponse)` is a **generator** in Python: it sends each answer with `yield`.\n\nWrite `list_canvases(rows, tag)`.\n\n- `rows` gives the rows from the database, one after the other: dictionaries with `id`, `title` and `tags`.\n- Send `{\"id\": ..., \"title\": ...}` for every canvas that has the tag. In proto3 a text that was not set is `\"\"`. So an empty tag means: all canvases.\n- Read only as many rows as you need. If the client stops after two answers, the rest of the table must not be read.\n\n`run` is ready. It takes only the first answers and counts the rows that were read.\n\nExample: `run([['Sun', ['sky']], ['Waves', ['sea']], ['Rain', ['sky']], ['Snow', ['sky']]], 'sky', 2)` → `{'answers': [{'id': 1, 'title': 'Sun'}, {'id': 3, 'title': 'Rain'}], 'rows read': 3}`",
+  "functionSignature": "def run(table: list, tag: str, wanted: int) -> dict:",
+  "starterCode": "from itertools import islice\n\ndef list_canvases(rows, tag: str):\n    # your code here\n    pass\n\n# This part is ready.\ndef run(table: list, tag: str, wanted: int) -> dict:\n    read = 0\n\n    def rows():\n        nonlocal read\n        for number, (title, tags) in enumerate(table, start=1):\n            read += 1\n            yield {\"id\": number, \"title\": title, \"tags\": tags}\n\n    return {\"answers\": list(islice(list_canvases(rows(), tag), wanted)), \"rows read\": read}",
+  "testCases": [
+    {
+      "input": [
+        [
+          [
+            "Sun",
+            [
+              "sky"
+            ]
+          ],
+          [
+            "Waves",
+            [
+              "sea"
+            ]
+          ],
+          [
+            "Rain",
+            [
+              "sky"
+            ]
+          ],
+          [
+            "Snow",
+            [
+              "sky"
+            ]
+          ]
+        ],
+        "sky",
+        2
+      ],
+      "expected": {
+        "answers": [
+          {
+            "id": 1,
+            "title": "Sun"
+          },
+          {
+            "id": 3,
+            "title": "Rain"
+          }
+        ],
+        "rows read": 3
+      },
+      "description": "the last row is never read"
+    },
+    {
+      "input": [
+        [
+          [
+            "Sun",
+            [
+              "sky"
+            ]
+          ],
+          [
+            "Waves",
+            [
+              "sea"
+            ]
+          ]
+        ],
+        "",
+        5
+      ],
+      "expected": {
+        "answers": [
+          {
+            "id": 1,
+            "title": "Sun"
+          },
+          {
+            "id": 2,
+            "title": "Waves"
+          }
+        ],
+        "rows read": 2
+      },
+      "description": "no tag means all"
+    },
+    {
+      "input": [
+        [
+          [
+            "Sun",
+            [
+              "sky"
+            ]
+          ],
+          [
+            "Waves",
+            [
+              "sea"
+            ]
+          ]
+        ],
+        "hills",
+        5
+      ],
+      "expected": {
+        "answers": [],
+        "rows read": 2
+      },
+      "description": "nothing found"
+    },
+    {
+      "input": [
+        [],
+        "sky",
+        3
+      ],
+      "expected": {
+        "answers": [],
+        "rows read": 0
+      },
+      "description": "an empty gallery ends at once"
+    },
+    {
+      "input": [
+        [
+          [
+            "Skyline",
+            [
+              "city"
+            ]
+          ],
+          [
+            "Dawn",
+            [
+              "sky",
+              "red"
+            ]
+          ]
+        ],
+        "sky",
+        1
+      ],
+      "expected": {
+        "answers": [
+          {
+            "id": 2,
+            "title": "Dawn"
+          }
+        ],
+        "rows read": 2
+      },
+      "description": "the title does not count"
+    }
+  ],
+  "solutionCode": "from itertools import islice\n\ndef list_canvases(rows, tag: str):\n    for row in rows:\n        if not tag or tag in row[\"tags\"]:\n            yield {\"id\": row[\"id\"], \"title\": row[\"title\"]}\n\n# This part is ready.\ndef run(table: list, tag: str, wanted: int) -> dict:\n    read = 0\n\n    def rows():\n        nonlocal read\n        for number, (title, tags) in enumerate(table, start=1):\n            read += 1\n            yield {\"id\": number, \"title\": title, \"tags\": tags}\n\n    return {\"answers\": list(islice(list_canvases(rows(), tag), wanted)), \"rows read\": read}",
+  "hints": [
+    "Use `yield` in the loop. Do not build a list first.",
+    "In proto3 `\"\"` cannot be told apart from \"not set\", so check `if not tag`."
+  ],
+  "explanation": "A generator runs only as far as somebody asks. gRPC takes one answer after the other and sends it, so the client sees the first canvas while the server is still reading."
+}

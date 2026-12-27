@@ -1,0 +1,116 @@
+{
+  "id": "python-c6-circle",
+  "track": "python-pt2",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "properties",
+    "dunder methods",
+    "validation"
+  ],
+  "title": "Circles That Compare",
+  "whyMatters": "With `__lt__` your own objects work with `sorted()`. With `__add__` they work with `+`.",
+  "prompt": "Write the class `Circle(radius)`.\n\n- `circumference` is a **property**: `2 * 3.14 * radius`, rounded to 2 decimals.\n- `a < b` is true when the radius of `a` is smaller.\n- `a + b` returns a new `Circle`. Its radius is both radii together.\n- `radius` is a property with a setter. A radius below 0 raises `ValueError`, when you create the circle **and** when you change it later. The old radius then stays.\n\n`run` is ready. It sorts the circles, adds them up and tries to set a new radius.\n\nExample: `run([3, 1, 2], 5)` → `{'sorted': [1, 2, 3], 'changed': 'ok', 'radius': 5, 'circumference': 31.4}`",
+  "functionSignature": "def run(radii: list, change: int) -> dict:",
+  "starterCode": "class Circle:\n    # your code here\n    pass\n\n# This part is ready.\ndef run(radii: list, change: int) -> dict:\n    try:\n        circles = [Circle(radius) for radius in radii]\n    except ValueError:\n        return {\"error\": \"wrong radius\"}\n    total = circles[0]\n    for circle in circles[1:]:\n        total = total + circle\n    try:\n        total.radius = change\n        changed = \"ok\"\n    except ValueError:\n        changed = \"refused\"\n    return {\"sorted\": [c.radius for c in sorted(circles)], \"changed\": changed,\n            \"radius\": total.radius, \"circumference\": total.circumference}",
+  "testCases": [
+    {
+      "input": [
+        [
+          3,
+          1,
+          2
+        ],
+        5
+      ],
+      "expected": {
+        "sorted": [
+          1,
+          2,
+          3
+        ],
+        "changed": "ok",
+        "radius": 5,
+        "circumference": 31.4
+      },
+      "description": "sort, add and change"
+    },
+    {
+      "input": [
+        [
+          2,
+          4
+        ],
+        -1
+      ],
+      "expected": {
+        "sorted": [
+          2,
+          4
+        ],
+        "changed": "refused",
+        "radius": 6,
+        "circumference": 37.68
+      },
+      "description": "a wrong change is refused"
+    },
+    {
+      "input": [
+        [
+          1,
+          -2
+        ],
+        3
+      ],
+      "expected": {
+        "error": "wrong radius"
+      },
+      "description": "a wrong radius from the start"
+    },
+    {
+      "input": [
+        [
+          0
+        ],
+        0
+      ],
+      "expected": {
+        "sorted": [
+          0
+        ],
+        "changed": "ok",
+        "radius": 0,
+        "circumference": 0.0
+      },
+      "description": "zero is allowed"
+    },
+    {
+      "input": [
+        [
+          1,
+          1,
+          10
+        ],
+        1
+      ],
+      "expected": {
+        "sorted": [
+          1,
+          1,
+          10
+        ],
+        "changed": "ok",
+        "radius": 1,
+        "circumference": 6.28
+      },
+      "description": "equal circles"
+    }
+  ],
+  "solutionCode": "class Circle:\n    def __init__(self, radius):\n        self.radius = radius\n\n    @property\n    def radius(self):\n        return self._radius\n\n    @radius.setter\n    def radius(self, value):\n        if value < 0:\n            raise ValueError(\"radius must be 0 or more\")\n        self._radius = value\n\n    @property\n    def circumference(self):\n        return round(2 * 3.14 * self.radius, 2)\n\n    def __lt__(self, other):\n        return self.radius < other.radius\n\n    def __add__(self, other):\n        return Circle(self.radius + other.radius)\n\n# This part is ready.\ndef run(radii: list, change: int) -> dict:\n    try:\n        circles = [Circle(radius) for radius in radii]\n    except ValueError:\n        return {\"error\": \"wrong radius\"}\n    total = circles[0]\n    for circle in circles[1:]:\n        total = total + circle\n    try:\n        total.radius = change\n        changed = \"ok\"\n    except ValueError:\n        changed = \"refused\"\n    return {\"sorted\": [c.radius for c in sorted(circles)], \"changed\": changed,\n            \"radius\": total.radius, \"circumference\": total.circumference}",
+  "hints": [
+    "Write `self.radius = radius` in `__init__`. It already uses your setter, so the check runs there too.",
+    "The setter saves the number under another name, for example `self._radius`.",
+    "`__add__` must return `Circle(...)`, not a number. Then `a + b + c` works."
+  ],
+  "explanation": "A property looks like a plain attribute but runs your code. The check stands in one place, and nobody can get around it by accident."
+}

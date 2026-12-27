@@ -1,0 +1,117 @@
+{
+  "id": "python-c7-typeddict",
+  "track": "python-pt2",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "TypedDict",
+    "NotRequired",
+    "dictionaries"
+  ],
+  "title": "The Shape of an Order",
+  "whyMatters": "Most data from an API is a plain dictionary. A TypedDict tells your editor which keys exist and which can be missing.",
+  "prompt": "1. Write the TypedDict `Order`: `item` is text, `qty` is a whole number, and `note` is text that **can be missing**.\n2. Write `line(order)`. It returns `2 x tea`, and with a note `2 x tea (less sugar)`.\n\n`run` is ready. It shows which keys your TypedDict needs and prints the orders.\n\nExample: `run([{'item': 'tea', 'qty': 2, 'note': 'less sugar'}])` → `{'needed': ['item', 'qty'], 'can be missing': ['note'], 'lines': ['2 x tea (less sugar)']}`",
+  "functionSignature": "def run(orders: list) -> dict:",
+  "starterCode": "from typing import NotRequired, TypedDict\n\nclass Order:\n    # your code here\n    pass\n\ndef line(order: Order) -> str:\n    # your code here\n    pass\n\n# This part is ready.\ndef run(orders: list) -> dict:\n    return {\"needed\": sorted(Order.__required_keys__), \"can be missing\": sorted(Order.__optional_keys__),\n            \"lines\": [line(order) for order in orders]}",
+  "testCases": [
+    {
+      "input": [
+        [
+          {
+            "item": "tea",
+            "qty": 2,
+            "note": "less sugar"
+          }
+        ]
+      ],
+      "expected": {
+        "needed": [
+          "item",
+          "qty"
+        ],
+        "can be missing": [
+          "note"
+        ],
+        "lines": [
+          "2 x tea (less sugar)"
+        ]
+      },
+      "description": "with a note"
+    },
+    {
+      "input": [
+        [
+          {
+            "item": "bun",
+            "qty": 1
+          }
+        ]
+      ],
+      "expected": {
+        "needed": [
+          "item",
+          "qty"
+        ],
+        "can be missing": [
+          "note"
+        ],
+        "lines": [
+          "1 x bun"
+        ]
+      },
+      "description": "the note is missing"
+    },
+    {
+      "input": [
+        []
+      ],
+      "expected": {
+        "needed": [
+          "item",
+          "qty"
+        ],
+        "can be missing": [
+          "note"
+        ],
+        "lines": []
+      },
+      "description": "no orders"
+    },
+    {
+      "input": [
+        [
+          {
+            "item": "vada",
+            "qty": 3
+          },
+          {
+            "item": "tea",
+            "qty": 1,
+            "note": "hot"
+          }
+        ]
+      ],
+      "expected": {
+        "needed": [
+          "item",
+          "qty"
+        ],
+        "can be missing": [
+          "note"
+        ],
+        "lines": [
+          "3 x vada",
+          "1 x tea (hot)"
+        ]
+      },
+      "description": "both kinds"
+    }
+  ],
+  "solutionCode": "from typing import NotRequired, TypedDict\n\nclass Order(TypedDict):\n    item: str\n    qty: int\n    note: NotRequired[str]\n\ndef line(order: Order) -> str:\n    text = f\"{order['qty']} x {order['item']}\"\n    if \"note\" in order:\n        text += f\" ({order['note']})\"\n    return text\n\n# This part is ready.\ndef run(orders: list) -> dict:\n    return {\"needed\": sorted(Order.__required_keys__), \"can be missing\": sorted(Order.__optional_keys__),\n            \"lines\": [line(order) for order in orders]}",
+  "hints": [
+    "`class Order(TypedDict):` and then one line for each key.",
+    "`note: NotRequired[str]` marks the key that can be missing.",
+    "Check `\"note\" in order` before you read it. After that check, mypy knows that the key is there."
+  ],
+  "explanation": "When the program runs, an `Order` is an ordinary dictionary. The TypedDict only helps your editor and mypy: a wrong key or a forgotten check is marked before you start the program."
+}

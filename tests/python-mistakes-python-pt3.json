@@ -1,0 +1,422 @@
+{
+ "python-c13-together": [
+  [
+   "await asyncio.gather(*(brew(name) for name in names))",
+   "[await brew(name) for name in names]"
+  ]
+ ],
+ "python-c13-limit": [
+  [
+   "        async with free:\n",
+   "        if True:\n"
+  ],
+  [
+   "Semaphore(stoves)",
+   "Semaphore(1)"
+  ],
+  [
+   "        async with free:\n",
+   "        async with asyncio.Semaphore(stoves):\n"
+  ],
+  [
+   "    return await asyncio.gather(*(one(name) for name in names))",
+   "    return [await one(name) for name in names]"
+  ]
+ ],
+ "python-c13b-echo": [
+  [
+   "            return\n",
+   "            continue\n"
+  ],
+  [
+   "    number = 0\n",
+   "    global number\n    number = globals().get(\"number\", 0)\n"
+  ],
+  [
+   "            await websocket.send(\"Goodbye\")\n",
+   ""
+  ]
+ ],
+ "python-c13b-room": [
+  [
+   "list(self.clients)",
+   "self.clients"
+  ],
+  [
+   "            if client is sender:\n                continue\n",
+   ""
+  ],
+  [
+   "                self.leave(client)",
+   "                pass"
+  ],
+  [
+   "                self.leave(client)",
+   "                return"
+  ],
+  [
+   "        if client in self.clients:\n            self.clients.remove(client)",
+   "        self.clients.remove(client)"
+  ]
+ ],
+ "python-c13b-stream": [
+  [
+   "for row in rows",
+   "for row in list(rows)"
+  ],
+  [
+   "not tag or ",
+   ""
+  ],
+  [
+   "row[\"tags\"]",
+   "row[\"title\"].lower()"
+  ]
+ ],
+ "python-c14-login": [
+  [
+   "    password = ask(\"Password: \")\n",
+   "    if name not in users:\n        return \"Wrong name or password\"\n    password = ask(\"Password: \")\n"
+  ],
+  [
+   "return \"Wrong name or password\"",
+   "return \"Wrong password\" if name in users else \"Wrong name or password\""
+  ],
+  [
+   "hmac.compare_digest(make_hash(password, salt), saved)",
+   "name in users"
+  ],
+  [
+   "(\"no-such-user\", \"\")",
+   "(\"no-such-user\", make_hash(password, \"no-such-user\"))"
+  ]
+ ],
+ "python-c14-ssrf": [
+  [
+   "return address.is_global",
+   "return not address.is_loopback"
+  ],
+  [
+   "except (OSError, ValueError)",
+   "except ValueError"
+  ],
+  [
+   "parts.scheme not in (\"http\", \"https\") or ",
+   ""
+  ],
+  [
+   "address.is_global",
+   "parts.hostname not in (\"localhost\", \"127.0.0.1\", \"10.0.0.5\", \"192.168.1.1\", \"169.254.169.254\", \"::1\")"
+  ],
+  [
+   "parts.hostname",
+   "parts.netloc"
+  ]
+ ],
+ "python-c14-audit": [
+  [
+   "number(version) < number(fixed)",
+   "version < fixed"
+  ],
+  [
+   "number(version) < number(fixed)",
+   "number(version) <= number(fixed)"
+  ],
+  [
+   "    while parts and parts[-1] == 0:\n        parts.pop()\n",
+   ""
+  ],
+  [
+   "update = max(",
+   "update = min("
+  ]
+ ],
+ "python-c14-csp": [
+  [
+   "return wanted in rules[kind]",
+   "return wanted in rules[kind] + rules.get(\"default-src\", [])"
+  ],
+  [
+   "return wanted in rules[kind]",
+   "return wanted in \" \".join(rules[kind])"
+  ],
+  [
+   "    return True",
+   "    return False"
+  ],
+  [
+   "        if words:\n            rules",
+   "        if True:\n            rules"
+  ]
+ ],
+ "python-c15-pipeline": [
+  [
+   "status[needed] != \"success\"",
+   "status[needed] == \"failure\""
+  ],
+  [
+   "any(status",
+   "all(status"
+  ],
+  [
+   "wrong_branch or ",
+   ""
+  ]
+ ],
+ "python-c16-cors": [
+  [
+   "if origin in allowed:",
+   "if origin and any(origin.startswith(a) for a in allowed):"
+  ],
+  [
+   "    if \"*\" in allowed:\n        raise ValueError(\"list the origins one by one\")\n",
+   ""
+  ],
+  [
+   "= origin\n",
+   "= \", \".join(allowed)\n"
+  ],
+  [
+   "headers = {\"Vary\": \"Origin\"}",
+   "headers = {}"
+  ]
+ ],
+ "python-c16-mine": [
+  [
+   " if c[\"user_id\"] == user_id",
+   ""
+  ],
+  [
+   "token not in tokens",
+   "not tokens.get(token)"
+  ],
+  [
+   "[:10]",
+   ""
+  ],
+  [
+   "\"title\": c[\"title\"], ",
+   "\"title\": c[\"title\"], \"user_id\": c[\"user_id\"], "
+  ]
+ ],
+ "python-c16-request": [
+  [
+   "body is not None",
+   "body"
+  ],
+  [
+   "json.dumps(body)",
+   "str(body)"
+  ],
+  [
+   "    if token:\n        headers",
+   "    if True:\n        headers"
+  ],
+  [
+   "method.upper()",
+   "method"
+  ]
+ ],
+ "python-c16-session": [
+  [
+   "            break\n",
+   ""
+  ],
+  [
+   "        return [\"login failed\"]\n",
+   "        data = {\"access_token\": None}\n"
+  ],
+  [
+   "            out.append(f\"{title}: failed with {status}\")",
+   "            out.append(f\"{title}: failed with {status}\")\n            break"
+  ]
+ ],
+ "python-c16-gallery": [
+  [
+   "{escape(title)}",
+   "{title}"
+  ],
+  [
+   "titles.append(title)",
+   "titles.append(escape(title))"
+  ],
+  [
+   ".strip()",
+   ""
+  ],
+  [
+   "len(title) > 20",
+   "len(title) >= 20"
+  ]
+ ],
+ "python-c17-outage": [
+  [
+   "saved is not None",
+   "saved"
+  ],
+  [
+   "    try:\n        cache.set(\"menu\", menu)\n    except ConnectionError:\n        pass\n",
+   "    cache.set(\"menu\", menu)\n"
+  ],
+  [
+   "    try:\n        cache.set(\"menu\", menu)\n    except ConnectionError:\n        pass\n",
+   ""
+  ],
+  [
+   "    menu = read()\n    try:\n",
+   "    try:\n        menu = read()\n"
+  ],
+  [
+   "    try:\n        saved = cache.get(\"menu\")\n    except ConnectionError:\n        saved = None\n",
+   "    saved = cache.get(\"menu\")\n"
+  ]
+ ],
+ "python-c18-samekey": [
+  [
+   "        if first_order != order:\n            return [422, {\"detail\": \"key was used for another order\"}]\n",
+   ""
+  ],
+  [
+   "first_order != order",
+   "first_order[\"item\"] != order[\"item\"]"
+  ],
+  [
+   "        return [404, {\"detail\": \"unknown item\"}]",
+   "        saved[key] = (dict(order), [404, {\"detail\": \"unknown item\"}])\n        return [404, {\"detail\": \"unknown item\"}]"
+  ]
+ ],
+ "python-c19-probe": [
+  [
+   "results[name] = \"failed\"\n            log.append(f\"{name}: {type",
+   "results[name] = str(error)\n            log.append(f\"{name}: {type"
+  ],
+  [
+   "for name in needed)\n    return",
+   "for name in results)\n    return"
+  ],
+  [
+   "            log.append(f\"{name}: {type(error).__name__}: {error}\")",
+   "            log.append(f\"{name}: {error}\")"
+  ],
+  [
+   "    for name in needed:\n        if name not in results:\n            results[name] = \"failed\"\n            log.append(f\"{name}: no check\")\n",
+   "    needed = [name for name in needed if name in results]\n"
+  ]
+ ],
+ "python-c19-count": [
+  [
+   "tuple(sorted(labels.items()))",
+   "tuple(labels.items())"
+  ],
+  [
+   "    done.add(order[\"id\"])\n",
+   ""
+  ],
+  [
+   "counter.inc(order[\"qty\"]",
+   "counter.inc(1"
+  ],
+  [
+   "        if amount < 0:\n            raise ValueError(\"a counter only goes up\")\n",
+   ""
+  ],
+  [
+   "return sorted(lines)",
+   "return lines"
+  ]
+ ],
+ "python-c20-example": [
+  [
+   "line.partition(\"=\")",
+   "line.rpartition(\"=\")"
+  ],
+  [
+   "if value and shown",
+   "if shown"
+  ],
+  [
+   " and any(word in name for word in SECRET_WORDS)",
+   ""
+  ],
+  [
+   "not line.startswith(\"#\")",
+   "True"
+  ]
+ ],
+ "python-c20-ignore": [
+  [
+   "        names.pop()\n",
+   ""
+  ],
+  [
+   "for name in names)",
+   "for name in names[-1:])"
+  ],
+  [
+   "fnmatchcase(name, pattern)",
+   "(pattern.strip(\"*\") in name)"
+  ],
+  [
+   " and not line.startswith(\"#\")",
+   ""
+  ]
+ ],
+ "python-c22-admin": [
+  [
+   "if fields and not any",
+   "if not any"
+  ],
+  [
+   "search.lower()",
+   "search"
+  ],
+  [
+   "if any(row[field] != value",
+   "if all(row[field] != value"
+  ],
+  [
+   "    if set(filters) - set(options.get(\"list_filter\", [])):\n        raise ValueError(\"this field cannot be filtered\")\n",
+   ""
+  ]
+ ],
+ "python-c24-guard": [
+  [
+   "self.start = len(self.db.queries)",
+   "self.start = 0"
+  ],
+  [
+   "        if kind is not None:\n            return False\n",
+   ""
+  ],
+  [
+   "        if kind is not None:\n            return False\n",
+   "        if kind is not None:\n            return True\n"
+  ],
+  [
+   "len(queries) != self.expected",
+   "len(queries) > self.expected"
+  ]
+ ],
+ "python-c24-deploy": [
+  [
+   "settings.get(\"DEBUG\", False) is not False",
+   "settings.get(\"DEBUG\") is True"
+  ],
+  [
+   "len(key) < 50",
+   "len(key) < 49"
+  ],
+  [
+   " or \"*\" in hosts",
+   ""
+  ],
+  [
+   "settings.get(\"DEBUG\", False)",
+   "settings.get(\"DEBUG\")"
+  ],
+  [
+   ".get(\"ENGINE\", \"sqlite3\")",
+   ".get(\"ENGINE\", \"\")"
+  ]
+ ]
+}

@@ -1,0 +1,85 @@
+{
+  "id": "python-c7-protocol",
+  "track": "python-pt2",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "Protocol",
+    "generics",
+    "TypeVar"
+  ],
+  "title": "Anything With a Price",
+  "whyMatters": "With a Protocol, your function takes any object that fits. Nobody has to inherit from your class.",
+  "prompt": "`Tea` and `Ticket` know nothing about each other, but both have a `price`.\n\n1. Write the Protocol `HasPrice`. It has one attribute: `price: int`.\n2. Write `total(things: Iterable[HasPrice]) -> int`: all prices together.\n3. Write the generic function `first_match(things, test)`. It returns the first thing for which `test(thing)` is true, or `None`.\n\n`run` is ready. It gives both functions a mix of teas and tickets.\n\nExample: `run([12, 80, 15], 14)` → `{'total': 107, 'found': ['Ticket', 80]}`",
+  "functionSignature": "def run(prices: list, limit: int) -> dict:",
+  "starterCode": "from collections.abc import Callable, Iterable\nfrom typing import Protocol, TypeVar\n\nT = TypeVar(\"T\")\n\nclass HasPrice:\n    # your code here\n    pass\n\ndef total(things: Iterable[HasPrice]) -> int:\n    # your code here\n    pass\n\ndef first_match(things: Iterable[T], test: Callable[[T], bool]) -> T | None:\n    # your code here\n    pass\n\n# This part is ready.\nclass Tea:\n    def __init__(self, price: int):\n        self.price = price\n\nclass Ticket:\n    def __init__(self, price: int):\n        self.price = price\n\ndef run(prices: list, limit: int) -> dict:\n    if not getattr(HasPrice, \"_is_protocol\", False) or \"price\" not in HasPrice.__annotations__:\n        raise TypeError(\"HasPrice must be a Protocol with price: int\")\n    things = [(Tea, Ticket)[i % 2](price) for i, price in enumerate(prices)]\n    found = first_match(things, lambda thing: thing.price >= limit)\n    return {\"total\": total(iter(things)), \"found\": found and [type(found).__name__, found.price]}",
+  "testCases": [
+    {
+      "input": [
+        [
+          12,
+          80,
+          15
+        ],
+        14
+      ],
+      "expected": {
+        "total": 107,
+        "found": [
+          "Ticket",
+          80
+        ]
+      },
+      "description": "a tea, a ticket and a tea"
+    },
+    {
+      "input": [
+        [
+          12,
+          5
+        ],
+        50
+      ],
+      "expected": {
+        "total": 17,
+        "found": null
+      },
+      "description": "nothing is that expensive"
+    },
+    {
+      "input": [
+        [],
+        0
+      ],
+      "expected": {
+        "total": 0,
+        "found": null
+      },
+      "description": "nothing at all"
+    },
+    {
+      "input": [
+        [
+          30,
+          40,
+          50
+        ],
+        30
+      ],
+      "expected": {
+        "total": 120,
+        "found": [
+          "Tea",
+          30
+        ]
+      },
+      "description": "only the first match counts"
+    }
+  ],
+  "solutionCode": "from collections.abc import Callable, Iterable\nfrom typing import Protocol, TypeVar\n\nT = TypeVar(\"T\")\n\nclass HasPrice(Protocol):\n    price: int\n\ndef total(things: Iterable[HasPrice]) -> int:\n    return sum(thing.price for thing in things)\n\ndef first_match(things: Iterable[T], test: Callable[[T], bool]) -> T | None:\n    for thing in things:\n        if test(thing):\n            return thing\n    return None\n\n# This part is ready.\nclass Tea:\n    def __init__(self, price: int):\n        self.price = price\n\nclass Ticket:\n    def __init__(self, price: int):\n        self.price = price\n\ndef run(prices: list, limit: int) -> dict:\n    if not getattr(HasPrice, \"_is_protocol\", False) or \"price\" not in HasPrice.__annotations__:\n        raise TypeError(\"HasPrice must be a Protocol with price: int\")\n    things = [(Tea, Ticket)[i % 2](price) for i, price in enumerate(prices)]\n    found = first_match(things, lambda thing: thing.price >= limit)\n    return {\"total\": total(iter(things)), \"found\": found and [type(found).__name__, found.price]}",
+  "hints": [
+    "`class HasPrice(Protocol):` with the single line `price: int` in it.",
+    "`T` in the argument and `T` in the result mean: you get back the same type that you put in."
+  ],
+  "explanation": "mypy accepts every object with a `price` for `HasPrice`, without inheritance. That is \"duck typing\" with a safety net. `TypeVar` keeps the link between what goes in and what comes out."
+}

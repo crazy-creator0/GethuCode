@@ -562,14 +562,14 @@ def _query_users(fn, tc):
         return result
     finally:
         ns.update(originals)`,
-  `async def _api_scenario(code, requests):
+  `async def _api_scenario(code, requests, models):
     from fastapi import FastAPI
     from pydantic import BaseModel
     scope = {"__name__": "__wdm_solution__"}
     exec(compile(code, "solution.py", "exec"), scope)
     app = scope["app"]
-    if not isinstance(app, FastAPI) or not all(issubclass(scope[k], BaseModel) for k in ("CanvasCreate", "CanvasResponse")):
-        raise TypeError("Use FastAPI and the two Pydantic models")
+    if not isinstance(app, FastAPI) or not all(issubclass(scope[k], BaseModel) for k in models):
+        raise TypeError("Use FastAPI and Pydantic models for " + " and ".join(models))
     results = []
     for method, path, *payload in requests:
         messages = []
@@ -578,7 +578,8 @@ def _query_users(fn, tc):
         async def send(message):
             messages.append(message)
         await app({"type": "http", "asgi": {"version": "3.0"}, "http_version": "1.1",
-                   "method": method, "path": path, "scheme": "http", "query_string": b"",
+                   "method": method, "path": path.partition("?")[0], "scheme": "http",
+                   "query_string": path.partition("?")[2].encode(),
                    "headers": [(b"content-type", b"application/json"), (b"host", b"testserver")]}, receive, send)
         status = messages[0]["status"]
         body = b"".join(m.get("body", b"") for m in messages)
@@ -867,7 +868,7 @@ def _sqlite_studio(ns, fn, args, search=False):
   '                elif tc.get("asyncGallery") or tc.get("simulatedFetch"):',
   '                    v = await _bounded_tasks(ns, fn, tc["input"], tc.get("asyncGallery"))',
   '                elif tc.get("apiScenario"):',
-  '                    v = await _api_scenario(_job["code"], tc["input"])',
+  '                    v = await _api_scenario(_job["code"], tc["input"], tc.get("models", ["CanvasCreate", "CanvasResponse"]))',
   '                elif tc.get("apiRoute"):',
   '                    from fastapi import FastAPI',
   '                    app = ns["app"]',

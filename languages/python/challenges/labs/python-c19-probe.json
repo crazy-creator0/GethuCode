@@ -1,0 +1,132 @@
+{
+  "id": "python-c19-probe",
+  "track": "python-pt3",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "health checks",
+    "readiness",
+    "monitoring"
+  ],
+  "title": "Alive or Ready",
+  "whyMatters": "With the wrong check the platform restarts a healthy program again and again, while the real problem is the database.",
+  "prompt": "Write `ready(checks, needed)`. `checks` is a dictionary: name to function. A function that raises an error means that this part is down.\n\nReturn `{\"status\": ..., \"checks\": {...}, \"log\": [...]}`.\n\n- `checks`: `ok` or `failed` for **every** part, also after one has failed. The visitor sees this, so it must not contain an error text.\n- `log`: the details for you, one line for each failed part: `redis: ConnectionError: no answer`\n- `status`: 503 if a part in `needed` has failed, otherwise 200. If a needed part is not in `checks` at all, it counts as failed and stands in `checks` too. The log line is then `database: no check`.\n\n`run` is ready. A part with the text `ok` works, every other text is its error.\n\nExample: `run({'database': 'ok', 'redis': 'no answer'}, ['database'])` → `{'status': 200, 'checks': {'database': 'ok', 'redis': 'failed'}, 'log': ['redis: ConnectionError: no answer']}`",
+  "functionSignature": "def run(parts: dict, needed: list) -> dict:",
+  "starterCode": "def ready(checks: dict, needed: list) -> dict:\n    # your code here\n    pass\n\n# This part is ready.\ndef run(parts: dict, needed: list) -> dict:\n    def make(text):\n        def check():\n            if text != \"ok\":\n                raise ConnectionError(text)\n        return check\n\n    return ready({name: make(text) for name, text in parts.items()}, needed)",
+  "testCases": [
+    {
+      "input": [
+        {
+          "database": "ok",
+          "redis": "no answer"
+        },
+        [
+          "database"
+        ]
+      ],
+      "expected": {
+        "status": 200,
+        "checks": {
+          "database": "ok",
+          "redis": "failed"
+        },
+        "log": [
+          "redis: ConnectionError: no answer"
+        ]
+      },
+      "description": "the shop works without redis"
+    },
+    {
+      "input": [
+        {
+          "database": "password kavi123 is wrong",
+          "redis": "ok"
+        },
+        [
+          "database"
+        ]
+      ],
+      "expected": {
+        "status": 503,
+        "checks": {
+          "database": "failed",
+          "redis": "ok"
+        },
+        "log": [
+          "database: ConnectionError: password kavi123 is wrong"
+        ]
+      },
+      "description": "the visitor does not see the error text"
+    },
+    {
+      "input": [
+        {
+          "database": "ok",
+          "redis": "ok"
+        },
+        [
+          "database",
+          "redis"
+        ]
+      ],
+      "expected": {
+        "status": 200,
+        "checks": {
+          "database": "ok",
+          "redis": "ok"
+        },
+        "log": []
+      },
+      "description": "everything works"
+    },
+    {
+      "input": [
+        {
+          "redis": "ok"
+        },
+        [
+          "database"
+        ]
+      ],
+      "expected": {
+        "status": 503,
+        "checks": {
+          "redis": "ok",
+          "database": "failed"
+        },
+        "log": [
+          "database: no check"
+        ]
+      },
+      "description": "somebody forgot the check"
+    },
+    {
+      "input": [
+        {
+          "database": "a",
+          "redis": "b"
+        },
+        []
+      ],
+      "expected": {
+        "status": 200,
+        "checks": {
+          "database": "failed",
+          "redis": "failed"
+        },
+        "log": [
+          "database: ConnectionError: a",
+          "redis: ConnectionError: b"
+        ]
+      },
+      "description": "nothing is needed"
+    }
+  ],
+  "solutionCode": "def ready(checks: dict, needed: list) -> dict:\n    results, log = {}, []\n    for name, check in checks.items():\n        try:\n            check()\n            results[name] = \"ok\"\n        except Exception as error:\n            results[name] = \"failed\"\n            log.append(f\"{name}: {type(error).__name__}: {error}\")\n    for name in needed:\n        if name not in results:\n            results[name] = \"failed\"\n            log.append(f\"{name}: no check\")\n    bad = any(results[name] == \"failed\" for name in needed)\n    return {\"status\": 503 if bad else 200, \"checks\": results, \"log\": log}\n\n# This part is ready.\ndef run(parts: dict, needed: list) -> dict:\n    def make(text):\n        def check():\n            if text != \"ok\":\n                raise ConnectionError(text)\n        return check\n\n    return ready({name: make(text) for name, text in parts.items()}, needed)",
+  "hints": [
+    "Put the `try` inside the loop, so that every part is checked.",
+    "`type(error).__name__` is the name of the error, `error` is its text.",
+    "Only the names in `needed` decide about the status."
+  ],
+  "explanation": "Only what you cannot work without decides about 503. The platform then sends no visitors for a while. The details go into the log, because error texts can contain addresses and passwords."
+}

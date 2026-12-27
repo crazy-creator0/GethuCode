@@ -1,0 +1,226 @@
+{
+  "id": "python-c12-orders",
+  "track": "python-pt2",
+  "type": "code",
+  "difficulty": "hard",
+  "concepts": [
+    "FastAPI",
+    "status codes",
+    "server-side rules"
+  ],
+  "title": "The Server Sets the Price",
+  "whyMatters": "Never trust a price that comes from the phone. Anybody can change it before it is sent.",
+  "prompt": "Finish Kavi's order API. The menu is ready: prices are in paise.\n\n- `GET /items/{item_id}`: the public fields `id`, `name` and `price`. Unknown number: 404. Never show `cost`.\n- `POST /orders` with `{\"item_id\": 1, \"qty\": 2}`: status 201 with `{\"id\": 1, \"item\": \"tea\", \"qty\": 2, \"total\": 3000}`. The total comes from the menu.\n- `GET /orders`: all receipts, an empty list at the start.\n\n`POST /orders` refuses some orders. They must not be saved and must not use up a number:\n\n- `qty` is not a whole number from 1 to 10: 422. FastAPI does this for you.\n- The dish is unknown: 404.\n- The dish is not `available`: 409.\n\nKeep `async def` everywhere. Python in the browser has only one thread.",
+  "functionSignature": "from fastapi import FastAPI, HTTPException\nfrom pydantic import BaseModel, Field\n\nclass OrderCreate(BaseModel): ...\n\n@app.get(\"/items/{item_id}\")\nasync def read_item(item_id: int) -> dict: ...\n@app.post(\"/orders\", status_code=201)\nasync def create_order(order: OrderCreate) -> dict: ...\n@app.get(\"/orders\")\nasync def list_orders() -> list: ...",
+  "starterCode": "from fastapi import FastAPI, HTTPException\nfrom pydantic import BaseModel, Field\n\napp = FastAPI()\nMENU = {\n    1: {\"name\": \"tea\", \"price\": 1500, \"cost\": 600, \"available\": True},\n    2: {\"name\": \"dosa\", \"price\": 6000, \"cost\": 2500, \"available\": False},\n}\nORDERS = []\n\nclass OrderCreate(BaseModel):\n    # your code here\n    pass\n\n@app.get(\"/items/{item_id}\")\nasync def read_item(item_id: int) -> dict:\n    # your code here\n    pass\n\n@app.post(\"/orders\", status_code=201)\nasync def create_order(order: OrderCreate) -> dict:\n    # your code here\n    pass\n\n@app.get(\"/orders\")\nasync def list_orders() -> list:\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          "GET",
+          "/orders"
+        ],
+        [
+          "GET",
+          "/items/1"
+        ],
+        [
+          "POST",
+          "/orders",
+          {
+            "item_id": 1,
+            "qty": 2
+          }
+        ],
+        [
+          "GET",
+          "/orders"
+        ]
+      ],
+      "expected": [
+        [
+          200,
+          []
+        ],
+        [
+          200,
+          {
+            "id": 1,
+            "name": "tea",
+            "price": 1500
+          }
+        ],
+        [
+          201,
+          {
+            "id": 1,
+            "item": "tea",
+            "qty": 2,
+            "total": 3000
+          }
+        ],
+        [
+          200,
+          [
+            {
+              "id": 1,
+              "item": "tea",
+              "qty": 2,
+              "total": 3000
+            }
+          ]
+        ]
+      ],
+      "description": "Look at the tea and order it",
+      "apiScenario": true,
+      "models": [
+        "OrderCreate"
+      ]
+    },
+    {
+      "input": [
+        [
+          "GET",
+          "/items/9"
+        ],
+        [
+          "POST",
+          "/orders",
+          {
+            "item_id": 9,
+            "qty": 1
+          }
+        ],
+        [
+          "POST",
+          "/orders",
+          {
+            "item_id": 2,
+            "qty": 1
+          }
+        ],
+        [
+          "GET",
+          "/orders"
+        ]
+      ],
+      "expected": [
+        [
+          404
+        ],
+        [
+          404
+        ],
+        [
+          409
+        ],
+        [
+          200,
+          []
+        ]
+      ],
+      "description": "Unknown dish, and a dish that is not available",
+      "apiScenario": true,
+      "models": [
+        "OrderCreate"
+      ]
+    },
+    {
+      "input": [
+        [
+          "POST",
+          "/orders",
+          {
+            "item_id": 1,
+            "qty": 0
+          }
+        ],
+        [
+          "POST",
+          "/orders",
+          {
+            "item_id": 1,
+            "qty": 11
+          }
+        ],
+        [
+          "POST",
+          "/orders",
+          {
+            "item_id": 1
+          }
+        ],
+        [
+          "POST",
+          "/orders",
+          {
+            "item_id": 1,
+            "qty": 10
+          }
+        ]
+      ],
+      "expected": [
+        [
+          422
+        ],
+        [
+          422
+        ],
+        [
+          422
+        ],
+        [
+          201,
+          {
+            "id": 1,
+            "item": "tea",
+            "qty": 10,
+            "total": 15000
+          }
+        ]
+      ],
+      "description": "Refused orders use no number",
+      "apiScenario": true,
+      "models": [
+        "OrderCreate"
+      ]
+    },
+    {
+      "input": [
+        [
+          "POST",
+          "/orders",
+          {
+            "item_id": 1,
+            "qty": 1,
+            "total": 1,
+            "price": 1
+          }
+        ]
+      ],
+      "expected": [
+        [
+          201,
+          {
+            "id": 1,
+            "item": "tea",
+            "qty": 1,
+            "total": 1500
+          }
+        ]
+      ],
+      "description": "A price from the phone is ignored",
+      "apiScenario": true,
+      "models": [
+        "OrderCreate"
+      ]
+    }
+  ],
+  "solutionCode": "from fastapi import FastAPI, HTTPException\nfrom pydantic import BaseModel, Field\n\napp = FastAPI()\nMENU = {\n    1: {\"name\": \"tea\", \"price\": 1500, \"cost\": 600, \"available\": True},\n    2: {\"name\": \"dosa\", \"price\": 6000, \"cost\": 2500, \"available\": False},\n}\nORDERS = []\n\nclass OrderCreate(BaseModel):\n    item_id: int\n    qty: int = Field(ge=1, le=10)\n\n@app.get(\"/items/{item_id}\")\nasync def read_item(item_id: int) -> dict:\n    if item_id not in MENU:\n        raise HTTPException(status_code=404, detail=\"Unknown dish\")\n    dish = MENU[item_id]\n    return {\"id\": item_id, \"name\": dish[\"name\"], \"price\": dish[\"price\"]}\n\n@app.post(\"/orders\", status_code=201)\nasync def create_order(order: OrderCreate) -> dict:\n    dish = MENU.get(order.item_id)\n    if dish is None:\n        raise HTTPException(status_code=404, detail=\"Unknown dish\")\n    if not dish[\"available\"]:\n        raise HTTPException(status_code=409, detail=\"Not available today\")\n    receipt = {\"id\": len(ORDERS) + 1, \"item\": dish[\"name\"], \"qty\": order.qty, \"total\": dish[\"price\"] * order.qty}\n    ORDERS.append(receipt)\n    return receipt\n\n@app.get(\"/orders\")\nasync def list_orders() -> list:\n    return ORDERS",
+  "hints": [
+    "`raise HTTPException(status_code=404, detail=\"...\")` ends the function and sends the answer.",
+    "Build the answer of `read_item` field by field. If you return the whole dish, everybody sees `cost`.",
+    "Check everything first. Save the receipt only in the last step."
+  ],
+  "explanation": "The phone sends only what the customer decides: the dish and the number. Name, price and total come from the server. And because the checks stand in front of `append`, a refused order leaves no trace."
+}

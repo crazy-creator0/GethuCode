@@ -62,6 +62,8 @@ async def main():
 
 Simulate five render jobs with different delays. Record the order in which they finish. Check that the results from gather still follow the original word order even if the last job finishes first.
 
+**→ Challenge: All Cups at the Same Time**
+
 ### Lab 13.3 — Advanced Patterns
 
 Semaphore for rate limiting, to_thread for CPU-bound work:
@@ -88,6 +90,8 @@ async def main():
 **Local practice — Semaphore Limiter**
 
 Increment an active counter inside the semaphore and decrement it in a finally block. With ten tasks and two permits, the peak should reach two and the final count should be zero. Repeat with one permit.
+
+**→ Challenge: Two Stoves Only**
 
 ### Lab 13.3B — Threads and Processes
 
@@ -173,6 +177,8 @@ In an async app, call blocking code with `await asyncio.to_thread(func, arg)` so
 
 > [!try]
 > On your PC, remove the `with lock:` line, run the race example a few times and record the counts. Then put it back.
+
+**→ Challenge: Fifty Photos to Resize**
 
 ---
 
@@ -623,6 +629,8 @@ asyncio.run(main())
 
 **Mini-Lab:** Create a WebSocket echo server. Connect with `websockets.connect("ws://localhost:8765")`, send a message, verify the echo response.
 
+**→ Challenge: The Echo Counter**
+
 ### Lab 13B.2 — Broadcast Pattern
 
 Real-time apps need to broadcast messages to all connected clients:
@@ -651,6 +659,8 @@ The `websockets.broadcast()` efficiently sends the same message to multiple clie
 **Local practice — Real-Time Chat**
 
 Start a local WebSocket server and connect two test clients. Send one message from A and verify B receives it once. Disconnect B, send again and confirm the server removes B from the active set.
+
+**→ Challenge: The Chat Room**
 
 ### Lab 13B.3 — gRPC: High-Performance RPC
 
@@ -747,6 +757,8 @@ for canvas in stub.ListCanvases(canvas_pb2.ListRequest(tag="python")):
 
 Generate both stubs from the same proto file. On localhost, create two canvases and consume the listing stream. Check that each returned ID appears once and that an empty gallery closes its stream cleanly.
 
+**→ Challenge: Send One at a Time**
+
 ---
 
 ## Chapter 14 — Security
@@ -824,6 +836,8 @@ In production, use `passlib` with bcrypt or argon2 (already introduced in Lab 14
 
 Use a mock prompt and a fictional account in a local unit test. Confirm the verifier receives the sample value, failure returns a generic message and captured output contains no password text.
 
+**→ Challenge: A Login That Gives Nothing Away**
+
 ### Lab 14.2 — Input Validation & Secrets
 
 Validate all inputs, keep secrets out of code:
@@ -898,6 +912,8 @@ The two things people forget: **disable redirect-following** (a safe URL can red
 
 Replace the HTTP client with a mock. Configure a single allowed host, images.example, and test the documented URL policy without making any requests. Confirm a disallowed origin never reaches the mock client.
 
+**→ Challenge: May the Server Open This Link**
+
 ### Lab 14.3 — Dependency Auditing
 
 Scan dependencies for known vulnerabilities:
@@ -921,6 +937,8 @@ Integrate into CI/CD pipeline:
 **Local practice — Security Audit**
 
 Run pip-audit in the isolated practice environment. Record the package, installed version and suggested update for one finding, or record a clean report. Repeat after the update and run the project tests.
+
+**→ Challenge: Which Packages Have Holes**
 
 ### Animlab: Secure Gallery
 
@@ -1171,6 +1189,8 @@ Reading the policy: `default-src 'self'` means "only load from our own origin un
 **Local practice — CSP Lockdown**
 
 Inspect the response headers from the local frontend route. Compare script-src and style-src with the policy you configured. Verify the page still loads its own assets and note any policy errors in the browser console.
+
+**→ Challenge: What the Browser Will Load**
 
 ### Lab 14.6 — Workshop: Who can see this receipt?
 
@@ -1618,6 +1638,8 @@ environment: production
 
 Sketch the jobs expected for a pull request and a push to main. Parse the workflow YAML and check both triggers. Confirm lint and tests run for a pull request while the push also includes type checking.
 
+**→ Challenge: May It Go Live**
+
 ### Lab 15.4 — Profiling: Finding the Slow Path
 
 Before optimizing anything, measure it. `timeit` compares small snippets; `cProfile` shows where a whole function spends its time:
@@ -1725,6 +1747,8 @@ This chapter brings the frontend and backend together. Your Python backend serve
   Browser runtime        Server runtime
 ```
 
+**→ Challenge: Who Knows the Password**
+
 ### CORS Configuration
 
 Your frontend on `localhost:5173` cannot talk to your backend on `localhost:8000` without explicit permission:
@@ -1740,6 +1764,8 @@ app.add_middleware(
     allow_headers=["*"],
 )
 ```
+
+**→ Challenge: Which Site May Ask**
 
 ### Fullstack Data Flow
 
@@ -1758,6 +1784,8 @@ def list_canvases(
     canvases = db.query(Canvas).filter(Canvas.user_id == current_user.id).all()
     return [{"id": c.id, "title": c.title, "preview": c.content[:50]} for c in canvases]
 ```
+
+**→ Challenge: Only My Canvases**
 
 ### Frontend Integration (curl / Python requests)
 
@@ -1798,6 +1826,8 @@ resp = requests.post(f"{API}/api/canvases",
 print(resp.status_code)  # 201
 ```
 
+**→ Challenge: Build the Request**
+
 ### Lab 16.1 — Auth Flow Integration
 
 ```python local
@@ -1830,6 +1860,8 @@ print(token)  # JWT string
 **Local practice — Auth Bridge**
 
 Use a fake HTTP client that records outgoing headers. With the sample token `demo`, check that the next request carries `Authorization: Bearer demo`. With no token, omit the header.
+
+**→ Challenge: Log In, Then Work**
 
 ### Lab 16.2 — Fullstack Feature: Gallery App
 
@@ -1878,6 +1910,8 @@ def gallery_page(request: Request):
 **Local practice — Fullstack Gallery App**
 
 Run the FastAPI and Jinja2 example locally. Start with an empty gallery, submit "Sky" through the form, then reload the listing. Confirm the new canvas appears once and an invalid submission adds nothing.
+
+**→ Challenge: A Gallery Without JavaScript**
 
 ### Lab 16.2B — File Upload
 
@@ -2947,6 +2981,8 @@ def test_a_new_price_is_seen_at_once():
 
 Stop Redis and open `/menu` again. It must still answer. Then write a third test that shows it: replace `cache.r.get` with a function that raises `redis.ConnectionError`.
 
+**→ Challenge: The Cache Is Down**
+
 ---
 
 ## Chapter 18 — API Design at Scale
@@ -3602,6 +3638,8 @@ def test_the_old_version_stays_the_same():
 
 Send the same key with **another** item. Today you get the first order back, which is a surprise. Change `buy` so that it answers 422 in that case, and write a test for it. You need to save the request next to the answer.
 
+**→ Challenge: Same Key, Other Order**
+
 ---
 
 ## Chapter 19 — Observability & Monitoring
@@ -3686,6 +3724,8 @@ def ready():
 
 > [!try]
 > Stop Redis and open `/ready`. Then rename `kadai.sqlite3` to something else. SQLite makes a new empty file, so the check still says "ok". Which question would find that problem?
+
+**→ Challenge: Alive or Ready**
 
 ---
 
@@ -3946,6 +3986,8 @@ def test_metrics_use_the_route():
 **Local practice — Observable Service**
 
 `SOLD` is defined, but nobody counts. Find the right line in `buy` for `SOLD.inc(order.qty)`. It must count tea only, and an order that is sent twice only once. Write a test for both.
+
+**→ Challenge: Count the Cups**
 
 ---
 
@@ -4234,6 +4276,8 @@ jobs:
 
 Clone your own project into a second folder and follow only the README. Write down every moment in which you had to think. Each one is a missing line.
 
+**→ Challenge: Is the Example File Complete**
+
 ---
 
 ### Lab 20.4 — Git Essentials
@@ -4345,6 +4389,8 @@ __pycache__/
 One real Django project, teashop, in four chapters: a second path into backend work.
 Prerequisites: Ch 6 (OOP), Ch 10 (SQL & ORM concepts), Ch 12 (FastAPI, for comparison).
 
+**→ Challenge: What Goes Into the Commit**
+
 ---
 
 ## Chapter 21 — Django Fundamentals
@@ -4413,6 +4459,8 @@ INSTALLED_APPS += ["menu"]
 
 > [!try]
 > Run `python manage.py startapp orders` and look at the files. Which of them are almost empty?
+
+**→ Challenge: No Changes Detected**
 
 ---
 
@@ -5052,6 +5100,8 @@ Open `/admin/` and log in. You have a list, search, filters, edit pages and a hi
 
 > [!ivlothaan]
 > `list_display` picks the columns, `list_filter` adds the side menu, `search_fields` adds the search box.
+
+**→ Challenge: The Free Admin Page**
 
 ---
 
@@ -5810,6 +5860,8 @@ Both are good. Use the one your team already has.
 > [!ivlothaan]
 > Send a request, look at the status, look at the database. Most Django tests are these three lines.
 
+**→ Challenge: Build assertNumQueries**
+
 ---
 
 ### Lab 24.5 — Before You Go Live
@@ -5831,6 +5883,8 @@ python manage.py check --deploy
 | gunicorn or uvicorn | `runserver` is only for your own computer |
 | `SECURE_SSL_REDIRECT`, secure cookies | passwords travel only over HTTPS |
 
+**→ Challenge: Before the Doors Open**
+
 ---
 
 ### Animlab: Decision Matrix — FastAPI vs Django
@@ -5850,6 +5904,8 @@ python manage.py check --deploy
 You now have a Django site with pages and forms (21), a database and admin (22), a protected API (23), and the tools for a busy day (24).
 
 **Next, prove it:** build a whole shop from an empty file, on your own PC. [Start the 10-day shop](#lab/python-shop/1)
+
+**→ Challenge: Django or FastAPI**
 
 ---
 

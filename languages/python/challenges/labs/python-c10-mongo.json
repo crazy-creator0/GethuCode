@@ -1,0 +1,211 @@
+{
+  "id": "python-c10-mongo",
+  "track": "python-pt2",
+  "type": "code",
+  "difficulty": "hard",
+  "concepts": [
+    "MongoDB",
+    "documents",
+    "nested data"
+  ],
+  "title": "Find Like MongoDB",
+  "whyMatters": "When you know how a filter is matched, MongoDB queries stop being magic.",
+  "prompt": "MongoDB finds documents with a filter such as `{\"tags\": \"sky\", \"meta.width\": 40}`. Write `find(docs, query)`. It returns the documents that match **every** part of the filter, in the same order.\n\n- Normally the values must be equal: `{\"title\": \"Rain\"}`.\n- If the value in the document is a list, it is enough that the list **contains** the wanted value: `{\"tags\": \"sky\"}`.\n- A point goes into the next dictionary: `\"meta.width\"` is `doc[\"meta\"][\"width\"]`.\n- If a field does not exist, the document does not match.\n- An empty filter finds everything.\n\nExample: `find([{'title': 'Rain', 'tags': ['sky', 'grey']}, {'title': 'Waves', 'tags': ['sea']}], {'tags': 'sky'})` → `[{'title': 'Rain', 'tags': ['sky', 'grey']}]`",
+  "functionSignature": "def find(docs: list, query: dict) -> list:",
+  "starterCode": "def find(docs: list, query: dict) -> list:\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          {
+            "title": "Rain",
+            "tags": [
+              "sky",
+              "grey"
+            ]
+          },
+          {
+            "title": "Waves",
+            "tags": [
+              "sea"
+            ]
+          }
+        ],
+        {
+          "tags": "sky"
+        }
+      ],
+      "expected": [
+        {
+          "title": "Rain",
+          "tags": [
+            "sky",
+            "grey"
+          ]
+        }
+      ],
+      "description": "the list contains the value"
+    },
+    {
+      "input": [
+        [
+          {
+            "title": "A",
+            "meta": {
+              "width": 40
+            }
+          },
+          {
+            "title": "B",
+            "meta": {
+              "width": 30
+            }
+          },
+          {
+            "title": "C"
+          }
+        ],
+        {
+          "meta.width": 40
+        }
+      ],
+      "expected": [
+        {
+          "title": "A",
+          "meta": {
+            "width": 40
+          }
+        }
+      ],
+      "description": "a field in a dictionary"
+    },
+    {
+      "input": [
+        [
+          {
+            "title": "A",
+            "tags": [
+              "sky"
+            ],
+            "year": 2025
+          },
+          {
+            "title": "B",
+            "tags": [
+              "sky"
+            ],
+            "year": 2026
+          }
+        ],
+        {
+          "tags": "sky",
+          "year": 2026
+        }
+      ],
+      "expected": [
+        {
+          "title": "B",
+          "tags": [
+            "sky"
+          ],
+          "year": 2026
+        }
+      ],
+      "description": "both parts must match"
+    },
+    {
+      "input": [
+        [
+          {
+            "title": "Skyline"
+          },
+          {
+            "title": "Sky"
+          }
+        ],
+        {
+          "title": "Sky"
+        }
+      ],
+      "expected": [
+        {
+          "title": "Sky"
+        }
+      ],
+      "description": "a part of a text is not enough"
+    },
+    {
+      "input": [
+        [
+          {
+            "title": "A"
+          },
+          {
+            "title": "B"
+          }
+        ],
+        {}
+      ],
+      "expected": [
+        {
+          "title": "A"
+        },
+        {
+          "title": "B"
+        }
+      ],
+      "description": "an empty filter"
+    },
+    {
+      "input": [
+        [
+          {
+            "title": "A",
+            "meta": 5
+          }
+        ],
+        {
+          "meta.width": 5
+        }
+      ],
+      "expected": [],
+      "description": "there is no dictionary to go into"
+    },
+    {
+      "input": [
+        [
+          {
+            "title": "A",
+            "tags": [
+              "x",
+              "y"
+            ]
+          }
+        ],
+        {
+          "tags": [
+            "x",
+            "y"
+          ]
+        }
+      ],
+      "expected": [
+        {
+          "title": "A",
+          "tags": [
+            "x",
+            "y"
+          ]
+        }
+      ],
+      "description": "the whole list"
+    }
+  ],
+  "solutionCode": "MISSING = object()\n\ndef read(doc: dict, path: str):\n    value = doc\n    for key in path.split(\".\"):\n        if not isinstance(value, dict) or key not in value:\n            return MISSING\n        value = value[key]\n    return value\n\ndef matches(value, wanted) -> bool:\n    return value == wanted or (isinstance(value, list) and wanted in value)\n\ndef find(docs: list, query: dict) -> list:\n    return [doc for doc in docs if all(matches(read(doc, path), wanted) for path, wanted in query.items())]",
+  "hints": [
+    "Write a small function that follows the path: `for key in path.split(\".\"):`.",
+    "Check with `isinstance(value, list)` before you use `in`. For a text, `in` would also find a part of it.",
+    "`all(...)` is true when every part of the filter matches, and also for an empty filter."
+  ],
+  "explanation": "Documents have no fixed columns, so a filter must cope with missing fields, lists and nested data. On millions of documents this loop is slow. That is why `create_index` exists."
+}

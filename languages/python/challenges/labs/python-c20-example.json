@@ -1,0 +1,103 @@
+{
+  "id": "python-c20-example",
+  "track": "python-pt3",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "configuration",
+    "secrets",
+    "developer experience"
+  ],
+  "title": "Is the Example File Complete",
+  "whyMatters": "A new colleague copies `.env.example`, starts the program, and it crashes because one line is missing. A small check prevents that.",
+  "prompt": "`.env` has your real settings and is not in Git. `.env.example` is in Git and shows which settings exist. Write `compare(env, example)`. Both are the text of a file. Return:\n\n- `\"missing\"`: names that are in `.env`, but not in the example\n- `\"old\"`: names that are only in the example\n- `\"leaked\"`: names whose value in the example is **the same** as in `.env`, when the name contains `KEY`, `PASSWORD`, `SECRET` or `TOKEN` and the value is not empty\n\nAll three lists are sorted. One line is `NAME=value`. Only the **first** `=` counts, the value can contain more. Ignore empty lines, lines that start with `#`, and spaces at the ends of names and values.\n\nExample: `compare('PORT=8000\\nAPI_KEY=abc123\\nREDIS_URL=redis://localhost\\n', 'PORT=8000\\nAPI_KEY=change-me\\n')` → `{'missing': ['REDIS_URL'], 'old': [], 'leaked': []}`",
+  "functionSignature": "def compare(env: str, example: str) -> dict:",
+  "starterCode": "def compare(env: str, example: str) -> dict:\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        "PORT=8000\nAPI_KEY=abc123\nREDIS_URL=redis://localhost\n",
+        "PORT=8000\nAPI_KEY=change-me\n"
+      ],
+      "expected": {
+        "missing": [
+          "REDIS_URL"
+        ],
+        "old": [],
+        "leaked": []
+      },
+      "description": "one name is missing"
+    },
+    {
+      "input": [
+        "DB_PASSWORD=chai-42\nPORT=8000\n",
+        "DB_PASSWORD=chai-42\nPORT=8000\n"
+      ],
+      "expected": {
+        "missing": [],
+        "old": [],
+        "leaked": [
+          "DB_PASSWORD"
+        ]
+      },
+      "description": "a real password in the example"
+    },
+    {
+      "input": [
+        "# my settings\n\n PORT = 8000 \n",
+        "# copy this file\nPORT=8000\nDEBUG=1\n"
+      ],
+      "expected": {
+        "missing": [],
+        "old": [
+          "DEBUG"
+        ],
+        "leaked": []
+      },
+      "description": "comments, spaces and an old name"
+    },
+    {
+      "input": [
+        "APP_TOKEN=a=b\nMAIL_KEY=x=1\n",
+        "APP_TOKEN=a=c\nMAIL_KEY=change-me\n"
+      ],
+      "expected": {
+        "missing": [],
+        "old": [],
+        "leaked": []
+      },
+      "description": "a value can contain ="
+    },
+    {
+      "input": [
+        "SECRET_KEY=\n",
+        "SECRET_KEY=\n"
+      ],
+      "expected": {
+        "missing": [],
+        "old": [],
+        "leaked": []
+      },
+      "description": "an empty value is not a leak"
+    },
+    {
+      "input": [
+        "",
+        ""
+      ],
+      "expected": {
+        "missing": [],
+        "old": [],
+        "leaked": []
+      },
+      "description": "two empty files"
+    }
+  ],
+  "solutionCode": "SECRET_WORDS = (\"KEY\", \"PASSWORD\", \"SECRET\", \"TOKEN\")\n\ndef read(text: str) -> dict:\n    values = {}\n    for line in text.splitlines():\n        line = line.strip()\n        if line and not line.startswith(\"#\"):\n            name, _, value = line.partition(\"=\")\n            values[name.strip()] = value.strip()\n    return values\n\ndef compare(env: str, example: str) -> dict:\n    real, shown = read(env), read(example)\n    leaked = [name for name, value in real.items()\n              if value and shown.get(name) == value and any(word in name for word in SECRET_WORDS)]\n    return {\"missing\": sorted(real.keys() - shown.keys()), \"old\": sorted(shown.keys() - real.keys()), \"leaked\": sorted(leaked)}",
+  "hints": [
+    "`line.partition(\"=\")` cuts at the first `=` and always gives three parts.",
+    "`real.keys() - shown.keys()` gives the names that are only in the first dictionary.",
+    "Write one function that reads a file, and use it twice."
+  ],
+  "explanation": "Run such a check in CI or in pre-commit. Then the example file is right on the day your new colleague needs it, and no real secret slips into Git."
+}

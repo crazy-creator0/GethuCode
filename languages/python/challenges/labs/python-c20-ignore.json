@@ -1,0 +1,123 @@
+{
+  "id": "python-c20-ignore",
+  "track": "python-pt3",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "git",
+    "gitignore",
+    "fnmatch"
+  ],
+  "title": "What Goes Into the Commit",
+  "whyMatters": "One forgotten line in `.gitignore`, and 9,000 files of `.venv` or a password are in the history for ever.",
+  "prompt": "Work like `git add .`: write `to_commit(files, ignore)`. It returns the files that Git would add, in the same order. `ignore` holds the lines of `.gitignore`. Use these simple rules:\n\n- An empty line, or a line that starts with `#`, does nothing.\n- `.venv/` with a slash at the end: ignores everything **inside** a folder with this name, at any depth. A **file** with this name stays.\n- Everything else, such as `*.sqlite3` or `.env`: ignores a file **or** a folder whose name fits the pattern, at any depth. `*` stands for any text.\n\nA pattern must fit the **whole** name: `.env` does not ignore `.env.example`.\n\nExample: `to_commit(['app.py', '.env', '.venv/bin/python', 'shop.sqlite3'], ['.venv/', '.env', '*.sqlite3'])` → `['app.py']`",
+  "functionSignature": "def to_commit(files: list, ignore: list) -> list:",
+  "starterCode": "from fnmatch import fnmatchcase\n\ndef to_commit(files: list, ignore: list) -> list:\n    # your code here\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          "app.py",
+          ".env",
+          ".venv/bin/python",
+          "shop.sqlite3"
+        ],
+        [
+          ".venv/",
+          ".env",
+          "*.sqlite3"
+        ]
+      ],
+      "expected": [
+        "app.py"
+      ],
+      "description": "the usual lines"
+    },
+    {
+      "input": [
+        [
+          ".env.example",
+          "environment.py",
+          "config/.env"
+        ],
+        [
+          ".env"
+        ]
+      ],
+      "expected": [
+        ".env.example",
+        "environment.py"
+      ],
+      "description": "only the whole name counts, at any depth"
+    },
+    {
+      "input": [
+        [
+          "app/__pycache__/a.pyc",
+          "app/main.py",
+          "__pycache__"
+        ],
+        [
+          "__pycache__/"
+        ]
+      ],
+      "expected": [
+        "app/main.py",
+        "__pycache__"
+      ],
+      "description": "a folder at any depth, but not a file"
+    },
+    {
+      "input": [
+        [
+          "app.py",
+          "# note"
+        ],
+        [
+          "",
+          "# note"
+        ]
+      ],
+      "expected": [
+        "app.py",
+        "# note"
+      ],
+      "description": "comments do nothing"
+    },
+    {
+      "input": [
+        [
+          "logs/a.txt",
+          "a.log",
+          "notes/logs"
+        ],
+        [
+          "logs"
+        ]
+      ],
+      "expected": [
+        "a.log"
+      ],
+      "description": "without a slash: folder or file"
+    },
+    {
+      "input": [
+        [
+          "a.py"
+        ],
+        []
+      ],
+      "expected": [
+        "a.py"
+      ],
+      "description": "nothing to ignore"
+    }
+  ],
+  "solutionCode": "from fnmatch import fnmatchcase\n\ndef ignored(path: str, pattern: str) -> bool:\n    names = path.split(\"/\")\n    if pattern.endswith(\"/\"):\n        names.pop()\n        pattern = pattern.rstrip(\"/\")\n    return any(fnmatchcase(name, pattern) for name in names)\n\ndef to_commit(files: list, ignore: list) -> list:\n    patterns = [line for line in ignore if line and not line.startswith(\"#\")]\n    return [path for path in files if not any(ignored(path, pattern) for pattern in patterns)]",
+  "hints": [
+    "`path.split(\"/\")` gives the names of all folders, and at the end the name of the file.",
+    "For a pattern with `/` at the end leave out the last name. It is the file.",
+    "`fnmatchcase(\".env.example\", \".env\")` is false, because the whole name must fit."
+  ],
+  "explanation": "Git knows more rules, such as `!` and `**`. And important: `.gitignore` only works for files that Git does not know yet. For a file that is already in the history, use `git rm --cached`. A password that was pushed must be changed."
+}
