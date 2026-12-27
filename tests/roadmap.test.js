@@ -15,7 +15,8 @@ describe('roadmap', () => {
   });
 
   it('points every item at a real lesson, track and chapter', () => {
-    for (const it of items) {
+    for (const it of items.filter(i => i.page)) expect(fs.existsSync(`public/${it.page}`), it.page).toBe(true);
+    for (const it of items.filter(i => !i.page)) {
       const lesson = LESSONS.find(l => l.id === it.lesson);
       expect(lesson, it.name).toBeTruthy();
       if (it.track) expect(TRACKS.some(t => t.id === it.track), it.track).toBe(true);
@@ -33,10 +34,11 @@ describe('roadmap', () => {
 
 describe('Data analyst route', () => {
   const route = GOALS.find(g => g.id === 'data');
-  it('teaches SQL, files and tests before analysis and assigns each data exercise once', () => {
+  it('teaches Excel, SQL, files and tests before analysis and assigns each data exercise once', () => {
     const [core, data, projects] = route.stages.slice(2, 5);
-    expect(core.items[0]).toMatchObject({ lesson: 'sql', track: 'sql' });
-    expect(core.items[1].chapters).toEqual(['8', '9', '10', '11']);
+    expect(core.items[0]).toMatchObject({ page: './excel/index.html' });
+    expect(core.items[1]).toMatchObject({ lesson: 'sql', track: 'sql' });
+    expect(core.items[2].chapters).toEqual(['8', '9', '10', '11']);
     expect(projects.soon).toBeUndefined();
     expect(projects.items.filter(it => it.lab).map(it => it.lab)).toEqual(['28/28.6', '30/30.6']);
     const challenges = projects.items.filter(it => it.challenge);

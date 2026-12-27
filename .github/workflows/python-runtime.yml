@@ -55,6 +55,8 @@ jobs:
         run: node tests/safety-browser.mjs
       - name: Check names, contrast and headings on every kind of page
         run: node tests/a11y-browser.mjs
+      - name: Solve every challenge of the Excel page
+        run: node tests/excel-browser.mjs
       - name: Exercise the actual browser grader
         run: |
           npm run dev -- --host 127.0.0.1 --port 4173 > /tmp/gethucode-vite.log 2>&1 &

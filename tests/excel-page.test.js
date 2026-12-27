@@ -1,0 +1,115 @@
+// The Excel page (public/excel) runs as plain scripts, so the test loads them the same way.
+import { describe, it, expect } from 'vitest';
+import fs from 'node:fs';
+import vm from 'node:vm';
+import { GOALS } from '../js/data/roadmap.js';
+
+const read = name => fs.readFileSync(`public/excel/${name}`, 'utf8');
+const page = vm.createContext({ window: {} });
+vm.runInContext(`${read('worlds.js')}\n${read('engine.js')}
+;this.api = { WORLDS, EXCEL_NOTES, EXCEL_CHALLENGE_NOTES, solutionOf, Workbook, recalc, toText };`, page);
+const { WORLDS, EXCEL_NOTES, EXCEL_CHALLENGE_NOTES, solutionOf, Workbook, recalc, toText } = page.api;
+const challenges = WORLDS.flatMap(w => w.challenges);
+
+/** The sheet after a formula in Z1 (or another cell), as shown text. */
+function sheetWith(data, formula, at = 'Z1', other) {
+  const wb = new Workbook();
+  const sheet = wb.add('Sheet1', 26, 20);
+  if (other) { const s = wb.add(other.name, 6, 8); Object.entries(other.data).forEach(([ref, v]) => s.setRaw(ref, v)); }
+  Object.entries(data).forEach(([ref, v]) => sheet.setRaw(ref, v));
+  if (formula) sheet.setRaw(at, formula);
+  recalc(wb);
+  return ref => (sheet.cells[ref] ? toText(sheet.cells[ref]._cache) : '');
+}
+const result = (formula, data = {}) => sheetWith(data, formula)('Z1');
+/** The cell to the right of or below a reference. */
+const step = (ref, down, right) => String.fromCharCode(ref.charCodeAt(0) + right) + (Number(ref.slice(1)) + down);
+
+describe('Excel page: challenges', () => {
+  it('has the number of challenges that the roadmap shows', () => {
+    const item = GOALS.find(g => g.id === 'data').stages.flatMap(s => s.items).find(i => i.page);
+    expect(challenges).toHaveLength(item.tasks);
+    expect(new Set(challenges.map(c => c.id)).size).toBe(challenges.length);
+  });
+
+  it('saves progress under the name that the roadmap reads', () => {
+    const key = read('app.js').match(/const SAVE_KEY = '([^']+)'/)[1];
+    expect(fs.readFileSync('js/data/roadmap.js', 'utf8')).toContain(`'${key}'`);
+  });
+
+  it.each(challenges.filter(c => solutionOf(c)).map(c => [c.id, c]))('the formula in the hints of %s gives the expected result', (_, c) => {
+    const t = c.target, formula = solutionOf(c);
+    const cell = sheetWith(c.grid.data, formula, t.cell, c.grid.otherSheet);
+    for (const word of t.mustUse) expect(formula.replace(/\s/g, '')).toContain(word.replace(/\s/g, ''));
+    if (t.value !== undefined) expect(cell(t.cell)).toBe(toText(t.value));
+    else if (t.patternType) expect(cell(t.cell)).toMatch(/^\d\d-[A-Z][a-z]{2}-\d{4}$/);
+    else (t.spillRows || [t.spill]).forEach((row, r) => row.forEach((v, i) => expect(cell(step(t.cell, r, i))).toBe(toText(v))));
+  });
+
+  it('gives a formula for every formula challenge, except the two that repair the data', () => {
+    expect(challenges.filter(c => c.type === 'formula' && !solutionOf(c)).map(c => c.id)).toEqual(['w4c1', 'w4c3']);
+  });
+
+  it('says for every world what is different in Excel', () => {
+    expect(Object.keys(EXCEL_NOTES).sort()).toEqual(Array.from(WORLDS, w => w.id).sort());
+    for (const id of Object.keys(EXCEL_CHALLENGE_NOTES)) expect(challenges.some(c => c.id === id), id).toBe(true);
+  });
+});
+
+describe('Excel page: formulas give what Excel and Sheets give', () => {
+  const bills = { A1: 'North', B1: 400, A2: 'South', B2: 250, A3: 'north', B3: 600, A4: '', B4: '', A5: 'East', B5: 'late' };
+  it.each([
+    // errors
+    ['="twelve"+8', {}, '#VALUE!'], ['=A1+8', { A1: 'twelve' }, '#VALUE!'], ['=SUME(A1)', {}, '#NAME?'], ['=hello', {}, '#NAME?'],
+    ['=SUM(A1:A2)', { A1: '=1/0', A2: 5 }, '#DIV/0!'], ['=AVERAGE(A1:A3)', {}, '#DIV/0!'], ['=1+', {}, '#ERROR!'], ['=5;6', {}, '#ERROR!'],
+    ['=IFERROR(FIND("x","abc"),"none")', {}, 'none'], ['=IFNA(REGEXEXTRACT("abc","\\d"),"none")', {}, 'none'], ['=IFERROR(A1,"none")', { A1: '=1/0' }, 'none'],
+    // arithmetic
+    ['=2+3*4^2', {}, '50'], ['=-2^2', {}, '4'], ['=50%*200', {}, '100'], ['=0.1+0.2', {}, '0.3'], ['="a""b"', {}, 'a"b'], ['=1<=2', {}, 'TRUE'],
+    // text and empty cells are not numbers
+    ['=SUM(B1:B5)', bills, '1250'], ['=SUM(B1,B2,10)', bills, '660'], ['=AVERAGE(B1:B5)', bills, '416.666666666667'], ['=MIN(B1:B5)', bills, '250'],
+    ['=COUNT(B1:B5)', bills, '3'], ['=COUNTA(A1:B5)', bills, '8'], ['=MEDIAN(B1:B5)', bills, '400'], ['=SUM(B:B)', bills, '1250'], ['=SUM(B2:B)', bills, '850'],
+    // conditions
+    ['=A1="NORTH"', bills, 'TRUE'], ['=COUNTIF(A1:A5,"north")', bills, '2'], ['=COUNTIF(A1:A5,"<>North")', bills, '3'], ['=COUNTIF(A1:A5,"*th")', bills, '3'],
+    ['=COUNTIF(B1:B5,">"&300)', bills, '2'], ['=SUMIF(A1:A5,"North",B1:B5)', bills, '1000'], ['=SUMIFS(B1:B5,A1:A5,"North",B1:B5,"<500")', bills, '400'],
+    ['=SUMPRODUCT((A1:A5="North")*1)', bills, '2'], ['=AND(A1:A2)', { A1: true, A2: false }, 'FALSE'],
+    // lookups
+    ['=VLOOKUP("south",A1:B5,2,FALSE)', bills, '250'], ['=VLOOKUP("Sou*",A1:B5,2,0)', bills, '250'], ['=VLOOKUP("West",A1:B5,2,FALSE)', bills, '#N/A'], ['=VLOOKUP("South",A1:B5,3,FALSE)', bills, '#REF!'],
+    ['=VLOOKUP(75,A1:B3,2)', { A1: 0, B1: 'C', A2: 60, B2: 'B', A3: 80, B3: 'A' }, 'B'], ['=VLOOKUP(101,A1:B1,2,FALSE)', { A1: '101', B1: 'Pen' }, '#N/A'],
+    ['=INDEX(B1:B5,MATCH("South",A1:A5,0))', bills, '250'], ['=XLOOKUP("West",A1:A5,B1:B5,"none")', bills, 'none'],
+    // dates
+    ['=DATEDIF("2000-12-30","2026-12-27","Y")', {}, '25'], ['=DATEDIF("2026-01-31","2026-03-01","M")', {}, '1'], ['=A2-A1', { A1: '2026-01-01', A2: '2026-01-31' }, '30'],
+    ['=DATE(2026,1,31)+1', {}, '2026-02-01'], ['=EDATE(DATE(2026,1,31),1)', {}, '2026-02-28'], ['=A1>DATE(2025,12,31)', { A1: '2026-01-01' }, 'TRUE'], ['=NETWORKDAYS("2026-01-01","2026-01-31")', {}, '22'],
+    ['=TEXT(DATE(2026,8,15),"dd-mmm-yyyy")', {}, '15-Aug-2026'], ['=TEXT(DATE(2026,8,15),"dddd")', {}, 'Saturday'],
+    ['=TEXT(1234567.891,"#,##0.00")', {}, '1,234,567.89'], ['=TEXT(100000,"₹#,##,##0")', {}, '₹1,00,000'], ['=TEXT(0.256,"0.0%")', {}, '25.6%'], ['=TEXT(7,"000")', {}, '007'],
+    // rounding and text
+    ['=ROUND(-2.5,0)', {}, '-3'], ['=ROUND(1.005,2)', {}, '1.01'], ['=PROPER("o\'neil raj")', {}, 'O\'Neil Raj'], ['=INDIRECT("A"&1)', { A1: 9 }, '9']
+  ])('%s', (formula, data, expected) => {
+    expect(result(formula, data)).toBe(expected);
+  });
+
+  it('reads another sheet, with and without quotes', () => {
+    const other = { name: 'Pay roll', data: { B2: 52000 } };
+    expect(sheetWith({}, "='Pay roll'!B2", 'A1', other)('A1')).toBe('52000');
+  });
+
+  it('never writes over data and leaves nothing behind when a result gets shorter', () => {
+    expect(sheetWith({ A1: 'x', A2: 'y', D2: 'mine' }, '=UNIQUE(A1:A2)', 'D1')('D1')).toBe('#REF!');
+    const wb = new Workbook(), s = wb.add('Sheet1', 6, 8);
+    ['x', 'y', 'z'].forEach((v, i) => s.setRaw(`A${i + 1}`, v));
+    s.setRaw('C1', '=COUNTA(D1:D3)');
+    s.setRaw('D1', '=UNIQUE(A1:A3)');
+    recalc(wb);
+    expect([s.cells.D3._cache, s.cells.C1._cache]).toEqual(['z', 3]);
+    s.setRaw('A3', 'x');
+    recalc(wb);
+    expect([s.cells.D3._cache, s.cells.C1._cache]).toEqual(['', 2]);
+  });
+
+  it('runs QUERY with AND, single quotes, ORDER BY and a wrong column', () => {
+    const data = { A1: 'Region', B1: 'Sales', A2: 'North', B2: 400, A3: 'South', B3: 250, A4: 'North', B4: 600 };
+    const top = sheetWith(data, '=QUERY(A1:B4,"SELECT A, B WHERE A = \'North\' AND B > 100 ORDER BY B DESC LIMIT 1",1)', 'D1');
+    expect([top('D2'), top('E2'), top('D3')]).toEqual(['North', '600', '']);
+    expect(result('=QUERY(A1:B4,"SELECT A, SUM(B)",1)', data)).toBe('#VALUE!');
+    expect(result('=QUERY(A1:B4,"SELECT K",1)', data)).toBe('#VALUE!');
+  });
+});
