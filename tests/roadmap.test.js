@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
-import { GOALS, itemStats } from '../js/data/roadmap.js';
+import { GOALS, GOAL_INTRO, itemStats } from '../js/data/roadmap.js';
 import { LESSONS } from '../js/data/lessons.js';
 import { TRACKS } from '../js/data/constants.js';
 
@@ -27,6 +27,10 @@ describe('roadmap', () => {
     }
   });
 
+  it('explains every road in plain words', () => {
+    for (const g of GOALS) expect(Object.values(GOAL_INTRO[g.group || g.id]).every(Boolean), g.id).toBe(true);
+  });
+
   it('has graded exercises behind every real stage item', () => {
     for (const it of items.filter(i => i.track)) expect(itemStats(it).total, it.name).toBeGreaterThan(0);
   });
@@ -34,17 +38,18 @@ describe('roadmap', () => {
 
 describe('Data analyst route', () => {
   const route = GOALS.find(g => g.id === 'data');
-  it('teaches Excel, SQL, files and tests before analysis and assigns each data exercise once', () => {
-    const [core, data, projects] = route.stages.slice(2, 5);
-    expect(core.items[0]).toMatchObject({ page: './excel/index.html' });
-    expect(core.items[1]).toMatchObject({ lesson: 'sql', track: 'sql' });
-    expect(core.items[2].chapters).toEqual(['8', '9', '10', '11']);
+  it('begins with Excel and SQL, teaches files and tests before analysis, and assigns each data exercise once', () => {
+    const [first, basics, , data, projects] = route.stages;
+    expect(first.items[0]).toMatchObject({ page: './excel/index.html' });
+    expect(first.items[1]).toMatchObject({ lesson: 'sql', track: 'sql' });
+    expect(basics.items[0].lesson).toBe('python-foundation');
+    expect(data.items[0].chapters).toEqual(['8', '9', '10', '11']);
     expect(projects.soon).toBeUndefined();
     expect(projects.items.filter(it => it.lab).map(it => it.lab)).toEqual(['28/28.6', '30/30.6']);
     const challenges = projects.items.filter(it => it.challenge);
-    expect(challenges.map(it => it.challenge)).toEqual(data.items[0].exclude);
+    expect(challenges.map(it => it.challenge)).toEqual(data.items[2].exclude);
     for (const item of challenges) expect(itemStats(item).total).toBe(1);
-    expect(itemStats(data.items[0]).total).toBe(40);
+    expect(itemStats(data.items[2]).total).toBe(40);
   });
 
   it('points manual checkpoints at numbered labs', () => {

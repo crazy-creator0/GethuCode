@@ -59,6 +59,8 @@ jobs:
         run: node tests/excel-browser.mjs
       - name: Use every tool of the Excel page with a keyboard and mouse
         run: node tests/excel-tools-browser.mjs
+      - name: First steps of a beginner
+        run: node tests/beginner-browser.mjs
       - name: Exercise the actual browser grader
         run: |
           npm run dev -- --host 127.0.0.1 --port 4173 > /tmp/gethucode-vite.log 2>&1 &

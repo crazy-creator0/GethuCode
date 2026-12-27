@@ -558,7 +558,11 @@ details.go-deeper[open] > summary { border-bottom: 1px solid var(--border); }
 .rm-goal.on { border-color: var(--accent); background: var(--accent-dim); box-shadow: 0 6px 20px rgba(0,0,0,.06); }
 .rm-goal-icon { font-size: 30px; }
 .rm-goal-name { font-weight: 700; font-size: 16px; }
-.rm-goal-build { font-size: 13px; color: var(--text-muted); line-height: 1.4; }
+.rm-goal-text { display: grid; gap: 5px; }
+.rm-goal-job { font-size: 14.5px; line-height: 1.4; }
+.rm-goal-example, .rm-goal-start { font-size: 13px; color: var(--text-muted); line-height: 1.4; }
+.rm-road > summary { cursor: pointer; font-weight: 700; padding: 12px 0; }
+.sidebar-new { margin: 6px 0 0; font-size: 13px; line-height: 1.45; color: var(--text-muted); }
 .rm-pick { text-align: center; color: var(--text-muted); font-size: 15px; margin: 10px 0 0; }
 .rm-summary { text-align: center; font-size: 14.5px; color: var(--text-muted); margin: 6px 0 22px; }
 .rm-summary b { color: var(--text); }
@@ -612,7 +616,6 @@ details.go-deeper[open] > summary { border-bottom: 1px solid var(--border); }
 @media (max-width: 720px) {
   .rm-goals { grid-template-columns: 1fr; }
   .rm-goal { flex-direction: row; text-align: left; padding: 12px 14px; }
-  .rm-goal-build { display: none; }
   .rm-stage { grid-template-columns: 34px 1fr; gap: 10px; }
   .rm-dot { width: 34px; height: 34px; font-size: 14px; }
   .rm-stage::before { left: 16px; top: 34px; }

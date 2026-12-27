@@ -5,6 +5,7 @@ import { STATE } from '../engine/app-context.js';
 import { saveProgress } from '../engine/state.js';
 import { startQuestions, judge } from '../engine/startCheck.js';
 import { loadTracks } from '../data/catalog.js';
+import { setStartAt } from '../data/roadmap.js';
 
 /** Replaces `box` with the check. `done` is called when it ends or is closed. */
 export async function openStartCheck(box, goal, done) {
@@ -32,7 +33,7 @@ export async function openStartCheck(box, goal, done) {
   };
   const result = start => {
     const at = Math.min(start, goal.stages.length - 1);
-    (STATE._startAt ||= {})[goal.id] = at;
+    setStartAt(goal, at);
     saveProgress(STATE);
     box.innerHTML = '<p role="status" tabindex="-1"><b>Start at stage ' + (at + 1) + ': ' + escHtml(goal.stages[at].title) + '.</b> ' +
       (at ? 'You answered the questions of the stages before it. They stay open, in case you want to look something up.' : 'This stage has things that are new for you, so begin at the beginning.') + '</p>' +

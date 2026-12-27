@@ -319,9 +319,15 @@ export const GOALS = [
     ]
   },
   {
-    id: 'data', icon: '📊', name: 'Data analyst',
+    // startKey: the stages changed their order on Dec 27 2026, so an older start check does not count.
+    id: 'data', icon: '📊', name: 'Data analyst', startKey: 'data-excel-first',
     build: 'reports, dashboards and answers from data',
     stages: [
+      { title: 'Excel and SQL: answers without programming', hours: 65,
+        why: 'Begin with a sheet that you can see and touch. Almost every office works in Excel, and company data lives in databases.',
+        skills: ['Excel formulas', 'pivot tables', 'charts', 'SELECT & JOIN', 'GROUP BY', 'window functions'],
+        items: [{ name: 'Excel and Google Sheets', page: './excel/index.html', tasks: 113, today: 'Read one short lesson and solve its first small tasks. No programming.' },
+          { name: 'SQL & Databases', lesson: 'sql', track: 'sql' }] },
       { title: 'Programming basics', hours: 40, why: 'Think in steps: values, decisions, loops, functions and collections.',
         skills: ['variables', 'if / loops', 'functions', 'lists & dicts', 'comprehensions'],
         items: [{ name: 'Python Foundations, Chapters 1–4', lesson: 'python-foundation', track: 'python-foundation', chapters: ['1', '2', '3', '4'] }] },
@@ -331,17 +337,13 @@ export const GOALS = [
           { name: 'Recursion (Chapter 4B)', lesson: 'python-foundation', chapterIdx: 4, chapterMatch: '4B', track: 'python-foundation', chapters: ['4B'] },
           { name: 'Algorithms & patterns (Chapter 4C)', lesson: 'python-foundation', chapterIdx: 5, chapterMatch: '4C', track: 'python-foundation', chapters: ['4C'] }
         ] },
-      { title: 'Excel, SQL, files and clean input', hours: 90,
-        why: 'Almost every office works in Excel, and company data lives in databases. Then read files, reject bad input and test your results.',
-        skills: ['Excel formulas', 'pivot tables', 'SELECT & JOIN', 'GROUP BY', 'window functions', 'CSV', 'exceptions', 'pytest'],
-        items: [{ name: 'Excel and Google Sheets', page: './excel/index.html', tasks: 113 },
-          { name: 'SQL & Databases', lesson: 'sql', track: 'sql' },
+      { title: 'Clean files, pandas, statistics and Power BI', hours: 90,
+        why: 'Read files and reject bad input. Then clean and join data, decide with an A/B test, and build a dashboard that people can click.',
+        skills: ['CSV', 'exceptions', 'pytest', 'pandas', 'data quality', 'charts', 'statistics', 'Power BI', 'forecasts'],
+        items: [
           { name: 'Core Python, Chapters 8–11', lesson: 'python-core', chapterIdx: 3, chapterMatch: '8', track: 'python-core', chapters: ['8', '9', '10', '11'] },
-          { name: 'Validate a messy CSV', lesson: 'python-core', lab: '9/9.9' }] },
-      { title: 'Data Science: pandas, statistics, charts and Power BI', hours: 65,
-        why: 'Clean and join data, decide with an A/B test, and build a dashboard that people can click.',
-        skills: ['pandas', 'data quality', 'charts', 'statistics', 'Power BI', 'forecasts'],
-        items: [{ name: 'Data Science, Chapters 25–31', lesson: 'python-extras', track: 'python-extras', exclude: ['python-c28-mastery', 'python-c28-cap-school'] }] },
+          { name: 'Validate a messy CSV', lesson: 'python-core', lab: '9/9.9' },
+          { name: 'Data Science, Chapters 25–31', lesson: 'python-extras', track: 'python-extras', exclude: ['python-c28-mastery', 'python-c28-cap-school'] }] },
       { title: 'Projects and independent report', hours: 30,
         why: 'Pass both coding projects. Build and defend a report on unseen data. Lab marks are self-reported.',
         skills: ['reconciliation', 'reporting', 'recovery', 'limitations'],
@@ -356,6 +358,17 @@ export const GOALS = [
     ]
   }
 ];
+
+/** For people who have never heard these job names: what you do all day, an example, and how the road begins. */
+export const GOAL_INTRO = {
+  backend: { job: 'You build the part of an app that nobody sees.', example: 'Check a login, save an order, take a payment.', start: 'You begin with small programs.' },
+  frontend: { job: 'You build the part of an app that people see and tap.', example: 'A menu page, a form, a shopping cart.', start: 'You begin with your own web page.' },
+  data: { job: 'You find answers in numbers and show them to people.', example: 'Which product should a shop order more of?', start: 'You begin with Excel, without programming.' }
+};
+
+/** The stage to start at from the short check, see js/engine/startCheck.js. undefined: no check yet. */
+export const startAt = goal => STATE._startAt?.[goal.startKey || goal.id];
+export function setStartAt(goal, stage) { (STATE._startAt ||= {})[goal.startKey || goal.id] = stage; }
 
 export function currentGoal() {
   let id = null;
@@ -408,7 +421,7 @@ export function itemStats(item) {
 /** Stage states: done, known (the learner showed it in the start check), now (the first unfinished stage) or next. */
 export function stageStates(goal) {
   let foundNow = false;
-  const start = STATE._startAt?.[goal.id] || 0; // from the short check, see js/engine/startCheck.js
+  const start = startAt(goal) || 0;
   return goal.stages.map(function (st, i) {
     let passed = 0, total = 0;
     st.items.forEach(function (it) { if (it.optional) return; const s = itemStats(it); passed += s.passed; total += s.total; });

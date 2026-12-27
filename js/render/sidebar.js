@@ -54,11 +54,12 @@ function renderSidebar() {
   const main = rmGoal ? goalStats(rmGoal) : overallStats(STATE);
   const yourLang = langMeta(STATE.langPref);
   const langStat = languageStats(STATE, STATE.langPref || 'js');
-  summary.innerHTML =
+  // A new learner sees the next step, not a big number that starts at 0.
+  summary.innerHTML = !main.passed && !langStat.passed ? '<div class="sidebar-summary-label">📊 Progress</div><p class="sidebar-new">Your progress appears here after your first exercise.</p>' :
     '<div class="sidebar-summary-label">📊 Progress</div>' +
     '<div class="ring-row"><div class="ring-label">' + (rmGoal ? 'Your roadmap' : 'All exercises') + '</div><div class="ring-frac">' + main.passed + '/' + main.total + '</div></div>' +
     '<div class="track-bar" style="margin-top:6px;"><div class="track-bar-fill" style="width:' + main.pct + '%; background:var(--accent);"></div></div>' +
-    '<div class="ring-row" style="margin-top:10px;"><div class="ring-label" style="display:flex;align-items:center;gap:6px;"><span class="lang-dot" style="background:' + yourLang.color + ';width:7px;height:7px;"></span>' + escHtml(yourLang.label) + ' track</div><div class="ring-frac">' + langStat.passed + '/' + (langStat.total || '—') + '</div></div>';
+    (rmGoal && !langStat.passed ? '' : '<div class="ring-row" style="margin-top:10px;"><div class="ring-label" style="display:flex;align-items:center;gap:6px;"><span class="lang-dot" style="background:' + yourLang.color + ';width:7px;height:7px;"></span>' + escHtml(yourLang.label) + ' track</div><div class="ring-frac">' + langStat.passed + '/' + (langStat.total || '—') + '</div></div>');
   sb.appendChild(summary);
 
   // My roadmap: the chosen goal's stages, in order, right under the progress summary.
