@@ -151,7 +151,7 @@ export async function verifyRelease(browser) {
         await page.reload();
         await page.locator('.rm-goal[data-goal="data"]').click();
         for (const [ref, title] of [
-          ['2:1', 'Validate a messy CSV'], ['4:0', 'Independent analytics capstone'],
+          ['2:0', 'Your First Questions'], ['2:2', 'Validate a messy CSV'], ['4:0', 'Independent analytics capstone'],
           ['4:1', 'Delivery Quality Report'], ['4:2', 'School Results Analyzer'],
           ['4:3', 'Independent report and defence']
         ]) {
@@ -159,7 +159,7 @@ export async function verifyRelease(browser) {
           const active = page.locator('.lab-panel:not([hidden])');
           await active.waitFor();
           assert.ok((await active.innerText()).includes(title), 'Wrong destination for ' + title);
-          if (ref === '2:1') {
+          if (ref === '2:2') {
             const setup = active.locator('.python-setup').first();
             await setup.locator('summary').click();
             await setup.locator('input').first().check();
