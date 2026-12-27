@@ -1,0 +1,33 @@
+{
+  "id": "python-kc-c31",
+  "track": "python-pt4",
+  "type": "mcq",
+  "difficulty": "medium",
+  "concepts": [
+    "Power BI",
+    "DAX",
+    "measures"
+  ],
+  "title": "Chapter 31 Knowledge Check — Power BI",
+  "whyMatters": "Choosing a column where a measure is needed is the most common Power BI mistake.",
+  "prompt": "The partner wants the average bill (revenue ÷ number of bills) on a card. It must stay correct when somebody clicks on an area or a month. What do you create?",
+  "options": [
+    {
+      "text": "A calculated column with the average, shown as a sum",
+      "correct": false
+    },
+    {
+      "text": "A new CSV file with one average for each area and month",
+      "correct": false
+    },
+    {
+      "text": "A measure that divides the revenue by the distinct bills",
+      "correct": true
+    },
+    {
+      "text": "A calculated column with qty times price, shown as an average",
+      "correct": false
+    }
+  ],
+  "explanation": "A measure is calculated again for every filter, so it always divides the right revenue by the right number of bills. Adding up saved averages gives nonsense. The average of qty × price is the average per row, and one bill can have several rows."
+}

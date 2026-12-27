@@ -1,0 +1,113 @@
+{
+  "id": "python-c29b-mix",
+  "track": "python-pt4",
+  "type": "code",
+  "difficulty": "hard",
+  "concepts": [
+    "pandas",
+    "groupby",
+    "Simpson's paradox"
+  ],
+  "title": "Hidden Groups",
+  "whyMatters": "A total can say the opposite of every group inside it. Check this before you decide.",
+  "prompt": "Write `winners(rows)` that finds the better sign in the total and in each group. Each row is `[sign, time, guests, buyers]`, and the sign is `\"old\"` or `\"new\"`. Return a dict with `\"total\"` and one entry for each `time`. The value is the sign with the higher share of buyers (`buyers ÷ guests`), or `\"same\"` if the shares are equal.\n\nThe same sign and time can come in several rows. Add them up first.\n\nExample: `[[\"old\", \"morning\", 10, 5], [\"new\", \"morning\", 10, 6]]` → `{\"total\": \"new\", \"morning\": \"new\"}`",
+  "functionSignature": "def winners(rows: list) -> dict:",
+  "starterCode": "import pandas as pd\n\ndef winners(rows: list) -> dict:\n    df = pd.DataFrame(rows, columns=[\"sign\", \"time\", \"guests\", \"buyers\"])\n    pass",
+  "testCases": [
+    {
+      "input": [
+        [
+          [
+            "old",
+            "morning",
+            10,
+            5
+          ],
+          [
+            "new",
+            "morning",
+            10,
+            6
+          ]
+        ]
+      ],
+      "expected": {
+        "total": "new",
+        "morning": "new"
+      },
+      "description": "one group"
+    },
+    {
+      "input": [
+        [
+          [
+            "old",
+            "morning",
+            300,
+            90
+          ],
+          [
+            "old",
+            "evening",
+            50,
+            5
+          ],
+          [
+            "new",
+            "morning",
+            50,
+            18
+          ],
+          [
+            "new",
+            "evening",
+            300,
+            42
+          ]
+        ]
+      ],
+      "expected": {
+        "total": "old",
+        "morning": "new",
+        "evening": "new"
+      },
+      "description": "the total says the opposite"
+    },
+    {
+      "input": [
+        [
+          [
+            "old",
+            "noon",
+            10,
+            1
+          ],
+          [
+            "old",
+            "noon",
+            90,
+            29
+          ],
+          [
+            "new",
+            "noon",
+            10,
+            3
+          ]
+        ]
+      ],
+      "expected": {
+        "total": "same",
+        "noon": "same"
+      },
+      "description": "add up the rows before you divide"
+    }
+  ],
+  "solutionCode": "import pandas as pd\n\ndef better(table) -> str:\n    sums = table.groupby(\"sign\")[[\"guests\", \"buyers\"]].sum()\n    old, new = sums.loc[\"old\"], sums.loc[\"new\"]\n    left, right = old[\"buyers\"] * new[\"guests\"], new[\"buyers\"] * old[\"guests\"]\n    return \"same\" if left == right else \"old\" if left > right else \"new\"\n\ndef winners(rows: list) -> dict:\n    df = pd.DataFrame(rows, columns=[\"sign\", \"time\", \"guests\", \"buyers\"])\n    result = {\"total\": better(df)}\n    for time, group in df.groupby(\"time\"):\n        result[time] = better(group)\n    return result",
+  "hints": [
+    "Write a small helper that finds the better sign in any table. Use it for the whole table and for each group.",
+    "`for time, group in df.groupby(\"time\"):` gives you one small table for each time.",
+    "Never average the shares of single rows. Add up guests and buyers first, then divide."
+  ],
+  "explanation": "Both signs can be up at different times of the day. Then the total mostly compares the times and not the signs. The helper multiplies crosswise, so equal shares are found exactly, without rounding errors."
+}
