@@ -87,11 +87,12 @@ for (const [skin, width, height] of [['sheets', 390, 844], ['excel', 1280, 860]]
 
   // A copied formula moves its references; "values only" pastes the result.
   const pasted = await page.evaluate(() => {
-    /* global openSandbox, INTERNAL_CLIPBOARD:writable, doPaste */
+    /* global openSandbox, doCtrlC, doPaste */
     openSandbox();
     for (const [ref, v] of [['A1', '4'], ['B1', '1,250'], ['A2', '2'], ['B2', '10%'], ['C1', '=A1*B1']]) { selectCell(ref); commitActiveCellValue(v); }
-    const copy = to => { INTERNAL_CLIPBOARD = { type: 'copy', sheet: 'Sheet1', range: { r0: 0, r1: 0, c0: 2, c1: 2 } }; selectCell(to); return doPaste; };
-    copy('C2')(false); copy('D1')(true);
+    selectCell('C1'); doCtrlC();
+    selectCell('C2'); doPaste(false);
+    selectCell('D1'); doPaste(true);
     const { cells } = CTX.wb.sheets.Sheet1;
     return [cells.C2.f, cells.C2._cache, cells.D1.v];
   });

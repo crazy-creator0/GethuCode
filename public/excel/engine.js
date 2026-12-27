@@ -28,6 +28,7 @@ class Sheet{
     this.filters={}; // colLetter -> {selected:[values currently shown]}
     this.condRules=[]; // {range, op, value, color}
     this.validations={}; // ref -> {type:'list'|'range', options|min|max}
+    this.merges=[]; // blocks shown as one cell: {r0,r1,c0,c1}, the value is at the top left
     this.chart=null;
     this.freezeRows=0; // View > Freeze — number of top rows kept on screen while scrolling
     this.freezeCols=0; // View > Freeze — number of left columns kept on screen while scrolling
@@ -463,6 +464,11 @@ function recalc(wb){
   Object.values(wb.sheets).forEach(sheet=>{
     if(sheet.isPivot && sheet.pivotConfig) computePivotSheet(sheet);
   });
+  // Formulas that read a pivot table need its new numbers.
+  if(Object.values(wb.sheets).some(sheet=>sheet.isPivot)){
+    Object.values(wb.sheets).forEach(sheet=> Object.values(sheet.cells).forEach(c=>{ if(!c.spillFrom) c._cacheValid=false; }));
+    computeAll(wb);
+  }
 }
 
 /* ---------------- Built-in functions ---------------- */
@@ -589,6 +595,154 @@ const daysBetween=(a,b)=>Math.round((Date.UTC(b.getFullYear(),b.getMonth(),b.get
 function addMonths(d, n){
   const last=new Date(d.getFullYear(), d.getMonth()+n+1, 0);
   return new Date(last.getFullYear(), last.getMonth(), Math.min(d.getDate(), last.getDate()));
+}
+
+/* ---------------- Formulas follow their cells ----------------
+   Copying, filling, sorting, cutting, renaming a sheet, and inserting or
+   deleting rows and columns all rewrite the references in a formula here. */
+const REF_PATTERN = (()=>{
+  const col='\\$?[A-Za-z]{1,3}', cell=col+'\\$?\\d+';
+  return new RegExp(
+    '["“”](?:[^"“”]|"")*["“”]'+                       // a text is left alone
+    '|(?<![\\w.$!\'])((?:\'[^\']+\'|[A-Za-z_]\\w*)!)?'+   // Sheet1! or 'My sheet'!
+    '(?:('+cell+')(?::('+cell+'|'+col+'))?|('+col+'):('+cell+'|'+col+'))(?![\\w(.])', 'g');
+})();
+function refPart(text){
+  const [,colFixed,col,rowFixed,row]=/^(\$?)([A-Z]+)(\$?)(\d*)$/.exec(text.toUpperCase());
+  return { col:letterToCol(col), row:row ? row-1 : null, colFixed, rowFixed };
+}
+const partText = p => p.colFixed+colToLetter(p.col)+(p.row===null ? '' : p.rowFixed+(p.row+1));
+/** Calls change({sheet, from, to}) for every reference. It returns the new {from, to}, or null for a reference that is gone. */
+function mapRefs(formula, change){
+  return formula.replace(REF_PATTERN, (all, prefix='', one, oneTo, colFrom, colTo)=>{
+    const first=one||colFrom, last=oneTo||colTo;
+    if(!first) return all;
+    const sheet=prefix ? prefix.slice(0,-1).replace(/^'|'$/g,'') : null;
+    const next=change({ sheet, from:refPart(first), to:last ? refPart(last) : null });
+    if(!next) return '#REF!';
+    const place = next.sheet ? sheetPrefix(next.sheet) : prefix;
+    return place+partText(next.from)+(next.to ? ':'+partText(next.to) : '');
+  });
+}
+const sheetPrefix = name => (/^[A-Za-z_]\w*$/.test(name) ? name : "'"+name+"'")+'!';
+/** The formula as it reads after a copy dr rows down and dc columns to the right. $ parts stay. */
+function translateFormulaRefs(formula, dr, dc){
+  return mapRefs(formula, ref=>{
+    const move=p=> p && { ...p, col:p.colFixed ? p.col : p.col+dc, row:p.row===null || p.rowFixed ? p.row : p.row+dr };
+    const from=move(ref.from), to=move(ref.to);
+    return [from,to].some(p=> p && (p.col<0 || (p.row!==null && p.row<0))) ? null : { from, to };
+  });
+}
+function eachFormula(wb, change){
+  Object.values(wb.sheets).forEach(sheet=> Object.values(sheet.cells).forEach(c=>{ if(c.f) c.f=mapRefs(c.f, ref=>change(ref, ref.sheet||sheet.name)); }));
+}
+/** Results that spilled out of a formula are not data: recalc() writes them again. */
+function dropSpills(sheet){
+  Object.entries(sheet.cells).forEach(([ref,c])=>{ if(c.spillFrom) delete sheet.cells[ref]; });
+}
+/**
+ * Inserts (count > 0) or deletes (count < 0) rows or columns at an index.
+ * Values, formulas, rules, merged cells, charts and pivot tables all follow.
+ */
+function resizeSheet(wb, name, axis, at, count){
+  const sheet=wb.get(name), gone=Math.max(0,-count);
+  const at1 = i => i<at ? i : i<at+gone ? null : i+count;
+  const span = (a,b)=>{ // a range shrinks when a part of it is deleted, and is gone only when all of it is
+    let from=Math.min(a,b), to=Math.max(a,b);
+    from = at1(from)===null ? at : at1(from);
+    to = at1(to)===null ? at-1 : at1(to);
+    return from>to ? null : [from,to];
+  };
+  Object.values(wb.sheets).forEach(dropSpills);
+  const moveKeys = map => Object.fromEntries(Object.entries(map).flatMap(([ref,value])=>{
+    const p=parseRef(ref), i=at1(p[axis]);
+    return i===null ? [] : [[makeRef(axis==='col'?i:p.col, axis==='row'?i:p.row), value]];
+  }));
+  const [lo,hi] = axis==='row' ? ['r0','r1'] : ['c0','c1'];
+  const moveBox = box=>{ const s=span(box[lo],box[hi]); return s && { ...box, [lo]:s[0], [hi]:s[1] }; };
+  sheet.cells=moveKeys(sheet.cells);
+  sheet.validations=moveKeys(sheet.validations);
+  sheet.condRules=sheet.condRules.map(moveBox).filter(Boolean);
+  sheet.merges=sheet.merges.map(moveBox).filter(m=> m && (m.r1>m.r0 || m.c1>m.c0));
+  if(sheet.chart){ const range=moveBox(sheet.chart.range); sheet.chart=range && { ...sheet.chart, range }; }
+  const letter = col=>{ const i=at1(letterToCol(col)); return i===null ? null : colToLetter(i); };
+  if(axis==='col'){
+    sheet.filters=Object.fromEntries(Object.entries(sheet.filters).map(([c,f])=>[letter(c),f]).filter(([c])=>c));
+    Object.values(wb.sheets).filter(s=> s.isPivot && s.pivotSource===name).forEach(({pivotConfig:cfg})=>{
+      cfg.rowCols=cfg.rowCols.map(letter).filter(Boolean);
+      cfg.colCols=cfg.colCols.map(letter).filter(Boolean);
+      for(const key of ['valFields','filters']) cfg[key]=cfg[key].map(f=>({ ...f, col:letter(f.col) })).filter(f=>f.col);
+    });
+  }
+  const size=axis==='row'?'rows':'cols', frozen=axis==='row'?'freezeRows':'freezeCols';
+  sheet[size]+=count;
+  sheet[frozen]=Math.min(sheet[frozen], sheet[size]-1);
+  eachFormula(wb, (ref, target)=>{
+    if(target!==name) return ref;
+    if(!ref.to){ const i=at1(ref.from[axis]); return i===null ? null : { from:{ ...ref.from, [axis]:i } }; }
+    if(ref.from[axis]===null) return ref; // A:A has every row anyway
+    if(ref.to[axis]===null){ const i=at1(ref.from[axis]); return { ...ref, from:{ ...ref.from, [axis]:i===null ? at : i } }; }
+    const s=span(ref.from[axis], ref.to[axis]);
+    return s && { from:{ ...ref.from, [axis]:s[0] }, to:{ ...ref.to, [axis]:s[1] } };
+  });
+}
+/** Formulas keep pointing at cells that were cut and pasted somewhere else on the sheet. */
+function followMovedCells(wb, name, range, dr, dc){
+  const inside=p=> p.row!==null && p.row>=range.r0 && p.row<=range.r1 && p.col>=range.c0 && p.col<=range.c1;
+  const move=p=>({ ...p, row:p.row+dr, col:p.col+dc });
+  eachFormula(wb, (ref, target)=> target===name && inside(ref.from) && (!ref.to || inside(ref.to)) ? { from:move(ref.from), to:ref.to && move(ref.to) } : ref);
+}
+function renameSheetIn(wb, oldName, name){
+  const sheet=wb.sheets[oldName];
+  delete wb.sheets[oldName];
+  sheet.name=name; wb.sheets[name]=sheet;
+  wb.order[wb.order.indexOf(oldName)]=name;
+  if(wb.active===oldName) wb.active=name;
+  Object.values(wb.sheets).forEach(s=>{ if(s.pivotSource===oldName) s.pivotSource=name; });
+  eachFormula(wb, ref=> ref.sheet===oldName ? { ...ref, sheet:name } : ref);
+}
+
+/* ---------------- Sorting, filling and showing values ---------------- */
+/** A to Z like Sheets and Excel: dates by day, then text, and empty cells always last. */
+function compareForSort(a, b, dir){
+  if(isBlank(a) || isBlank(b)) return isBlank(a)-isBlank(b);
+  const v=x=> typeof x==='string' ? isoToDate(x)||x : x;
+  return orderVals(v(a), v(b))*(dir==='desc' ? -1 : 1);
+}
+/** What the fill handle writes: n is the distance from the first of the selected values (below 0 = upwards). */
+function fillValue(list, n){
+  const at=((n%list.length)+list.length)%list.length;
+  if(list.length>1 && list.every(v=>typeof v==='number')) return roundTo(list[0]+(list[list.length-1]-list[0])/(list.length-1)*n, 10);
+  const text=String(list[0]), days=list.map(v=> typeof v==='string' ? isoToDate(v) : null);
+  if(days.every(Boolean)){
+    const step=list.length>1 ? daysBetween(days[0], days[1]) : 1, d=days[0];
+    return formatText(new Date(d.getFullYear(), d.getMonth(), d.getDate()+step*n), 'yyyy-mm-dd');
+  }
+  if(list.length>1 || typeof list[0]!=='string') return list[at];
+  for(const names of [MONTHS, WEEKDAYS]) for(const short of [false,true]){
+    const shown=names.map(x=> short ? x.slice(0,3) : x), i=shown.findIndex(x=>x.toLowerCase()===text.toLowerCase());
+    if(i>=0) return shown[(((i+n)%shown.length)+shown.length)%shown.length];
+  }
+  const m=/^(.*?)(\d+)$/.exec(text);
+  return m && m[1] ? m[1]+String(Math.abs(Number(m[2])+n)).padStart(m[2].startsWith('0') ? m[2].length : 0,'0') : list[0];
+}
+const DEFAULT_DECIMALS = { currency:2, percent:0, scientific:2 };
+/** How many decimals a number shows now. The two decimal buttons start from here. */
+function shownDecimals(n, fmt){
+  if(fmt.decimals!==undefined) return fmt.decimals;
+  if(fmt.numFmt in DEFAULT_DECIMALS) return DEFAULT_DECIMALS[fmt.numFmt];
+  return (String(roundTo(n,6)).split('.')[1]||'').length;
+}
+function showNumber(n, fmt){
+  const places=shownDecimals(n, fmt);
+  const grouped=x=>x.toLocaleString('en-IN', { minimumFractionDigits:places, maximumFractionDigits:places });
+  switch(fmt.numFmt){
+    case 'currency': return (n<0 ? '-' : '')+'₹'+grouped(Math.abs(n));
+    case 'percent': return roundTo(n*100, places).toFixed(places)+'%';
+    case 'comma': return grouped(n);
+    case 'scientific': return n.toExponential(places).replace(/e([+-])(\d)$/,'E$10$2').replace('e','E');
+    default: return fmt.decimals===undefined ? String(roundTo(n,6)) : roundTo(n, places).toFixed(places);
+  }
 }
 
 /* ---------------- IMPORTRANGE demo source ----------------
