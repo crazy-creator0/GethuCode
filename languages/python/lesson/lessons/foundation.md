@@ -1769,6 +1769,25 @@ print(order_size(2))
 > [!ivlothaan]
 > `if` asks a question. `elif` asks the next one only if the earlier answers were No. `else` catches everything left. **Only one block runs.** That's branching.
 
+> [!deeper] Only the first True counts
+> Python asks the questions from the top. After the first `True` it runs that block and **jumps over the whole rest of the chain**. It does not even look at the other questions.
+> So when Python reaches an `elif`, you already know something: every question above it was `False`. That is why you can write `score >= 60` and do not need `score >= 60 and score < 80`.
+
+```python
+def ticket(age):
+    if age < 5:
+        return "free"
+    elif age < 18:
+        return "half"
+    else:
+        return "full"
+
+for age in [4, 5, 17, 18]:
+    print(age, ticket(age))
+```
+
+These four ages are the **edges**: the last value before a rule changes and the first one after it. Always test there. Most wrong rules differ only by `<` and `<=`.
+
 **Mini-Lab:** Write `sign(n)` that returns `"positive"`, `"negative"` or `"zero"`.
 
 **→ Challenge: Grade Classifier**
@@ -1826,6 +1845,24 @@ else:
 
 > [!ivlothaan]
 > A condition is just a question that answers `True` or `False`. `and` needs both, `or` needs one, `not` flips. Empty things count as False.
+
+> [!deeper] A question is a value
+> `cups > 10` is not a special part of `if`. It is an expression, and it becomes `True` or `False` just as `2 + 3` becomes 5. So you can keep the answer in a variable, return it, or combine it with another one.
+
+```python
+milk = 2
+sugar = 0
+can_make_sweet_tea = milk > 0 and sugar > 0
+print(can_make_sweet_tea)
+
+def is_big(cups):
+    return cups >= 10
+
+print(is_big(12), is_big(3))
+print(sugar > 0 and 100 / sugar > 5)
+```
+
+Two things to notice. `return cups >= 10` is enough. You do not need an `if` that returns `True` or `False`. And the last line does not crash, although `100 / 0` is an error: `and` stops at the first `False` and never calculates the rest.
 
 **Mini-Lab:** Write `is_leap(year)`: True if the year divides by 400, or divides by 4 but not by 100. Test 2000, 1900 and 2024.
 
@@ -1894,7 +1931,7 @@ print(price(65, True))
 print(price(30, True))
 ```
 
-**Trap 1: no way back.** When Python enters a branch, it never returns to the `elif` below it, even if nothing inside matched.
+**Trap 1: no way back.** When Python enters a branch, it never goes back to the `elif` below it, even if nothing inside matched.
 
 ```python
 def discount(member, total):
@@ -2034,7 +2071,7 @@ A rule "18 or older" changes at 18, so test 17 and 18. Most logic bugs live exac
 > [!try]
 > Rewrite `price(age, member)` from above with guard clauses, without any `if` inside another `if`. Do all four answers stay the same?
 
-Now think hard. Draw the tree before you type.
+Now think hard. Draw the tree before you write any code.
 
 **→ Challenge: ATM Machine**
 
@@ -2071,7 +2108,7 @@ Here is the same loop as a **lap table**. Read it row by row, like the tracer do
 | 1 | `"Ravi"` | `print("One tea for", customer)` | One tea for Ravi |
 | 2 | `"Meena"` | `print("One tea for", customer)` | One tea for Meena |
 | 3 | `"Arun"` | `print("One tea for", customer)` | One tea for Arun |
-| after | `"Arun"` (still) | `print("Queue done!")` | Queue done! |
+| after | `"Arun"` (still) | `print("Queue done!")` | `Queue done!` |
 
 Three things decide every loop: **what** you loop over (`queue`), the **loop variable** that changes each lap (`customer`), and the **indented body** that runs once per lap. The first line that is *not* indented runs only once, after the last lap.
 
@@ -2129,7 +2166,40 @@ for token in range(1, 16):
 > [!ivlothaan]
 > `for x in things:` runs the indented block once for each thing, and `x` is the current one. `range(a, b)` counts from a up to b - 1. That's a loop.
 
+> [!deeper] What `for` does in every lap
+> 1. Is there a next value? If not, the loop ends.
+> 2. If yes, the loop variable points at it. This is a normal assignment, as with `=`.
+> 3. The indented lines run. Then it goes back to step 1.
+> Giving the loop variable a new value inside the loop does not change the list, and the next lap overwrites it anyway.
+
+```python
+prices = [10, 20, 30]
+for price in prices:
+    price = price + 5
+    print("inside:", price)
+print("list:", prices)
+print("after the loop:", price)
+```
+
+The list is still the same. To keep new values, you must collect them, and Lab 2.3C shows how.
+
 **Mini-Lab:** Print the 7 times table: `7 x 1 = 7` up to `7 x 10 = 70`.
+
+> [!need] collect lines, and count down
+> The next exercise returns a whole drawing as **one** text. The usual way has three steps: start with an empty list, `append` one line per lap, and join the lines with `"\n"` at the end. `range(3, -1, -1)` counts down: it starts at 3, goes in steps of -1 and stops **before** -1.
+
+```python
+def stairs(height):
+    rows = []
+    for n in range(1, height + 1):
+        rows.append("#" * n)
+    return "\n".join(rows)
+
+print(stairs(3))
+print(list(range(3, -1, -1)))
+```
+
+Draw the diamond for `height = 3` on paper first, and write down spaces and stars for every row. The rule for the loop is in those numbers.
 
 **→ Challenge: Loop Weaver**
 
@@ -2171,7 +2241,7 @@ for t in range(10, 0, -3):
 print("Go!")
 ```
 
-**Do something N times.** When you don't need the number, call the loop variable `_`:
+**Do something N times.** When you don't need the number, name the loop variable `_`:
 
 ```python
 for _ in range(3):
@@ -2190,6 +2260,18 @@ for i in range(len(word)):
 ```
 
 `for letter in word` is the easy way. Use `range(len(word))` only when you also need the position (or use `enumerate`, Lab 2.3D).
+
+> [!deeper] Why the stop is not included
+> It looks odd, but it makes three things simple. `range(n)` has exactly `n` numbers. `range(len(items))` fits the positions of a list exactly, because they go from 0 to `len - 1`. And two ranges fit together without a gap or a repeat.
+
+```python
+print(len(range(5)), len(range(3, 8)))
+print(list(range(0, 3)), list(range(3, 6)))
+print(range(1, 1000000))
+print(999 in range(0, 1000, 3))
+```
+
+The number of laps is `stop - start` when the step is 1. The third line shows that a `range` is not a list. It keeps only start, stop and step, and works out each number when the loop asks for it. A range of a million numbers needs no more memory than a range of three.
 
 > [!mistake]
 > - **Off by one**: `range(1, 10)` stops at 9. For 1 to 10 write `range(1, 11)`.
@@ -2310,6 +2392,25 @@ for bill in [10, 20, 30]:
     total = total + bill
     print("inside the loop, total =", total)
 print("after the loop, total =", total)
+```
+
+> [!deeper] The start value is the answer for "nothing"
+> Ask yourself: what is the right result when the list is empty? That is your start value. The total of nothing is 0. The count of nothing is 0. The biggest of nothing does not exist, and that is why "Biggest" starts with the first item and needs a check for an empty list.
+> The second question is: what is true after **every** lap? For the total it is "`total` is the sum of everything so far". If that sentence is true after each lap, it is true at the end too.
+
+```python
+def biggest(bills):
+    if not bills:
+        return None
+    best = bills[0]
+    for bill in bills:
+        if bill > best:
+            best = bill
+    return best
+
+print(biggest([36, 120, 15]))
+print(biggest([-5, -2]))
+print(biggest([]))
 ```
 
 > [!mistake]
@@ -2469,6 +2570,28 @@ for item in orders:
 
 > [!ivlothaan]
 > `while question:` keeps going as long as the answer is True. `break` = stop the loop. `continue` = skip to the next lap. That's all the loop control there is.
+
+> [!deeper] Three parts that every `while` needs
+> 1. A start value **before** the loop.
+> 2. A question that can become `False`.
+> 3. A line inside that moves towards that `False`.
+> The question is asked only at the start of each lap. If it becomes `False` in the middle, the lap still runs to its end.
+
+```python
+stock = 7
+while stock >= 3:
+    stock = stock - 3
+    print("sold 3, left:", stock)
+print("done with", stock)
+
+stock = 2
+while stock >= 3:
+    print("this never runs")
+```
+
+The second loop has zero laps, because its question is `False` from the start. When a loop never ends, look for part 3 first: it is missing, or `continue` jumps over it.
+
+**`for` or `while`?** Use `for` when you can say what you go through: every customer, every number up to 10. Use `while` when you can only say when to stop: until the milk boils, until the stock is too low.
 
 **Mini-Lab:** Start with `stock = 10`. Sell 3 cups per customer in a `while` loop and print the stock left after each customer. Stop when there is not enough for one more.
 
@@ -2673,7 +2796,45 @@ print(handle("dance"))
 > [!ivlothaan]
 > `match` is a tidy `if / elif` chain for checking what a value **is**. First matching `case` wins, `_` catches the rest.
 
+> [!deeper] When `match` is better than `if`
+> With `if`, you write a new question every time. With `match`, you ask one question about **one value**: what does it look like? Use `if` for ranges and mixed rules. Use `match` when the same value can have several forms.
+> `case int() as n if 1 <= n <= 10:` has three parts: it must be a whole number, it gets the name `n`, and the extra rule must be true.
+
+```python
+def read(value):
+    match value:
+        case int() as n if n < 0:
+            return "below zero"
+        case int() as n:
+            return f"number {n}"
+        case "yes" | "ok":
+            return "agreed"
+        case _:
+            return "unknown"
+
+print(read(-4), "|", read(7), "|", read("ok"), "|", read("maybe"))
+```
+
+`|` between two values means "one or the other". The order counts here too: if the plain `int()` case came first, `-4` would never reach its own case.
+
 **→ Challenge: Match Master**
+
+> [!need] a small table instead of many rules
+> The next exercise has to know what beats what. You can write that with many `elif` lines. A **dict** is shorter: it stores pairs, and `table[key]` gives the value for a key. Chapter 3 teaches it in full.
+> The rounds are pairs. `for a, b in rounds:` puts the first part of each pair into `a` and the second into `b`.
+
+```python
+capital = {"India": "Delhi", "Japan": "Tokyo"}
+print(capital["Japan"])
+print("Peru" in capital)
+
+answers = [("India", "Delhi"), ("Japan", "Osaka")]
+for country, city in answers:
+    if capital[country] == city:
+        print(country, "right")
+    else:
+        print(country, "wrong")
+```
 
 **→ Challenge: Rock Paper Scissors**
 
@@ -2804,6 +2965,21 @@ print("High to low:", prices)
 print("Every second one:", prices[::2])
 ```
 
+> [!deeper] Change the list, or make a new one?
+> Every list tool belongs to one of two groups. Some **change the list** and give back `None`: `append`, `sort`, `reverse`. Others **leave it alone** and give you something new: `sorted(...)`, a slice, `+`. `pop` does both: it changes the list and hands you the item.
+> Ask this question for every tool you meet. It explains the most common list bug: `prices = prices.sort()` throws your list away and keeps `None`.
+
+```python
+prices = [15, 12, 30]
+new = sorted(prices)
+print(prices, new)
+result = prices.sort()
+print(prices, result)
+print(prices[0:2], prices)
+```
+
+**Why does counting start at 0?** The position says how many steps you go from the start. The first item is 0 steps away. That is also why the last position is `len(prices) - 1`.
+
 > [!mistake]
 > With 3 items, the positions are 0, 1, 2. Asking for `orders[3]` gives `IndexError`. The last item is always `orders[len(orders) - 1]`, or simply `orders[-1]`.
 
@@ -2846,7 +3022,41 @@ print("Still waiting:", list(line))
 > [!ivlothaan]
 > Stack = pile of plates (`pop` takes the newest). Queue = line of people (`popleft` takes the oldest). The browser's Back button is a stack. A printer is a queue.
 
+> [!deeper] What a stack is really for
+> A stack remembers **where to go back to**. The newest open thing must be closed first: the last page for the Back button, the last change for Undo, the last open bracket in code. Python itself uses one: every function call is put on top, and `return` takes it off again.
+> A queue is for fairness. The one who waits longest is next.
+
+```python
+open_brackets = []
+for ch in "(a(b)":
+    if ch == "(":
+        open_brackets.append(ch)
+    elif ch == ")":
+        open_brackets.pop()
+    print(ch, open_brackets)
+print("balanced?", len(open_brackets) == 0)
+```
+
+Read the lines one by one. Each `(` makes the pile higher, each `)` makes it lower. At the end one bracket is left, so one was never closed.
+
+**Why not `line.pop(0)`?** It works on a list, but then every other item has to move one place forward. `popleft()` on a `deque` does not move anything.
+
 **Mini-Lab:** Use a stack to check if brackets are balanced: push every `(`, pop on every `)`. If you try to pop an empty stack, or the stack is not empty at the end, it is unbalanced.
+
+> [!need] which bracket belongs to which
+> The next exercise has three kinds of brackets. A small **dict** can tell you the partner of a closing one. `pairs[")"]` gives the value that is stored for `")"`. Lab 3.4 teaches dicts in full.
+
+```python
+pairs = {")": "(", "]": "["}
+print(pairs[")"])
+print(")" in pairs, "(" in pairs)
+
+stack = ["("]
+print(stack.pop() == pairs["]"])
+print(not stack)
+```
+
+The third line of output is `False`: the newest open bracket was `(`, but `]` needs `[`. The last line shows how to ask "is the stack empty?". Check that before you `pop`, because `pop` on an empty list crashes.
 
 **→ Challenge: Bracket Checker**
 
@@ -2878,6 +3088,23 @@ print("Low:", low, "High:", high)
 
 > [!ivlothaan]
 > Tuple = a list you can't edit, written with `( )`. `return a, b` hands back a tuple, and `x, y = ...` unpacks it.
+
+> [!deeper] Why use something that cannot change?
+> - **Safety.** You can hand a tuple to any function and be sure it comes back the same.
+> - **Meaning.** A list says "many things of the same kind". A tuple says "one thing with fixed parts": name, city, pin.
+> - **It can be a key.** A dict needs keys that never change, so a tuple of numbers and texts works and a list does not.
+> The comma makes the tuple, not the brackets. That is why `return low, high` works without them.
+
+```python
+seats = {("A", 1): "Ravi", ("A", 2): "Meena"}
+print(seats[("A", 2)])
+one = 5,
+print(one, len(one))
+row, number = ("A", 1)
+print(row, number)
+```
+
+Unpacking needs the same number of names and values. `a, b = (1, 2, 3)` stops with `ValueError: too many values to unpack`.
 
 **Mini-Lab:** Write `stats(nums)` that returns `(total, count, average)` and unpack the three answers.
 
@@ -3032,7 +3259,7 @@ print(queue.popleft(), list(queue))
 
 #### How it works inside
 
-A list is a row of **references** (arrows) to objects, with some spare empty slots at the end. `append` drops into a spare slot, which is why it is fast. `insert(0, x)` has to move every arrow one step right, which is why it is slow on big lists. Python's `sort` is called **Timsort**: it is stable, which means items that tie keep their original order.
+A list is a row of **references** (arrows) to objects, with some spare empty places at the end. `append` uses a spare place, which is why it is fast. `insert(0, x)` has to move every arrow one step right, which is why it is slow on big lists. Python's `sort` is called **Timsort**: it is stable, which means items that tie keep their original order.
 
 #### Practice: lists and tuples, easy to hard
 
@@ -3109,6 +3336,25 @@ print("Top 2:", ranked[:2])
 
 > [!analogy]
 > `lambda pair: ...` is a tiny one-line recipe card with no name. `sorted` uses it on each pair to decide the order.
+
+> [!deeper] How a dict finds a value so fast
+> A list has to look at item after item until it finds the right one. A dict **calculates** the place from the key. So one lookup takes about the same time with 10 keys or with a million.
+> The price for this: a key must never change, and each key can exist only once. Writing to an existing key replaces its value.
+
+```python
+menu = {"tea": 12}
+menu["tea"] = 13
+menu["bun"] = 8
+print(menu, len(menu))
+
+count = {}
+for item in ["tea", "bun", "tea"]:
+    old = count.get(item, 0)
+    count[item] = old + 1
+    print(item, "| old:", old, "| now:", count)
+```
+
+Follow the counting line slowly, because you will use it often. `get(item, 0)` answers "how many so far?" and says 0 for a new item. Then 1 more is stored under the same key.
 
 > [!mistake]
 > `menu["juice"]` crashes with `KeyError` if juice is not on the card. `menu.get("juice", 0)` is the safe way.
@@ -3345,6 +3591,20 @@ print("First item:", shop["menu"][0]["item"])
 | A web API reply (JSON) | dicts and lists inside each other |
 | App settings | `{"theme": "dark", "sound": {"on": True, "volume": 7}}` |
 
+> [!deeper] Read nested data one step at a time
+> Every pair of brackets opens **one** level. When a long line fails, cut it into steps and look at the type of each result. A dict wants a key next, a list wants a position.
+
+```python
+shop = {"menu": [{"item": "tea", "price": 12}, {"item": "bun", "price": 8}]}
+step1 = shop["menu"]
+step2 = step1[1]
+step3 = step2["price"]
+print(type(step1).__name__, type(step2).__name__, step3)
+print(shop["menu"][1]["price"] == step3)
+```
+
+In grouping, `setdefault(name, [])` hands you the list that is **inside** the dict, not a copy. That is why `append` on it changes the dict, and you do not have to store anything again.
+
 > [!mistake]
 > - `by_customer[name].append(item)` before the list exists crashes with `KeyError`. Create it first (`if name not in ...`) or use `setdefault`.
 > - `dict.fromkeys(names, [])` gives every key **the same list**, so adding to one adds to all:
@@ -3391,6 +3651,22 @@ print("Unique orders:", sorted(set(["tea", "tea", "vada", "tea"])))
 
 > [!tip]
 > A set has no order, so we wrap it in `sorted(...)` to print it the same way every time.
+
+> [!deeper] Two jobs, one idea
+> A set only knows one thing about a value: it is in, or it is not. It has no positions and no counts. From this come its two strong points: repeats disappear by themselves, and `x in group` is quick even for a very large group.
+> Choose by the question you ask. "In which order?" needs a list. "How many times?" needs a dict. "Is it there?" needs a set.
+
+```python
+seen = set()
+for name in ["Ravi", "Meena", "Ravi"]:
+    if name in seen:
+        print(name, "is here again")
+    seen.add(name)
+print(len(seen))
+print(set("tea") == set("eat"))
+```
+
+The last line is `True`: both words have the same letters, and a set does not care about their order. Be careful with `"tea"` and `"teaa"`. They are equal as sets too, because repeats are lost.
 
 > [!ivlothaan]
 > Set = a bag with no repeats. `&` finds what is common, `|` joins, `-` removes. `set(list)` removes duplicates in one step.
@@ -3534,7 +3810,7 @@ Both answers are the same, but the list checked 100,000 items while the set jump
 
 #### How it works inside
 
-A dict is a **hash table**. Python turns each key into a number with `hash(key)`, and that number points to a slot. That is why lookups are instant, and why keys must never change: a changed key would point to the wrong slot. A set is the same table with keys only.
+A dict is a **hash table**. Python turns each key into a number with `hash(key)`, and that number points to a place in the table. That is why lookups are instant, and why keys must never change: a changed key would point to the wrong place. A set is the same table with keys only.
 
 ```python
 print(hash(42), hash("tea") == hash("tea"), hash((1, 2)) == hash((1, 2)))
@@ -3688,6 +3964,28 @@ biggest = sorted(orders, key=lambda o: o["qty"], reverse=True)
 print("Biggest order:", biggest[0]["customer"])
 ```
 
+> [!deeper] It is a table
+> Think of a spreadsheet. The list is the sheet, each dict is a row, and the keys are the column names. Nearly every question about it is one of three: **which rows** (a loop with `if`), **which column** (`row["item"]`), or **one result per group** (a dict that you fill in the loop).
+
+```python
+orders = [
+    {"customer": "Ravi", "item": "tea", "qty": 2},
+    {"customer": "Meena", "item": "tea", "qty": 1},
+    {"customer": "Ravi", "item": "bun", "qty": 3},
+]
+cups_of_tea = 0
+per_customer = {}
+for row in orders:
+    if row["item"] == "tea":
+        cups_of_tea += row["qty"]
+    name = row["customer"]
+    per_customer[name] = per_customer.get(name, 0) + row["qty"]
+print(cups_of_tea)
+print(per_customer)
+```
+
+One loop answers both questions. SQL and Pandas ask the same three questions with other words: `WHERE`, `SELECT` and `GROUP BY`.
+
 > [!ivlothaan]
 > List of dicts = rows of a table. Loop over the rows, read each part with `row["name"]`, and use the patterns you already know (counting, filtering, sorting). That's how real data looks.
 
@@ -3723,7 +4021,7 @@ Ten problems, easy to hard. Try each one from a blank editor before you open a h
 
 ### Lab 3.7 — `match` on Shapes: Read Lists and Dicts
 
-In Lab 2.5 `match` compared single values. Its real power is reading the **shape** of data and taking it apart in one step.
+In Lab 2.5 `match` compared single values. Its real strength is reading the **shape** of data and taking it apart in one step.
 
 ```python
 def handle(command):
@@ -3821,6 +4119,24 @@ if len(lengths) > 1:
 
 In the challenge, `mosaic_builder(palette, grid)` **returns** the rows joined with `"\n"`. If the lengths don't match, it must `raise ValueError("...")`. A letter missing from the palette raises `KeyError` on its own.
 
+> [!need] stop with an error on purpose
+> `raise ValueError("...")` stops the function and tells the caller that the input cannot be used. Nothing after it runs. This is better than returning a wrong picture that nobody notices.
+
+```python
+def half(cups):
+    if cups % 2 != 0:
+        raise ValueError("Need an even number")
+    return cups // 2
+
+print(half(8))
+try:
+    half(7)
+except ValueError as e:
+    print("Stopped:", e)
+```
+
+`try` and `except` catch the error here, so that the example can go on. In the exercise you only need `raise`.
+
 > [!ivlothaan]
 > A list for the rows, a dict for the colours, a set for the check. Each collection does the one job it is good at. That is Chapter 3.
 
@@ -3894,6 +4210,20 @@ lengths = {len(item) for item in menu}
 print(sorted(lengths))
 ```
 
+> [!deeper] In which order it runs
+> You read it from the left, but Python starts in the middle. **1.** `for p in prices` takes the next value. **2.** `if` decides whether it stays. **3.** The part on the left makes the new value and puts it into the list.
+> So an `if` at the end **removes** values. To **change** some values and keep them all, put `A if rule else B` on the left side.
+
+```python
+prices = [12, 15, 10, 30]
+print([p for p in prices if p > 11])
+print([p if p > 11 else 11 for p in prices])
+print([p * 2 for p in prices if p > 11])
+print(prices)
+```
+
+The first list is shorter than `prices`, the second has the same length. The old list never changes. In the flipped menu one more thing can happen: when two items have the same price, they would need the same key, and only the last one stays.
+
 > [!mistake]
 > If a comprehension needs two `if`s and a nested loop to read, write a normal loop instead. Short and clear wins.
 
@@ -3944,6 +4274,27 @@ prices = [12, 15, 10]
 total = sum(p + 1 for p in prices)
 print("Total with tax:", total)
 ```
+
+> [!deeper] A function that can wait
+> A normal function forgets all its names when it returns. A generator keeps them. Calling it runs **nothing** yet. It only gives you an object that is ready to start. Each `next()` runs the code up to the next `yield`, and there it stops with all its variables still in place.
+
+```python
+def steps():
+    print("  start")
+    yield 1
+    print("  go on")
+    yield 2
+    print("  end")
+
+s = steps()
+print("nothing has run yet")
+print(next(s))
+print(next(s))
+print(next(s, "empty"))
+print(list(s))
+```
+
+Watch when the texts with the two spaces appear. After the last `yield` the generator is used up, so `list(s)` is empty. To go through the values again, call `steps()` again. If you need them many times, keep them in a list.
 
 > [!ivlothaan]
 > `yield` = give one value, pause, continue later. Generators make values **only when asked**, so they can even go on forever without filling memory.
@@ -4002,6 +4353,26 @@ def prices(rows):
 print(sum(prices(clean(lines))))
 ```
 
+> [!deeper] Who pulls?
+> In a pipeline nothing is pushed. The **last** step asks for a value, so the step before it asks the one before it, back to the first. One line travels through all the steps before the next line is read.
+
+```python
+def read(rows):
+    for row in rows:
+        print("  read", row)
+        yield row
+
+def double(rows):
+    for row in rows:
+        print("  double", row)
+        yield row * 2
+
+for value in double(read([1, 2])):
+    print("got", value)
+```
+
+You see read, double, got, and then the same for the second value. With lists, you would see both reads first. This is why a pipeline can handle a file that is larger than the memory.
+
 > [!mistake]
 > - A generator works **once**. The second loop over it gives nothing.
 > - `len(gen)` fails. A generator does not know how many items will come.
@@ -4009,6 +4380,20 @@ print(sum(prices(clean(lines))))
 
 > [!ivlothaan]
 > `yield` gives one. `yield from` gives everything another one has.
+
+> [!need] the first one and the rest
+> The next exercise gets a list whose first value is a name and whose other values belong to it. `name, *parts = row` puts the first value into `name` and all others into the list `parts`. `isinstance(x, list)` asks whether `x` is a list.
+> A function may also call itself for a smaller piece, as `names` does above. Chapter 4B is about exactly that.
+
+```python
+name, *parts = ["Snacks", "Bun", ["Hot", "Vada"]]
+print(name, parts)
+for part in parts:
+    if isinstance(part, list):
+        print("a smaller menu:", part)
+    else:
+        print("an item:", part)
+```
 
 **→ Challenge: Chained Countdown**
 
@@ -4032,6 +4417,21 @@ print(list(islice(shifts, 5)))
 - `chain(a, b)` = walk through a, then b, as if they were one list.
 - `cycle(x)` = go round and round x **forever**.
 - `islice(stream, n)` = take only the first n from a stream. This is how you safely use something endless.
+
+> [!deeper] Small parts that fit together
+> All these helpers take something you can loop over and give back something you can loop over. That is why you can put one inside another. They work like generators: they make a value only when it is asked for, and each result can be used once.
+
+```python
+from itertools import chain, cycle, islice
+
+week = cycle(["Kavi", "Arun", "Meena"])
+print(list(islice(week, 4)))
+print(list(islice(week, 4)))
+print("".join(islice(cycle("tea "), 10)))
+print(list(chain("ab", [1, 2])))
+```
+
+The second line goes on with Arun, not with Kavi. `week` remembers its place, because it is one stream and not a list. A text works as well: it gives one character per step.
 
 > [!mistake]
 > `list(cycle(...))` never finishes, because the cycle never ends. Always cut it with `islice` first.

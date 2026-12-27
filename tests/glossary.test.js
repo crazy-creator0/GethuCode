@@ -29,6 +29,7 @@ describe('Definitions in lessons', () => {
   it('finds whole words only', () => {
     expect(findTerms('Functions take a whole number, not a stringy thing.').map(t => t.id)).toEqual(['function', 'integer']);
     expect(findTerms('An f-string and a sub-string')[0]).toEqual({ id: 'fstring', at: 3, text: 'f-string' });
+    expect(findTerms('binary search')).toEqual([]);
   });
 
   it('is used by the chapters that have it switched on', () => {
@@ -39,10 +40,10 @@ describe('Definitions in lessons', () => {
   });
 });
 
-describe('Early exercises in Chapter 1', () => {
+describe('Exercises that come before their topic', () => {
   it('get a "Before you start" note in the same lab', () => {
     const labs = md.split(/^(?=### )/m);
-    for (const title of ['Hex Colour', 'Discount Gate', 'Clean the Phone Number', 'Running Totals', 'ASCII Canvas Builder']) {
+    for (const title of ['Hex Colour', 'Discount Gate', 'Clean the Phone Number', 'Running Totals', 'ASCII Canvas Builder', 'Loop Weaver', 'Rock Paper Scissors', 'Bracket Checker', 'Mosaic Builder', 'Chained Countdown']) {
       expect(labs.find(l => l.includes('Challenge: ' + title + '**')), title).toContain('> [!need]');
     }
   });
