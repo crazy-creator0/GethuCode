@@ -19,7 +19,7 @@ on:
 
 jobs:
   reader:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04 # Playwright 1.51.1 has no browser for newer images
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
