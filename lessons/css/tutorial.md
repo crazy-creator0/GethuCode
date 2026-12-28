@@ -159,6 +159,8 @@ You can force it either way with these keywords:
 > [!mistake]
 > Buttons and inputs **don't** inherit the page font by default in most browsers. That's why forms look different. Fix it once: `button, input, select, textarea { font: inherit; }`.
 
+**→ Challenge: The Button That Ignores the Font**
+
 ---
 
 ### Lab 1.4 — Browser Defaults, Comments, and DevTools
@@ -618,6 +620,8 @@ A **pseudo-class** (one colon) matches an element only in a certain state. Hover
 > [!ivlothaan]
 > Classes for most things. A space means "inside", `>` means "directly inside". One colon = a state (`:hover`), two colons = a part (`::before`). Read selectors right to left.
 
+**→ Challenge: Arrows and Rupees**
+
 ---
 
 ### Lab 3.6 — Nesting, `:focus-within` and Filtered `:nth-child`
@@ -652,6 +656,8 @@ A **pseudo-class** (one colon) matches an element only in a certain state. Hover
 
 > [!tip]
 > Selectors are read **right to left** by the browser and by your teammates. `.menu-link` is clearer and faster to override than `nav > ul > li:not(.x) > a`. A good selector names *what the thing is*, not *where it happens to sit*.
+
+**→ Challenge: Stripes for the Right Rows**
 
 ### Lab 3.7 — Specificity of `:is()`, `:not()`, `:has()`, `:where()`, and Shorthand Resets
 
@@ -743,6 +749,8 @@ Same trap with `font` (resets `line-height`), `margin`, `border`, `transition`, 
 
 > [!mistake]
 > Using colour alone to show meaning ("items in red are sold out"). People with colour blindness can't see it. Add a word or icon too: "Sold out".
+
+**→ Challenge: Colours That Work for You**
 
 ### Lab 4.2 — Fonts
 
@@ -900,6 +908,8 @@ body { font-family: "Kavi Sans", system-ui, sans-serif; }
 > [!tip]
 > Keep a plain fallback for very old browsers: write `background: #a0522d;` on the line **before** `background: color-mix(...)`. A browser that doesn't understand the second line ignores it and keeps the first.
 
+**→ Challenge: Shades From One Colour**
+
 ### Lab 4.6 — Wrapping, Variable Fonts and Font Loading
 
 ```html
@@ -939,6 +949,8 @@ Open 6 AM to 10 PM</p>
 
 > [!tip]
 > **Font metrics:** fonts have different heights and widths, so when the web font swaps in, text can jump. Pick a fallback that's close in size, and keep `line-height` unitless (`1.5`) so it scales with any font.
+
+**→ Challenge: The Address and the Long Link**
 
 ---
 
@@ -1002,6 +1014,8 @@ One side only: `padding-top`, `margin-left`, `border-bottom: 2px solid`. Border 
 
 > [!tip]
 > Logical sides work for every language direction: `margin-inline` = left + right, `margin-block` = top + bottom, `padding-inline-start` = the side where text starts. Modern CSS uses them more and more.
+
+**→ Challenge: The Tea Ticket**
 
 ### Lab 5.2 — The `border-box` Fix
 
@@ -1100,6 +1114,8 @@ Almost every real website starts with this rule, so `width` means the whole box:
 > [!mistake]
 > Setting a fixed `height` on boxes with text. When the text grows (a translation, a bigger font for Mani), it spills out. Use `min-height` or no height at all; let content decide.
 
+**→ Challenge: The Card That Stays in the Middle**
+
 ### Lab 5.5 — Margin Collapse and Outline
 
 When two block margins touch **vertically**, they don't add up: the bigger one wins.
@@ -1191,6 +1207,8 @@ A **block formatting context** (BFC) is a mini-layout that keeps its insides to 
 > [!ivlothaan]
 > Why is a box this size? Ask: is the size extrinsic (I set it) or intrinsic (content decides)? What is its containing block? Is it in a block, inline, flex or grid context? DevTools → Computed → width shows the final answer.
 
+**→ Challenge: A Background That Hugs the Text**
+
 ---
 
 ## Chapter 6 — Flexbox: Things in a Row
@@ -1238,6 +1256,8 @@ cross axis ↓                         │ B  │
 
 > [!analogy]
 > The parent is the counter. The children are the tea glasses. `display: flex` says "line them up". `gap` is the space between glasses. `flex-direction: column` stacks them like a tower instead.
+
+**→ Challenge: Glasses on the Counter**
 
 ### Lab 6.2 — Spread and Centre
 
@@ -1483,6 +1503,8 @@ When there is **too little** space, shrinking is weighted by `flex-shrink × bas
 | `repeat(4, 100px)` | 4 fixed columns |
 
 Rows are made automatically as items flow in. Set them with `grid-template-rows` (or `grid-auto-rows: 120px` for every new row) only when you need fixed heights.
+
+**→ Challenge: Sidebar and Three Columns**
 
 ### Lab 7.2 — As Many Columns as Fit
 
@@ -1960,6 +1982,8 @@ Pick breakpoints where **your content** starts to look bad, not for particular p
 | `auto-fit` + `minmax()` | columns that drop by themselves | card grids |
 | `100dvh` | the real phone screen height (with browser bars) | full-screen sections |
 
+**→ Challenge: One Layout for All Screens**
+
 ### Lab 9.4 — Container Queries and User Preferences
 
 A media query asks "how wide is the **screen**?". A **container query** asks "how wide is **my box**?" So the same card can be stacked in a narrow sidebar and side-by-side in the wide main area:
@@ -2016,6 +2040,8 @@ Users also tell the browser what they need. Respect it:
 | `vi` / `vb` | logical versions (inline / block direction) | writing-mode-aware layouts |
 
 **Content-driven breakpoints:** don't start from "iPhone = 390px". Make the window narrower until the design looks bad, and put the breakpoint **there**, in `rem` so it follows the user's font size: `@media (min-width: 40rem)`.
+
+**→ Challenge: The Title Follows Its Box**
 
 ### Lab 9.6 — Print, Input, and Right-to-Left
 
@@ -2638,6 +2664,8 @@ Custom properties **inherit** by default and are just text to the browser, so it
 | `@scope (root) to (limit)` | styles that only apply inside a component, with a lower boundary | newer: check Baseline; keep a class-based fallback |
 | `inherits: false` / scoped tokens | stop a parent's `--color` changing every nested component | |
 
+**→ Challenge: The Colour That Leaks**
+
 ### Lab 13.4 — Optional Previews (Check Support Before Using)
 
 > [!tip]
@@ -2665,6 +2693,8 @@ Custom properties **inherit** by default and are just text to the browser, so it
 
 > [!ivlothaan]
 > Check Baseline. Write the safe version first and let the cascade or `@supports` add the new one. Mark experimental features as optional and never let core content depend on them.
+
+**→ Challenge: What Does an Old Browser Do?**
 
 ---
 
@@ -2726,6 +2756,8 @@ What breaks these: fixed `height` on text boxes, `overflow: hidden` on text, fon
 <div class="bad">With extra text spacing, the end of this text is cut off and lost.</div>
 <div class="good">With min-height, the box grows and nothing is lost.</div>
 ```
+
+**→ Challenge: Nothing Gets Cut Off**
 
 ### Lab 14.3 — Forced Colours, Dark Mode and Contrast
 
@@ -3071,6 +3103,8 @@ Find the **root cause** before you type a fix:
 
 **Testing beyond your eyes:** visual regression tools (screenshot before/after with a small tolerance), Lighthouse and axe for accessibility, and a real device or two.
 
+**→ Challenge: Bold, but Not Red**
+
 ### Lab 17.2 — DevTools Superpowers
 
 Every browser has DevTools (F12, or right-click → Inspect). These features find most CSS bugs in under a minute:
@@ -3380,6 +3414,8 @@ Real stylesheets are ordered from general to specific, so the cascade works **fo
 > [!tip]
 > Name classes by **what they are**, not how they look: `.btn-primary`, not `.green-button`. When Kavi changes the brand to blue, `.green-button` becomes a lie.
 
+**→ Challenge: One Place for Every Decision**
+
 ### Lab 19.2 — The Pro Checklist
 
 Looking right is not the same as being accessible. A page can look perfect and still trap keyboard users, break at 200% zoom, or read in the wrong order. Before you call a page done, **test** it:
@@ -3559,3 +3595,5 @@ You can now **judge** CSS, not just write it. That is the skill AI can't replace
 
 > [!ivlothaan]
 > Syntax → behaviour → building → solving alone → debugging and refactoring → professional CSS. Finishing a course is not mastery. Building, debugging and explaining real pages is. Next stop: **JavaScript**, to make these pages do things.
+
+**→ Challenge: Which Test Finds It?**

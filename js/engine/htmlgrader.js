@@ -13,7 +13,8 @@
  *   count                 selector, min, max
  *   text / notText        selector, value  (text contains / does not contain, case-insensitive)
  *   attr                  selector, attr, value? (value contained in the attribute)
- *   style                 selector, prop, value  (computed style contains value)
+ *   style                 selector, prop, value, pseudo?  (computed style contains value; pseudo: '::before')
+ *   size                  selector, side width|height, min, max  (the real size on the page in px)
  *   notStyle              selector, prop, value  (computed style is NOT exactly value)
  *   gridCols              selector, min, max?  (number of grid columns at the test width)
  *   centered              selector, axis x|y|both  (centred in its parent, by ANY technique)
@@ -104,8 +105,15 @@ function checkOne(doc, win, src, ck) {
     }
     case 'style': {
       if (!el) return 'Could not find ' + ck.selector + '.';
-      const got = String(win.getComputedStyle(el).getPropertyValue(ck.prop)).toLowerCase();
-      return got.indexOf(v) !== -1 || ck.selector + ' should have ' + ck.prop + ': ' + ck.value + ' (it is ' + (got || 'not set') + ').';
+      const got = String(win.getComputedStyle(el, ck.pseudo).getPropertyValue(ck.prop)).toLowerCase();
+      return got.indexOf(v) !== -1 || ck.selector + (ck.pseudo || '') + ' should have ' + ck.prop + ': ' + ck.value + ' (it is ' + (got || 'not set') + ').';
+    }
+    case 'size': {
+      if (!el) return 'Could not find ' + ck.selector + '.';
+      const px = el.getBoundingClientRect()[ck.side];
+      if (px >= ck.min && px <= ck.max) return true;
+      const wide = ck.side === 'width';
+      return 'With a window of ' + win.innerWidth + 'px, ' + ck.selector + ' is ' + Math.round(px) + 'px ' + (wide ? 'wide' : 'high') + '. That is too ' + (px < ck.min ? (wide ? 'narrow' : 'low') : (wide ? 'wide' : 'high')) + '. Investigate: DevTools → Computed → ' + ck.side + '; which rule sets it, and does padding come on top?';
     }
     case 'notStyle': {
       if (!el) return 'Could not find ' + ck.selector + '.';

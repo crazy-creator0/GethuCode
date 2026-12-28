@@ -17,6 +17,7 @@ import { TS_P2 } from './tsP2.js';
 import { REACT_P1 } from './reactP1.js';
 import { REACT_P2 } from './reactP2.js';
 import { HTML_LABS } from './labs/html.js';
+import { CSS_LABS } from './labs/css.js';
 import { JS_LABS } from './labs/js.js';
 import { TS_LABS } from './labs/ts.js';
 import { REACT_LABS } from './labs/react.js';
@@ -1193,7 +1194,7 @@ export const FRONTEND_CHALLENGES = [
 // Keep CSS exercises in chapter order (stable), so the track page and "next" follow the lessons.
 (function () {
   const chOf = c => Number((c.id.match(/^css-(?:kc-)?c(\d+)-/) || [])[1] || 99);
-  const css = FRONTEND_CHALLENGES.filter(c => c.track === 'css').concat(CSS_MORE, CSS_P1, CSS_PROJECTS, CSS_P3)
+  const css = FRONTEND_CHALLENGES.filter(c => c.track === 'css').concat(CSS_MORE, CSS_P1, CSS_PROJECTS, CSS_P3, CSS_LABS)
     .map((c, i) => ({ c, i })).sort((a, b) => chOf(a.c) - chOf(b.c) || a.i - b.i).map(x => x.c);
   const first = FRONTEND_CHALLENGES.findIndex(c => c.track === 'css');
   const rest = FRONTEND_CHALLENGES.filter(c => c.track !== 'css');
