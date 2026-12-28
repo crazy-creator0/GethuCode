@@ -1813,12 +1813,20 @@ You can call an `async` function only from an `async` function, or from the top 
 
 ```swift
 func press() {
-    Task { print("in the background") }
+    Task {
+        try? await Task.sleep(for: .milliseconds(100))
+        print("work in the background is done")
+    }
     print("button is free again")
 }
 press()
-try await Task.sleep(for: .milliseconds(50))
+try await Task.sleep(for: .milliseconds(1000))
 ```
+
+`press()` starts the task and goes on at once, so the button is free while the work still waits.
+
+> [!mistake]
+> Without the 100 milliseconds, the order of the two lines is not certain. Your PC has several processor cores, so the task can print before `press()` does. If one step must come after another, use `await`. Never trust the order that you saw once.
 
 Two awaits, one after the other, need the time of both:
 
