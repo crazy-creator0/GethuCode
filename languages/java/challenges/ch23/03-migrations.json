@@ -1,0 +1,54 @@
+{
+  "id": "java-c23-migrations",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "migrations",
+    "Flyway",
+    "sorting"
+  ],
+  "title": "Run Each Change Once",
+  "whyMatters": "Tools such as Flyway do exactly this at every start. A wrong order can destroy a table.",
+  "prompt": "The files of the project are named like `V2__add_note.sql`: a version number, two underscores, a description. `done` holds the versions that the database already has.\n\nReturn the files that still have to run, in the order of their **numbers**. `V10` comes after `V9`.",
+  "functionSignature": "static List<String> pending(List<String> files, Set<Integer> done)",
+  "starterCode": "import java.util.*;\n\npublic class Main {\n    static List<String> pending(List<String> files, Set<Integer> done) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "pending(List.of(\"V2__add_note.sql\", \"V1__start.sql\"), Set.of(1))",
+      "description": "one is done",
+      "expected": "[\"V2__add_note.sql\"]"
+    },
+    {
+      "call": "pending(List.of(\"V10__ten.sql\", \"V9__nine.sql\", \"V2__two.sql\"), Set.of())",
+      "description": "10 comes after 9",
+      "expected": "[\"V2__two.sql\", \"V9__nine.sql\", \"V10__ten.sql\"]"
+    },
+    {
+      "call": "pending(List.of(\"V1__start.sql\"), Set.of(1))",
+      "description": "nothing to do",
+      "expected": "[]"
+    },
+    {
+      "call": "pending(List.of(), Set.of())",
+      "description": "no files",
+      "expected": "[]"
+    },
+    {
+      "call": "pending(List.of(\"V12__a.sql\", \"V1__b.sql\", \"V2__c.sql\"), Set.of(2))",
+      "description": "12 is not 2",
+      "expected": "[\"V1__b.sql\", \"V12__a.sql\"]"
+    },
+    {
+      "call": "pending(List.of(\"V3__use_v2__names.sql\", \"V4__x.sql\"), Set.of(4))",
+      "description": "two underscores in the description",
+      "expected": "[\"V3__use_v2__names.sql\"]"
+    }
+  ],
+  "solutionCode": "import java.util.*;\n\npublic class Main {\n    static List<String> pending(List<String> files, Set<Integer> done) {\n        List<String> out = new ArrayList<>();\n        for (String f : files) {\n            if (!done.contains(version(f))) out.add(f);\n        }\n        out.sort(Comparator.comparingInt(f -> version(f)));\n        return out;\n    }\n\n    static int version(String file) {\n        return Integer.parseInt(file.substring(1, file.indexOf(\"__\")));\n    }\n}",
+  "hints": [
+    "The number stands between the `V` and the first `__`.",
+    "Sort by the number, not by the text. As text, `V10` comes before `V9`."
+  ],
+  "explanation": "Each change runs once, in the same order, on every computer. A file that already ran must never be edited. Write a new one."
+}

@@ -1,0 +1,58 @@
+{
+  "id": "java-c10b-anomaly",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "isolation levels",
+    "SQL"
+  ],
+  "title": "Dirty, Changed or Phantom?",
+  "whyMatters": "This question comes in almost every backend interview. After this exercise you can answer it with an example.",
+  "prompt": "Session A reads twice. In between, session B does something. Name what A noticed:\n\n- B did **not** commit, and A sees another value or another number of rows: `dirty read`\n- B committed, and A finds another **number of rows**: `phantom`\n- B committed, the number of rows is the same, but the **value** is another one: `non-repeatable read`\n- A sees no difference: `nothing`",
+  "functionSignature": "static String seen(boolean committed, int rows1, int rows2, int value1, int value2)",
+  "starterCode": "public class Main {\n    static String seen(boolean committed, int rows1, int rows2, int value1, int value2) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "seen(true, 3, 3, 10, 12)",
+      "description": "the value changed",
+      "expected": "\"non-repeatable read\""
+    },
+    {
+      "call": "seen(true, 3, 4, 10, 10)",
+      "description": "one row more",
+      "expected": "\"phantom\""
+    },
+    {
+      "call": "seen(false, 3, 3, 10, 12)",
+      "description": "B has not committed",
+      "expected": "\"dirty read\""
+    },
+    {
+      "call": "seen(false, 3, 3, 10, 10)",
+      "description": "B has not committed, and A sees nothing of it",
+      "expected": "\"nothing\""
+    },
+    {
+      "call": "seen(true, 1, 1, 5, 5)",
+      "description": "no difference",
+      "expected": "\"nothing\""
+    },
+    {
+      "call": "seen(false, 1, 2, 5, 5)",
+      "description": "a row that is not committed",
+      "expected": "\"dirty read\""
+    },
+    {
+      "call": "seen(true, 4, 3, 10, 9)",
+      "description": "a row is gone",
+      "expected": "\"phantom\""
+    }
+  ],
+  "solutionCode": "public class Main {\n    static String seen(boolean committed, int rows1, int rows2, int value1, int value2) {\n        if (rows1 == rows2 && value1 == value2) return \"nothing\";\n        if (!committed) return \"dirty read\";\n        return rows1 != rows2 ? \"phantom\" : \"non-repeatable read\";\n    }\n}",
+  "hints": [
+    "First ask: is there any difference at all?",
+    "Then ask: was it committed? Only after that the kind of difference matters."
+  ],
+  "explanation": "Dirty means: not committed yet, it may still disappear. Non-repeatable: the same row has a new value. Phantom: the same question finds other rows."
+}

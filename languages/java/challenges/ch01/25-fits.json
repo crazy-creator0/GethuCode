@@ -1,0 +1,54 @@
+{
+  "id": "java-c1-fits",
+  "track": "java",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "int",
+    "long",
+    "overflow"
+  ],
+  "title": "Does It Still Fit?",
+  "whyMatters": "An overflow gives no error message. A shop simply shows a negative total, and nobody knows since when.",
+  "prompt": "Add two `int` values without losing anything. Return the right sum, and whether it would still fit into an `int`:\n\n- `total(30, 5)` returns `35 fits`\n- `total(2_000_000_000, 2_000_000_000)` returns `4000000000 too big`\n- A sum below the smallest `int` returns `... too small`",
+  "functionSignature": "static String total(int a, int b)",
+  "starterCode": "public class Main {\n    static String total(int a, int b) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "total(30, 5)",
+      "description": "the first example",
+      "expected": "\"35 fits\""
+    },
+    {
+      "call": "total(2_000_000_000, 2_000_000_000)",
+      "description": "far too big",
+      "expected": "\"4000000000 too big\""
+    },
+    {
+      "call": "total(Integer.MAX_VALUE, 1)",
+      "description": "one too many",
+      "expected": "\"2147483648 too big\""
+    },
+    {
+      "call": "total(Integer.MAX_VALUE, 0)",
+      "description": "exactly the biggest int",
+      "expected": "\"2147483647 fits\""
+    },
+    {
+      "call": "total(Integer.MIN_VALUE, -1)",
+      "description": "one too few",
+      "expected": "\"-2147483649 too small\""
+    },
+    {
+      "call": "total(Integer.MIN_VALUE, 0)",
+      "description": "exactly the smallest int",
+      "expected": "\"-2147483648 fits\""
+    }
+  ],
+  "solutionCode": "public class Main {\n    static String total(int a, int b) {\n        long sum = (long) a + b;\n        if (sum > Integer.MAX_VALUE) return sum + \" too big\";\n        if (sum < Integer.MIN_VALUE) return sum + \" too small\";\n        return sum + \" fits\";\n    }\n}",
+  "hints": [
+    "`long sum = a + b` is too late: the right side is calculated as `int` first.",
+    "Make one of the two numbers a `long` **before** the plus: `(long) a + b`."
+  ],
+  "explanation": "Java picks the type of an addition from the two numbers, not from the variable on the left. One `long` on the right is enough to calculate the whole sum as `long`."
+}

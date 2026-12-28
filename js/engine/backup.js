@@ -1,11 +1,12 @@
 /**
  * The backup file: the progress plus what lives under its own key in the browser (review cards and the goal).
- * Those two start with an underscore, so older versions of the app still accept the file and just skip them.
+ * Those start with an underscore, so older versions of the app still accept the file and just skip them.
  */
 import { STATE_SCHEMA } from '../utils/validate.js';
 import { restoreProgress } from './state.js';
 
 export const RECALL_KEY = 'gethucode.recall.v1';
+export const JAVA_RECALL_KEY = 'gethucode.recall.java.v1';
 export const GOAL_KEY = 'gethucode.goal';
 
 const get = key => { try { return localStorage.getItem(key); } catch { return null; } };
@@ -20,9 +21,12 @@ function cleanRecall(cards) {
 
 export function makeBackup(state) {
   const backup = { ...state };
-  let cards = null;
-  try { cards = cleanRecall(JSON.parse(get(RECALL_KEY))); } catch { /* unreadable cards are not worth a broken backup */ }
-  if (cards) backup._recall = cards;
+  for (const [field, key] of [['_recall', RECALL_KEY], ['_recallJava', JAVA_RECALL_KEY]]) {
+    try {
+      const cards = cleanRecall(JSON.parse(get(key)));
+      if (cards) backup[field] = cards;
+    } catch { /* unreadable cards are not worth a broken backup */ }
+  }
   const goal = get(GOAL_KEY);
   if (goal) backup._goal = goal;
   return backup;
@@ -33,8 +37,10 @@ export function restoreBackup(state, file) {
   const progress = Object.fromEntries(Object.entries(file).filter(([key]) => Object.hasOwn(STATE_SCHEMA, key)));
   if (!restoreProgress(state, progress)) return false;
   try {
-    const cards = cleanRecall(file._recall);
-    if (cards) localStorage.setItem(RECALL_KEY, JSON.stringify(cards));
+    for (const [field, key] of [['_recall', RECALL_KEY], ['_recallJava', JAVA_RECALL_KEY]]) {
+      const cards = cleanRecall(file[field]);
+      if (cards) localStorage.setItem(key, JSON.stringify(cards));
+    }
     if (typeof file._goal === 'string') localStorage.setItem(GOAL_KEY, file._goal);
   } catch { /* the progress itself is saved */ }
   return true;

@@ -1,0 +1,54 @@
+{
+  "id": "java-c24-count-work",
+  "track": "java",
+  "type": "code",
+  "difficulty": "hard",
+  "concepts": [
+    "complexity",
+    "counting operations"
+  ],
+  "title": "Count, Do Not Guess",
+  "whyMatters": "A stopwatch gives another number each time. A counter gives the same one, on every computer.",
+  "prompt": "Take the program of the lab, without the printing: in each batch come `scans` scans, scan `i` has the label `i % labels`. Every scan is compared with the history from the front until it is found. A new one (new batch or new label) goes to the end of the history. The history is **never** cleared.\n\nReturn how many comparisons the **last** batch needs. `lastBatch(1, 4, 2)` returns `4`: 0 + 1 for the two new labels, then 1 + 2 for the repeated ones.",
+  "functionSignature": "static long lastBatch(int batches, int scans, int labels)",
+  "starterCode": "import java.util.*;\n\npublic class Main {\n    static long lastBatch(int batches, int scans, int labels) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "lastBatch(1, 4, 2)",
+      "description": "the example",
+      "expected": "4"
+    },
+    {
+      "call": "lastBatch(2, 4, 2)",
+      "description": "the second batch walks past the first one",
+      "expected": "12"
+    },
+    {
+      "call": "lastBatch(1, 200, 100)",
+      "description": "one batch",
+      "expected": "10000"
+    },
+    {
+      "call": "lastBatch(8, 200, 100)",
+      "description": "the same work, 15 times as many comparisons",
+      "expected": "150000"
+    },
+    {
+      "call": "lastBatch(3, 0, 5)",
+      "description": "no scans",
+      "expected": "0"
+    },
+    {
+      "call": "lastBatch(1, 3, 3)",
+      "description": "every label once",
+      "expected": "3"
+    }
+  ],
+  "solutionCode": "import java.util.*;\n\npublic class Main {\n    static long lastBatch(int batches, int scans, int labels) {\n        List<Integer> history = new ArrayList<>();\n        long probes = 0;\n        for (int b = 0; b < batches; b++) {\n            probes = 0;\n            for (int i = 0; i < scans; i++) {\n                int scan = b * labels + i % labels;\n                boolean found = false;\n                for (int old : history) {\n                    probes++;\n                    if (old == scan) {\n                        found = true;\n                        break;\n                    }\n                }\n                if (!found) history.add(scan);\n            }\n        }\n        return probes;\n    }\n}",
+  "hints": [
+    "The label alone is not enough: the same label in another batch is a new scan. Use for example `b * labels + label`.",
+    "Set the counter back to 0 at the start of each batch, but keep the history.",
+    "Count **before** you compare. The comparison that finds it counts too."
+  ],
+  "explanation": "The useful work per batch stays the same, the comparisons grow with every batch. That is the proof: not a slow computer, but a history that nobody clears."
+}

@@ -1,0 +1,55 @@
+{
+  "id": "java-c11b-arrows",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "heap",
+    "references",
+    "aliasing"
+  ],
+  "title": "Two Arrows, One Box",
+  "whyMatters": "Half of all \"who changed my list?\" bugs are two names for one object.",
+  "prompt": "Play the memory. Three commands exist:\n\n- `new a 5`: make a new box with 5 in it, and let `a` point to it\n- `copy b a`: let `b` point to **the same** box as `a`\n- `write b 7`: put 7 into the box that `b` points to\n\nReturn what each name shows at the end, sorted by name: `memory(\"new a 5\", \"copy b a\", \"write b 7\")` returns `a=7 b=7`.",
+  "functionSignature": "static String memory(String... commands)",
+  "starterCode": "import java.util.*;\n\npublic class Main {\n    static String memory(String... commands) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "memory(\"new a 5\", \"copy b a\", \"write b 7\")",
+      "description": "the example",
+      "expected": "\"a=7 b=7\""
+    },
+    {
+      "call": "memory(\"new a 5\", \"copy b a\", \"new b 7\")",
+      "description": "a new box does not change the old one",
+      "expected": "\"a=5 b=7\""
+    },
+    {
+      "call": "memory(\"new a 1\", \"copy b a\", \"copy c b\", \"write a 9\")",
+      "description": "three names, one box",
+      "expected": "\"a=9 b=9 c=9\""
+    },
+    {
+      "call": "memory(\"new a 5\", \"new b 5\", \"write a 6\")",
+      "description": "the same number, but two boxes",
+      "expected": "\"a=6 b=5\""
+    },
+    {
+      "call": "memory(\"new a 1\", \"copy b a\", \"new a 2\", \"write b 3\")",
+      "description": "a moves away, then b writes",
+      "expected": "\"a=2 b=3\""
+    },
+    {
+      "call": "memory(\"new z 4\", \"new m 2\")",
+      "description": "sorted by name",
+      "expected": "\"m=2 z=4\""
+    }
+  ],
+  "solutionCode": "import java.util.*;\n\npublic class Main {\n    static String memory(String... commands) {\n        Map<String, int[]> names = new TreeMap<>();\n        for (String c : commands) {\n            String[] w = c.split(\" \");\n            switch (w[0]) {\n                case \"new\" -> names.put(w[1], new int[]{Integer.parseInt(w[2])});\n                case \"copy\" -> names.put(w[1], names.get(w[2]));\n                case \"write\" -> names.get(w[1])[0] = Integer.parseInt(w[2]);\n            }\n        }\n        List<String> out = new ArrayList<>();\n        names.forEach((name, box) -> out.add(name + \"=\" + box[0]));\n        return String.join(\" \", out);\n    }\n}",
+  "hints": [
+    "A box must be something you can share and change. A list or an `int[]` with one place works, a plain number does not.",
+    "`copy` puts **the same** array into the map again. Do not make a new one.",
+    "A `TreeMap` keeps the names sorted."
+  ],
+  "explanation": "Names live in the frame, boxes live on the heap. `b = a` copies the arrow, never the box. Only `new` makes a second box."
+}

@@ -1,0 +1,53 @@
+{
+  "id": "java-c8-both-errors",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "try-with-resources",
+    "suppressed exceptions"
+  ],
+  "title": "Two Things Go Wrong",
+  "whyMatters": "When reading and closing both fail, a bad `finally` shows you the wrong error, and you repair the wrong thing.",
+  "prompt": "`Handle` is ready. It writes nothing, but it can fail when you read it or when it closes.\n\nOpen `new Handle(\"in\", fails)` and `new Handle(\"out\", fails)` in **one** try-with-resources, then call `read()` on the first one. Return:\n\n- `ok` if nothing fails\n- otherwise the message of the first error, and for every suppressed error `, also ` with its message\n\n`copy(\"read out\")` returns `read in, also close out`.",
+  "functionSignature": "static String copy(String fails)",
+  "starterCode": "public class Main {\n    // Ready to use\n    record Handle(String name, String fails) implements AutoCloseable {\n        void read() {\n            if (fails.contains(\"read\")) throw new IllegalStateException(\"read \" + name);\n        }\n\n        @Override\n        public void close() {\n            if (fails.contains(name)) throw new IllegalStateException(\"close \" + name);\n        }\n    }\n\n    static String copy(String fails) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "copy(\"read out\")",
+      "description": "the example",
+      "expected": "\"read in, also close out\""
+    },
+    {
+      "call": "copy(\"\")",
+      "description": "nothing fails",
+      "expected": "\"ok\""
+    },
+    {
+      "call": "copy(\"read\")",
+      "description": "only the reading",
+      "expected": "\"read in\""
+    },
+    {
+      "call": "copy(\"in\")",
+      "description": "only closing the first one",
+      "expected": "\"close in\""
+    },
+    {
+      "call": "copy(\"read in out\")",
+      "description": "everything fails",
+      "expected": "\"read in, also close out, also close in\""
+    },
+    {
+      "call": "copy(\"in out\")",
+      "description": "both fail while closing",
+      "expected": "\"close out, also close in\""
+    }
+  ],
+  "solutionCode": "public class Main {\n    // Ready to use\n    record Handle(String name, String fails) implements AutoCloseable {\n        void read() {\n            if (fails.contains(\"read\")) throw new IllegalStateException(\"read \" + name);\n        }\n\n        @Override\n        public void close() {\n            if (fails.contains(name)) throw new IllegalStateException(\"close \" + name);\n        }\n    }\n\n    static String copy(String fails) {\n        try (Handle in = new Handle(\"in\", fails); Handle out = new Handle(\"out\", fails)) {\n            in.read();\n            return \"ok\";\n        } catch (IllegalStateException e) {\n            String text = e.getMessage();\n            for (Throwable t : e.getSuppressed()) text += \", also \" + t.getMessage();\n            return text;\n        }\n    }\n}",
+  "hints": [
+    "`try (Handle in = ...; Handle out = ...) { ... }` closes both by itself, the last one first.",
+    "In the `catch`, `e` is the first error. `e.getSuppressed()` holds the errors from closing."
+  ],
+  "explanation": "Java keeps the first error as the main one and hangs the errors from closing on it. The handles close in the opposite order, so `out` comes before `in`."
+}

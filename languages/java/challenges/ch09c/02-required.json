@@ -1,0 +1,50 @@
+{
+  "id": "java-c9c-required",
+  "track": "java",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "validation",
+    "metadata",
+    "Map"
+  ],
+  "title": "One Rule for Every Form",
+  "whyMatters": "Spring and Hibernate check `@NotBlank` exactly like this: a list of rules, and one loop that knows no form by name.",
+  "prompt": "The annotation reader of the lab has already found the names of all required fields. Now check a form: return the names that are missing, `null` or blank, in the order of `required`.\n\n`errors({city: \"Salem\", name: \" \"}, [name, city, phone])` returns `[name, phone]`.",
+  "functionSignature": "static List<String> errors(Map<String, String> form, List<String> required)",
+  "starterCode": "import java.util.*;\n\npublic class Main {\n    static List<String> errors(Map<String, String> form, List<String> required) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "errors(Map.of(\"city\", \"Salem\", \"name\", \" \"), List.of(\"name\", \"city\", \"phone\"))",
+      "description": "the example",
+      "expected": "[\"name\", \"phone\"]"
+    },
+    {
+      "call": "errors(Map.of(\"city\", \"Salem\"), List.of(\"city\"))",
+      "description": "all fine",
+      "expected": "[]"
+    },
+    {
+      "call": "errors(Map.of(), List.of(\"b\", \"a\"))",
+      "description": "an empty form keeps the order of the rules",
+      "expected": "[\"b\", \"a\"]"
+    },
+    {
+      "call": "errors(Map.of(\"note\", \"\"), List.of())",
+      "description": "nothing is required",
+      "expected": "[]"
+    },
+    {
+      "setup": "Map<String, String> f = new HashMap<>(); f.put(\"city\", null);",
+      "call": "errors(f, List.of(\"city\"))",
+      "description": "the field is there, but null",
+      "expected": "[\"city\"]"
+    }
+  ],
+  "solutionCode": "import java.util.*;\n\npublic class Main {\n    static List<String> errors(Map<String, String> form, List<String> required) {\n        List<String> out = new ArrayList<>();\n        for (String field : required) {\n            String value = form.get(field);\n            if (value == null || value.isBlank()) out.add(field);\n        }\n        return out;\n    }\n}",
+  "hints": [
+    "Walk through `required`, not through the form. Otherwise you never notice a field that is missing completely.",
+    "`form.get(field)` returns `null` for a missing field and for a `null` value. One check covers both."
+  ],
+  "explanation": "The loop knows only the rules. A new form needs no new code, and that is the whole idea behind annotations."
+}

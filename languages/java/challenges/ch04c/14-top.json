@@ -1,0 +1,55 @@
+{
+  "id": "java-c4c-top",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "PriorityQueue",
+    "heap",
+    "top k"
+  ],
+  "title": "The Best k Prices",
+  "whyMatters": "The ten best sellers out of a million orders: you never need to sort the whole million.",
+  "prompt": "Return the `k` highest prices, the highest first. `top(new int[]{9, 1, 4}, 2)` returns `[9, 4]`.\n\nNever keep more than `k` prices in the queue. If there are fewer prices than `k`, return all of them. Equal prices count separately.",
+  "functionSignature": "static List<Integer> top(int[] prices, int k)",
+  "starterCode": "import java.util.*;\n\npublic class Main {\n    static List<Integer> top(int[] prices, int k) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "top(new int[]{9, 1, 4}, 2)",
+      "description": "the example",
+      "expected": "[9, 4]"
+    },
+    {
+      "call": "top(new int[]{9, 1, 4}, 0)",
+      "description": "k is 0",
+      "expected": "[]"
+    },
+    {
+      "call": "top(new int[]{3, 8}, 5)",
+      "description": "fewer prices than k",
+      "expected": "[8, 3]"
+    },
+    {
+      "call": "top(new int[]{7, 7, 2, 7}, 3)",
+      "description": "equal prices",
+      "expected": "[7, 7, 7]"
+    },
+    {
+      "call": "top(new int[]{}, 3)",
+      "description": "no prices",
+      "expected": "[]"
+    },
+    {
+      "call": "top(new int[]{-5, -1, -9}, 1)",
+      "description": "below zero",
+      "expected": "[-1]"
+    }
+  ],
+  "solutionCode": "import java.util.*;\n\npublic class Main {\n    static List<Integer> top(int[] prices, int k) {\n        PriorityQueue<Integer> best = new PriorityQueue<>();\n        for (int p : prices) {\n            best.add(p);\n            if (best.size() > k) best.poll();\n        }\n        List<Integer> out = new ArrayList<>();\n        while (!best.isEmpty()) out.add(0, best.poll());\n        return out;\n    }\n}",
+  "hints": [
+    "A `PriorityQueue` gives the **smallest** first. That is the one that has to go when there are too many.",
+    "Add each price. If the queue is bigger than `k`, call `poll()`.",
+    "At the end `poll()` gives small to big. Put each one in front: `out.add(0, ...)`."
+  ],
+  "explanation": "The queue always holds the best `k` so far, and the weakest of them waits at the front. That is O(n log k) work and memory for `k` numbers."
+}

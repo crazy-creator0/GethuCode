@@ -1,0 +1,54 @@
+{
+  "id": "java-c21-owners",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "modules",
+    "ownership",
+    "architecture"
+  ],
+  "title": "Who Owns the Table?",
+  "whyMatters": "The first step to a service you can split off later: every table has exactly one owner.",
+  "prompt": "`owner` says which module owns each table. `writes` is a log of write accesses, each one `<module> <table>`.\n\nReturn each access that breaks the rule \"only the owner writes\", in the order of the log and only once. A table that nobody owns breaks the rule as well.",
+  "functionSignature": "static List<String> intruders(Map<String, String> owner, List<String> writes)",
+  "starterCode": "import java.util.*;\n\npublic class Main {\n    static List<String> intruders(Map<String, String> owner, List<String> writes) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "intruders(Map.of(\"receipts\", \"booking\", \"stock\", \"inventory\"), List.of(\"booking receipts\", \"mail receipts\", \"inventory stock\"))",
+      "description": "the mail module writes a receipt",
+      "expected": "[\"mail receipts\"]"
+    },
+    {
+      "call": "intruders(Map.of(\"receipts\", \"booking\"), List.of(\"booking receipts\"))",
+      "description": "all fine",
+      "expected": "[]"
+    },
+    {
+      "call": "intruders(Map.of(\"receipts\", \"booking\"), List.of(\"mail receipts\", \"web receipts\", \"mail receipts\"))",
+      "description": "each one only once",
+      "expected": "[\"mail receipts\", \"web receipts\"]"
+    },
+    {
+      "call": "intruders(Map.of(), List.of(\"booking notes\"))",
+      "description": "nobody owns the table",
+      "expected": "[\"booking notes\"]"
+    },
+    {
+      "call": "intruders(Map.of(\"a\", \"x\"), List.of())",
+      "description": "an empty log",
+      "expected": "[]"
+    },
+    {
+      "call": "intruders(Map.of(\"a\", \"z\", \"b\", \"z\"), List.of(\"y b\", \"x a\"))",
+      "description": "the order of the log stays",
+      "expected": "[\"y b\", \"x a\"]"
+    }
+  ],
+  "solutionCode": "import java.util.*;\n\npublic class Main {\n    static List<String> intruders(Map<String, String> owner, List<String> writes) {\n        Set<String> out = new LinkedHashSet<>();\n        for (String write : writes) {\n            String[] w = write.split(\" \");\n            if (!w[0].equals(owner.get(w[1]))) out.add(write);\n        }\n        return new ArrayList<>(out);\n    }\n}",
+  "hints": [
+    "`owner.get(table)` can be `null`. Write the comparison so that this is no problem: `module.equals(...)`.",
+    "A `LinkedHashSet` keeps each access once and in order."
+  ],
+  "explanation": "If only one module writes a table, you can change the table without asking anybody. Such a check can even run as a test in your build."
+}

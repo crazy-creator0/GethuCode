@@ -1,0 +1,60 @@
+{
+  "id": "java-c9c-plugin",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "interface",
+    "plug-ins",
+    "records"
+  ],
+  "title": "The Plug-in Shelf",
+  "whyMatters": "Payment methods, printers, databases: big programs find a part by its contract and never by its class name.",
+  "prompt": "`found` holds all printers that were found at the start. Print the label with the printer whose `name()` is `wanted`.\n\nIf two printers have the same name, the first one wins. Without a match return `no printer named <wanted>, found <names>`, with the names in the order of the list.",
+  "functionSignature": "static String print(List<Printer> found, String wanted, String id)",
+  "starterCode": "import java.util.*;\n\npublic class Main {\n    // Ready to use\n    interface Printer {\n        String name();\n        String label(String id);\n    }\n\n    record Plain(String name) implements Printer {\n        public String label(String id) { return id; }\n    }\n\n    record Framed(String name) implements Printer {\n        public String label(String id) { return \"[\" + id + \"]\"; }\n    }\n\n    static String print(List<Printer> found, String wanted, String id) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "print(List.of(new Plain(\"ink\"), new Framed(\"laser\")), \"laser\", \"007\")",
+      "description": "the second printer",
+      "expected": "\"[007]\""
+    },
+    {
+      "call": "print(List.of(new Plain(\"ink\"), new Framed(\"laser\")), \"ink\", \"007\")",
+      "description": "the first printer",
+      "expected": "\"007\""
+    },
+    {
+      "call": "print(List.of(new Plain(\"ink\")), \"3d\", \"007\")",
+      "description": "nobody has this name",
+      "expected": "\"no printer named 3d, found [ink]\""
+    },
+    {
+      "call": "print(List.of(), \"ink\", \"007\")",
+      "description": "no printer at all",
+      "expected": "\"no printer named ink, found []\""
+    },
+    {
+      "call": "print(List.of(new Plain(\"ink\"), new Framed(\"ink\")), \"ink\", \"8\")",
+      "description": "the first one wins",
+      "expected": "\"8\""
+    },
+    {
+      "call": "print(List.of(new Framed(\"inkjet\"), new Plain(\"ink\")), \"ink\", \"8\")",
+      "description": "the whole name must fit",
+      "expected": "\"8\""
+    },
+    {
+      "call": "print(List.of(new Plain(\"ink\"), new Framed(\"laser\")), \"x\", \"8\")",
+      "description": "all names in the message",
+      "expected": "\"no printer named x, found [ink, laser]\""
+    }
+  ],
+  "solutionCode": "import java.util.*;\n\npublic class Main {\n    // Ready to use\n    interface Printer {\n        String name();\n        String label(String id);\n    }\n\n    record Plain(String name) implements Printer {\n        public String label(String id) { return id; }\n    }\n\n    record Framed(String name) implements Printer {\n        public String label(String id) { return \"[\" + id + \"]\"; }\n    }\n\n    static String print(List<Printer> found, String wanted, String id) {\n        for (Printer p : found) {\n            if (p.name().equals(wanted)) return p.label(id);\n        }\n        return \"no printer named \" + wanted + \", found \" + found.stream().map(Printer::name).toList();\n    }\n}",
+  "hints": [
+    "Your method only uses `Printer`. It must not mention `Plain` or `Framed`.",
+    "Return inside the loop as soon as the name fits.",
+    "A good error message says what was wanted **and** what was there."
+  ],
+  "explanation": "The method depends only on the contract. A new printer needs no change here. `ServiceLoader` does the finding for you."
+}

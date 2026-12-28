@@ -1,0 +1,58 @@
+{
+  "id": "java-c6-seal",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "record",
+    "defensive copy",
+    "List.copyOf"
+  ],
+  "title": "Seal the Receipt",
+  "whyMatters": "A receipt that changes after printing is worse than no receipt.",
+  "prompt": "Write the record `Receipt(String id, List<String> lines)` so that nobody can change it afterwards:\n\n- Later changes of the list that was handed in must not change the receipt\n- `receipt.lines().add(...)` must fail with an error\n- An `id` that is `null` or blank throws an `IllegalArgumentException`",
+  "functionSignature": "record Receipt(String id, List<String> lines)",
+  "starterCode": "import java.util.*;\n\npublic class Main {\n    record Receipt(String id, List<String> lines) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "setup": "var l = new ArrayList<>(List.of(\"tea\", \"bun\")); var r = new Receipt(\"7\", l); l.clear();",
+      "call": "r.lines()",
+      "description": "the original list is cleared",
+      "expected": "[\"tea\", \"bun\"]"
+    },
+    {
+      "call": "new Receipt(\"7\", new ArrayList<>(List.of(\"tea\"))).lines().add(\"bun\")",
+      "throws": true,
+      "description": "nobody can add a line",
+      "expected": "throws UnsupportedOperationException"
+    },
+    {
+      "call": "new Receipt(\" \", List.of())",
+      "throws": true,
+      "description": "a blank id",
+      "expected": "throws IllegalArgumentException"
+    },
+    {
+      "call": "new Receipt(null, List.of())",
+      "throws": true,
+      "description": "no id",
+      "expected": "throws IllegalArgumentException"
+    },
+    {
+      "call": "new Receipt(\"7\", List.of(\"tea\")).equals(new Receipt(\"7\", new ArrayList<>(List.of(\"tea\"))))",
+      "description": "same id and lines are equal",
+      "expected": "true"
+    },
+    {
+      "call": "new Receipt(\"8\", List.of()).id()",
+      "description": "a receipt without lines",
+      "expected": "\"8\""
+    }
+  ],
+  "solutionCode": "import java.util.*;\n\npublic class Main {\n    record Receipt(String id, List<String> lines) {\n        Receipt {\n            if (id == null || id.isBlank()) throw new IllegalArgumentException(\"id is missing\");\n            lines = List.copyOf(lines);\n        }\n    }\n}",
+  "hints": [
+    "A record can have a compact constructor: `Receipt { ... }` without round brackets. It runs before the fields are set.",
+    "`lines = List.copyOf(lines);` makes a copy that nobody can change."
+  ],
+  "explanation": "`final` only fixes the arrow to the list, not the list behind it. `List.copyOf` gives the receipt its own, closed list."
+}

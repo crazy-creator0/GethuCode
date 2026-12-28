@@ -1,0 +1,58 @@
+{
+  "id": "java-c12b-reply",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "idempotency",
+    "debugging"
+  ],
+  "title": "Spot the Bug: Replay the Original Receipt",
+  "whyMatters": "A timed-out buyer needs a consistent reply after the last unit is gone.",
+  "prompt": "Repair the supplied method. Stock is nonnegative. Original is zero for a new key or the positive quantity previously committed for it. Return 400 for a nonpositive request. For an existing key return 200 for the same quantity or 409 otherwise. For a new key return 201 if stock covers it or 409 if not.\n\nExample: `reply(4, 0, 2)` returns `201`.",
+  "functionSignature": "static int reply(int stock, int original, int requested)",
+  "starterCode": "import java.util.*;\n\npublic class Main {\n    static int reply(int stock, int original, int requested) {\n        if (requested <= 0) return 400;\n        if (stock < requested) return 409;\n        return original == 0 ? 201 : original == requested ? 200 : 409;\n    }\n}",
+  "testCases": [
+    {
+      "call": "reply(4, 0, 2)",
+      "description": "new",
+      "expected": "201"
+    },
+    {
+      "call": "reply(0, 0, 1)",
+      "description": "empty",
+      "expected": "409"
+    },
+    {
+      "call": "reply(1, 0, 1)",
+      "description": "exact stock",
+      "expected": "201"
+    },
+    {
+      "call": "reply(0, 1, 1)",
+      "description": "replay after sale",
+      "expected": "200"
+    },
+    {
+      "call": "reply(9, 2, 1)",
+      "description": "changed payload",
+      "expected": "409"
+    },
+    {
+      "call": "reply(0, 1, 0)",
+      "description": "invalid",
+      "expected": "400"
+    },
+    {
+      "call": "reply(Integer.MAX_VALUE, 0, Integer.MAX_VALUE)",
+      "description": "large order",
+      "expected": "201"
+    }
+  ],
+  "solutionCode": "import java.util.*;\n\npublic class Main {\n    static int reply(int stock, int original, int requested) {\n        if (requested <= 0) return 400;\n        if (original > 0) return original == requested ? 200 : 409;\n        return requested <= stock ? 201 : 409;\n    }\n}",
+  "hints": [
+    "A replay looks up a completed decision.",
+    "Check validity, then the saved request, then availability."
+  ],
+  "explanation": "Check a prior receipt before considering current stock. This pure decision still needs an atomic persistence boundary in a service. O(1) time and space."
+}

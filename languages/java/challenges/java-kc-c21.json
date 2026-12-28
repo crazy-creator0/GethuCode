@@ -1,0 +1,26 @@
+{
+  "id": "java-kc-c21",
+  "track": "java",
+  "type": "mcq",
+  "difficulty": "review",
+  "title": "Chapter 21 Knowledge Check — From One Service to Reliable Messaging",
+  "concepts": [
+    "knowledge-check"
+  ],
+  "prompt": "An outbox relay published event 17 and crashed before recording success. What makes the redelivery safe?",
+  "options": [
+    {
+      "text": "Mark every row sent before attempting delivery",
+      "correct": false
+    },
+    {
+      "text": "Give the retry a fresh event ID",
+      "correct": false
+    },
+    {
+      "text": "Reuse the original ID and commit deduplication with the consumer’s effect",
+      "correct": true
+    }
+  ],
+  "explanation": "Delivery can repeat between broker acceptance and recording success. A new ID hides the replay. Marking first risks losing the message entirely. Deduplicate in the same transaction as the effect."
+}

@@ -1,0 +1,50 @@
+{
+  "id": "java-c23-read-log",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "logs",
+    "HTTP status",
+    "counting"
+  ],
+  "title": "Read Your Own Log",
+  "whyMatters": "A customer calls: \"I have no confirmation!\" With this summary you know in ten seconds whether it is your fault.",
+  "prompt": "Each log line is `<key> <status> <time>ms`, for example `A 201 12ms`. Count:\n\n- 201: `new`, 200: `repeated`\n- 400 to 499: `refused` (the request was the problem)\n- 500 and higher: `failed` (**we** were the problem)\n\nReturn `new 1, repeated 1, refused 2, failed 0, slowest 40ms`. Without lines the slowest is `0ms`.",
+  "functionSignature": "static String summary(List<String> log)",
+  "starterCode": "import java.util.*;\n\npublic class Main {\n    static String summary(List<String> log) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "summary(List.of(\"A 201 12ms\", \"A 200 3ms\", \"A 409 4ms\", \"B 409 40ms\"))",
+      "description": "the client of the workshop",
+      "expected": "\"new 1, repeated 1, refused 2, failed 0, slowest 40ms\""
+    },
+    {
+      "call": "summary(List.of())",
+      "description": "an empty log",
+      "expected": "\"new 0, repeated 0, refused 0, failed 0, slowest 0ms\""
+    },
+    {
+      "call": "summary(List.of(\"A 500 9ms\", \"A 201 9ms\"))",
+      "description": "failed once, then it worked",
+      "expected": "\"new 1, repeated 0, refused 0, failed 1, slowest 9ms\""
+    },
+    {
+      "call": "summary(List.of(\"A 503 2000ms\", \"B 499 1ms\"))",
+      "description": "503 is ours, 499 is not",
+      "expected": "\"new 0, repeated 0, refused 1, failed 1, slowest 2000ms\""
+    },
+    {
+      "call": "summary(List.of(\"A 400 9ms\", \"B 201 10ms\"))",
+      "description": "10 is slower than 9",
+      "expected": "\"new 1, repeated 0, refused 1, failed 0, slowest 10ms\""
+    }
+  ],
+  "solutionCode": "import java.util.*;\n\npublic class Main {\n    static String summary(List<String> log) {\n        int fresh = 0, repeated = 0, refused = 0, failed = 0, slowest = 0;\n        for (String line : log) {\n            String[] w = line.split(\" \");\n            int status = Integer.parseInt(w[1]);\n            if (status == 201) fresh++;\n            else if (status == 200) repeated++;\n            else if (status >= 500) failed++;\n            else if (status >= 400) refused++;\n            slowest = Math.max(slowest, Integer.parseInt(w[2].replace(\"ms\", \"\")));\n        }\n        return \"new \" + fresh + \", repeated \" + repeated + \", refused \" + refused + \", failed \" + failed + \", slowest \" + slowest + \"ms\";\n    }\n}",
+  "hints": [
+    "Split the line at the spaces and turn the status into a number.",
+    "Check the exact numbers 201 and 200 first, then the groups from the top: 500, then 400.",
+    "Remove `ms` before you compare the times as numbers."
+  ],
+  "explanation": "4xx: the client should change the request. 5xx: the client can try again later, and you should look into it. Never mix the two in one alarm."
+}

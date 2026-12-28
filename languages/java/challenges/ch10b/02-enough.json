@@ -1,0 +1,54 @@
+{
+  "id": "java-c10b-enough",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "transactions",
+    "conditional update",
+    "validation"
+  ],
+  "title": "Only If Enough Is Left",
+  "whyMatters": "This is the line that decides whether a shop sells the last ticket once or twice.",
+  "prompt": "Work through the orders one after the other, like `UPDATE ... WHERE available >= ?` does:\n\n- An order of 0 or less is **invalid**\n- An order that is bigger than the stock is **refused**. Nothing of it is taken\n- Otherwise take it from the stock\n\n`sell(5, new int[]{3, 3, 2, 0})` returns `left 0, sold 2, refused 1, invalid 1`.",
+  "functionSignature": "static String sell(int available, int[] orders)",
+  "starterCode": "public class Main {\n    static String sell(int available, int[] orders) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "sell(5, new int[]{3, 3, 2, 0})",
+      "description": "the example",
+      "expected": "\"left 0, sold 2, refused 1, invalid 1\""
+    },
+    {
+      "call": "sell(1, new int[]{1, 1})",
+      "description": "two buyers, one box",
+      "expected": "\"left 0, sold 1, refused 1, invalid 0\""
+    },
+    {
+      "call": "sell(5, new int[]{-2, 5})",
+      "description": "a minus order must not fill the shelf",
+      "expected": "\"left 0, sold 1, refused 0, invalid 1\""
+    },
+    {
+      "call": "sell(0, new int[]{1})",
+      "description": "an empty shelf",
+      "expected": "\"left 0, sold 0, refused 1, invalid 0\""
+    },
+    {
+      "call": "sell(4, new int[]{})",
+      "description": "no orders",
+      "expected": "\"left 4, sold 0, refused 0, invalid 0\""
+    },
+    {
+      "call": "sell(4, new int[]{9, 4})",
+      "description": "a refused order takes nothing",
+      "expected": "\"left 0, sold 1, refused 1, invalid 0\""
+    }
+  ],
+  "solutionCode": "public class Main {\n    static String sell(int available, int[] orders) {\n        int sold = 0, refused = 0, invalid = 0;\n        for (int wanted : orders) {\n            if (wanted <= 0) {\n                invalid++;\n            } else if (available >= wanted) {\n                available -= wanted;\n                sold++;\n            } else {\n                refused++;\n            }\n        }\n        return \"left \" + available + \", sold \" + sold + \", refused \" + refused + \", invalid \" + invalid;\n    }\n}",
+  "hints": [
+    "Check the order itself first. An order of -2 would otherwise **add** two boxes.",
+    "`>=`, not `>`: the last box may be sold."
+  ],
+  "explanation": "Check and take belong together. In the database one `UPDATE` with a condition does both, and the number of changed rows tells you who got the box."
+}

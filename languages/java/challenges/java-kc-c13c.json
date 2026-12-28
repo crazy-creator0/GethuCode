@@ -1,0 +1,26 @@
+{
+  "id": "java-kc-c13c",
+  "track": "java",
+  "type": "mcq",
+  "difficulty": "review",
+  "title": "Chapter 13C Knowledge Check — Thread Safety and the Java Memory Model",
+  "concepts": [
+    "knowledge-check"
+  ],
+  "prompt": "Two workers read a volatile count of 40, add one locally and both store 41. What fixes the counter?",
+  "options": [
+    {
+      "text": "Read it twice before incrementing",
+      "correct": false
+    },
+    {
+      "text": "Sleep between reading and writing",
+      "correct": false
+    },
+    {
+      "text": "Use incrementAndGet on the same AtomicInteger",
+      "correct": true
+    }
+  ],
+  "explanation": "Both reads can observe 40 even if each volatile write is visible. A second read or a delay gives no exclusion. An atomic increment coordinates the entire update."
+}

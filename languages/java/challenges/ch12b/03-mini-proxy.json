@@ -1,0 +1,55 @@
+{
+  "id": "java-c12b-mini-proxy",
+  "track": "java",
+  "type": "code",
+  "difficulty": "hard",
+  "concepts": [
+    "transactions",
+    "proxy",
+    "checked and unchecked exceptions"
+  ],
+  "title": "Build Your Own @Transactional",
+  "whyMatters": "A checked exception commits by default. Many teams learn that from a wrong bill in production.",
+  "prompt": "Write what the Spring proxy does around your method. `rows` is the database. Run the work on it and return:\n\n- the work ends normally: `commit`\n- an unchecked error (`RuntimeException`) flies out: put `rows` back exactly as they were and return `rollback`\n- a checked exception flies out: the changes **stay** (that is the default of Spring), return `commit with error`",
+  "functionSignature": "static String inTransaction(List<String> rows, Work work)",
+  "starterCode": "import java.util.*;\n\npublic class Main {\n    // Ready to use\n    interface Work {\n        void run(List<String> rows) throws Exception;\n    }\n\n    static String inTransaction(List<String> rows, Work work) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "setup": "var a = new ArrayList<>(List.of(\"stock 1\"));",
+      "call": "inTransaction(a, r -> r.add(\"receipt\")) + \" \" + a",
+      "description": "all went well",
+      "expected": "\"commit [stock 1, receipt]\""
+    },
+    {
+      "setup": "var b = new ArrayList<>(List.of(\"stock 1\"));",
+      "call": "inTransaction(b, r -> { r.add(\"receipt\"); throw new IllegalStateException(\"sold out\"); }) + \" \" + b",
+      "description": "an unchecked error",
+      "expected": "\"rollback [stock 1]\""
+    },
+    {
+      "setup": "var c = new ArrayList<>(List.of(\"stock 1\"));",
+      "call": "inTransaction(c, r -> { r.add(\"receipt\"); throw new Exception(\"mail\"); }) + \" \" + c",
+      "description": "a checked exception",
+      "expected": "\"commit with error [stock 1, receipt]\""
+    },
+    {
+      "setup": "var d = new ArrayList<>(List.of(\"stock 1\"));",
+      "call": "inTransaction(d, r -> { r.clear(); throw new IllegalStateException(); }) + \" \" + d",
+      "description": "the work deleted a row",
+      "expected": "\"rollback [stock 1]\""
+    },
+    {
+      "setup": "var e = new ArrayList<>(List.of(\"stock 1\"));",
+      "call": "inTransaction(e, r -> { try { r.add(\"half\"); throw new IllegalStateException(); } catch (IllegalStateException x) { } }) + \" \" + e",
+      "description": "the work swallows its own error",
+      "expected": "\"commit [stock 1, half]\""
+    }
+  ],
+  "solutionCode": "import java.util.*;\n\npublic class Main {\n    // Ready to use\n    interface Work {\n        void run(List<String> rows) throws Exception;\n    }\n\n    static String inTransaction(List<String> rows, Work work) {\n        List<String> before = new ArrayList<>(rows);\n        try {\n            work.run(rows);\n            return \"commit\";\n        } catch (RuntimeException e) {\n            rows.clear();\n            rows.addAll(before);\n            return \"rollback\";\n        } catch (Exception e) {\n            return \"commit with error\";\n        }\n    }\n}",
+  "hints": [
+    "Copy the rows **before** the work starts.",
+    "Two `catch` blocks: `RuntimeException` first, then `Exception`. The other way round does not compile.",
+    "To put the rows back, `clear()` the same list and add the copy. `rows = before` changes only your own name."
+  ],
+  "explanation": "The proxy only sees what flies **out** of the method. An error that you catch inside looks like success, and it commits. With `rollbackFor` you can change the rule for checked exceptions."
+}

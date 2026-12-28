@@ -1,0 +1,54 @@
+{
+  "id": "java-c13c-half-ticket",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "visibility",
+    "volatile",
+    "publication"
+  ],
+  "title": "The Half-Finished Ticket",
+  "whyMatters": "First write the data, then raise the flag. One swapped line, and the kitchen cooks order 0.",
+  "prompt": "A sender does its steps in the given order: `payload` writes the number 42, `ready` raises the flag. Any other step changes nothing here.\n\nA reader looks once before the first step and once after **each** step. It sees `-1` while the flag is down, otherwise the payload (0 if it was not written yet).\n\nReturn all looks, with `, ` between them:\n\n- `looks(\"payload\", \"ready\")` returns `-1, -1, 42`\n- `looks(\"ready\", \"payload\")` returns `-1, 0, 42`: the reader took a half-finished ticket",
+  "functionSignature": "static String looks(String... steps)",
+  "starterCode": "public class Main {\n    static String looks(String... steps) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "looks(\"payload\", \"ready\")",
+      "description": "data first, then the flag",
+      "expected": "\"-1, -1, 42\""
+    },
+    {
+      "call": "looks(\"ready\", \"payload\")",
+      "description": "the flag too early",
+      "expected": "\"-1, 0, 42\""
+    },
+    {
+      "call": "looks()",
+      "description": "the sender has not begun",
+      "expected": "\"-1\""
+    },
+    {
+      "call": "looks(\"payload\")",
+      "description": "the flag was forgotten",
+      "expected": "\"-1, -1\""
+    },
+    {
+      "call": "looks(\"payload\", \"log\", \"ready\")",
+      "description": "a step in between",
+      "expected": "\"-1, -1, -1, 42\""
+    },
+    {
+      "call": "looks(\"ready\", \"log\", \"payload\")",
+      "description": "half finished for two looks",
+      "expected": "\"-1, 0, 0, 42\""
+    }
+  ],
+  "solutionCode": "public class Main {\n    static String looks(String... steps) {\n        int payload = 0;\n        boolean ready = false;\n        String out = \"-1\";\n        for (String step : steps) {\n            if (step.equals(\"payload\")) payload = 42;\n            if (step.equals(\"ready\")) ready = true;\n            out += \", \" + (ready ? payload : -1);\n        }\n        return out;\n    }\n}",
+  "hints": [
+    "Two variables: the payload starts at 0, the flag at `false`.",
+    "After each step add one look: `ready ? payload : -1`."
+  ],
+  "explanation": "With `volatile` on the flag, a reader that sees `true` also sees everything written before it. Without `volatile`, the reader may see the second order even if you wrote the first one."
+}

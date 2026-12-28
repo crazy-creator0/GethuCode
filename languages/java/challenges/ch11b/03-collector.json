@@ -1,0 +1,55 @@
+{
+  "id": "java-c11b-collector",
+  "track": "java",
+  "type": "code",
+  "difficulty": "hard",
+  "concepts": [
+    "garbage collection",
+    "GC roots",
+    "graph search"
+  ],
+  "title": "What Can the Collector Take?",
+  "whyMatters": "Then you also know what a memory leak in Java is: an arrow that somebody forgot.",
+  "prompt": "`refs` says which object points to which others. `roots` are the starting points: running methods and static fields.\n\nAn object is garbage if you can **not** reach it from any root by following the arrows. Return the garbage as a sorted set.\n\nTwo objects that only point to each other are garbage too.",
+  "functionSignature": "static Set<String> garbage(List<String> roots, Map<String, List<String>> refs)",
+  "starterCode": "import java.util.*;\n\npublic class Main {\n    static Set<String> garbage(List<String> roots, Map<String, List<String>> refs) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "garbage(List.of(\"main\"), Map.of(\"main\", List.of(\"shop\"), \"shop\", List.of(), \"old\", List.of()))",
+      "description": "nobody points to old",
+      "expected": "[\"old\"]"
+    },
+    {
+      "call": "garbage(List.of(\"main\"), Map.of(\"main\", List.of(), \"a\", List.of(\"b\"), \"b\", List.of(\"a\")))",
+      "description": "two that only know each other",
+      "expected": "[\"a\", \"b\"]"
+    },
+    {
+      "call": "garbage(List.of(\"main\"), Map.of(\"main\", List.of(\"a\"), \"a\", List.of(\"b\"), \"b\", List.of(\"a\")))",
+      "description": "a circle that is still in use",
+      "expected": "[]"
+    },
+    {
+      "call": "garbage(List.of(\"main\", \"cache\"), Map.of(\"main\", List.of(), \"cache\", List.of(\"slip\"), \"slip\", List.of()))",
+      "description": "a static cache keeps its slip alive",
+      "expected": "[]"
+    },
+    {
+      "call": "garbage(List.of(), Map.of(\"b\", List.of(\"a\"), \"a\", List.of()))",
+      "description": "no roots at all",
+      "expected": "[\"a\", \"b\"]"
+    },
+    {
+      "call": "garbage(List.of(\"main\"), Map.of(\"main\", List.of(\"a\"), \"a\", List.of(\"b\"), \"b\", List.of(\"c\"), \"c\", List.of()))",
+      "description": "a long chain is alive to the end",
+      "expected": "[]"
+    }
+  ],
+  "solutionCode": "import java.util.*;\n\npublic class Main {\n    static Set<String> garbage(List<String> roots, Map<String, List<String>> refs) {\n        Set<String> alive = new HashSet<>();\n        Deque<String> todo = new ArrayDeque<>(roots);\n        while (!todo.isEmpty()) {\n            String next = todo.pop();\n            if (alive.add(next)) todo.addAll(refs.getOrDefault(next, List.of()));\n        }\n        Set<String> out = new TreeSet<>(refs.keySet());\n        out.removeAll(alive);\n        return out;\n    }\n}",
+  "hints": [
+    "Turn it around: find everything that is **alive**. The rest is garbage.",
+    "Start with the roots in a queue. Take one out, mark it, and put everything it points to into the queue.",
+    "`alive.add(x)` returns `false` if x was there already. Skip it then, otherwise a circle never ends."
+  ],
+  "explanation": "That is the mark phase of a real collector. It does not count arrows, it walks from the roots. That is why circles are no problem, and why one forgotten static list is."
+}

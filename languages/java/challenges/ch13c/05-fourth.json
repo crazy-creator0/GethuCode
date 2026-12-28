@@ -1,0 +1,54 @@
+{
+  "id": "java-c13c-fourth",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "ThreadPoolExecutor",
+    "queue",
+    "backpressure"
+  ],
+  "title": "The Fourth Request",
+  "whyMatters": "Everybody thinks a pool grows first and queues later. It is the other way round.",
+  "prompt": "A pool has `core` normal workers, a queue with `queue` places, and at most `max` workers. All requests come at the same moment, and no job finishes.\n\nA new request\n\n1. gets a new worker while there are fewer than `core`\n2. otherwise waits in the queue if a place is free\n3. otherwise gets an extra worker while there are fewer than `max`\n4. otherwise is rejected\n\n`pool(2, 1, 2, 4)` returns `running 2, waiting 1, rejected 1`.",
+  "functionSignature": "static String pool(int core, int queue, int max, int requests)",
+  "starterCode": "public class Main {\n    static String pool(int core, int queue, int max, int requests) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "pool(2, 1, 2, 4)",
+      "description": "the pool of the lab",
+      "expected": "\"running 2, waiting 1, rejected 1\""
+    },
+    {
+      "call": "pool(2, 10, 8, 9)",
+      "description": "max helps nobody while the queue has room",
+      "expected": "\"running 2, waiting 7, rejected 0\""
+    },
+    {
+      "call": "pool(2, 3, 5, 12)",
+      "description": "all four steps",
+      "expected": "\"running 5, waiting 3, rejected 4\""
+    },
+    {
+      "call": "pool(4, 5, 4, 0)",
+      "description": "no requests",
+      "expected": "\"running 0, waiting 0, rejected 0\""
+    },
+    {
+      "call": "pool(2, 0, 3, 5)",
+      "description": "no queue",
+      "expected": "\"running 3, waiting 0, rejected 2\""
+    },
+    {
+      "call": "pool(3, 2, 6, 6)",
+      "description": "the first extra worker",
+      "expected": "\"running 4, waiting 2, rejected 0\""
+    }
+  ],
+  "solutionCode": "public class Main {\n    static String pool(int core, int queue, int max, int requests) {\n        int running = 0, waiting = 0, rejected = 0;\n        for (int i = 0; i < requests; i++) {\n            if (running < core) running++;\n            else if (waiting < queue) waiting++;\n            else if (running < max) running++;\n            else rejected++;\n        }\n        return \"running \" + running + \", waiting \" + waiting + \", rejected \" + rejected;\n    }\n}",
+  "hints": [
+    "Go through the requests one by one and use the four rules as `if`, `else if`, `else if`, `else`.",
+    "The queue comes **before** the extra workers."
+  ],
+  "explanation": "With a very long queue, `max` never matters and the waiting time grows quietly. A short queue says early: too much work."
+}

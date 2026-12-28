@@ -1,0 +1,55 @@
+{
+  "id": "java-c11b-be-jvm",
+  "track": "java",
+  "type": "code",
+  "difficulty": "hard",
+  "concepts": [
+    "bytecode",
+    "operand stack",
+    "local variables"
+  ],
+  "title": "Be the JVM",
+  "whyMatters": "After this you can read `javap -c`, and the word \"stack machine\" is no longer a mystery.",
+  "prompt": "Run a small piece of bytecode by hand. `locals` are the numbered slots of the method. The instructions are separated by `; `:\n\n- `iload 1` puts the value of slot 1 on the stack\n- `bipush 5` puts the number 5 on the stack\n- `istore 0` takes the top value and saves it in slot 0\n- `iadd`, `isub`, `imul` take **two** values and put the result back\n- `ireturn` takes the top value and returns it. Everything after it is ignored\n\n`run(\"iload 0; iload 1; iadd; ireturn\", 30, 5)` returns `35`. For `isub`, the value that was put on **first** stands on the left.",
+  "functionSignature": "static int run(String code, int... locals)",
+  "starterCode": "import java.util.*;\n\npublic class Main {\n    static int run(String code, int... locals) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "run(\"iload 0; iload 1; iadd; ireturn\", 30, 5)",
+      "description": "the bill of Lab 1.0",
+      "expected": "35"
+    },
+    {
+      "call": "run(\"iload 0; iload 1; isub; ireturn\", 30, 5)",
+      "description": "left minus right",
+      "expected": "25"
+    },
+    {
+      "call": "run(\"bipush 2; bipush 3; bipush 4; imul; iadd; ireturn\")",
+      "description": "2 + 3 * 4",
+      "expected": "14"
+    },
+    {
+      "call": "run(\"iload 0; bipush 1; iadd; istore 0; iload 0; iload 0; imul; ireturn\", 4)",
+      "description": "save it in a slot, then use it twice",
+      "expected": "25"
+    },
+    {
+      "call": "run(\"bipush 7; ireturn; bipush 9; ireturn\")",
+      "description": "nothing after ireturn counts",
+      "expected": "7"
+    },
+    {
+      "call": "run(\"bipush 9; bipush -4; isub; ireturn\")",
+      "description": "a number below 0",
+      "expected": "13"
+    }
+  ],
+  "solutionCode": "import java.util.*;\n\npublic class Main {\n    static int run(String code, int... locals) {\n        Deque<Integer> stack = new ArrayDeque<>();\n        for (String line : code.split(\"; \")) {\n            String[] w = line.split(\" \");\n            switch (w[0]) {\n                case \"iload\" -> stack.push(locals[Integer.parseInt(w[1])]);\n                case \"bipush\" -> stack.push(Integer.parseInt(w[1]));\n                case \"istore\" -> locals[Integer.parseInt(w[1])] = stack.pop();\n                case \"ireturn\" -> { return stack.pop(); }\n                default -> {\n                    int right = stack.pop();\n                    int left = stack.pop();\n                    stack.push(w[0].equals(\"iadd\") ? left + right : w[0].equals(\"isub\") ? left - right : left * right);\n                }\n            }\n        }\n        throw new IllegalStateException(\"no ireturn\");\n    }\n}",
+  "hints": [
+    "An `ArrayDeque<Integer>` with `push` and `pop` is your stack.",
+    "The first `pop` gives the **right** number, the second one the left number.",
+    "Split each instruction at the space: the first word is the command, the second one its number."
+  ],
+  "explanation": "The JVM has no names and no brackets. `2 + 3 * 4` becomes an order of small steps, and the stack holds the values in between. `javac` finds this order, the JVM only follows it."
+}

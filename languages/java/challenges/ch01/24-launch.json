@@ -1,0 +1,45 @@
+{
+  "id": "java-c1-launch",
+  "track": "java",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "javac",
+    "java",
+    "packages",
+    "classpath"
+  ],
+  "title": "Where Does the Class File Go?",
+  "whyMatters": "The error \"Could not find or load main class\" costs beginners hours. It is almost always this small rule.",
+  "prompt": "`javac -d out` puts each class file into folders with the same names as its package. `java -cp out` then needs the **full** class name, with dots.\n\nReturn the path of the class file and the start command, with ` | ` between them:\n\n- `launch(\"Main\", \"office\")` returns `out/office/Main.class | java -cp out office.Main`\n- `launch(\"Main\", \"\")` (no package) returns `out/Main.class | java -cp out Main`",
+  "functionSignature": "static String launch(String name, String pack)",
+  "starterCode": "public class Main {\n    static String launch(String name, String pack) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "launch(\"Main\", \"office\")",
+      "description": "the example",
+      "expected": "\"out/office/Main.class | java -cp out office.Main\""
+    },
+    {
+      "call": "launch(\"Main\", \"\")",
+      "description": "no package",
+      "expected": "\"out/Main.class | java -cp out Main\""
+    },
+    {
+      "call": "launch(\"Shop\", \"in.selvi.office\")",
+      "description": "a package with three parts",
+      "expected": "\"out/in/selvi/office/Shop.class | java -cp out in.selvi.office.Shop\""
+    },
+    {
+      "call": "launch(\"App\", \"a.b\")",
+      "description": "two parts",
+      "expected": "\"out/a/b/App.class | java -cp out a.b.App\""
+    }
+  ],
+  "solutionCode": "public class Main {\n    static String launch(String name, String pack) {\n        String full = pack.isEmpty() ? name : pack + \".\" + name;\n        return \"out/\" + full.replace('.', '/') + \".class | java -cp out \" + full;\n    }\n}",
+  "hints": [
+    "Build the full name first: package, dot, class. Without a package there is no dot.",
+    "The path is the full name with `/` in place of every dot. `replace` changes all of them."
+  ],
+  "explanation": "A package is a folder on the disk and a prefix in the name. The JVM turns `office.Main` into `office/Main.class` and looks for it in every classpath folder."
+}

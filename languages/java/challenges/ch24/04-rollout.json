@@ -1,0 +1,60 @@
+{
+  "id": "java-c24-rollout",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "rollout",
+    "comparison",
+    "evidence"
+  ],
+  "title": "Side by Side Before the Switch",
+  "whyMatters": "The repair is only finished when you can show that it counts exactly like the old code.",
+  "prompt": "Old and new code run side by side. Compare their counts, batch by batch (batches count from 1):\n\n- no batch at all: `no evidence`\n- a difference: `stop at batch 2: old 1000, new 999` (the first one)\n- one side has fewer batches: `stop at batch 3: one side is missing`\n- everything equal: `switch after 3 batches`",
+  "functionSignature": "static String decide(int[] before, int[] after)",
+  "starterCode": "public class Main {\n    static String decide(int[] before, int[] after) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "decide(new int[]{1000, 1000}, new int[]{1000, 999})",
+      "description": "the second batch differs",
+      "expected": "\"stop at batch 2: old 1000, new 999\""
+    },
+    {
+      "call": "decide(new int[]{5, 6, 7}, new int[]{5, 6, 7})",
+      "description": "all equal",
+      "expected": "\"switch after 3 batches\""
+    },
+    {
+      "call": "decide(new int[]{}, new int[]{})",
+      "description": "nothing to compare",
+      "expected": "\"no evidence\""
+    },
+    {
+      "call": "decide(new int[]{5, 6, 7}, new int[]{5, 6})",
+      "description": "the new side stopped early",
+      "expected": "\"stop at batch 3: one side is missing\""
+    },
+    {
+      "call": "decide(new int[]{}, new int[]{4})",
+      "description": "the old side has nothing",
+      "expected": "\"stop at batch 1: one side is missing\""
+    },
+    {
+      "call": "decide(new int[]{1, 2, 3}, new int[]{9, 2, 9})",
+      "description": "only the first difference",
+      "expected": "\"stop at batch 1: old 1, new 9\""
+    },
+    {
+      "call": "decide(new int[]{1, 2, 3}, new int[]{1, 9})",
+      "description": "a difference comes before the missing batch",
+      "expected": "\"stop at batch 2: old 2, new 9\""
+    }
+  ],
+  "solutionCode": "public class Main {\n    static String decide(int[] before, int[] after) {\n        if (before.length == 0 && after.length == 0) return \"no evidence\";\n        int both = Math.min(before.length, after.length);\n        for (int i = 0; i < both; i++) {\n            if (before[i] != after[i]) return \"stop at batch \" + (i + 1) + \": old \" + before[i] + \", new \" + after[i];\n        }\n        if (before.length != after.length) return \"stop at batch \" + (both + 1) + \": one side is missing\";\n        return \"switch after \" + both + \" batches\";\n    }\n}",
+  "hints": [
+    "Walk only as far as both sides have values.",
+    "After the loop, check whether one side was longer.",
+    "No data is not the same as \"all equal\"."
+  ],
+  "explanation": "Zero differences in zero batches prove nothing. So say how much you compared, every time."
+}

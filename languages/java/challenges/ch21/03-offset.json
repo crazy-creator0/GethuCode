@@ -1,0 +1,59 @@
+{
+  "id": "java-c21-offset",
+  "track": "java",
+  "type": "code",
+  "difficulty": "hard",
+  "concepts": [
+    "Kafka",
+    "offsets",
+    "delivery guarantees"
+  ],
+  "title": "Lost or Twice?",
+  "whyMatters": "\"At most once\" and \"at least once\" sound like theory, until a crash sends a customer two bills.",
+  "prompt": "A worker reads the messages 1 to `n`. For each one it does two steps: the **work** and **saving the position** (`saveFirst` says which one comes first).\n\nAt message `crash` the worker dies **between** the two steps. Then it starts again behind the last saved position and does not crash a second time. With `crash` 0 nothing happens.\n\nReturn the numbers of all work that was done, with spaces:\n\n- `work(3, 2, false)` returns `1 2 2 3`: done twice\n- `work(3, 2, true)` returns `1 3`: lost",
+  "functionSignature": "static String work(int n, int crash, boolean saveFirst)",
+  "starterCode": "import java.util.*;\n\npublic class Main {\n    static String work(int n, int crash, boolean saveFirst) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "work(3, 2, false)",
+      "description": "work first: message 2 comes twice",
+      "expected": "\"1 2 2 3\""
+    },
+    {
+      "call": "work(3, 2, true)",
+      "description": "position first: message 2 is lost",
+      "expected": "\"1 3\""
+    },
+    {
+      "call": "work(3, 0, true)",
+      "description": "no crash",
+      "expected": "\"1 2 3\""
+    },
+    {
+      "call": "work(3, 0, false)",
+      "description": "no crash, the other order",
+      "expected": "\"1 2 3\""
+    },
+    {
+      "call": "work(3, 3, true)",
+      "description": "the last message is lost",
+      "expected": "\"1 2\""
+    },
+    {
+      "call": "work(1, 1, false)",
+      "description": "only one message, done twice",
+      "expected": "\"1 1\""
+    },
+    {
+      "call": "work(0, 0, false)",
+      "description": "no messages",
+      "expected": "\"\""
+    }
+  ],
+  "solutionCode": "import java.util.*;\n\npublic class Main {\n    static String work(int n, int crash, boolean saveFirst) {\n        List<String> done = new ArrayList<>();\n        int saved = 0;\n        boolean crashed = false;\n        while (saved < n) {\n            int message = saved + 1;\n            boolean dies = message == crash && !crashed;\n            if (dies) crashed = true;\n            if (saveFirst) {\n                saved = message;\n                if (dies) continue;\n                done.add(\"\" + message);\n            } else {\n                done.add(\"\" + message);\n                if (dies) continue;\n                saved = message;\n            }\n        }\n        return String.join(\" \", done);\n    }\n}",
+  "hints": [
+    "Keep `saved`, the last saved position. The next message is always `saved + 1`.",
+    "A crash means: skip the second step and go on with the next round. Remember that the crash is over."
+  ],
+  "explanation": "No order gives you \"exactly once\". Work first can repeat, position first can lose. So most systems choose work first and make the work safe to repeat, with an ID that is stored together with the result."
+}

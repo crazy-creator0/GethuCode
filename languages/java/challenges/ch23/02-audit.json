@@ -1,0 +1,54 @@
+{
+  "id": "java-c23-audit",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "invariant",
+    "stock",
+    "audit"
+  ],
+  "title": "Left Plus Sold",
+  "whyMatters": "The stock alone can look perfect while two customers own the same box. Always check it against the receipts.",
+  "prompt": "Nobody refills the shelf. Then this must always be true: `left` + all sold boxes = `opening`.\n\n`receipts` holds the number of boxes on each receipt. Return\n\n- `negative stock` if `left` is below 0\n- `ok` if the sum is right\n- `oversold by <n>` if more was sold than was there\n- `lost <n>` if boxes are gone without a receipt",
+  "functionSignature": "static String audit(int opening, int left, List<Integer> receipts)",
+  "starterCode": "import java.util.*;\n\npublic class Main {\n    static String audit(int opening, int left, List<Integer> receipts) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "audit(1, 0, List.of(1, 1))",
+      "description": "one box, two buyers",
+      "expected": "\"oversold by 1\""
+    },
+    {
+      "call": "audit(5, 2, List.of(1, 2))",
+      "description": "all fine",
+      "expected": "\"ok\""
+    },
+    {
+      "call": "audit(5, 0, List.of(2, 2))",
+      "description": "the stock went down, but the receipt is missing",
+      "expected": "\"lost 1\""
+    },
+    {
+      "call": "audit(3, 3, List.of())",
+      "description": "a quiet day",
+      "expected": "\"ok\""
+    },
+    {
+      "call": "audit(1, -1, List.of(1, 1))",
+      "description": "below zero",
+      "expected": "\"negative stock\""
+    },
+    {
+      "call": "audit(4, 4, List.of(3))",
+      "description": "a receipt, but the stock did not change",
+      "expected": "\"oversold by 3\""
+    }
+  ],
+  "solutionCode": "import java.util.*;\n\npublic class Main {\n    static String audit(int opening, int left, List<Integer> receipts) {\n        if (left < 0) return \"negative stock\";\n        int sold = 0;\n        for (int r : receipts) sold += r;\n        int extra = left + sold - opening;\n        if (extra == 0) return \"ok\";\n        return extra > 0 ? \"oversold by \" + extra : \"lost \" + -extra;\n    }\n}",
+  "hints": [
+    "Add up the receipts, then compare `left + sold` with `opening`.",
+    "More than the opening stock: oversold. Less: something got lost."
+  ],
+  "explanation": "Such a sentence that is always true is called an invariant. Check it after every test with several buyers, and once a night in the real shop."
+}

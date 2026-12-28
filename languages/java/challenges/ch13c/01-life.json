@@ -1,0 +1,63 @@
+{
+  "id": "java-c13c-life",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "thread states",
+    "thread dump"
+  ],
+  "title": "The Life of a Worker",
+  "whyMatters": "A thread dump is only a list of these six words. If you know them, you can read it.",
+  "prompt": "A thread starts in the state `NEW`. Follow the events and return the state at the end:\n\n- `start` → `RUNNABLE` (allowed only once, from `NEW`)\n- `await` → `WAITING`, `sleep` → `TIMED_WAITING`, `lock busy` → `BLOCKED`\n- `go` → `RUNNABLE` again\n- `end` → `TERMINATED`\n\nA second `start`, also after the end, returns `already started`.",
+  "functionSignature": "static String state(String... events)",
+  "starterCode": "public class Main {\n    static String state(String... events) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "state()",
+      "description": "nothing happened yet",
+      "expected": "\"NEW\""
+    },
+    {
+      "call": "state(\"start\")",
+      "description": "it may run",
+      "expected": "\"RUNNABLE\""
+    },
+    {
+      "call": "state(\"start\", \"await\")",
+      "description": "waits for a colleague",
+      "expected": "\"WAITING\""
+    },
+    {
+      "call": "state(\"start\", \"sleep\", \"go\", \"lock busy\")",
+      "description": "somebody else holds the lock",
+      "expected": "\"BLOCKED\""
+    },
+    {
+      "call": "state(\"start\", \"end\")",
+      "description": "done",
+      "expected": "\"TERMINATED\""
+    },
+    {
+      "call": "state(\"start\", \"end\", \"start\")",
+      "description": "a finished thread never starts again",
+      "expected": "\"already started\""
+    },
+    {
+      "call": "state(\"start\", \"start\")",
+      "description": "twice in a row",
+      "expected": "\"already started\""
+    },
+    {
+      "call": "state(\"start\", \"sleep\")",
+      "description": "a short nap",
+      "expected": "\"TIMED_WAITING\""
+    }
+  ],
+  "solutionCode": "public class Main {\n    static String state(String... events) {\n        String now = \"NEW\";\n        for (String e : events) {\n            if (e.equals(\"start\") && !now.equals(\"NEW\")) return \"already started\";\n            now = switch (e) {\n                case \"await\" -> \"WAITING\";\n                case \"sleep\" -> \"TIMED_WAITING\";\n                case \"lock busy\" -> \"BLOCKED\";\n                case \"end\" -> \"TERMINATED\";\n                default -> \"RUNNABLE\";\n            };\n        }\n        return now;\n    }\n}",
+  "hints": [
+    "Keep the state in a variable and change it for each event.",
+    "Check `start` before you change the state: it is only fine while the state is `NEW`."
+  ],
+  "explanation": "`BLOCKED` waits for a lock, `WAITING` waits for another thread, `TIMED_WAITING` waits at most a certain time. A real thread throws an `IllegalThreadStateException` when you start it twice."
+}

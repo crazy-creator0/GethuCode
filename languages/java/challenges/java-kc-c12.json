@@ -21,5 +21,6 @@
       "correct": false
     }
   ],
-  "explanation": "201 indicates creation. A stock conflict is a separate outcome."
+  "explanation": "201 indicates creation. A stock conflict is a separate outcome.",
+  "difficulty": "review"
 }

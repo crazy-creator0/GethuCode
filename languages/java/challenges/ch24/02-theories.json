@@ -1,0 +1,58 @@
+{
+  "id": "java-c24-theories",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "incident response",
+    "evidence"
+  ],
+  "title": "Which Theory Survives?",
+  "whyMatters": "In an incident the loudest theory often wins. Numbers are quieter, but they are right more often.",
+  "prompt": "Three measurements, three theories. Return all theories that the numbers support, in this order and joined with ` + `:\n\n- `memory is kept`: `liveMb` (memory after each collection) has at least 3 values and rises **every** time\n- `too much work`: the processor is at 80 percent or more\n- `waiting`: the processor is below 30 percent **and** at least one thread is blocked\n\nIf none fits, return `measure more`.",
+  "functionSignature": "static String theories(int cpu, int blocked, int[] liveMb)",
+  "starterCode": "import java.util.*;\n\npublic class Main {\n    static String theories(int cpu, int blocked, int[] liveMb) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "theories(95, 0, new int[]{100, 180, 260})",
+      "description": "the incident of this chapter",
+      "expected": "\"memory is kept + too much work\""
+    },
+    {
+      "call": "theories(5, 12, new int[]{100, 99, 101})",
+      "description": "everybody waits",
+      "expected": "\"waiting\""
+    },
+    {
+      "call": "theories(50, 3, new int[]{100, 100, 100})",
+      "description": "no clear picture",
+      "expected": "\"measure more\""
+    },
+    {
+      "call": "theories(80, 0, new int[]{1, 2})",
+      "description": "two values are not a trend",
+      "expected": "\"too much work\""
+    },
+    {
+      "call": "theories(10, 0, new int[]{1, 2, 3})",
+      "description": "a quiet machine that keeps memory",
+      "expected": "\"memory is kept\""
+    },
+    {
+      "call": "theories(29, 1, new int[]{5, 6, 7})",
+      "description": "two theories",
+      "expected": "\"memory is kept + waiting\""
+    },
+    {
+      "call": "theories(30, 1, new int[]{})",
+      "description": "exactly 30 is not below 30",
+      "expected": "\"measure more\""
+    }
+  ],
+  "solutionCode": "import java.util.*;\n\npublic class Main {\n    static String theories(int cpu, int blocked, int[] liveMb) {\n        List<String> out = new ArrayList<>();\n        boolean rising = liveMb.length >= 3;\n        for (int i = 1; i < liveMb.length; i++) {\n            if (liveMb[i] <= liveMb[i - 1]) rising = false;\n        }\n        if (rising) out.add(\"memory is kept\");\n        if (cpu >= 80) out.add(\"too much work\");\n        if (cpu < 30 && blocked > 0) out.add(\"waiting\");\n        return out.isEmpty() ? \"measure more\" : String.join(\" + \", out);\n    }\n}",
+  "hints": [
+    "Collect the theories in a list. More than one can be true.",
+    "Start with `rising = liveMb.length >= 3` and set it to `false` at the first step that does not rise."
+  ],
+  "explanation": "Write down **before** you measure which number would kill each theory. Otherwise every number seems to fit your favourite one."
+}

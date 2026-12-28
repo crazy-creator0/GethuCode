@@ -22,6 +22,8 @@ function getWorker() {
     worker.onmessage = function (e) {
       const j = jobs.get(e.data.id);
       if (!j) return;
+      // A failed dynamic import can stay cached in this worker. Retry in a fresh one.
+      if (e.data.fail === 'engine') { stop(e.data); return; }
       if (e.data.ready) { arm(j, RUN_MS, 'timeout'); return; }
       clearTimeout(j.timer);
       jobs.delete(e.data.id);

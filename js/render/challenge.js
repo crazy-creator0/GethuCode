@@ -1,5 +1,6 @@
 import { isUntouchedStarter } from '../data/challengeHealth.js';
 import { assistEditor } from './editorAssist.js';
+import { challengeBadge } from './challengeBadge.js';
 import { optionOrder } from '../utils/options.js';
 import { whatDiffers } from '../utils/resultDiff.js';
 import { domPageDoc } from '../engine/htmlgrader.js';
@@ -290,7 +291,7 @@ export function renderChallenge(track, chs, challenge, here) {
     head.className = 'challenge-head';
     head.innerHTML =
       '<div class="challenge-title"><' + heading + '>' + esc(challenge.title) + '</' + heading + '><button aria-label="Star this exercise" aria-pressed="' + isBookmarked(STATE, challenge.id) + '" class="bookmark-btn' + (isBookmarked(STATE, challenge.id) ? ' bookmarked' : '') + '" id="bmBtn' + challenge.id + '">' + (isBookmarked(STATE, challenge.id) ? '⭐' : '☆') + '</button></div>' +
-      '<div class="challenge-meta"><span class="badge difficulty-' + challenge.difficulty + '">' + challenge.difficulty + '</span></div>';
+      challengeBadge(challenge);
     leftPane.appendChild(head);
     const versions = versionsOf(trackChallenges(track.id), challenge);
     if (versions.length > 1) leftPane.appendChild(languageRow(versions, challenge, function (id) { if (openExercise()) VIEW.openExercise = id; else VIEW.challengeId = id; }, redraw));
@@ -321,7 +322,7 @@ export function renderChallenge(track, chs, challenge, here) {
     head.className = 'challenge-head';
     head.innerHTML =
       '<div class="challenge-title"><' + heading + '>' + esc(challenge.title) + '</' + heading + '><button aria-label="Star this exercise" aria-pressed="' + isBookmarked(STATE, challenge.id) + '" class="bookmark-btn' + (isBookmarked(STATE, challenge.id) ? ' bookmarked' : '') + '" id="bmBtn' + challenge.id + '">' + (isBookmarked(STATE, challenge.id) ? '⭐' : '☆') + '</button></div>' +
-      '<div class="challenge-meta"><span class="badge difficulty-' + challenge.difficulty + '">' + challenge.difficulty + '</span></div>';
+      challengeBadge(challenge);
     card.appendChild(head);
     if (redoing) card.appendChild(redoBar(challenge));
 

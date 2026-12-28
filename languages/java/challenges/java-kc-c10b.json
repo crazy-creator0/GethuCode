@@ -1,0 +1,26 @@
+{
+  "id": "java-kc-c10b",
+  "track": "java",
+  "type": "mcq",
+  "difficulty": "review",
+  "title": "Chapter 10B Knowledge Check — One Box, Two Buyers",
+  "concepts": [
+    "knowledge-check"
+  ],
+  "prompt": "Two buyers read one item and both write zero. Which test would expose the lost update?",
+  "options": [
+    {
+      "text": "Check only that stock is nonnegative",
+      "correct": false
+    },
+    {
+      "text": "Check that committed quantities plus stock equal initial supply",
+      "correct": true
+    },
+    {
+      "text": "Check that the response times are similar",
+      "correct": false
+    }
+  ],
+  "explanation": "Two receipts of one plus zero stock exceeds the initial supply of one. Neither a nonnegative balance nor a fast response proves that a reservation was unique."
+}
