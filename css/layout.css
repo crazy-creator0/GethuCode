@@ -706,6 +706,8 @@ a.challenge-link.animlab-link:hover {
   flex-shrink: 0;
 }
 
+.code-block { tab-size: 2; }
+
 .code-block.spottable .code-line {
   cursor: pointer;
   border-radius: 3px;

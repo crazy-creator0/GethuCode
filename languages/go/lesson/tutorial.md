@@ -41,6 +41,8 @@ gofmt -w .                 # puts every line in order. Nobody argues about space
 
 For VS Code take the extension **Go**. It formats on every save and writes the import lines for you.
 
+**→ Challenge: Who Finds the Mistake?**
+
 ### Lab 1.2 — Your First Program
 
 ```go
@@ -85,6 +87,8 @@ func main() {
 
 > [!tip]
 > From here on, short examples on this page leave out `package main`, the imports and `func main()`. The page adds them. In your own files you write them, and in the exercises, too.
+
+**→ Challenge: The Sign at the Harbour**
 
 ### Lab 1.3 — Boxes With a Type
 
@@ -281,6 +285,8 @@ You don't need the index? Write `_`: `for _, fish := range list`. `continue` jum
 > [!mistake]
 > **`for fish := range list`** gives you the **index**, not the fish. No error, only strange numbers.
 
+**→ Challenge: When Is the Ice House Full?**
+
 ### Lab 2.3 — Slices: Lists That Grow
 
 ```go
@@ -302,6 +308,8 @@ fish := []string{"tuna", "crab"}
 i := 2
 fmt.Println(fish[i])
 ```
+
+**→ Challenge: The Last Three Arrivals**
 
 ### Lab 2.4 — What a Slice Really Is
 
@@ -427,6 +435,8 @@ func main() {
 The compiler checks every way through a function. If one of them ends without a `return`, you hear `missing return`.
 
 Values are **copied** into a function. Whoever wants to change the original needs a pointer (chapter 4). A slice or a map is copied, too, but the copy looks at the same data.
+
+**→ Challenge: Smallest, Biggest, Average**
 
 ### Lab 3.2 — Functions as Values, and defer
 
@@ -645,6 +655,8 @@ func main() {
 
 Fields that you leave out get their zero value. There are no classes and no inheritance. If a boat needs an engine, it **has** one: a struct inside of a struct.
 
+**→ Challenge: A Form for Every Boat**
+
 ### Lab 4.2 — Pointers Without Fear
 
 A pointer is an address: "the boat stands at pier 4". `&b` asks for the address, `*Boat` is the type "address of a boat".
@@ -679,6 +691,8 @@ func main() {
 ```
 
 `invalid memory address or nil pointer dereference` always means: somebody has used a pointer without asking `if b == nil` first.
+
+**→ Challenge: Find the Real Boat**
 
 ### Lab 4.3 — Methods That Guard the Data
 
@@ -916,6 +930,8 @@ for _, v := range list {
 }
 fmt.Println(pairs, "pairs, one map: ", time.Since(start).Round(time.Millisecond))
 ```
+
+**→ Challenge: The Loop You Don't See**
 
 ### Lab 5.2 — Remember What You Saw
 
@@ -1157,6 +1173,8 @@ func TestFee(t *testing.T) {
 
 `t.Errorf` notes a mistake and goes on. `t.Fatalf` stops this test at once: take it when nothing makes sense afterwards. A good message names the call, what came and what you wanted. Then you often know the reason without opening the code.
 
+**→ Challenge: Your First Own Test**
+
 ### Lab 6.3 — Tests That Find Something
 
 Many cases for one function go into a table:
@@ -1269,6 +1287,8 @@ func BenchmarkJoin(b *testing.B) {
 
 A good order before every commit: `gofmt`, `go vet`, `go test -race`. Let your CI do the same, so that nobody has to remember it.
 
+**→ Challenge: Which Tool Finds It?**
+
 ## Chapter 7 — Files, Text and JSON
 
 > [!story]
@@ -1339,6 +1359,8 @@ fmt.Fprintln(file, "Meen")
 > [!tip]
 > Never write an important file directly. If the power fails in the middle, both the old and the new one are gone. Write `boats.txt.new` and then `os.Rename` it over the old one.
 
+**→ Challenge: Save Without Losing the Old File**
+
 ### Lab 7.3 — One Slot for All: io.Reader
 
 A function that wants a **file name** can only read files. A function that wants an `io.Reader` reads everything:
@@ -1401,6 +1423,8 @@ What you should know by heart:
 | a field is missing in the JSON | it keeps its zero value |
 | an unknown field | is ignored, if you don't forbid it |
 | a `nil` slice | becomes `null`. `[]string{}` becomes `[]` |
+
+**→ Challenge: What the App Gets**
 
 ### Lab 7.5 — Trust Nothing From Outside
 
@@ -1518,6 +1542,8 @@ done := make(chan bool)
 fmt.Println("waiting ...")
 <-done // nobody will ever send
 ```
+
+**→ Challenge: Put In, Take Out, Close**
 
 ### Lab 8.3 — Not Too Many at Once
 
@@ -1716,6 +1742,8 @@ The crash is in `price`, but `price` is innocent. The wrong 3 comes from one lin
 
 Change **one** thing at a time. If it didn't help, take it back. And never say "strange, now it works". Then it isn't repaired, it is hiding.
 
+**→ Challenge: Which Version Broke It?**
+
 ### Lab 9.3 — Print So That You See Something
 
 ```go
@@ -1744,6 +1772,8 @@ logger.Error("order failed", "id", 8, "err", errors.New("no ice"))
 ```
 
 Never log passwords, tokens or card numbers. A log lives longer than you think.
+
+**→ Challenge: Show What Nobody Sees**
 
 ### Lab 9.4 — The Bugs That Everybody Makes
 
@@ -1874,6 +1904,8 @@ func main() {
 This is a real server. The lines with `// try:` are the requests that this page sends to it. On your computer you open `http://localhost:8080` in the browser or call `curl localhost:8080`.
 
 A **handler** gets two things: `w`, where the answer goes, and `r`, the request. The **mux** looks at method and path and picks the handler. Every request runs in its own goroutine, so ten thousand visitors at once are normal, and shared data needs a lock.
+
+**→ Challenge: A Server That Greets**
 
 ### Lab 10.2 — Paths, Values, Status
 
@@ -2057,6 +2089,8 @@ func TestHello(t *testing.T) {
 
 Test through the mux, not the handler alone. Then a typing mistake in the pattern is found, too.
 
+**→ Challenge: Test a Handler**
+
 ## Chapter 11 — Database, Login, Shutdown
 
 > [!story]
@@ -2144,6 +2178,8 @@ func move(ctx context.Context, db *sql.DB, from, to string, kilos int) error {
 ```
 
 Indexes, joins and table design are the same for every language. You find them in the SQL track, with a real database on the page.
+
+**→ Challenge: All or Nothing by Hand**
 
 ### Lab 11.3 — Passwords and Sessions
 
@@ -2307,6 +2343,8 @@ func main() {
 > [!ivlothaan]
 > You are stuck? Say aloud what the program should do next, in one sentence. If the sentence has an "and" or an "if" in it, that is your next function.
 
+**→ Challenge: Step 4: One Rule at a Time**
+
 ### Lab 12.2 — Three Projects Without Help
 
 No hints and no AI. You may read this page and the official documentation at [pkg.go.dev/std](https://pkg.go.dev/std), as you would at work. Each project takes an hour or more. If one check stays red, use the five steps from chapter 9.
@@ -2343,3 +2381,5 @@ You will read far more code than you write, and more and more of it comes from m
 | a job | the SQL track here, then DevOps and "Code Without Help" |
 
 Write one small Go program every week without any help. That one hour is what makes the difference between knowing Go and being able to do it.
+
+**→ Challenge: Your Own Small Tool**
