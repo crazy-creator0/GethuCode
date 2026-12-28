@@ -1,0 +1,50 @@
+{
+  "id": "java-c22-same-report",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "deterministic output",
+    "long",
+    "StringBuilder"
+  ],
+  "title": "The Same Report, Byte for Byte",
+  "whyMatters": "If two runs give two different files, nobody can compare them. Then nobody can check them either.",
+  "prompt": "Build the report text. `accepted` holds `<zone> <grams>`, `rejected` holds the finished lines such as `3|DUP`.\n\n- First `N|<count>|<total grams>`, then `S|...`. **Both** lines always, also with zeros\n- Then the rejected lines in their order\n- Every line ends with `\\n`, also the last one. The total can be bigger than an `int`",
+  "functionSignature": "static String report(List<String> accepted, List<String> rejected)",
+  "starterCode": "import java.util.*;\n\npublic class Main {\n    static String report(List<String> accepted, List<String> rejected) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "report(List.of(\"N 120\", \"S 80\", \"N 40\"), List.of(\"3|DUP\", \"4|GRAMS\"))",
+      "description": "both parts",
+      "expected": "\"N|2|160\\nS|1|80\\n3|DUP\\n4|GRAMS\\n\""
+    },
+    {
+      "call": "report(List.of(), List.of())",
+      "description": "an empty shift still has two lines",
+      "expected": "\"N|0|0\\nS|0|0\\n\""
+    },
+    {
+      "call": "report(List.of(\"S 5\"), List.of())",
+      "description": "only the south",
+      "expected": "\"N|0|0\\nS|1|5\\n\""
+    },
+    {
+      "call": "report(Collections.nCopies(50000, \"N 50000\"), List.of())",
+      "description": "more than an int can hold",
+      "expected": "\"N|50000|2500000000\\nS|0|0\\n\""
+    },
+    {
+      "call": "report(List.of(), List.of(\"9|SHAPE\", \"2|ID\"))",
+      "description": "the order of the rejected lines stays",
+      "expected": "\"N|0|0\\nS|0|0\\n9|SHAPE\\n2|ID\\n\""
+    }
+  ],
+  "solutionCode": "import java.util.*;\n\npublic class Main {\n    static String report(List<String> accepted, List<String> rejected) {\n        StringBuilder out = new StringBuilder();\n        for (String zone : List.of(\"N\", \"S\")) {\n            int count = 0;\n            long total = 0;\n            for (String a : accepted) {\n                if (!a.startsWith(zone)) continue;\n                count++;\n                total += Integer.parseInt(a.substring(2));\n            }\n            out.append(zone).append('|').append(count).append('|').append(total).append('\\n');\n        }\n        for (String r : rejected) out.append(r).append('\\n');\n        return out.toString();\n    }\n}",
+  "hints": [
+    "Walk through a fixed list: `List.of(\"N\", \"S\")`. Then the order never depends on the data.",
+    "Use `long` for the total.",
+    "Append `\\n` yourself. `println` uses other line ends on Windows."
+  ],
+  "explanation": "A fixed order, fixed line ends, no date in the file: the same input gives the same bytes on every computer."
+}

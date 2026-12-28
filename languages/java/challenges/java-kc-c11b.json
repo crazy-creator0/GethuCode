@@ -1,0 +1,26 @@
+{
+  "id": "java-kc-c11b",
+  "track": "java",
+  "type": "mcq",
+  "difficulty": "review",
+  "title": "Chapter 11B Knowledge Check — Inside the JVM",
+  "concepts": [
+    "knowledge-check"
+  ],
+  "prompt": "A worker returned, but a live static queue still holds every processed shipment. Why does the live set grow?",
+  "options": [
+    {
+      "text": "Returning from a method automatically transfers all locals to the heap",
+      "correct": false
+    },
+    {
+      "text": "The queue provides a strong path to each shipment",
+      "correct": true
+    },
+    {
+      "text": "The JIT permanently disables collection for hot methods",
+      "correct": false
+    }
+  ],
+  "explanation": "A method return removes its frame. An independent path through the live queue still reaches the shipments. Optimizing a method does not remove observable references."
+}

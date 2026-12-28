@@ -1,0 +1,50 @@
+{
+  "id": "java-c20b-same-java",
+  "track": "java",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "Java versions",
+    "IDE",
+    "terminal"
+  ],
+  "title": "Works on My Laptop",
+  "whyMatters": "Half of all \"it works for me\" cases end with these two version numbers.",
+  "prompt": "Compare the Java version of the IDE with that of the terminal. Only the **main** version counts:\n\n- `21.0.4` is Java 21, `17` is Java 17\n- Old versions begin with `1.`: `1.8.0_392` is Java **8**\n\nReturn `both 21`, or `IDE 21, terminal 8` if they differ.",
+  "functionSignature": "static String compare(String ide, String terminal)",
+  "starterCode": "public class Main {\n    static String compare(String ide, String terminal) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "compare(\"21.0.4\", \"21.0.1\")",
+      "description": "only the main version counts",
+      "expected": "\"both 21\""
+    },
+    {
+      "call": "compare(\"21.0.4\", \"1.8.0_392\")",
+      "description": "an old Java in the terminal",
+      "expected": "\"IDE 21, terminal 8\""
+    },
+    {
+      "call": "compare(\"17\", \"17.0.9\")",
+      "description": "without dots",
+      "expected": "\"both 17\""
+    },
+    {
+      "call": "compare(\"11.0.2\", \"17.0.2\")",
+      "description": "two new ones",
+      "expected": "\"IDE 11, terminal 17\""
+    },
+    {
+      "call": "compare(\"1.8.0_392\", \"1.7.0_80\")",
+      "description": "two old ones",
+      "expected": "\"IDE 8, terminal 7\""
+    }
+  ],
+  "solutionCode": "public class Main {\n    static String compare(String ide, String terminal) {\n        int a = mainVersion(ide);\n        int b = mainVersion(terminal);\n        return a == b ? \"both \" + a : \"IDE \" + a + \", terminal \" + b;\n    }\n\n    static int mainVersion(String version) {\n        String[] parts = version.split(\"[.]\");\n        return Integer.parseInt(parts[0].equals(\"1\") ? parts[1] : parts[0]);\n    }\n}",
+  "hints": [
+    "Write a small method that turns one version text into its main number, and call it twice.",
+    "A dot means \"any character\" for `split`. Use `split(\"[.]\")`.",
+    "If the first part is `1`, the second part is the main version."
+  ],
+  "explanation": "One small method for one version, and the comparison becomes a single line. Until Java 8 the versions were written as 1.x."
+}

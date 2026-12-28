@@ -626,7 +626,7 @@ export const SUMMARY_PARTS = [
         why: "Strict, typed and everywhere in big companies and banks. Spring Boot is the usual web framework.",
         chapters: [
           { key: "1", idx: 0, title: "First Light",
-            covers: ["The notice board: println, print, printf", "Variables and types", "Arithmetic and Math", "Strings and equals", "Methods", "Scanner input", "Go deeper: overflow, money, char, text blocks", "Project: Parcel Sticker"],
+            covers: ["JDK, bytecode, wrappers and the string pool", "The notice board: println, print, printf", "Variables and types", "Arithmetic and Math", "Strings and equals", "Methods", "Scanner input", "Go deeper: overflow, money, char, text blocks", "Project: Parcel Sticker"],
             note: "Your first Java programs: printing, typed variables, maths, strings, methods and reading input. The compiler checks all types before anything runs.",
             watch: "Compare strings with .equals(), not ==. == checks if it's the same object, not the same text." },
           { key: "2", idx: 1, title: "Decisions and Loops",
@@ -636,7 +636,7 @@ export const SUMMARY_PARTS = [
           { key: "3", idx: 2, title: "Collections: Shelves, Lists and Lookup Books",
             covers: ["Arrays and 2D arrays", "ArrayList", "Records", "HashMap, counting and grouping", "Set", "Stack and queue with ArrayDeque", "Choosing the right one", "Project: Parcel Report"],
             note: "Arrays, lists, records, maps, sets, stacks and queues, and how to choose between them.",
-            watch: "Removing from a list while you walk through it with for-each crashes. Use removeIf." },
+            watch: "A direct structural edit during iteration can fail. Use iterator.remove when supported or removeIf." },
           { key: "4", idx: 3, title: "Lambdas and Streams: The Conveyor Belt",
             covers: ["Lambdas and ::", "filter, map, toList", "sum, max, count, reduce", "Comparator", "Collectors and groupingBy", "Optional", "Lazy streams", "Project: Delivery Dashboard"],
             note: "Hand rules to methods with lambdas, then filter, change, sort and group data with streams.",
@@ -669,54 +669,203 @@ export const SUMMARY_PARTS = [
             covers: ["Files and Path", "Folders", "Large files line by line", "CSV and JSON", "Regular expressions", "args and picocli"],
             note: "Reading and writing files, CSV and JSON, patterns in text and command-line tools.",
             watch: "Use try-with-resources for files and streams so they close even when an error happens." },
-          { key: "10", idx: 11, title: "SQL & Databases",
+          {
+            "key": "9B",
+            "idx": 11,
+            "title": "Time, Text and Reliable Files",
+            "covers": [
+              "calendar arithmetic and elapsed time",
+              "decimal policy, locale and identifiers",
+              "NIO, buffers and atomic replacement",
+              "standard APIs and data boundaries"
+            ],
+            "note": "A New York customer books a pickup for noon tomorrow. The Madurai desk promises 24 hours. Use a fixed clock to find a day on which those promises disagree, then export a reproducible receipt.",
+            "watch": "A local date and time alone cannot identify an instant during a repeated hour."
+          },
+          {
+            "key": "9C",
+            "idx": 12,
+            "title": "Reflection, Modules and HTTP Clients",
+            "covers": [
+              "runtime annotations and reflection",
+              "service discovery and module boundaries",
+              "transport, selectors and framing",
+              "loopback HTTP and timeouts"
+            ],
+            "note": "A partner changes its response format. Build a small validator, find a provider and handle a failed HTTP request before the office prints a misleading label.",
+            "watch": "A successful connection can carry an error status. Validate both the status and the payload."
+          },
+          { key: "10", idx: 13, title: "SQL & Databases",
             covers: ["Tables, keys and joins", "JDBC", "PreparedStatement", "Transactions", "Optimistic locking", "Spring Data JPA", "Flyway migrations"],
             note: "Databases from Java: safe queries, all-or-nothing changes, JPA and versioned migrations.",
             watch: "With JDBC, always use PreparedStatement with ? placeholders. String concatenation means SQL injection." },
-          { key: "11", idx: 12, title: "Testing",
-            covers: ["What a test is", "JUnit 5", "Edge cases and parameterized tests", "Testing errors", "Fakes and Mockito", "Test-driven development", "Assessment: Parcel Audit"],
+          {
+            "key": "10B",
+            "idx": 14,
+            "title": "One Box, Two Buyers",
+            "covers": [
+              "lost updates and connection boundaries",
+              "conditional updates and rollback",
+              "concurrent sessions and query plans",
+              "entity lifecycle, locking and N+1"
+            ],
+            "note": "The shelf shows zero, yet two buyers have receipts. Reproduce the lost update, design a transaction that protects the promise and verify both stock and receipts.",
+            "watch": "A nonnegative balance alone cannot detect two buyers receiving the same last unit."
+          },
+          { key: "11", idx: 15, title: "Testing",
+            covers: ["What a test is", "JUnit 5", "Edge cases and parameterized tests", "Testing errors", "Fakes and Mockito", "Test-driven development", "Bug hunting and refactoring", "Assessment: Parcel Audit"],
             note: "Tests with JUnit 5, edge cases, errors, fakes, and writing the test first.",
             watch: "Mocking everything tests your mocks, not your code. Mock only slow or external parts (network, time, database)." },
-          { key: "12", idx: 13, title: "Web APIs with Spring Boot",
+          {
+            "key": "11B",
+            "idx": 16,
+            "title": "Inside the JVM",
+            "covers": [
+              "class loading and bytecode",
+              "stacks, heap and references",
+              "GC roots, retention and reclamation",
+              "Profiling and latency percentiles",
+              "JIT and reliable measurement"
+            ],
+            "note": "Follow real bytecode, predict frame contents and identify the reference keeping a shipment alive.",
+            "watch": "Eligibility for garbage collection gives no deadline for reclaiming memory."
+          },
+          { key: "12", idx: 17, title: "Web APIs with Spring Boot",
             covers: ["HTTP methods and status codes", "Your first Spring Boot 4 app", "Controllers and JSON", "Services and dependency injection", "Validation and error answers", "Testing with MockMvc"],
             note: "A working parcel API with Spring Boot: controllers, services, validation, clear errors and tests.",
             watch: "Spring does a lot through annotations. When something 'magically' doesn't work, check the annotation and the package scan." },
-          { key: "13", idx: 14, title: "Concurrency",
+          {
+            "key": "12B",
+            "idx": 18,
+            "title": "From HTTP to a Committed Order",
+            "covers": [
+              "context, scopes and startup",
+              "MVC dispatch, validation and responses",
+              "AOP, rollback and propagation",
+              "API compatibility and overload behavior"
+            ],
+            "note": "The order succeeded just before the connection dropped. Trace the request through Spring, reproduce the retry and prove that repeating it cannot charge stock twice.",
+            "watch": "A failed HTTP exchange alone cannot tell the caller whether the database committed."
+          },
+          { key: "13", idx: 19, title: "Concurrency",
             covers: ["Tasks and workers", "ExecutorService and Future", "Race conditions, atomics, locks", "CompletableFuture", "Virtual threads and Semaphore"],
             note: "Several workers at once: teams of threads, shared data without mistakes, and virtual threads.",
             watch: "Shared mutable state between threads needs synchronisation or concurrent collections. HashMap is not thread-safe." },
-          { key: "13B", idx: 15, title: "WebSockets & Real-Time",
+          { key: "13B", idx: 20, title: "WebSockets & Real-Time",
             covers: ["Polling, SSE or WebSocket", "A WebSocket handler", "Broadcast and rooms", "Reconnect and replay"],
             note: "Keep the line open: a live board, rooms, and no lost messages after a broken connection.",
             watch: "Each open connection uses server resources. Clean up sessions when clients disconnect." },
-          { key: "14", idx: 16, title: "Security",
+          {
+            "key": "13C",
+            "idx": 21,
+            "title": "Thread Safety and the Java Memory Model",
+            "covers": [
+              "lifecycle and cancellation",
+              "happens-before and visibility",
+              "atomicity and contention",
+              "monitors, explicit locks and queues",
+              "pool sizing and backpressure",
+              "futures and virtual threads"
+            ],
+            "note": "Reproduce a lost update, publish a result safely and put an explicit bound on work waiting for a worker.",
+            "watch": "A volatile access orders publication. An entire read-modify-write still needs coordination."
+          },
+          { key: "14", idx: 22, title: "Security",
             covers: ["Authentication and authorization", "Passwords with BCrypt", "Login with JWT", "Injection, XSS, paths, SSRF", "Secrets and dependency updates"],
             note: "Who are you and may you do this, safe passwords, tokens, and trusting nothing that comes in.",
             watch: "Don't write your own crypto or token checks. Use Spring Security and well-known libraries." },
-          { key: "15", idx: 17, title: "Production & DevOps",
+          { key: "15", idx: 23, title: "Production & DevOps",
             covers: ["One JAR with Maven", "Environment and profiles", "Docker images and layers", "CI with GitHub Actions", "Rolling out and going back"],
             note: "From your PC to a server: one JAR, settings from outside, Docker, CI and safe rollouts.",
             watch: "Different settings per environment belong in profiles or env vars, never in if statements in code." },
-          { key: "16", idx: 18, title: "Fullstack Bridge: Frontend Meets Backend",
+          { key: "16", idx: 24, title: "Fullstack Bridge: Frontend Meets Backend",
             covers: ["A page that calls your API", "Same origin and CORS", "Loading, empty and error states", "Form errors", "Late answers and double rows"],
             note: "Where frontend and backend meet: fetch, CORS, screen states, form errors and races.",
             watch: "Return the same error shape from every endpoint, so the frontend needs one error handler, not twenty." },
-          { key: "17", idx: 19, title: "Caching & Background Jobs",
+          { key: "17", idx: 25, title: "Caching & Background Jobs",
             covers: ["Cache, hit and miss", "Lifetime and clearing", "LRU", "@Cacheable, Caffeine, Redis", "Background jobs and queues", "Retries"],
             note: "Faster answers with caches, work in the background, and trying again with limits.",
             watch: "@Async on a method called from the same class does nothing, because Spring's proxy is skipped." },
-          { key: "18", idx: 20, title: "API Design at Scale",
+          { key: "18", idx: 26, title: "API Design at Scale",
             covers: ["Pages and cursors", "API versions", "Rate limits", "Idempotency keys", "Assessment: Last Parcel"],
             note: "Rules for an API that many programs use: cursors, versions, limits and safe retries.",
             watch: "Page size must have a maximum, or one request for ?size=1000000 can take down your server." },
-          { key: "19", idx: 21, title: "Observability & Monitoring",
+          { key: "19", idx: 27, title: "Observability & Monitoring",
             covers: ["Liveness and readiness", "Counters, gauges, timers", "Percentiles", "Traces", "Good alarms"],
             note: "Notice problems before customers do: probes, metrics, percentiles, traces and alarms.",
             watch: "Metrics with a user id or URL with ids as a label explode in size. Keep label values to a small fixed set." },
-          { key: "20", idx: 22, title: "Environments, Packaging & Tooling",
+          { key: "20", idx: 28, title: "Environments, Packaging & Tooling",
             covers: ["Maven wrapper and JDK versions", "Version numbers and BOMs", "Modules and build order", "Spotless and Git hooks", "Your own shop on your PC", "Assessment: Release Monitor"],
             note: "One command for everybody, clear versions, automatic checks, and a small shop you build yourself.",
             watch: "Pin the JDK version in the build file and CI. 'Works on 21, breaks on 17' is a common deploy failure." },
+          {
+            "key": "20B",
+            "idx": 29,
+            "title": "From Local Edit to Reviewed Release",
+            "covers": [
+              "IDE and terminal parity",
+              "Git history and regression isolation",
+              "Maven and Gradle builds",
+              "review, documentation and release evidence"
+            ],
+            "note": "A teammate cannot reproduce yesterday’s release. Recreate the build from a clean folder, isolate a regression and hand over a change that somebody else can verify.",
+            "watch": "Keep machine-specific settings out of the repository and test the packaged artifact from a clean directory."
+          },
+          {
+            "key": "21",
+            "idx": 30,
+            "title": "From One Service to Reliable Messaging",
+            "covers": [
+              "modular monolith and service ownership",
+              "outbox, retries and deduplication",
+              "queues, logs and cache invalidation",
+              "sagas, consistency and incident evidence"
+            ],
+            "note": "The booking service saved an order and stopped before sending its event. Decide what belongs in one transaction, where retries should occur and when a second service is worth operating.",
+            "watch": "A broker acknowledgement alone cannot prove that a consumer committed its business effect."
+          },
+          {
+            "key": "22",
+            "idx": 31,
+            "title": "Independent Core Java Application",
+            "covers": [
+              "input grammar and acceptance criteria",
+              "records, validation and aggregation",
+              "failure recovery and tests",
+              "independent project checkpoint",
+              "transfer and regression design"
+            ],
+            "note": "Build a deterministic manifest reconciler from a blank directory. Another shift must be able to reproduce your report from the same input.",
+            "watch": "An invalid first row must never claim an identifier. Keep leading zeros and report original line numbers."
+          },
+          {
+            "key": "23",
+            "idx": 32,
+            "title": "Production-Oriented Backend Application",
+            "covers": [
+              "HTTP contracts and test fixtures",
+              "transactions and concurrent integration tests",
+              "persistence, migrations and operability",
+              "independent service checkpoint",
+              "tenant isolation and design review"
+            ],
+            "note": "Build a local reservation API that survives overlapping buyers, lost replies and a process restart. Show exactly where its guarantees end.",
+            "watch": "A successful retry must find the original result even when no stock remains. A rolled-back attempt must leave its key free."
+          },
+          {
+            "key": "24",
+            "idx": 33,
+            "title": "Performance Investigation and Incident Response",
+            "covers": [
+              "impact, hypotheses and containment",
+              "operation counts and profiling",
+              "complexity and regression tests",
+              "independent incident checkpoint",
+              "out-of-order events and retention"
+            ],
+            "note": "Reproduce a slowdown on a local JVM, test competing explanations, repair the cause and write a report another engineer can verify.",
+            "watch": "A shorter time is weak evidence if the repair silently skipped work. Compare input, checksum, retained state and repeatable operation counts."
+          },
         ]
       },
       {

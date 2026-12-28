@@ -1,0 +1,62 @@
+{
+  "id": "java-c22-first-reason",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "validation",
+    "specification",
+    "Set"
+  ],
+  "title": "The First Reason Wins",
+  "whyMatters": "Two people read the same rules and write two different parsers. The order of the checks is where they differ.",
+  "prompt": "Check one row with the rules of the lab. Return the **first** reason that fits, or `OK`:\n\n1. `SHAPE`: not exactly three fields between `|`\n2. `ID`: not 1 to 12 digits (0 to 9)\n3. `ZONE`: not `N` or `S`\n4. `GRAMS`: not 1 to 5 digits, or not between 1 and 50000\n5. `DUP`: the ID is already in `accepted`\n\nOnly an accepted ID goes into `accepted`.",
+  "functionSignature": "static String check(String row, Set<String> accepted)",
+  "starterCode": "import java.util.*;\n\npublic class Main {\n    static String check(String row, Set<String> accepted) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "setup": "var s = new TreeSet<String>();",
+      "call": "check(\"007|N|120\", s) + \" \" + check(\"7|S|80\", s) + \" \" + check(\"007|N|120\", s) + \" \" + s",
+      "description": "007 and 7 are two different IDs",
+      "expected": "\"OK OK DUP [007, 7]\""
+    },
+    {
+      "setup": "var s = new TreeSet<String>();",
+      "call": "check(\"03|N|0\", s) + \" \" + check(\"03|N|40\", s) + \" \" + s",
+      "description": "a rejected row must not block the ID",
+      "expected": "\"GRAMS OK [03]\""
+    },
+    {
+      "call": "check(\"10|S|\", new HashSet<>())",
+      "description": "an empty weight is a weight problem",
+      "expected": "\"GRAMS\""
+    },
+    {
+      "call": "check(\"bad\", new HashSet<>()) + \" \" + check(\"\", new HashSet<>()) + \" \" + check(\"1|N|5|\", new HashSet<>())",
+      "description": "wrong shape",
+      "expected": "\"SHAPE SHAPE SHAPE\""
+    },
+    {
+      "call": "check(\"x|W|0\", new HashSet<>()) + \" \" + check(\"1|W|0\", new HashSet<>())",
+      "description": "the first reason wins",
+      "expected": "\"ID ZONE\""
+    },
+    {
+      "call": "check(\"1|N|50000\", new HashSet<>()) + \" \" + check(\"1|N|50001\", new HashSet<>()) + \" \" + check(\"1|N|-5\", new HashSet<>())",
+      "description": "the limits",
+      "expected": "\"OK GRAMS GRAMS\""
+    },
+    {
+      "call": "check(\"||\", new HashSet<>()) + \" \" + check(\"1234567890123|N|5\", new HashSet<>())",
+      "description": "an ID that is empty or too long",
+      "expected": "\"ID ID\""
+    }
+  ],
+  "solutionCode": "import java.util.*;\n\npublic class Main {\n    static String check(String row, Set<String> accepted) {\n        String[] f = row.split(\"[|]\", -1);\n        if (f.length != 3) return \"SHAPE\";\n        if (!f[0].matches(\"[0-9]{1,12}\")) return \"ID\";\n        if (!f[1].equals(\"N\") && !f[1].equals(\"S\")) return \"ZONE\";\n        if (!f[2].matches(\"[0-9]{1,5}\")) return \"GRAMS\";\n        int grams = Integer.parseInt(f[2]);\n        if (grams < 1 || grams > 50000) return \"GRAMS\";\n        return accepted.add(f[0]) ? \"OK\" : \"DUP\";\n    }\n}",
+  "hints": [
+    "`row.split(\"[|]\", -1)`: the -1 keeps empty fields at the end.",
+    "Write one `if ... return` for each rule, in the order of the list.",
+    "`accepted.add(id)` returns `false` if the ID was there already. Call it only at the very end."
+  ],
+  "explanation": "The code has the same order as the rules, so you can check one against the other line by line. The set changes only when everything else is right."
+}

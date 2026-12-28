@@ -1,0 +1,61 @@
+{
+  "id": "java-c11-festival",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "refactoring",
+    "open/closed",
+    "lambdas"
+  ],
+  "title": "Festival Price Without Touching Checkout",
+  "whyMatters": "Every new `if` inside checkout can break yesterday's prices. A new rule beside it cannot.",
+  "prompt": "Write two methods:\n\n- `checkout(int kg, FeeRule rule)` throws an `IllegalArgumentException` for a weight below 0. Otherwise it returns the fee of the rule\n- `festival(FeeRule normal, int percent)` returns a **new rule**: the normal fee minus so many percent, in whole rupees (cut the rest)\n\n`checkout(4, festival(kg -> kg < 5 ? 30 : 50, 10))` returns `27`.",
+  "functionSignature": "static int checkout(int kg, FeeRule rule)",
+  "starterCode": "public class Main {\n    // Ready to use\n    interface FeeRule {\n        int fee(int kg);\n    }\n\n    static int checkout(int kg, FeeRule rule) {\n        // Write your code here\n    }\n\n    static FeeRule festival(FeeRule normal, int percent) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "checkout(4, festival(kg -> kg < 5 ? 30 : 50, 10))",
+      "description": "the example",
+      "expected": "27"
+    },
+    {
+      "call": "checkout(5, kg -> kg < 5 ? 30 : 50)",
+      "description": "the old rule works as before",
+      "expected": "50"
+    },
+    {
+      "call": "checkout(-1, kg -> 30)",
+      "throws": true,
+      "description": "a weight below 0",
+      "expected": "throws IllegalArgumentException"
+    },
+    {
+      "call": "checkout(-1, festival(kg -> 30, 50))",
+      "throws": true,
+      "description": "below 0 with a festival rule too",
+      "expected": "throws IllegalArgumentException"
+    },
+    {
+      "call": "checkout(0, kg -> 30)",
+      "description": "0 kg is allowed",
+      "expected": "30"
+    },
+    {
+      "call": "checkout(9, festival(festival(kg -> 100, 10), 10))",
+      "description": "a festival on top of a festival",
+      "expected": "81"
+    },
+    {
+      "call": "checkout(5, festival(kg -> kg < 5 ? 30 : 33, 10))",
+      "description": "cut to whole rupees",
+      "expected": "29"
+    }
+  ],
+  "solutionCode": "public class Main {\n    // Ready to use\n    interface FeeRule {\n        int fee(int kg);\n    }\n\n    static int checkout(int kg, FeeRule rule) {\n        if (kg < 0) throw new IllegalArgumentException(\"weight below 0\");\n        return rule.fee(kg);\n    }\n\n    static FeeRule festival(FeeRule normal, int percent) {\n        return kg -> normal.fee(kg) * (100 - percent) / 100;\n    }\n}",
+  "hints": [
+    "`festival` returns a lambda: `return kg -> ...;`. Inside it, ask `normal.fee(kg)`.",
+    "Multiply first, divide last. `percent / 100` would be 0 with whole numbers."
+  ],
+  "explanation": "Checkout was written once and did not change for the festival. The new rule wraps the old one. This pattern has a name: decorator."
+}

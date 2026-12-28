@@ -1,0 +1,59 @@
+{
+  "id": "java-c13c-wait-circle",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "deadlock",
+    "locks",
+    "graph"
+  ],
+  "title": "Who Waits for Whom?",
+  "whyMatters": "This is what `jstack` does when it prints \"Found one Java-level deadlock\".",
+  "prompt": "`holds` says which clerk holds each lock. `wants` says which lock each clerk waits for. A clerk that is not in `wants` is working.\n\nReturn `true` if some clerks wait for each other in a circle, so that none of them can ever go on. A long queue behind one working clerk is **not** a deadlock.",
+  "functionSignature": "static boolean deadlock(Map<String, String> holds, Map<String, String> wants)",
+  "starterCode": "import java.util.*;\n\npublic class Main {\n    static boolean deadlock(Map<String, String> holds, Map<String, String> wants) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "deadlock(Map.of(\"stamp\", \"Anbu\", \"roll\", \"Meena\"), Map.of(\"Anbu\", \"roll\", \"Meena\", \"stamp\"))",
+      "description": "two wait for each other",
+      "expected": "true"
+    },
+    {
+      "call": "deadlock(Map.of(\"stamp\", \"Anbu\", \"roll\", \"Meena\"), Map.of(\"Meena\", \"stamp\"))",
+      "description": "one is still working",
+      "expected": "false"
+    },
+    {
+      "call": "deadlock(Map.of(\"a\", \"A\", \"b\", \"B\", \"c\", \"C\"), Map.of(\"A\", \"b\", \"B\", \"c\", \"C\", \"a\"))",
+      "description": "a circle of three",
+      "expected": "true"
+    },
+    {
+      "call": "deadlock(Map.of(\"a\", \"A\"), Map.of(\"B\", \"a\", \"C\", \"a\", \"D\", \"a\"))",
+      "description": "three in a queue",
+      "expected": "false"
+    },
+    {
+      "call": "deadlock(Map.of(), Map.of(\"A\", \"a\"))",
+      "description": "the lock is free",
+      "expected": "false"
+    },
+    {
+      "call": "deadlock(Map.of(\"a\", \"A\", \"b\", \"B\"), Map.of(\"A\", \"b\", \"B\", \"a\", \"Z\", \"a\"))",
+      "description": "one stands outside of the circle",
+      "expected": "true"
+    },
+    {
+      "call": "deadlock(Map.of(\"b\", \"B\", \"c\", \"C\", \"d\", \"D\"), Map.of(\"A\", \"b\", \"B\", \"c\", \"C\", \"d\"))",
+      "description": "a long chain, but D is working",
+      "expected": "false"
+    }
+  ],
+  "solutionCode": "import java.util.*;\n\npublic class Main {\n    static boolean deadlock(Map<String, String> holds, Map<String, String> wants) {\n        for (String start : wants.keySet()) {\n            Set<String> seen = new HashSet<>();\n            String clerk = start;\n            while (clerk != null && wants.containsKey(clerk)) {\n                if (!seen.add(clerk)) return true;\n                clerk = holds.get(wants.get(clerk));\n            }\n        }\n        return false;\n    }\n}",
+  "hints": [
+    "Follow the chain: the clerk wants a lock, the lock has a holder, and what does the holder want?",
+    "The chain ends when somebody is working or when the lock is free. If you meet a clerk twice, it is a circle."
+  ],
+  "explanation": "If everybody takes the locks in the same order, such a circle cannot appear. That is the cheapest cure for deadlocks."
+}

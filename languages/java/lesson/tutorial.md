@@ -10,16 +10,63 @@
 
 | Selvi's office | Java idea | Lab |
 |---|---|---|
+| From a file to a running program | JDK, bytecode and the JVM | 1.0 |
 | The notice board | `println`, `print`, `printf` | 1.1 |
 | Labelled boxes | variables | 1.2 |
 | The size of a box | types | 1.3 |
 | Working out the bill | arithmetic | 1.4 |
+| When the label is wider than the sum | promotion, precision and operators | 1.4B |
 | Writing on stickers | strings | 1.5 |
+| A missing scan is different from zero | wrappers, parsing and decimals | 1.5B |
+| Two labels with identical ink | pool, Unicode and text operations | 1.5C |
 | A rule everyone can use | methods | 1.6 |
 | Asking the customer | `Scanner` input | 1.7 |
 
 > [!tip] How to use this page
-> Every Java box has a **▶ Run** button. It is real Java: your code is compiled and then runs here in the browser. You see it move **one line at a time**, with the boxes in memory next to it. The first run takes a few seconds, because the compiler has to load. Change the code and run it again.
+> Boxes with **▶ Run** compile and run in a browser sandbox. Connect for the first compiler download. Local labs need a JDK on your computer. You see it move **one line at a time**, with the boxes in memory next to it. The first run takes a few seconds, because the compiler has to load. Change the code and run it again.
+
+---
+
+### Lab 1.0 — From a file to a running program
+
+**Use this book in three passes.** Predict one output without running the code. Change one assumption and rerun it. Then close the example and solve a related challenge from memory. Browser boxes support a Java subset. Use the local file link and JDK 21 for operating system, reflection, network and concurrency labs.
+
+**Come back after a gap.** Every chapter has a “Try a different situation” prompt. Explain your reasoning before opening the comparison. Choose a review for tomorrow or mark your explanation complete. Successful reviews are spaced over 1, 3, 7, 14, 30 and 60 days on this browser. Keep local project reports in your own folder. Neither reading nor a self-rating proves you can reproduce the work.
+
+Selvi emails one file to another branch. Does the recipient need a compiler to run it? Try the full trip once with **JDK 21**. Save this as `Main.java` in an empty folder.
+
+```java local
+// Main.java
+public class Main {
+    static int bill(int fee, int tax) { return fee + tax; }
+    public static void main(String[] args) {
+        System.out.println(bill(30, 5));
+    }
+}
+```
+
+```bash
+javac --release 21 Main.java
+javap -c Main
+java -cp . Main
+```
+
+1. A JDK is the developer kit. It supplies `javac`, `javap` and the runtime. JRE describes the runtime environment, including libraries and the JVM. A separate JRE download is unnecessary here.
+2. `javac` type-checks source and writes `Main.class`. Read `bill` in the disassembly. Two loads put values on an operand stack, `iadd` consumes them, `ireturn` sends 35 back. Change + to - in the source and run **without compiling**. Explain why it still prints 35.
+3. `java` finds the class through the classpath (dot means this folder), loads it and invokes the classic `public static void main(String[] args)` entry point. Compatible JVMs implement the bytecode on different operating systems. An older runtime may reject newer class files. Check both `java -version` and `javac -version`.
+
+**Break it twice.** Remove the semicolon. The compiler rejects the source. Restore it, change the expression to `fee / tax` and pass zero. Compilation succeeds, then the JVM reports ArithmeticException. Restore the original before continuing.
+
+<details>
+<summary>Move the class into a package</summary>
+
+Add `package office;` at the top. Run `javac -d out Main.java` then `java -cp out office.Main`. The loader searches beneath out for office/Main.class. An import shortens a name. Standard libraries come with the JDK. An external library also needs its JAR on the build and run paths. Named modules use a module path and declared dependencies in module-info.java.
+
+</details>
+
+**Check yourself.** Send only Main.class to a teammate with a compatible runtime. They can execute the compiled program. Editing it normally requires the source and another compile. Browser Run handles compilation for supported snippets. Use the local commands when inspecting the real JVM.
+
+**→ Challenge: Where Does the Class File Go?**
 
 ---
 
@@ -337,6 +384,52 @@ System.out.println(Math.max(3, 8) + Math.abs(-5));
 
 ---
 
+### Lab 1.4B — When the label is wider than the sum
+
+Two counters each hold two billion grams. Which total becomes negative? Predict all four lines before Run.
+
+```java
+int a = 2_000_000_000;
+int b = a;
+long wrong = a + b;
+long correct = (long) a + b;
+System.out.println(wrong + " " + correct);
+System.out.println(-7 / 3 + " " + -7 % 3 + " " + Math.floorDiv(-7, 3));
+int i = 2;
+System.out.println(i++ + ++i);
+System.out.println((-8 >> 1) + " " + (-8 >>> 1));
+```
+
+Addition chooses its type from the operands. Signed 32-bit two’s complement wraps to −294967296 before assignment. Widening first yields 4000000000. Going one below MIN_VALUE wraps the other way. Use `Math.addExact` or `Math.multiplyExact` to reject overflow. Underscores just separate digits. Division truncates toward zero, so -7 gives quotient -2 and remainder -1. Flooring gives -3.
+
+**Trace with a pencil.** Precedence groups operations. Java evaluates operands left to right. Postfix returns 2 and leaves 3, prefix leaves and returns 4. Rewrite this as three statements. Right shift copies the sign bit, unsigned right shift inserts zeroes. Mask with `flags & 1` to read the lowest bit, combine flags with `a | b` or toggle with `a ^ b`.
+
+```java
+byte small = 127;
+small += 1;
+System.out.println(small);
+double fraction = true ? 1 : 2.5;
+System.out.println(fraction);
+System.out.println(0.1 + 0.2);
+System.out.println(1.0 / 0.0);
+System.out.println(Double.isNaN(0.0 / 0.0));
+```
+
+A byte plus an int promotes to int. Compound assignment narrows back, here to -128. Try replacing it with `small = small + 1`. The conditional expression promotes 1 to double even when the other branch is skipped. Floating division can produce infinity or NaN. A very tiny magnitude can underflow to zero. Compare approximate measurements with a tolerance appropriate for their units.
+
+<details>
+<summary>Which variable gets a default?</summary>
+
+A primitive variable holds a value such as int or boolean. A reference holds a way to reach an object or null. Instance fields belong to one object. Static fields are shared per loaded class. Fields and array slots start with zero, false or null. A local must be definitely assigned on every path reaching a read. Try `int fee; System.out.println(fee);`. The declaration creates a name, the first assignment initializes it. A parameter can shadow a field, so `this.fee = fee` updates the current instance. Scope limits name use. A reachable object can live beyond that scope. Local `var` infers one fixed type from an initializer. Neither `var missing = null` nor a `var` field works.
+
+</details>
+
+**Repair.** Test three maximum readings in Honest Average. Explain why casting the completed sum fails even if the return type is double.
+
+**→ Challenge: Does It Still Fit?**
+
+---
+
 ### Lab 1.5 — Strings: Writing on Stickers
 
 A `String` is text. `+` glues text together, also with numbers:
@@ -424,6 +517,80 @@ System.out.println("a7".equalsIgnoreCase(typed));
 **→ Challenge: Name Tag**
 
 **→ Challenge: Same Pickup Code**
+
+---
+
+### Lab 1.5B — A missing scan is different from zero
+
+The scanner returns text. Parse valid digits. Preserve a missing scan until a business rule decides what it means.
+
+```java
+Integer quantity = null;
+System.out.println(quantity == null ? "rescan" : quantity + 10);
+Integer x = 42;
+Integer y = 42;
+System.out.println(x == y);
+System.out.println(Integer.valueOf("300").equals(Integer.valueOf(300)));
+System.out.println(Integer.parseInt("003") + 1);
+```
+
+Replace the first print with `System.out.println(quantity + 10);`. Java tries `quantity.intValue()` before addition, causing NullPointerException. Restore the guard. `parseInt` reads a primitive from text, `valueOf` returns a wrapper, `intValue` converts a Number. Blank text needs validation.
+
+**Predict again.** Boxing small int constants from −128 to 127 shares identity. Larger values may be cached too, so use value equality. Generics like List<Integer> need reference types. Prefer int, double, boolean and primitive streams for dense calculations. Integer, Double and Boolean can represent missing data but repeated boxing can add allocation and unboxing work.
+
+```java local
+// DecimalLab.java
+import java.math.*;
+class DecimalLab {
+    public static void main(String[] args) {
+        var fee = new BigDecimal("0.10");
+        var third = fee.divide(BigDecimal.valueOf(3), 2, RoundingMode.HALF_UP);
+        assert third.toPlainString().equals("0.03");
+        assert BigInteger.TWO.pow(100).bitLength() == 101;
+        System.out.println(fee.subtract(third.multiply(BigDecimal.valueOf(3))));
+    }
+}
+```
+
+Run `java -ea DecimalLab.java`. Splitting ten cents three ways leaves one cent. Assign the remainder explicitly. BigInteger grows beyond long. Construct BigDecimal from decimal text to avoid embedding binary approximation. A repeating quotient needs a rounding rule. Change the fee to 0.11 and repair the check.
+
+**→ Challenge: Spot the Bug: Unscanned Crates**
+
+---
+
+### Lab 1.5C — Two labels with identical ink
+
+Will reprinting a label reuse the same object? Choose a prediction, step through the references, then compare with Run.
+
+[java-sim:strings]
+
+```java
+String a = "AB";
+String b = "A" + "B";
+String c = new String("AB");
+System.out.println(a == b);
+System.out.println(a == c);
+System.out.println(a.equals(c));
+System.out.println(c.intern() == a);
+String tag = "A🚚";
+System.out.println(tag.length());
+System.out.println(tag.codePointCount(0, tag.length()));
+```
+
+Constant concatenation is folded and pooled. Replace `"A"` with a non-final variable and compare again. Runtime concatenation need not share identity with a literal. Immutable text can be shared without one customer changing another’s label. `intern()` returns a canonical reference. Compare nullable inputs with `java.util.Objects.equals(a, c)`.
+
+A Java char is one UTF-16 code unit. The truck occupies two. Count code points here to get two symbols including A. Combining marks can still make several code points look like one. Encode files explicitly as UTF-8. Test empty text, Tamil and emoji before slicing labels.
+
+**Try a realistic change.** Split `"TN.007"` with `split("\\.")`. Java decoding leaves a backslash for the regex engine. A plain dot matches almost any character. Keep 007 as text. Normalize machine keys with `toUpperCase(java.util.Locale.ROOT)`. `strip` follows Java whitespace rules, `trim` removes end characters up to U+0020. Compare `" ".isBlank()` and `" ".isEmpty()`.
+
+**→ Challenge: Spot the Bug: Short Label Printer**
+
+<details>
+<summary>Print 10,000 labels</summary>
+
+Repeatedly appending to an immutable prefix can copy the entire growing text each time. Accumulate in a local StringBuilder. StringBuffer synchronizes individual operations, which alone cannot protect a multi-step edit. For a fixed multiline template try a Java text block with a newline after the opening three quotes.
+
+</details>
 
 ---
 
@@ -742,6 +909,7 @@ Three more. The first one does not start at all, the other two run and give a wr
 | Rows and columns | loops inside loops | 2.3C |
 | Until the queue is empty | `while`, `break`, `continue` | 2.4 |
 | One counter per kind | `switch` | 2.5 |
+| Prove the last stop is visited | guards, labels and invariants | 2.5B |
 | Where did it go wrong? | finding a bug step by step | 2.6 |
 
 ---
@@ -1383,6 +1551,31 @@ System.out.println(prime + " after " + laps + " laps");
 
 ---
 
+### Lab 2.5B — Prove the last stop is visited
+
+Reject a missing route or an empty list before counting. For `route != null && !route.isEmpty()` draw the three feasible rows. Null skips the call, empty reaches it and fails, nonempty passes. Negating this guard gives `route == null || route.isEmpty()`. Return early and keep the normal path flat.
+
+```java
+int accepted = 0;
+routes:
+for (int r = 0; r < 4; r++) {
+    for (int stop = 0; stop < 3; stop++) {
+        if (r == 1) continue routes;
+        if (r == 3 && stop == 1) break routes;
+        accepted++;
+    }
+}
+System.out.println(accepted);
+```
+
+Before each iteration, accepted counts exactly the previously visited usable stops. Trace 3 + 0 + 3 + 1. Remove the first label from the continue and log how often the inner test runs. Test lengths 0, 1 and 3. A loop must both preserve its invariant and shrink the remaining work. If a while loop skips its increment on continue, trace two iterations with the same index.
+
+**Change the rule on JDK 21.** In Main, set `Object scan = null;` then `int size = switch (scan) { case null -> 0; case String s -> s.length(); default -> -1; };`. Test null, an empty string and an integer. A switch expression must cover its inputs. Without a null case a null selector normally throws, even with default. Arrow arms avoid traditional colon fall-through. Combine identical arms rather than repeating branches.
+
+**→ Challenge: When the Day Ends Early**
+
+---
+
 ### Lab 2.6 — Find the Bug in Five Steps
 
 Everybody writes bugs, every day. The difference is how you look for them. Beginners change something and hope. Do this instead:
@@ -1538,8 +1731,10 @@ The next three never crash. Use the five steps from Lab 2.6.
 | One card per parcel | `record` | 3.3 |
 | The lookup book | `HashMap` | 3.4 |
 | Counting and sorting into bags | map patterns | 3.4B |
+| What really happens in a bucket | hashing, equality and resizing | 3.4C |
 | Each name only once | `Set` | 3.5 |
 | The pile and the queue | `ArrayDeque` | 3.6 |
+| Which container survives a busy shift? | iteration and collection costs | 3.6B |
 | Which one do I take? | choosing, `Collections` | 3.7 |
 
 ---
@@ -1686,6 +1881,8 @@ System.out.println(rack.length + " rows, " + rack[0].length + " columns");
 ---
 
 ### Lab 3.2 — ArrayList: A List That Grows
+
+[java-sim:array]
 
 ```java
 import java.util.*;
@@ -1835,7 +2032,7 @@ System.out.println(p.withKg(3));
 System.out.println(p.equals(new Parcel("Anbu", 2.5)));
 ```
 
-A card never changes. "Changing" it means making a new card, as `withKg` does.
+These particular components are immutable. A record fixes references but can still point to mutable objects. "Changing" it means making a new card, as `withKg` does.
 
 > [!mistake]
 > - `p.name` works only inside the record. From outside, write `p.name()` with brackets.
@@ -1972,6 +2169,41 @@ for (int i = 0; i < weights.length; i++) {
 
 ---
 
+### Lab 3.4C — What really happens in a bucket
+
+Two parcel IDs land in the same drawer. Does the new slip overwrite the old one? Trace the keys, then change the last lookup.
+
+[java-sim:buckets]
+
+```java
+import java.util.*;
+
+Map<Integer, String> labels = new HashMap<>(4);
+labels.put(1, "A");
+labels.put(5, "B");
+labels.put(1, "C");
+labels.put(null, null);
+System.out.println(labels.size());
+System.out.println(labels.containsKey(null));
+labels.put(2, "D");
+System.out.println(labels.get(5));
+```
+
+**Contract.** HashMap permits a null key and null values. Iteration order is unspecified. Good dispersion gives expected constant lookup. Many colliding keys can force many comparisons. If key equality changes after insertion, lookup behavior is unspecified. Remove before modifying or use stable keys.
+
+<details>
+<summary>OpenJDK 21 implementation model</summary>
+
+For non-null keys OpenJDK mixes the hash with its upper bits using `h ^ (h >>> 16)`. A power-of-two table indexes with `(capacity - 1) & hash`. A crowded bin may become a balanced tree once the table is large enough. A small table may resize instead. Equal hashes with keys that cannot be ordered can still require substantial searching. Never depend on bucket order.
+
+</details>
+
+**Debug it.** Use two separate arrays containing 5 as keys. Why does the second miss? Arrays inherit identity equality. A stable value such as the Integer ID makes a better key.
+
+**→ Challenge: Spot the Bug: Depot Identity**
+
+---
+
 ### Lab 3.5 — Set: Each One Only Once
 
 A set never holds the same thing twice, and it can tell you quickly whether something is in it:
@@ -2095,7 +2327,54 @@ System.out.println(ok && open.isEmpty());
 
 ---
 
+### Lab 3.6B — Which container survives a busy shift?
+
+[java-sim:chain]
+
+A clerk removes damaged entries while a display scrolls the queue. Decide whether the display needs a frozen snapshot or may see updates.
+
+```java
+import java.util.*;
+
+var scans = new ArrayList<>(List.of(5, -1, -1, 7));
+for (var it = scans.iterator(); it.hasNext();) {
+    if (it.next() < 0) it.remove();
+}
+System.out.println(scans);
+```
+
+Remove one minus sign and predict which entries remain. An enhanced for loop hides its iterator. Editing the list directly can throw ConcurrentModificationException. Fail-fast checks are best effort. Use Iterator.remove where supported or `removeIf(x -> x < 0)` for a bulk filter. ListIterator also moves backward and can set a value. Use forEach to visit without structural edits.
+
+| Requirement | First choice | Price or surprise |
+|---|---|---|
+| Jump to row 500 | ArrayList | Growing a full array copies references. Front insertion shifts a suffix |
+| Splice at a known cursor | LinkedList | Finding a node by index walks links. Each node carries overhead |
+| Queue or stack | ArrayDeque | Circular backing array in OpenJDK. No null elements |
+| Next urgent job | PriorityQueue | Heap head is minimal under its comparator. Iteration is unordered |
+| First scan per ID | HashSet or LinkedHashSet | Map-backed in OpenJDK. Linked order costs extra links |
+| Recent prices | LinkedHashMap | Access order is optional and a read can reorder entries |
+| Range of IDs | TreeMap or TreeSet | Balanced search tree. A comparator result of zero merges keys |
+| Concurrent counters | ConcurrentHashMap | Use merge or compute for one key. Iteration can see some changes |
+| Rare listener changes | CopyOnWriteArrayList | Iterator sees a snapshot. Writes copy the array |
+
+**Defend a choice.** Reject a TreeSet sorted only by weight if equal-weight parcels must both survive. Add a unique ID as a tie-breaker. For a screen updated each second estimate the copies caused by 1,000 writes. Snapshot and weakly consistent iterators make different promises, so avoid the vague term “fail-safe”.
+
+**→ Challenge: Throw Out the Damaged Slips**
+
+<details>
+<summary>Follow the interfaces on JDK 21</summary>
+
+Collection extends Iterable. List, Set and Queue specialize Collection. Deque extends Queue. Map holds key/value mappings separately. NavigableSet and NavigableMap refine sorted interfaces with floor and ceiling searches. SequencedCollection, SequencedSet and SequencedMap describe defined encounter order, including reversed views. Try `new ArrayList<>(List.of(1, 2)).reversed()` locally.
+
+Use EnumSet for compact flags and EnumMap for enum keys. IdentityHashMap compares references for object graphs. WeakHashMap can release keys that are no longer strongly reachable elsewhere unless a value holds its key alive. It cannot enforce a size bound.
+
+</details>
+
+---
+
 ### Lab 3.7 — Which One Do I Take?
+
+[java-sim:tree]
 
 | Ask yourself | Take |
 |---|---|
@@ -2187,7 +2466,7 @@ int drawer = Math.floorMod(code, 16);
 System.out.println("code " + code + " goes to drawer " + drawer);
 ```
 
-So two rules belong together: things that are `equals` must have the same `hashCode`. Records and strings do this for you. If you write your own class and use it as a key, you must write **both**.
+Equal keys must have the same hash code. Unequal keys can collide. Inherit both Object methods for identity keys when each instance should be distinct. For value keys, override `equals` and `hashCode` together using the same stable fields. Strings and records provide value comparisons for their contents, subject to each component’s own equality rules.
 
 #### An ArrayList is an array inside
 
@@ -2263,6 +2542,7 @@ In the last of these three, the **answer** is right and something else is broken
 | Putting them in order | `Comparator`, `sorted` | 4.4 |
 | Sorting into bags | `Collectors` | 4.5 |
 | Maybe there is nothing | `Optional` | 4.6 |
+| How many slips crossed the belt? | laziness and collector mistakes | 4.6B |
 | A belt without an end | lazy streams | 4.7 |
 
 ---
@@ -2676,6 +2956,28 @@ find(parcels, "Salem").ifPresent(p -> System.out.println("Found " + p.city()));
 
 ---
 
+### Lab 4.6B — How many slips crossed the belt?
+
+[java-sim:pipeline]
+
+```java
+import java.util.*;
+
+var values = List.of(1, 2, 4, 6);
+System.out.println(values.stream().filter(n -> n % 2 == 0)
+    .map(n -> n * 10).limit(2).toList());
+```
+
+Move limit before filter. Only 20 survives. Stateless map transforms one input. Stateful sorted needs a buffer. Encounter order matters for a first result. Never rely on intermediate side effects for accounting. A stream cannot be reused after a terminal operation.
+
+**Troubleshoot totals.** The two-argument toMap collector rejects duplicate keys. Add a merge rule such as Integer::sum. Use groupingBy with downstream counting for frequencies, partitioningBy for two groups. Use flatMap to flatten nested lists, or mapMulti to emit zero or several values to a consumer. A reduction needs a neutral identity and associative combination. Subtraction fails this test. For a mutable result use collect with fresh containers, an accumulator and a combiner that merges partial results. Split the input at two positions and check that both combinations agree.
+
+**Predict the extra call.** `Optional.of(3).orElse(load())` calls load eagerly. `orElseGet(() -> load())` defers it. Use map for a plain result and flatMap when the function already returns an Optional. Choose orElseThrow for a required value, an empty list for zero matches. Close Files.lines with try-with-resources. Test a parallel version only with enough independent work to justify splitting and joining.
+
+**→ Challenge: Spot the Bug: Repeated Destinations**
+
+---
+
 ### Lab 4.7 — A Belt Without an End
 
 A stream works only when the end station asks for something. So the belt may even be endless:
@@ -2704,7 +3006,18 @@ System.out.println(first.get());
 5 and 10 were never looked at.
 
 > [!mistake]
-> - An endless stream without `limit` or `takeWhile` never ends.
+> - A short-circuiting terminal operation can finish on an infinite source. Predict which element satisfies each question. An impossible `anyMatch` can search forever, and sorting an infinite source before `findFirst` can block the first result.
+
+```java
+import java.util.stream.Stream;
+
+System.out.println(Stream.iterate(1, n -> n + 1).findFirst().orElseThrow());
+System.out.println(Stream.iterate(1, n -> n + 1).anyMatch(n -> n == 3));
+```
+
+The first asks for just 1. The second stops at 3. What if the source only repeats 1? Explain without starting an endless search.
+
+> [!mistake]
 > - `limit` in the wrong place: `iterate(...).filter(x -> x < 5).toList()` hangs, because `filter` does not know that nothing small will come any more. `takeWhile` stops.
 > - One stream can be used **once**. For a second run, call `list.stream()` again.
 
@@ -2826,6 +3139,18 @@ Three wrong answers without any error message. Follow one item along the belt.
 
 Concepts in this chapter: base cases, the call stack, smaller subproblems, memoization and backtracking
 
+**What you will learn in this chapter:**
+
+| Problem | Java idea | Lab |
+|---|---|---|
+| A smaller stack of parcels | base case | 4B.0 |
+| Draw the call stack | stack frames | 4B.1 |
+| Choose or skip | backtracking | 4B.2 |
+| Save a result for later | memoization | 4B.3 |
+| Independent practice | changed inputs | 4B.9 |
+
+---
+
 ### Lab 4B.0 — A smaller stack of parcels
 
 Predict the output before pressing **Run**. Each call owns its own index. At the end of the array there is nothing left to weigh, so return zero. Earlier calls wait for a number, then add their own weight on the way back.
@@ -2845,6 +3170,8 @@ System.out.println(weigh(kg, 0));
 **→ Challenge: Count the Heavy Ones**
 
 ### Lab 4B.1 — Draw the call stack
+
+[java-sim:frames]
 
 Write one row on paper every time a method begins. A return hands a value to the row immediately above. For the weights in the demo, the deepest call sees index 3. It returns zero without touching the array.
 
@@ -2929,6 +3256,20 @@ Start with a blank method. Run the smallest input first, then explain what chang
 > The price board is already sorted. Selvi wants the first position charging at least 30, even when several prices tie.
 
 Concepts in this chapter: Big-O, binary search, two pointers, sliding windows, sets and graph traversal
+
+**What you will learn in this chapter:**
+
+| Problem | Java idea | Lab |
+|---|---|---|
+| Find the first expensive parcel | lower bound | 4C.0 |
+| Count the work | asymptotic cost | 4C.1 |
+| Narrow a pair search | two pointers | 4C.2 |
+| Slide a window | sliding windows | 4C.3 |
+| Visit each depot once | graph traversal | 4C.4 |
+| Dispatch under a deadline | algorithm selection | 4C.5 |
+| Independent practice | independent cases | 4C.9 |
+
+---
 
 ### Lab 4C.0 — Find the first expensive parcel
 
@@ -3021,6 +3362,33 @@ while (!queue.isEmpty()) {
 Expect 0, 1, 2, 3. Marking on discovery prevents duplicate entries. Draw the edge from 2 back to 0 and explain why it cannot start an infinite loop. With adjacency lists, each reachable vertex and outgoing edge is processed once.
 
 **→ Challenge: Cut Off by the Flood**
+
+### Lab 4C.5 — Dispatch under a deadline
+
+A dispatcher has one second per route update. On paper choose a representation, state what stays true and supply a counterexample to a slower approach. Use the earlier pair, window, recursion and BFS labs as controls.
+
+| Request | Experiment | Check your reasoning |
+|---|---|---|
+| Repeated IDs | Count A, B, A once in a map | A occurs twice. A set alone loses the count |
+| Pair weighing 9 | Start at both ends of sorted 2, 3, 6, 8 | Drop 8, then 2. Find 3 and 6 |
+| Peak over two stops | Slide across 5, 1, 7 | Add the entrant and subtract the exit. Best is 8 |
+| Revenue on days 2 through 3 | Build prefix totals 0, 5, 6, 13 | Subtract 5 from 13. Use long |
+| First label at least 5 | Binary search 2, 5, 5, 7 | Keep a half-open search interval and return index 1 |
+| Valid bundles | Choose or skip 2, 3, 5 with target 5 | Undo the choice. Find both 5 and 2 + 3 |
+| One van, most visits | Sort [1,5), [2,3), [3,4) by finish time | Earliest finish leaves two visits. Changing to weighted profit breaks the argument |
+| Cheapest trip | One stop costs 4, two cost 7 | best[3] = min(best[2] + 4, best[1] + 7) = 11 |
+| Explore A–B–C and A–C | Compare DFS and BFS | DFS can visit B first. BFS finds the direct unweighted hop |
+| Build labels before invoices | Pop nodes with no remaining prerequisites | A cycle leaves blocked nodes. Report them |
+| Connect depots | Union A with B and B with C, leave D alone | A and C share a root. Compress paths after a find |
+| Keep the top two prices | Push 9, 1, 4 into a min-heap, pop when oversized | Keep 4 and 9. Peek returns the smaller survivor |
+
+**Independent check.** Implement the heap using `PriorityQueue<Integer>` and test k = 0, duplicates and k larger than the input. Compare O(n log k) work for k ≥ 2 and O(k) auxiliary memory with sorting. Poll in order because the iterator does not sort. Explain the cost of repeatedly indexing a LinkedList.
+
+**Cost audit.** First-match linear search can stop at one, averages (n + 1)/2 probes for a uniformly distributed successful position and scans n on a miss. A growing ArrayList occasionally copies n entries yet averages constant append cost across a long sequence. A binary choose/skip tree has exponentially many leaves and depth n. Count live frames separately from materialized output. For the three-stop recurrence keep just the last two costs. What evidence would you lose if the customer asked which tickets to buy?
+
+**→ Challenge: The Best k Prices**
+
+---
 
 ### Lab 4C.9 — Independent practice
 
@@ -3377,7 +3745,7 @@ change(n, box);
 System.out.println(n + " " + box[0]);
 ```
 
-For a number, the copy is the number. For an object, the copy is the **address**. So a method can change what is inside your object, but it can never make your variable point somewhere else.
+For a number, the copy is the number. For an object, the copy is the **reference value**. Java does not expose a physical memory address here. So a method can change what is inside your object, but it can never make your variable point somewhere else.
 
 #### Recursion or loop?
 
@@ -3388,7 +3756,7 @@ A method may call itself, as Chapter 4B shows. Each open call needs memory, and 
 | Question | Short answer |
 |---|---|
 | Overloading or overriding? | Overloading: same name, other inputs, chosen by the compiler. Overriding: a subclass replaces a method, chosen while running |
-| Is Java pass by reference? | No. It always passes a copy, and for objects that is a copy of the address |
+| Is Java pass by reference? | No. It always passes a copy, and for objects that is a copy of the reference |
 | What does effectively final mean? | The variable gets a value once and never again, even without the word `final` |
 | Why did interfaces get default methods? | So that `List` and others could get new methods without breaking old classes |
 
@@ -3407,11 +3775,14 @@ A method may call itself, as Chapter 4B shows. Each open call needs memory, and 
 | Selvi's office | Java idea | Lab |
 |---|---|---|
 | The plan and the drawers built from it | class, object, constructor | 6.1 |
+| Before the constructor finishes | object initialization and dispatch | 6.1B |
 | A lock on the drawer | `private`, encapsulation | 6.2 |
 | Two names for one drawer | references | 6.3 |
 | "Is it the same parcel?" | `equals`, `hashCode`, `toString` | 6.4 |
 | Different tickets, one question | interfaces, polymorphism | 6.5 |
 | A special kind of ticket | inheritance | 6.6 |
+| What can the other branch see? | access, polymorphism and composition | 6.6B |
+| Seal a delivery snapshot | equality contracts and copying | 6.6C |
 | When a card is enough | records and enums | 6.7 |
 
 ---
@@ -3475,6 +3846,43 @@ System.out.println(first.number + " " + second.number + " " + Token.made);
 > - Adding a constructor with inputs removes the free empty one. `new Parcel()` then no longer compiles.
 
 **→ Challenge: Parcel Accessor**
+
+---
+
+### Lab 6.1B — Before the constructor finishes
+
+A refrigerated parcel logs zero only at creation. Predict both calls and run `java -ea ColdLab.java` on JDK 21.
+
+[java-sim:init]
+
+```java local
+// ColdLab.java
+class ColdLab {
+    static class Base {
+        static { System.out.println("base class"); }
+        { System.out.println("base instance"); }
+        Base() { System.out.println(read()); }
+        int read() { return -1; }
+    }
+    static final class Cold extends Base {
+        static { System.out.println("cold class"); }
+        int temperature = 4;
+        { System.out.println("cold instance"); }
+        Cold() { this("TN"); }
+        Cold(String id) { super(); System.out.println(id); }
+        @Override int read() { return temperature; }
+    }
+    public static void main(String[] args) {
+        Base parcel = new Cold();
+        assert parcel.read() == 4;
+        System.out.println(parcel.read());
+    }
+}
+```
+
+On Java 21 the first constructor call delegates using this(...) or super(...), explicitly or implicitly. The compiler supplies a default constructor only when no constructor is declared. Instance initializers execute once along a chain. Move the log outside the parent constructor to avoid observing unfinished state. Create a second Cold and cross out the lines that run only once.
+
+**→ Challenge: Spot the Bug: The Cold Box Says 0**
 
 ---
 
@@ -3568,9 +3976,9 @@ System.out.println((a == b) + " " + (a == c));
 There are three names but only **two** drawers, because only `new` builds one.
 
 > [!analogy]
-> A variable is not the drawer. It is a slip of paper with the address of the drawer. `b = a` copies the slip.
+> A variable is not the drawer. It is a slip of paper with a reference to the drawer. `b = a` copies the slip.
 
-**No address at all** is `null`:
+**No object referenced** is `null`:
 
 ```java
 String city = null;
@@ -3595,7 +4003,7 @@ try {
 
 ### Lab 6.4 — "Is It the Same Parcel?"
 
-Java does not know what "the same" means for your class. Without help it compares addresses:
+Java does not know what "the same" means for your class. Without help Object.equals compares identity:
 
 ```java
 class Address {
@@ -3770,6 +4178,81 @@ System.out.println(new DayReport().print());
 
 ---
 
+### Lab 6.6B — What can the other branch see?
+
+In a subclass in another package, a protected instance member is accessible through this or a suitably typed subclass reference. A reference typed as the base alone does not give that access.
+
+| Member of a public class | Same class | Other class in package | External subclass | Unrelated external class |
+|---|---|---|---|---|
+| private | yes | no | no | no |
+| package access | yes | yes | no | no |
+| protected | yes | yes | restricted | no |
+| public | yes | yes | yes | yes |
+
+Assume independent top-level classes with accessible packages. Nested classes sharing a top-level declaration can access its private members. Create packages office and remote. Test one field with each modifier through `this` and an office.Base parameter. Record compile failures separately.
+
+```java local
+// DispatchLab.java
+class DispatchLab {
+    static class Ticket {
+        int fee = 2;
+        static String type() { return "base"; }
+        Number price() { return fee; }
+    }
+    static class Rush extends Ticket {
+        int fee = 9;
+        static String type() { return "rush"; }
+        @Override Integer price() { return fee; }
+    }
+    static String print(Ticket t) { return "ticket"; }
+    static String print(Rush r) { return "rush"; }
+    public static void main(String[] args) {
+        Ticket t = new Rush();
+        System.out.println(print(t) + " " + t.fee + " " + t.type() + " " + t.price());
+        assert t.price().intValue() == 9;
+    }
+}
+```
+
+The compiler selects the overload, hidden field and static method from Ticket. The runtime dispatches price to Rush, whose narrower Integer return is covariant. An override cannot reduce visibility or widen checked exceptions. Upcasting is safe. Guard a downcast with `instanceof Rush r` to avoid ClassCastException. Calling two unrelated overloads with null can be ambiguous.
+
+**Design exercise.** Replace inheritance with a Ticket holding a PricingPolicy interface. Swap holiday policies without multiplying ticket subclasses. Prefer an abstract base for shared state and invariants, a sealed hierarchy for a deliberately closed family. If unrelated interfaces supply the same default method, override it and choose explicitly with `First.super.method()`. A private interface helper can share implementation between defaults.
+
+**→ Challenge: Swap the Rule, Keep the Ticket**
+
+<details>
+<summary>What does a nested object retain?</summary>
+
+A static nested class has no implicit enclosing instance. An inner class can access its enclosing object. A local class names an implementation in a method, an anonymous class supplies one inline. A lambda captures effectively final local values and uses the enclosing this. A long-lived listener capturing this can retain the entire office. Unregister it or pass a small independent snapshot.
+
+</details>
+
+---
+
+### Lab 6.6C — Seal a delivery snapshot
+
+Predict the effect of clearing the source before reading the receipt.
+
+```java
+import java.util.*;
+
+record Receipt(List<String> lines) {
+    Receipt { lines = List.copyOf(lines); }
+}
+var source = new ArrayList<>(List.of("sent"));
+var saved = new Receipt(source);
+source.clear();
+System.out.println(saved.lines());
+```
+
+Remove the compact constructor and replay. Final prevents reassignment of the component reference. The list structure can still change unless protected. List.copyOf rejects null elements and leaves the objects inside shared. Replace String with StringBuilder, append to one builder and explain the changed text. A deep snapshot must also copy or convert each mutable element. Publish a completed snapshot safely to readers.
+
+**Contract test.** Create three equivalent receipts. Check reflexivity, symmetry, transitivity, consistency, null rejection and equal hash codes. Two objects with the same toString need not be equal. getClass identifies the runtime class. A subclass adding equality fields can break symmetry with its parent. Prefer a final value type or composition. A shallow clone typically aliases nested fields. A named copy factory or copy constructor can document and validate exactly what is copied.
+
+**→ Challenge: Seal the Receipt**
+
+---
+
 ### Lab 6.7 — When a Card Is Enough
 
 Many classes only carry data. For them you already know something shorter:
@@ -3911,6 +4394,7 @@ Each step returns `this`, so the calls can be chained. You have seen it with `St
 | "Only things that can be weighed" | bounded types | 7.2 |
 | Read from it or put into it | wildcards | 7.3 |
 | What is in this box? | `instanceof` and patterns | 7.4 |
+| Move parcels between different shelves | PECS, capture and runtime checks | 7.4B |
 | The complete list of kinds | sealed types | 7.5 |
 
 ---
@@ -4133,6 +4617,35 @@ if (o instanceof Point(int x, int y)) {
 
 ---
 
+### Lab 7.4B — Move parcels between different shelves
+
+```java
+import java.util.*;
+
+static <T> void move(List<? extends T> source, List<? super T> target) {
+    target.addAll(source);
+}
+List<Integer> counts = List.of(3, 7);
+List<Number> report = new ArrayList<>();
+move(counts, report);
+System.out.println(report);
+```
+
+Read an Integer as a Number. A List<Number> can also accept a Double, so treating List<Integer> as List<Number> would violate its contract. This is invariance. The source produces values and the destination consumes them. Two List<T> parameters would require the same element type. Try reversing the inputs and record the compilation error.
+
+**Try on JDK 21.** Use `Object[] a = new String[1]; a[0] = 1;`. Array covariance allows the first line but the store throws ArrayStoreException. A raw list can instead pollute a List<String> with a number. Compile with `-Xlint:unchecked` and find the later compiler-inserted cast that fails.
+
+**→ Challenge: From One Shelf to Another**
+
+<details>
+<summary>Capture, bridges and bounds</summary>
+
+A List<?> has an unknown but consistent element type. A helper `static <T> void repeat(List<T> x) { x.set(0, x.get(0)); }` can capture that type for a nonempty mutable list. Use `interface Shelf<K,V> { V find(K key); }` to relate inputs to results. Implement Shelf<String,Integer>, then inspect `javap -c -p` for a bridge forwarding an erased call. A bound such as `<T extends Number & Comparable<T>>` combines a class first with a recursive interface bound. Inference chooses a T satisfying all constraints. A reifiable List<?>[] can check its raw component at runtime, unlike List<String>[] creation.
+
+</details>
+
+---
+
 ### Lab 7.5 — Sealed Types: The Complete List
 
 Sometimes you know **all** the kinds there are. `sealed` tells the compiler:
@@ -4203,7 +4716,21 @@ List<Integer> b = new ArrayList<>();
 System.out.println(a.getClass() == b.getClass());
 ```
 
-After the check, Java throws the type in `< >` away. This is called **erasure**. It is why you cannot write `new T()`, `T[]` or `o instanceof List<String>` with an unknown object.
+**Erasure** maps a type variable to its leftmost bound (Object for unbounded T) and a parameterized type to its raw type. The compiler inserts casts on reads and can generate bridge methods to preserve overriding. Class files can retain generic declaration signatures for reflection. An ordinary list instance does not tell you its element argument.
+
+```java
+static <T> T[] identity(T[] items) { return items; }
+System.out.println(identity(new String[]{"legal array parameter"})[0]);
+```
+
+The caller created a real String array. A declaration `T[]` can use that array. Why does this creation fail?
+
+```java
+// fails on purpose
+static <T> T[] make() { return new T[10]; }
+```
+
+The array must check stores against a runtime component type. Ordinary T lacks that information. For the same reason, test an unknown Object against `List<?>` and inspect its members individually.
 
 #### When `var` helps and when it hides
 
@@ -4234,7 +4761,7 @@ With two plain `int` inputs someone will mix them up. With two small types the c
 | Question | Short answer |
 |---|---|
 | Why is `List<Integer>` not a `List<Number>`? | You could add a double through the second name and break the first |
-| What is type erasure? | Generic types are checked by the compiler and gone at run time |
+| What is type erasure? | Type variables become their first bound. Declaration signatures can survive in metadata |
 | `Comparable` or `Comparator`? | `Comparable`: the type knows its own natural order. `Comparator`: an order from outside, as many as you like |
 | What does `sealed` give you? | A complete list of subtypes, so a switch can be checked for missing cases |
 
@@ -4257,6 +4784,7 @@ With two plain `int` inputs someone will mix them up. With two small types the c
 | Say clearly what is wrong | `throw`, your own exceptions | 8.3 |
 | "It broke because..." | causes and stack traces | 8.4 |
 | One bad row, the rest goes on | recovering in a loop | 8.5 |
+| Keep the original failure | resource cleanup and recovery | 8.5B |
 | The book on the counter | logging | 8.6 |
 
 ---
@@ -4326,7 +4854,7 @@ Two kinds with the same answer share one block: `catch (A | B e)`.
 
 ### Lab 8.2 — Always Lock the Door
 
-`finally` runs in every case, with or without an error, even after a `return`:
+`finally` runs on normal or exceptional exit from the try, even during a pending `return`. It cannot run if execution never leaves the try or the JVM terminates first.
 
 ```java
 static String work(boolean fail) {
@@ -4551,6 +5079,48 @@ System.out.println(answer == null ? "gave up" : answer);
 
 ---
 
+### Lab 8.5B — Keep the original failure
+
+[java-sim:cleanup]
+
+```java local
+// RecoveryLab.java
+import java.io.*;
+class RecoveryLab {
+    record Input(String id) implements Closeable {
+        String read() throws IOException {
+            if (id.equals("bad")) throw new IOException("read");
+            return id;
+        }
+        public void close() throws IOException {
+            if (id.equals("bad")) throw new IOException("close");
+        }
+    }
+    public static void main(String[] args) {
+        int accepted = 0;
+        for (String id : new String[]{"bad", "good"}) {
+            try (var input = new Input(id)) {
+                System.out.println(input.read());
+                accepted++;
+            } catch (IOException failure) {
+                assert failure.getMessage().equals("read");
+                assert failure.getSuppressed()[0].getMessage().equals("close");
+                System.out.println(id + " " + failure);
+            }
+        }
+        assert accepted == 1;
+    }
+}
+```
+
+**Change the failure.** Add a second bad handle and verify two suppressed closes in reverse order. Catch outside the loop instead and see why the good file disappears. Closeable specializes AutoCloseable for I/O, narrows close failures to IOException and requires repeated closes to have no further effect.
+
+Throwable branches into Error and Exception. RuntimeException and Error families are unchecked. Use a checked exception for a caller expected to recover. Catch specific subtypes before broad ones and combine unrelated alternatives with multi-catch. Translate infrastructure failures to a domain error with the original cause. Log once where the recovery decision is made. Read “Caused by” for the origin and “Suppressed” for cleanup. Never return from finally to hide a failed read.
+
+**→ Challenge: Two Things Go Wrong**
+
+---
+
 ### Lab 8.6 — The Book on the Counter: Logging
 
 `println` is for the user. A **log** is for the people who look after the program. Every line has a time, a level and a place:
@@ -4654,8 +5224,8 @@ A `catch` also takes all children. So put the special one **before** the general
 |---|---|
 | `throw` or `throws`? | `throw` starts an exception. `throws` in the method line warns the caller |
 | Checked or unchecked? | Checked: the compiler forces you to deal with it. Unchecked: subclasses of `RuntimeException` |
-| Does `finally` always run? | Yes, unless the JVM itself stops, for example with `System.exit` |
-| `final`, `finally`, `finalize`? | A value that stays, a block that always runs, and an old method you should not use |
+| Does `finally` always run? | It runs when control exits the try. A nonterminating loop or JVM exit can prevent cleanup |
+| `final`, `finally`, `finalize`? | A binding assigned once, a cleanup block on exit, and an old method you should not use |
 
 ---
 
@@ -5056,6 +5626,367 @@ Write dates into files as `2026-12-30`. They sort correctly as text, and nobody 
 
 **→ Challenge: Chapter 9 Knowledge Check — I/O, Files & CLI**
 
+## Chapter 9B — Time, Text and Reliable Files
+
+> [!story] The promise that moved by an hour
+> A New York customer books a pickup for noon tomorrow. The Madurai desk promises 24 hours. Use a fixed clock to find a day on which those promises disagree, then export a reproducible receipt.
+
+**What you will learn in this chapter:**
+
+| At the office | Java idea | Lab |
+|---|---|---|
+| Tomorrow at noon | calendar arithmetic and elapsed time | 9B.1 |
+| A receipt for two regions | decimal policy, locale and identifiers | 9B.2 |
+| Replace a manifest without tearing it | NIO, buffers and atomic replacement | 9B.3 |
+| Keep configuration and output separate | standard APIs and data boundaries | 9B.4 |
+
+---
+
+### Lab 9B.1 — Tomorrow at noon
+
+A calendar appointment needs the depot’s zone. A stopwatch needs elapsed time. A receipt needs an instant shared by all branches. Predict the hour on each line before running `java -ea ClockLab.java` with JDK 21.
+
+```java local
+// ClockLab.java
+import java.time.*;
+import java.time.format.DateTimeFormatter;
+class ClockLab {
+    static ZonedDateTime pickup(Clock clock) {
+        return ZonedDateTime.now(clock).plus(Period.ofDays(1));
+    }
+    public static void main(String[] args) {
+        var zone = ZoneId.of("America/New_York");
+        var clock = Clock.fixed(Instant.parse("2025-03-08T17:00:00Z"), zone);
+        var start = ZonedDateTime.now(clock);
+        var next = pickup(clock);
+        var elapsed = start.plus(Duration.ofHours(24));
+        System.out.println(next);
+        System.out.println(elapsed);
+        System.out.println(next.withZoneSameInstant(ZoneId.of("Asia/Kolkata")));
+        assert next.getHour() == 12 && elapsed.getHour() == 13;
+        assert Duration.between(start, next).toHours() == 23;
+        var repeated = LocalDateTime.of(LocalDate.of(2025, 11, 2), LocalTime.of(1, 30));
+        assert zone.getRules().getValidOffsets(repeated).size() == 2;
+        var missing = LocalDateTime.parse("2025-03-09T02:30");
+        assert zone.getRules().getValidOffsets(missing).isEmpty();
+        var wire = next.toOffsetDateTime().format(DateTimeFormatter.ISO_OFFSET_DATE_TIME);
+        assert OffsetDateTime.parse(wire).toInstant().equals(next.toInstant());
+    }
+}
+```
+
+On March 9 the New York clock springs forward. Noon remains noon, while exactly 24 hours lands at 13:00. The same noon pickup appears at 21:30 in India. Passing a Clock lets a test replay the day without changing the computer clock.
+
+**Repair a booking form.** LocalDate plus LocalTime makes a wall time. Ask the zone for valid offsets before accepting it. Zero means a gap. Offer another time. Two means an overlap. Show both offsets and ask which occurrence. Convert the selected occurrence to an Instant. An offset records the difference from UTC at one moment. A region carries rules for future appointments.
+
+**Prove it.** Try November 1 at noon and predict 25 hours. Store an event instant with a tested UTC mapping in the database. For recurring appointments also keep the local rule and zone ID. Round-trip the same row in two process time zones and check the instant, including fractional-second precision.
+
+**→ Challenge: Spot the Bug: Two Clocks, One Shift**
+
+---
+
+### Lab 9B.2 — A receipt for two regions
+
+A manifest uses `TN-0007`. Another branch sends `TN-7`. Should they be merged? The schema says exactly four ASCII digits. Preserve them as text, reject bad input and round the charge only at the agreed boundary.
+
+```java local
+// ReceiptLab.java
+import java.math.*;
+import java.text.NumberFormat;
+import java.util.*;
+import java.util.regex.*;
+import static java.nio.charset.StandardCharsets.UTF_8;
+class ReceiptLab {
+    static final Pattern ID = Pattern.compile("([A-Z]{2})-([0-9]{4})");
+    public static void main(String[] args) {
+        String id = Objects.requireNonNull("TN-0007");
+        Matcher match = ID.matcher(id);
+        if (!match.matches()) throw new IllegalArgumentException(id);
+        assert match.group(2).equals("0007") && !ID.matcher("TN-7").matches();
+        var charge = new BigDecimal("12.345").setScale(2, RoundingMode.HALF_EVEN);
+        assert charge.toPlainString().equals("12.34");
+        var amount = NumberFormat.getCurrencyInstance(Locale.forLanguageTag("en-IN"));
+        amount.setCurrency(Currency.getInstance("INR"));
+        System.out.println(id + " " + amount.format(charge));
+        var encoded = Base64.getEncoder().encodeToString(id.getBytes(UTF_8));
+        assert Objects.equals(id, new String(Base64.getDecoder().decode(encoded), UTF_8));
+        System.out.println(UUID.nameUUIDFromBytes(id.getBytes(UTF_8)));
+        assert new BigInteger("99999999999999999999").add(BigInteger.ONE).toString().length() == 21;
+    }
+}
+```
+
+Run `java -ea ReceiptLab.java`. Keep the currency INR and switch only the display locale to France. Compare separators and symbol placement. The stored amount stays 12.34. Change the last 5 to 6 and predict 12.35. BigDecimal.equals considers scale. compareTo tests numeric order. A BigInteger can grow beyond long, but parsing a label numerically loses leading zeroes.
+
+**Try another context.** Base64 is reversible encoding. Keep sensitive data out of public receipts. A name-based UUID repeats for the same bytes. Use a generated ID per independent order and a separate stable retry key. A regex can validate structure without proving that an order exists.
+
+**→ Challenge: A Label Is Not a Number**
+
+---
+
+### Lab 9B.3 — Replace a manifest without tearing it
+
+An importer reads a report while a writer is halfway through saving it. Write the complete replacement alongside the target. Only publish a successful file. Save as FileLab.java and run `java -ea FileLab.java`.
+
+```java local
+// FileLab.java
+import java.io.*;
+import java.nio.*;
+import java.nio.channels.FileChannel;
+import java.nio.file.*;
+import static java.nio.charset.StandardCharsets.UTF_8;
+import static java.nio.file.StandardCopyOption.*;
+class FileLab {
+    public static void main(String[] args) throws IOException {
+        Path dir = Files.createTempDirectory("manifest-");
+        Path live = dir.resolve("live.txt"), staged = dir.resolve("next.tmp");
+        try {
+            Files.writeString(live, "old", UTF_8);
+            ByteBuffer bytes = ByteBuffer.allocate(64);
+            bytes.put("007 சென்னை".getBytes(UTF_8));
+            bytes.flip();
+            try (var channel = FileChannel.open(staged, StandardOpenOption.CREATE_NEW,
+                    StandardOpenOption.WRITE)) {
+                while (bytes.hasRemaining()) channel.write(bytes);
+                channel.force(true);
+            }
+            assert Files.readString(live).equals("old");
+            try {
+                Files.move(staged, live, ATOMIC_MOVE, REPLACE_EXISTING);
+                assert Files.readString(live).startsWith("007");
+                System.out.println(Files.size(live) + " bytes published");
+            } catch (AtomicMoveNotSupportedException | FileAlreadyExistsException unavailable) {
+                assert Files.readString(live).equals("old");
+                System.out.println("Kept the previous version");
+            }
+        } finally {
+            Files.deleteIfExists(staged);
+            Files.deleteIfExists(live);
+            Files.deleteIfExists(dir);
+        }
+    }
+}
+```
+
+**Follow the bytes.** put advances position. flip sets the readable limit and rewinds position. A channel may write only part of the buffer. Compare byte size with String.length for Tamil. A Reader decodes bytes, a Writer encodes characters, and buffering reduces repeated small operations. Use byte streams for images.
+
+Atomic move support and replacement of an existing target depend on the filesystem. With ATOMIC_MOVE other options are ignored. For an unsupported replacement keep the old file or adopt versioned names with a coordinated switch. A rename alone cannot guarantee survival of a power loss.
+
+**→ Challenge: Bytes Are Not Letters**
+
+<details>
+<summary>Scale the experiment</summary>
+
+For a large import process one record at a time with a buffered reader. Close Files.walk streams after traversal and inspect BasicFileAttributes before choosing inputs. Treat WatchService notifications as prompts to rescan, including OVERFLOW. File locks may need cooperating writers. Test on the actual filesystem. Memory mapping enables random access but consumes address space. AsynchronousFileChannel reports completion later, so keep each buffer reserved until that operation finishes.
+
+</details>
+
+---
+
+### Lab 9B.4 — Keep configuration and output separate
+
+A rate sheet needs a fallback language and a sorted list of service codes. Store charging rules as configuration. Store labels in a ResourceBundle, for example `Messages.properties` with `receipt=Receipt` and `Messages_ta.properties` with `receipt=ரசீது`. Load with `ResourceBundle.getBundle("Messages", Locale.forLanguageTag("ta"))` in the folder on the classpath. Remove a translation and inspect the fallback.
+
+```java
+import java.util.*;
+int[] source = {30, 10, 20};
+int[] display = Arrays.copyOf(source, source.length);
+Arrays.sort(display);
+System.out.println(Arrays.binarySearch(display, 20));
+System.out.println(Arrays.equals(display, source));
+List<String> codes = new ArrayList<>(List.of("TN", "KL"));
+List<String> view = Collections.unmodifiableList(codes);
+codes.add("KA");
+System.out.println(view.size());
+```
+
+Predict 1, false and 3. Binary search needs the same order as the sort. An unmodifiable view still reflects edits through another reference. Replace it with List.copyOf and predict again.
+
+**Local extension.** Read a known UTF-8 configuration file with `Properties.load(Reader)`. Validate that the configured timeout is positive. Use `System.getProperty("java.version")` and `Runtime.getRuntime().availableProcessors()` to report the runtime. If a local build needs a subprocess, pass the trusted executable and each argument separately to ProcessBuilder. Try a fixed `java -version` command, redirect its error stream, consume output and check the exit status. Keep arbitrary form input out of commands.
+
+**Design check.** Java serialization stores an object graph. A serialVersionUID helps detect incompatible class changes. transient omits a field from default serialization. Avoid deserializing untrusted object streams. Exchange a versioned JSON record with size bounds, explicit fields and input validation. Test a missing required field and an unknown optional one.
+
+**→ Challenge: Chapter 9B Knowledge Check — Time, Text and Reliable Files**
+
+---
+
+## Chapter 9C — Reflection, Modules and HTTP Clients
+
+> [!story] Two shipping partners, one contract
+> A partner changes its response format. Build a small validator, find a provider and handle a failed HTTP request before the office prints a misleading label.
+
+**What you will learn in this chapter:**
+
+| At the office | Java idea | Lab |
+|---|---|---|
+| One rule on two forms | runtime annotations and reflection | 9C.1 |
+| Find a plug-in by contract | service discovery and module boundaries | 9C.2 |
+| A socket is only the beginning | transport, selectors and framing | 9C.3 |
+| Make one failure ordinary | loopback HTTP and timeouts | 9C.4 |
+
+---
+
+### Lab 9C.1 — One rule on two forms
+
+The town name is required on both labels and pickup requests. Can a validator find the marked field without knowing the record type? Run `java -ea RulesLab.java` locally.
+
+```java local
+// RulesLab.java
+import java.lang.annotation.*;
+import java.util.*;
+class RulesLab {
+    @Retention(RetentionPolicy.RUNTIME)
+    @Target(ElementType.RECORD_COMPONENT)
+    @interface Required {}
+    record Label(@Required String city, String note) {}
+    static List<String> errors(Record value) throws ReflectiveOperationException {
+        Class<?> type = value.getClass();
+        List<String> errors = new ArrayList<>();
+        for (var part : type.getRecordComponents()) {
+            if (!part.isAnnotationPresent(Required.class)) continue;
+            Object raw = part.getAccessor().invoke(value);
+            if (!(raw instanceof String text) || text.isBlank()) errors.add(part.getName());
+        }
+        return errors;
+    }
+    public static void main(String[] args) throws Exception {
+        assert errors(new Label("Salem", null)).isEmpty();
+        assert errors(new Label(null, "rush")).equals(List.of("city"));
+        System.out.println(errors(new Label("  ", "")));
+    }
+}
+```
+
+Expected output is `[city]`. Target chooses where the annotation is legal. Retention decides whether reflection sees it. Change RUNTIME to CLASS and rerun. Which assertion catches the silent disappearance? Add a second record and test two missing fields.
+
+**Under the hood.** Class<?> represents a type known at runtime. Compare getDeclaredFields, getDeclaredMethods and getDeclaredConstructors. Print names without assuming an order. Reading metadata does not grant private access. Invoking accessors can execute application logic and throw. Preserve the cause of InvocationTargetException. An annotation processor can instead check or generate code at compile time. For frequent validation, measure the cost before caching metadata that may retain plugin classes.
+
+**→ Challenge: One Rule for Every Form**
+
+---
+
+### Lab 9C.2 — Find a plug-in by contract
+
+Separate the public contract from one printer implementation. In a clean folder create the three files below. The directory names follow the packages.
+
+```java local
+// src/desk/Printer.java
+package desk;
+public interface Printer { String label(String id); }
+```
+
+```java local
+// src/ink/Plain.java
+package ink;
+public class Plain implements desk.Printer {
+    public String label(String id) { return "[" + id + "]"; }
+}
+```
+
+```java local
+// src/desk/Boot.java
+package desk;
+public class Boot {
+    public static void main(String[] args) {
+        Printer printer = java.util.ServiceLoader.load(Printer.class)
+                .findFirst().orElseThrow();
+        System.out.println(printer.label("007"));
+    }
+}
+```
+
+Create `src/module-info.java` with this descriptor.
+
+```java local
+// src/module-info.java
+module dispatch {
+    exports desk;
+    uses desk.Printer;
+    provides desk.Printer with ink.Plain;
+}
+```
+
+```bash
+javac -d out src/module-info.java src/desk/Printer.java src/desk/Boot.java src/ink/Plain.java
+java --module-path out -m dispatch/desk.Boot
+```
+
+Expect [007]. Remove provides, compile into a fresh directory and observe the missing provider. Remove uses instead to test the caller’s declaration. Exporting exposes public API to readable modules. Opening a package additionally permits deep reflection to authorized modules. Avoid opening everything. For a classpath deployment the service declaration belongs in META-INF/services.
+
+**Connect the dots.** Pass the printer into a constructor. The caller selects the implementation, while the business class depends only on Printer. A JDK dynamic proxy can wrap an interface call, record elapsed time and forward to the real object. Calling another method directly on that object bypasses the proxy. Test that distinction again in Chapter 12B.
+
+**→ Challenge: The Plug-in Shelf**
+
+---
+
+### Lab 9C.3 — A socket is only the beginning
+
+Suppose the printer sends AB followed by CD. The reader gets A in one read and BCD in the next. Did the network lose a message?
+
+TCP carries an ordered byte stream. A server binds and listens, accepts connections, exchanges framed bytes and closes them. One write need not equal one read. UDP delivers individual datagrams without guaranteeing delivery or order. For a location update, compare dropping an old reading with losing an order confirmation.
+
+**Paper experiment.** Define messages as a one-byte length followed by that many UTF-8 bytes, with a maximum length of 64. Feed these three chunks into a decoder.
+
+```text
+[2, 65]
+[66, 3, 67]
+[68, 69]
+```
+
+Hold A after the first chunk. After the second, emit AB and retain C. After the third, emit CDE. Test a zero length, a declared size of 65 and end-of-stream with one missing byte. Specify which errors close the connection.
+
+**Try a different implementation.** A blocking read can wait for bytes. A non-blocking SocketChannel can return zero. A Selector reports channels ready for operations. Keep one partial frame per connection, flip buffers for reading and compact unread bytes before the next read. Do not spin while no bytes are ready. Compare this design with a virtual thread per blocking connection. Both need timeouts and bounded in-flight data.
+
+**→ Challenge: Split Courier Frames**
+
+---
+
+### Lab 9C.4 — Make one failure ordinary
+
+Predict whether a 503 takes the exception path. Run `java -ea PartnerLab.java`. The temporary server binds only to the local computer and the operating system chooses a free port.
+
+```java local
+// PartnerLab.java
+import com.sun.net.httpserver.HttpServer;
+import java.net.*;
+import java.net.http.*;
+import java.time.Duration;
+import static java.nio.charset.StandardCharsets.UTF_8;
+class PartnerLab {
+    public static void main(String[] args) throws Exception {
+        var server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        server.createContext("/label", exchange -> {
+            try (exchange) {
+                boolean busy = exchange.getRequestURI().getQuery() != null;
+                byte[] bytes = (busy ? "later" : "007").getBytes(UTF_8);
+                exchange.sendResponseHeaders(busy ? 503 : 200, bytes.length);
+                exchange.getResponseBody().write(bytes);
+            }
+        });
+        server.start();
+        try (var client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(2)).build()) {
+            String base = "http://127.0.0.1:" + server.getAddress().getPort() + "/label";
+            for (String suffix : new String[]{"", "?busy"}) {
+                var request = HttpRequest.newBuilder(URI.create(base + suffix))
+                        .timeout(Duration.ofSeconds(3)).GET().build();
+                var result = client.sendAsync(request, HttpResponse.BodyHandlers.ofString()).join();
+                String label = result.statusCode() == 200 ? result.body() : "hold";
+                assert label.equals(suffix.isEmpty() ? "007" : "hold");
+                System.out.println(result.statusCode() + " " + label);
+            }
+        } finally { server.stop(0); }
+    }
+}
+```
+
+Expect `200 007` and `503 hold`. The request carries a method, target and headers. The response has a status, headers and body. The reusable client can pool connections. The connection timeout applies to establishing a new connection. A request deadline bounds waiting for a response.
+
+**Change it.** Replace sendAsync(...).join() with send(...). Here each join already waits before the next request starts. To overlap calls, start both futures first. Inject an unavailable local endpoint and distinguish a failed future from a received 503. Cancellation cannot prove that the server stopped. Never issue a fresh order blindly after a timeout.
+
+**→ Challenge: Chapter 9C Knowledge Check — Reflection, Modules and HTTP Clients**
+
+---
+
 ## Chapter 10 — SQL & Databases
 
 > [!story] The room with the ledgers
@@ -5244,6 +6175,8 @@ The database receives the slip and the value **separately**. Whatever is in the 
 ---
 
 ### Lab 10.4 — All or Nothing: Transactions
+
+[java-sim:jdbc]
 
 Two hundred rupees move from one drawer to another. That is **two** steps. If the power fails in between, the money is gone. A transaction ties the steps together:
 
@@ -5468,6 +6401,116 @@ An index is a sorted extra list, stored as a tree. Reading gets much faster, and
 
 **→ Challenge: Chapter 10 Knowledge Check — SQL & Databases**
 
+## Chapter 10B — One Box, Two Buyers
+
+> [!story] Two receipts, one last box
+> The shelf shows zero, yet two buyers have receipts. Reproduce the lost update, design a transaction that protects the promise and verify both stock and receipts.
+
+**What you will learn in this chapter:**
+
+| At the office | Java idea | Lab |
+|---|---|---|
+| Make the race repeatable | lost updates and connection boundaries | 10B.1 |
+| Protect the decision | conditional updates and rollback | 10B.2 |
+| Observe isolation instead of guessing | concurrent sessions and query plans | 10B.3 |
+| Check what the ORM actually sends | entity lifecycle, locking and N+1 | 10B.4 |
+
+---
+
+### Lab 10B.1 — Make the race repeatable
+
+Download the [reservation workshop ZIP](./java/reservation.zip). Extract it into an empty directory. Use JDK 21 and Maven 3.9 or newer. Run these commands beside pom.xml. The first run downloads dependencies. The included database is disposable. There is no external account or shared database.
+
+```bash
+java -version
+mvn -version
+mvn "-Dtest=ReservationsTest#reproduceStaleReadWithoutUsingTiming" test
+```
+
+Open src/test/java/office/ReservationsTest.java. This first test is a **negative control**. It passes only when it exhibits the bad outcome. The barrier waits until both clients have read one. Both compute zero and independently record success.
+
+| Moment | Buyer A | Buyer B | Stock | Receipts |
+|---|---|---|---|---|
+| Start | read 1 | read 1 | 1 | 0 |
+| First write | set 0 and insert | waiting | 0 | 1 |
+| Last write | done | set 0 and insert | 0 | 2 |
+
+**Prove it is wrong.** Assert remaining stock plus committed quantity equals original supply. Add that assertion temporarily to the negative control and see it fail. Do not leave a deliberately broken route available to clients. The reproduction runs inside the test only.
+
+A JDBC connection represents a database session. With auto-commit, each completed statement usually commits independently. A pool such as HikariCP lends connections. Close a borrowed connection to return it. Hold one connection for a complete unit of work. Avoid waiting for a remote courier while holding a connection or row lock. Compare active, idle and waiting requests during a burst.
+
+**→ Challenge: Spot the Bug: The Oversold Shelf**
+
+---
+
+### Lab 10B.2 — Protect the decision
+
+The service creates the receipt and performs this update in one transaction. Count affected rows before returning success.
+
+```sql
+UPDATE stock
+SET available = available - ?
+WHERE sku = 'BOX' AND available >= ?;
+```
+
+Bind the same positive quantity twice. Test 0, −1, 1 and 2 against stock one. Invalid quantities must fail validation before SQL. For a competing buyer the update can affect zero rows without throwing. In Bookings.java, throwing SoldOut makes the transaction roll back the tentative receipt. The unique request key separately prevents duplicate submissions.
+
+```bash
+mvn "-Dtest=ReservationsTest#failedDebitRollsBackReceipt" test
+mvn "-Dtest=ReservationsTest#competingOrders" test
+```
+
+Expect a failed quantity-two reservation to leave stock one and zero receipts. For competing distinct orders expect statuses 201 and 409 in either order, stock zero and one receipt. Change the method locally to return normally when no row changed. Which assertion detects the extra receipt? Restore it.
+
+**JDBC exercise.** In a separate database use setAutoCommit(false), execute both statements on the same connection and commit once. Roll back on failure before returning the connection. For an optional audit detail create a savepoint, then roll back just that detail if business rules allow it. A failed reservation must roll back the whole order. For batch imports, bind parameters, addBatch and executeBatch in bounded groups. Inspect partial failures and define the batch transaction boundary. Request generated keys explicitly when the database assigns IDs. Test key ordering with your driver before pairing keys with inputs.
+
+**→ Challenge: Only If Enough Is Left**
+
+---
+
+### Lab 10B.3 — Observe isolation instead of guessing
+
+Use two sessions in a disposable database that both sessions can access. A separate command-line process cannot see the workshop’s in-memory database. Seed one row, commit it, then start a transaction in A.
+
+| Experiment | Session B | Session A | Name of observation |
+|---|---|---|---|
+| Write but do not commit | Change the quantity, then roll back | Can a reader see the temporary value? | Dirty read |
+| Repeat one lookup | Commit an update between reads | Does the same row differ? | Non-repeatable read |
+| Repeat a range | Commit a matching insert | Does the result contain an extra row? | Phantom |
+
+Record whether the read blocks, sees a snapshot or fails. Test the actual engine and isolation level. PostgreSQL READ COMMITTED uses statement snapshots. Its REPEATABLE READ uses a transaction snapshot and also prevents phantom reads. SERIALIZABLE may reject an unsafe combination. Retry the complete transaction with a bounded policy when the failure is retryable.
+
+**Deadlock drill.** Draw A locking SKU 1 then 2 while B locks 2 then 1. Enforce one global SKU order. Verify a rolled-back transaction can be retried using its original key. A larger connection pool does not remove the cycle.
+
+**Plan drill.** For a report ordered by created_at and id, compare a deep OFFSET against a cursor containing both fields. Run EXPLAIN on a realistic synthetic dataset with and without a matching composite index. Record scanned rows, sort operations and write cost. Include tied timestamps. A single timestamp cursor can skip an order.
+
+**→ Challenge: Dirty, Changed or Phantom?**
+
+---
+
+### Lab 10B.4 — Check what the ORM actually sends
+
+Start with the Chapter 10 persistence example. Add a shipment with three lines. New objects are transient. Persist inside a transaction to make them managed. Change a managed field, flush and inspect the SQL. Detach it, change it again and check the database from another transaction. Merge returns a managed copy. A removed entity is scheduled for deletion. A flush sends changes, while commit decides durability.
+
+**Find the hidden reads.** Fetch ten shipments, then print each lazy collection size within the transaction. Count SQL statements from a fresh persistence context. A parent query plus ten separate collection reads is N+1. Repeat with a DTO projection of ID and total, or a fetch join for a bounded detail view. Verify results as well as counts. Joining collections can multiply rows and distort paging. Page IDs first if necessary.
+
+<details>
+<summary>Three experiments with entity identity</summary>
+
+Look up the same ID twice in one persistence context. The first-level cache manages entity identity there. A second-level cache is optional and may share state across contexts. Clear the first context before comparing. Avoid hashing a transient entity by an ID that will change on persist.
+
+Model a shipment owning its lines. Cascade persist when their lifetimes belong together. Test orphan removal by detaching one owned line from the relationship. Never cascade removal to a shared customer without proving ownership.
+
+Run two independent transactions against a versioned entity. With optimistic locking expect a version conflict on a stale update. With a pessimistic write lock the second attempt may wait or time out. Compare observed latency and rejected updates. Apply schema changes as migrations. Test an upgrade from populated tables and a clean install.
+
+</details>
+
+**Exit test.** Explain why a conditional update, a transaction and a unique key each solve a different failure. Produce a failing schedule, a fixed schedule and a readback from a fresh connection.
+
+**→ Challenge: Chapter 10B Knowledge Check — One Box, Two Buyers**
+
+---
+
 ## Chapter 11 — Testing
 
 > [!story] The scale is checked every morning
@@ -5483,6 +6526,9 @@ An index is a sorted extra list, stored as a tree. Reading gets much faster, and
 | 4.9, 5.0 and 5.1 | edge cases, parameterized tests | 11.3 |
 | "It must say no" | testing errors | 11.4 |
 | A toy van instead of the real one | fakes and Mockito | 11.5 |
+| Bug hunt at the returns desk | reproduction, root cause and regression | 11.5B |
+| A repeatable test bench | test doubles, integration and mutation | 11.5C |
+| Refactor without moving the goalposts | SOLID and design trade-offs | 11.5D |
 | First the weight, then the scale | test-driven development | 11.6 |
 
 ---
@@ -5796,6 +6842,120 @@ You need the dependency `org.mockito:mockito-core:5.11.0` with the scope `test`.
 
 ---
 
+### Lab 11.5B — Bug hunt at the returns desk
+
+Two receipts have the same ID. Operations says the retries were consecutive. The report shows no duplicates. Start with the buggy implementation below. Add a breakpoint on the comparison and feed A, B, A.
+
+**→ Challenge: Spot the Bug: A Receipt Printed Twice**
+
+1. Run the unmodified method first. Save the input and expected one replay. Reduce it by removing each event in turn. Why does A, A pass?
+2. Set a conditional breakpoint for `"A".equals(id)`. Watch previous, count and the current ID. Step over the comparison, step into your own helper, then step out. Evaluate a pure expression to check your hypothesis without mutating the program.
+3. Look up the call stack to find who chose these inputs. Add an exception breakpoint for a deliberately unguarded null. Inspect the failing frame, then restore the guard.
+4. Fix the missing history and rerun the failing test before running the entire suite. Reintroduce the bug and confirm the test fails. Report the first broken assumption and why the regression would catch it.
+
+**Independent incident queue.** For each case below, state what would disprove your hypothesis before changing code. Use a temporary project and synthetic data.
+
+| Symptom | Smallest experiment | Pass condition |
+|---|---|---|
+| Negative average | Three maximum ints, Chapter 1 | Widen before the first sum |
+| Null unboxing | Missing weight followed by zero | Missing is distinguishable from measured zero |
+| Missing key | Change a key field after insertion | Stable value key still retrieves the parcel |
+| Equal codes counted twice | Build equal Strings separately | One depot, two scan events |
+| Open handles | Fail during the first read in RecoveryLab | Both handles close and next file runs |
+| Duplicate stream keys | Repeat an origin | Frequencies add rather than overwrite |
+| Lost increment | Two barrier-controlled readers in Chapter 13C | Exactly two successful increments |
+| Two blocked workers | Draw ownership from two thread dumps | No lock-order cycle in either request path |
+| N+1 query | Compare query counts for one and twenty orders | List endpoint uses a bounded query count |
+| Cache grows while idle | Advance a fake clock across two windows | Old keys expire and active cardinality stays capped |
+| Half a reservation | Throw between stock update and receipt | A fresh connection sees neither change |
+| Duplicate processing | Retry after commit but before acknowledgement | One stored receipt and one stock change |
+
+**Another report to repair.** The dashboard skips a slow request when it rounds a percentile down. Reproduce it with four samples, then repeat with 20 and 21. Chapter 11B will use this measure in a performance investigation.
+
+**→ Challenge: Spot the Bug: The Vanishing Tail**
+
+**Deliver evidence.** Save a red test, a minimal diff, the green result and a short incident report. A passing batch counter alone cannot prove a database or network fix.
+
+---
+
+### Lab 11.5C — A repeatable test bench
+
+A stub returns a prepared answer. A fake implements behavior in memory. A mock checks interactions. A spy wraps real behavior and can accidentally run it. Prefer the cheapest double that can disprove the bug. Verify that an email was sent once and capture its recipient with ArgumentCaptor. Avoid assertions about every internal call.
+
+**Unit experiment.** Save as TestBenchLab.java and run `java -ea TestBenchLab.java`. Seeded inputs make the first failing case reproducible. Change < to <= in the implementation. Which example should fail?
+
+```java local
+// TestBenchLab.java
+import java.util.Random;
+class TestBenchLab {
+    static int accept(int stock, int requested) {
+        if (stock < 0 || requested < 0) throw new IllegalArgumentException();
+        if (stock < requested) return stock;
+        return stock - requested;
+    }
+    public static void main(String[] args) {
+        assert accept(1, 1) == 0;
+        assert accept(0, 1) == 0;
+        try { accept(1, -1); throw new AssertionError(); }
+        catch (IllegalArgumentException expected) { }
+        Random random = new Random(42);
+        for (int i = 0; i < 1000; i++) {
+            int stock = random.nextInt(100), wanted = random.nextInt(120);
+            int after = accept(stock, wanted);
+            assert 0 <= after && after <= stock;
+            assert stock - after == (wanted <= stock ? wanted : 0);
+        }
+        System.out.println("1000 stock checks passed");
+    }
+}
+```
+
+The first property alone accepts a method that never ships anything. The conservation property catches it. High line coverage can coexist with weak assertions. Mutation testing changes an operator and asks whether a test notices.
+
+**Port it to JUnit.** Use a parameterized table for zero, one, exact stock and one too many. Test negative input with assertThrows. Use a fresh fixture in BeforeEach, group invalid requests with Nested and write CSV output into TempDir. Run tests in reverse order to detect shared state. For asynchronous work use a latch or a future with a timeout. Waiting a guessed number of milliseconds makes the test depend on machine load.
+
+**→ Challenge: A Test Nobody Can Fool**
+
+<details>
+<summary>Integration contract for the local shop</summary>
+
+Use an isolated database matching your real dialect, for example a disposable Testcontainers instance in a local Docker project. Apply the same migrations. Seed stock one. Start two independent transactions from separate connections behind a latch. Use a conditional update with sufficient-stock predicate and require one affected row. Commit one successful receipt. Read from a third connection and assert stock zero and exactly one reservation. Repeat with an exception before commit and assert full rollback. At stricter isolation a serialization failure may need a bounded retry of the whole transaction.
+
+For an end-to-end test send the retry over HTTP with the original request ID. Assert the same receipt and one stock change. Record observed status, row counts and timing. A mock of the repository cannot expose isolation defects. These checks need the local service and database.
+
+</details>
+
+---
+
+### Lab 11.5D — Refactor without moving the goalposts
+
+The checkout method parses input, computes a fee, updates stock and sends email. Save examples for zero weight, a boundary weight and a rejected request. Improve one responsibility per commit and rerun those checks. Replace vague variables, extract a named policy for the threshold and reject invalid input with a guard clause.
+
+| Principle | Current problem | Refactor to try | Cost to discuss |
+|---|---|---|---|
+| Single responsibility | A CSV column change forces a rewrite of checkout | Extract parseRow and test it with a quoted field | More boundaries to name |
+| Open/closed | Every holiday adds a branch inside checkout | Inject a fee strategy and add a festival rule | Configuration has to select the strategy |
+| Liskov substitution | ReadOnlyStore extends Store but throws on a promised save | Require a writable contract only where saving is essential | Call sites must declare their actual needs |
+| Interface segregation | The label printer has to implement refund | Split printing and refund interfaces, then build a printer fake | More small types |
+| Dependency inversion | Checkout constructs a network client | Accept a receipt sink through the constructor and supply a local fake | Someone must assemble dependencies |
+
+**Refactoring kata.** Start with `int charge(int kg) { return kg < 5 ? 30 : 50; }`. Introduce a `FeeRule` interface with one method, inject it into a checkout object and preserve the original behavior with a lambda. Add a second rule without editing checkout. Run a shared contract for both rules. For a negative weight require the same failure. For zero require the documented fee. Explain which policy can vary.
+
+**→ Challenge: Festival Price Without Touching Checkout**
+
+<details>
+<summary>Choose a pattern by the change you expect</summary>
+
+A Factory Method lets a subtype choose construction. Abstract Factory supplies related products. Builder collects optional settings. Prototype copies a template with an explicit aliasing policy. A Singleton can hide shared mutable state. Prefer a scoped instance when tests need isolation.
+
+Adapter converts a printer API. Decorator adds timing. Proxy controls access. Facade simplifies several operations. Composite groups nested shipments behind one operation. Strategy swaps pricing, Observer publishes status, Command represents retryable work, State restricts transitions, Template Method fixes a sequence and Chain of Responsibility delegates validation.
+
+Sketch controller → service → repository interface. A DTO crosses the HTTP boundary. In MVC, the controller translates inputs and a view renders the response. In a modular monolith keep pricing and dispatch separate within one deployment. In hexagonal or clean architecture the business policy owns the port and outer adapters implement it. Record one architecture decision with context, alternatives and consequences. Remove a layer if it has no likely independent reason to change.
+
+</details>
+
+---
+
 ### Lab 11.6 — First the Weight, Then the Scale
 
 In **test-driven development** you write the test first:
@@ -5885,6 +7045,177 @@ Audit an import of `id:paise` rows. Require exactly two fields, an id that is no
 
 **→ Challenge: Independent Project — Parcel Audit**
 
+## Chapter 11B — Inside the JVM
+
+> [!story] The price is right, but the desk gets slower
+> Selvi can prove that every price is correct. By noon, the same lookup takes twice as long. Follow a call and a parcel through the runtime before blaming the pricing rule.
+
+**What you will learn in this chapter:**
+
+| Selvi’s office | Java idea | Lab |
+|---|---|---|
+| Follow the price instruction | class loading and bytecode | 11B.1 |
+| Draw two frames and one object | stacks, heap and references | 11B.2 |
+| The queue that never emptied | GC roots, retention and reclamation | 11B.3 |
+| Investigate a slow delivery board | profiling, thread dumps and memory | 11B.3B |
+| The first run is slower | JIT and reliable measurement | 11B.4 |
+
+---
+
+### Lab 11B.1 — Follow the price instruction
+
+[java-sim:machine]
+
+Compile Main from Lab 1.0. Use `javap -v Main` to locate the constant pool, method descriptor `(II)I` and the invocation of bill. `java -Xlog:class+load=info Main` on HotSpot prints many loads for one line of output. Find Main. Which classes provide the output stream?
+
+**Break the launch safely.** Run `java -cp missing-folder Main` from an empty practice directory. The launcher cannot find Main. Explicit `Class.forName("office.Missing")` reports ClassNotFoundException. Compiling a dependency, removing it from the runtime path and then using it from already compiled code can give NoClassDefFoundError. Failed class initialization can also cause later attempts to report that error.
+
+**→ Challenge: Be the JVM**
+
+<details>
+<summary>Why can two identical names be incompatible?</summary>
+
+A runtime type includes its defining loader. An application loader usually delegates to its parent. The platform loader supplies many platform modules, the bootstrap loader defines fundamental classes such as Object. A custom loader can define another version of a plugin. A retained listener from an old plugin can keep its loader and classes alive. Loading obtains a definition, verification checks constraints, preparation establishes static storage and resolution translates symbolic references. An active use such as constructing an instance generally triggers initialization. Reading an inlined constant can skip it.
+
+</details>
+
+---
+
+### Lab 11B.2 — Draw two frames and one object
+
+[java-sim:memory]
+
+Revisit the demo and replace `alias = null` with `alias = new int[]{2}`. Draw the two objects. Which number does parcel[0] still contain? What if you assign the new array before the write?
+
+Each thread has a program counter and JVM stack. Each method call creates a stack frame with local slots, an operand stack and a reference to the declaring class’s runtime constant pool. Object references can also live in fields and arrays. The heap is shared. The logical method area contains per-class structures including runtime constant pools. HotSpot uses native Metaspace for much class metadata. It also reserves memory for compiled code and thread stacks. A process can grow while the live Java heap stays flat.
+
+**Check your drawing.** In bill, int arguments occupy two local slots. A load copies a value onto the operand stack. iadd pops two values and pushes one. A return hands it to the caller. Recursive calls get separate frames, so unbounded recursion risks StackOverflowError.
+
+**→ Challenge: Two Arrows, One Box**
+
+<details>
+<summary>What is specific to a JVM build?</summary>
+
+Native methods can use JNI and native stacks. The JVM specification leaves physical layouts open. HotSpot can allocate small objects using a thread-local allocation buffer within the heap. Object headers, alignment, reference width and whether an allocation survives optimization depend on the runtime. IDs in the simulation represent identity.
+
+</details>
+
+---
+
+### Lab 11B.3 — The queue that never emptied
+
+[java-sim:gc]
+
+Run `java -ea RetentionLab.java`. Predict the number of entries after 1,000 completed deliveries. Compare an unbounded history with a rolling window.
+
+```java local
+// RetentionLab.java
+import java.util.*;
+class RetentionLab {
+    static final Deque<Integer> history = new ArrayDeque<>();
+    public static void main(String[] args) {
+        for (int id = 0; id < 1000; id++) history.addLast(id);
+        System.out.println(history.size());
+        history.clear();
+        for (int id = 0; id < 1000; id++) {
+            if (history.size() == 32) history.removeFirst();
+            history.addLast(id);
+        }
+        assert history.size() == 32 && history.getFirst() == 968;
+        System.out.println(history.size());
+    }
+}
+```
+
+Change the cap to 1 and test the oldest entry. Removing an entry only removes one strong path. A collector traces from roots such as live stack references and loaded classes. Unreachable cycles are reclaimable. Marking identifies live objects. Copying moves survivors. Compaction closes holes. Generational collectors exploit short-lived allocations by collecting young objects more frequently. Concurrent phases can overlap application work, but some phases still pause threads.
+
+**Incident drill.** Increasing allocation with a stable post-collection live set suggests churn. A rising live set under the same load suggests retention. Inspect a growing queue, static cache, forgotten listener, scheduled task or ThreadLocal on a pooled thread. Bound the queue, unregister on shutdown, cancel obsolete tasks and remove request state in finally. Explicitly close files and sockets. Waiting for GC is unreliable resource management.
+
+**→ Challenge: What Can the Collector Take?**
+
+<details>
+<summary>Choose an experiment, then compare the evidence</summary>
+
+Soft references may be cleared under memory pressure. Weak references allow collection once only weak paths remain. Phantom references with a ReferenceQueue support post-mortem notifications without retrieving the object. System.gc() is a request with no immediate collection guarantee.
+
+For HotSpot compare Serial for small workloads, Parallel for throughput, G1 for region-based collection and pause targets, and ZGC or Shenandoah for low-pause concurrent work where supported. Record JDK distribution and collector. Compare the same workload with GC logs, throughput and tail latency. A target pause time is a goal.
+
+</details>
+
+---
+
+### Lab 11B.3B — Investigate a slow delivery board
+
+A synthetic load test completes 100 requests each second. Most take 20 ms, but three in every hundred take 2 seconds. Predict p50, p95 and p99 under nearest rank. Throughput measures completions per interval. Latency measures the delay for an individual request. Here p50 and p95 are 20 ms but p99 is 2 seconds. The average alone hides the tail.
+
+**Collect evidence on your own local sample.** Save as ProfileLab.java, compile on JDK 21 and run with the commands below. Each batch builds text twice. Check the output lengths before comparing cost. Use a fresh output folder for each run.
+
+```java local
+// ProfileLab.java
+class ProfileLab {
+    static String slow(int n) {
+        String result = "";
+        for (int i = 0; i < n; i++) result += i;
+        return result;
+    }
+    static String fast(int n) {
+        var result = new StringBuilder();
+        for (int i = 0; i < n; i++) result.append(i);
+        return result.toString();
+    }
+    public static void main(String[] args) throws Exception {
+        int batches = args.length == 0 ? 2 : Integer.parseInt(args[0]);
+        System.out.println(ProcessHandle.current().pid());
+        long total = 0;
+        for (int i = 0; i < batches; i++) {
+            String sample = slow(700);
+            if (!sample.equals(fast(700))) throw new AssertionError();
+            total += sample.length();
+            if (args.length > 0) Thread.sleep(50);
+        }
+        System.out.println(total);
+    }
+}
+```
+
+```bash
+javac ProfileLab.java
+java -Xlog:gc*:file=gc.log -XX:StartFlightRecording=filename=desk.jfr,settings=profile ProfileLab 800
+jfr summary desk.jfr
+```
+
+While it runs, use a second terminal. Replace PID with the printed number. `jcmd PID Thread.print` captures stacks. Take several samples. `jstack PID` is another thread view. `jstat -gcutil PID 1000 5` samples five times on supported JVMs. Use `jcmd PID help` to check availability. Open the recording in JDK Mission Control and inspect allocation samples and hot methods. A short run may have too few samples. The deliberate sleeps pace the workload, so elapsed time alone is a poor comparison.
+
+| Observation | Next measurement | Competing explanation |
+|---|---|---|
+| CPU stays high | Sample active stacks and check repeated string copying or boxing | A retry loop can consume CPU without useful work |
+| Frequent GC | Compare allocation rate, live set and GC pause durations | A growing retained set differs from rapid temporary allocation |
+| Workers wait | Compare monitor owners and thread states across dumps | The database pool may be exhausted |
+| One slow endpoint | Count SQL calls and inspect query plans locally | Queueing before acquiring a connection can dominate |
+| Slow startup | Separate class loading and initialization from steady-state calls | Warm-up can distort the first request |
+
+**Repair and measure again.** Run a second version using only fast, with the same batch count, JVM, input and warm-up. Compare checksum, allocation samples and GC activity. Report an inconclusive result when the sample is too small. For retained objects inspect a synthetic heap dump in Eclipse MAT using dominators and paths to GC roots. VisualVM can monitor a local process. Dumps and recordings may contain sensitive application data. Keep them private and out of source control.
+
+**Exit task.** Submit the symptom, two measurements, a hypothesis, the smallest change, a regression test, and before/after evidence with units. Separate CPU savings from latency under load.
+
+**→ Challenge: Leak or Just Busy?**
+
+---
+
+### Lab 11B.4 — The first run is slower
+
+Run `java -Xlog:gc -XX:+PrintCompilation RetentionLab` after compiling it. Do you actually see the method of interest compiled? It may finish too soon. Repeat the workload and consume a checksum to keep the result observable. Record startup separately from steady-state measurements.
+
+HotSpot may begin in the interpreter, collect profiles and tier up hot methods. Inlining exposes work across call boundaries. Escape analysis can enable scalar replacement of a short-lived object and elimination of unnecessary locking. Changing receiver types can invalidate an assumption and trigger deoptimization. Unused arithmetic can vanish through dead-code elimination.
+
+**Independent experiment.** Compare primitive and boxed totals with JMH. Use the same values in both cases, prepare them outside the timed method, return the total, warm up, run multiple forks and report allocation alongside time. Change the input size and repeat. Reject a speedup if the checksums differ. Explain whether setup time belongs in a cold-start service measurement.
+
+**Review.** Produce a bytecode listing, one stack diagram and the root path from a retained parcel. State which claims come from Java semantics and which depend on the JDK build.
+
+**→ Challenge: Chapter 11B Knowledge Check — Inside the JVM**
+
+---
+
 ## Chapter 12 — Web APIs with Spring Boot
 
 > [!story] The phone on the counter
@@ -5905,6 +7236,8 @@ Audit an import of `id:paise` rows. Require exactly two fields, an id that is no
 ---
 
 ### Lab 12.1 — Question and Answer: HTTP
+
+[java-sim:request]
 
 Every request has a **method** (what to do) and a **path** (with what):
 
@@ -6377,6 +7710,136 @@ Read one with `@Value("${office.max-kg}") int maxKg` in a constructor. On the se
 
 **→ Challenge: Chapter 12 Knowledge Check — Web APIs with Spring Boot**
 
+## Chapter 12B — From HTTP to a Committed Order
+
+> [!story] The client never received the reply
+> The order succeeded just before the connection dropped. Trace the request through Spring, reproduce the retry and prove that repeating it cannot charge stock twice.
+
+**What you will learn in this chapter:**
+
+| At the office | Java idea | Lab |
+|---|---|---|
+| Build the dependency graph | context, scopes and startup | 12B.1 |
+| Trace a request across the boundary | MVC dispatch, validation and responses | 12B.2 |
+| What the transaction proxy sees | AOP, rollback and propagation | 12B.3 |
+| Make failures part of the contract | API compatibility and overload behavior | 12B.4 |
+
+---
+
+### Lab 12B.1 — Build the dependency graph
+
+Use the [reservation workshop ZIP](./java/reservation.zip) from Chapter 10B. Extract a fresh copy. Open Desk.java, Reservations.java and Bookings.java beside schema.sql. Draw the dependencies before starting anything.
+
+```text
+Desk → application context
+Reservations → Bookings → JdbcTemplate → data source → H2
+```
+
+```bash
+mvn test
+mvn spring-boot:run
+```
+
+The tests start a temporary HTTP server on a random port. The interactive application listens only on 127.0.0.1 port 8081. Restarting clears the sample orders. Keep that terminal open for the next lab.
+
+**Predict a startup fault.** In a separate copy remove @Service from Bookings. The constructor of Reservations still requests that type. Find the first unsatisfied dependency in the cause chain. Restore the annotation. Now move Bookings outside the scanned package and repeat. A valid import resolves a Java name, while the application context still needs a bean definition.
+
+**→ Challenge: Start the Beans in Order**
+
+<details>
+<summary>Where did the database objects come from?</summary>
+
+SpringApplication builds an ApplicationContext. Component scanning finds the controller and service beneath the application package. Constructor injection supplies their dependencies. Configuration classes can provide explicit @Bean factory methods. Auto-configuration examines the classpath, properties and existing definitions. Inspect the conditions report with the debug option. A matching user bean can make a default configuration back off.
+
+The container instantiates, injects and initializes beans and can wrap them in proxies. It closes managed resources on context shutdown. Default singleton scope shares an instance within that context. Prototype creates instances when requested, while request scope follows a web request. Keep the current buyer out of singleton fields. A constructor cycle usually signals a missing boundary. Extract the shared rule.
+
+</details>
+
+---
+
+### Lab 12B.2 — Trace a request across the boundary
+
+Save the following as DeskClientLab.java outside the service project and run `java -ea DeskClientLab.java` in a second terminal against a freshly started workshop. Predict all five codes first.
+
+```java local
+// DeskClientLab.java
+import java.net.URI;
+import java.net.http.*;
+import java.time.Duration;
+class DeskClientLab {
+    public static void main(String[] args) throws Exception {
+        try (var client = HttpClient.newHttpClient()) {
+            String[] keys = {"A", "A", "A", "B", "B"};
+            int[] units = {1, 1, 2, 1, 0};
+            int[] expected = {201, 200, 409, 409, 400};
+            for (int i = 0; i < keys.length; i++) {
+                var request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:8081/reservations"))
+                    .timeout(Duration.ofSeconds(5))
+                    .header("Content-Type", "application/json")
+                    .header("Order-Key", keys[i])
+                    .POST(HttpRequest.BodyPublishers.ofString("{\"quantity\":" + units[i] + "}")).build();
+                var reply = client.send(request, HttpResponse.BodyHandlers.ofString());
+                System.out.println(reply.statusCode() + " " + reply.body());
+                assert reply.statusCode() == expected[i];
+            }
+        }
+    }
+}
+```
+
+The first order creates a receipt. The second returns its existing result. The third reuses the key with a different quantity. The fourth has a new key but no remaining stock. Both give 409 with different reasons. Zero fails input validation. Run the client a second time without restarting. Why does its first assertion fail?
+
+**Debug in order.** The servlet filter chain surrounds dispatch. DispatcherServlet locates a handler through its mappings. Argument resolvers bind the header and a message converter reads JSON into Request. The controller checks the quantity before entering the service. Send malformed JSON and verify that the method breakpoint is never reached. Compare missing header, unsupported media type and a well-formed invalid quantity.
+
+**Practice.** Add a handler interceptor that records the matched route. Compare it with a filter that records all incoming requests. Use a controller advice to translate domain errors consistently. Test status, response schema and the Accept header. Avoid exposing internal stack traces.
+
+**→ Challenge: Spot the Bug: Replay the Original Receipt**
+
+---
+
+### Lab 12B.3 — What the transaction proxy sees
+
+Put a breakpoint inside reserve. Step out of the method and watch when the database work completes relative to the controller returning its response. A call from Reservations enters a managed proxy. Transaction advice opens or joins a transaction and invokes Bookings. An unchecked SoldOut escapes the method, causing rollback by default.
+
+**Mutation test.** On a disposable copy remove @Transactional. Run `mvn "-Dtest=ReservationsTest#failedDebitRollsBackReceipt" test`. The tentative insert can now survive a failed stock update. Restore the annotation and rerun. Then catch SoldOut inside reserve and return normally. Explain why that can also commit a receipt.
+
+A duplicate-key exception leaves the transactional method before the controller loads the original result. Calling another annotated method on this within the same bean normally bypasses proxy advice. Extract the operation into a different injected bean when you need a separate intercepted call. Test outside a test-managed transaction so an accidental outer transaction cannot hide a missing boundary.
+
+| Requirement | First design to test | Failure to look for |
+|---|---|---|
+| One receipt and its stock effect | REQUIRED joins an existing transaction or starts one | Swallowed exception or rollback-only marker |
+| An audit event that must survive independently | REQUIRES_NEW in a separate bean | Additional connections needed while outer ones remain held |
+| Roll back one optional detail | NESTED with supported savepoints | Transaction manager or database lacks support |
+
+A checked exception does not ordinarily trigger rollback by default. Choose an explicit rollback rule when required and test the resulting row counts. Never infer transaction success from an HTTP status alone.
+
+**→ Challenge: Build Your Own @Transactional**
+
+---
+
+### Lab 12B.4 — Make failures part of the contract
+
+Run the two tests separately. The first submits the same key simultaneously. The second submits distinct keys. Neither assumes which thread wins.
+
+```bash
+mvn "-Dtest=ReservationsTest#simultaneousRetries" test
+mvn "-Dtest=ReservationsTest#competingOrders" test
+```
+
+Expect 200 and 201 for identical retries. Expect 201 and 409 for competing buyers. Inspect both stock and receipts from outside the request transaction. The demo key is global in this single-user workshop. A real multi-user service must authenticate callers, scope keys and receipts to the authorized account and compare all fields that define an operation.
+
+**Contract test.** Write an OpenAPI description for the POST body, Order-Key, the response and each error reason. Add a filterable GET collection, a stable sort with a tie-breaker and a bounded page size. Compare an additive response field against renaming quantity. Replay a previous client to decide which change needs a version transition. Keep GET safe, make retries explicit for POST and define replacement semantics before adding PUT.
+
+**Incident drill.** Suppose the courier takes five seconds and your request budget is two. Give the dependency a shorter deadline. Retry only a transient failure with safe replay semantics and enough budget for bounded exponential backoff and jitter. Cap concurrent calls with a bulkhead. Open a circuit after sustained failure, then admit limited probes. Return pending instead of claiming a delivery that has not been confirmed.
+
+Trace a correlation ID across the controller, service and courier. Compare readiness with process liveness. Stop accepting work before shutdown, drain bounded queues within a deadline and leave durable unfinished work recoverable. Demonstrate how you would see each decision in a trace.
+
+**Checkpoint.** Submit five HTTP results, a database assertion that fails before repair and passes afterward, and a diagram marking the commit point. Continue with the larger failure scenario in Chapter 23.
+
+**→ Challenge: Chapter 12B Knowledge Check — From HTTP to a Committed Order**
+
+---
+
 ## Chapter 13 — Concurrency
 
 > [!story] More than one clerk
@@ -6530,7 +7993,7 @@ public class Main {
 | Cure | When |
 |---|---|
 | share nothing, every job returns its own result | whenever you can |
-| share only what never changes: records, `List.of` | very often |
+| share immutable snapshots. Records and `List.of` can hold mutable values | very often |
 | `AtomicInteger`, `ConcurrentHashMap` | one counter, one map |
 | `synchronized` or a lock | several values must change together |
 
@@ -6676,7 +8139,7 @@ In Spring Boot one line switches them on: `spring.threads.virtual.enabled=true`.
 
 #### One thread may not see what another one wrote
 
-Processors keep copies of values. Without `volatile`, `synchronized` or an atomic, a thread may see an old value for a long time. A `volatile boolean running` is right for a stop sign. For `count++` it is not enough, because that is still three steps.
+Write `payload = 42` before `ready = true`, where ready is volatile. A reader observing this write to ready also sees the preceding payload write through happens-before. This gives visibility and ordering. `count++` still reads, adds and writes separately. Use an atomic increment or a shared lock.
 
 #### How to stop a thread
 
@@ -6688,7 +8151,7 @@ You cannot kill a thread, you can only ask. `thread.interrupt()` wakes it from `
 |---|---|
 | `start()` or `run()`? | `start()` creates a new thread. `run()` is a normal call in the old one |
 | `Runnable` or `Callable`? | `Callable` returns a value and may throw checked exceptions |
-| `volatile` or `synchronized`? | `volatile`: everyone sees the newest value. `synchronized`: also only one at a time |
+| `volatile` or `synchronized`? | A volatile flag can publish prior writes. Synchronizing on the same monitor also protects a whole critical section |
 | `HashMap` or `ConcurrentHashMap`? | `HashMap` can break when several threads write |
 | What is a deadlock? | Two threads each wait for a lock the other one holds |
 
@@ -6938,6 +8401,235 @@ for (int attempt = 1; attempt <= 6; attempt++) {
 ---
 
 **→ Challenge: Chapter 13B Knowledge Check — WebSockets & Real-Time**
+
+## Chapter 13C — Thread Safety and the Java Memory Model
+
+> [!story] Two clerks hand out number 41
+> The board updates, both receipts print, yet one number appears twice. Force the overlap and repair the shared decision. Run these labs on a local JDK 21 with assertions enabled.
+
+**What you will learn in this chapter:**
+
+| Selvi’s office | Java idea | Lab |
+|---|---|---|
+| Follow a worker through a shift | lifecycle and cancellation | 13C.1 |
+| Publish one completed ticket | happens-before and visibility | 13C.2 |
+| Reproduce a lost update | atomicity and contention | 13C.3 |
+| Untangle two blocked desks | monitors, explicit locks and queues | 13C.4 |
+| What happens to the fourth request? | pool sizing and backpressure | 13C.5 |
+| A quote with a deadline | futures and virtual threads | 13C.6 |
+
+---
+
+### Lab 13C.1 — Follow a worker through a shift
+
+[java-sim:scheduler]
+
+A process owns an address space. Threads within it can share objects, but each thread has its own stack. Calling run directly runs on the caller. Calling start schedules independent execution once. A context switch can change the running thread between any two actions. Predict which thread prints each line.
+
+```java local
+// WorkerLab.java
+import java.util.concurrent.*;
+class WorkerLab {
+    public static void main(String[] args) throws InterruptedException {
+        var started = new CountDownLatch(1);
+        var gate = new CountDownLatch(1);
+        var worker = Thread.ofPlatform().name("counter").unstarted(() -> {
+            started.countDown();
+            try { gate.await(); }
+            catch (InterruptedException stop) {
+                Thread.currentThread().interrupt();
+                System.out.println(Thread.currentThread().getName() + " cancelled");
+            }
+        });
+        assert worker.getState() == Thread.State.NEW;
+        worker.start();
+        started.await();
+        worker.interrupt();
+        worker.join();
+        assert worker.getState() == Thread.State.TERMINATED;
+        System.out.println("closed");
+    }
+}
+```
+
+Run `java -ea WorkerLab.java`. A latch coordinates without guessing a sleep time. Interrupt requests cooperative cancellation. The worker restores interrupt status and exits. Join waits for termination. Replace interrupt with gate.countDown and explain the missing cancellation line.
+
+**Read a thread dump.** NEW precedes start. RUNNABLE includes threads eligible to run. BLOCKED means waiting for an intrinsic monitor. WAITING includes untimed joins and waits. TIMED_WAITING includes sleep. TERMINATED cannot restart. Daemon threads do not keep the JVM alive. Use Runnable for an action, Callable for a result or checked failure. Observe failures through Future.get.
+
+**→ Challenge: The Life of a Worker**
+
+---
+
+### Lab 13C.2 — Publish one completed ticket
+
+```java local
+// PublishLab.java
+class PublishLab {
+    int payload;
+    volatile boolean ready;
+    void send() { payload = 42; ready = true; }
+    int read() { return ready ? payload : -1; }
+    public static void main(String[] args) throws InterruptedException {
+        var box = new PublishLab();
+        Thread sender = Thread.startVirtualThread(box::send);
+        int early = box.read();
+        assert early == -1 || early == 42;
+        sender.join();
+        assert box.read() == 42;
+        System.out.println(early + " then " + box.read());
+    }
+}
+```
+
+**Draw the proof.** In the sender, writing payload precedes writing ready. The volatile write happens-before a subsequent read of that flag observing it. The payload read follows that read in the consumer. Transitivity makes 42 visible. Before join, -1 is also legal. After a successful join all actions in the terminated thread happen-before the next read. Calling start also orders earlier actions in the starting thread before the started thread runs.
+
+**Break the proof on paper.** Set ready first. Another thread could see true before the payload is written. Without the volatile flag the conflicting unsynchronized accesses can form a data race. Compiler and CPU reordering can produce observations that a single-thread trace misses. Running it a thousand times cannot prove safety. This flag publishes one completed message. Reusing the same slot for several messages needs a protocol or a queue.
+
+**Choose a boundary.** Confine mutable builders to one worker. Publish snapshots using a lock, volatile reference or concurrent queue. Properly constructed final fields have special initialization guarantees provided this does not escape during construction. Later mutation inside a final collection still needs protection.
+
+**→ Challenge: The Half-Finished Ticket**
+
+---
+
+### Lab 13C.3 — Reproduce a lost update
+
+[java-sim:race]
+
+Save as RaceLab.java. Run `java -ea RaceLab.java`. The barrier forces both reads before either write. Predict both totals before opening a terminal.
+
+```java local
+// RaceLab.java
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.*;
+class RaceLab {
+    static volatile int count;
+    public static void main(String[] args) throws Exception {
+        var barrier = new CyclicBarrier(2);
+        var safe = new AtomicInteger();
+        Callable<Void> scan = () -> {
+            int prior = count;
+            barrier.await(5, TimeUnit.SECONDS);
+            count = prior + 1;
+            safe.incrementAndGet();
+            return null;
+        };
+        try (var team = Executors.newFixedThreadPool(2)) {
+            var a = team.submit(scan);
+            var b = team.submit(scan);
+            a.get();
+            b.get();
+        }
+        System.out.println(count + " vs " + safe.get());
+        assert count == 1 && safe.get() == 2;
+    }
+}
+```
+
+**Repair and test.** Replace count with AtomicInteger and the paired read/write with incrementAndGet after the barrier. Change the assertion to expect two. Never block at this barrier while holding a lock the partner needs. A single-worker pool cannot reach both parties before timeout.
+
+For a counter use AtomicInteger or AtomicLong. Compare-and-set replaces a value only if the expected value still matches. For immutable multi-field state use AtomicReference and retry from a fresh snapshot on contention. Keep retry computations free of external effects. LongAdder can reduce contention for metrics but sum is not an atomic snapshot during updates. For stock plus a reservation ID enforce one invariant under a lock or transaction.
+
+**→ Challenge: Every Possible Total**
+
+---
+
+### Lab 13C.4 — Untangle two blocked desks
+
+[java-sim:locks]
+
+An instance synchronized method locks this. A static one locks the Class object. These locks differ. Intrinsic monitors are reentrant. An unlock happens-before a later lock of the same monitor. Keep a critical section large enough for its invariant and short enough to avoid waiting on remote work.
+
+**Producer and consumer.** With the monitor held, a consumer checks `while (queue.isEmpty()) lock.wait();`. Wait releases that monitor and reacquires it before returning. Sleep holds monitors. The loop rechecks after spurious wakeups or another consumer taking the last job. After adding under the same monitor, notifyAll wakes waiters to compete for the lock. notify chooses one and can wake the wrong kind of waiter. Prefer an ArrayBlockingQueue with put and take for bounded handoff. Test with capacity one and two producers.
+
+**→ Challenge: Who Waits for Whom?**
+
+<details>
+<summary>Choose another synchronizer only for a reason</summary>
+
+ReentrantLock supports interruptible or timed attempts. Unlock in finally only after successful acquisition. Separate Condition objects distinguish notEmpty from notFull. ReadWriteLock can allow simultaneous readers. StampedLock requires validation of optimistic reads and is non-reentrant. Use a Semaphore for scarce permits, a CountDownLatch for a one-off signal, a CyclicBarrier for a fixed team and a Phaser for repeated phases with changing participation.
+
+A deadlock is a wait cycle. In livelock both clerks keep yielding and retrying. Starvation leaves a worker indefinitely without a turn. Compare multiple thread dumps and completed job counts to distinguish them from brief contention.
+
+</details>
+
+---
+
+### Lab 13C.5 — What happens to the fourth request?
+
+[java-sim:pool]
+
+```java local
+// PoolLab.java
+import java.util.concurrent.*;
+class PoolLab {
+    public static void main(String[] args) throws Exception {
+        var ready = new CountDownLatch(2);
+        var release = new CountDownLatch(1);
+        var team = new ThreadPoolExecutor(2, 2, 0, TimeUnit.SECONDS,
+                new ArrayBlockingQueue<>(1), new ThreadPoolExecutor.AbortPolicy());
+        Runnable work = () -> {
+            ready.countDown();
+            try { release.await(); }
+            catch (InterruptedException stop) { Thread.currentThread().interrupt(); }
+        };
+        try {
+            team.execute(work);
+            team.execute(work);
+            if (!ready.await(5, TimeUnit.SECONDS)) throw new AssertionError();
+            team.execute(work);
+            try { team.execute(work); throw new AssertionError(); }
+            catch (RejectedExecutionException expected) { System.out.println("busy"); }
+        } finally {
+            release.countDown();
+            team.shutdown();
+            if (!team.awaitTermination(5, TimeUnit.SECONDS)) team.shutdownNow();
+        }
+        assert team.getCompletedTaskCount() == 3;
+    }
+}
+```
+
+Change capacity to two. The expected rejection disappears. Adjust the assertion and count. A fixed pool factory queues extra tasks without a practical queue bound. A cached pool can grow many platform threads. A scheduled executor handles delayed jobs. Custom pools typically create core workers, then queue, then grow to maximum when the queue fills. AbortPolicy exposes saturation. CallerRuns can slow submitters but can block a request thread.
+
+Avoid submitting work and waiting for it inside every worker of the same full pool. Cancel obsolete tasks and preserve interrupts. For CPU work start near available cores and measure. ForkJoinPool uses work stealing for decomposable tasks. For blocking I/O choose concurrency by downstream capacity and wait time.
+
+**→ Challenge: The Fourth Request**
+
+---
+
+### Lab 13C.6 — A quote with a deadline
+
+[java-sim:future]
+
+```java local
+// QuoteLab.java
+import java.util.concurrent.*;
+class QuoteLab {
+    public static void main(String[] args) {
+        try (var io = Executors.newVirtualThreadPerTaskExecutor()) {
+            var price = CompletableFuture.supplyAsync(() -> 4, io)
+                    .thenCompose(kg -> CompletableFuture.supplyAsync(() -> kg * 10, io));
+            var tax = CompletableFuture.completedFuture(3);
+            var bill = price.thenCombine(tax, Integer::sum)
+                    .thenApply(total -> "Rs " + total)
+                    .orTimeout(2, TimeUnit.SECONDS);
+            String result = bill.join();
+            assert result.equals("Rs 43");
+            System.out.println(result);
+        }
+    }
+}
+```
+
+Change tax to `CompletableFuture.<Integer>failedFuture(new IllegalStateException("tax unavailable"))`. Observe the cause through join. Use handle to report failure, never silently produce a free order. allOf waits for all and returns no individual results. anyOf completes on the first completion, which can be an error. A timeout or cancellation of a CompletableFuture need not stop the underlying operation. Set I/O deadlines and arrange cooperative cancellation separately. Keep blocking work off shared compute pools.
+
+**Version check.** Virtual threads are final in JDK 21. Many virtual threads can share platform carrier threads. Blocking I/O often frees a carrier but blocking inside synchronized can pin it on JDK 21. Avoid holding locks during I/O. Use a semaphore around scarce database connections. Per-thread caches can multiply across huge numbers of threads. Structured concurrency and scoped values are preview APIs on JDK 21. These examples need no preview flags.
+
+**Independent review.** Submit a deterministic failing schedule, your repaired assertion and one failure path proving the executor shuts down. Browser completion cannot verify that evidence.
+
+**→ Challenge: Chapter 13C Knowledge Check — Thread Safety and the Java Memory Model**
+
+---
 
 ## Chapter 14 — Security
 
@@ -7862,6 +9554,8 @@ Look at the slip first. If it is there, that is a **hit**. If not, it is a **mis
 
 ### Lab 17.2 — When Is a Slip Too Old?
 
+[java-sim:cache]
+
 Give every slip a time until which it counts:
 
 ```java
@@ -8129,7 +9823,7 @@ for (int i = 0; i < answers.length && i <= retries; i++) {
 
 #### Everybody comes at once
 
-A popular slip runs out, and in the same second a thousand requests go to the database. This is a **cache stampede**. `@Cacheable(value = "prices", sync = true)` lets only one of them walk, and the others wait for the answer.
+A popular slip runs out, and in the same second a thousand requests go to the database. This is a **cache stampede**. `@Cacheable(value = "prices", sync = true)` asks the cache provider to coordinate concurrent loads for that key. Check provider support. A local cache coordinates only within one process. Run concurrent misses on two instances and count actual database calls before assuming cluster-wide coordination.
 
 #### Interview questions people really ask
 
@@ -8323,7 +10017,50 @@ for (int second : new int[]{0, 0, 0, 30, 31}) {
 }
 ```
 
-**In the project** a filter stands in front of all controllers:
+**In the project** put this counter in `src/main/java/office/MinuteQuota.java`. It uses a single window for all callers. Predict the answer when the second request arrives at 59.001 seconds.
+
+```java local
+// MinuteQuota.java
+package office;
+
+import java.time.Clock;
+import java.util.HashMap;
+import java.util.Map;
+
+final class MinuteQuota {
+    private final Clock clock;
+    private final int limit, capacity;
+    private final Map<String, Integer> used = new HashMap<>();
+    private long minute = Long.MIN_VALUE;
+
+    MinuteQuota(Clock clock, int limit, int capacity) {
+        if (limit < 1 || capacity < 1) throw new IllegalArgumentException();
+        this.clock = clock;
+        this.limit = limit;
+        this.capacity = capacity;
+    }
+
+    // Zero admits the request. Otherwise return whole seconds until retry.
+    synchronized int retryAfter(String key) {
+        long now = clock.millis();
+        long window = Math.floorDiv(now, 60_000L);
+        if (window != minute) {
+            used.clear();
+            minute = window;
+        }
+        int count = used.getOrDefault(key, 0);
+        if (count >= limit || (count == 0 && used.size() >= capacity)) {
+            return (int) ((60_000 - Math.floorMod(now, 60_000L) + 999) / 1000);
+        }
+        used.put(key, count + 1);
+        return 0;
+    }
+
+    synchronized int size() { return used.size(); }
+}
+```
+
+At 59.001 seconds the remaining 999 ms round up to one second. Inject a clock, admit A once with capacity one and limit one, refuse B, then advance by two minutes. B should enter and only one key should remain. The first call in a new minute clears the old entries. Idle storage stays bounded even between calls.
 
 ```java local
 // src/main/java/office/RateLimit.java
@@ -8332,31 +10069,26 @@ package office;
 import jakarta.servlet.*;
 import jakarta.servlet.http.*;
 import java.io.IOException;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
+import java.time.Clock;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 @Component
 class RateLimit extends OncePerRequestFilter {
-    record Window(long minute, int used) { }
+    private final MinuteQuota quota;
 
-    private final Map<String, Window> callers = new ConcurrentHashMap<>();
-    private final int limit;
-
-    RateLimit(@Value("${office.calls-per-minute:100}") int limit) {
-        this.limit = limit;
+    RateLimit(@Value("${office.calls-per-minute:100}") int limit,
+              @Value("${office.max-callers:10000}") int capacity) {
+        quota = new MinuteQuota(Clock.systemUTC(), limit, capacity);
     }
 
     @Override
     protected void doFilterInternal(HttpServletRequest req, HttpServletResponse res, FilterChain chain)
             throws ServletException, IOException {
-        long minute = System.currentTimeMillis() / 60_000;
-        Window w = callers.merge(req.getRemoteAddr(), new Window(minute, 1),
-            (old, one) -> old.minute() == minute ? new Window(minute, old.used() + 1) : one);
-        if (w.used() > limit) {
-            res.setHeader("Retry-After", "60");
+        int seconds = quota.retryAfter(req.getRemoteAddr());
+        if (seconds > 0) {
+            res.setHeader("Retry-After", Integer.toString(seconds));
             res.setStatus(429);
             return;
         }
@@ -8365,7 +10097,9 @@ class RateLimit extends OncePerRequestFilter {
 }
 ```
 
-`merge` counts in a single step, so two calls at once cannot slip through together (Lab 13.3).
+One monitor protects the check and update. It can become a bottleneck. At capacity new callers must wait, even legitimate ones. Evicting active counters instead would let returning callers restart their allowance. Fixed windows also allow a burst across the boundary.
+
+For multiple instances, decide where to share counters and how to handle clock changes.
 
 > [!mistake]
 > Counting in the memory of **one** server when you have five. Then the limit is five times as high. Shared counters belong in Redis, and the library Bucket4j does that for you.
@@ -8895,6 +10629,8 @@ Then type `git config core.hooksPath .githooks` once, and on Linux or Mac also `
 
 ### Lab 20.10 — Local shop, validate an order
 
+The local project uses a separate 20.10–20.12 series after 20.4. There are no missing prerequisites. The numbers preserve existing saved progress.
+
 Download the [Java shop starter (ZIP)](./java/shop.zip), unzip it and open a terminal in the folder with `Shop.java`. Use a JDK 21 installation. Check with `java -version`. The starter includes the server and tests. Work on your own PC. The site does not receive your orders.
 
 Run `java Shop.java 1`. The first assertion should fail because the starter returns zero for two units. Replace TODO 1 in `quantity` with a rule accepting exactly one digit from 1 through 9. Reject spaces, signs and leading zeros with 0. Run the same command again. Expect `PASS step 1`.
@@ -8962,3 +10698,532 @@ Keep the method synchronized so a second checkout cannot run between looking up 
 Each service begins healthy. Parallel arrays give a service name and its HTTP response in time order. Two consecutive 5xx responses for the same service open an incident. More 5xx responses keep it open. Any other response resets that service. Return the total incidents opened, a slash and a sorted set of services still in an incident. Other services never interrupt a streak. Work without hints and test a failure followed by a valid retry.
 
 **→ Challenge: Independent Project — Release Monitor**
+
+---
+
+## Chapter 20B — From Local Edit to Reviewed Release
+
+> [!story] The build that only works on one laptop
+> A teammate cannot reproduce yesterday’s release. Recreate the build from a clean folder, isolate a regression and hand over a change that somebody else can verify.
+
+**What you will learn in this chapter:**
+
+| At the office | Java idea | Lab |
+|---|---|---|
+| Reproduce a teammate’s run | IDE and terminal parity | 20B.1 |
+| Resolve a conflict in a disposable repository | Git history and regression isolation | 20B.2 |
+| Trace a dependency to the packaged JAR | Maven and Gradle builds | 20B.3 |
+| Hand over the change | review, documentation and release evidence | 20B.4 |
+
+---
+
+### Lab 20B.1 — Reproduce a teammate’s run
+
+Open the Chapter 20 shop in IntelliJ IDEA with the project SDK set to 21. Use a local exercise copy. Record the project root, classpath, main class, arguments and working directory in a run configuration. Create a matching debug configuration. An IDE may choose a different runtime from your terminal. Compare `java -version`, `javac -version` and the runtime printed by the build.
+
+**Break it deliberately.** Start the unmodified kit with `java Shop.java 1`. Stop at quantity using a breakpoint. Step over parsing, inspect the caller, then navigate to the method implementation. Watch a valid quantity and blank text. Apply the Chapter 20 fix. Re-run the same command in a fresh terminal. Both should print PASS step 1.
+
+**Refactor without editing every caller.** Use Find Usages before Rename. Extract the validation expression into one pure method. Let auto-import propose an import, then check the package. Generate a constructor and a test, inspect the diff and run code inspections. Save a live template for a repeated test arrangement only after the test passes. Use Find Action to discover the shortcut on your operating system.
+
+**→ Challenge: Works on My Laptop**
+
+---
+
+### Lab 20B.2 — Resolve a conflict in a disposable repository
+
+Use a new empty exercise directory, outside your existing repositories. Create `policy.txt` containing `limit=4`. Record this starting point and make two competing changes.
+
+```bash
+git init -b main
+git add policy.txt
+git commit -m "Set the starting parcel limit"
+git tag practice-v1
+git switch -c capacity
+```
+
+Change the line to `limit=8` and commit the tracked change with `git commit -am "Raise the van capacity"`. Switch back with `git switch main`. Change that same line to `limit=6` and commit it. Run `git merge capacity`. Inspect both sides with git status and git diff. If the tested safe maximum is six, keep that value and record the reason in the merge commit. Stage only the resolved file and finish the merge.
+
+**Diagnose a regression.** Add three small commits in a straight line to the practice project, one of which breaks a repeatable test. Use `git bisect start`, `git bisect bad` and `git bisect good practice-v1` only if the test exists and passes on that tag. Mark each candidate good or bad and finish with `git bisect reset`. Keep the regression test. Use git revert on an ordinary offending commit to preserve shared history. Rebase replays local commits on a new base and changes their identities. Agree before rewriting shared history.
+
+**→ Challenge: Find the First Broken Build**
+
+---
+
+### Lab 20B.3 — Trace a dependency to the packaged JAR
+
+Use the Chapter 12 project or another local project with its wrapper. Match the project’s build system. A first build needs network access unless dependencies and distributions are cached. On Windows use mvnw.cmd or gradlew.bat.
+
+```bash
+./mvnw -version
+./mvnw dependency:tree
+./mvnw clean verify
+```
+
+```bash
+./gradlew --version
+./gradlew dependencies --configuration runtimeClasspath
+./gradlew dependencyInsight --dependency jackson --configuration runtimeClasspath
+./gradlew clean build
+```
+
+Identify one direct dependency and follow a transitive dependency along two paths. Record the selected version and why it won. Maven scopes such as test keep libraries out of normal runtime use. Gradle separates implementation, runtimeOnly and testImplementation. Plugins execute build steps. A dependency supplies classes. A wrapper pins the build distribution. Also pin toolchains, plugins and dependencies and avoid floating versions.
+
+**Packaging drill.** Put application sources under src/main/java, resources under src/main/resources and tests under src/test/java. Move a dependency needed at startup to test scope in a practice copy. Predict whether compilation or startup fails first. Restore it, inspect the archive with `jar tf` and run the executable boot archive from target or build/libs using `java -jar`. A plain library archive need not contain a launch entry or its dependencies. For multiple modules build the root once and confirm the domain module can test without the HTTP adapter.
+
+**→ Challenge: Which Version Wins?**
+
+---
+
+### Lab 20B.4 — Hand over the change
+
+Draft a review for a teammate who has never run the service. Include the business rule, one before/after input, a failing regression, the fix, the compatibility risk and the rollback decision. Review the diff for unrelated formatting and accidental local configuration before sharing it.
+
+**Write a small README.** Give the required JDK, first setup, clean build command, sample request, exact expected response and troubleshooting steps for an occupied port. Draw the request path from controller to repository. Use JavaDoc for a public method’s inputs, exceptions and guarantees. Save the endpoint contract and one error response next to the example.
+
+**Independent checkpoint.** In a clean copy, follow only your instructions. Record the revision, build command, test count, artifact name and known limitations. Add a change log entry and a decision record comparing two implementation options. Ask another learner to reproduce a failure from the incident note. After a day, change the maximum quantity and list the smallest set of tests and documentation that must change.
+
+**→ Challenge: Chapter 20B Knowledge Check — From Local Edit to Reviewed Release**
+
+---
+
+## Chapter 21 — From One Service to Reliable Messaging
+
+> [!story] A parcel booked, a notification lost
+> The booking service saved an order and stopped before sending its event. Decide what belongs in one transaction, where retries should occur and when a second service is worth operating.
+
+**What you will learn in this chapter:**
+
+| At the office | Java idea | Lab |
+|---|---|---|
+| Draw the smallest useful boundary | modular monolith and service ownership | 21.1 |
+| Close the commit-to-publish gap | outbox, retries and deduplication | 21.2 |
+| Choose the transport by replay needs | queues, logs and cache invalidation | 21.3 |
+| Recover across service boundaries | sagas, consistency and incident evidence | 21.4 |
+
+---
+
+### Lab 21.1 — Draw the smallest useful boundary
+
+Open the Chapter 12B workshop. Add a requirement to send a dispatch notice after a booking. Write a failure policy before selecting a framework. If the email provider is down, may stock still be reserved? Here the answer is yes, provided a durable notification obligation remains.
+
+```text
+HTTP adapter → Booking application → inventory + receipts
+                                  → notification outbox
+Relay → broker → notification worker → provider
+```
+
+**First design.** Keep modules in one deployable application. The booking module owns receipts. Inventory owns stock. A notification port accepts an immutable event. Give each module a public contract and keep repository details private. Test that notification code cannot silently rewrite a receipt. A local database transaction can still cover the reservation and the outbox.
+
+**Second design.** Suppose notifications must scale separately during campaigns. Move the worker across a process boundary and let it own its delivery records. Keep a stable event contract. Record added failure paths for network partitions, stale schemas and unavailable consumers. An API gateway can route requests and apply shared limits. Discovery resolves changing service locations. Neither transfers responsibility for checking ownership of a business record.
+
+**Decision task.** Write an architecture decision record with a measured bottleneck, two designs, ownership, on-call cost and a rollback plan. If there is no independent capacity, release or isolation requirement, keep the modules together. The next experiments can run on paper without installing a broker.
+
+**→ Challenge: Who Owns the Table?**
+
+---
+
+### Lab 21.2 — Close the commit-to-publish gap
+
+Run this crash simulation. The first relay attempt delivered a message and stopped before marking its row sent. The second publishes again. Predict the difference between message deliveries and business effects.
+
+```java
+import java.util.*;
+List<String> outbox = new ArrayList<>(List.of("E7"));
+List<String> broker = new ArrayList<>();
+broker.add(outbox.get(0));
+broker.add(outbox.remove(0));
+Set<String> processed = new HashSet<>();
+int notices = 0;
+for (String event : broker) {
+    if (processed.add(event)) notices++;
+}
+System.out.println(broker.size());
+System.out.println(notices);
+```
+
+Two deliveries produce one effect in this process. Clear the set between deliveries to model a restart. Revisit why keeping an in-memory set cannot provide durable deduplication.
+
+| Failure point | Durable state | Next safe action |
+|---|---|---|
+| Before booking commit | No receipt and no event | Retry the same request key |
+| After commit, before publish | Receipt and pending outbox row | Relay the stored event ID |
+| After publish, before sent marker | A duplicate may arrive | Consumer checks the original ID |
+| After consumer commit, before acknowledgement | Effect and processed ID both exist | Acknowledge replay without repeating the effect |
+
+**Implement the boundary.** Write the outbox row inside the reservation transaction. Store event ID, aggregate ID, sequence, type, schema version and payload. A relay claims a bounded batch, publishes, waits for the appropriate confirmation and records progress. Recover abandoned claims. In the consumer insert the ID into a uniquely constrained inbox and update local business state in one transaction. Acknowledge only after commit. An external email call is outside that transaction. Choose a provider idempotency key or a reconciliation procedure.
+
+**Change the order.** Deliver versions 4, 6, 5 for the same parcel. Applying a full snapshot differs from applying a delta. Explain when to buffer a gap, fetch a snapshot or reject a stale update.
+
+**→ Challenge: Replay the Outbox Once**
+
+---
+
+### Lab 21.3 — Choose the transport by replay needs
+
+A driver wants an immediate price. An analyst wants yesterday’s events again. A worker wants one available task. Choose a different contract for each.
+
+| Need | First experiment | Failure to demonstrate |
+|---|---|---|
+| Immediate quote | Synchronous HTTP with an explicit deadline | No response does not establish no work |
+| Replayable history | Kafka topic partitioned by parcel ID | Ordering is scoped to a partition. Rewind an offset and see duplicates |
+| Work distribution | RabbitMQ queue, manual acknowledgements and bounded prefetch | Stop a consumer before acknowledgement and observe redelivery |
+| Frequently read status | Redis cache with a TTL and a versioned value | An old fill can overwrite a fresh value after invalidation |
+
+**Reason about acknowledgement.** A RabbitMQ publisher confirm reports the broker side of publication. A consumer acknowledgement reports processing from the consumer’s perspective. For Kafka compare committing an offset before the effect with committing afterward. One order risks loss, the other repeat delivery. Neither alone includes an arbitrary external database update.
+
+**Repair a poison message.** Feed version 99 to a worker that understands version 1. Preserve the event ID and failure reason, isolate it after bounded attempts and alert on age and count. Test a corrected consumer on a copy before replay. Keep the original key on replay. Avoid a tight requeue loop.
+
+**→ Challenge: Lost or Twice?**
+
+<details>
+<summary>Contract evolution experiment</summary>
+
+Add an optional hub field. Run the old consumer with the new payload, then the new consumer with yesterday’s payload. Supply a documented default only where the meaning remains correct. Changing weight units under the same field name can silently corrupt a valid number. Publish an explicit new unit and plan the migration.
+
+</details>
+
+---
+
+### Lab 21.4 — Recover across service boundaries
+
+A booking reserves stock, requests a courier and then confirms delivery. A courier timeout leaves the result unknown. Draw states RESERVED, COURIER_PENDING, CONFIRMED and RELEASED. Allow one transition per state and record the command ID before retrying.
+
+**Paper drill.** The courier accepted the request but its response disappeared. Query by the same key before compensating. If definitively rejected, release the reservation exactly once. If unknown, keep the operation pending and surface it for reconciliation. A saga coordinates local transactions and compensating actions. Compensation is a new business action and can fail too.
+
+**Partition drill.** When the stock owner is unavailable, do not promise the final item from a stale replica. For a read-only tracking page show the last known location with a timestamp. The two requests have different consistency and availability requirements.
+
+**Observe the system.** Propagate a trace context and a correlation ID through the request, outbox and worker. Track pending age, queue depth, deduplicated events, delivery attempts, p95 latency and reconciliation count. Keep customer IDs out of metric labels. Explain which signal would reveal a stopped relay before customers report missing messages.
+
+**Independent checkpoint.** Draw a trace of one duplicate after restart. Hand a teammate the inbox rows and two timestamps. They should be able to tell why an effect occurred once and whether notification delivery is still uncertain. Continue to Chapters 22–24 for three independent submissions.
+
+**→ Challenge: Chapter 21 Knowledge Check — From One Service to Reliable Messaging**
+
+---
+
+## Chapter 22 — Independent Core Java Application
+
+> [!story] The night shift has three files named final. Which one paid the drivers?
+> Build a deterministic manifest reconciler from a blank directory. Another shift must be able to reproduce your report from the same input.
+
+**What you will learn in this chapter:**
+
+| At the office | Java idea | Lab |
+|---|---|---|
+| Write the contract before the parser | input grammar and acceptance criteria | 22.1 |
+| Separate decisions from file handling | records, validation and aggregation | 22.2 |
+| Make the report reproducible | failure recovery and tests | 22.3 |
+| Submit the reconciliation evidence | independent project checkpoint | 22.4 |
+| Change the rule after a week | transfer and regression design | 22.5 |
+
+---
+
+### Lab 22.1 — Write the contract before the parser
+
+Use JDK 21 locally. Build a CLI named `Manifest` that takes an input path and an output path. Create a UTF-8 fixture called `shift.txt` with these exact lines. There is no header, escaping, trimming or quoting.
+
+```text
+007|N|120
+7|S|80
+007|N|120
+03|N|0
+03|N|40
+09|W|90
+10|S|
+bad
+```
+
+One physical line represents one attempt. Split on the literal pipe and keep trailing empty fields. Reject in this order, stopping at the first reason.
+
+1. `SHAPE` for anything other than three fields, including a blank line.
+2. `ID` unless the identifier is one to twelve ASCII digits. Keep the text.
+3. `ZONE` unless the destination is N or S.
+4. `GRAMS` unless the weight is one to five ASCII digits with value 1 through 50000.
+5. `DUP` if that ID has already been **accepted** anywhere in this run.
+
+A final newline terminates the last row. An empty file contains zero rows. Accept up to one million rows. Use long totals. Before coding, draw the set and north total after each of the first five rows. Why could a valid delivery vanish if the parser records a key too soon?
+
+**→ Challenge: The First Reason Wins**
+
+---
+
+### Lab 22.2 — Separate decisions from file handling
+
+Start with a pure decision on a single row. A record such as `Parcel(String id, String zone, int grams)` can carry success. A reason enum carries failure. Give the caller the line number so the parser never has to print. Keep one set for the whole run and two counters per zone.
+
+Try this smaller experiment. Predict both lengths before running. A pipe is a regex operator, so use a character class to treat it literally.
+
+```java
+String row = "10|S|";
+System.out.println(row.split("[|]").length);
+System.out.println(row.split("[|]", -1).length);
+```
+
+The first result is 2. The second is 3. Discarding the last field turns a weight problem into a structural error. Now replace the row with `"||"`. Which reason wins?
+
+Implement validation first, then accumulation, then file access. A list of all input lines is unnecessary. If rejections dominate, stream them to a temporary file and copy them below the two totals when assembling the report. Explain why the set still grows with the number of unique parcels.
+
+**→ Challenge: Spot the Bug: Reconcile a Shift**
+
+---
+
+### Lab 22.3 — Make the report reproducible
+
+Compile with `javac --release 21 Manifest.java` and run `java Manifest shift.txt report.txt`. Produce UTF-8 with LF line endings, one final LF and no timestamp. Each summary is zone, accepted count and total grams. Rejections follow in source order.
+
+```text
+N|2|160
+S|1|80
+3|DUP
+4|GRAMS
+6|ZONE
+7|GRAMS
+8|SHAPE
+```
+
+Run twice and compare bytes. An empty file still produces both summaries with zeros. Test 50000, 50001, a blank row in the middle, a non-ASCII digit, and two valid rows with the same ID in different zones. Generate 50000 distinct northern IDs with 50000 grams each. The answer is 2500000000. Explain the failure if the accumulator is an int.
+
+Reject identical input and output paths, including aliases to an existing file. On unreadable input or publication failure, exit nonzero and leave the previous report intact. Use Chapter 9B's same-directory temporary file technique, close it before moving and fail clearly if atomic replacement is unavailable. Inject a failure before the move and check that a sentinel report survives. Clean up temporary files on failure.
+
+**→ Challenge: The Same Report, Byte for Byte**
+
+---
+
+### Lab 22.4 — Submit the reconciliation evidence
+
+Close the walkthrough. Rebuild and run from a fresh directory using only the commands in your README. Include your source, fixture generator, executable tests, sample report and an explanation of one rejected design. This is a local self-check. The website cannot inspect your files.
+
+Award five points for each demonstrated result.
+
+- Both exact reports and rejection precedence pass.
+- Leading zeros, duplicates across zones and the large total pass.
+- Repeated runs match and a forced write failure preserves the previous report.
+- A second person can rebuild, run the tests and explain the memory bound from your notes.
+
+Mark this lab complete after all four demonstrations. Record any missing evidence as a specific failing test. Passing the short exercise alone does not certify the application.
+
+**→ Challenge: Where Do They Differ?**
+
+---
+
+### Lab 22.5 — Change the rule after a week
+
+Without reopening the parser, write a test for a second depot where IDs are unique only within each zone. Use `01|N|4`, `01|S|6` and `01|N|7`. The new report accepts two and rejects line 3. The original policy accepts only one.
+
+Select the policy at the application boundary. A composite key record gives field-wise equality. Explain what would go wrong if you concatenated unrestricted text fields without a separator. Run both policies against the original suite and document exactly which assertions change.
+
+**→ Challenge: Chapter 22 Knowledge Check — Independent Core Java Application**
+
+---
+
+## Chapter 23 — Production-Oriented Backend Application
+
+> [!story] A confirmation disappears after the last box leaves the shelf. The client retries.
+> Build a local reservation API that survives overlapping buyers, lost replies and a process restart. Show exactly where its guarantees end.
+
+**What you will learn in this chapter:**
+
+| At the office | Java idea | Lab |
+|---|---|---|
+| Design from the client inward | HTTP contracts and test fixtures | 23.1 |
+| Make two buyers collide | transactions and concurrent integration tests | 23.2 |
+| Restart between commit and reply | persistence, migrations and operability | 23.3 |
+| Hand over a deployment rehearsal | independent service checkpoint | 23.4 |
+| Change the ownership model | tenant isolation and design review | 23.5 |
+
+---
+
+### Lab 23.1 — Design from the client inward
+
+Extract the [reference workshop](./java/reservation.zip) in a separate directory. Read `DeskClientLab.java` before looking at the server. Start your own JDK 21 project in a clean directory. Use Chapters 10B and 12B for the Spring Boot and JDBC setup. Keep the API on `127.0.0.1:8081`. GitHub Pages serves the lessons. You run the server locally.
+
+Begin with a single product BOX and one unit. Accept `POST /reservations` with an `Order-Key` header containing 1 to 64 ASCII letters, digits, underscores or hyphens and a JSON body such as `{"quantity":1}`. Require a positive integer. For validly shaped requests return JSON with fields `id` (the key) and `status`. Predict the five sequential responses before starting the client.
+
+| Key | Quantity | HTTP | Status | Remaining |
+|---|---|---|---|---|
+| A | 1 | 201 | reserved | 0 |
+| A | 1 | 200 | reserved | 0 |
+| A | 2 | 409 | key-reused | 0 |
+| B | 1 | 409 | sold-out | 0 |
+| B | 0 | 400 | invalid | 0 |
+
+Start your service on a fresh database. From the workshop folder run `java -ea DeskClientLab.java`. Its assertions check status codes. Write your own tests for response bodies, missing headers, malformed JSON and invalid quantities, including fractional input. Configure strict decoding so 1.5 cannot silently reserve one unit.
+
+**→ Challenge: The Lost Reservation Reply**
+
+---
+
+### Lab 23.2 — Make two buyers collide
+
+Write down the invariant before choosing an isolation level. With no replenishment, remaining stock plus the sum of committed quantities must equal opening stock, and remaining stock must never be negative.
+
+Try a broken version in a disposable test first. Two connections each read stock 1. Each writes 0 and inserts a different receipt. The stock column looks plausible. **Count the receipts.** The invariant now reads 0 + 2 = 1, which is false.
+
+Protect the order key with a database uniqueness constraint. Claim the key and conditionally decrement stock in the same transaction. Use an update predicate like `WHERE sku = ? AND remaining >= ?`. A zero update count must roll back the key claim. Handle the specific key conflict outside the failed transaction and read the winning record in a fresh one. Do not classify an unrelated constraint error as a replay.
+
+Use a start gate with two worker threads and independent connections. Release both before either request is awaited. Bound the waits and shut down the workers. Repeat with a fresh database per test.
+
+- Different keys for the last unit must yield one 201 and one sold-out 409.
+- Equal keys and quantities must yield one 201 and one replay 200.
+- Throw after decrement and before commit. Assert stock 1 and zero receipts, then retry successfully.
+
+Read the rows from a separate transaction after both workers finish. Explain why a unit test with a mocked repository cannot prove these properties.
+
+**→ Challenge: Left Plus Sold**
+
+---
+
+### Lab 23.3 — Restart between commit and reply
+
+The workshop uses in-memory H2. Prove the limitation by restarting it after a sale. For your project choose a persistent local database, for example file-backed H2. Keep the data file outside build output. Apply a versioned migration once to create tables and seed BOX. Disable startup scripts that reset stock. Record the database engine and version beside your test results.
+
+On a fresh store send A, discard the successful response, stop the service and restart using the same database path. Send A again. Expect 200, one receipt and stock 0. Run the workshop client only against a **fresh** store when testing the full sequence.
+
+Now add a nullable request reference with a second migration. Back up a stopped local database. Start the old binary against a copy of the upgraded schema and retest the replay. If it cannot read the schema, block rollback until you have a compatible build. Restoring an earlier backup would discard later reservations.
+
+Log a generated request ID, outcome and elapsed time. Count new bookings separately from replays. Force a connection failure in a disposable test and verify a temporary error response without stack traces or secrets. Document why this single-user exercise still needs identity, access checks, capacity testing and operational review before public use.
+
+**→ Challenge: Run Each Change Once**
+
+---
+
+### Lab 23.4 — Hand over a deployment rehearsal
+
+Package the service and reconstruct it on loopback from the README with no IDE. Provide source, migrations, test commands, a diagram of transaction boundaries and a short incident procedure for a client reporting a lost reply. Keep private data and credentials out of the bundle.
+
+Score each demonstration out of five, giving full credit only with reproducible evidence.
+
+- HTTP contract including body checks and rejection cases.
+- Both concurrent histories and a forced rollback with exact database counts.
+- Restart replay, compatible migration and a rehearsed rollback decision.
+- A fresh build and a trace that distinguishes an internal failure from sold-out stock.
+
+Mark complete at 20/20. Use the local logs and assertions for this self-check. The browser exercise checks one decision in isolation.
+
+**→ Challenge: Read Your Own Log**
+
+---
+
+### Lab 23.5 — Change the ownership model
+
+One week later the same key can arrive from two authenticated shops. Write the failing integration test first. With two units available, both shops may reserve using A. Each shop's replay must read only its own receipt. A request claiming another shop in its JSON must never select the tenant.
+
+Derive the scope from verified identity. Change the constraint and every lookup together to use `(shop_id, order_key)`. Decide how to assign older rows before making the new column mandatory. Explain why retaining a global unique key would still block the second shop, even with a correctly scoped read.
+
+**→ Challenge: Chapter 23 Knowledge Check — Production-Oriented Backend Application**
+
+---
+
+## Chapter 24 — Performance Investigation and Incident Response
+
+> [!story] The depot processes the same volume every minute. By lunch each minute takes longer.
+> Reproduce a slowdown on a local JVM, test competing explanations, repair the cause and write a report another engineer can verify.
+
+**What you will learn in this chapter:**
+
+| At the office | Java idea | Lab |
+|---|---|---|
+| Take the first incident call | impact, hypotheses and containment | 24.1 |
+| Reproduce on a fixed workload | operation counts and profiling | 24.2 |
+| Prove the smallest safe repair | complexity and regression tests | 24.3 |
+| Deliver a blameless incident report | independent incident checkpoint | 24.4 |
+| Reopen the case a week later | out-of-order events and retention | 24.5 |
+
+---
+
+### Lab 24.1 — Take the first incident call
+
+A shift supervisor reports that label reconciliation is falling behind. A batch contains 2000 scans of 1000 labels. Each label counts once per batch. Tomorrow the same labels may return. The service has no requirement to keep individual scans after a batch closes.
+
+Before running the reproduction, make an incident log with four columns for time, observation, hypothesis and next test. Rank three explanations. A slow remote call suggests blocked threads. Growing retained state suggests an increasing live set after collection. Repeated searches suggest increasing CPU work per equally sized batch. What evidence would make you abandon each theory?
+
+For a live queue you would first protect incoming work. Pause new dispatch if the input remains durable, record the last committed batch and assess the backlog. Do not acknowledge unfinished work. This lab uses generated data on your own machine. There is no live queue.
+
+**→ Challenge: Which Theory Survives?**
+
+---
+
+### Lab 24.2 — Reproduce on a fixed workload
+
+Save this as `IncidentLab.java`. Compile with `javac --release 21 IncidentLab.java` and run `java -ea IncidentLab 8`. The program deliberately retains history. Read the counters before profiling.
+
+```java local
+// IncidentLab.java
+import java.util.*;
+
+class IncidentLab {
+    record Scan(int batch, int id) {}
+    static final List<Scan> history = new ArrayList<>();
+    static long probes;
+
+    static boolean first(Scan scan) {
+        for (Scan old : history) {
+            probes++;
+            if (old.equals(scan)) return false;
+        }
+        history.add(scan);
+        return true;
+    }
+
+    public static void main(String[] args) {
+        int batches = args.length == 0 ? 8 : Integer.parseInt(args[0]);
+        if (batches < 1 || batches > 64) throw new IllegalArgumentException();
+        int accepted = 0;
+        for (int b = 0; b < batches; b++) {
+            long start = probes;
+            for (int i = 0; i < 2000; i++)
+                if (first(new Scan(b, i % 1000))) accepted++;
+            System.out.println(b + " " + history.size() + " " + (probes - start));
+        }
+        System.out.println("accepted=" + accepted);
+        assert accepted == batches * 1000;
+    }
+}
+```
+
+Columns are zero-based batch, retained entries and comparisons for that batch. Batch 0 prints `0 1000 1000000`. Unique arrivals do 0 through 999 comparisons. Repeats do 1 through 1000. Every later batch adds 2000 searches past each previous block of 1000. Predict batch 7 before scrolling.
+
+For a longer sample use `java -ea -XX:StartFlightRecording=filename=before.jfr,settings=profile IncidentLab 32` on JDK 21. Run `jfr summary before.jfr` and `jfr print --events jdk.ExecutionSample before.jfr`. Look for application frames in sampled stacks. Short runs can have few samples. Report that uncertainty. A retained-entry counter measures references in this list, not total heap bytes.
+
+**→ Challenge: Count, Do Not Guess**
+
+---
+
+### Lab 24.3 — Prove the smallest safe repair
+
+Batch 7 prints `7 8000 15000000`. The run accepts 8000. Doubling batches from 8 to 16 doubles useful work but increases total comparisons from 64 million to 256 million. The static list keeps every old scan reachable, and each new search traverses those older batches. More heap leaves the comparisons unchanged.
+
+Start with a characterization test using two batches of `[7, 8, 7]`. Expect four total. Also test zero scans, one label repeated and disjoint batches. Make two separate changes so you can attribute the effects.
+
+1. Scope the list to one batch. Pass it into the method. Peak entries stay at 1000 and comparisons stay at one million per full batch. Check the accepted count again.
+2. Use a fresh `HashSet<Integer>` per batch. Let the result of `add` decide whether to count the scan. Count set insertion **attempts**, including repeats. There are 2000 per full batch. One call can perform several comparisons. Do not report a set call as one equality comparison.
+
+Replay the same sizes on the same JDK, machine and JVM settings. Check the totals before collecting timings. Record warm-up policy, five independent runs, median and range. Capture a second recording with the same settings and a new filename. If a fast run yields no samples, state the limitation and rely on the deterministic counts for work growth. See Chapter 11B for profiling techniques.
+
+**→ Challenge: Bound the Scanner History**
+
+---
+
+### Lab 24.4 — Deliver a blameless incident report
+
+Write a one-page report. Include the user-visible symptom, a timeline separating observations from hypotheses, the retaining path, the cost of each search and why the fixture rules out network delay. Mark any simulated times as such. Attach commands and before/after tables.
+
+Give five points for each item you can reproduce locally.
+
+- Exact baseline counters and accepted totals at two workload sizes.
+- A stack sample or a documented sampling limitation plus deterministic growth evidence.
+- Tests for within-batch duplicates and cross-batch reuse, with bounded state after the fix.
+- A recovery plan covering backlog drain, alert thresholds, ownership and rollback.
+
+Mark complete at 20/20. Describe a staged rollout that compares counts side by side before switching readers. Stop on any mismatch. Keep one writer responsible for acknowledgements so the comparison cannot double-apply side effects. Name the alert that would reveal recurrence.
+
+**→ Challenge: Side by Side Before the Switch**
+
+---
+
+### Lab 24.5 — Reopen the case a week later
+
+A scanner now sends late duplicates for either of the last two completed batches. Construct a failing sequence with batches 5, 6 and a repeat of 5. A fresh set per request would count the late duplicate again.
+
+Design a bounded window keyed by explicit batch identity. Specify who closes a batch, which IDs remain available, when to evict them and how to route anything older for reconciliation. Explain why two retained batches alone do not bound memory unless batch size is also bounded. Write tests at the eviction boundary. If a restart can occur within the window, decide which state must survive it.
+
+**→ Challenge: Chapter 24 Knowledge Check — Performance Investigation and Incident Response**

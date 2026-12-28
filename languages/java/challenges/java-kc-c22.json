@@ -1,0 +1,26 @@
+{
+  "id": "java-kc-c22",
+  "track": "java",
+  "type": "mcq",
+  "difficulty": "review",
+  "title": "Chapter 22 Knowledge Check — Independent Core Java Application",
+  "concepts": [
+    "knowledge-check"
+  ],
+  "prompt": "Line 1 has ID 01 and invalid grams. Line 2 has ID 01 and 40 grams. Line 3 has ID 1 and 60 grams. Both valid rows go north. What is the total?",
+  "options": [
+    {
+      "text": "60 because the first occurrence owns 01",
+      "correct": false
+    },
+    {
+      "text": "100 because only accepted text IDs claim a slot",
+      "correct": true
+    },
+    {
+      "text": "40 because 01 and 1 identify the same parcel",
+      "correct": false
+    }
+  ],
+  "explanation": "Reject line 1 before touching the set. Both remaining identifiers are distinct strings, so both contribute."
+}

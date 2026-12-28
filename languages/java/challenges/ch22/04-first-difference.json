@@ -1,0 +1,54 @@
+{
+  "id": "java-c22-first-difference",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "comparing files",
+    "evidence"
+  ],
+  "title": "Where Do They Differ?",
+  "whyMatters": "\"The files are different\" helps nobody. \"Line 3 is different\" repairs the bug.",
+  "prompt": "Compare two reports line by line. Return `same`, or the first difference as\n\n`line 3: S|1|80 <> S|1|90`\n\nIf one report ends earlier, write `(end)` for its missing line. Every line ends with `\\n`. An empty text has no lines.",
+  "functionSignature": "static String compare(String a, String b)",
+  "starterCode": "import java.util.*;\n\npublic class Main {\n    static String compare(String a, String b) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "compare(\"N|1|5\\nS|0|0\\n\", \"N|1|5\\nS|0|0\\n\")",
+      "description": "equal",
+      "expected": "\"same\""
+    },
+    {
+      "call": "compare(\"N|2|9\\nS|1|80\\n\", \"N|2|9\\nS|1|90\\n\")",
+      "description": "the second line",
+      "expected": "\"line 2: S|1|80 <> S|1|90\""
+    },
+    {
+      "call": "compare(\"a\\nb\\n\", \"a\\n\")",
+      "description": "the second report is shorter",
+      "expected": "\"line 2: b <> (end)\""
+    },
+    {
+      "call": "compare(\"\", \"a\\n\")",
+      "description": "the first report is empty",
+      "expected": "\"line 1: (end) <> a\""
+    },
+    {
+      "call": "compare(\"\", \"\")",
+      "description": "both empty",
+      "expected": "\"same\""
+    },
+    {
+      "call": "compare(\"a\\n\\nb\\n\", \"a\\nb\\n\")",
+      "description": "a blank line is a line",
+      "expected": "\"line 2:  <> b\""
+    }
+  ],
+  "solutionCode": "import java.util.*;\n\npublic class Main {\n    static String compare(String a, String b) {\n        List<String> x = a.lines().toList(), y = b.lines().toList();\n        for (int i = 0; i < Math.max(x.size(), y.size()); i++) {\n            String left = i < x.size() ? x.get(i) : \"(end)\";\n            String right = i < y.size() ? y.get(i) : \"(end)\";\n            if (!left.equals(right)) return \"line \" + (i + 1) + \": \" + left + \" <> \" + right;\n        }\n        return \"same\";\n    }\n}",
+  "hints": [
+    "`text.lines().toList()` gives the lines without `\\n`.",
+    "Walk to the **longer** size, otherwise you miss lines at the end.",
+    "People count lines from 1."
+  ],
+  "explanation": "Report one exact place, not a yes or no. The tool `diff` and the messages of JUnit work in the same way."
+}

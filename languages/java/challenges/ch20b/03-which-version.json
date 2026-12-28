@@ -1,0 +1,55 @@
+{
+  "id": "java-c20b-which-version",
+  "track": "java",
+  "type": "code",
+  "difficulty": "hard",
+  "concepts": [
+    "Maven",
+    "Gradle",
+    "transitive dependencies"
+  ],
+  "title": "Which Version Wins?",
+  "whyMatters": "A `NoSuchMethodError` after an update is mostly this: another version of a library won.",
+  "prompt": "The same library comes in on several paths, for example `app > web > json 2.15`. The version is the last word.\n\nReturn the winner for each tool, as `Maven <version>, Gradle <version>`:\n\n- **Maven** takes the shortest path. With equal length, the first one in the list wins\n- **Gradle** takes the highest version. `2.15` is higher than `2.9`",
+  "functionSignature": "static String winners(List<String> paths)",
+  "starterCode": "import java.util.*;\n\npublic class Main {\n    static String winners(List<String> paths) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "winners(List.of(\"app > web > json 2.15\", \"app > json 2.9\"))",
+      "description": "the shorter path has the older version",
+      "expected": "\"Maven 2.9, Gradle 2.15\""
+    },
+    {
+      "call": "winners(List.of(\"app > a > json 2.1\", \"app > b > json 2.3\"))",
+      "description": "equal length: the first one",
+      "expected": "\"Maven 2.1, Gradle 2.3\""
+    },
+    {
+      "call": "winners(List.of(\"app > json 1.0\"))",
+      "description": "only one path",
+      "expected": "\"Maven 1.0, Gradle 1.0\""
+    },
+    {
+      "call": "winners(List.of(\"app > a > b > json 3\", \"app > a > json 2.9.9\"))",
+      "description": "versions with different length",
+      "expected": "\"Maven 2.9.9, Gradle 3\""
+    },
+    {
+      "call": "winners(List.of(\"app > a > json 2.10.1\", \"app > b > c > json 2.10\"))",
+      "description": "2.10.1 is higher than 2.10",
+      "expected": "\"Maven 2.10.1, Gradle 2.10.1\""
+    },
+    {
+      "call": "winners(List.of(\"app > x > json 10.0\", \"app > json 9.9\"))",
+      "description": "10 is higher than 9",
+      "expected": "\"Maven 9.9, Gradle 10.0\""
+    }
+  ],
+  "solutionCode": "import java.util.*;\n\npublic class Main {\n    static String winners(List<String> paths) {\n        String maven = null, gradle = null;\n        int shortest = Integer.MAX_VALUE;\n        for (String path : paths) {\n            String version = path.substring(path.lastIndexOf(' ') + 1);\n            int steps = path.split(\" > \").length;\n            if (steps < shortest) {\n                shortest = steps;\n                maven = version;\n            }\n            if (gradle == null || higher(version, gradle)) gradle = version;\n        }\n        return \"Maven \" + maven + \", Gradle \" + gradle;\n    }\n\n    static boolean higher(String a, String b) {\n        String[] x = a.split(\"[.]\"), y = b.split(\"[.]\");\n        for (int i = 0; i < Math.max(x.length, y.length); i++) {\n            int m = i < x.length ? Integer.parseInt(x[i]) : 0;\n            int n = i < y.length ? Integer.parseInt(y[i]) : 0;\n            if (m != n) return m > n;\n        }\n        return false;\n    }\n}",
+  "hints": [
+    "The version stands behind the last space. The length of the path is the number of parts between ` > `.",
+    "As text, `2.9` is bigger than `2.15`. Compare the parts as numbers, from left to right.",
+    "A missing part counts as 0: `2.10` is `2.10.0`."
+  ],
+  "explanation": "With Maven a new library near the top can bring an **older** version back. That is why you look at `dependency:tree` and set the version yourself when it matters."
+}

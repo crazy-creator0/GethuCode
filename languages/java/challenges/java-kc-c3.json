@@ -25,5 +25,6 @@
       "correct": false
     }
   ],
-  "explanation": "A map keeps one number per city and finds it at once. A set only knows whether a city was there, not how often."
+  "explanation": "A map keeps one number per city and finds it at once. A set only knows whether a city was there, not how often.",
+  "difficulty": "review"
 }

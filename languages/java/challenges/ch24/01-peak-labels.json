@@ -1,0 +1,52 @@
+{
+  "id": "java-c24-peak-labels",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "retained state"
+  ],
+  "title": "Bound the Scanner History",
+  "whyMatters": "Estimate how many distinct labels must be retained at the busiest point.",
+  "prompt": "Each non-null row is a complete batch of signed integer labels. Count distinct labels within each row and return the largest such count. There are no nulls. Empty input and empty rows contribute zero. A repeated label in another batch counts there too.\n\nExample: `peak(new int[][]{{1,1,2},{3,4,5}})` returns `3`.",
+  "functionSignature": "static int peak(int[][] batches)",
+  "starterCode": "import java.util.*;\n\npublic class Main {\n    static int peak(int[][] batches) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "peak(new int[][]{{1,1,2},{3,4,5}})",
+      "description": "second batch busiest",
+      "expected": "3"
+    },
+    {
+      "call": "peak(new int[][]{})",
+      "description": "no batches",
+      "expected": "0"
+    },
+    {
+      "call": "peak(new int[][]{{7}})",
+      "description": "one scan",
+      "expected": "1"
+    },
+    {
+      "call": "peak(new int[][]{{},{}})",
+      "description": "empty rows",
+      "expected": "0"
+    },
+    {
+      "call": "peak(new int[][]{{7,8,7},{8,9,9}})",
+      "description": "overlap across batches",
+      "expected": "2"
+    },
+    {
+      "call": "peak(new int[][]{{-1,0,1},{2}})",
+      "description": "peak before last",
+      "expected": "3"
+    }
+  ],
+  "solutionCode": "import java.util.*;\n\npublic class Main {\n    static int peak(int[][] batches) {\n        int best = 0;\n        for (int[] batch : batches) {\n            Set<Integer> seen = new HashSet<>();\n            for (int id : batch) seen.add(id);\n            best = Math.max(best, seen.size());\n        }\n        return best;\n    }\n}",
+  "hints": [
+    "Distinguish the peak from the total.",
+    "Create the set inside the outer loop. Keep the maximum outside."
+  ],
+  "explanation": "Only the maximum needs to outlive a batch. A global set counts the union and overstates demand. Expected O(rows + scans) time and O(peak + 1) live auxiliary space."
+}

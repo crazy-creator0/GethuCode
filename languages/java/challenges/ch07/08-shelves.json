@@ -1,0 +1,55 @@
+{
+  "id": "java-c7-shelves",
+  "track": "java",
+  "type": "code",
+  "difficulty": "hard",
+  "concepts": [
+    "wildcards",
+    "extends",
+    "super"
+  ],
+  "title": "From One Shelf to Another",
+  "whyMatters": "Library methods such as `Collections.copy` look scary only because of these two words. Write one yourself once.",
+  "prompt": "Repair the first line of `move` and write the body. The method copies every item that passes the rule from one list to the end of the other, and returns how many it copied.\n\nThe first line only accepts `List<Number>`. It must also work for:\n\n- whole numbers (`List<Integer>`) going to a `List<Number>`\n- texts going to a `List<Object>`\n- a rule for any `Object`\n\nUse a type `T`, `? extends T` for the list you read from, and `? super T` for the list you write to.",
+  "functionSignature": "static <T> int move(List<? extends T> from, List<? super T> to, Predicate<? super T> rule)",
+  "starterCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static int move(List<Number> from, List<Number> to, Predicate<Number> rule) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "setup": "List<Integer> a = List.of(3, 7, 9); List<Number> b = new ArrayList<>(List.of(1.5));",
+      "call": "move(a, b, n -> n > 5) + \" \" + b",
+      "description": "whole numbers to a list of numbers",
+      "expected": "\"2 [1.5, 7, 9]\""
+    },
+    {
+      "setup": "List<Object> all = new ArrayList<>();",
+      "call": "move(List.of(\"tea\", \"bun\"), all, s -> s.startsWith(\"t\")) + \" \" + all",
+      "description": "texts to a list of objects",
+      "expected": "\"1 [tea]\""
+    },
+    {
+      "setup": "Predicate<Object> any = x -> true; List<Number> c = new ArrayList<>();",
+      "call": "move(List.of(1, 2), c, any) + \" \" + c",
+      "description": "a rule for any object",
+      "expected": "\"2 [1, 2]\""
+    },
+    {
+      "setup": "List<String> none = new ArrayList<>();",
+      "call": "move(new ArrayList<String>(), none, s -> true) + \" \" + none",
+      "description": "an empty shelf",
+      "expected": "\"0 []\""
+    },
+    {
+      "setup": "List<Integer> from = new ArrayList<>(List.of(4, 5)); List<Integer> to = new ArrayList<>();",
+      "call": "move(from, to, n -> n == 5) + \" \" + from + \" \" + to",
+      "description": "the first list keeps its items",
+      "expected": "\"1 [4, 5] [5]\""
+    }
+  ],
+  "solutionCode": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static <T> int move(List<? extends T> from, List<? super T> to, Predicate<? super T> rule) {\n        int count = 0;\n        for (T item : from) {\n            if (rule.test(item)) {\n                to.add(item);\n                count++;\n            }\n        }\n        return count;\n    }\n}",
+  "hints": [
+    "`static <T> int move(...)`: the `<T>` in front of the result type invents the type for this method.",
+    "You only **read** from the first list: `List<? extends T>`. You only **write** to the second one: `List<? super T>`.",
+    "The rule receives an item: `Predicate<? super T>`."
+  ],
+  "explanation": "Producer extends, consumer super. A list that hands out items may be more special than `T`, a list that takes items may be more general."
+}

@@ -1,0 +1,55 @@
+{
+  "id": "java-c3-damaged",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "Iterator",
+    "removeIf",
+    "ArrayList"
+  ],
+  "title": "Throw Out the Damaged Slips",
+  "whyMatters": "Removing while walking is a classic: with two damaged slips side by side, one stays in the list.",
+  "prompt": "A slip below 0 is damaged. Remove all damaged slips from **the list you get** (do not build a new one) and return how many you removed.\n\nFor `[5, -1, -1, 7]` the method returns `2`, and the list is `[5, 7]` afterwards.",
+  "functionSignature": "static int clean(List<Integer> slips)",
+  "starterCode": "import java.util.*;\n\npublic class Main {\n    static int clean(List<Integer> slips) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "setup": "var a = new ArrayList<>(List.of(5, -1, -1, 7));",
+      "call": "clean(a) + \" \" + a",
+      "description": "two damaged slips side by side",
+      "expected": "\"2 [5, 7]\""
+    },
+    {
+      "setup": "var b = new ArrayList<>(List.of(1, 2));",
+      "call": "clean(b) + \" \" + b",
+      "description": "nothing to remove",
+      "expected": "\"0 [1, 2]\""
+    },
+    {
+      "setup": "var c = new ArrayList<Integer>();",
+      "call": "clean(c) + \" \" + c",
+      "description": "an empty list",
+      "expected": "\"0 []\""
+    },
+    {
+      "setup": "var d = new ArrayList<>(List.of(-1, -2, -3));",
+      "call": "clean(d) + \" \" + d",
+      "description": "all damaged",
+      "expected": "\"3 []\""
+    },
+    {
+      "setup": "var e = new ArrayList<>(List.of(0, 3, -4));",
+      "call": "clean(e) + \" \" + e",
+      "description": "0 is a good slip, and the last one is damaged",
+      "expected": "\"1 [0, 3]\""
+    }
+  ],
+  "solutionCode": "import java.util.*;\n\npublic class Main {\n    static int clean(List<Integer> slips) {\n        int before = slips.size();\n        slips.removeIf(s -> s < 0);\n        return before - slips.size();\n    }\n}",
+  "hints": [
+    "With an index loop, every `remove(i)` moves the rest one place to the left. The next slip is then skipped.",
+    "Use `iterator.remove()`, or `removeIf` with the rule in one line.",
+    "The number removed is the size before minus the size after."
+  ],
+  "explanation": "`removeIf` checks every slip exactly once and moves the rest in one go. With an index loop you would have to walk from the back to the front."
+}

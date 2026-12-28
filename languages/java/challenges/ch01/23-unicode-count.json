@@ -1,0 +1,53 @@
+{
+  "id": "java-c1-unicode-count",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "unicode count",
+    "debugging"
+  ],
+  "title": "Spot the Bug: Short Label Printer",
+  "whyMatters": "A truck icon should use one code point from the label budget.",
+  "prompt": "Repair the implementation. Count Unicode code points in the supplied non-null string, including whitespace. Combining marks count independently.",
+  "functionSignature": "static int symbols(String label)",
+  "starterCode": "import java.util.*;\n\npublic class Main {\n    static int symbols(String label) {\n        return label.length();\n    }\n}",
+  "testCases": [
+    {
+      "call": "symbols(\"TN\")",
+      "description": "ordinary",
+      "expected": "2"
+    },
+    {
+      "call": "symbols(\"\")",
+      "description": "empty",
+      "expected": "0"
+    },
+    {
+      "call": "symbols(\"A\")",
+      "description": "single",
+      "expected": "1"
+    },
+    {
+      "call": "symbols(\"🚚\")",
+      "description": "supplementary",
+      "expected": "1"
+    },
+    {
+      "call": "symbols(\"a🚚b\")",
+      "description": "mixed",
+      "expected": "3"
+    },
+    {
+      "call": "symbols(\"é\")",
+      "description": "combining mark",
+      "expected": "2"
+    }
+  ],
+  "solutionCode": "import java.util.*;\n\npublic class Main {\n    static int symbols(String label) {\n        return label.codePointCount(0, label.length());\n    }\n}",
+  "hints": [
+    "One char can hold only one UTF-16 code unit.",
+    "Use a method that accepts the first and exclusive last UTF-16 index."
+  ],
+  "explanation": "codePointCount traverses the range and counts surrogate pairs once. Dividing the length by two breaks mixed text. O(n) time, O(1) auxiliary space."
+}

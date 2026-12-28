@@ -1,0 +1,50 @@
+{
+  "id": "java-c6-cold-label",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "constructor order",
+    "fields",
+    "override"
+  ],
+  "title": "Spot the Bug: The Cold Box Says 0",
+  "whyMatters": "Frameworks and big class trees are full of this bug: a method runs before its object is finished.",
+  "prompt": "The label of a cold box should show its temperature. `new Cold(4).label()` should return `Box at 4`, but it returns `Box at 0`.\n\nFind out **when** each line runs, then repair the classes. A normal `Box` still says `Box at 20`.",
+  "functionSignature": "String label()",
+  "starterCode": "public class Main {\n    static class Box {\n        private final String text;\n\n        Box() {\n            text = \"Box at \" + degrees();\n        }\n\n        int degrees() {\n            return 20;\n        }\n\n        String label() {\n            return text;\n        }\n    }\n\n    static class Cold extends Box {\n        private int degrees;\n\n        Cold(int degrees) {\n            this.degrees = degrees;\n        }\n\n        @Override\n        int degrees() {\n            return degrees;\n        }\n\n        void warmUp(int by) {\n            degrees += by;\n        }\n    }\n}",
+  "testCases": [
+    {
+      "call": "new Cold(4).label()",
+      "description": "the example",
+      "expected": "\"Box at 4\""
+    },
+    {
+      "call": "new Cold(-18).label()",
+      "description": "a frozen box",
+      "expected": "\"Box at -18\""
+    },
+    {
+      "call": "new Box().label()",
+      "description": "a normal box",
+      "expected": "\"Box at 20\""
+    },
+    {
+      "call": "new Cold(0).label()",
+      "description": "really 0 degrees",
+      "expected": "\"Box at 0\""
+    },
+    {
+      "setup": "Cold c = new Cold(2); c.warmUp(3);",
+      "call": "c.label()",
+      "description": "the label follows the temperature",
+      "expected": "\"Box at 5\""
+    }
+  ],
+  "solutionCode": "public class Main {\n    static class Box {\n        int degrees() {\n            return 20;\n        }\n\n        String label() {\n            return \"Box at \" + degrees();\n        }\n    }\n\n    static class Cold extends Box {\n        private int degrees;\n\n        Cold(int degrees) {\n            this.degrees = degrees;\n        }\n\n        @Override\n        int degrees() {\n            return degrees;\n        }\n\n        void warmUp(int by) {\n            degrees += by;\n        }\n    }\n}",
+  "hints": [
+    "`new Cold(4)` runs the constructor of `Box` first. Which value does the field of `Cold` have at that moment?",
+    "Do not call `degrees()` in the constructor of `Box`. Build the text later, when somebody asks for it."
+  ],
+  "explanation": "The parent is built first. Its constructor already calls the `degrees()` of `Cold`, but the field there still has its start value 0. So a constructor should not call methods that a child class can replace."
+}

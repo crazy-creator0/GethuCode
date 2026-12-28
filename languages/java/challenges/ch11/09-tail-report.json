@@ -1,0 +1,58 @@
+{
+  "id": "java-c11-tail-report",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "tail report",
+    "debugging"
+  ],
+  "title": "Spot the Bug: The Vanishing Tail",
+  "whyMatters": "A dashboard rounding the index down can hide a slow endpoint.",
+  "prompt": "Repair the implementation. Use nearest rank. Return the value at one-based rank ceil(0.95 × n) after sorting nonnegative times. Return -1 on empty input. Do not mutate the original array. Input length is at most 100,000.",
+  "functionSignature": "static int p95(int[] ms)",
+  "starterCode": "import java.util.*;\n\npublic class Main {\n    static int p95(int[] ms) {\n        if (ms.length == 0) return -1;\n        int[] copy = ms.clone();\n        Arrays.sort(copy);\n        return copy[Math.max(0, 95 * copy.length / 100 - 1)];\n    }\n}",
+  "testCases": [
+    {
+      "call": "p95(new int[]{3,90,10,7})",
+      "description": "unsorted report",
+      "expected": "90"
+    },
+    {
+      "call": "p95(new int[]{})",
+      "description": "no requests",
+      "expected": "-1"
+    },
+    {
+      "call": "p95(new int[]{4})",
+      "description": "one request",
+      "expected": "4"
+    },
+    {
+      "call": "p95(new int[]{3,3,3})",
+      "description": "tie",
+      "expected": "3"
+    },
+    {
+      "call": "p95(new int[]{0,Integer.MAX_VALUE})",
+      "description": "largest reading",
+      "expected": "2147483647"
+    },
+    {
+      "call": "p95(new int[]{1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,400})",
+      "description": "exact multiple",
+      "expected": "19"
+    },
+    {
+      "call": "p95(new int[]{9,1,7,6,4,5,2,3,8,10,11,12,13,14,15,16,17,18,19,20,997})",
+      "description": "one past boundary",
+      "expected": "20"
+    }
+  ],
+  "solutionCode": "import java.util.*;\n\npublic class Main {\n    static int p95(int[] ms) {\n        if (ms.length == 0) return -1;\n        int[] copy = ms.clone();\n        Arrays.sort(copy);\n        int rank = (95 * copy.length + 99) / 100;\n        return copy[rank - 1];\n    }\n}",
+  "hints": [
+    "Calculate rank before converting to a zero-based index.",
+    "For a nonnegative integer numerator, add 99 before integer division by 100 to round upward."
+  ],
+  "explanation": "Sort a copy, round the rank up and subtract one to index it. At n = 20 rank 19 skips the maximum. At n = 21 rank 20 skips it too. Sorting costs O(n log n) time with O(n) extra storage."
+}

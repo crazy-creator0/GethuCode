@@ -1,4 +1,5 @@
 /** Roadmap data: goals, their stages, and progress helpers (no DOM, so tests can import it). */
+import javaMeta from '../../languages/java/meta.json';
 import { GOAL_KEY } from '../engine/backup.js';
 import { STATE } from '../engine/app-context.js';
 import { trackChallenges, progressOf } from '../engine/core.js';
@@ -82,21 +83,22 @@ export const GOALS = [
   {
     id: 'backend-java', icon: '🛠️', name: 'Backend developer', group: 'backend', lang: 'Java', langIcon: '☕',
     build: 'APIs, servers and databases in Python, Node.js, Java, PHP, Go, C#, Ruby, Kotlin, Swift or Rust',
-    note: 'Practise with 217 Java coding tasks and 23 knowledge checks. Run the Chapter 20 HTTP shop on your computer with JDK 21.',
+    note: `Practise with ${javaMeta.codingExercises} Java coding tasks and ${javaMeta.knowledgeChecks} knowledge checks. Build the shop, the reservation service and the other projects on your computer with JDK 21.`,
     stages: [
       { title: 'Programming basics: Java', hours: 45, why: 'Types, decisions, loops, collections and streams in Java.',
         skills: ['types', 'if / loops', 'ArrayList & Map', 'streams'],
         items: [{ name: 'Java, Chapters 1–4', lesson: 'java', track: 'java', chapters: ['1', '2', '3', '4'] }] },
       { title: 'DSA: think like a problem solver', hours: 30, dsa: true, why: 'Trace recursive calls and compare search strategies.',
         skills: ['recursion', 'backtracking', 'sorting', 'graphs'], items: [{ name: 'Java, Chapters 4B–4C', lesson: 'java', chapterIdx: 4, chapterMatch: '4B', track: 'java', chapters: ['4B', '4C'] }] },
-      { title: 'Core Java', hours: 50, why: 'Methods, OOP, generics, errors, files, databases and testing.',
-        skills: ['OOP', 'generics', 'exceptions', 'JDBC & JPA', 'JUnit'],
-        items: [{ name: 'Java, Chapters 5–11', lesson: 'java', assessments: false, chapterIdx: 6, chapterMatch: '5', track: 'java', chapters: ['5', '6', '7', '8', '9', '10', '11'] }] },
+      { title: 'Core Java', hours: 50, why: 'Methods, OOP, generics, errors, files, databases, testing and what the JVM does with your program.',
+        skills: ['OOP', 'generics', 'exceptions', 'JDBC & JPA', 'JUnit', 'JVM'],
+        items: [{ name: 'Java, Chapters 5–11B', lesson: 'java', assessments: false, chapterIdx: 6, chapterMatch: '5', track: 'java', chapters: ['5', '6', '7', '8', '9', '9B', '9C', '10', '10B', '11', '11B'] }] },
       { title: 'Web with Spring Boot', hours: 55, why: 'APIs, concurrency, security, deployment and running services at scale.',
-        skills: ['Spring Boot', 'security', 'Docker', 'caching'],
-        items: [{ name: 'Java, Chapters 12–20', lesson: 'java', assessments: false, chapterIdx: 13, chapterMatch: '12', track: 'java', chapters: ['12', '13', '13B', '14', '15', '16', '17', '18', '19', '20'] }] },
-      { title: 'Projects and capstone', hours: 40, why: 'Pass three independent projects and try the local shop in Chapter 20.',
-        skills: ['planning', 'debugging', 'shipping'], items: ['11', '18', '20'].map((chapter, i) => ({ name: 'Java project, Chapter ' + chapter, lesson: 'java', track: 'java', chapterIdx: [12, 20, 22][i], chapterMatch: chapter, chapters: [chapter], assessments: true })) },
+        skills: ['Spring Boot', 'thread safety', 'security', 'Docker', 'caching'],
+        items: [{ name: 'Java, Chapters 12–20B', lesson: 'java', assessments: false, chapterIdx: 17, chapterMatch: '12', track: 'java', chapters: ['12', '12B', '13', '13B', '13C', '14', '15', '16', '17', '18', '19', '20', '20B'] }] },
+      { title: 'Projects and capstone', hours: 85, why: 'Pass three independent projects, then build three bigger ones on your own computer.',
+        skills: ['planning', 'debugging', 'messaging', 'shipping'], items: ['11', '18', '20'].map((chapter, i) => ({ name: 'Java project, Chapter ' + chapter, lesson: 'java', track: 'java', chapterIdx: [15, 26, 28][i], chapterMatch: chapter, chapters: [chapter], assessments: true }))
+          .concat({ name: 'Java, Chapters 21–24', lesson: 'java', track: 'java', chapterIdx: 30, chapterMatch: '21', chapters: ['21', '22', '23', '24'] }) },
       SOLO_STAGE,
       AI_STAGE
     ]

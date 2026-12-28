@@ -1,0 +1,65 @@
+{
+  "id": "java-c9b-fit-bytes",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "UTF-8",
+    "bytes",
+    "code points"
+  ],
+  "title": "Bytes Are Not Letters",
+  "whyMatters": "Databases and SMS count bytes. Whoever cuts Tamil text at a byte gets broken letters.",
+  "prompt": "A label printer has room for `max` **bytes** of UTF-8. Return the longest beginning of the text that fits.\n\nNever cut a character in half: a code point goes in completely or not at all.\n\nAn English letter needs 1 byte, a Tamil letter 3, the truck 🚚 4. `fit(\"a🚚b\", 5)` returns `a🚚`, `fit(\"a🚚b\", 4)` returns `a`.",
+  "functionSignature": "static String fit(String text, int max)",
+  "starterCode": "import java.nio.charset.StandardCharsets;\n\npublic class Main {\n    static String fit(String text, int max) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "fit(\"a🚚b\", 5)",
+      "description": "the truck just fits",
+      "expected": "\"a🚚\""
+    },
+    {
+      "call": "fit(\"a🚚b\", 4)",
+      "description": "half a truck does not count",
+      "expected": "\"a\""
+    },
+    {
+      "call": "fit(\"tea\", 2)",
+      "description": "English letters",
+      "expected": "\"te\""
+    },
+    {
+      "call": "fit(\"தமிழ்\", 7)",
+      "description": "two Tamil letters need 6 bytes",
+      "expected": "\"தம\""
+    },
+    {
+      "call": "fit(\"tea\", 10)",
+      "description": "plenty of room",
+      "expected": "\"tea\""
+    },
+    {
+      "call": "fit(\"\", 3)",
+      "description": "an empty text",
+      "expected": "\"\""
+    },
+    {
+      "call": "fit(\"🚚\", 0)",
+      "description": "no room at all",
+      "expected": "\"\""
+    },
+    {
+      "call": "fit(\"🚚ab\", 2)",
+      "description": "stop at the first one that does not fit",
+      "expected": "\"\""
+    }
+  ],
+  "solutionCode": "import java.nio.charset.StandardCharsets;\n\npublic class Main {\n    static String fit(String text, int max) {\n        String out = \"\";\n        int used = 0;\n        for (int i = 0; i < text.length(); ) {\n            String one = new String(Character.toChars(text.codePointAt(i)));\n            used += one.getBytes(StandardCharsets.UTF_8).length;\n            if (used > max) break;\n            out += one;\n            i += one.length();\n        }\n        return out;\n    }\n}",
+  "hints": [
+    "`text.codePointAt(i)` gives the whole character, even if it needs two `char`.",
+    "Turn it back into text with `new String(Character.toChars(codePoint))` and ask `getBytes(UTF_8).length`.",
+    "The next position is `i += one.length()`, because the truck uses two `char`."
+  ],
+  "explanation": "A `String` counts `char` units, a file counts bytes. Only the encoding knows how many bytes a character needs. (Some Tamil letters consist of several code points. This printer may cut between them.)"
+}

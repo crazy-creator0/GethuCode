@@ -1,0 +1,53 @@
+{
+  "id": "java-c3-depot-identity",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "depot identity",
+    "debugging"
+  ],
+  "title": "Spot the Bug: Depot Identity",
+  "whyMatters": "Two scanners can send distinct objects for one depot code.",
+  "prompt": "Repair the implementation. Count distinct non-null depot IDs, comparing exact text including case. The array is non-null. Blank text is a valid code.",
+  "functionSignature": "static int unique(String[] ids)",
+  "starterCode": "import java.util.*;\n\npublic class Main {\n    static int unique(String[] ids) {\n        Set<String> seen = Collections.newSetFromMap(new IdentityHashMap<>());\n        for (String id : ids) if (id != null) seen.add(id);\n        return seen.size();\n    }\n}",
+  "testCases": [
+    {
+      "call": "unique(new String[]{\"A\",\"B\",\"A\"})",
+      "description": "ordinary repeats",
+      "expected": "2"
+    },
+    {
+      "call": "unique(new String[]{})",
+      "description": "none",
+      "expected": "0"
+    },
+    {
+      "call": "unique(new String[]{\"\"})",
+      "description": "blank code",
+      "expected": "1"
+    },
+    {
+      "call": "unique(new String[]{null,null})",
+      "description": "absent codes",
+      "expected": "0"
+    },
+    {
+      "call": "unique(new String[]{\"A\",\"a\"})",
+      "description": "case matters",
+      "expected": "2"
+    },
+    {
+      "call": "unique(new String[]{new String(\"TN\"),new String(\"TN\")})",
+      "description": "separate equal objects",
+      "expected": "1"
+    }
+  ],
+  "solutionCode": "import java.util.*;\n\npublic class Main {\n    static int unique(String[] ids) {\n        Set<String> seen = new HashSet<>();\n        for (String id : ids) if (id != null) seen.add(id);\n        return seen.size();\n    }\n}",
+  "hints": [
+    "Check which equality relation the collection uses.",
+    "A regular set delegates to hashCode and equals."
+  ],
+  "explanation": "IdentityHashMap treats different objects as distinct even with identical characters. HashSet compares contents for Strings. Expected O(n) operations, O(k) space for k unique codes."
+}

@@ -1,0 +1,56 @@
+{
+  "id": "java-c2-day",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "labels",
+    "break",
+    "continue",
+    "null checks"
+  ],
+  "title": "When the Day Ends Early",
+  "whyMatters": "Real input has gaps: missing lists, empty lists and stop signs in the middle.",
+  "prompt": "`routes` holds the stops of each route. Count the visited stops:\n\n- `0` in a route: the van turns back. Skip the rest of **this route**\n- `-1`: the whole day ends. Count nothing after it\n- A route can be missing (`null`) or empty. The whole table can be `null` too: then return 0\n\n`visited(new int[][]{{5, 6}, {7, 0, 8}, {9}})` returns `4`.",
+  "functionSignature": "static int visited(int[][] routes)",
+  "starterCode": "public class Main {\n    static int visited(int[][] routes) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "visited(new int[][]{{5, 6}, {7, 0, 8}, {9}})",
+      "description": "the example",
+      "expected": "4"
+    },
+    {
+      "call": "visited(new int[][]{{5, -1, 6}, {7}})",
+      "description": "the day ends early",
+      "expected": "1"
+    },
+    {
+      "call": "visited(null)",
+      "description": "no table",
+      "expected": "0"
+    },
+    {
+      "call": "visited(new int[][]{null, {4}, {}})",
+      "description": "a missing and an empty route",
+      "expected": "1"
+    },
+    {
+      "call": "visited(new int[][]{{0, 1}, {2}})",
+      "description": "the van turns back at once",
+      "expected": "1"
+    },
+    {
+      "call": "visited(new int[][]{{-1}, {2}})",
+      "description": "no work today",
+      "expected": "0"
+    }
+  ],
+  "solutionCode": "public class Main {\n    static int visited(int[][] routes) {\n        if (routes == null) return 0;\n        int count = 0;\n        day:\n        for (int[] route : routes) {\n            if (route == null) continue;\n            for (int stop : route) {\n                if (stop == 0) continue day;\n                if (stop == -1) break day;\n                count++;\n            }\n        }\n        return count;\n    }\n}",
+  "hints": [
+    "Check for `null` before you touch a table or a route.",
+    "A plain `break` leaves only the inner loop. Write a name such as `day:` in front of the outer loop and use `break day;`.",
+    "For 0 the next **route** should start: `continue day;`."
+  ],
+  "explanation": "A label names a loop. `continue day` goes to the next route, `break day` ends all of them. A small method with `return` often reads even better."
+}

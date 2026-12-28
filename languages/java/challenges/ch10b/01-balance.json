@@ -1,0 +1,58 @@
+{
+  "id": "java-c10b-balance",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "transaction invariants",
+    "debugging"
+  ],
+  "title": "Spot the Bug: The Oversold Shelf",
+  "whyMatters": "Zero remaining stock can hide overselling.",
+  "prompt": "Repair the supplied method. All counts must be nonnegative. Each committed quantity must be strictly positive. Return whether available plus all committed quantities equals initial. The array is non-null.\n\nExample: `conserved(5, 2, new int[]{1,2})` returns `true`.",
+  "functionSignature": "static boolean conserved(int initial, int available, int[] committed)",
+  "starterCode": "import java.util.*;\n\npublic class Main {\n    static boolean conserved(int initial, int available, int[] committed) {\n        return available >= 0 && available <= initial;\n    }\n}",
+  "testCases": [
+    {
+      "call": "conserved(5, 2, new int[]{1,2})",
+      "description": "balanced",
+      "expected": "true"
+    },
+    {
+      "call": "conserved(0, 0, new int[]{})",
+      "description": "empty",
+      "expected": "true"
+    },
+    {
+      "call": "conserved(1, 0, new int[]{1})",
+      "description": "last unit",
+      "expected": "true"
+    },
+    {
+      "call": "conserved(1, 0, new int[]{1,1})",
+      "description": "two receipts",
+      "expected": "false"
+    },
+    {
+      "call": "conserved(1, 1, new int[]{0})",
+      "description": "invalid receipt",
+      "expected": "false"
+    },
+    {
+      "call": "conserved(-1, -1, new int[]{})",
+      "description": "negative opening",
+      "expected": "false"
+    },
+    {
+      "call": "conserved(0, 2, new int[]{Integer.MAX_VALUE,Integer.MAX_VALUE})",
+      "description": "overflow trap",
+      "expected": "false"
+    }
+  ],
+  "solutionCode": "import java.util.*;\n\npublic class Main {\n    static boolean conserved(int initial, int available, int[] committed) {\n        if (initial < 0 || available < 0) return false;\n        long accounted = available;\n        for (int n : committed) {\n            if (n <= 0) return false;\n            accounted += n;\n        }\n        return accounted == initial;\n    }\n}",
+  "hints": [
+    "Check the promises as well as the shelf.",
+    "Use a long accumulator and reject invalid quantities before adding."
+  ],
+  "explanation": "Count each committed receipt once. A nonnegative stock check alone misses duplicate promises. O(n) time and O(1) auxiliary space."
+}

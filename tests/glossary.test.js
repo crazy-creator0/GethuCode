@@ -5,7 +5,7 @@ import { findTerms } from '../js/render/glossary.js';
 
 const read = name => fs.readFileSync('languages/python/lesson/lessons/' + name + '.md', 'utf8').replace(/\r/g, '');
 const md = read('foundation');
-const lessons = { 'python-foundation': md, 'python-extras': read('extras') };
+const lessons = { 'python-foundation': md, 'python-extras': read('extras'), java: fs.readFileSync('languages/java/lesson/tutorial.md', 'utf8').replace(/\r/g, '') };
 const home = e => e.lesson || 'python-foundation';
 const entries = Object.entries(GLOSSARY);
 

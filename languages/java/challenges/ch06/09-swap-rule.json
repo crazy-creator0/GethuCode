@@ -1,0 +1,51 @@
+{
+  "id": "java-c6-swap-rule",
+  "track": "java",
+  "type": "code",
+  "difficulty": "medium",
+  "concepts": [
+    "composition",
+    "interface",
+    "immutability"
+  ],
+  "title": "Swap the Rule, Keep the Ticket",
+  "whyMatters": "Holiday price, member price, night price: with inheritance you need a class for each mix. With a rule object you need none.",
+  "prompt": "Write the class `Ticket` with the constructor `Ticket(int kg, PriceRule rule)` and two methods:\n\n- `price()` asks the rule for the price of these kilograms\n- `with(PriceRule other)` returns a **new** ticket with the same weight and the other rule. The old ticket stays as it is\n\n`new Ticket(3, kg -> kg * 10).price()` returns `30`.",
+  "functionSignature": "static class Ticket",
+  "starterCode": "public class Main {\n    // Ready to use\n    interface PriceRule {\n        int price(int kg);\n    }\n\n    static class Ticket {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "new Ticket(3, kg -> kg * 10).price()",
+      "description": "the example",
+      "expected": "30"
+    },
+    {
+      "call": "new Ticket(3, kg -> kg * 10).with(kg -> 50).price()",
+      "description": "another rule",
+      "expected": "50"
+    },
+    {
+      "setup": "var t = new Ticket(4, kg -> kg * 10); t.with(kg -> 0);",
+      "call": "t.price()",
+      "description": "the old ticket stays",
+      "expected": "40"
+    },
+    {
+      "call": "new Ticket(6, kg -> kg < 5 ? 30 : 50).price()",
+      "description": "a rule with two steps",
+      "expected": "50"
+    },
+    {
+      "call": "new Ticket(2, kg -> 1).with(kg -> 2).with(kg -> kg * 7).price()",
+      "description": "swap twice",
+      "expected": "14"
+    }
+  ],
+  "solutionCode": "public class Main {\n    // Ready to use\n    interface PriceRule {\n        int price(int kg);\n    }\n\n    static class Ticket {\n        private final int kg;\n        private final PriceRule rule;\n\n        Ticket(int kg, PriceRule rule) {\n            this.kg = kg;\n            this.rule = rule;\n        }\n\n        int price() {\n            return rule.price(kg);\n        }\n\n        Ticket with(PriceRule other) {\n            return new Ticket(kg, other);\n        }\n    }\n}",
+  "hints": [
+    "Two private final fields: the weight and the rule.",
+    "`price()` calculates nothing itself. It calls `rule.price(kg)`.",
+    "`with` returns `new Ticket(kg, other)` and changes no field."
+  ],
+  "explanation": "The ticket **has** a rule, it **is** not a rule. New prices need only a new lambda. Because `with` makes a new ticket, nobody else is surprised by a changed price."
+}

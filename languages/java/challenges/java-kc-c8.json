@@ -21,5 +21,6 @@
       "correct": true
     }
   ],
-  "explanation": "Catching inside the loop limits recovery to one conversion. A catch around the entire loop exits the loop."
+  "explanation": "Catching inside the loop limits recovery to one conversion. A catch around the entire loop exits the loop.",
+  "difficulty": "review"
 }

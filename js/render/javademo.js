@@ -1,5 +1,193 @@
 /** Chapter demos for the Java track: one small real program per chapter, played line by line. */
 export const JAVA_DEMOS = {
+  "24": {
+    "lang": "java",
+    "title": "Which count is the contract?",
+    "watch": [
+      "IDs repeat within each batch.",
+      "IDs may recur in later batches.",
+      "Move the set outside the loop and predict the difference."
+    ],
+    "code": [
+      "int total = 0;",
+      "for (int batch = 0; batch < 2; batch++) {",
+      "    Set<Integer> ids = new HashSet<>();",
+      "    for (int id : new int[]{7, 8, 7}) ids.add(id);",
+      "    total += ids.size();",
+      "}",
+      "System.out.println(total);"
+    ]
+  },
+  "23": {
+    "lang": "java",
+    "title": "A replay at zero stock",
+    "watch": [
+      "The key already exists.",
+      "Stock is zero.",
+      "Try a different key and then a different quantity."
+    ],
+    "code": [
+      "Map<String, Integer> booked = new HashMap<>();",
+      "booked.put(\"A\", 1);",
+      "int stock = 0;",
+      "String key = \"A\";",
+      "int qty = 1;",
+      "Integer saved = booked.get(key);",
+      "if (saved != null) System.out.println(saved == qty ? 200 : 409);",
+      "else System.out.println(stock >= qty ? 201 : 409);"
+    ]
+  },
+  "22": {
+    "lang": "java",
+    "title": "When does an ID become taken?",
+    "watch": [
+      "The first weight is zero.",
+      "Short circuiting protects the set.",
+      "Reverse the two conditions and predict the lost row."
+    ],
+    "code": [
+      "Set<String> seen = new HashSet<>();",
+      "int[] grams = {0, 40, 50};",
+      "for (int g : grams) {",
+      "    if (g > 0 && seen.add(\"01\")) System.out.println(g);",
+      "}"
+    ]
+  },
+  "21": {
+    "lang": "java",
+    "title": "Follow an event replay",
+    "watch": [
+      "Two copies arrive for one event.",
+      "Which operation identifies the first copy?",
+      "What is lost when this process restarts?"
+    ],
+    "code": [
+      "Set<String> seen = new HashSet<>();",
+      "int notices = 0;",
+      "for (String event : List.of(\"17\", \"17\", \"19\")) {",
+      "    if (seen.add(event)) notices++;",
+      "}",
+      "System.out.println(notices);"
+    ]
+  },
+  "12b": {
+    "lang": "java",
+    "title": "One retry, one result",
+    "watch": [
+      "Reserve a unit on the first request.",
+      "A repeated key must match its original data.",
+      "Try sending 2 for the last request."
+    ],
+    "code": [
+      "Map<String,Integer> receipts = new HashMap<>();",
+      "int supply = 1;",
+      "for (int qty : new int[]{1, 1}) {",
+      "    if (receipts.containsKey(\"P\")) {",
+      "        System.out.println(receipts.get(\"P\") == qty ? \"replay\" : \"conflict\");",
+      "    } else if (qty <= supply) {",
+      "        receipts.put(\"P\", qty);",
+      "        supply -= qty;",
+      "    }",
+      "}",
+      "System.out.println(supply);"
+    ]
+  },
+  "10b": {
+    "lang": "java",
+    "title": "Test conservation",
+    "watch": [
+      "Two reads see the same count.",
+      "Each writer assigns zero.",
+      "Check both receipts against the original supply."
+    ],
+    "code": [
+      "int stock = 1;",
+      "int a = stock, b = stock;",
+      "stock = a - 1;",
+      "stock = b - 1;",
+      "int receipts = 2;",
+      "System.out.println(stock);",
+      "System.out.println(stock + receipts == 1);"
+    ]
+  },
+  "20b": {
+    "lang": "java",
+    "title": "Did a version constraint change?",
+    "watch": [
+      "Compare each segment as an integer.",
+      "Try comparing 10 with 9 as text.",
+      "Why would a qualifier need more rules?"
+    ],
+    "code": [
+      "int oldMinor = 9;",
+      "int newMinor = 10;",
+      "System.out.println(newMinor > oldMinor);",
+      "System.out.println(\"10\".compareTo(\"9\") > 0);"
+    ]
+  },
+  "9c": {
+    "lang": "java",
+    "title": "Read a partner response",
+    "watch": [
+      "Inspect the status first.",
+      "An error can have a body too.",
+      "Try an empty successful body."
+    ],
+    "code": [
+      "int status = 503;",
+      "String body = \"unavailable\";",
+      "boolean usable = status == 200 && !body.isBlank();",
+      "System.out.println(usable ? body : \"hold label\");"
+    ]
+  },
+  "9b": {
+    "lang": "java",
+    "title": "Time until closing",
+    "watch": [
+      "Times use minutes after midnight.",
+      "Cross midnight by adding one day.",
+      "Try matching the opening and closing time."
+    ],
+    "code": [
+      "int now = 23 * 60 + 50;",
+      "int closes = 15;",
+      "int wait = (closes - now + 1440) % 1440;",
+      "System.out.println(wait);"
+    ]
+  },
+  "13c": {
+    "lang": "java",
+    "title": "Replay an unlucky schedule",
+    "watch": [
+      "Read the shared count twice before writing.",
+      "Follow each local value separately.",
+      "This models a possible order on one thread. Use the JDK lab for real concurrency."
+    ],
+    "code": [
+      "int shared = 40;",
+      "int a = shared;",
+      "int b = shared;",
+      "shared = a + 1;",
+      "shared = b + 1;",
+      "System.out.println(shared);"
+    ]
+  },
+  "11b": {
+    "lang": "java",
+    "title": "Two labels, one parcel",
+    "watch": [
+      "Watch the two array references.",
+      "Change one element through the second variable.",
+      "Does dropping one reference delete the array?"
+    ],
+    "code": [
+      "int[] parcel = {5};",
+      "int[] alias = parcel;",
+      "alias[0] = 9;",
+      "alias = null;",
+      "System.out.println(parcel[0]);"
+    ]
+  },
   1: {
     lang: 'java',
     title: 'Selvi works out a parcel bill',

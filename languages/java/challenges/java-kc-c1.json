@@ -25,5 +25,6 @@
       "correct": false
     }
   ],
-  "explanation": "Both numbers are whole, so the answer is whole too and the rest is thrown away. `17 / 5.0` gives 3.4, and `17 % 5` gives the left-over 2."
+  "explanation": "Both numbers are whole, so the answer is whole too and the rest is thrown away. `17 / 5.0` gives 3.4, and `17 % 5` gives the left-over 2.",
+  "difficulty": "review"
 }

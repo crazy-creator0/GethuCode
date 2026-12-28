@@ -1,0 +1,26 @@
+{
+  "id": "java-kc-c23",
+  "track": "java",
+  "type": "mcq",
+  "difficulty": "review",
+  "title": "Chapter 23 Knowledge Check — Production-Oriented Backend Application",
+  "concepts": [
+    "knowledge-check"
+  ],
+  "prompt": "A committed request took the final unit. After a restart the same key and quantity arrive. What should the service do?",
+  "options": [
+    {
+      "text": "Reject it because inventory is empty",
+      "correct": false
+    },
+    {
+      "text": "Return the earlier success without a second deduction",
+      "correct": true
+    },
+    {
+      "text": "Insert another reservation then replenish stock",
+      "correct": false
+    }
+  ],
+  "explanation": "Match the durable record first. Its committed quantity identifies the replay. A second stock check could turn a success into a failure."
+}

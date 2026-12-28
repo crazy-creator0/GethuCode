@@ -1,0 +1,60 @@
+{
+  "id": "java-c12b-startup",
+  "track": "java",
+  "type": "code",
+  "difficulty": "hard",
+  "concepts": [
+    "dependency injection",
+    "graph",
+    "startup order"
+  ],
+  "title": "Start the Beans in Order",
+  "whyMatters": "When Spring says \"required a bean that could not be found\", you know after this exercise what it was doing.",
+  "prompt": "`needs` holds each bean with the beans its constructor wants. Build them like Spring does and return the order:\n\n- A bean can start when everything it needs has started\n- If several can start, take the first one in the alphabet\n- If a needed bean does not exist at all, return `missing <name>` (the first one in the alphabet)\n- If the rest waits for each other, return `cycle`\n\n`start({Desk: [Bookings], Bookings: [Db], Db: []})` returns `Db, Bookings, Desk`.",
+  "functionSignature": "static String start(Map<String, List<String>> needs)",
+  "starterCode": "import java.util.*;\n\npublic class Main {\n    static String start(Map<String, List<String>> needs) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "start(Map.of(\"Desk\", List.of(\"Bookings\"), \"Bookings\", List.of(\"Db\"), \"Db\", List.of()))",
+      "description": "the example",
+      "expected": "\"Db, Bookings, Desk\""
+    },
+    {
+      "call": "start(Map.of(\"Desk\", List.of(\"Mail\")))",
+      "description": "a bean without @Service",
+      "expected": "\"missing Mail\""
+    },
+    {
+      "call": "start(Map.of(\"A\", List.of(\"B\"), \"B\", List.of(\"A\"), \"C\", List.of()))",
+      "description": "two wait for each other",
+      "expected": "\"cycle\""
+    },
+    {
+      "call": "start(Map.of(\"C\", List.of(), \"B\", List.of(), \"A\", List.of(\"C\")))",
+      "description": "the alphabet decides, but only among those that can start",
+      "expected": "\"B, C, A\""
+    },
+    {
+      "call": "start(Map.of())",
+      "description": "no beans",
+      "expected": "\"\""
+    },
+    {
+      "call": "start(Map.of(\"A\", List.of(\"Z\", \"Y\")))",
+      "description": "two are missing",
+      "expected": "\"missing Y\""
+    },
+    {
+      "call": "start(Map.of(\"A\", List.of(\"A\")))",
+      "description": "a bean that needs itself",
+      "expected": "\"cycle\""
+    }
+  ],
+  "solutionCode": "import java.util.*;\n\npublic class Main {\n    static String start(Map<String, List<String>> needs) {\n        Set<String> missing = new TreeSet<>();\n        needs.values().forEach(missing::addAll);\n        missing.removeAll(needs.keySet());\n        if (!missing.isEmpty()) return \"missing \" + missing.iterator().next();\n        Map<String, List<String>> waiting = new TreeMap<>(needs);\n        List<String> started = new ArrayList<>();\n        while (!waiting.isEmpty()) {\n            String next = null;\n            for (String bean : waiting.keySet()) {\n                if (started.containsAll(waiting.get(bean))) {\n                    next = bean;\n                    break;\n                }\n            }\n            if (next == null) return \"cycle\";\n            started.add(next);\n            waiting.remove(next);\n        }\n        return String.join(\", \", started);\n    }\n}",
+  "hints": [
+    "Look for missing names first: all needed names minus all names that exist.",
+    "Repeat: find the first waiting bean whose needs have all started. Start it and take it off the list.",
+    "If a round finds nobody and some are still waiting, they wait for each other."
+  ],
+  "explanation": "This is a topological sort. Spring builds the same graph from your constructors. A missing `@Service` gives a missing name, and two services that need each other give a cycle."
+}

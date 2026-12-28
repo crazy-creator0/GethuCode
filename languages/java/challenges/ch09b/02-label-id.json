@@ -1,0 +1,59 @@
+{
+  "id": "java-c9b-label-id",
+  "track": "java",
+  "type": "code",
+  "difficulty": "easy",
+  "concepts": [
+    "regular expressions",
+    "validation",
+    "text"
+  ],
+  "title": "A Label Is Not a Number",
+  "whyMatters": "Phone numbers, pin codes and parcel labels look like numbers. Whoever saves them as numbers loses the zeros at the front.",
+  "prompt": "A valid label has exactly two capital letters A to Z, a `-` and four digits 0 to 9, for example `TN-0007`.\n\nReturn the state and the digits: `read(\"TN-0007\")` returns `TN 0007`. The zeros stay. Everything else, also `null`, returns `rejected`.",
+  "functionSignature": "static String read(String label)",
+  "starterCode": "import java.util.regex.*;\n\npublic class Main {\n    static String read(String label) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "read(\"TN-0007\")",
+      "description": "the example",
+      "expected": "\"TN 0007\""
+    },
+    {
+      "call": "read(\"TN-7\")",
+      "description": "too few digits",
+      "expected": "\"rejected\""
+    },
+    {
+      "call": "read(\"tn-0007\")",
+      "description": "small letters",
+      "expected": "\"rejected\""
+    },
+    {
+      "call": "read(\"TN-00071\")",
+      "description": "one digit too many",
+      "expected": "\"rejected\""
+    },
+    {
+      "call": "read(\" TN-0007\")",
+      "description": "a space in front",
+      "expected": "\"rejected\""
+    },
+    {
+      "call": "read(null)",
+      "description": "no label",
+      "expected": "\"rejected\""
+    },
+    {
+      "call": "read(\"KL-9000\")",
+      "description": "another state",
+      "expected": "\"KL 9000\""
+    }
+  ],
+  "solutionCode": "import java.util.regex.*;\n\npublic class Main {\n    static String read(String label) {\n        if (label == null) return \"rejected\";\n        Matcher m = Pattern.compile(\"([A-Z]{2})-([0-9]{4})\").matcher(label);\n        return m.matches() ? m.group(1) + \" \" + m.group(2) : \"rejected\";\n    }\n}",
+  "hints": [
+    "Two groups in round brackets: `([A-Z]{2})-([0-9]{4})`.",
+    "`matches()` checks the whole text. `find()` would also be happy with a part of it."
+  ],
+  "explanation": "`matches()` wants the whole text to fit. The groups give you the two parts as text, so `0007` stays `0007`."
+}

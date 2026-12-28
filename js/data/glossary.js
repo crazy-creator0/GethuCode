@@ -1,3 +1,5 @@
+import { GLOSSARY_JAVA, JAVA_WORD_CHAPTERS } from './glossaryJava.js';
+
 /**
  * Definitions a learner can open by tapping a word in a lesson (see js/render/glossary.js).
  *
@@ -292,8 +294,9 @@ export const GLOSSARY = {
     deeper: 'It looks like Excel, but it works with whole columns and tables and never with a single cell such as B2.', lab: '31/31.4' },
   slicer: { term: 'Slicer', lesson: 'python-extras', words: ['slicer', 'slicers'], means: 'A filter on the page of a dashboard that everybody can click.',
     example: 'rows = [("Drinks", 30), ("Snacks", 20)]\nchosen = "Drinks"\nprint(sum(m for c, m in rows if c == chosen))', shows: '30',
-    deeper: 'One click filters every visual on the page. The measures are then calculated again with the rows that are left.', lab: '31/31.6' }
+    deeper: 'One click filters every visual on the page. The measures are then calculated again with the rows that are left.', lab: '31/31.6' },
+  ...GLOSSARY_JAVA
 };
 
 /** Lessons and chapters where the words can be tapped. */
-export const GLOSSARY_CHAPTERS = { 'python-foundation': ['1', '2', '3', '4'], 'python-extras': ['27', '28', '29B', '31'] };
+export const GLOSSARY_CHAPTERS = { 'python-foundation': ['1', '2', '3', '4'], 'python-extras': ['27', '28', '29B', '31'], java: JAVA_WORD_CHAPTERS };

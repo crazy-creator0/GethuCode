@@ -7,7 +7,7 @@ const raw = String.raw;
 const BLANK = '// Write your code here';
 const indent = s => s.split('\n').map(l => (l ? '    ' + l : l)).join('\n');
 
-function lab(lesson, id, title, diff, concepts, why, prompt, spec) {
+export function lab(lesson, id, title, diff, concepts, why, prompt, spec) {
   const { ready = '', todo, sol, imp = ['java.util.*'], tests, wrong, around = x => x, ...rest } = spec;
   const file = part => imp.map(i => `import ${i};\n`).join('') + (imp.length ? '\n' : '') + 'public class Main {\n' +
     (ready ? indent('// Ready to use\n' + ready.trim()) + '\n\n' : '') + indent(part.trim()) + '\n}';
@@ -18,7 +18,7 @@ function lab(lesson, id, title, diff, concepts, why, prompt, spec) {
   return { lab: lesson, id, title, diff, concepts: concepts.split(', '), why, prompt: prompt.trim(), starter: file(todo), solution: file(around(sol)), tests, mistakes, ...rest };
 }
 /** A single method: the learner gets its first line. */
-const method = (m, body, spec) => ({ m, todo: `${m} {\n    ${BLANK}\n}`, sol: body.trim(), around: b => `${m} {\n${indent(b)}\n}`, ...spec });
+export const method = (m, body, spec) => ({ m, todo: `${m} {\n    ${BLANK}\n}`, sol: body.trim(), around: b => `${m} {\n${indent(b)}\n}`, ...spec });
 
 export const LABS = {
   1: [

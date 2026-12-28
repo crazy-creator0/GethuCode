@@ -1,0 +1,55 @@
+{
+  "id": "java-c11-property",
+  "track": "java",
+  "type": "code",
+  "difficulty": "hard",
+  "concepts": [
+    "property test",
+    "IntBinaryOperator",
+    "test quality"
+  ],
+  "title": "A Test Nobody Can Fool",
+  "whyMatters": "A test that stays green for wrong code is worse than no test, because you trust it.",
+  "prompt": "`shop` is somebody's code: it gets the stock and the wanted number, and returns the new stock. Right code takes everything or nothing.\n\nReturn `true` only if these rules hold for **every** stock from 0 to 20 and every wanted number from 0 to 25:\n\n- The new stock is never below 0\n- If enough is there, exactly the wanted number is gone\n- If not enough is there, nothing is gone",
+  "functionSignature": "static boolean holds(IntBinaryOperator shop)",
+  "starterCode": "import java.util.function.IntBinaryOperator;\n\npublic class Main {\n    static boolean holds(IntBinaryOperator shop) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "holds((stock, wanted) -> stock < wanted ? stock : stock - wanted)",
+      "description": "right code",
+      "expected": "true"
+    },
+    {
+      "call": "holds((stock, wanted) -> stock)",
+      "description": "code that never sells anything",
+      "expected": "false"
+    },
+    {
+      "call": "holds((stock, wanted) -> stock - wanted)",
+      "description": "code that sells more than it has",
+      "expected": "false"
+    },
+    {
+      "call": "holds((stock, wanted) -> stock <= wanted ? stock : stock - wanted)",
+      "description": "code that never sells the last box",
+      "expected": "false"
+    },
+    {
+      "call": "holds((stock, wanted) -> Math.max(0, stock - wanted))",
+      "description": "code that sells a part of the order",
+      "expected": "false"
+    },
+    {
+      "call": "holds((stock, wanted) -> stock == 20 && wanted == 20 ? 1 : stock < wanted ? stock : stock - wanted)",
+      "description": "wrong for one single case",
+      "expected": "false"
+    }
+  ],
+  "solutionCode": "import java.util.function.IntBinaryOperator;\n\npublic class Main {\n    static boolean holds(IntBinaryOperator shop) {\n        for (int stock = 0; stock <= 20; stock++) {\n            for (int wanted = 0; wanted <= 25; wanted++) {\n                int after = shop.applyAsInt(stock, wanted);\n                int gone = stock - after;\n                if (after < 0) return false;\n                if (gone != (wanted <= stock ? wanted : 0)) return false;\n            }\n        }\n        return true;\n    }\n}",
+  "hints": [
+    "Two loops, one inside the other. Stop with `return false` at the first broken rule.",
+    "Calculate `gone = stock - after`. That is the number that left the shelf.",
+    "Only after **all** cases you may return `true`."
+  ],
+  "explanation": "Each rule catches another mistake. \"Never below 0\" alone is happy with a shop that sells nothing. The rule about the missing boxes is the strong one."
+}

@@ -1,0 +1,55 @@
+{
+  "id": "java-c13c-every-total",
+  "track": "java",
+  "type": "code",
+  "difficulty": "hard",
+  "concepts": [
+    "race condition",
+    "interleaving",
+    "recursion"
+  ],
+  "title": "Every Possible Total",
+  "whyMatters": "A test that runs once shows you one order. This program shows you all of them, and so all the wrong results.",
+  "prompt": "Two clerks share one counter that starts at 0. For each parcel a clerk does **two** steps: `read` the counter, then `write` the number read plus 1. Between any two steps the other clerk can act.\n\nClerk A has `a` parcels, clerk B has `b`. Return all totals that are possible at the end, sorted. `totals(1, 1)` returns `[1, 2]`.\n\nA recursive helper method is allowed.",
+  "functionSignature": "static Set<Integer> totals(int a, int b)",
+  "starterCode": "import java.util.*;\n\npublic class Main {\n    static Set<Integer> totals(int a, int b) {\n        // Write your code here\n    }\n}",
+  "testCases": [
+    {
+      "call": "totals(1, 1)",
+      "description": "the example",
+      "expected": "[1, 2]"
+    },
+    {
+      "call": "totals(2, 0)",
+      "description": "one clerk alone is always right",
+      "expected": "[2]"
+    },
+    {
+      "call": "totals(0, 0)",
+      "description": "no parcels",
+      "expected": "[0]"
+    },
+    {
+      "call": "totals(2, 1)",
+      "description": "a slow clerk can wipe out two parcels",
+      "expected": "[1, 2, 3]"
+    },
+    {
+      "call": "totals(2, 2)",
+      "description": "two and two",
+      "expected": "[2, 3, 4]"
+    },
+    {
+      "call": "totals(3, 3)",
+      "description": "the worst case stays at 2",
+      "expected": "[2, 3, 4, 5, 6]"
+    }
+  ],
+  "solutionCode": "import java.util.*;\n\npublic class Main {\n    static Set<Integer> totals(int a, int b) {\n        Set<Integer> out = new TreeSet<>();\n        go(2 * a, 2 * b, 0, 0, 0, out);\n        return out;\n    }\n\n    /** left: steps still to do. An even number means: the next step is a read. */\n    static void go(int leftA, int leftB, int readA, int readB, int count, Set<Integer> out) {\n        if (leftA == 0 && leftB == 0) out.add(count);\n        if (leftA > 0) {\n            if (leftA % 2 == 0) go(leftA - 1, leftB, count, readB, count, out);\n            else go(leftA - 1, leftB, readA, readB, readA + 1, out);\n        }\n        if (leftB > 0) {\n            if (leftB % 2 == 0) go(leftA, leftB - 1, readA, count, count, out);\n            else go(leftA, leftB - 1, readA, readB, readB + 1, out);\n        }\n    }\n}",
+  "hints": [
+    "The state is: steps left for A, steps left for B, the number each one has read, and the counter.",
+    "In every state try both: A does its next step, or B does its next step. Call the helper for each.",
+    "When nobody has steps left, add the counter to a `TreeSet`."
+  ],
+  "explanation": "Even with 3 parcels each, the total can be 2 instead of 6. An `AtomicInteger` makes read and write one step, and then only one total is left."
+}
