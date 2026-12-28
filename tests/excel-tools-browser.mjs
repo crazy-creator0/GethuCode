@@ -428,7 +428,7 @@ for (const [skin, width, height] of [['excel', 1280, 900], ['sheets', 1280, 900]
     const solved = Object.keys(JSON.parse(saved).completed).length;
     assert.ok(solved > 0);
     await page.evaluate(() => { localStorage.removeItem('gethucode_excel_v1'); });
-    await Promise.all([page.waitForEvent('load'), page.locator('#import-file').setInputFiles({ name: 'save.json', mimeType: 'application/json', buffer: Buffer.from(saved) })]);
+    await Promise.all([page.waitForEvent('load'), page.locator('#import-file').setInputFiles({ name: 'save.json', mimeType: 'application/json', buffer: Buffer.from(saved) })]); // eslint-disable-line no-undef
     assert.equal(await page.evaluate(() => Object.keys(STATE.completed).length), solved);
   });
   console.log(`tools checked in the ${skin} view at ${width}px`);
