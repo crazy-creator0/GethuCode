@@ -348,8 +348,8 @@ to{opacity:1; transform:none;}}
   background:var(--panel-2); border-radius:10px; padding:9px 11px; font-size:12.5px; cursor:pointer;
   display:flex; justify-content:space-between; gap:8px;
 }
+#gsm-root button.hint-item{font:inherit; font-size:13.5px; font-weight:700; color:var(--ink); text-align:left; border:1px solid color-mix(in srgb, var(--ink) 30%, transparent);}
 #gsm-root .hint-item.revealed{background:color-mix(in srgb, var(--accent-amber) 18%, transparent); cursor:default;}
-#gsm-root .hint-nav{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:8px;}
 #gsm-root .feedback{margin-top:14px; border-radius:12px; padding:12px 14px; font-size:13.5px; display:none;}
 #gsm-root .feedback.show{display:block; animation:fadeUp .25s ease;}
 #gsm-root .feedback.ok{background:color-mix(in srgb, var(--accent-green) 16%, transparent); border:1px solid var(--accent-green);}

@@ -81,6 +81,12 @@ for (const [skin, width, height] of [['excel', 1280, 900], ['sheets', 1280, 900]
     assert.equal(await shown('B2'), '77');
     assert.equal(await page.locator('#nameBox').inputValue(), 'D4');
   });
+  await check('hints open one after the other and stay open', async () => {
+    await page.evaluate(() => openChallenge('w2', 0));
+    for (const n of [1, 2, 3]) await page.getByRole('button', { name: `Show hint ${n} of 3` }).click();
+    assert.equal(await page.locator('.hint-item.revealed').count(), 3);
+    assert.equal(await page.locator('#hint-list button').count(), 0);
+  });
   await check('picking cells for a formula', async () => {
     await sheet([[1, 10], [2, 20], [3, 30]]);
     await td('C1').click(); await page.keyboard.type('=SUM('); await drag('A1', 'B3'); await page.keyboard.type(')');
@@ -91,6 +97,13 @@ for (const [skin, width, height] of [['excel', 1280, 900], ['sheets', 1280, 900]
     assert.equal((await cell('C2')).f, '=A1+B2');
     await td('C3').click(); await page.keyboard.type('='); await keys('ArrowLeft', 'ArrowLeft', 'Enter');
     assert.equal((await cell('C3')).f, '=A3');
+    // Ctrl+Arrow jumps to the end of the data, also inside a formula.
+    await td('D1').click(); await page.keyboard.type('=SUM('); await td('A1').click(); await keys('Control+Shift+ArrowDown'); await page.keyboard.type(')'); await keys('Enter');
+    assert.equal((await cell('D1')).f, '=SUM(A1:A3)');
+    await td('A1').click(); await keys('Control+ArrowDown');
+    assert.equal(await page.inputValue('#nameBox'), 'A3');
+    await keys('Control+Shift+ArrowUp');
+    assert.equal(await page.inputValue('#nameBox'), 'A3:A1');
     // In the formula bar the arrows move the cursor in the text.
     await td('C2').click(); await page.locator('#formulaInput').click(); await keys('End', 'ArrowLeft', 'ArrowRight', 'Enter');
     assert.equal((await cell('C2')).f, '=A1+B2');
@@ -415,7 +428,7 @@ for (const [skin, width, height] of [['excel', 1280, 900], ['sheets', 1280, 900]
     const solved = Object.keys(JSON.parse(saved).completed).length;
     assert.ok(solved > 0);
     await page.evaluate(() => { localStorage.removeItem('gethucode_excel_v1'); });
-    await Promise.all([page.waitForEvent('load'), page.locator('#import-file').setInputFiles({ name: 'save.json', mimeType: 'application/json', buffer: Buffer.from(saved) })]); // eslint-disable-line no-undef
+    await Promise.all([page.waitForEvent('load'), page.locator('#import-file').setInputFiles({ name: 'save.json', mimeType: 'application/json', buffer: Buffer.from(saved) })]);
     assert.equal(await page.evaluate(() => Object.keys(STATE.completed).length), solved);
   });
   console.log(`tools checked in the ${skin} view at ${width}px`);
