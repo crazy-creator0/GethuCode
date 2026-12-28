@@ -37,15 +37,7 @@ import { trapFocus, releaseFocus } from '../utils/focus.js';
 import { showToast } from '../utils/toast.js';
 import { runJava, warmJava } from '../engine/java/client.js';
 import { RUNNERS } from '../engine/runners.js';
-import { highlightJava } from '../utils/javaHighlight.js';
-import { highlightPython } from '../utils/pythonHighlight.js';
-import { highlightPhp } from '../utils/phpHighlight.js';
-import { highlightGo } from '../utils/goHighlight.js';
-import { highlightCsharp } from '../utils/csharpHighlight.js';
-import { highlightRuby } from '../utils/rubyHighlight.js';
-import { highlightKotlin } from '../utils/kotlinHighlight.js';
-import { highlightSwift } from '../utils/swiftHighlight.js';
-import { highlightRust } from '../utils/rustHighlight.js';
+import { syntaxHighlight } from '../utils/syntaxHighlight.js';
 import { goalLanguage } from '../engine/drill.js';
 import { bestVersion, versionsOf } from '../engine/versions.js';
 import { currentGoal } from '../data/roadmap.js';
@@ -1228,109 +1220,6 @@ window.copyCode = function (btn) {
     });
   } catch (e) { }
 };
-
-// ==================== RESET CODE BUTTON ====================
-window.resetCode = function (id, lang) {
-  let codeEl = document.getElementById(id);
-  if (!codeEl) return;
-  let original = codeEl.dataset.original;
-  if (!original) return;
-  codeEl.innerHTML = original;
-  window.updateTutorialPreview(id, lang);
-};
-
-// ==================== SYNTAX HIGHLIGHTER ====================
-// Applies color spans to escaped HTML strings — purely cosmetic, no parsing.
-// Runs once per code block on render; does NOT re-run on user keystrokes.
-function syntaxHighlight(code, lang) {
-  let e = escHtml(code); // always escape first to avoid HTML injection
-  let l = (lang || '').toLowerCase();
-
-  if (l === 'java') return highlightJava(String(code), escHtml);
-  if (l === 'python') return highlightPython(String(code), escHtml);
-  if (l === 'php') return highlightPhp(String(code), escHtml);
-  if (l === 'go') return highlightGo(String(code), escHtml);
-  if (l === 'csharp') return highlightCsharp(String(code), escHtml);
-  if (l === 'ruby') return highlightRuby(String(code), escHtml);
-  if (l === 'kotlin') return highlightKotlin(String(code), escHtml);
-  if (l === 'swift') return highlightSwift(String(code), escHtml);
-  if (l === 'rust') return highlightRust(String(code), escHtml);
-  if (l === 'html') {
-    // Tag names (colored red/pink like in VS Code)
-    e = e.replace(/(&lt;\/?)([\w-]+)/g, '$1\x01hl-tag\x02$2\x03');
-    // Attribute names (blue)
-    e = e.replace(/([\w-]+)(=&quot;)/g, '\x01hl-attr\x02$1\x03$2');
-    // HTML comments
-    e = e.replace(/(&lt;!--[\s\S]*?--&gt;)/g, '\x01hl-comment\x02$1\x03');
-  } else if (l === 'css') {
-    // CSS comments
-    e = e.replace(/(\/\*[\s\S]*?\*\/)/g, '\x01hl-comment\x02$1\x03');
-    // Property names (blue) — word before a colon
-    e = e.replace(/\b([\w-]+)(\s*:)/g, '\x01hl-attr\x02$1\x03$2');
-  } else if (l === 'js' || l === 'javascript' || l === 'ts' || l === 'typescript' || l === 'jsx') {
-    // Line comments (must run BEFORE keyword highlighting to avoid double-coloring)
-    e = e.replace(/(\/\/.*)/g, '\x01hl-comment\x02$1\x03');
-    // Reserved keywords (includes TS-specific: type, interface, enum, as, readonly)
-    e = e.replace(/\b(const|let|var|function|return|if|else|for|while|class|import|export|from|new|async|await|try|catch|typeof|null|undefined|true|false|this|type|interface|enum|readonly|implements|extends|abstract|private|protected|public)\b/g,
-      '\x01hl-keyword\x02$1\x03');
-    // JSX tag highlighting (for jsx blocks)
-    if (l === 'jsx') {
-      e = e.replace(/(&lt;)([A-Z]\w*)/g, '$1\x01hl-tag\x02$2\x03');
-      e = e.replace(/(&lt;)([a-z][\w-]*)/g, '$1\x01hl-tag\x02$2\x03');
-    }
-    // Type annotations (: type) for ts blocks
-    if (l === 'ts' || l === 'typescript') {
-      e = e.replace(/(:\s*)(\w+)/g, '$1\x01hl-type\x02$2\x03');
-    }
-    // String literals (double or single quoted — backtick not supported yet)
-    e = e.replace(/(&quot;[^&\n]*?&quot;|&#39;[^&\n]*?&#39;)/g,
-      '\x01hl-string\x02$1\x03');
-  } else if (l === 'sql') {
-    // SQL comments: -- line or /* block */
-    e = e.replace(/(--.*)/g, '\x01hl-comment\x02$1\x03');
-    e = e.replace(/(\/\*[\s\S]*?\*\/)/g, '\x01hl-comment\x02$1\x03');
-    // Strings: 'text'
-    e = e.replace(/(&#39;[^&\n]*?&#39;)/g, '\x01hl-sql-string\x02$1\x03');
-    // DELETE/DROP/TRUNCATE — destructive operations in red
-    e = e.replace(/\b(DELETE|DROP|TRUNCATE|ALTER|REMOVE)\b/gi,
-      '\x01hl-sql-delete\x02$1\x03');
-    // JOIN keywords — green
-    e = e.replace(/\b(JOIN|LEFT|RIGHT|INNER|OUTER|CROSS|ON|NATURAL)\b/gi,
-      '\x01hl-sql-join\x02$1\x03');
-    // Functions — purple
-    e = e.replace(/\b(COUNT|SUM|AVG|MAX|MIN|COALESCE|IFNULL|NOW|DATE|LENGTH|UPPER|LOWER|TRIM|ROUND|ABS|GROUP_CONCAT|CONCAT|SUBSTR|REPLACE|CAST|DATEDIFF|EXTRACT)\b/gi,
-      '\x01hl-sql-func\x02$1\x03');
-    // Operators — orange
-    e = e.replace(/\b(AND|OR|NOT|IN|BETWEEN|LIKE|IS|NULL|EXISTS|HAVING|UNION|ALL|ANY|SOME|ASC|DESC|CASE|WHEN|THEN|ELSE|END)\b/gi,
-      '\x01hl-sql-ops\x02$1\x03');
-    // SELECT keywords — blue (must run after more specific groups so it doesn't override them)
-    e = e.replace(/\b(SELECT|FROM|WHERE|ORDER BY|GROUP BY|LIMIT|OFFSET|AS|DISTINCT|INSERT INTO|INTO|VALUES|UPDATE|SET|CREATE TABLE|PRIMARY KEY|FOREIGN KEY|REFERENCES|INDEX|TABLE|WITH|RECURSIVE|EXPLAIN|DESCRIBE|SHOW|USE)\b/gi,
-      '\x01hl-sql-select\x02$1\x03');
-    // Table names: capture words that follow FROM, JOIN, UPDATE, INTO, TABLE
-    e = e.replace(/\b(FROM|JOIN|UPDATE|INTO|TABLE|REFERENCES)\s+([A-Z_]\w*)/gi,
-      '$1 \x01hl-sql-table\x02$2\x03');
-    // Numbers
-    e = e.replace(/\b(\d+(?:\.\d+)?)\b/g,
-      '\x01hl-sql-number\x02$1\x03');
-  } else if (l === 'vue') {
-    // HTML comments
-    e = e.replace(/(&lt;!--[\s\S]*?--&gt;)/g, '\x01hl-comment\x02$1\x03');
-    // Vue directives: v-if, v-for, v-model, v-show, v-bind:, v-on:, :bind, @event
-    e = e.replace(/\b(v-[a-z]+|:[a-z]+|@[a-z]+)\b/g,
-      '\x01hl-vue-directive\x02$1\x03');
-    // Tag names (same as HTML)
-    e = e.replace(/(&lt;\/?)([\w-]+)/g, '$1\x01hl-tag\x02$2\x03');
-    // Attribute names
-    e = e.replace(/([\w-]+)(=&quot;)/g, '\x01hl-attr\x02$1\x03$2');
-    // String literals
-    e = e.replace(/(&quot;[^&\n]*?&quot;|&#39;[^&\n]*?&#39;)/g,
-      '\x01hl-string\x02$1\x03');
-  }
-
-  e = e.replace(/\x01([a-zA-Z0-9_-]+)\x02/g, '<span class="$1">');
-  e = e.replace(/\x03/g, '</span>');
-  return e;
-}
 
 // ==================== INLINE MARKDOWN PARSER ====================
 // Handles bold, italic, inline code, and links within a single text line.
