@@ -198,13 +198,32 @@ jobs:
         with:
           path: dist
 
-  deploy:
+  # Two merges close together: the build of the older one can finish last. It must not replace the newer site.
+  # This is a job of its own, because an old run that waits in the group "pages" would push out the newer one there.
+  newest:
     if: github.ref == 'refs/heads/main'
-    # One deployment at a time, and the newest commit wins.
+    needs: [build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      publish: ${{ steps.main.outputs.publish }}
+    steps:
+      - id: main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          newest=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
+          if [ "$newest" = "$GITHUB_SHA" ]; then publish=true; else publish=false; echo "::notice::Not published: main is already at $newest"; fi
+          echo "publish=$publish" >> "$GITHUB_OUTPUT"
+
+  deploy:
+    if: needs.newest.outputs.publish == 'true'
+    # One deployment at a time.
     concurrency:
       group: pages
       cancel-in-progress: false
-    needs: [build]
+    needs: [build, newest]
     runs-on: ubuntu-latest
     permissions:
       pages: write
