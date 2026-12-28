@@ -1,7 +1,7 @@
 /** Short helpers to write exercises as data. Used by webPlus.js, craftPlus.js and labs/. */
 /** The first word of an id says which track it belongs to. */
 const TRACK = { next: 'meta-frameworks', mcss: 'modern-css', pwa: 'pwa-apis', state: 'state-management', build: 'build-tools', perf: 'performance',
-  testing: 'testing', ops: 'devops', safe: 'security', ux: 'ui-ux', vue: 'vue', ng: 'angular', html: 'html', js: 'jscore', ts: 'ts', react: 'react' };
+  testing: 'testing', ops: 'devops', safe: 'security', ux: 'ui-ux', vue: 'vue', ng: 'angular', html: 'html', css: 'css', js: 'jscore', ts: 'ts', react: 'react' };
 const base = (type, id, difficulty, concepts, title, whyMatters, prompt) =>
   ({ id, track: TRACK[id.split('-')[0]], type, difficulty, concepts, title, whyMatters, prompt });
 const quiz = id => id.replace('-', '-kc-');

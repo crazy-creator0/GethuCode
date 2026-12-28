@@ -33,7 +33,7 @@ const check = (page, name) => page.evaluate(async ({ WRONG, ALSO_RIGHT, only, na
 }, { WRONG, ALSO_RIGHT, only, name });
 
 // Each track gets its own browser, so that they can run at the same time.
-const reports = await Promise.all(['html', 'js', 'ts', 'react'].map(async name => {
+const reports = await Promise.all(['html', 'css', 'js', 'ts', 'react'].map(async name => {
   const browser = await chromium.launch();
   const page = await browser.newPage();
   await page.goto(origin + '/app.html');
