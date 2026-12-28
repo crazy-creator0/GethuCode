@@ -869,7 +869,7 @@ function openChallenge(worldId, indexInWorld){
   CTX = {
     world:w, worldIdx: WORLDS.indexOf(w), indexInWorld, ch,
     wb: buildWorkbookFor(ch),
-    hintsUsed:0, wrongAttempts:0, solved:false, hintStep:0,
+    hintsUsed:0, wrongAttempts:0, solved:false,
     sel:null, activeCell:null, clipboard:null, undoStack:[], redoStack:[],
     mcqSelected:null, mcqOrder:null
   };
@@ -881,16 +881,7 @@ function openChallenge(worldId, indexInWorld){
   const excelNote = EXCEL_CHALLENGE_NOTES[ch.id];
   document.getElementById('brief-excel').innerHTML = excelNote ? '<b>📗 In Excel:</b> '+excelNote : '';
   document.getElementById('brief-excel').hidden = !excelNote;
-  const hintList = document.getElementById('hint-list');
-  hintList.innerHTML='';
-  (ch.hints||[]).forEach((h,i)=>{
-    const el=document.createElement('div');
-    el.className='hint-item';
-    el.textContent = 'Hint '+(i+1)+' (tap to reveal)';
-    el.onclick=()=>revealHint(el,h,i);
-    hintList.appendChild(el);
-  });
-  showHintStep(0);
+  renderHints();
   document.getElementById('feedback-box').className='feedback';
   document.getElementById('feedback-box').innerHTML='';
   const submitZone = document.getElementById('submit-zone');
@@ -921,45 +912,32 @@ function openChallenge(worldId, indexInWorld){
 
   showView('view-challenge');
 }
-function revealHint(el, text, i){
-  if(CTX.hintsUsed <= i) CTX.hintsUsed = i+1;
-  el.textContent = '💡 '+text;
-  el.classList.add('revealed');
-  updateHintNavUI();
+/** Open hints stay on the page. Below them is one button that opens the next hint. */
+function renderHints(){
+  const list = document.getElementById('hint-list'), hints = CTX.ch.hints||[];
+  list.innerHTML='';
+  hints.slice(0, CTX.hintsUsed).forEach((text,i)=>{
+    const el=document.createElement('div');
+    el.className='hint-item revealed';
+    el.textContent = '💡 Hint '+(i+1)+': '+text;
+    list.appendChild(el);
+  });
+  if(CTX.hintsUsed<hints.length){
+    const btn=document.createElement('button');
+    btn.type='button';
+    btn.className='hint-item';
+    btn.textContent = '💡 Show hint '+(CTX.hintsUsed+1)+' of '+hints.length;
+    btn.onclick=()=>{
+      openNextHint();
+      const next=list.querySelector('button');
+      if(next) next.focus({preventScroll:true});
+    };
+    list.appendChild(btn);
+  }
 }
-/* ---- Hint stepper: one hint visible at a time.
-   "Next" only appears once the CURRENT hint has been revealed (tapped) --
-   so a person can't skip ahead without looking at the one they're on.
-   "Back" only appears when there IS a previous hint (hidden on hint 1). ---- */
-function showHintStep(i){
-  const hintEls = document.querySelectorAll('#hint-list .hint-item');
-  const nav = document.getElementById('hint-nav');
-  if(!hintEls.length){ if(nav) nav.style.display='none'; return; }
-  if(i<0) i=0;
-  if(i>hintEls.length-1) i=hintEls.length-1;
-  CTX.hintStep = i;
-  hintEls.forEach((el,idx)=>{ el.style.display = idx===i ? 'flex' : 'none'; });
-  if(nav) nav.style.display='flex';
-  updateHintNavUI();
-}
-function updateHintNavUI(){
-  const hintEls = document.querySelectorAll('#hint-list .hint-item');
-  const total = hintEls.length;
-  const prevBtn = document.getElementById('hint-prev');
-  const nextBtn = document.getElementById('hint-next');
-  const counter = document.getElementById('hint-counter');
-  if(!total){ if(prevBtn)prevBtn.style.display='none'; if(nextBtn)nextBtn.style.display='none'; if(counter)counter.textContent=''; return; }
-  const step = CTX.hintStep||0;
-  if(counter) counter.textContent = 'Hint '+(step+1)+' / '+total;
-  if(prevBtn) prevBtn.style.display = step>0 ? 'inline-flex' : 'none';
-  const currentRevealed = hintEls[step] && hintEls[step].classList.contains('revealed');
-  if(nextBtn) nextBtn.style.display = (step<total-1 && currentRevealed) ? 'inline-flex' : 'none';
-}
-function hintStepPrev(){ if((CTX.hintStep||0)>0) showHintStep(CTX.hintStep-1); }
-function hintStepNext(){
-  const hintEls = document.querySelectorAll('#hint-list .hint-item');
-  const step = CTX.hintStep||0;
-  if(step<hintEls.length-1 && hintEls[step].classList.contains('revealed')) showHintStep(step+1);
+function openNextHint(){
+  CTX.hintsUsed++;
+  renderHints();
 }
 function describeChallengeTarget(ch){
   const t = ch.target;
@@ -2279,7 +2257,7 @@ function tryArrowRefPick(e){
   const sheet = CTX.wb.activeSheet();
   const nr = Math.min(sheet.rows-1, Math.max(0, pos.row+dr)), nc = Math.min(sheet.cols-1, Math.max(0, pos.col+dc));
   e.preventDefault();
-  const newRef = makeRef(nc, nr);
+  const newRef = e.ctrlKey || e.metaKey ? edgeOfData(makeRef(pos.col, pos.row), dr, dc) : makeRef(nc, nr);
   // Shift+Arrow extends the current pick into a range (A1:C3), anchored
   // at the cell where the pick started — exactly like Excel/Sheets.
   insertRefIntoFormula(newRef, e.shiftKey ? {rangeStart: CTX._pickAnchor || base} : undefined);
@@ -3010,6 +2988,17 @@ function moveActive(dr,dc,extend){
   selectCell(target, extend ? {shiftKey:true} : undefined);
   scrollToCell(target);
 }
+/** Where Ctrl+Arrow goes, like in Excel: to the end of the filled block, or over empty cells to the next filled one. */
+function edgeOfData(ref, dr, dc){
+  const sheet = CTX.wb.activeSheet(), p = parseRef(ref);
+  const inside = (r,c)=> r>=0 && r<sheet.rows && c>=0 && c<sheet.cols;
+  const filled = (r,c)=> inside(r,c) && !isBlank(cellValue(sheet.cells[makeRef(c,r)]));
+  let r = p.row+dr, c = p.col+dc;
+  if(!inside(r,c)) return ref;
+  if(filled(p.row,p.col) && filled(r,c)) while(filled(r+dr,c+dc)){ r+=dr; c+=dc; }
+  else while(inside(r+dr,c+dc) && !filled(r,c)){ r+=dr; c+=dc; }
+  return makeRef(c, r);
+}
 let INTERNAL_CLIPBOARD = null;
 /** True when keys belong to the grid, not to a dialog, a search box, a list or the page around it. */
 function gridHasKeyboard(){
@@ -3069,17 +3058,7 @@ document.addEventListener('keydown', (e)=>{
     const dr = isDown?1:isUp?-1:0;
     const dc = isRight?1:isLeft?-1:0;
     if(ctrl){
-      /* Ctrl+Arrow: jump to the edge of the current data block, like Excel.
-         If the current cell has data, move until we find the last non-empty cell
-         in that direction; if empty, move until we find the first non-empty cell. */
-      const sheet = CTX.wb.activeSheet(), p = parseRef(e.shiftKey && CTX.sel ? CTX.sel.end : CTX.activeCell);
-      const inside = (r,c)=> r>=0 && r<sheet.rows && c>=0 && c<sheet.cols;
-      const filled = (r,c)=> inside(r,c) && !isBlank(cellValue(sheet.cells[makeRef(c,r)]));
-      let r = p.row+dr, c = p.col+dc;
-      if(filled(p.row,p.col) && filled(r,c)) while(filled(r+dr,c+dc)){ r+=dr; c+=dc; }
-      else while(inside(r+dr,c+dc) && !filled(r,c)){ r+=dr; c+=dc; }
-      if(!inside(r,c)) return;
-      const target = makeRef(c, r);
+      const target = edgeOfData(e.shiftKey && CTX.sel ? CTX.sel.end : CTX.activeCell, dr, dc);
       selectCell(target, {shiftKey:e.shiftKey});
       scrollToCell(target);
     } else {
@@ -4764,9 +4743,7 @@ function checkCurrentChallenge(){
     fb.innerHTML = '<b>❌ Not quite yet.</b><div class="coach">🎓 '+why+'</div>';
     playSound('wrong');
     if(CTX.wrongAttempts>=2 && CTX.hintsUsed < (ch.hints||[]).length){
-      const nextHintIdx = CTX.hintsUsed;
-      const hintEls = document.querySelectorAll('#hint-list .hint-item');
-      if(hintEls[nextHintIdx]){ revealHint(hintEls[nextHintIdx], ch.hints[nextHintIdx], nextHintIdx); showHintStep(nextHintIdx); }
+      openNextHint();
       fb.innerHTML += '<div class="coach">💡 A hint is open for you now.</div>';
     }
   }
