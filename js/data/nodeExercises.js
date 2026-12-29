@@ -3,16 +3,11 @@
  * of the learner's module plus request(app, method, path, { headers, body }), logs, files, runTests, sleep, mockFn.
  * Order here = order of the links in lessons/node/tutorial.md. scripts/check_node.mjs repeats every solution in real Node.
  */
-const ex = (id, type, difficulty, concepts, title, whyMatters, prompt) => ({ id: 'node-' + id, track: 'node', type, difficulty, concepts, title, whyMatters, prompt });
-const M = (id, concepts, title, whyMatters, prompt, code, options, hints, explanation) => Object.assign(ex(id, 'mcq', 'medium', concepts, title, whyMatters, prompt),
-  { code, options: options.map((text, i) => ({ text, correct: i === 0 })), hints, explanation });
-const S = (id, concepts, title, whyMatters, prompt, code, answerLine, hints, explanation) =>
-  Object.assign(ex(id, 'spot', 'medium', concepts, title, whyMatters, prompt), { code, answerLine, hints, explanation });
-const T = (description, run, expected, more) => ({ description, run, expected, ...more });
-/** exports: the names the learner's module must export. o: { difficulty, assessment, setup } */
-const N = (id, concepts, title, whyMatters, prompt, exports, starterCode, solutionCode, testCases, hints, explanation, o = {}) =>
-  Object.assign(ex(id, 'node-code', o.difficulty || 'medium', concepts, title, whyMatters, prompt), { exports, starterCode, solutionCode, testCases, hints, explanation },
-    o.setup ? { setup: o.setup } : {}, o.assessment ? { assessment: true } : {});
+import { M, S, T, N } from './nodeParts.js';
+import { NODE_LABS } from './nodeLabs.js';
+
+/** The exercises of the labs that stand before the exercise with this id. */
+const labsBefore = id => NODE_LABS.filter(([next]) => id === 'node-' + next).map(([, exercise]) => exercise);
 
 const MENU = `const menu = [
   { id: 1, name: 'Masala tea', price: 12 },
@@ -20,7 +15,7 @@ const MENU = `const menu = [
   { id: 3, name: 'Filter coffee', price: 20 }
 ];`;
 
-export const NODE_EXERCISES = [
+const TASKS = [
   // ---------- 1 ----------
   N('c1-cli', ['process.argv', 'exitCode'], 'A Tool for the Terminal', 'Scripts for the terminal are the fastest way to save yourself daily work.',
     'Somebody starts your tool like this: `node bill.js tea:2 coffee:1`\n\nPrint **one** line for each part, in the same order, and then the total:\n\n```\ntea x 2 = 24\ncoffee x 1 = 20\nTotal: 44\n```\n\nFor a drink that isn\'t in `prices`, print `Unknown: juice` with `console.error`, set `process.exitCode = 1`, and leave it out of the total.',
@@ -1143,3 +1138,5 @@ const send = (o, e, sig) => { const body = typeof e === 'string' ? e : JSON.stri
     }),
     [], 'Signature first, then read, then "have I seen this already?", then the rules, and only at the end the change. Every payment service works like this.', { difficulty: 'hard', assessment: true })
 ];
+
+export const NODE_EXERCISES = TASKS.flatMap(c => [...labsBefore(c.id), c]);
