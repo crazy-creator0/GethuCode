@@ -37,6 +37,8 @@ console.log(process.version.startsWith('v'), process.platform.length > 0);
 > [!tip]
 > The examples of this lesson run on this page, in a small Node with Express that we built for you. Press **▶ Run**. Blocks with the sign 💻 need your own computer.
 
+**→ Challenge: Copied From a Web Page**
+
 ### Lab 1.2 — Install and Start It
 
 1. Go to [nodejs.org](https://nodejs.org) and install the **LTS** version. LTS means "supported for a long time". At the end of 2026 that is version 26.
@@ -60,6 +62,8 @@ node --watch hello.js # runs it again after each save
 
 > [!mistake]
 > **"Cannot use import statement outside a module".** Then `"type": "module"` is missing in `package.json`. With it you can use `import`, as in the browser. Older code uses `require(...)`.
+
+**→ Challenge: I Changed It, and Nothing Happens**
 
 ### Lab 1.3 — Modules: Cut Your Program Into Files
 
@@ -93,6 +97,8 @@ import path from 'node:path';
 console.log(path.join('data', 'orders', 'april.json'));
 console.log(path.extname('bill.pdf'), path.basename('/srv/uploads/bill.pdf'));
 ```
+
+**→ Challenge: The Price List Moves Out**
 
 ### Lab 1.4 — Talk to the Terminal
 
@@ -356,6 +362,8 @@ console.log(bytes.toString('utf8'));
 console.log(bytes.toString('base64'));
 ```
 
+**→ Challenge: A Diary for the Shop**
+
 ### Lab 3.2 — What If It Isn't There?
 
 ```js
@@ -502,6 +510,8 @@ curl -i http://localhost:3000/menu
 | `localhost` | this computer |
 | port 3000 | the number of the door. One program per door |
 | `EADDRINUSE` | somebody is already behind this door: stop the old program |
+
+**→ Challenge: Visitor Number 1**
 
 ### Lab 4.2 — Method, Path, Status
 
@@ -660,6 +670,8 @@ app.listen(3000, () => console.log('ready'));
 | `res.redirect('/menu')` | sends the browser somewhere else |
 
 This lesson uses Express **5**. Many examples on the internet are for version 4. The most important difference: in version 5, errors in `async` routes reach the error handler by themselves.
+
+**→ Challenge: The First Four Doors**
 
 ### Lab 5.2 — Params, Query, Body
 
@@ -960,6 +972,8 @@ process.on('unhandledRejection', error => { throw error; });
 > [!try]
 > In Lab 6.3, add a check: if the id isn't a whole number, throw a `ShopError` with 400. What does `/orders/tea` answer now?
 
+**→ Challenge: The Net That Hides the Hole**
+
 ---
 
 ## Chapter 7 — Data Behind the API
@@ -1032,6 +1046,8 @@ console.log(db.prepare('SELECT * FROM orders').all());
 
 SQLite is great for learning, tools and small sites. `DatabaseSync` blocks while it works, but a small query takes far less than a millisecond.
 
+**→ Challenge: The Order That Doesn't Exist**
+
 ### Lab 7.3 — PostgreSQL and the Pool
 
 ```bash
@@ -1072,6 +1088,8 @@ export async function pay(orderId, amount) {
 | `pg`, `mysql2` | plain SQL |
 | Drizzle, Kysely | SQL that TypeScript understands |
 | Prisma | a model file, and migrations |
+
+**→ Challenge: Give the Connection Back**
 
 ### Lab 7.4 — Page by Page
 
@@ -1254,6 +1272,8 @@ app.listen(3000);
 
 > [!mistake]
 > **"This user doesn't exist."** With this message, strangers find out who has an account. Always say the same: "Wrong name or password".
+
+**→ Challenge: Thirty Minutes, Then Log In Again**
 
 ### Lab 8.3 — Sign Something Yourself
 
@@ -1507,6 +1527,8 @@ test('this one fails, so you see what it looks like', () => {
 | `assert.deepEqual(a, b)` | the same content |
 | `assert.throws(fn)`, `assert.rejects(promise)` | an error must come |
 
+**→ Challenge: The List That Changed in Secret**
+
 ### Lab 10.2 — What Is Worth Testing?
 
 | Test this | Example |
@@ -1699,6 +1721,8 @@ CMD ["node", "src/server.js"]
 
 > [!try]
 > Which of these points are missing in your last project? Choose one and do it today.
+
+**→ Challenge: Three Minutes for One Comma**
 
 ---
 

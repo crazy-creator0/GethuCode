@@ -69,7 +69,34 @@ const WRONG = [
   ['c12-orders', 'Object.hasOwn(PRICES, String(item?.drink))', 'PRICES[item?.drink]'],
   ['c12-links', "['http:', 'https:'].includes(new URL(text).protocol)", 'true'],
   ['c12-final', '        handled.add(event.eventId);\n'.trimStart(), ''],
-  ['c12-final', "    if (order.total !== event.amount) return res.status(409).json({ error: 'Wrong amount' });\n", '']
+  ['c12-final', "    if (order.total !== event.amount) return res.status(409).json({ error: 'Wrong amount' });\n", ''],
+  // The exercises of js/data/nodeLabs.js
+  ['c1-modules', "import { total } from './prices.js';", 'const total = (drink, cups) => ({ tea: 12, coffee: 20 })[drink] * cups;'],
+  ['c1-modules', "path.basename(file, '.json')", 'path.basename(file)'],
+  ['c1-modules', "path.basename(file, '.json')", "file.split('/')[1]"],
+  ['c3-diary', 'appendFile(', 'writeFile('],
+  ['c3-diary', "text + '\\n'", 'text'],
+  ['c3-diary', "  await mkdir('diary', { recursive: true });\n  await append", '  await append'],
+  ['c3-diary', "  await mkdir('diary', { recursive: true });\n  const", '  const'],
+  ['c3-diary', ".filter(name => name.endsWith('.txt'))", ''],
+  ['c4-visitor', "    res.end();\n    return;\n", '    res.end();\n'],
+  ['c4-visitor', "    res.end();\n", ''],
+  ['c4-visitor', '  visitors++;\n', '  visitors = 1;\n'],
+  ['c5-doors', "res.redirect('/menu')", 'res.json(menu)'],
+  ['c5-doors', 'res.sendStatus(204)', 'res.sendStatus(200)'],
+  ['c5-doors', 'res.json(menu)', 'res.send(String(menu))'],
+  ['c7-pool', '    client.release();\n', ''],
+  ['c7-pool', "    await client.query('ROLLBACK');\n", ''],
+  ['c7-pool', '    throw error;\n', ''],
+  ['c7-pool', 'await work(client)', 'work(client)'],
+  ['c7-pool', '    return result;\n', ''],
+  ['c8-session', "randomBytes(32).toString('hex')", 'String(sessions.size + 1)'],
+  ['c8-session', 'now() >= session.end', 'false'],
+  ['c8-session', 'now() >= session.end', 'now() > session.end'],
+  ['c8-session', '      sessions.delete(id);\n    }', '    }'],
+  ['c10-first', "  assert.deepEqual(menu, before);\n", ''],
+  ['c10-first', '  assert.deepEqual(names([]), []);\n', ''],
+  ['c10-first', "['Coffee', 'Milk', 'Tea']", "['Tea', 'Coffee', 'Milk']"]
 ].filter(([, find]) => find !== 'pathname === undefined');
 
 describe('Node.js track', () => {
