@@ -37,6 +37,8 @@ echo 'Today we print ', 2 + 3, " posters.\n";
 > [!tip]
 > The examples on this page run in real PHP, inside of your browser. Press **▶ Run**, then change something and run it again. Blocks with the sign 💻 need your own computer.
 
+**→ Challenge: What Does the Browser Get?**
+
 ### Lab 1.2 — Install and Start It
 
 You can do most of this course here. For your own projects install PHP 8.4 or newer (at the end of 2026 the newest one is 8.6).
@@ -62,6 +64,8 @@ php -r 'echo 7 * 6;'       # one line without a file
 
 > [!mistake]
 > **"could not find driver" or "Call to undefined function mb_strlen()".** An extension is switched off. In `php.ini` remove the `;` in front of `extension=pdo_sqlite` or `extension=mbstring` and start again.
+
+**→ Challenge: It Worked on the Other Computer**
 
 ### Lab 1.3 — Print, Variables, Quotes
 
@@ -391,6 +395,8 @@ echo implode(' | ', [...$jobs, 'more']), "\n";
 
 > [!mistake]
 > **`$jobs[5]` in a list with three entries.** You get a warning and `null`, and the program goes on with the wrong value. Ask with `??` or `isset` if you aren't sure.
+
+**→ Challenge: The Next Three Jobs**
 
 ### Lab 3.2 — Keys With Names
 
@@ -1038,6 +1044,8 @@ $big->print(30);
 > [!mistake]
 > **`$this->$name`.** There is one `$` too many. PHP then looks for a property whose name is **in** the variable `$name`.
 
+**→ Challenge: A Roll of Paper**
+
 ### Lab 6.2 — Values That Never Change
 
 Objects aren't copied when you hand them over. Both variables point to the same object:
@@ -1328,6 +1336,8 @@ try {
 > [!tip]
 > `?int` in the answer is a question to everybody who calls the function: "And what if there is none?" That is good. A forgotten `false` or `-1` doesn't ask.
 
+**→ Challenge: Say What Can Come Back**
+
 ### Lab 7.3 — Check Once, at the Door
 
 Data from forms, files and other servers can be anything. Check it in **one** place, right at the door, and make an object out of it. Behind the door everybody can rely on it.
@@ -1483,6 +1493,8 @@ throw new RuntimeException('Out of ink');
 | `Exception` | `RuntimeException`, `PDOException`, `JsonException` | the world: network, files, input |
 | `Error` | `TypeError`, `DivisionByZeroError` | you. Repair the code, don't catch it |
 | `Throwable` | both | only for the one place at the very top |
+
+**→ Challenge: The Machine Goes Off in Every Case**
 
 ### Lab 8.2 — Your Own Exceptions
 
@@ -1640,6 +1652,8 @@ var_dump(is_file('jobs.txt'), glob('done/*.txt'));
 > **`while ($line = fgets($handle))`.** A last line with only a `0` counts as false, and your loop ends too early. Compare with `!== false`.
 
 In your programs write paths with `__DIR__ . '/data/jobs.txt'`. Otherwise PHP looks in the folder from which somebody started it.
+
+**→ Challenge: Line by Line**
 
 ### Lab 9.2 — CSV From Excel
 
@@ -1811,6 +1825,8 @@ $db = new PDO('mysql:host=db;dbname=shop;charset=utf8mb4', 'shop', getenv('DB_PA
 ]);
 ```
 
+**→ Challenge: Three Questions to the Database**
+
 ### Lab 10.2 — Never Glue Values Into SQL
 
 ```php
@@ -1978,6 +1994,8 @@ Never change a step that has already run somewhere. Write a new one. Laravel and
 
 > [!try]
 > Add a step 4 to the example that creates a table `customers`. What does the third call of `migrate` say?
+
+**→ Challenge: A Step That Fails Halfway**
 
 ---
 
@@ -2203,6 +2221,8 @@ Put them into `composer.json`. Then `composer check` runs all of them, for you a
 > [!try]
 > Make a folder on your PC, run the commands from Lab 11.2, and write one class with one test. This is how every PHP project starts.
 
+**→ Challenge: Green Tests, Hidden Bug**
+
 ---
 
 ## Chapter 12 — The Web: Requests and Answers
@@ -2255,6 +2275,8 @@ echo "Visit number $visits\n";
 // try: GET /
 // try: GET /
 ```
+
+**→ Challenge: How Often Was This Page Opened?**
 
 ### Lab 12.2 — Read the URL, Print Safe HTML
 
@@ -2581,6 +2603,8 @@ echo 'ok';
 > [!try]
 > Open one of your own PHP pages from Chapter 12 and go through the table. Did you find something?
 
+**→ Challenge: The Last Look**
+
 ---
 
 ## Chapter 14 — Laravel and Production
@@ -2688,6 +2712,8 @@ class OrderController extends Controller
     }
 }
 ```
+
+**→ Challenge: An Order for a Mug**
 
 ### Lab 14.3 — Eloquent
 
@@ -2840,6 +2866,8 @@ max_execution_time = 30
 > [!try]
 > Install Laravel on your PC with the commands from Lab 14.2 and add the route `/orders`. Which parts do you recognise from your own router?
 
+**→ Challenge: How Many Visitors at Once?**
+
 ---
 
 ## Chapter 15 — Projects and Final Check
@@ -2877,6 +2905,8 @@ printf("%-10s %3d %10s\n", $item, $count, number_format($count * $paise / 100, 2
 | "I don't know where to begin" | solve one example with pencil and paper, and look at your hands |
 | "It gives the wrong number" | `var_dump` in the middle. Is it still right there? |
 | "It worked a minute ago" | go back to that point, and take smaller steps |
+
+**→ Challenge: One Line of the Invoice**
 
 ### Lab 15.2 — Three Projects
 
@@ -2916,3 +2946,5 @@ Two last questions. You can answer both without running anything.
 
 > [!try]
 > Explain to somebody in three sentences what happens between typing an address and seeing the page. If you can do that, you have understood the web.
+
+**→ Challenge: From the Address to the Page**

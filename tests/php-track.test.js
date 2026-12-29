@@ -113,7 +113,36 @@ const WRONG = [
   ['c15-booking', '$from = max($from, $booking[\'ends\']);', "$from = $booking['ends'];", 'same'],
   ['c15-webhook', "if ($save->rowCount() === 1) {", 'if (true) {', 'same'],
   ['c15-webhook', "INSERT OR IGNORE INTO payments", 'INSERT INTO payments'],
-  ['c15-webhook', "if ((int) $paise !== $message['paise']) {", 'if (false) {']
+  ['c15-webhook', "if ((int) $paise !== $message['paise']) {", 'if (false) {'],
+  // The exercises of js/data/phpLabs.js
+  ['c3-next', 'if ($job !== $urgent) {', 'if (true) {'],
+  ['c3-next', ', 0, 3)', ', 0, 4)'],
+  ['c3-next', '[$urgent, ...$others]', '[...$others, $urgent]'],
+  ['c6-roll', 'private int $metres', 'public int $metres'],
+  ['c6-roll', '$metres > $this->metres', '$metres >= $this->metres'],
+  ['c6-roll', '$metres < 1', '$metres < 0'],
+  ['c7-find', '    if (is_int($key)) {\n        return $customers[$key] ?? null;\n    }\n', '    if (isset($customers[$key])) {\n        return $customers[$key];\n    }\n'],
+  ['c7-find', '=== $key', '== $key'],
+  ['c7-find', '): ?array', '): array|false|null'],
+  ['c8-machine', 'catch (RuntimeException $e)', 'catch (Throwable $e)'],
+  ['c8-machine', "    } finally {\n        $machine->off();\n    }", "    }\n    $machine->off();"],
+  ['c9-lines', '!== false', '!= false'],
+  ['c9-lines', "if (trim($line) !== '') {", 'if (!empty(trim($line))) {'],
+  ['c9-lines', "if (trim($line) !== '') {", "if ($line !== \"\\n\") {"],
+  ['c10-ask', "'sheets' => (int) ", "'sheets' => "],
+  ['c10-ask', ' ORDER BY item', ' ORDER BY SUM(sheets)'],
+  ['c10-steps', '                $db->rollBack();\n', ''],
+  ['c10-steps', '                throw $problem;\n', '                return $count;\n'],
+  ['c10-steps', '            $count++;\n', ''],
+  ['c12-visits', "parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH)", "$_SERVER['REQUEST_URI']"],
+  ['c12-visits', "is_file('visits.json') ? json_decode(file_get_contents('visits.json'), true) : []", "json_decode(file_get_contents('visits.json'), true) ?? []"],
+  ['c13-last', "htmlspecialchars($_GET['name'] ?? 'guest')", "$_GET['name'] ?? 'guest'"],
+  ['c13-last', "    http_response_code(500);\n", ''],
+  ['c13-last', "    echo 'Something went wrong';", '    echo $e->getMessage();'],
+  ['c15-line', '%-10.10s', '%-10s'],
+  ['c15-line', 'count($parts) !== 3', 'count($parts) < 3'],
+  ['c15-line', '!ctype_digit($parts[2])', '!is_numeric($parts[2])'],
+  ['c15-line', 'array_map(trim(...), explode(\';\', $line))', "explode(';', $line)"]
 ].filter(w => !w[3]);
 
 describe('PHP track', () => {
